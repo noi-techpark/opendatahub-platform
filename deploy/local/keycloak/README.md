@@ -33,6 +33,9 @@ Password equals the username unless stated.
 | `service-account-odh-iam` | none | `realm-management`: `view-users`, `view-clients`, `view-authorization` | IAM's own service account (client `odh-iam`) |
 | `service-account-odh-tourism-api` | none | `odh-tourism-api`: `uma_protection` | the tourism API's service account |
 | `service-account-catalogctl-ci` | none | `opendatahub-catalog`: `pipeline-author` | machine writes to the engine (client `catalogctl-ci`) |
+| `service-account-opendatahub-catalog-pipelines`, `-projection` | none | `opendatahub-catalog`: `catalog-automation` | the catalog's pipeline writers: automation writes and admin reads |
+| `service-account-opendatahub-catalog-orchestrator` | none | none | the orchestrator, which only reads the catalog publicly |
+| `service-account-opendatahub-catalog-seed` | none | `opendatahub-catalog`: `catalog-editor`, `pipeline-author` | `make seed` in the catalog: registrations and the engine bundle |
 
 Registration is open, so a user can also sign up through the login page; such a user has no roles.
 
@@ -56,9 +59,10 @@ A first login through a button creates a role-less user in `noi`.
 | `opendatahub-console` | public, code + PKCE S256, `odh-iam` audience | the console app at `console.localhost:8800`, dev server `localhost:5182` |
 | `opendatahub-backoffice` | public, code + PKCE S256, `odh-iam` audience | the backoffice app at `backoffice.localhost:8800`, dev server `localhost:5183` |
 | `it.bz.opendatahub.databrowser` | public, code + PKCE S256 | the databrowser's dev server at `localhost:3000` (its vite default; the databrowser is not served by this stack) |
-| `opendatahub-catalog` | public, code + PKCE S256; holds the roles `pipeline-viewer`, `pipeline-operator`, `pipeline-author`, `catalog-editor` | the catalog's current SPA (`localhost:8000`, redirect `/admin/auth/callback`; its vite dev server is `localhost:5173` in the catalog repo) and the audience and role holder of every catalog token |
+| `opendatahub-catalog` | public, code + PKCE S256; holds the roles `pipeline-viewer`, `pipeline-operator`, `pipeline-author`, `catalog-editor` | the catalog's current SPA (`localhost:8000` and its vite dev server `localhost:5173`, redirect `/admin/auth/callback`) and the audience and role holder of every catalog token |
 | `catalogctl` | public, device authorization grant and, locally, the password grant (the only client with it) | `catalogctl login`, and `make demo` signing in as the local users |
 | `catalogctl-ci` | confidential, service account, secret `catalogctl-ci-local-secret` | machine imports of flow bundles |
+| `opendatahub-catalog-pipelines`, `-projection`, `-orchestrator`, `-seed` | confidential, service accounts, secrets `<client id>-local-secret` | the catalog's step workers, projection writer, orchestrator and seed job, which get an IAM JWT from `POST /v1/token` |
 | `odh-iam` | confidential, service account, secret `odh-iam-dev-secret`; holds the role `iam-admin` | the IAM service (Keycloak admin reads, operator role) |
 | `odh-iam-ui` | public, code + PKCE S256, `odh-iam` audience | IAM's own web console at `account.localhost:8800` |
 | `odh-api-core` | confidential, secret `odh-api-core-dev-secret` | the tourism content API: its tokens and roles |

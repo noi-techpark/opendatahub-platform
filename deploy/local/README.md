@@ -9,12 +9,12 @@ with `make up`. Every credential here is a throwaway dev value.
 The browser uses `http://<name>.localhost:8800`. The port is fixed: the realm's redirect URIs
 and the identity providers' URLs name it.
 
-| Name                                 | Routed to                     | Notes                                                 |
-| ------------------------------------ | ----------------------------- | ----------------------------------------------------- |
-| `auth`                               | `keycloak:8080`, path `/auth` | admin console login `admin` / `admin`, dev only       |
-| `account`                            | `iam:4010`                    | IAM: `/v1/me*`, tokens, account console               |
-| `catalog`                            | `edge:4011`                   | answers 502 until the catalog stack is wired (step 3) |
-| `discovery`, `console`, `backoffice` | placeholder page              | until the apps exist (step 6)                         |
+| Name                                 | Routed to                     | Notes                                                                                   |
+| ------------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------- |
+| `auth`                               | `keycloak:8080`, path `/auth` | admin console login `admin` / `admin`, dev only                                         |
+| `account`                            | `iam:4010`                    | IAM: `/v1/me*`, tokens, account console                                                 |
+| `catalog`                            | `edge:4011`                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec` |
+| `discovery`, `console`, `backoffice` | placeholder page              | until the apps exist (step 6)                                                           |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
@@ -28,8 +28,10 @@ The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
   aliases and listens on 8800 there too. Keycloak's identity providers use them for the
   back-channel calls (token, user info, keys) to the `idp-dev` realm, so issuer and URLs are one
   name.
-- **The catalog stack** joins `opendatahub-local` later and is then reachable by its own service
-  names from here, and through `catalog.localhost` from the browser.
+- **The catalog stack** (its own compose, in `opendatahub-catalog`) joins `opendatahub-local` and carries
+  the aliases `catalog-metadata-api` and `catalog-orchestrator` there. Start this stack first. The
+  edge routes `catalog.localhost` to those aliases through IAM's `auth_request` hook; the catalog's
+  services reach IAM at `iam:4010` (keys and `/v1/token`).
 
 ## Why the issuer is the browser-facing URL
 
@@ -98,7 +100,12 @@ passkey sign-in is on.
 - IAM's `IAM_CORS_ORIGINS` in the compose file lists the browser origins (the three `*.localhost:8800`
   apps and the Vite dev ports 5181 to 5183) that may call `/v1/me*`. Each origin must be lower-case
   and omit the default port, exactly as a browser sends it; IAM refuses to start otherwise.
-- `edge/nginx.conf`: the edge nginx. It is where IAM's `auth_request` hook is applied to the catalog
-  API once the catalog is configured in IAM.
+- `edge/nginx.conf`, `edge/catalog-hooked.conf`: the edge nginx. IAM's `auth_request` hook
+  (`/v1/forward-auth/catalog`, service key `IAM_SERVICE_KEY_CATALOG`) runs for every request to
+  `catalog.localhost`, anonymous ones included, and its `Authorization` header replaces the client's;
+  the 401 the edge answers carries the CORS header of the app origins. The catalog APIs answer CORS
+  themselves for the same origins (`CORS_ORIGINS` of the catalog's compose).
+- `edge/check.sh`: a curl check of the running edge (bodies above the hook's default limit reach the API,
+  an oversized body gets a 413 with the CORS header); run it after changing the edge config.
 - `front/nginx.conf`, `front/placeholder.html`: the Host routing and the "app not built yet" page.
 - `../keycloak-theme/`: the login theme (see above) and its asset build and browser check.

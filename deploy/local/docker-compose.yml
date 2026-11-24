@@ -93,6 +93,7 @@ services:
     image: docker.io/library/nginx:1.27-alpine
     volumes:
       - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro,z
+      - ./edge/catalog-hooked.conf:/etc/nginx/catalog-hooked.conf:ro,z
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:4011/healthz']
       interval: 5s

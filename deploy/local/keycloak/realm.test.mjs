@@ -150,3 +150,57 @@ test('only catalogctl has the password grant', () => {
     }
   }
 })
+
+test('the catalog callers are confidential clients with a service account', () => {
+  const callers = [
+    'opendatahub-catalog-pipelines',
+    'opendatahub-catalog-projection',
+    'opendatahub-catalog-orchestrator',
+    'opendatahub-catalog-seed',
+    'catalogctl-ci',
+  ]
+  for (const clientId of callers) {
+    const client = clientsOf(noi).find((c) => c.clientId === clientId)
+    assert.ok(client, `client ${clientId} is missing from realm noi`)
+    assert.equal(client.publicClient, false, `${clientId} is public`)
+    assert.equal(
+      client.serviceAccountsEnabled,
+      true,
+      `${clientId} has no service account`,
+    )
+    assert.ok(client.secret, `${clientId} has no secret`)
+    const account = (noi.realm.users ?? []).find(
+      (user) => user.serviceAccountClientId === clientId,
+    )
+    assert.ok(account, `${clientId} has no service account user`)
+  }
+})
+
+test('the catalog service accounts hold exactly the roles they need', () => {
+  const expected = {
+    'opendatahub-catalog-pipelines': ['catalog-automation'],
+    'opendatahub-catalog-projection': ['catalog-automation'],
+    // The orchestrator only reads what the catalog serves publicly.
+    'opendatahub-catalog-orchestrator': [],
+    'opendatahub-catalog-seed': ['catalog-editor', 'pipeline-author'],
+    'catalogctl-ci': ['pipeline-author'],
+  }
+  for (const [clientId, roles] of Object.entries(expected)) {
+    const account = (noi.realm.users ?? []).find(
+      (user) => user.serviceAccountClientId === clientId,
+    )
+    assert.ok(account, `${clientId} has no service account user`)
+    assert.deepEqual(
+      [...(account.clientRoles?.['opendatahub-catalog'] ?? [])].sort(),
+      [...roles].sort(),
+      `${clientId} holds the wrong catalog roles`,
+    )
+    assert.equal(
+      Object.keys(account.clientRoles ?? {}).filter(
+        (client) => client !== 'opendatahub-catalog',
+      ).length,
+      0,
+      `${clientId} holds roles of other clients`,
+    )
+  }
+})

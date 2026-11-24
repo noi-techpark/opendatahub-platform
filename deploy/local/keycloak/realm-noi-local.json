@@ -1210,6 +1210,10 @@
         {
           "name": "catalog-editor",
           "description": "metadata-api: the human writes (registrations, owned fields) and the admin reads. Not part of the pipeline roles."
+        },
+        {
+          "name": "catalog-automation",
+          "description": "metadata-api: the automation writes (enhancements, projections) and the admin reads, for machine callers. A service account without it is refused."
         }
       ]
     }
@@ -4655,14 +4659,16 @@
       "serviceAccountsEnabled": false,
       "protocol": "openid-connect",
       "redirectUris": [
-        "http://localhost:8000/admin/auth/callback"
+        "http://localhost:8000/admin/auth/callback",
+        "http://localhost:5173/admin/auth/callback"
       ],
       "webOrigins": [
-        "http://localhost:8000"
+        "http://localhost:8000",
+        "http://localhost:5173"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:8000/*"
+        "post.logout.redirect.uris": "http://localhost:8000/*##http://localhost:5173/*"
       },
       "protocolMappers": [
         {
@@ -4865,6 +4871,58 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "+"
       }
+    },
+    {
+      "clientId": "opendatahub-catalog-pipelines",
+      "name": "OpenDataHub catalog step workers",
+      "description": "The step workers' builtin steps: the pipeline writes to metadata-api (client credentials through IAM).",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "opendatahub-catalog-pipelines-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "opendatahub-catalog-projection",
+      "name": "OpenDataHub catalog projection writer",
+      "description": "The projection flow's identity: the only writer metadata-api accepts dataset projections and the timeseries index from (client credentials through IAM).",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "opendatahub-catalog-projection-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "opendatahub-catalog-orchestrator",
+      "name": "OpenDataHub catalog orchestrator",
+      "description": "The orchestrator's own reads of metadata-api, which are public reads: it holds no catalog role (client credentials through IAM).",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "opendatahub-catalog-orchestrator-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "opendatahub-catalog-seed",
+      "name": "OpenDataHub catalog seed job",
+      "description": "`make seed`: replays the registrations as catalog-editor and imports the engine bundle as pipeline-author (client credentials through IAM).",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "opendatahub-catalog-seed-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
     }
   ],
   "users": [
@@ -5090,6 +5148,42 @@
       "serviceAccountClientId": "catalogctl-ci",
       "clientRoles": {
         "opendatahub-catalog": [
+          "pipeline-author"
+        ]
+      }
+    },
+    {
+      "username": "service-account-opendatahub-catalog-pipelines",
+      "enabled": true,
+      "serviceAccountClientId": "opendatahub-catalog-pipelines",
+      "clientRoles": {
+        "opendatahub-catalog": [
+          "catalog-automation"
+        ]
+      }
+    },
+    {
+      "username": "service-account-opendatahub-catalog-projection",
+      "enabled": true,
+      "serviceAccountClientId": "opendatahub-catalog-projection",
+      "clientRoles": {
+        "opendatahub-catalog": [
+          "catalog-automation"
+        ]
+      }
+    },
+    {
+      "username": "service-account-opendatahub-catalog-orchestrator",
+      "enabled": true,
+      "serviceAccountClientId": "opendatahub-catalog-orchestrator"
+    },
+    {
+      "username": "service-account-opendatahub-catalog-seed",
+      "enabled": true,
+      "serviceAccountClientId": "opendatahub-catalog-seed",
+      "clientRoles": {
+        "opendatahub-catalog": [
+          "catalog-editor",
           "pipeline-author"
         ]
       }
