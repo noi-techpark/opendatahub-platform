@@ -291,7 +291,9 @@
       "type": "Tipo",
       "completeness": "Completezza",
       "distinct": "Valori distinti",
-      "description": "Descrizione"
+      "null": "nulli",
+      "showAll": "Mostra tutti i {count} campi",
+      "showFewer": "Mostra meno campi"
     },
     "live": {
       "title": "Esempio dal vivo",

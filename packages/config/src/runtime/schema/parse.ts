@@ -59,6 +59,14 @@ export function parseConfig(raw: unknown): AppConfig {
     origin,
   )
 
+  const mapStyleUrl =
+    typeof input.mapStyleUrl === 'string' && input.mapStyleUrl.trim() !== ''
+      ? urlField(input.mapStyleUrl, 'mapStyleUrl', issues, {
+          ...origin,
+          allowPath: true,
+        })
+      : undefined
+
   if (issues.length > 0) {
     throw new ConfigError(issues)
   }
@@ -70,5 +78,6 @@ export function parseConfig(raw: unknown): AppConfig {
     iamUrl,
     keycloak: { url, realm, clientId, issuer: `${url}/realms/${realm}` },
     appUrls: { discovery, console: consoleUrl, backoffice },
+    ...(mapStyleUrl ? { mapStyleUrl } : {}),
   }
 }

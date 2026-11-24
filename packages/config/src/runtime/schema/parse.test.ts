@@ -76,4 +76,37 @@ describe('parseConfig', () => {
       'environment',
     ])
   })
+
+  describe('the map style', () => {
+    const prod = secureConfig('prod', 'app')
+
+    it('is absent unless given, so an app without a map is unchanged', () => {
+      expect(parseConfig(prod)).not.toHaveProperty('mapStyleUrl')
+      expect(parseConfig({ ...prod, mapStyleUrl: '  ' })).not.toHaveProperty(
+        'mapStyleUrl',
+      )
+    })
+
+    it('keeps a normalised URL with its path', () => {
+      expect(
+        parseConfig({
+          ...prod,
+          mapStyleUrl: 'https://Tiles.example/styles/positron/',
+        }).mapStyleUrl,
+      ).toBe('https://tiles.example/styles/positron')
+    })
+
+    it('must be https outside the local environment and carry no query', () => {
+      expect(
+        issuesOf({ ...prod, mapStyleUrl: 'http://tiles.example/style' }),
+      ).toEqual(['mapStyleUrl'])
+      expect(
+        issuesOf({ ...prod, mapStyleUrl: 'https://tiles.example/s?key=1' }),
+      ).toEqual(['mapStyleUrl'])
+      expect(
+        parseConfig({ ...localConfig, mapStyleUrl: 'http://tiles.localhost/s' })
+          .mapStyleUrl,
+      ).toBe('http://tiles.localhost/s')
+    })
+  })
 })

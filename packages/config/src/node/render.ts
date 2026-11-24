@@ -53,8 +53,9 @@ export function renderConfigFromEnv(env: Env): string {
 
 /**
  * The nginx include with the Content-Security-Policy of an app image. Two optional,
- * comma-separated lists widen it for apps that need more than the APIs: `OPENDATAHUB_MAP_URLS`
- * names the map servers of an app that shows a map, `OPENDATAHUB_CONNECT_URLS` other origins it
+ * comma-separated lists widen it for apps that need more than the APIs: the origin of
+ * `OPENDATAHUB_MAP_STYLE_URL` is always allowed for a map, `OPENDATAHUB_MAP_URLS` names further
+ * map servers (tiles, glyphs and sprites on other hosts), `OPENDATAHUB_CONNECT_URLS` other origins it
  * fetches from, such as the live feeds of the catalog.
  */
 export function renderCspFromEnv(env: Env): string {

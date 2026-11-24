@@ -33,14 +33,21 @@ export interface CspOptions {
 /**
  * The Content-Security-Policy of an app: its own files only, and the APIs, Keycloak and IAM it
  * talks to. The values come from the validated config, so one image serves every environment.
- * An app with a map also names its map servers, for data and images, and may start map workers
- * from blobs.
+ * An app with a map also names its map servers (the origin of `mapStyleUrl` and any in
+ * `mapUrls`), for data and images, and may start map workers from blobs.
  */
 export function contentSecurityPolicy(
-  config: Pick<AppConfig, 'catalogApiUrl' | 'iamUrl' | 'keycloak'>,
+  config: Pick<
+    AppConfig,
+    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl'
+  >,
   options: CspOptions = {},
 ): string {
-  const mapOrigins = [...new Set((options.mapUrls ?? []).map(originOf))]
+  const mapUrls = [
+    ...(config.mapStyleUrl ? [config.mapStyleUrl] : []),
+    ...(options.mapUrls ?? []),
+  ]
+  const mapOrigins = [...new Set(mapUrls.map(originOf))]
   const connectOrigins = (options.connectUrls ?? []).map(connectOriginOf)
   const keycloak = originOf(config.keycloak.url)
   const connect = [
@@ -71,7 +78,10 @@ export function contentSecurityPolicy(
 
 /** An nginx include that adds the policy to every response of the location that includes it. */
 export function cspInclude(
-  config: Pick<AppConfig, 'catalogApiUrl' | 'iamUrl' | 'keycloak'>,
+  config: Pick<
+    AppConfig,
+    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl'
+  >,
   options: CspOptions = {},
 ): string {
   return `add_header Content-Security-Policy "${contentSecurityPolicy(config, options)}" always;\n`

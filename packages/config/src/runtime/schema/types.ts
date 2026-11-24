@@ -12,6 +12,7 @@ export interface RawConfig {
   iamUrl?: unknown
   keycloak?: { url?: unknown; realm?: unknown; clientId?: unknown }
   appUrls?: { discovery?: unknown; console?: unknown; backoffice?: unknown }
+  mapStyleUrl?: unknown
 }
 
 export interface AppConfig {
@@ -34,4 +35,6 @@ export interface AppConfig {
     console: string
     backoffice: string
   }
+  /** Style JSON of the base map in apps that show one; absent means the design system's default. */
+  mapStyleUrl?: string
 }

@@ -104,12 +104,6 @@ test.describe('discovery on the local ecosystem', () => {
     await page.goto('/datasets')
     await page.getByRole('button', { name: 'Filter by area' }).click()
     const dialog = page.getByRole('dialog')
-    // The map attaches its drawing when its style has loaded and then redraws the area, so a
-    // value typed before that is replaced; wait for the map to settle.
-    await expect(dialog.locator('canvas').first()).toBeVisible()
-    await page
-      .waitForLoadState('networkidle', { timeout: 8000 })
-      .catch(() => {})
     await dialog.getByText('Enter coordinates').click()
     await dialog.getByLabel('West').fill('11.2')
     await dialog.getByLabel('South').fill('46.4')

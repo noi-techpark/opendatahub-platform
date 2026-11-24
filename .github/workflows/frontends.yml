@@ -6,11 +6,11 @@ on:
 
 # Inactive until the repository variable DEPLOY_ENABLED is 'true': the design system is a
 # `file:` dependency of a repository that has no remote yet, so nothing here can run before that.
-# test deploys from main, prod from the prod branch.
+# test deploys from main, prod from the prod branch. `check` runs over the whole workspace once; the
+# image and the two deploys are a matrix over the apps, each with its own image, values and
+# concurrency group. A new app is one more entry in each matrix and a folder in deploy/chart/.
 env:
   DESIGN_REPOSITORY: noi-techpark/opendatahub-design
-  APP: console
-  IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-console
   TAG: ${{ github.sha }}
 
 jobs:
@@ -45,6 +45,13 @@ jobs:
     runs-on: ubuntu-24.04
     needs: check
     if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/prod')
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [console, discovery]
+    env:
+      APP: ${{ matrix.app }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ matrix.app }}
     permissions:
       contents: read
       packages: write
@@ -89,8 +96,15 @@ jobs:
     runs-on: ubuntu-24.04
     if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     needs: [check, image]
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [console, discovery]
+    env:
+      APP: ${{ matrix.app }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ matrix.app }}
     environment: test
-    concurrency: deploy-test-console
+    concurrency: deploy-test-${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - name: Set the image in test.yaml
@@ -113,8 +127,15 @@ jobs:
     runs-on: ubuntu-24.04
     if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/prod'
     needs: [check, image]
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [console, discovery]
+    env:
+      APP: ${{ matrix.app }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ matrix.app }}
     environment: prod
-    concurrency: deploy-prod-console
+    concurrency: deploy-prod-${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - name: Set the image in prod.yaml

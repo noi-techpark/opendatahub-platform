@@ -291,7 +291,9 @@
       "type": "Type",
       "completeness": "Completeness",
       "distinct": "Distinct values",
-      "description": "Description"
+      "null": "null",
+      "showAll": "Show all {count} fields",
+      "showFewer": "Show fewer fields"
     },
     "live": {
       "title": "Live sample",

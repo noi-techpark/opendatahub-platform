@@ -104,14 +104,17 @@ with `no-cache`. The local compose service runs it read-only, like the cluster.
 Deployment is a Helm chart, `deploy/chart/opendatahub-frontend`, with one folder of values per app
 (`deploy/chart/console/test.yaml`, `prod.yaml`), the layout of the IAM chart; the values hold public
 configuration only; the chart has no defaults for an app, so a values file without the image, the
-host or the environment fails to render. `.github/workflows/frontends.yml` checks, builds the image
-on `main` and deploys it to test; `prod` promotes the image `main` built for that commit and never
-builds. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
+host or the environment fails to render. `.github/workflows/frontends.yml` checks the workspace
+once and then, for each app of its matrix (console, discovery), builds the image on `main` and
+deploys it to test; `prod` promotes the image `main` built for that commit and never builds. A new
+app is one more entry in the three matrices and a folder under `deploy/chart/`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
 
-Two optional variables widen the Content-Security-Policy of an app image beyond its APIs, each a
-comma-separated list of origins: `OPENDATAHUB_MAP_URLS` for the map style and tile servers of an app
-with a map (adds them to `connect-src` and `img-src`, and allows blob workers), and
-`OPENDATAHUB_CONNECT_URLS` for other origins it fetches from, which may start with `*.` (discovery
+`OPENDATAHUB_MAP_STYLE_URL` is optional: the style JSON of the base map of an app with a map. It
+reaches the app as `mapStyleUrl` of `getConfig()`, which hands it to `configureMap` of the design
+system, and its origin is allowed in the app's Content-Security-Policy (`connect-src` and `img-src`,
+and blob workers). Two more optional variables, each a comma-separated list of origins, widen the
+policy beyond that: `OPENDATAHUB_MAP_URLS` for map tiles, glyphs or sprites on other hosts, and
+`OPENDATAHUB_CONNECT_URLS` for other origins an app fetches from, which may start with `*.` (discovery
 reads live feeds of `https://*.opendatahub.com`). `OPENDATAHUB_INDEXABLE=true` in the values of
 production lets discovery, the only app that is indexed, say so in its `robots.txt`.
 
@@ -130,7 +133,8 @@ startup; a missing or invalid key throws an error that lists every one. URLs are
 segments; realm and client are plain identifiers. The file is rendered from
 `OPENDATAHUB_ENVIRONMENT`, `OPENDATAHUB_CATALOG_API_URL`, `OPENDATAHUB_IAM_URL`,
 `OPENDATAHUB_KEYCLOAK_URL`, `OPENDATAHUB_KEYCLOAK_REALM`, `OPENDATAHUB_KEYCLOAK_CLIENT_ID`,
-`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL` and `OPENDATAHUB_BACKOFFICE_URL` by
+`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL` and `OPENDATAHUB_BACKOFFICE_URL` (and the optional
+`OPENDATAHUB_MAP_STYLE_URL`) by
 `opendatahub-render-config [config.js path [robots.txt path]]` (`@opendatahub/config/node`; an app image runs it at start and it
 refuses to start on a bad environment). In the dev server the `openDataHubConfig()` Vite plugin of
 `@opendatahub/config/vite` serves the same file from those variables in `.env.local`. `badge` and

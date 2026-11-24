@@ -29,7 +29,3 @@ export const healthTones = {
   unreachable: 'danger',
   unknown: 'muted',
 } as const satisfies Record<Health, string>
-
-// The design system's `stretchedLink`, which it does not export: the link's box covers the card.
-export const stretchedLink =
-  "after:absolute after:inset-0 after:rounded-control after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"

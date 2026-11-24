@@ -26,7 +26,7 @@ env:
   OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.com
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.com
   # The base map of the area filter.
-  OPENDATAHUB_MAP_URLS: https://tiles.openfreemap.org
+  OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   # The live samples are read from the browser, from the catalog's OpenDataHub-served feeds.
   OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
   # The one app that may be indexed; the image default keeps every other app out.

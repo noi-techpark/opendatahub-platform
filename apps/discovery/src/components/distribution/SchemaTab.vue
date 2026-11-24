@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
-import { DataTable, TextInput, type DataTableColumn } from '@odh/design-system'
+import { SchemaTable, TextInput } from '@odh/design-system'
 import {
   filterRows,
   schemaRows,
@@ -12,49 +12,24 @@ import { useContentLanguage } from '../../composables/use-content-language.ts'
 
 const props = defineProps<{ schema: DistributionSchema }>()
 
+// Long schemas show this many rows and fold the rest behind "show all".
+const visibleRows = 40
+
 const { t } = useMessages()
 const { number } = useContentLanguage()
 const query = ref('')
 
 const rows = computed(() => schemaRows(props.schema.fields))
-const shown = computed(() =>
-  filterRows(rows.value, query.value).map((row) => ({
-    ...row,
-    distinct: number(row.distinctCount),
-  })),
-)
+const shown = computed(() => filterRows(rows.value, query.value))
 
-const columns = computed<DataTableColumn[]>(() => [
-  {
-    key: 'path',
-    label: t('discovery.distribution.schema.field'),
-    class: 'w-[30%]',
-    mobile: 'title',
-  },
-  {
-    key: 'type',
-    label: t('discovery.distribution.schema.type'),
-    class: 'w-[12%]',
-    mobile: 'meta',
-  },
-  {
-    key: 'fillPercentage',
-    label: t('discovery.distribution.schema.completeness'),
-    class: 'w-[18%]',
-    mobile: 'field',
-  },
-  {
-    key: 'distinct',
-    label: t('discovery.distribution.schema.distinct'),
-    class: 'w-[12%]',
-    mobile: 'meta',
-  },
-  {
-    key: 'description',
-    label: t('discovery.distribution.schema.description'),
-    mobile: 'field',
-  },
-])
+const labels = computed(() => ({
+  field: t('discovery.distribution.schema.field'),
+  type: t('discovery.distribution.schema.type'),
+  completeness: t('discovery.distribution.schema.completeness'),
+  distinct: t('discovery.distribution.schema.distinct'),
+  inspect: '',
+  null: t('discovery.distribution.schema.null'),
+}))
 </script>
 
 <template>
@@ -80,41 +55,19 @@ const columns = computed<DataTableColumn[]>(() => [
         <template #leading><Search /></template>
       </TextInput>
     </div>
-    <DataTable
+    <SchemaTable
       v-if="shown.length"
+      :fields="shown"
+      :inspectable="false"
+      :limit="visibleRows"
+      :labels="labels"
       :caption="t('discovery.distribution.schema.caption')"
-      row-key="path"
-      :columns="columns"
-      :rows="shown"
-    >
-      <template #cell-path="{ row }">
-        <span
-          class="text-body-sm break-all font-mono"
-          :style="{ paddingLeft: `${row.depth * 16}px` }"
-        >
-          {{ row.path }}
-        </span>
-      </template>
-      <template #cell-type="{ value }">
-        <span class="text-ink-muted">{{ value }}</span>
-      </template>
-      <template #cell-fillPercentage="{ row }">
-        <span class="flex items-center gap-3">
-          <span class="bg-line h-0.5 flex-1" aria-hidden="true">
-            <span
-              class="bg-accent block h-full"
-              :style="{ width: `${row.fillPercentage}%` }"
-            />
-          </span>
-          <span class="text-caption w-12 text-right">
-            {{ Math.round(row.fillPercentage * 10) / 10 }}%
-          </span>
-        </span>
-      </template>
-      <template #cell-description="{ value }">
-        <span class="text-ink-muted">{{ value }}</span>
-      </template>
-    </DataTable>
+      :show-all-label="
+        (total: number) =>
+          t('discovery.distribution.schema.showAll', { count: number(total) })
+      "
+      :show-fewer-label="t('discovery.distribution.schema.showFewer')"
+    />
     <p v-else class="text-body text-ink-muted">
       {{ t('discovery.distribution.schema.none', { query }) }}
     </p>

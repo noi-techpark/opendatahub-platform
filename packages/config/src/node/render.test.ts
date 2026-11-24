@@ -38,6 +38,19 @@ function evaluate(source: string): unknown {
 }
 
 describe('renderConfigFromEnv', () => {
+  it('carries the map style of an app with a map, and nothing for one without', () => {
+    expect(evaluate(renderConfigFromEnv(env))).not.toHaveProperty('mapStyleUrl')
+    const withMap = evaluate(
+      renderConfigFromEnv({
+        ...env,
+        OPENDATAHUB_MAP_STYLE_URL: 'https://tiles.example/styles/positron',
+      }),
+    )
+    expect(withMap).toMatchObject({
+      mapStyleUrl: 'https://tiles.example/styles/positron',
+    })
+  })
+
   it('writes a file that loadConfig accepts', () => {
     const config = parseConfig(evaluate(renderConfigFromEnv(env)))
     expect(config.environment).toBe('test')
