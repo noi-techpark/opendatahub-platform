@@ -51,7 +51,7 @@ packages/config              runtime config.js, validation, badge and robots
 packages/api                 clients and types generated from the catalog's and IAM's contracts
 packages/auth                OIDC session: framework-free core, Vue bindings under ./vue
 packages/identity            /v1/me, /v1/me/apps, /v1/me/access of IAM; roles per API client
-packages/ui-shell            the app frame, callback, not-found and error pages, the session-expired dialog
+packages/ui-shell            connects the design system's app shell (header, menus, pages, dialog) to session, identity and i18n
 packages/i18n                messages in en, it, de, locale negotiation shared with Keycloak, the login theme's messages; a leaf
 packages/catalog-ui          (later) catalog views and composables shared by the apps
 packages/widgets             (later) the dashboard widget library
@@ -125,6 +125,14 @@ Apps and `ui-shell` never hard-code user-facing text: every string is a message 
 the area it is used in; the `login` area is shared with the Keycloak theme, whose
 `messages_*.properties` are generated (`make theme`), never edited by hand. Design-system
 components hold no text of their own: they get it through props and slots.
+
+### Presentation and wiring
+
+What the person sees (the app frame, header, environment tag, user menu, language switch,
+session-expired dialog, notices, not-found and error pages) is a presentational component of
+`@odh/design-system`: strings as props, data as props, intents as events, no dependency on auth,
+IAM, vue-i18n or these packages. `ui-shell` and the apps only connect it: translated text, session,
+identity, locale and handlers. A visual change to the frame is made in `opendatahub-design`, not here.
 
 ## 3. Conventions
 

@@ -21,13 +21,11 @@ function shell(
   context: Harness,
   config: { badge: 'LOCAL' | 'TEST' | null } = { badge: null },
 ) {
-  const navigate = vi.fn<(url: string) => void>()
   const wrapper = context.mountShell(AppShell, {
     appName: 'Console',
     config: { ...config, iamUrl },
-    navigate,
   })
-  return { wrapper, navigate }
+  return { wrapper }
 }
 
 async function openMenu(wrapper: VueWrapper) {
@@ -40,11 +38,37 @@ async function openMenu(wrapper: VueWrapper) {
 
 describe('the environment badge', () => {
   it.each([
-    ['LOCAL', 'Local'],
-    ['TEST', 'Test'],
+    ['LOCAL', 'LOCAL'],
+    ['TEST', 'TESTING'],
   ] as const)('shows %s', (badge, text) => {
     const { wrapper } = shell(harness(), { badge })
-    expect(wrapper.get('[data-testid="environment-badge"]').text()).toBe(text)
+    expect(wrapper.get('[data-testid="environment-badge"]').text()).toBe(
+      `Environment: ${text}`,
+    )
+  })
+
+  it.each([
+    ['en', 'Environment'],
+    ['it', 'Ambiente'],
+    ['de', 'Umgebung'],
+  ])(
+    'keeps the environment name in capitals and untranslated in %s',
+    (language, label) => {
+      const { wrapper } = shell(harness({ languages: [language] }), {
+        badge: 'TEST',
+      })
+      const badge = wrapper.get('[data-testid="environment-badge"]')
+      expect(badge.text()).toBe(`${label}: TESTING`)
+      expect(badge.get('.sr-only').text()).toBe(`${label}:`)
+    },
+  )
+
+  it('sits in the header right after the wordmark', () => {
+    const { wrapper } = shell(harness(), { badge: 'TEST' })
+    const badge = wrapper.get('header [data-testid="environment-badge"]')
+    expect(wrapper.get('header a').element.nextElementSibling).toBe(
+      badge.element,
+    )
   })
 
   it('is absent in production', () => {
@@ -128,9 +152,9 @@ describe('a signed-in person', () => {
     expect(wrapper.get('[data-testid="user-name"]').text()).toBe('editor')
   })
 
-  it('opens a menu with their tools, the account and sign-out', async () => {
+  it('opens a menu with their tools as links, the account and sign-out', async () => {
     const context = harness()
-    const { wrapper, navigate } = shell(context)
+    const { wrapper } = shell(context)
     await context.signInAs(edda)
     await vi.waitFor(() => expect(wrapper.text()).toContain('Edda Editor'))
 
@@ -141,17 +165,15 @@ describe('a signed-in person', () => {
       'Sign out',
     ])
 
-    items[0]!.click()
-    expect(navigate).toHaveBeenCalledWith(catalogTool.url)
+    expect(items[0]!.getAttribute('href')).toBe(catalogTool.url)
   })
 
-  it('goes to the account page of IAM from the menu', async () => {
+  it('links to the account page of IAM from the menu', async () => {
     const context = harness()
-    const { wrapper, navigate } = shell(context)
+    const { wrapper } = shell(context)
     await context.signInAs(edda)
     const items = await openMenu(wrapper)
-    items[1]!.click()
-    expect(navigate).toHaveBeenCalledWith(iamUrl)
+    expect(items[1]!.getAttribute('href')).toBe(iamUrl)
   })
 
   it('signs out from the menu', async () => {

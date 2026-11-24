@@ -11,7 +11,6 @@ function controls(context: ReturnType<typeof harness>) {
   return context.mountShell(UserControls, {
     placement: 'menu',
     config: { iamUrl },
-    navigate: vi.fn(),
   })
 }
 

@@ -2,23 +2,23 @@
 
 The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run in.
 
-| Path                         | Holds                                                                      | Status                             |
-| ---------------------------- | -------------------------------------------------------------------------- | ---------------------------------- |
-| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                           | planned, step 6                    |
-| `apps/console`               | the user's private area (`console.opendatahub.com`)                        | here (frame, overview placeholder) |
-| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)                  | planned, step 6                    |
-| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site                     | planned, step 6                    |
-| `packages/config`            | runtime `config.js`, its validation, environment badge                     | here                               |
-| `packages/api`               | clients and types generated from the catalog's and IAM's contracts         | here                               |
-| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings         | here                               |
-| `packages/identity`          | the signed-in user, their tools and roles from IAM                         | here                               |
-| `packages/typescript-config` | shared tsconfig bases                                                      | here                               |
-| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages           | here                               |
-| `packages/ui-shell`          | the app frame, callback, not-found and error pages, session-expired dialog | here                               |
-| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text         | here                               |
-| `packages/catalog-ui`        | catalog views and composables shared by the apps                           | planned, step 6                    |
-| `packages/widgets`           | the dashboard widget library                                               | planned, step 9                    |
-| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx           | here                               |
+| Path                         | Holds                                                                | Status                             |
+| ---------------------------- | -------------------------------------------------------------------- | ---------------------------------- |
+| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | planned, step 6                    |
+| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (frame, overview placeholder) |
+| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | planned, step 6                    |
+| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | planned, step 6                    |
+| `packages/config`            | runtime `config.js`, its validation, environment badge               | here                               |
+| `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                               |
+| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings   | here                               |
+| `packages/identity`          | the signed-in user, their tools and roles from IAM                   | here                               |
+| `packages/typescript-config` | shared tsconfig bases                                                | here                               |
+| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages     | here                               |
+| `packages/ui-shell`          | connects the design system's app shell to session, identity and i18n | here                               |
+| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text   | here                               |
+| `packages/catalog-ui`        | catalog views and composables shared by the apps                     | planned, step 6                    |
+| `packages/widgets`           | the dashboard widget library                                         | planned, step 9                    |
+| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx     | here                               |
 
 The work plan is in `opendatahub-catalog/docs/workpackages/frontend-integration/plan.md`.
 The UI is built on `@odh/design-system` from `opendatahub-design`, which
@@ -178,20 +178,24 @@ the latter, never the Keycloak token. `createIdentity({ session, config })` bind
 session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 `@opendatahub/identity/vue`.
 
-**`@opendatahub/ui-shell`.** The app frame on `@odh/design-system`; its text is all `@opendatahub/i18n`
-(`shell` area). `AppShell` renders the skip link, the environment badge (`config.badge`: LOCAL,
-TEST, none in production), the header with the app name, the language switch and the user controls,
-the session's notices, the main region (inside an error boundary that clears when `resetKey`, the
-router's path, changes) and the session-expired dialog. A dismissed dialog leaves a banner with
-"Sign in again" until the person signs in or out. A switch of language that IAM did not accept is
-announced with a "Try again" button; the page keeps the language chosen. Tool links that are not
-`http:` or `https:` are dropped by `@opendatahub/identity`.
-Signed in, the controls show the name from `/v1/me` and a menu of the tools of `/v1/me/apps`, the
-account page and sign-out; anonymous visitors get a sign-in button. It calls `useLocaleSync`, the
-wiring described under `@opendatahub/i18n`. `NotFoundPage` and `ErrorPage` are for the router's
-catch-all route and for failures; `AuthCallbackPage` wraps `useAuthCallback()` and emits
-`signedIn(next)` and `signInRequired(next)` for the app's router to act on. The shell has no router
-dependency. The design system has no dark tokens yet, so the shell is light only, as the rules ask.
+**`@opendatahub/ui-shell`.** The connector between the design system's app shell and the platform.
+Everything you see lives in `@odh/design-system` (`AppShell`, `EnvironmentTag`, `UserMenu`,
+`LanguageSwitch`, `SessionExpired`, `SaveFailedNotice`, `NotFoundPage`, `ErrorPage`), which holds no
+text, no session and no i18n: it takes strings as props, tools and the person as data, and emits
+events. `ui-shell` feeds it translated text (`@opendatahub/i18n`, `shell` area), the environment tag
+(`config.badge`: LOCAL, TESTING, none in production, drawn in the header after the wordmark), the
+name from `/v1/me`, the tools of `/v1/me/apps` and the handlers for sign-in, sign-out and "Sign in
+again". It also owns the error boundary (cleared when `resetKey`, the router's path, changes), the
+session's notices, the auth failure codes mapped to messages and `AuthCallbackPage`. A dismissed
+session-expired dialog leaves a banner with "Sign in again" until the person signs in or out. A switch
+of language that IAM did not accept is announced with a "Try again" button; the page keeps the
+language chosen. Tool links that are not `http:` or `https:` are dropped by `@opendatahub/identity`
+and again by the design system. Signed in, the menu lists the tools as links, the account page and
+sign-out; anonymous visitors get a sign-in button. The connector calls `useLocaleSync`, the wiring
+described under `@opendatahub/i18n`. `NotFoundPage` and `ErrorPage` are for the router's catch-all
+route and for failures; `AuthCallbackPage` wraps `useAuthCallback()` and emits `signedIn(next)` and
+`signInRequired(next)` for the app's router to act on. The shell has no router dependency. The design
+system has no dark tokens yet, so the shell is light only, as the rules ask.
 
 ```vue
 <AppShell :app-name="t('shell.navigation.console')" :config="config">

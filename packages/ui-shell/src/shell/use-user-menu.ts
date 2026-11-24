@@ -1,16 +1,10 @@
 import { useSession, useSessionState } from '@opendatahub/auth/vue'
-import type { AppConfig } from '@opendatahub/config'
 import { useApps, useMe } from '@opendatahub/identity/vue'
 import { computed } from 'vue'
 import { initialsOf } from './initials.ts'
 
-export interface UserMenuOptions {
-  config: Pick<AppConfig, 'iamUrl'>
-  navigate: (url: string) => void
-}
-
 /** What the header shows about the person: name from IAM, their tools, and sign-in and sign-out. */
-export function useUserMenu({ config, navigate }: UserMenuOptions) {
+export function useUserMenu() {
   const session = useSession()
   const { signedIn, user } = useSessionState()
   const me = useMe()
@@ -25,7 +19,5 @@ export function useUserMenu({ config, navigate }: UserMenuOptions) {
     tools: computed(() => apps.data.value ?? []),
     signIn: () => session.signIn(),
     signOut: () => session.signOut(),
-    openAccount: () => navigate(config.iamUrl),
-    open: navigate,
   }
 }

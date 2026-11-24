@@ -20,7 +20,7 @@ test.describe('the console on the local ecosystem', () => {
       page.getByRole('heading', { level: 1, name: 'Welcome, Edda Editor' }),
     ).toBeVisible()
     await expect(page.getByTestId('user-name')).toHaveText('Edda Editor')
-    await expect(page.getByTestId('environment-badge')).toHaveText(/^local$/i)
+    await expect(page.getByTestId('environment-badge')).toHaveText(/local$/i)
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Catalog backoffice' }),
     ).toHaveAttribute('href', /backoffice\.localhost:8800\/catalog/)
@@ -143,7 +143,7 @@ test.describe('the console on the local ecosystem', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeVisible()
-    await expect(page.getByTestId('environment-badge')).toHaveText(/^local$/i)
+    await expect(page.getByTestId('environment-badge')).toHaveText(/local$/i)
   })
 
   test('serves robots.txt that disallows everything outside production', async ({

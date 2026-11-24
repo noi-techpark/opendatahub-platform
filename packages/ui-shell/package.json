@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The OpenDataHub app frame on the design system: header with environment badge, user menu and language switch, the callback, not-found and error pages, and the session-expired dialog.",
+  "description": "Connects the design system's app shell to the OpenDataHub session, identity and messages, and holds the callback page and the error boundary.",
   "exports": {
     ".": "./src/index.ts"
   },

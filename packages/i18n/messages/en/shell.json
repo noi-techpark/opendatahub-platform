@@ -1,8 +1,7 @@
 {
   "brand": "OpenDataHub",
   "environment": {
-    "local": "Local",
-    "test": "Test"
+    "label": "Environment"
   },
   "userMenu": {
     "label": "User menu",
