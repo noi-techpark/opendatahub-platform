@@ -1,0 +1,56 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "params.ratio.default",
+      "line": 5,
+      "column": 34,
+      "message": "default must be of type number, found null"
+    },
+    {
+      "path": "params.ratio.default",
+      "line": 5,
+      "column": 34,
+      "message": "number .inf is out of range; infinity and NaN are not values a flow can hold"
+    },
+    {
+      "path": "params.depth.default",
+      "line": 6,
+      "column": 34,
+      "message": "default must be of type number, found null"
+    },
+    {
+      "path": "params.depth.default",
+      "line": 6,
+      "column": 34,
+      "message": "number .nan is out of range; infinity and NaN are not values a flow can hold"
+    },
+    {
+      "path": "params.label.default",
+      "line": 7,
+      "column": 34,
+      "message": "default must be of type string, found null"
+    },
+    {
+      "path": "params.label.default",
+      "line": 7,
+      "column": 34,
+      "message": "text cannot contain a NUL character"
+    },
+    {
+      "path": "steps[0].when[0].greaterThan",
+      "line": 14,
+      "column": 44,
+      "message": "greaterThan must be a number, found null"
+    },
+    {
+      "path": "steps[0].when[0].greaterThan",
+      "line": 14,
+      "column": 44,
+      "message": "number -.inf is out of range; infinity and NaN are not values a flow can hold"
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

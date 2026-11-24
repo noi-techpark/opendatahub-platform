@@ -1,0 +1,44 @@
+{
+  "titles": {
+    "runs": "Läufe",
+    "run": "Flow-Lauf",
+    "bindings": "Bindungen",
+    "newBinding": "Neue Bindung",
+    "binding": "Bindung",
+    "flows": "Flows",
+    "newFlow": "Neuer Flow",
+    "flow": "Flow",
+    "editFlow": "Flow bearbeiten",
+    "distributions": "Distributionen",
+    "scripts": "Skripte",
+    "newScript": "Neues Skript",
+    "script": "Skript",
+    "editScript": "Skript bearbeiten"
+  },
+  "status": {
+    "run": {
+      "queued": "In der Warteschlange",
+      "running": "Läuft",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Abgebrochen"
+    },
+    "step": {
+      "pending": "Ausstehend",
+      "queued": "In der Warteschlange",
+      "running": "Läuft",
+      "waiting": "Wartet",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen",
+      "skipped": "Übersprungen",
+      "cancelled": "Abgebrochen"
+    }
+  },
+  "trigger": {
+    "schedule": "Zeitplan",
+    "after-run": "Nach einem Lauf",
+    "manual": "Manuell",
+    "test": "Test",
+    "retry": "Wiederholung"
+  }
+}

@@ -12,6 +12,7 @@ export interface RawConfig {
   iamUrl?: unknown
   keycloak?: { url?: unknown; realm?: unknown; clientId?: unknown }
   appUrls?: { discovery?: unknown; console?: unknown; backoffice?: unknown }
+  traceUrlTemplate?: unknown
 }
 
 export interface AppConfig {
@@ -34,4 +35,9 @@ export interface AppConfig {
     console: string
     backoffice: string
   }
+  /**
+   * Where the backoffice sends a person to look at a run's trace: an https URL with `{traceId}`
+   * and, optionally, `{spanId}`. Absent when the environment has no trace viewer.
+   */
+  traceUrlTemplate?: string
 }

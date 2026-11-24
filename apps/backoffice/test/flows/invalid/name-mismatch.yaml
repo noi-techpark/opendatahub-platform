@@ -1,0 +1,8 @@
+format: 1
+name: another-name
+target: distribution
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with: {url: "${distribution.accessURL}"}

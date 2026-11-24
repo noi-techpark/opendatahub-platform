@@ -1,0 +1,14 @@
+{
+  "valid": true,
+  "order": [
+    "fetch",
+    "summary"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "summary",
+      "via": "records"
+    }
+  ]
+}

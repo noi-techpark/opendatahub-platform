@@ -1,0 +1,142 @@
+format: 1
+name: netex
+description: Download a NeTEx publication, read it into entity files, apply the feed rules (validity, facts, layers), tile it, write the netex slice.
+params:
+  profile: {type: string, default: epip, description: "NeTEx profile that drives the parser: epip or it-l2."}
+  allFields: {type: boolean, default: false, description: Keep every simple leaf element the profile has no field for.}
+target: distribution
+concurrency: {runs: 1, steps: 3}
+steps:
+  # Writes the fetch slice (sourceVersion, modified) on every attempt; stops the run when nothing changed.
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with:
+      mediaType: ${distribution.mediaType}
+      compareWith: netex
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 1800
+
+  # One streaming pass over the zip, one entity file per type; knows no rule of any feed.
+  - id: read
+    kind: go
+    uses: netex.read
+    with:
+      snapshot: ${steps.fetch.outputs.snapshot}
+      profile: ${params.profile}
+      allFields: ${params.allFields}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 1800
+    resources: {memoryMB: 512, outputMB: 512}
+  # Counts per type, document and validity period of the entities that state one.
+  - id: census
+    kind: go
+    uses: query.sql
+    with:
+      inputs:
+        lines: ${steps.read.outputs.lines}
+        routes: ${steps.read.outputs.routes}
+        stop_places: ${steps.read.outputs.stop_places}
+        scheduled_stop_points: ${steps.read.outputs.scheduled_stop_points}
+        parkings: ${steps.read.outputs.parkings}
+        service_journeys: ${steps.read.outputs.service_journeys}
+      columns:
+        lines: {document: VARCHAR, valid_between_from: VARCHAR, valid_between_to: VARCHAR}
+        routes: {document: VARCHAR, valid_between_from: VARCHAR, valid_between_to: VARCHAR}
+        stop_places: {document: VARCHAR, valid_between_from: VARCHAR, valid_between_to: VARCHAR}
+        scheduled_stop_points: {document: VARCHAR, valid_between_from: VARCHAR, valid_between_to: VARCHAR}
+        parkings: {document: VARCHAR, valid_between_from: VARCHAR, valid_between_to: VARCHAR}
+        service_journeys: {document: VARCHAR, valid_between_from: VARCHAR, valid_between_to: VARCHAR}
+      sql: |
+        WITH counted AS (
+          SELECT 'lines' AS kind, * FROM lines
+          UNION ALL SELECT 'routes', * FROM routes
+          UNION ALL SELECT 'stop_places', * FROM stop_places
+          UNION ALL SELECT 'scheduled_stop_points', * FROM scheduled_stop_points
+          UNION ALL SELECT 'parkings', * FROM parkings
+          UNION ALL SELECT 'service_journeys', * FROM service_journeys
+        )
+        SELECT kind, document, valid_between_from AS valid_from, valid_between_to AS valid_to, count(*)::INTEGER AS n
+        FROM counted
+        GROUP BY ALL
+        ORDER BY kind, document, valid_from, valid_to
+      memoryMB: 512
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 900
+    resources: {memoryMB: 768}
+  # The feed's rules: validity, facts, which entities become which layers.
+  - id: rules
+    kind: script
+    uses: netex.rules
+    with:
+      frames: ${steps.read.outputs.frames}
+      census: ${steps.census.outputs.result}
+      stop_places: ${steps.read.outputs.stop_places}
+      scheduled_stop_points: ${steps.read.outputs.scheduled_stop_points}
+      parkings: ${steps.read.outputs.parkings}
+      service_links: ${steps.read.outputs.service_links}
+    outputs:
+      layers: {type: list, description: "The layers geo.features builds, in order."}
+      stop_places: {type: file, description: One entity per stop place with a position.}
+      stops: {type: file, description: One entity per scheduled stop point with a position.}
+      parkings: {type: file, description: One entity per parking with a position.}
+      service_links: {type: file, description: One entity per service link with a line.}
+      facts: {type: list, description: "Counts, frames and validity."}
+      temporal: {type: object, description: "start and end of the validity; empty when the publication states none."}
+      recordCount: {type: integer, description: Service journeys.}
+      warnings: {type: list, description: "What was skipped, as a reason for a partial slice; empty otherwise."}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 900
+    resources: {memoryMB: 256, cpuSeconds: 300, outputMB: 256}
+  - id: features
+    kind: go
+    uses: geo.features
+    with:
+      entities:
+        stop_places: ${steps.rules.outputs.stop_places}
+        stops: ${steps.rules.outputs.stops}
+        parkings: ${steps.rules.outputs.parkings}
+        service_links: ${steps.rules.outputs.service_links}
+      layers: ${steps.rules.outputs.layers}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 900
+    resources: {memoryMB: 256, outputMB: 256}
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.features.outputs.features}"}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 1800
+    resources: {memoryMB: 1024}
+  - id: tiles
+    kind: builtin
+    uses: geo.ingest
+    when:
+      - {field: distribution.nature, notIn: [realtime]}
+      - {field: steps.features.outputs.featureCount, greaterThan: 0}
+    with:
+      version: ${run.id}
+      features: ${steps.features.outputs.features}
+    retry: {maxAttempts: 2, backoffSeconds: 30}
+    timeoutSeconds: 3600
+
+  # Records the run in the netex slice: ok or partial on success, failed with the error otherwise, nothing
+  # when fetch stopped the run.
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    with:
+      slice: netex
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      recordCount: ${steps.rules.outputs.recordCount}
+      temporal: ${steps.rules.outputs.temporal}
+      facts: ${steps.rules.outputs.facts}
+      geometry: ${steps.summary.outputs.geometry}
+      preview: ${steps.tiles.outputs.preview}
+      warnings:
+        - ${steps.rules.outputs.warnings}
+        - ${steps.tiles.outputs.warnings}
+    retry: {maxAttempts: 3, backoffSeconds: 30}

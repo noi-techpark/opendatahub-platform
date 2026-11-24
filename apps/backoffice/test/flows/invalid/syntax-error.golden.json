@@ -1,0 +1,10 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "",
+      "line": 4,
+      "message": "yaml: line 4: did not find expected '-' indicator"
+    }
+  ]
+}

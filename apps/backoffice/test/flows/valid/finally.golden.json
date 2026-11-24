@@ -1,0 +1,35 @@
+{
+  "valid": true,
+  "order": [
+    "fetch",
+    "summary",
+    "write",
+    "after-write"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "summary",
+      "via": "records"
+    },
+    {
+      "from": "fetch",
+      "to": "write",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "summary",
+      "to": "write",
+      "via": "geometry"
+    },
+    {
+      "from": "fetch",
+      "to": "after-write",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "write",
+      "to": "after-write"
+    }
+  ]
+}

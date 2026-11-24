@@ -1,0 +1,14 @@
+format: 1
+name: bad-numbers-and-text
+target: distribution
+params:
+  ratio: {type: number, default: .inf}
+  depth: {type: number, default: .nan}
+  label: {type: string, default: "a\0b"}
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with: {url: "${distribution.accessURL}"}
+    when:
+      - {field: params.ratio, greaterThan: -.inf}

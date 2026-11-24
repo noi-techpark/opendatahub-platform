@@ -1,0 +1,44 @@
+{
+  "titles": {
+    "runs": "Esecuzioni",
+    "run": "Esecuzione del flusso",
+    "bindings": "Associazioni",
+    "newBinding": "Nuova associazione",
+    "binding": "Associazione",
+    "flows": "Flussi",
+    "newFlow": "Nuovo flusso",
+    "flow": "Flusso",
+    "editFlow": "Modifica flusso",
+    "distributions": "Distribuzioni",
+    "scripts": "Script",
+    "newScript": "Nuovo script",
+    "script": "Script",
+    "editScript": "Modifica script"
+  },
+  "status": {
+    "run": {
+      "queued": "In coda",
+      "running": "In corso",
+      "succeeded": "Riuscita",
+      "failed": "Non riuscita",
+      "cancelled": "Annullata"
+    },
+    "step": {
+      "pending": "In attesa",
+      "queued": "In coda",
+      "running": "In corso",
+      "waiting": "In attesa",
+      "succeeded": "Riuscito",
+      "failed": "Non riuscito",
+      "skipped": "Saltato",
+      "cancelled": "Annullato"
+    }
+  },
+  "trigger": {
+    "schedule": "Pianificazione",
+    "after-run": "Dopo un'esecuzione",
+    "manual": "Manuale",
+    "test": "Prova",
+    "retry": "Nuovo tentativo"
+  }
+}

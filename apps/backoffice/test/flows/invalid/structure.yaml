@@ -1,0 +1,26 @@
+format: 2
+name: Structure
+target: everything
+colour: blue
+concurrency: {runs: 0, steps: 100}
+steps:
+  - id: Fetch
+    kind: shell
+    uses: fetch.download
+    timeoutSeconds: 0
+    retry: {maxAttempts: 3}
+    resources: {memoryMB: 99999, cpuSeconds: 1.5}
+    unknown: true
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    name: 5
+    with: [url]
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with:
+      url: ${distribution.accessURL}
+      url: duplicate
+  - kind: builtin
+    uses: fetch.download

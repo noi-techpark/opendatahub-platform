@@ -1,0 +1,11 @@
+format: 1
+name: multi-document
+target: distribution
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with: {url: "${distribution.accessURL}"}
+---
+format: 1
+name: second

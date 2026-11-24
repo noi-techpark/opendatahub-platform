@@ -1,0 +1,9 @@
+format: 1
+name: retry-bounds
+target: distribution
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with: {url: "${distribution.accessURL}"}
+    retry: {maxAttempts: 2147483647, backoffSeconds: 2147483647}

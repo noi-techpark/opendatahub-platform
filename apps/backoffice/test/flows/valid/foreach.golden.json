@@ -1,0 +1,42 @@
+{
+  "valid": true,
+  "order": [
+    "discover",
+    "feed",
+    "read",
+    "counts",
+    "write"
+  ],
+  "edges": [
+    {
+      "from": "discover",
+      "to": "feed",
+      "via": "feeds"
+    },
+    {
+      "from": "discover",
+      "to": "read",
+      "via": "feeds"
+    },
+    {
+      "from": "feed",
+      "to": "read",
+      "via": "snapshot"
+    },
+    {
+      "from": "read",
+      "to": "counts",
+      "via": "stations"
+    },
+    {
+      "from": "discover",
+      "to": "write",
+      "via": "discoveryVersion"
+    },
+    {
+      "from": "counts",
+      "to": "write",
+      "via": "row"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "on[0].afterRun.flows[0]",
+      "line": 6,
+      "column": 24,
+      "message": "a flow cannot run after itself"
+    },
+    {
+      "path": "on[1].afterRun.flows",
+      "line": 7,
+      "column": 23,
+      "message": "flows must name at least one flow"
+    },
+    {
+      "path": "on[2].afterRun",
+      "line": 8,
+      "column": 15,
+      "message": "missing required field \"flows\""
+    },
+    {
+      "path": "on[3]",
+      "line": 9,
+      "column": 5,
+      "message": "missing required field \"afterRun\""
+    },
+    {
+      "path": "on[3].other",
+      "line": 9,
+      "column": 5,
+      "message": "unknown field \"other\""
+    },
+    {
+      "path": "params.Bad-Name",
+      "line": 11,
+      "column": 3,
+      "message": "param name \"Bad-Name\" must start with a letter and use letters, digits and underscores"
+    },
+    {
+      "path": "params.weird.type",
+      "line": 12,
+      "column": 17,
+      "message": "a param cannot be a file"
+    },
+    {
+      "path": "params.unknown.type",
+      "line": 13,
+      "column": 19,
+      "message": "type must be one of string, integer, number, boolean, list, object, found \"dictionary\""
+    },
+    {
+      "path": "params.count.default",
+      "line": 14,
+      "column": 35,
+      "message": "default must be of type integer, found a number"
+    },
+    {
+      "path": "params.mode.default",
+      "line": 15,
+      "column": 33,
+      "message": "default is not one of the enum values"
+    },
+    {
+      "path": "params.flag.enum[1]",
+      "line": 16,
+      "column": 38,
+      "message": "enum value must be of type boolean, found a number"
+    },
+    {
+      "path": "steps[0].when[0].field",
+      "line": 22,
+      "column": 17,
+      "message": "${distribution.nature}: a dataset flow has no distribution"
+    },
+    {
+      "path": "steps[0].with.dataset",
+      "line": 23,
+      "column": 21,
+      "message": "${distribution.id}: a dataset flow has no distribution"
+    }
+  ],
+  "order": [
+    "inputs"
+  ]
+}

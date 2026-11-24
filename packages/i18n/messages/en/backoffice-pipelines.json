@@ -1,0 +1,44 @@
+{
+  "titles": {
+    "runs": "Runs",
+    "run": "Flow run",
+    "bindings": "Bindings",
+    "newBinding": "New binding",
+    "binding": "Binding",
+    "flows": "Flows",
+    "newFlow": "New flow",
+    "flow": "Flow",
+    "editFlow": "Edit flow",
+    "distributions": "Distributions",
+    "scripts": "Scripts",
+    "newScript": "New script",
+    "script": "Script",
+    "editScript": "Edit script"
+  },
+  "status": {
+    "run": {
+      "queued": "Queued",
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "step": {
+      "pending": "Pending",
+      "queued": "Queued",
+      "running": "Running",
+      "waiting": "Waiting",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "cancelled": "Cancelled"
+    }
+  },
+  "trigger": {
+    "schedule": "Schedule",
+    "after-run": "After a run",
+    "manual": "Manual",
+    "test": "Test",
+    "retry": "Retry"
+  }
+}

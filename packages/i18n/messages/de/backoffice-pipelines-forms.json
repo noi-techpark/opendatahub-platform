@@ -1,0 +1,378 @@
+{
+  "forms": {
+    "required": "{label} (erforderlich)",
+    "error": "Fehler",
+    "remove": "Entfernen",
+    "yamlError": "das YAML enthält einen Fehler: {message}",
+    "locked": "Das Formular ist schreibgeschützt, bis dies im YAML behoben ist: {reason}.",
+    "itemOf": "{name} (das Element)",
+    "defaultFrom": "aus {source} · {name}",
+    "source": {
+      "distribution": "Distribution",
+      "dataset": "Dataset",
+      "params": "Einstellungen",
+      "run": "Lauf",
+      "item": "Element"
+    },
+    "refGroup": {
+      "item": "Element der Liste",
+      "upstream": "Schritte vor diesem",
+      "other": "Andere Schritte (dieser Schritt wartet dann auf sie)",
+      "distribution": "Distribution",
+      "dataset": "Dataset",
+      "params": "Flow-Einstellungen",
+      "run": "Dieser Lauf"
+    },
+    "category": {
+      "fetch": "Abrufen",
+      "read": "Lesen und umwandeln",
+      "query": "Abfragen",
+      "script": "Skript",
+      "layers": "Kartenebenen",
+      "write": "Schreiben"
+    },
+    "literal": {
+      "wholeNumber": "Geben Sie eine ganze Zahl ein.",
+      "number": "Geben Sie eine Zahl ein.",
+      "boolean": "Wählen Sie true oder false.",
+      "list": "Geben Sie eine Liste ein, zum Beispiel {example}.",
+      "object": "Geben Sie ein Objekt ein, zum Beispiel {example}.",
+      "file": "Eine Datei wird nur als Referenz übergeben.",
+      "jsonText": "Geben Sie den Text als JSON ein.",
+      "jsonList": "Geben Sie eine Liste als JSON ein.",
+      "jsonObject": "Geben Sie ein Objekt als JSON ein.",
+      "jsonListOrObject": "Geben Sie eine Liste oder ein Objekt als JSON ein.",
+      "hintList": "Eine JSON-Liste, zum Beispiel {example}.",
+      "hintObject": "Ein JSON-Objekt, zum Beispiel {example}.",
+      "hintAny": "Zahlen sowie true und false behalten ihren Typ; setzen Sie Text in Anführungszeichen, damit er Text bleibt.",
+      "hintFile": "Eine Datei wird als Referenz übergeben: Wählen Sie stattdessen eine Ausgabe eines Schritts.",
+      "notSet": "Nicht gesetzt"
+    },
+    "number": {
+      "required": "Ein Wert ist erforderlich.",
+      "between": "Geben Sie eine Zahl zwischen {min} und {max} ein.",
+      "range": "{min} bis {max}",
+      "withUnit": "{label} ({unit})"
+    },
+    "reference": {
+      "choose": "Wert wählen",
+      "notOffered": "{path} (hier nicht angeboten)"
+    },
+    "picker": {
+      "use": "Einen Wert von anderswo für {label} verwenden",
+      "fit": "Passende Werte für {label}",
+      "none": "Vor diesem Schritt passt nichts. Geben Sie stattdessen einen Wert ein."
+    },
+    "step": {
+      "label": "Schritt {id}",
+      "missing": "Der Flow hat keinen Schritt \"{id}\".",
+      "waitsFor": "Wartet auf",
+      "advanced": "Erweitert",
+      "advancedHint": "Bedingungen, Wiederholung, erneute Versuche und Limits"
+    },
+    "identity": {
+      "name": "Name",
+      "nameHint": "Wird auf der Fläche angezeigt. Leer lassen, um den Namen des Schritttyps oder Skripts zu verwenden.",
+      "script": "Skript",
+      "scriptHint": "Der Name des Skripts, optional auf eine Revision festgelegt, etwa {example}.",
+      "uses": "Was dieser Schritt tut",
+      "unknown": "{uses} (unbekannt)"
+    },
+    "input": {
+      "yes": "Ja",
+      "no": "Nein",
+      "automatic": "automatisch",
+      "change": "{label} ändern",
+      "changeButton": "Ändern",
+      "stopUsing": "{value} für {label} nicht mehr verwenden",
+      "fileHint": "Eine Datei stammt aus einem Schritt: Ziehen Sie sie aus der Eingabespalte hierher oder nutzen Sie die Schaltfläche."
+    },
+    "inputs": {
+      "title": "Eingaben",
+      "none": "Dieser Schritt hat keine Eingaben.",
+      "optional": "Optional ({count})",
+      "addLabel": "Eingabe hinzufügen",
+      "addHint": "Der Name, unter dem das Skript sie liest.",
+      "addButton": "Eingabe hinzufügen",
+      "badName": "Ein Eingabename beginnt mit einem Buchstaben und besteht aus Buchstaben, Ziffern und Unterstrichen.",
+      "duplicate": "Der Schritt hat bereits eine Eingabe \"{name}\".",
+      "wrongType": "Das ist vom Typ {actual}, aber {label} erwartet {expected}."
+    },
+    "conditions": {
+      "whenTitle": "Nur ausführen, wenn",
+      "whenHint": "Alle Bedingungen müssen gelten, sonst wird der Schritt übersprungen.",
+      "stopTitle": "Lauf stoppen, wenn",
+      "stopHint": "Wird geprüft, nachdem der Schritt erfolgreich war. Gilt sie, werden die noch nicht gestarteten Schritte übersprungen.",
+      "rowWhen": "Bedingung {number}",
+      "rowStop": "Stopp-Bedingung {number}",
+      "add": "Bedingung hinzufügen"
+    },
+    "condition": {
+      "field": "{label}: Feld",
+      "operator": "{label}: Operator",
+      "value": "{label}: Wert",
+      "values": "{label}: Werte",
+      "problems": "{label}: Probleme",
+      "remove": "{label} entfernen",
+      "isSet": "Ja, er ist gesetzt",
+      "isNotSet": "Nein, er ist nicht gesetzt",
+      "choose": "Wert wählen",
+      "hintList": "Werte durch Kommas trennen.",
+      "hintNumber": "Eine Zahl.",
+      "chooseOne": "Wählen Sie einen von {choices}."
+    },
+    "operator": {
+      "equals": "ist gleich",
+      "notEquals": "ist ungleich",
+      "in": "ist einer von",
+      "notIn": "ist keiner von",
+      "exists": "ist gesetzt",
+      "greaterThan": "ist größer als",
+      "lessThan": "ist kleiner als"
+    },
+    "forEach": {
+      "title": "Für jedes Element wiederholen",
+      "label": "Diesen Schritt einmal für jeden Eintrag einer Liste ausführen",
+      "hint": "Jeder Eintrag hat eigene Versuche und Wiederholungen, und eine Wiederholung des Laufs führt nur die fehlgeschlagenen Einträge erneut aus. In den Eingaben und Bedingungen des Schritts steht der Eintrag unter dem unten gewählten Namen zur Verfügung. Die Ausgaben des Schritts werden zu Listen in der Reihenfolge der Einträge.",
+      "noList": "Kein früherer Schritt hat eine Listenausgabe zum Wiederholen. Fügen Sie zuerst den Schritt hinzu, der die Liste erzeugt.",
+      "list": "Liste",
+      "listHint": "Eine Listenausgabe eines früheren Schritts oder ein Listenparameter.",
+      "name": "Name des Elements",
+      "nameHint": "Wird als {plain} oder {field} in Eingaben und Bedingungen verwendet.",
+      "parallel": "Elemente gleichzeitig",
+      "parallelHint": "Leer verwendet {default}. Das Schrittlimit des Flows gilt weiterhin. {min} bis {max}.",
+      "longest": "Längste Liste",
+      "longestHint": "Eine längere Liste lässt den Schritt fehlschlagen, bevor ein Element läuft. Leer verwendet {default}. {min} bis {max}."
+    },
+    "finally": {
+      "title": "Wann er läuft",
+      "label": "Abschlussschritt: nach dem Ende aller anderen Schritte ausführen",
+      "hint": "Er läuft nach einem Erfolg, nach einem Fehler und nach einem Stopp, aber nicht nach einem Abbruch. Eingaben aus Schritten, die nicht erfolgreich waren, sind leer, und das Ergebnis des Laufs steht in seinen Bedingungen zur Verfügung. Andere Schritte können nicht auf ihn warten, und er kann keine Stopp-Bedingung haben. Der Schritt, der das Ergebnis des Flows speichert, ist ein Abschlussschritt, damit auch ein fehlgeschlagener Lauf festgehalten wird."
+    },
+    "limits": {
+      "seconds": "Sekunden",
+      "timeoutTitle": "Zeitlimit",
+      "timeout": "Zeitlimit des Schritts",
+      "timeoutHint": "Gezählt ab dem Veröffentlichen des Jobs. Leer verwendet {default}. {min} bis {max}.",
+      "retryTitle": "Wiederholung",
+      "retryLabel": "Erneut versuchen, wenn der Schritt fehlschlägt",
+      "attempts": "Versuche",
+      "attemptsHint": "Der erste Versuch eingeschlossen. {min} bis {max}.",
+      "backoff": "Wartezeit vor dem zweiten Versuch",
+      "backoffHint": "Verdoppelt sich mit jedem weiteren Versuch. {min} bis {max}.",
+      "resourcesTitle": "Ressourcenlimits",
+      "resourcesHint": "Leere Felder verwenden die Voreinstellungen des Workers; das Maximum des Workers begrenzt jedes Limit.",
+      "memory": "Speicher",
+      "cpu": "CPU-Zeit",
+      "processes": "Prozesse und Threads",
+      "output": "Ausgabedateien"
+    },
+    "params": {
+      "title": "Parameter",
+      "hint": "Werte, die eine Bindung oder ein manueller Lauf ändern kann. Ein Parameter ohne Standardwert ist erforderlich.",
+      "none": "Dieser Flow deklariert keine Parameter.",
+      "legend": "Parameter {name}",
+      "nameOf": "Name von {name}",
+      "typeOf": "Typ von {name}",
+      "defaultOf": "Standardwert von {name}",
+      "enumOf": "Erlaubte Werte von {name}",
+      "enumHint": "Einer pro Zeile. Leer erlaubt jeden Wert des Typs.",
+      "descriptionOf": "Beschreibung von {name}",
+      "descriptionHint": "Wird im Bindungsformular angezeigt.",
+      "remove": "Parameter {name} entfernen",
+      "newName": "Name des neuen Parameters",
+      "newType": "Typ des neuen Parameters",
+      "add": "Parameter hinzufügen",
+      "badName": "Ein Parametername beginnt mit einem Buchstaben und besteht aus Buchstaben, Ziffern und Unterstrichen.",
+      "badChoice": "Auswahl \"{choice}\": {reason}"
+    },
+    "settings": {
+      "label": "Flow-Einstellungen",
+      "description": "Beschreibung",
+      "descriptionHint": "Was der Flow tut, angezeigt in der Flow-Liste.",
+      "slice": "Art der Daten",
+      "sliceHint": "Welchen Teil des Eintrags einer Distribution der Flow schreibt, etwa content oder timeseries. Eine Kopie eines Flows gibt an, welchen Teil sie übernimmt.",
+      "ownName": "Der eigene Name des Flows",
+      "concurrency": "Parallelität",
+      "runs": "Läufe gleichzeitig",
+      "runsHint": "Aktive Läufe dieses Flows über alle Ziele; weitere warten in der Warteschlange. {min} bis {max}.",
+      "steps": "Schritte gleichzeitig",
+      "stepsHint": "Aktive Schrittläufe innerhalb eines Laufs, Schleifenelemente eingeschlossen. Leer verwendet {default}. {min} bis {max}."
+    },
+    "problems": {
+      "title": "Probleme",
+      "unavailable": "Die Prüfung ist nicht verfügbar: {reason}",
+      "checking": "Der Flow wird geprüft",
+      "none": "Keine Probleme",
+      "one": "1 Problem",
+      "many": "{count} Probleme",
+      "again": "{status}, erneute Prüfung läuft",
+      "flow": "Flow",
+      "atLine": "{path}, Zeile {line}",
+      "atColumn": "{path}, Zeile {line}, Spalte {column}"
+    }
+  },
+  "ndv": {
+    "fallbackTitle": "Schritt {id}",
+    "loadingOutputs": "Ausgaben werden geladen…",
+    "rewired": "{step} führt jetzt {script} aus.",
+    "blocked": {
+      "syntax": "Das YAML hat einen Syntaxfehler. Beheben Sie ihn vor dem Testen.",
+      "dataset": "Wählen Sie zuerst einen Lauf eines Datasets.",
+      "distribution": "Keine Distribution zum Testen: Testen Sie den Flow einmal und wählen Sie eine."
+    },
+    "target": {
+      "label": "Testen gegen",
+      "placeholder": "eine Distributions-ID",
+      "hint": "Probelauf: schreibt nichts. Schritte vor diesem verwenden den gewählten Lauf wieder."
+    },
+    "resize": {
+      "input": "Größe der Eingabespalte ändern",
+      "output": "Größe der Ausgabespalte ändern"
+    },
+    "header": {
+      "name": "Schrittname",
+      "id": "ID {id}",
+      "test": "Schritt testen",
+      "starting": "Wird gestartet…",
+      "previous": "Vorheriger Schritt",
+      "next": "Nächster Schritt",
+      "close": "Schließen",
+      "closeHint": "die Schrittdetails"
+    },
+    "map": {
+      "short": "Zuordnen",
+      "button": "{path} einem Parameter zuordnen",
+      "group": "Parameter, denen {path} zugeordnet werden kann",
+      "to": "{path} {target} zuordnen",
+      "noTargets": "Dieser Schritt hat keinen Parameter zum Zuordnen.",
+      "newInput": "eine neue Eingabe, benannt nach dem Feld",
+      "badName": "\"{name}\" kann kein Eingabename sein.",
+      "mapped": "{path} wurde {name} zugeordnet."
+    },
+    "view": {
+      "schema": "Schema",
+      "table": "Tabelle",
+      "json": "JSON"
+    },
+    "schema": {
+      "undeclared": "vom Schritt nicht deklariert",
+      "required": "erforderlich"
+    },
+    "shape": {
+      "inputs": "Eingaben",
+      "outputs": "Ausgaben",
+      "noInputs": "Keine angegeben.",
+      "noOutputs": "Keine deklariert."
+    },
+    "input": {
+      "title": "Eingabe",
+      "view": "Ansicht der Eingabe",
+      "previous": "vorherige",
+      "fromRun": "Werte aus Lauf {id}.",
+      "noRunSelected": "Es ist kein Lauf gewählt, daher wird gezeigt, was jeder Schritt liefert.",
+      "drag": "Ziehen Sie einen Wert auf eine Eingabe in der mittleren Spalte oder nutzen Sie Zuordnen.",
+      "startsFromFlow": "Vor diesem Schritt läuft nichts: Er beginnt beim Flow.",
+      "noOutputs": "Der Lauf hat für diesen Schritt keine Ausgaben aufgezeichnet.",
+      "notRun": "Dieser Schritt ist im gewählten Lauf nicht gelaufen.",
+      "declaredFollow": "Seine deklarierten Ausgaben:",
+      "noRun": "Noch keine Laufdaten. Die deklarierten Ausgaben:",
+      "declaredOf": "Deklarierte Ausgaben von {id}",
+      "noDeclared": "Der Schritt deklariert keine Ausgaben."
+    },
+    "params": {
+      "title": "Parameter",
+      "tabs": "Schrittparameter",
+      "parameters": "Parameter",
+      "script": "Skript",
+      "readOnly": "Die Einstellungen sind ohne die Rolle pipeline-author schreibgeschützt.",
+      "shapeHint": "Was das Skript erhält und liefert, wie dieser Schritt es deklariert.",
+      "showShape": "Deklarierte Ein- und Ausgaben anzeigen"
+    },
+    "output": {
+      "title": "Ausgabe",
+      "view": "Ansicht der Ausgabe",
+      "tabs": "Ausgabe des Schritts",
+      "tabOutput": "Ausgabe",
+      "tabLogs": "Logs",
+      "tabFiles": "Dateien",
+      "attempt": "Versuch {number}",
+      "reused": "Nicht erneut ausgeführt: Dieser Schritt hat die aufgezeichneten Ausgaben von Lauf",
+      "noOutputs": "Der Schritt hat keine Ausgaben aufgezeichnet.",
+      "noDataIn": "Dieser Schritt hat keine Daten in Lauf {id}.",
+      "noDataInStatus": "Dieser Schritt hat keine Daten in Lauf {id} ({status}).",
+      "noRunData": "Noch keine Laufdaten für diesen Schritt.",
+      "testToSee": "Testen Sie den Schritt, um seine Ausgabe zu sehen.",
+      "declared": "Deklarierte Ausgaben",
+      "filesAfterRun": "Dateien erscheinen, sobald der Schritt in einem Lauf gelaufen ist.",
+      "noFiles": "Der Schritt hat in diesem Lauf keine Dateien.",
+      "inputFiles": "Eingabedateien",
+      "outputFiles": "Ausgabedateien"
+    },
+    "card": {
+      "lines": "{count} Zeilen",
+      "expired": "Die Datei wurde freigegeben, nachdem die Ausgaben des Laufs abgelaufen waren.",
+      "needsOperator": "Stichproben erfordern die Rolle operator.",
+      "loading": "Die ersten Zeilen werden geladen…",
+      "truncated": "Gekürzt: Der Wert ist größer als 64 KiB.",
+      "fieldsOf": "Felder von {name}",
+      "noFields": "Keine Felder zum Auflisten.",
+      "asTable": "{name} als Tabelle",
+      "asJson": "{name} als JSON"
+    }
+  },
+  "testRun": {
+    "title": "Testlauf",
+    "whatToRun": "Was ausgeführt wird",
+    "sourceDraft": "Das YAML in diesem Editor, wie es jetzt ist",
+    "sourceStored": "Eine gespeicherte Revision",
+    "revision": "Revision",
+    "activeRevision": "Die aktive Revision",
+    "revisionOption": "Revision {revision}: {message}",
+    "distribution": "Distribution",
+    "distributionHint": "Vorschläge sind die Distributionen, auf die die Bindungen dieses Flows passen.",
+    "dataset": "Dataset",
+    "bindingApplies": "Die Bindungen führen diesen Flow hier in Revision {revision} mit den zusammengeführten Parametern aus.",
+    "bindingNone": "Keine Bindung wendet diesen Flow auf diese Distribution an; der Lauf verwendet die Standardwerte der Flow-Parameter.",
+    "wholeCatalog": "Dieser Flow läuft für den gesamten Katalog.",
+    "until": "Nach Schritt stoppen",
+    "untilAll": "Jeden Schritt ausführen",
+    "untilHint": "Der gewählte Schritt und alles, was er braucht, laufen; die übrigen werden übersprungen.",
+    "writes": "Schreibzugriffe",
+    "dry": "Probelauf: prüfen, was geschrieben würde, und nichts schreiben",
+    "dryCompact": "Probelauf: prüft, was geschrieben würde, und schreibt nichts.",
+    "forcedDry": "Ein Entwurfs-Flow oder ein Entwurfsskript kann nur als Probelauf laufen.",
+    "writesLikeReal": "Dieser Lauf schreibt wie ein echter Lauf in den Katalog.",
+    "reuse": {
+      "title": "Bearbeitungsschleife an einem Schritt",
+      "label": "Ausgaben eines früheren Laufs wiederverwenden",
+      "none": "Jeden Schritt ausführen",
+      "hint": "Ein Schritt, dessen Definition, Skript und Eingaben sich nicht geändert haben, übernimmt die in diesem Lauf aufgezeichneten Ausgaben, statt zu laufen. Ändern Sie ein Skript oder eine Eingabe, laufen nur dieser Schritt und die von ihm abhängigen. Ein schreibender Lauf darf nur den neuesten Lauf dieses Flows und Ziels wiederverwenden.",
+      "rerun": "Erneut ausführen, auch wenn sich nichts geändert hat",
+      "option": "{id}, {trigger}, {target}, {status}, {date}",
+      "optionLast": "{id}, {trigger} (der soeben erstellte Testlauf), {target}, {status}, {date}"
+    },
+    "scripts": "Skripte",
+    "script": {
+      "usedBy": "Verwendet von {steps}",
+      "mixed": "Die Schritte legen nicht alle dieselbe Revision fest; jeder läuft, wie er sie nennt",
+      "pinned": "Von den Schritten auf Revision {revision} festgelegt",
+      "default": "Die Revision, die ein Lauf verwendet: die in der Bindung festgelegte, sonst die aktive",
+      "draft": "Ungespeicherter Entwurf aus dem Skripteditor (bearbeitet ab Revision {revision})",
+      "revision": "Revision {revision}: {message}"
+    },
+    "changeSettings": "Einstellungen für diesen Lauf ändern",
+    "settingsJson": "Einstellungen als JSON",
+    "settingsHint": "Über die Parameter der Bindung des Ziels gelegt, zum Beispiel {example}.",
+    "jsonObject": "Geben Sie ein JSON-Objekt wie {example} ein.",
+    "jsonInvalid": "Das ist kein gültiges JSON: {reason}",
+    "missing": {
+      "distribution": "Wählen Sie die Distribution für den Lauf.",
+      "dataset": "Geben Sie das Dataset für den Lauf ein.",
+      "syntax": "Das YAML hat einen Syntaxfehler. Beheben Sie ihn, bevor Sie den Entwurf ausführen."
+    },
+    "starting": "Wird gestartet…",
+    "startDry": "Probelauf starten",
+    "start": "Testlauf starten"
+  }
+}

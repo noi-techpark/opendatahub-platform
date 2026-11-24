@@ -1,0 +1,26 @@
+format: 1
+name: slice-mismatch
+target: distribution
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with: {url: "${distribution.accessURL}"}
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    with:
+      slice: gtfs
+      sourceVersion: "${steps.fetch.outputs.sourceVersion}"
+  - id: shared
+    kind: builtin
+    uses: catalog.enhancement
+    with:
+      slice: fetch
+      sourceVersion: "${steps.fetch.outputs.sourceVersion}"
+  - id: schema
+    kind: builtin
+    uses: catalog.schema
+    with:
+      slice: fetch
+      sourceVersion: "${steps.fetch.outputs.sourceVersion}"

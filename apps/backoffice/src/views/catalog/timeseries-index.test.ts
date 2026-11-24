@@ -1,0 +1,114 @@
+import type { VueWrapper } from '@vue/test-utils'
+import { http, HttpResponse } from 'msw'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { server } from '../../../test/mocks/server.ts'
+import { mountApp, settle } from '../../../test/support.ts'
+
+let cleanup: (() => void) | undefined
+const requests: { method: string; url: string; body?: unknown }[] = []
+
+beforeEach(() => {
+  requests.length = 0
+  server.events.on('request:start', async ({ request }) => {
+    requests.push({
+      method: request.method,
+      url: new URL(request.url).pathname,
+      body:
+        request.method === 'POST'
+          ? await request
+              .clone()
+              .json()
+              .catch(() => undefined)
+          : undefined,
+    })
+  })
+})
+
+afterEach(() => {
+  cleanup?.()
+  cleanup = undefined
+  server.events.removeAllListeners()
+})
+
+async function open(path: string) {
+  const mounted = await mountApp(path)
+  cleanup = mounted.cleanup
+  await settle(8)
+  return mounted
+}
+
+function button(wrapper: VueWrapper, text: string) {
+  const found = wrapper
+    .findAll('button')
+    .find((item) => item.text().includes(text))
+  if (!found) throw new Error(`No button ${text}`)
+  return found
+}
+
+describe('timeseries index', () => {
+  it('shows the index status, its series count and the run history', async () => {
+    const { wrapper } = await open('/catalog/timeseries')
+    expect(wrapper.find('h1').text()).toContain('Timeseries index')
+    const status = wrapper
+      .findAll('section')
+      .find((item) => item.find('h2').text() === 'Status')!
+    expect(status.text()).toContain('20 Nov 2026')
+    expect(status.text()).toContain('7c2e4a1b9d0f…')
+    expect(status.text()).not.toContain('sha256:')
+    expect(status.text()).toContain('0193a4c2-7d1e-7b3a-9c41-00000000238d')
+    expect(
+      status
+        .findAll('button')
+        .some((item) => item.text() === 'Copy input hash'),
+    ).toBe(true)
+    const series = status
+      .findAll('dt')
+      .find((term) => term.text() === 'Series')!
+    expect(series.element.nextElementSibling!.textContent!.trim()).toMatch(
+      /^[1-9][\d,.]*$/,
+    )
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('Succeeded')
+    expect(rows[1]!.text()).toContain('catalog answered 503')
+  })
+
+  it('says the index is not built yet when the catalog answers 404', async () => {
+    server.use(
+      http.get('*/v1/admin/timeseries', () =>
+        HttpResponse.json(
+          { title: 'Not found', status: 404, detail: 'not built' },
+          { status: 404 },
+        ),
+      ),
+    )
+    const { wrapper } = await open('/catalog/timeseries')
+    const status = wrapper
+      .findAll('section')
+      .find((item) => item.find('h2').text() === 'Status')!
+    expect(status.text()).toContain('Not built yet')
+    expect(status.text()).not.toContain('Input hash')
+  })
+
+  it('rebuilds now, lists the new run and reports a rebuild already running', async () => {
+    const { wrapper } = await open('/catalog/timeseries')
+    await button(wrapper, 'Rebuild now').trigger('click')
+    await settle(8)
+    const post = requests.find((request) => request.method === 'POST')!
+    expect(post.url).toBe('/orchestrator/flow-runs')
+    expect(post.body).toEqual({ flow: 'timeseries-index', force: false })
+    expect(wrapper.text()).toContain('Rebuild queued.')
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows).toHaveLength(3)
+    expect(rows[0]!.text()).toContain('Queued')
+    expect(rows[0]!.text()).toContain('Manual')
+    expect(wrapper.text()).toContain('is in progress')
+
+    await button(wrapper, 'Rebuild now').trigger('click')
+    await settle(8)
+    expect(wrapper.text()).toContain(
+      'A rebuild is already running; it is listed below.',
+    )
+    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+  })
+})

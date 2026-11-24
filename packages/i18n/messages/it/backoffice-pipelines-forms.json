@@ -1,0 +1,378 @@
+{
+  "forms": {
+    "required": "{label} (obbligatorio)",
+    "error": "Errore",
+    "remove": "Rimuovi",
+    "yamlError": "il YAML contiene un errore: {message}",
+    "locked": "Il modulo è in sola lettura finché non si corregge il YAML: {reason}.",
+    "itemOf": "{name} (l'elemento)",
+    "defaultFrom": "da {source} · {name}",
+    "source": {
+      "distribution": "distribuzione",
+      "dataset": "dataset",
+      "params": "impostazioni",
+      "run": "esecuzione",
+      "item": "elemento"
+    },
+    "refGroup": {
+      "item": "Elemento dell'elenco",
+      "upstream": "Passi precedenti",
+      "other": "Altri passi (questo passo li attende)",
+      "distribution": "Distribuzione",
+      "dataset": "Dataset",
+      "params": "Impostazioni del flusso",
+      "run": "Questa esecuzione"
+    },
+    "category": {
+      "fetch": "Scarica",
+      "read": "Leggi e converti",
+      "query": "Interroga",
+      "script": "Script",
+      "layers": "Livelli della mappa",
+      "write": "Scrivi"
+    },
+    "literal": {
+      "wholeNumber": "Inserisci un numero intero.",
+      "number": "Inserisci un numero.",
+      "boolean": "Scegli true o false.",
+      "list": "Inserisci un elenco, ad esempio {example}.",
+      "object": "Inserisci un oggetto, ad esempio {example}.",
+      "file": "Un file si passa solo per riferimento.",
+      "jsonText": "Inserisci il testo come JSON.",
+      "jsonList": "Inserisci un elenco come JSON.",
+      "jsonObject": "Inserisci un oggetto come JSON.",
+      "jsonListOrObject": "Inserisci un elenco o un oggetto come JSON.",
+      "hintList": "Un elenco JSON, ad esempio {example}.",
+      "hintObject": "Un oggetto JSON, ad esempio {example}.",
+      "hintAny": "Numeri e true o false mantengono il tipo; racchiudi il testo tra virgolette per mantenerlo come testo.",
+      "hintFile": "Un file si passa per riferimento: scegli invece un output di un passo.",
+      "notSet": "Non impostato"
+    },
+    "number": {
+      "required": "Un valore è obbligatorio.",
+      "between": "Inserisci un numero tra {min} e {max}.",
+      "range": "da {min} a {max}",
+      "withUnit": "{label} ({unit})"
+    },
+    "reference": {
+      "choose": "Scegli un valore",
+      "notOffered": "{path} (non proposto qui)"
+    },
+    "picker": {
+      "use": "Usa un valore da altrove per {label}",
+      "fit": "Valori adatti a {label}",
+      "none": "Nulla prima di questo passo è adatto. Digita invece un valore."
+    },
+    "step": {
+      "label": "Passo {id}",
+      "missing": "Il flusso non ha un passo \"{id}\".",
+      "waitsFor": "Attende",
+      "advanced": "Avanzate",
+      "advancedHint": "condizioni, ripetizione, nuovi tentativi e limiti"
+    },
+    "identity": {
+      "name": "Nome",
+      "nameHint": "Mostrato sulla tela. Lascia vuoto per usare il nome del tipo di passo o dello script.",
+      "script": "Script",
+      "scriptHint": "Il nome dello script, facoltativamente fissato a una revisione come {example}.",
+      "uses": "Cosa fa questo passo",
+      "unknown": "{uses} (sconosciuto)"
+    },
+    "input": {
+      "yes": "Sì",
+      "no": "No",
+      "automatic": "automatico",
+      "change": "Cambia {label}",
+      "changeButton": "Cambia",
+      "stopUsing": "Smetti di usare {value} per {label}",
+      "fileHint": "Un file proviene da un passo: trascinalo qui dalla colonna Input o usa il pulsante."
+    },
+    "inputs": {
+      "title": "Input",
+      "none": "Questo passo non ha input.",
+      "optional": "Facoltativi ({count})",
+      "addLabel": "Aggiungi un input",
+      "addHint": "Il nome con cui lo script lo legge.",
+      "addButton": "Aggiungi input",
+      "badName": "Il nome di un input inizia con una lettera e usa lettere, cifre e trattini bassi.",
+      "duplicate": "Il passo ha già un input \"{name}\".",
+      "wrongType": "È di tipo {actual}, ma {label} richiede {expected}."
+    },
+    "conditions": {
+      "whenTitle": "Esegui solo quando",
+      "whenHint": "Tutte le condizioni devono essere vere, altrimenti il passo viene saltato.",
+      "stopTitle": "Interrompi l'esecuzione quando",
+      "stopHint": "Verificata dopo il successo del passo. Se è vera, i passi non ancora avviati vengono saltati.",
+      "rowWhen": "Condizione {number}",
+      "rowStop": "Condizione di arresto {number}",
+      "add": "Aggiungi condizione"
+    },
+    "condition": {
+      "field": "{label}: campo",
+      "operator": "{label}: operatore",
+      "value": "{label}: valore",
+      "values": "{label}: valori",
+      "problems": "{label}: problemi",
+      "remove": "Rimuovi {label}",
+      "isSet": "Sì, è impostato",
+      "isNotSet": "No, non è impostato",
+      "choose": "Scegli un valore",
+      "hintList": "Separa i valori con virgole.",
+      "hintNumber": "Un numero.",
+      "chooseOne": "Scegli uno tra {choices}."
+    },
+    "operator": {
+      "equals": "è uguale a",
+      "notEquals": "non è uguale a",
+      "in": "è uno tra",
+      "notIn": "non è nessuno tra",
+      "exists": "è impostato",
+      "greaterThan": "è maggiore di",
+      "lessThan": "è minore di"
+    },
+    "forEach": {
+      "title": "Ripeti per ogni elemento",
+      "label": "Esegui questo passo una volta per ogni voce di un elenco",
+      "hint": "Ogni voce ha i propri tentativi e nuovi tentativi, e un nuovo tentativo dell'esecuzione rieseguirà solo le voci non riuscite. Negli input e nelle condizioni del passo la voce è disponibile con il nome scelto qui sotto. Gli output del passo diventano elenchi nell'ordine delle voci.",
+      "noList": "Nessun passo precedente ha un output elenco su cui ripetere. Aggiungi prima il passo che produce l'elenco.",
+      "list": "Elenco",
+      "listHint": "Un output elenco di un passo precedente, o un parametro elenco.",
+      "name": "Nome dell'elemento",
+      "nameHint": "Usato come {plain} o {field} negli input e nelle condizioni.",
+      "parallel": "Elementi contemporaneamente",
+      "parallelHint": "Se vuoto usa {default}. Il limite di passi del flusso resta valido. Da {min} a {max}.",
+      "longest": "Elenco più lungo",
+      "longestHint": "Un elenco più lungo fa fallire il passo prima che parta qualsiasi elemento. Se vuoto usa {default}. Da {min} a {max}."
+    },
+    "finally": {
+      "title": "Quando viene eseguito",
+      "label": "Passo finale: viene eseguito dopo la fine di tutti gli altri passi",
+      "hint": "Viene eseguito dopo un successo, dopo un errore e dopo un arresto, ma non dopo un annullamento. Gli input dei passi non riusciti sono vuoti e l'esito dell'esecuzione è disponibile nelle sue condizioni. Gli altri passi non possono attenderlo e non può avere una condizione di arresto. Il passo che salva il risultato del flusso è un passo finale, così viene registrata anche un'esecuzione non riuscita."
+    },
+    "limits": {
+      "seconds": "secondi",
+      "timeoutTitle": "Timeout",
+      "timeout": "Timeout del passo",
+      "timeoutHint": "Conteggiato dalla pubblicazione del job. Se vuoto usa {default}. Da {min} a {max}.",
+      "retryTitle": "Nuovi tentativi",
+      "retryLabel": "Riprova quando il passo non riesce",
+      "attempts": "Tentativi",
+      "attemptsHint": "Compreso il primo tentativo. Da {min} a {max}.",
+      "backoff": "Attesa prima del secondo tentativo",
+      "backoffHint": "Raddoppiata a ogni tentativo successivo. Da {min} a {max}.",
+      "resourcesTitle": "Limiti di risorse",
+      "resourcesHint": "I campi vuoti usano i valori predefiniti del worker; il massimo del worker limita ogni valore.",
+      "memory": "Memoria",
+      "cpu": "Tempo CPU",
+      "processes": "Processi e thread",
+      "output": "File di output"
+    },
+    "params": {
+      "title": "Parametri",
+      "hint": "Valori che un'associazione o un'esecuzione manuale può cambiare. Un parametro senza valore predefinito è obbligatorio.",
+      "none": "Questo flusso non dichiara parametri.",
+      "legend": "Parametro {name}",
+      "nameOf": "Nome di {name}",
+      "typeOf": "Tipo di {name}",
+      "defaultOf": "Valore predefinito di {name}",
+      "enumOf": "Valori ammessi per {name}",
+      "enumHint": "Uno per riga. Se vuoto ammette qualsiasi valore del tipo.",
+      "descriptionOf": "Descrizione di {name}",
+      "descriptionHint": "Mostrata nel modulo dell'associazione.",
+      "remove": "Rimuovi il parametro {name}",
+      "newName": "Nome del nuovo parametro",
+      "newType": "Tipo del nuovo parametro",
+      "add": "Aggiungi parametro",
+      "badName": "Il nome di un parametro inizia con una lettera e usa lettere, cifre e trattini bassi.",
+      "badChoice": "Scelta \"{choice}\": {reason}"
+    },
+    "settings": {
+      "label": "Impostazioni del flusso",
+      "description": "Descrizione",
+      "descriptionHint": "Cosa fa il flusso, mostrata nell'elenco dei flussi.",
+      "slice": "Tipo di dati",
+      "sliceHint": "Quale parte del record di una distribuzione scrive il flusso, ad esempio content o timeseries. Una copia di un flusso indica quale parte rileva.",
+      "ownName": "Il nome del flusso stesso",
+      "concurrency": "Concorrenza",
+      "runs": "Esecuzioni contemporanee",
+      "runsHint": "Esecuzioni attive di questo flusso su tutti i target; le altre restano in coda. Da {min} a {max}.",
+      "steps": "Passi contemporanei",
+      "stepsHint": "Esecuzioni di passi attive in una esecuzione, elementi dei cicli inclusi. Se vuoto usa {default}. Da {min} a {max}."
+    },
+    "problems": {
+      "title": "Problemi",
+      "unavailable": "La validazione non è disponibile: {reason}",
+      "checking": "Controllo del flusso",
+      "none": "Nessun problema",
+      "one": "1 problema",
+      "many": "{count} problemi",
+      "again": "{status}, nuovo controllo in corso",
+      "flow": "flusso",
+      "atLine": "{path}, riga {line}",
+      "atColumn": "{path}, riga {line}, colonna {column}"
+    }
+  },
+  "ndv": {
+    "fallbackTitle": "Passo {id}",
+    "loadingOutputs": "Caricamento degli output…",
+    "rewired": "{step} ora esegue {script}.",
+    "blocked": {
+      "syntax": "Il YAML ha un errore di sintassi. Correggilo prima di provare.",
+      "dataset": "Seleziona prima un'esecuzione di un dataset.",
+      "distribution": "Nessuna distribuzione su cui provare: prova il flusso una volta e scegline una."
+    },
+    "target": {
+      "label": "Prova su",
+      "placeholder": "un id di distribuzione",
+      "hint": "Prova a vuoto: non scrive nulla. I passi precedenti riutilizzano l'esecuzione selezionata."
+    },
+    "resize": {
+      "input": "Ridimensiona la colonna degli input",
+      "output": "Ridimensiona la colonna degli output"
+    },
+    "header": {
+      "name": "Nome del passo",
+      "id": "id {id}",
+      "test": "Prova il passo",
+      "starting": "Avvio…",
+      "previous": "Passo precedente",
+      "next": "Passo successivo",
+      "close": "Chiudi",
+      "closeHint": "i dettagli del passo"
+    },
+    "map": {
+      "short": "Associa",
+      "button": "Associa {path} a un parametro",
+      "group": "Parametri a cui associare {path}",
+      "to": "Associa {path} a {target}",
+      "noTargets": "Questo passo non ha parametri a cui associare.",
+      "newInput": "un nuovo input con il nome del campo",
+      "badName": "\"{name}\" non può essere il nome di un input.",
+      "mapped": "{path} associato a {name}."
+    },
+    "view": {
+      "schema": "Schema",
+      "table": "Tabella",
+      "json": "JSON"
+    },
+    "schema": {
+      "undeclared": "non dichiarato dal passo",
+      "required": "obbligatorio"
+    },
+    "shape": {
+      "inputs": "Input",
+      "outputs": "Output",
+      "noInputs": "Nessuno indicato.",
+      "noOutputs": "Nessuno dichiarato."
+    },
+    "input": {
+      "title": "Input",
+      "view": "Vista dell'input",
+      "previous": "precedente",
+      "fromRun": "Valori dall'esecuzione {id}.",
+      "noRunSelected": "Nessuna esecuzione selezionata, quindi vengono mostrati i valori che ogni passo fornisce.",
+      "drag": "Trascina un valore su un input nella colonna centrale o usa Associa.",
+      "startsFromFlow": "Nulla viene eseguito prima di questo passo: parte dal flusso.",
+      "noOutputs": "L'esecuzione non ha registrato output per questo passo.",
+      "notRun": "Questo passo non è stato eseguito nell'esecuzione selezionata.",
+      "declaredFollow": "I suoi output dichiarati:",
+      "noRun": "Ancora nessun dato di esecuzione. Gli output dichiarati:",
+      "declaredOf": "Output dichiarati di {id}",
+      "noDeclared": "Il passo non dichiara output."
+    },
+    "params": {
+      "title": "Parametri",
+      "tabs": "Parametri del passo",
+      "parameters": "Parametri",
+      "script": "Script",
+      "readOnly": "Le impostazioni sono in sola lettura senza il ruolo pipeline-author.",
+      "shapeHint": "Cosa riceve e cosa fornisce lo script, come lo dichiara questo passo.",
+      "showShape": "Mostra input e output dichiarati"
+    },
+    "output": {
+      "title": "Output",
+      "view": "Vista dell'output",
+      "tabs": "Output del passo",
+      "tabOutput": "Output",
+      "tabLogs": "Log",
+      "tabFiles": "File",
+      "attempt": "Tentativo {number}",
+      "reused": "Non rieseguito: questo passo ha riutilizzato gli output registrati nell'esecuzione",
+      "noOutputs": "Il passo non ha registrato output.",
+      "noDataIn": "Questo passo non ha dati nell'esecuzione {id}.",
+      "noDataInStatus": "Questo passo non ha dati nell'esecuzione {id} ({status}).",
+      "noRunData": "Ancora nessun dato di esecuzione per questo passo.",
+      "testToSee": "Prova il passo per vederne l'output.",
+      "declared": "Output dichiarati",
+      "filesAfterRun": "I file compaiono dopo che il passo è stato eseguito in un'esecuzione.",
+      "noFiles": "Il passo non ha file in questa esecuzione.",
+      "inputFiles": "File di input",
+      "outputFiles": "File di output"
+    },
+    "card": {
+      "lines": "{count} righe",
+      "expired": "Il file è stato rilasciato alla scadenza degli output dell'esecuzione.",
+      "needsOperator": "Gli esempi richiedono il ruolo operator.",
+      "loading": "Caricamento delle prime righe…",
+      "truncated": "Troncato: il valore supera 64 KiB.",
+      "fieldsOf": "Campi di {name}",
+      "noFields": "Nessun campo da elencare.",
+      "asTable": "{name} come tabella",
+      "asJson": "{name} come JSON"
+    }
+  },
+  "testRun": {
+    "title": "Esecuzione di prova",
+    "whatToRun": "Cosa eseguire",
+    "sourceDraft": "Il YAML in questo editor, così com'è ora",
+    "sourceStored": "Una revisione salvata",
+    "revision": "Revisione",
+    "activeRevision": "La revisione attiva",
+    "revisionOption": "Revisione {revision}: {message}",
+    "distribution": "Distribuzione",
+    "distributionHint": "I suggerimenti sono le distribuzioni corrispondenti alle associazioni di questo flusso.",
+    "dataset": "Dataset",
+    "bindingApplies": "Le associazioni eseguono qui questo flusso alla revisione {revision} con i suoi parametri uniti.",
+    "bindingNone": "Nessuna associazione applica questo flusso a questa distribuzione; l'esecuzione usa i valori predefiniti dei parametri del flusso.",
+    "wholeCatalog": "Questo flusso viene eseguito per l'intero catalogo.",
+    "until": "Fermati dopo il passo",
+    "untilAll": "Esegui tutti i passi",
+    "untilHint": "Il passo scelto e tutto ciò che richiede vengono eseguiti; gli altri vengono saltati.",
+    "writes": "Scritture",
+    "dry": "Prova a vuoto: verifica cosa verrebbe scritto e non scrive nulla",
+    "dryCompact": "Prova a vuoto: verifica cosa verrebbe scritto e non scrive nulla.",
+    "forcedDry": "Un flusso in bozza o uno script in bozza può essere eseguito solo a vuoto.",
+    "writesLikeReal": "Questa esecuzione scrive nel catalogo come una vera.",
+    "reuse": {
+      "title": "Ciclo di modifica su un passo",
+      "label": "Riutilizza gli output di un'esecuzione precedente",
+      "none": "Esegui tutti i passi",
+      "hint": "Un passo la cui definizione, script e input non sono cambiati prende gli output registrati in quell'esecuzione invece di essere eseguito. Cambia uno script o un input e vengono eseguiti solo quel passo e quelli che ne dipendono. Un'esecuzione che scrive può riutilizzare solo l'ultima esecuzione di questo flusso e target.",
+      "rerun": "Riesegui anche se nulla è cambiato",
+      "option": "{id}, {trigger}, {target}, {status}, {date}",
+      "optionLast": "{id}, {trigger} (l'esecuzione di prova appena creata), {target}, {status}, {date}"
+    },
+    "scripts": "Script",
+    "script": {
+      "usedBy": "Usato da {steps}",
+      "mixed": "I passi non fissano tutti la stessa revisione; ognuno viene eseguito come la indica",
+      "pinned": "Fissata dai passi alla revisione {revision}",
+      "default": "La revisione usata da un'esecuzione: la fissazione dell'associazione, altrimenti quella attiva",
+      "draft": "Bozza non salvata dall'editor di script (modificata dalla revisione {revision})",
+      "revision": "Revisione {revision}: {message}"
+    },
+    "changeSettings": "Cambia le impostazioni per questa esecuzione",
+    "settingsJson": "Impostazioni come JSON",
+    "settingsHint": "Sovrapposte ai parametri dell'associazione del target, ad esempio {example}.",
+    "jsonObject": "Inserisci un oggetto JSON come {example}.",
+    "jsonInvalid": "Il JSON non è valido: {reason}",
+    "missing": {
+      "distribution": "Scegli la distribuzione su cui eseguire.",
+      "dataset": "Inserisci il dataset su cui eseguire.",
+      "syntax": "Il YAML ha un errore di sintassi. Correggilo prima di eseguire la bozza."
+    },
+    "starting": "Avvio…",
+    "startDry": "Avvia prova a vuoto",
+    "start": "Avvia esecuzione di prova"
+  }
+}

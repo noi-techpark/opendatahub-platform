@@ -77,3 +77,49 @@ describe('parseConfig', () => {
     ])
   })
 })
+
+describe('traceUrlTemplate', () => {
+  const grafana = 'https://grafana.example/explore?trace={traceId}'
+
+  it('is left out when unset, empty or blank', () => {
+    for (const traceUrlTemplate of [undefined, '', '  ']) {
+      const config = parseConfig({ ...localConfig, traceUrlTemplate })
+      expect(config).not.toHaveProperty('traceUrlTemplate')
+    }
+  })
+
+  it('keeps a template with {traceId} and the optional {spanId}', () => {
+    const traceUrlTemplate = `${grafana}&span={spanId}`
+    expect(
+      parseConfig({ ...secureConfig('prod', 'app'), traceUrlTemplate })
+        .traceUrlTemplate,
+    ).toBe(traceUrlTemplate)
+  })
+
+  it.each([
+    ['no {traceId}', 'https://grafana.example/explore'],
+    ['another placeholder', 'https://grafana.example/?t={traceId}&x={other}'],
+    ['a whitespace', 'https://grafana.example/?t={traceId} x'],
+    ['not a URL', 'grafana {traceId}'],
+    ['a scheme that is not http', 'ftp://grafana.example/{traceId}'],
+  ])('refuses a template with %s', (_name, traceUrlTemplate) => {
+    expect(issuesOf({ ...localConfig, traceUrlTemplate })).toEqual([
+      'traceUrlTemplate',
+    ])
+  })
+
+  it('requires https outside the local environment', () => {
+    expect(
+      issuesOf({
+        ...secureConfig('test', 'app'),
+        traceUrlTemplate: 'http://grafana.example/?t={traceId}',
+      }),
+    ).toEqual(['traceUrlTemplate'])
+    expect(
+      parseConfig({
+        ...localConfig,
+        traceUrlTemplate: 'http://grafana.localhost:3000/?t={traceId}',
+      }).traceUrlTemplate,
+    ).toBe('http://grafana.localhost:3000/?t={traceId}')
+  })
+})

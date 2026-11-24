@@ -1,0 +1,4 @@
+format: 1
+name: no-steps
+target: distribution
+steps: []

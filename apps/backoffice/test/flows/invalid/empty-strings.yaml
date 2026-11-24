@@ -1,0 +1,16 @@
+format: 1
+name: empty-strings
+target: distribution
+steps:
+  - id: blank
+    kind: builtin
+    uses: ""
+    with: {url: "${distribution.accessURL}", "": 1}
+  - id: spaces
+    kind: builtin
+    uses: "  "
+  - id: lists
+    kind: builtin
+    uses: fetch.crawl
+    when:
+      - {field: "", exists: true}

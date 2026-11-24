@@ -1,0 +1,37 @@
+format: 1
+name: cycle
+target: distribution
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with: {url: "${distribution.accessURL}"}
+  - id: tiles
+    kind: builtin
+    uses: geo.ingest
+    after: [summary]
+    with:
+      key: ${distribution.id}
+      version: ${run.id}
+      features: ${steps.fetch.outputs.records}
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.fetch.outputs.records}"}
+    after: [write]
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    when:
+      - {field: steps.tiles.outputs.preview, exists: true}
+    with:
+      slice: content
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      preview: ${steps.tiles.outputs.preview}
+  - id: loop
+    kind: builtin
+    uses: catalog.schema
+    after: [loop]
+    with:
+      slice: content
+      sourceVersion: v1

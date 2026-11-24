@@ -1,14 +1,38 @@
 import enAuth from '../../messages/en/auth.json'
+import enBackoffice from '../../messages/en/backoffice.json'
+import enBackofficeCatalog from '../../messages/en/backoffice-catalog.json'
+import enBackofficePipelines from '../../messages/en/backoffice-pipelines.json'
+import enBackofficePipelinesRuns from '../../messages/en/backoffice-pipelines-runs.json'
+import enBackofficePipelinesFlows from '../../messages/en/backoffice-pipelines-flows.json'
+import enBackofficePipelinesForms from '../../messages/en/backoffice-pipelines-forms.json'
+import enBackofficePipelinesEditor from '../../messages/en/backoffice-pipelines-editor.json'
+import enBackofficePipelinesScripts from '../../messages/en/backoffice-pipelines-scripts.json'
 import enCommon from '../../messages/en/common.json'
 import enConsole from '../../messages/en/console.json'
 import enLogin from '../../messages/en/login.json'
 import enShell from '../../messages/en/shell.json'
 import deAuth from '../../messages/de/auth.json'
+import deBackoffice from '../../messages/de/backoffice.json'
+import deBackofficeCatalog from '../../messages/de/backoffice-catalog.json'
+import deBackofficePipelines from '../../messages/de/backoffice-pipelines.json'
+import deBackofficePipelinesRuns from '../../messages/de/backoffice-pipelines-runs.json'
+import deBackofficePipelinesFlows from '../../messages/de/backoffice-pipelines-flows.json'
+import deBackofficePipelinesForms from '../../messages/de/backoffice-pipelines-forms.json'
+import deBackofficePipelinesEditor from '../../messages/de/backoffice-pipelines-editor.json'
+import deBackofficePipelinesScripts from '../../messages/de/backoffice-pipelines-scripts.json'
 import deCommon from '../../messages/de/common.json'
 import deConsole from '../../messages/de/console.json'
 import deLogin from '../../messages/de/login.json'
 import deShell from '../../messages/de/shell.json'
 import itAuth from '../../messages/it/auth.json'
+import itBackoffice from '../../messages/it/backoffice.json'
+import itBackofficeCatalog from '../../messages/it/backoffice-catalog.json'
+import itBackofficePipelines from '../../messages/it/backoffice-pipelines.json'
+import itBackofficePipelinesRuns from '../../messages/it/backoffice-pipelines-runs.json'
+import itBackofficePipelinesFlows from '../../messages/it/backoffice-pipelines-flows.json'
+import itBackofficePipelinesForms from '../../messages/it/backoffice-pipelines-forms.json'
+import itBackofficePipelinesEditor from '../../messages/it/backoffice-pipelines-editor.json'
+import itBackofficePipelinesScripts from '../../messages/it/backoffice-pipelines-scripts.json'
 import itCommon from '../../messages/it/common.json'
 import itConsole from '../../messages/it/console.json'
 import itLogin from '../../messages/it/login.json'
@@ -18,6 +42,18 @@ import type { Locale } from './locales.ts'
 const en = {
   common: enCommon,
   console: enConsole,
+  backoffice: {
+    ...enBackoffice,
+    catalog: enBackofficeCatalog,
+    pipelines: {
+      ...enBackofficePipelines,
+      ...enBackofficePipelinesRuns,
+      ...enBackofficePipelinesFlows,
+      ...enBackofficePipelinesForms,
+      ...enBackofficePipelinesEditor,
+      ...enBackofficePipelinesScripts,
+    },
+  },
   auth: enAuth,
   shell: enShell,
   login: enLogin,
@@ -38,6 +74,18 @@ export const messages: Record<Locale, MessageSchema> = {
   it: {
     common: itCommon,
     console: itConsole,
+    backoffice: {
+      ...itBackoffice,
+      catalog: itBackofficeCatalog,
+      pipelines: {
+        ...itBackofficePipelines,
+        ...itBackofficePipelinesRuns,
+        ...itBackofficePipelinesFlows,
+        ...itBackofficePipelinesForms,
+        ...itBackofficePipelinesEditor,
+        ...itBackofficePipelinesScripts,
+      },
+    },
     auth: itAuth,
     shell: itShell,
     login: itLogin,
@@ -45,6 +93,18 @@ export const messages: Record<Locale, MessageSchema> = {
   de: {
     common: deCommon,
     console: deConsole,
+    backoffice: {
+      ...deBackoffice,
+      catalog: deBackofficeCatalog,
+      pipelines: {
+        ...deBackofficePipelines,
+        ...deBackofficePipelinesRuns,
+        ...deBackofficePipelinesFlows,
+        ...deBackofficePipelinesForms,
+        ...deBackofficePipelinesEditor,
+        ...deBackofficePipelinesScripts,
+      },
+    },
     auth: deAuth,
     shell: deShell,
     login: deLogin,

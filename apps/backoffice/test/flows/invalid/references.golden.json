@@ -1,0 +1,107 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[0].with.url",
+      "line": 12,
+      "column": 12,
+      "message": "${distribution.url} is not a distribution field; use id, accessURL, standard, entity, nature, lifecycle or mediaType"
+    },
+    {
+      "path": "steps[0].with.pageSize",
+      "line": 13,
+      "column": 17,
+      "message": "param \"pageSzie\" is not declared"
+    },
+    {
+      "path": "steps[0].with.compareWith",
+      "line": 14,
+      "column": 20,
+      "message": "unknown reference ${runs.id}; start with distribution, dataset, params, run or steps"
+    },
+    {
+      "path": "steps[1].after[1]",
+      "line": 18,
+      "column": 20,
+      "message": "after names unknown step \"nowhere\""
+    },
+    {
+      "path": "steps[1].with.document",
+      "line": 20,
+      "column": 17,
+      "message": "step fetch has no output \"nothing\"; it has: changed, modified, records, sourceVersion"
+    },
+    {
+      "path": "steps[1].with.url",
+      "line": 21,
+      "column": 12,
+      "message": "${steps.missing.outputs.records} refers to unknown step \"missing\""
+    },
+    {
+      "path": "steps[1].with.envelope",
+      "line": 22,
+      "column": 17,
+      "message": "${steps.fetch.records}: a step output is written steps.\u003cid\u003e.outputs.\u003cname\u003e"
+    },
+    {
+      "path": "steps[2].with.slice",
+      "line": 27,
+      "column": 14,
+      "message": "unterminated reference \"${distribution.id\""
+    },
+    {
+      "path": "steps[2].with.sourceVersion",
+      "line": 28,
+      "column": 22,
+      "message": "only scalars can be interpolated into text; ${params.sources} is a list"
+    },
+    {
+      "path": "steps[2].with.modified",
+      "line": 29,
+      "column": 17,
+      "message": "${run.nothing} is not a run field; use run.id, run.force, run.mode or run.trigger"
+    },
+    {
+      "path": "steps[2].with.facts",
+      "line": 30,
+      "column": 14,
+      "message": "${steps.fetch.outputs.records.name}: output records of step fetch is a file and has no fields"
+    },
+    {
+      "path": "steps[2].with.warnings",
+      "line": 31,
+      "column": 17,
+      "message": "${params.pageSize.value}: param pageSize is an integer and has no fields"
+    },
+    {
+      "path": "steps[3].with.slice",
+      "line": 36,
+      "column": 14,
+      "message": "reference ${}: the reference is empty"
+    },
+    {
+      "path": "steps[3].with.sourceVersion",
+      "line": 37,
+      "column": 22,
+      "message": "${dataset.name} is not a dataset field; use dataset.id"
+    }
+  ],
+  "order": [
+    "fetch",
+    "describe",
+    "unterminated",
+    "empty-reference"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "describe",
+      "via": "nothing"
+    },
+    {
+      "from": "fetch",
+      "to": "unterminated",
+      "via": "records"
+    }
+  ]
+}

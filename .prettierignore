@@ -11,3 +11,8 @@ packages/api/src/generated
 packages/api/contracts/*.yaml
 deploy/keycloak-theme/opendatahub/login/resources/design
 deploy/chart/*/templates
+
+# Copies of the Go validator's flow vectors: byte-for-byte, the tests compare text.
+apps/backoffice/test/flows/valid/
+apps/backoffice/test/flows/invalid/
+apps/backoffice/test/flows/bundle/

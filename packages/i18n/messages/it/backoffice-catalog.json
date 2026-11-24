@@ -1,0 +1,258 @@
+{
+  "navigationLabel": "Sezioni del catalogo",
+  "openPublicPage": "Apri la pagina pubblica",
+  "sections": {
+    "datasets": "Dataset",
+    "distributions": "Distribuzioni",
+    "dataServices": "Servizi di dati",
+    "tools": "Strumenti",
+    "timeseries": "Indice delle serie temporali"
+  },
+  "standards": {
+    "opendatahub-content": "OpenDataHub content",
+    "opendatahub-timeseries": "OpenDataHub timeseries",
+    "gtfs": "GTFS",
+    "gtfs-rt": "GTFS-RT",
+    "siri": "SIRI",
+    "netex": "NeTEx",
+    "gbfs": "GBFS"
+  },
+  "natures": {
+    "static": "Statico",
+    "realtime": "In tempo reale",
+    "archive": "Archivio"
+  },
+  "lifecycles": {
+    "beta": "Beta",
+    "supported": "Supportato",
+    "deprecated": "Obsoleto",
+    "retired": "Ritirato"
+  },
+  "health": {
+    "reachable": "Raggiungibile",
+    "unreachable": "Non raggiungibile",
+    "unknown": "Non ancora verificato"
+  },
+  "enhancement": {
+    "ok": "OK",
+    "partial": "Parziale",
+    "failed": "Non riuscito"
+  },
+  "categories": {
+    "mobility": "Mobilità",
+    "tourism": "Turismo",
+    "environment": "Ambiente",
+    "agriculture": "Agricoltura",
+    "municipality": "Comune"
+  },
+  "validation": {
+    "required": "Obbligatorio.",
+    "httpUrl": "Inserisci un URL http o https.",
+    "englishTitle": "Il titolo in inglese è obbligatorio.",
+    "descriptionNeedsTitle": "Una descrizione richiede un titolo.",
+    "maxLength": "Al massimo {max} caratteri.",
+    "slug": "Usa uno slug in kebab-case, ad esempio {example}.",
+    "reservedId": "L'id {id} è riservato.",
+    "categoriesRequired": "Scegli almeno una categoria.",
+    "tagsNotSlugs": "I tag devono essere slug: {tags}",
+    "datasetRequired": "Scegli il dataset a cui appartiene questa distribuzione.",
+    "distributionId": "Usa l'id del dataset, un punto e uno slug, ad esempio {example}.",
+    "idPrefix": "L'id deve iniziare con {prefix}",
+    "providersRequired": "Aggiungi almeno un fornitore.",
+    "providerDuplicate": "Un altro fornitore ha questo nome.",
+    "accessRequest": "Inserisci un URL https o un indirizzo mailto:.",
+    "notDatasetIds": "Non è un id di dataset: {ids}",
+    "templateNeeds": "Includi {placeholder}, oppure lascia vuoto.",
+    "templatePlaceholders": "Solo {placeholders} sono segnaposto.",
+    "templateUrl": "Il modello deve essere un URL http o https."
+  },
+  "datasets": {
+    "title": "Dataset",
+    "newTitle": "Nuovo dataset",
+    "editTitle": "Modifica dataset",
+    "description": "Registra i dataset e modificane testi e tag.",
+    "new": "Nuovo dataset",
+    "filter": "Filtra i dataset",
+    "searchPlaceholder": "Cerca dataset",
+    "searchLabel": "Cerca dataset",
+    "empty": "Nessun dataset corrisponde.",
+    "columns": {
+      "dataset": "Dataset",
+      "standards": "Standard",
+      "natures": "Nature",
+      "providers": "Fornitori"
+    },
+    "sections": {
+      "identity": "Identità",
+      "texts": "Testi",
+      "classification": "Classificazione",
+      "distributions": "Distribuzioni"
+    },
+    "intro": "Solo campi propri. Fornitori, licenze, copertura e periodo provengono dalle distribuzioni tramite la proiezione e non si modificano qui.",
+    "fields": {
+      "id": "Id",
+      "aliases": "Alias",
+      "categories": "Categorie",
+      "tags": "Tag"
+    },
+    "hints": {
+      "id": "Slug in kebab-case, definitivo una volta creato.",
+      "aliases": "Identificatori precedenti che continuano a funzionare, come gli UUID di /v1/MetaData. Uno per riga.",
+      "texts": "Titolo e descrizione in ogni lingua in cui il dataset è documentato.",
+      "categories": "I domini principali del dataset, almeno uno; la ricerca pubblica filtra su di essi.",
+      "tags": "Slug indipendenti dalla lingua che classificano il dataset, come transport o tourism. Uno per riga."
+    },
+    "noDistribution": "Nessuna distribuzione.",
+    "addDistribution": "Aggiungi una distribuzione"
+  },
+  "distributions": {
+    "title": "Distribuzioni",
+    "newTitle": "Nuova distribuzione",
+    "editTitle": "Modifica distribuzione",
+    "description": "Ogni flusso con formato, ciclo di vita e raggiungibilità.",
+    "new": "Nuova distribuzione",
+    "datasetFilter": "Id del dataset",
+    "allDatasets": "Tutti i dataset",
+    "filter": "Filtra",
+    "empty": "Nessuna distribuzione corrisponde.",
+    "closed": "Chiuso",
+    "columns": {
+      "distribution": "Distribuzione",
+      "format": "Formato",
+      "state": "Stato",
+      "health": "Salute"
+    },
+    "sections": {
+      "identity": "Identità",
+      "texts": "Testi",
+      "providers": "Fornitori",
+      "format": "Formato",
+      "access": "Accesso"
+    },
+    "intro": "Fatti, copertura, schema, verifiche e file d'archivio sono scritti dalle pipeline. Una distribuzione si ritira tramite il ciclo di vita, non si elimina mai.",
+    "fields": {
+      "dataset": "Dataset",
+      "id": "Id",
+      "standard": "Standard",
+      "version": "Versione",
+      "entity": "Entità",
+      "mediaType": "Tipo di media",
+      "nature": "Natura",
+      "lifecycle": "Ciclo di vita",
+      "accessURL": "URL di accesso",
+      "servedBy": "Servita da"
+    },
+    "hints": {
+      "id": "L'id del dataset, un punto e uno slug, ad esempio parking-stations.inventory.",
+      "providers": "Ogni organizzazione i cui dati sono restituiti da questo endpoint, nell'ordine in cui la pagina pubblica li elenca. I nomi sono univoci.",
+      "entity": "Tipo di stazione, tipo di contenuto o entità GTFS-RT.",
+      "accessURL": "L'unico URL che un consumatore usa per ottenere i dati: l'endpoint così com'è, oppure il file, come lo zip GTFS. La distribuzione di un dataset curato può contenere il suo filtro."
+    },
+    "noService": "Nessuno"
+  },
+  "providers": {
+    "caption": "Fornitori, nell'ordine in cui la pagina pubblica li elenca",
+    "orderAndRemoval": "Ordine e rimozione",
+    "unnamed": "fornitore {number}",
+    "moveUp": "Sposta {name} in su",
+    "moveDown": "Sposta {name} in giù",
+    "remove": "Rimuovi {name}",
+    "add": "Aggiungi fornitore",
+    "columns": {
+      "name": {
+        "label": "Nome",
+        "cell": "Nome del fornitore {number}",
+        "hint": "l'organizzazione che possiede e pubblica i dati; univoco."
+      },
+      "technicalProvider": {
+        "label": "Fornitore tecnico",
+        "cell": "Fornitore tecnico del fornitore {number}",
+        "hint": "chi gestisce l'infrastruttura di erogazione, se diverso."
+      },
+      "license": {
+        "label": "Licenza",
+        "cell": "Licenza del fornitore {number}",
+        "hint": "un id SPDX come CC0-1.0 o un URI di licenza; vuoto se non c'è."
+      },
+      "closed": {
+        "label": "Chiuso",
+        "cell": "Dati chiusi del fornitore {number}",
+        "hint": "l'accesso è limitato; i dati sono restituiti solo con credenziali."
+      },
+      "accessRequest": {
+        "label": "Richiesta di accesso",
+        "cell": "Richiesta di accesso del fornitore {number}",
+        "hint": "una pagina https o un indirizzo mailto: dove chiedere l'accesso."
+      }
+    }
+  },
+  "dataServices": {
+    "title": "Servizi di dati",
+    "newTitle": "Nuovo servizio di dati",
+    "editTitle": "Modifica servizio di dati",
+    "description": "API che servono dataset.",
+    "new": "Nuovo servizio di dati",
+    "empty": "Nessun servizio di dati.",
+    "serves": "Dataset serviti: {count}",
+    "sections": {
+      "identity": "Identità",
+      "texts": "Testi",
+      "endpoint": "Endpoint"
+    },
+    "fields": {
+      "id": "Id",
+      "endpointURL": "URL dell'endpoint",
+      "endpointDescription": "Descrizione dell'endpoint",
+      "servesDatasets": "Dataset serviti"
+    },
+    "hints": {
+      "endpointURL": "URL radice dell'API.",
+      "endpointDescription": "URL del documento OpenAPI dell'API.",
+      "servesDatasets": "Id dei dataset, uno per riga."
+    }
+  },
+  "tools": {
+    "title": "Strumenti collegati",
+    "newTitle": "Nuovo strumento collegato",
+    "editTitle": "Modifica strumento",
+    "description": "Pulsanti d'azione mostrati su ogni distribuzione a cui uno strumento si applica.",
+    "new": "Nuovo strumento",
+    "empty": "Nessuno strumento.",
+    "anyStandard": "Qualsiasi standard",
+    "anyNature": "Qualsiasi natura",
+    "notFound": {
+      "title": "Strumento non trovato",
+      "body": "Nessuno strumento collegato ha questo id."
+    },
+    "sections": {
+      "identity": "Identità",
+      "texts": "Testo del pulsante",
+      "link": "Collegamento",
+      "applies": "Si applica a"
+    },
+    "fields": {
+      "id": "Id",
+      "label": "Etichetta",
+      "tooltip": "Suggerimento",
+      "icon": "URL dell'icona",
+      "urlTemplate": "Modello di URL",
+      "recordUrlTemplate": "Modello di URL del record",
+      "areaUrlTemplate": "Modello di URL dell'area",
+      "standards": "Standard",
+      "natures": "Nature"
+    },
+    "hints": {
+      "texts": "Il titolo è l'etichetta del pulsante, la descrizione il suo suggerimento.",
+      "icon": "Preferibilmente SVG.",
+      "urlTemplate": "{encoded} sono sostituiti codificati come URL; {path} è il percorso con la query dell'URL di accesso, non codificato.",
+      "recordUrlTemplate": "Apre un singolo record da una mappa. {placeholders} sono sostituiti codificati come URL; {record} è l'id nei dati della feature.",
+      "areaUrlTemplate": "Apre i record all'interno di un gruppo della mappa. {placeholders} sono sostituiti codificati come URL; {bbox} è ovest,sud,est,nord.",
+      "applies": "Una distribuzione riceve il pulsante quando standard e natura corrispondono; senza alcuna selezione corrisponde qualsiasi valore."
+    },
+    "example": "Esempio:"
+  },
+  "groups": {
+    "catalog": "Catalogo",
+    "pipelines": "Pipeline"
+  }
+}

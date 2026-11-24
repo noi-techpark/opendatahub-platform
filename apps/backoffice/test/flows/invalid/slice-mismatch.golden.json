@@ -1,0 +1,46 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[1].with.slice",
+      "line": 13,
+      "column": 14,
+      "message": "flow slice-mismatch owns the \"slice-mismatch\" slice and may not write the \"gtfs\" slice; declare `slice: gtfs` on the flow to write it"
+    },
+    {
+      "path": "steps[2].with.slice",
+      "line": 19,
+      "column": 14,
+      "message": "the fetch slice is written by the fetch.* steps themselves; catalog.enhancement may not write it"
+    },
+    {
+      "path": "steps[3].with.slice",
+      "line": 25,
+      "column": 14,
+      "message": "the fetch slice is written by the fetch.* steps themselves; catalog.schema may not write it"
+    }
+  ],
+  "order": [
+    "fetch",
+    "write",
+    "shared",
+    "schema"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "write",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "fetch",
+      "to": "shared",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "fetch",
+      "to": "schema",
+      "via": "sourceVersion"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+format: 1
+name: content-fork
+description: A fork of content that writes the content slice, as its binding says.
+target: distribution
+slice: content
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with: {url: "${distribution.accessURL}"}

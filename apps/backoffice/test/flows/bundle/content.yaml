@@ -1,0 +1,110 @@
+format: 1
+name: content
+description: Crawl an OpenDataHub content API endpoint, extract record geometry and schema, write the content slice.
+target: distribution
+concurrency: {runs: 4, steps: 4}
+params:
+  pageSize: {type: integer, default: 200, description: Records per content API page.}
+  sources:
+    type: list
+    default: [Geo, GpsInfo, GpsPoints, GpsTrack, LatLon]
+    description: Geometry sources tried per record, in order.
+  openapiURL:
+    type: string
+    default: https://tourism.api.opendatahub.com/swagger/v1/swagger.json
+    description: OpenAPI document the field descriptions come from.
+steps:
+  # Writes the fetch slice (sourceVersion, modified) on every attempt; stops the run when nothing changed.
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with:
+      pageSize: ${params.pageSize}
+      compareWith: content
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 1800
+
+  - id: descriptions
+    after: [fetch]
+    kind: builtin
+    uses: openapi.descriptions
+    with: {document: "${params.openapiURL}", envelope: Items}
+    retry: {maxAttempts: 2, backoffSeconds: 30}
+  - id: schema
+    kind: go
+    uses: records.schema
+    with:
+      records: ${steps.fetch.outputs.records}
+      descriptions: ${steps.descriptions.outputs.descriptions}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 1800
+    resources: {memoryMB: 1024}
+  - id: write-schema
+    kind: builtin
+    uses: catalog.schema
+    with:
+      slice: content
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      recordCount: ${steps.schema.outputs.recordCount}
+      fields: ${steps.schema.outputs.fields}
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+
+  - id: shapes
+    kind: builtin
+    uses: content.shapes
+    with: {records: "${steps.fetch.outputs.records}"}
+    retry: {maxAttempts: 2, backoffSeconds: 30}
+    timeoutSeconds: 1800
+  - id: geometry
+    kind: script
+    uses: content.geometry
+    with:
+      records: ${steps.fetch.outputs.records}
+      shapes: ${steps.shapes.outputs.shapes}
+      sources: ${params.sources}
+      accessURL: ${distribution.accessURL}
+    outputs:
+      features: {type: file, description: One GeoJSONSeq feature per record position.}
+      stats: {type: object, description: Records per geometry source and per layer.}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 1800
+    resources: {memoryMB: 512, cpuSeconds: 1200}
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.geometry.outputs.features}"}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 1800
+    resources: {memoryMB: 1024}
+  - id: tiles
+    kind: builtin
+    uses: geo.ingest
+    when:
+      - {field: distribution.nature, notIn: [realtime]}
+      - {field: steps.geometry.outputs.stats.features, greaterThan: 0}
+    with:
+      version: ${run.id}
+      features: ${steps.geometry.outputs.features}
+    retry: {maxAttempts: 2, backoffSeconds: 30}
+    timeoutSeconds: 1800
+
+  # Records the run in the content slice: ok or partial on success, failed with the error otherwise, nothing
+  # when fetch stopped the run.
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    after: [write-schema]
+    with:
+      slice: content
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      recordCount: ${steps.schema.outputs.recordCount}
+      facts: ${steps.schema.outputs.facts}
+      geometry: ${steps.summary.outputs.geometry}
+      preview: ${steps.tiles.outputs.preview}
+      warnings:
+        - ${steps.descriptions.outputs.warnings}
+        - ${steps.tiles.outputs.warnings}
+    retry: {maxAttempts: 3, backoffSeconds: 30}

@@ -1,0 +1,41 @@
+format: 1
+name: foreach
+description: One download per feed a source lists, read together, recorded in the gbfs slice.
+target: distribution
+slice: gbfs
+steps:
+  - id: discover
+    kind: builtin
+    uses: gbfs.discover
+    with: {url: "${distribution.accessURL}"}
+  - id: feed
+    kind: builtin
+    uses: fetch.download
+    forEach: {items: "${steps.discover.outputs.feeds}", as: feed, maxParallel: 4, maxItems: 30}
+    when:
+      - {field: feed.name, notEquals: vehicle_status}
+      - {field: distribution.nature, notIn: [archive]}
+    with: {url: "${feed.url}"}
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+  - id: read
+    kind: go
+    uses: gbfs.read
+    with:
+      feeds: ${steps.discover.outputs.feeds}
+      snapshots: ${steps.feed.outputs.snapshot}
+  - id: counts
+    kind: go
+    uses: query.sql
+    with:
+      inputs: {stations: "${steps.read.outputs.stations}"}
+      columns:
+        stations: {station_id: VARCHAR}
+      sql: SELECT count(*)::INTEGER AS stations FROM stations
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    with:
+      slice: gbfs
+      sourceVersion: ${steps.discover.outputs.discoveryVersion}
+      recordCount: ${steps.counts.outputs.row.stations}

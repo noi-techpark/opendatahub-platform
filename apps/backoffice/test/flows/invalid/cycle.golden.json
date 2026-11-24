@@ -1,0 +1,63 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[1].after[0]",
+      "line": 12,
+      "column": 13,
+      "message": "cycle: tiles -\u003e write -\u003e summary -\u003e tiles"
+    },
+    {
+      "path": "steps[3].with.slice",
+      "line": 28,
+      "column": 14,
+      "message": "flow cycle owns the \"cycle\" slice and may not write the \"content\" slice; declare `slice: content` on the flow to write it"
+    },
+    {
+      "path": "steps[4].after[0]",
+      "line": 34,
+      "column": 13,
+      "message": "cycle: loop -\u003e loop"
+    },
+    {
+      "path": "steps[4].with.slice",
+      "line": 36,
+      "column": 14,
+      "message": "flow cycle owns the \"cycle\" slice and may not write the \"content\" slice; declare `slice: content` on the flow to write it"
+    }
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "tiles",
+      "via": "records"
+    },
+    {
+      "from": "summary",
+      "to": "tiles"
+    },
+    {
+      "from": "fetch",
+      "to": "summary",
+      "via": "records"
+    },
+    {
+      "from": "write",
+      "to": "summary"
+    },
+    {
+      "from": "fetch",
+      "to": "write",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "tiles",
+      "to": "write",
+      "via": "preview"
+    },
+    {
+      "from": "loop",
+      "to": "loop"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "modules": {
+    "catalog": "Catalogo"
+  },
+  "noAccess": {
+    "title": "Nessun accesso",
+    "none": {
+      "title": "Non hai alcun ruolo nel catalogo",
+      "body": "Hai effettuato l'accesso, ma il tuo account non ha nessuno dei ruoli del catalogo che aprono il backoffice.",
+      "how": "Chiedi a un amministratore del catalogo di assegnarti un ruolo, poi accedi di nuovo."
+    },
+    "role": {
+      "title": "Questa pagina richiede un ruolo che non hai",
+      "body": "Richiede {role}. Il tuo account ha: {held}. Chiedi a un amministratore di assegnarti il ruolo, poi accedi di nuovo.",
+      "open": "Apri una pagina che puoi usare"
+    },
+    "unavailable": {
+      "title": "Non è stato possibile verificare il tuo accesso",
+      "body": "Il servizio degli account non ha risposto. Riprova tra un momento."
+    },
+    "console": "Vai alla console"
+  },
+  "queryState": {
+    "failed": "Impossibile caricare i dati"
+  },
+  "list": {
+    "showMore": "Mostra altro",
+    "search": "Cerca"
+  },
+  "editor": {
+    "optional": "facoltativo",
+    "breadcrumb": "Percorso",
+    "sections": "Sezioni",
+    "saved": "Salvato.",
+    "saving": "Salvataggio…",
+    "discard": "Annulla le modifiche",
+    "fixFields": "Alcuni campi richiedono attenzione prima del salvataggio.",
+    "textLanguage": "Lingua del testo",
+    "filled": "compilato",
+    "empty": "vuoto",
+    "invalid": "da correggere",
+    "title": "Titolo",
+    "description": "Descrizione",
+    "englishRequired": "L'inglese è obbligatorio.",
+    "leaveEmpty": "Lascia vuoto se non c'è un testo in questa lingua.",
+    "delete": {
+      "title": "Elimina",
+      "description": "Rimuove {name} dal catalogo. L'operazione non può essere annullata.",
+      "open": "Elimina…",
+      "question": "Eliminare {name}?",
+      "irreversible": "L'operazione non può essere annullata.",
+      "confirm": "Elimina"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "modules": {
+    "catalog": "Catalog"
+  },
+  "noAccess": {
+    "title": "No access",
+    "none": {
+      "title": "You have no role in the catalog",
+      "body": "Your account is signed in, but it holds none of the catalog roles that open the backoffice.",
+      "how": "Ask an administrator of the catalog to grant you a role, then sign in again."
+    },
+    "role": {
+      "title": "This page needs a role you do not hold",
+      "body": "It needs {role}. Your account holds: {held}. Ask an administrator to grant the role, then sign in again.",
+      "open": "Open a page you may use"
+    },
+    "unavailable": {
+      "title": "Your access could not be checked",
+      "body": "The account service did not answer. Try again in a moment."
+    },
+    "console": "Go to the console"
+  },
+  "queryState": {
+    "failed": "Could not load this"
+  },
+  "list": {
+    "showMore": "Show more",
+    "search": "Search"
+  },
+  "editor": {
+    "optional": "optional",
+    "breadcrumb": "Breadcrumb",
+    "sections": "Sections",
+    "saved": "Saved.",
+    "saving": "Saving…",
+    "discard": "Discard changes",
+    "fixFields": "Some fields need attention before saving.",
+    "textLanguage": "Text language",
+    "filled": "filled",
+    "empty": "empty",
+    "invalid": "needs attention",
+    "title": "Title",
+    "description": "Description",
+    "englishRequired": "English is required.",
+    "leaveEmpty": "Leave empty if there is no text in this language.",
+    "delete": {
+      "title": "Delete",
+      "description": "Removes {name} from the catalog. This cannot be undone.",
+      "open": "Delete…",
+      "question": "Delete {name}?",
+      "irreversible": "This cannot be undone.",
+      "confirm": "Delete"
+    }
+  }
+}

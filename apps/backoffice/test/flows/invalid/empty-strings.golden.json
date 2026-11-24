@@ -1,0 +1,40 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[0].uses",
+      "line": 7,
+      "column": 11,
+      "message": "uses must not be empty"
+    },
+    {
+      "path": "steps[0].with.",
+      "line": 8,
+      "column": 46,
+      "message": "input name \"\" must start with a letter and use letters, digits and underscores"
+    },
+    {
+      "path": "steps[1].uses",
+      "line": 11,
+      "column": 11,
+      "message": "uses must not be empty"
+    },
+    {
+      "path": "steps[2]",
+      "line": 12,
+      "column": 5,
+      "message": "step type fetch.crawl needs input \"url\""
+    },
+    {
+      "path": "steps[2].when[0].field",
+      "line": 16,
+      "column": 17,
+      "message": "field must not be empty"
+    }
+  ],
+  "order": [
+    "blank",
+    "spaces",
+    "lists"
+  ]
+}

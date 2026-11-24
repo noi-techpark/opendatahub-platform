@@ -1,0 +1,37 @@
+format: 1
+name: finally
+description: Writers that run after every other step, whatever the outcome.
+target: distribution
+slice: content
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with: {url: "${distribution.accessURL}"}
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.fetch.outputs.records}"}
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    when:
+      - {field: run.outcome, in: [succeeded, failed]}
+    with:
+      slice: content
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      geometry: ${steps.summary.outputs.geometry}
+  - id: after-write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    after: [write]
+    when:
+      - {field: run.outcome, notEquals: stopped}
+      - {field: steps.write.outputs.written, exists: true}
+    with:
+      slice: content
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}

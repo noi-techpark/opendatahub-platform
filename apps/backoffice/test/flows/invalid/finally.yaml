@@ -1,0 +1,56 @@
+format: 1
+name: finally
+target: distribution
+slice: content
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with: {url: "${distribution.accessURL}"}
+  - id: plain-write
+    kind: builtin
+    uses: catalog.enhancement
+    with:
+      slice: content
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+  - id: writer
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+    when:
+      - {field: run.outcome, equals: success}
+      - {field: run.outcome, in: [failed, stopped, done]}
+    with:
+      slice: content
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      modified: ${run.outcome}
+  - id: late-count
+    kind: script
+    uses: content.geometry
+    finally: true
+    outputs:
+      count: {type: integer}
+  - id: after-a-finally
+    kind: go
+    uses: geo.summarize
+    after: [writer]
+    with: {features: "${steps.fetch.outputs.records}"}
+  - id: reads-a-finally
+    kind: builtin
+    uses: catalog.schema
+    when:
+      - {field: steps.writer.outputs.written, equals: true}
+    with:
+      slice: content
+      sourceVersion: v1
+      recordCount: ${steps.late-count.outputs.count}
+  - id: outcome-too-early
+    kind: go
+    uses: geo.summarize
+    when:
+      - {field: run.outcome, equals: failed}
+    with: {features: "${steps.fetch.outputs.records}"}
+    stopIf:
+      - {field: run.outcome, equals: stopped}

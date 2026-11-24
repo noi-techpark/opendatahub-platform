@@ -1,0 +1,74 @@
+import type { Session } from '@opendatahub/auth'
+import type { Identity } from '@opendatahub/identity'
+import { NotFoundPage } from '@opendatahub/ui-shell'
+import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
+import { allows, catalogRoles } from '../access/roles.ts'
+import CatalogLayout from '../views/CatalogLayout.vue'
+import CallbackView from '../views/CallbackView.vue'
+import { firstSection } from '../navigation/sections.ts'
+import { catalogRoutes } from './catalog.ts'
+import './meta.ts'
+import { pipelinesRoutes } from './pipelines.ts'
+
+export function createAppRouter(
+  session: Pick<Session, 'signedIn' | 'resume'>,
+  identity: Pick<Identity, 'access'>,
+  history: RouterHistory = createWebHistory(),
+) {
+  const router = createRouter({
+    history,
+    routes: [
+      { path: '/', redirect: '/catalog' },
+      {
+        path: '/catalog',
+        component: CatalogLayout,
+        children: [
+          {
+            path: '',
+            name: 'catalog',
+            component: { render: () => null },
+            meta: { requiresSignIn: true },
+          },
+          ...catalogRoutes,
+          ...pipelinesRoutes,
+        ],
+      },
+      {
+        path: '/no-access',
+        component: () => import('../views/NoAccessView.vue'),
+        meta: { requiresSignIn: true, titleKey: 'backoffice.noAccess.title' },
+      },
+      { path: '/auth/callback', component: CallbackView },
+      { path: '/:path(.*)*', component: NotFoundPage },
+    ],
+  })
+
+  // A person Keycloak already knows arrives signed in; otherwise the callback page starts the
+  // sign-in. When Keycloak cannot be asked the page renders signed out, with the session's notice.
+  router.beforeEach(async (to) => {
+    if (!to.meta.requiresSignIn) return true
+    if (!session.signedIn.get()) return !(await session.resume(to.fullPath))
+    if (to.path === '/no-access') return true
+    if (identity.access.status.get() !== 'ready') await identity.access.load()
+    if (identity.access.status.get() === 'error') {
+      return {
+        path: '/no-access',
+        query: { reason: 'unavailable', from: to.fullPath },
+      }
+    }
+    const held = catalogRoles(identity.access.data.get())
+    if (!held.length)
+      return { path: '/no-access', query: { from: to.fullPath } }
+    if (to.name === 'catalog') {
+      const landing = firstSection(held)
+      return landing ? landing.path : { path: '/no-access' }
+    }
+    const needed = to.meta.role
+    if (needed && !allows(held, needed)) {
+      return { path: '/no-access', query: { role: needed, from: to.fullPath } }
+    }
+    return true
+  })
+
+  return router
+}

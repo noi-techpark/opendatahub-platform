@@ -1,0 +1,10 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "",
+      "line": 1,
+      "message": "the document is empty"
+    }
+  ]
+}

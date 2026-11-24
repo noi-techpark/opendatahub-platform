@@ -1,0 +1,46 @@
+format: 1
+name: gtfs
+description: Download a GTFS feed, build its shapes into features, tile them, write the gtfs slice.
+target: distribution
+concurrency: {runs: 1, steps: 3}       # one 150 MB feed at a time
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with: {url: "${distribution.accessURL}", compareWith: gtfs}
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 1800
+  - id: shapes
+    kind: go
+    uses: gtfs.shapes                  # streams the snapshot zip; one line per shape
+    with: {snapshot: "${steps.fetch.outputs.snapshot}", gzip: true}
+    timeoutSeconds: 3600
+    resources: {memoryMB: 512}
+  - id: features
+    kind: go
+    uses: geo.features
+    with:
+      entities: {shapes: "${steps.shapes.outputs.shapes}"}
+      layers: [{name: shapes, source: shapes, id: id}]
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.features.outputs.features}"}
+  - id: tiles
+    kind: builtin
+    uses: geo.ingest
+    with: {key: "${distribution.id}", version: "${run.id}", features: "${steps.features.outputs.features}"}
+    timeoutSeconds: 3600
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    with:
+      slice: gtfs
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      recordCount: ${steps.shapes.outputs.shapeCount}
+      geometry: ${steps.summary.outputs.geometry}
+      preview: ${steps.tiles.outputs.preview}
+      warnings: ${steps.tiles.outputs.warnings}

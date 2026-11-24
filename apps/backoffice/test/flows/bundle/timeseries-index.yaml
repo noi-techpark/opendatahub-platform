@@ -1,0 +1,35 @@
+format: 1
+name: timeseries-index
+description: Rebuild the catalog-wide index of measured series from every timeseries slice, and write it only when the inputs changed (ADR 0023).
+target: catalog
+on:
+  - afterRun: {flows: [timeseries]}
+concurrency: {runs: 1, steps: 2}
+steps:
+  # Admin reads as the projection identity. A retry reads again: the catalog may have changed since.
+  - id: inputs
+    kind: builtin
+    uses: catalog.timeseries-index-inputs
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+    timeoutSeconds: 300
+
+  - id: build
+    kind: go
+    uses: timeseries-index.compute
+    with:
+      inputs: ${steps.inputs.outputs.inputs}
+      currentHash: ${steps.inputs.outputs.currentHash}
+    stopIf:
+      - {field: steps.build.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+    timeoutSeconds: 300
+    resources: {memoryMB: 512}
+
+  - id: write
+    kind: builtin
+    uses: catalog.timeseries-index
+    finally: true
+    with:
+      index: ${steps.build.outputs.index}
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+    timeoutSeconds: 300

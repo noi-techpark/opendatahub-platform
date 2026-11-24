@@ -1,5 +1,10 @@
 import { ConfigError, type ConfigIssue } from './errors.ts'
-import { environmentField, nameField, urlField } from './fields.ts'
+import {
+  environmentField,
+  nameField,
+  traceTemplateField,
+  urlField,
+} from './fields.ts'
 import type { AppConfig, Badge, Environment, RawConfig } from './types.ts'
 
 function badgeOf(environment: Environment): Badge | null {
@@ -59,6 +64,12 @@ export function parseConfig(raw: unknown): AppConfig {
     origin,
   )
 
+  const traceUrlTemplate = traceTemplateField(
+    input.traceUrlTemplate,
+    issues,
+    origin,
+  )
+
   if (issues.length > 0) {
     throw new ConfigError(issues)
   }
@@ -70,5 +81,6 @@ export function parseConfig(raw: unknown): AppConfig {
     iamUrl,
     keycloak: { url, realm, clientId, issuer: `${url}/realms/${realm}` },
     appUrls: { discovery, console: consoleUrl, backoffice },
+    ...(traceUrlTemplate ? { traceUrlTemplate } : {}),
   }
 }

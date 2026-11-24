@@ -1,0 +1,11 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps",
+      "line": 4,
+      "column": 8,
+      "message": "a flow needs at least one step"
+    }
+  ]
+}

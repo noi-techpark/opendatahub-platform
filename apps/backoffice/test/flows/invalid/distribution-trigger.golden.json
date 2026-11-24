@@ -1,0 +1,14 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "on",
+      "line": 5,
+      "column": 3,
+      "message": "only dataset and catalog flows can run after another flow; a distribution flow runs by binding"
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

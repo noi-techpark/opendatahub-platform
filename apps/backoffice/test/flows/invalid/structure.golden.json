@@ -1,0 +1,125 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "format",
+      "line": 1,
+      "column": 9,
+      "message": "format must be 1, found 2"
+    },
+    {
+      "path": "name",
+      "line": 2,
+      "column": 7,
+      "message": "name \"Structure\" is not a kebab-case slug"
+    },
+    {
+      "path": "target",
+      "line": 3,
+      "column": 9,
+      "message": "target must be one of distribution, dataset, catalog, found \"everything\""
+    },
+    {
+      "path": "colour",
+      "line": 4,
+      "column": 1,
+      "message": "unknown field \"colour\""
+    },
+    {
+      "path": "concurrency.runs",
+      "line": 5,
+      "column": 21,
+      "message": "runs must be between 1 and 256, found 0"
+    },
+    {
+      "path": "concurrency.steps",
+      "line": 5,
+      "column": 31,
+      "message": "steps must be between 1 and 64, found 100"
+    },
+    {
+      "path": "steps[0].id",
+      "line": 7,
+      "column": 9,
+      "message": "id \"Fetch\" is not a lower-case kebab-case identifier starting with a letter"
+    },
+    {
+      "path": "steps[0].kind",
+      "line": 8,
+      "column": 11,
+      "message": "kind must be one of builtin, go, script, found \"shell\""
+    },
+    {
+      "path": "steps[0].timeoutSeconds",
+      "line": 10,
+      "column": 21,
+      "message": "timeoutSeconds must be between 1 and 21600, found 0"
+    },
+    {
+      "path": "steps[0].retry",
+      "line": 11,
+      "column": 12,
+      "message": "missing required field \"backoffSeconds\""
+    },
+    {
+      "path": "steps[0].resources.memoryMB",
+      "line": 12,
+      "column": 27,
+      "message": "memoryMB must be between 16 and 8192, found 99999"
+    },
+    {
+      "path": "steps[0].resources.cpuSeconds",
+      "line": 12,
+      "column": 46,
+      "message": "cpuSeconds must be an integer, found a number"
+    },
+    {
+      "path": "steps[0].unknown",
+      "line": 13,
+      "column": 5,
+      "message": "unknown field \"unknown\""
+    },
+    {
+      "path": "steps[1]",
+      "line": 14,
+      "column": 5,
+      "message": "step type fetch.download needs input \"url\""
+    },
+    {
+      "path": "steps[1].name",
+      "line": 17,
+      "column": 11,
+      "message": "name must be a string, found a number"
+    },
+    {
+      "path": "steps[1].with",
+      "line": 18,
+      "column": 11,
+      "message": "expected a mapping, found a list"
+    },
+    {
+      "path": "steps[2].id",
+      "line": 19,
+      "column": 9,
+      "message": "step id \"fetch\" is already used at steps[1]"
+    },
+    {
+      "path": "steps[2].with.url",
+      "line": 24,
+      "column": 7,
+      "message": "duplicate key \"url\""
+    },
+    {
+      "path": "steps[3]",
+      "line": 25,
+      "column": 5,
+      "message": "missing required field \"id\""
+    },
+    {
+      "path": "steps[3]",
+      "line": 25,
+      "column": 5,
+      "message": "step type fetch.download needs input \"url\""
+    }
+  ]
+}
