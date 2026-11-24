@@ -12,7 +12,12 @@ export {
   matchLocale,
   type Locale,
 } from './locales.ts'
-export { messages, type MessageKey, type MessageSchema } from './messages.ts'
+export {
+  discoveryMessages,
+  messages,
+  type MessageKey,
+  type MessageSchema,
+} from './messages.ts'
 export { negotiateLocale, type NegotiationInput } from './negotiate.ts'
 export {
   accountStorageKey,

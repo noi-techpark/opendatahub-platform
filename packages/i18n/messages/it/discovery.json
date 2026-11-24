@@ -25,8 +25,8 @@
     "archive": "Archivio"
   },
   "lifecycles": {
-    "supported": "Core",
-    "beta": "R&S",
+    "supported": "Core / Produzione",
+    "beta": "R&S / Beta",
     "deprecated": "Obsoleto",
     "retired": "Archiviato"
   },
@@ -57,7 +57,10 @@
       "transport": "Trasporto pubblico",
       "air": "Qualità dell'aria"
     },
-    "browseAll": "Sfoglia tutti i dataset"
+    "browseAll": "Sfoglia tutti i dataset",
+    "domains": "Esplora per ambito",
+    "allDatasets": "Tutti i dataset",
+    "domainCount": "{count} dataset"
   },
   "search": {
     "heading": "Dataset",
@@ -98,15 +101,16 @@
       "geospatial": "Geospaziale"
     },
     "lifecycle": {
-      "supported": "Dataset stabili e supportati",
-      "beta": "Sperimentali, possono cambiare",
-      "deprecated": "In via di dismissione"
+      "supported": "Affidabile, mantenuto, pronto per la produzione",
+      "beta": "Sperimentale o pilota: copertura e qualità possono cambiare",
+      "deprecated": "Non più mantenuto; archiviato 12 mesi dopo l'annuncio"
     },
     "coverage": {
       "from": "Dall'anno",
       "to": "All'anno",
       "fromPlaceholder": "Dal 2015",
-      "toPlaceholder": "Al 2026"
+      "toPlaceholder": "Al 2026",
+      "invalid": "Il primo anno non può essere successivo all'ultimo."
     },
     "geospatial": {
       "label": "Ha un'estensione geografica",
@@ -143,7 +147,8 @@
       "zoomIn": "Ingrandisci",
       "zoomOut": "Riduci",
       "attribution": "Mostra o nascondi le attribuzioni"
-    }
+    },
+    "countOf": "{count} di {total} dataset"
   },
   "card": {
     "distributions": "{count} distribuzioni",
@@ -166,11 +171,12 @@
     "filterByType": "Filtra per tipo di dati",
     "allTypes": "Tutti",
     "columns": {
-      "name": "Nome",
+      "name": "Nome / versione",
       "format": "Formato",
-      "type": "Tipo di dati",
-      "lifecycle": "Ciclo di vita",
-      "actions": "Azioni"
+      "type": "Tipo",
+      "lifecycle": "Stato",
+      "actions": "Azioni",
+      "updated": "Ultimo aggiornamento"
     },
     "openDistribution": "Apri {name}",
     "services": "Servizi dati",
@@ -190,7 +196,12 @@
       "unknown": "Sconosciuto",
       "since": "Dal {year}",
       "until": "Fino al {year}",
-      "range": "{from} – {to}"
+      "range": "{from} – {to}",
+      "lifecycle": "Ciclo di vita",
+      "availability": "Disponibilità",
+      "category": "Categoria",
+      "keywords": "Parole chiave",
+      "coverageNote": "Su tutte le distribuzioni. Ogni distribuzione mostra il proprio periodo."
     },
     "extent": {
       "title": "Copertura geografica",
@@ -199,10 +210,20 @@
       "south": "Sud",
       "east": "Est",
       "north": "Nord",
-      "label": "Riquadro di delimitazione del dataset"
+      "label": "Riquadro di delimitazione del dataset",
+      "caption": "Calcolata dalla geometria delle distribuzioni del dataset."
     },
     "keywords": "Parole chiave",
-    "categories": "Categorie"
+    "categories": "Categorie",
+    "seeTable": "Vedi la tabella",
+    "distributionsLine": "Distribuzioni",
+    "sections": {
+      "keywords": "Parole chiave",
+      "categories": "Categorie",
+      "services": "Servizi dati",
+      "tools": "Apri in uno strumento"
+    },
+    "banner": "Questo dataset è disponibile su richiesta. Usa «Richiedi l'accesso»: il fornitore risponde a {target}."
   },
   "distribution": {
     "badge": "Distribuzione",
@@ -265,7 +286,15 @@
       "extent": "Riquadro di delimitazione",
       "modified": "Ultima modifica",
       "unknown": "Sconosciuta",
-      "notApplicable": "Non applicabile"
+      "notApplicable": "Non applicabile",
+      "lifecycle": "Ciclo di vita",
+      "availability": "Disponibilità",
+      "license": "Licenza",
+      "format": "Formato",
+      "producer": "Produttore",
+      "producerMore": "{count} fornitori, ad es. {name}",
+      "dataset": "Dataset",
+      "fields": "Campi"
     },
     "summary": "Riepilogo",
     "others": "Altre distribuzioni di questo dataset",
@@ -293,7 +322,9 @@
       "distinct": "Valori distinti",
       "null": "nulli",
       "showAll": "Mostra tutti i {count} campi",
-      "showFewer": "Mostra meno campi"
+      "showFewer": "Mostra meno campi",
+      "hint": "I campi con * sono chiavi jolly. [*] sono elementi di array. Basato su {count} righe.",
+      "loadFailed": "Non è stato possibile caricare lo schema."
     },
     "live": {
       "title": "Esempio dal vivo",
@@ -311,6 +342,21 @@
       "label": "Contenuto di esempio",
       "copy": "Copia",
       "waiting": "Lettura del feed in corso…"
+    },
+    "aboutTitle": "Informazioni su questa distribuzione",
+    "sections": {
+      "endpoints": "Endpoint e formati",
+      "providers": "Fornitori",
+      "keywords": "Parole chiave",
+      "categories": "Categorie",
+      "services": "Servizi dati"
+    },
+    "dictionary": {
+      "title": "Dizionario dei dati",
+      "open": "Apri la scheda Schema →",
+      "field": "Nome colonna",
+      "type": "Tipo",
+      "description": "Descrizione"
     }
   },
   "searchElement": {

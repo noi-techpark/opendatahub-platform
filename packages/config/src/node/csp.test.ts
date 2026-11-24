@@ -118,6 +118,27 @@ describe('contentSecurityPolicy', () => {
     }
   })
 
+  it('refuses credentials in any origin it names', () => {
+    expect(() =>
+      contentSecurityPolicy({
+        ...config,
+        catalogApiUrl: 'https://u:p@catalog.example',
+      }),
+    ).toThrow(/credentials/)
+    expect(() =>
+      contentSecurityPolicy(config, { mapUrls: ['https://u@tiles.example'] }),
+    ).toThrow(/credentials/)
+  })
+
+  it('accepts a wildcard over a domain of two labels or more', () => {
+    const wide = contentSecurityPolicy(config, {
+      connectUrls: ['https://*.opendatahub.com', 'https://*.a.b.example'],
+    })
+    expect(directive(wide, 'connect-src')).toContain(
+      'https://*.opendatahub.com https://*.a.b.example',
+    )
+  })
+
   it('refuses a map server that could break out of the header', () => {
     expect(() =>
       contentSecurityPolicy(config, { mapUrls: ['https://a.example"; x "'] }),

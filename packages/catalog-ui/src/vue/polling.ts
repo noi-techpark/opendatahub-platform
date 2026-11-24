@@ -1,5 +1,12 @@
 import { onScopeDispose, ref, shallowRef, type Ref } from 'vue'
 
+export interface PollingOptions {
+  /** A failure that ends the polling: asking again would not change it. */
+  giveUp?: (error: unknown) => boolean
+  /** The longest wait between two attempts after failures; each failure doubles the wait. */
+  maxInterval?: number
+}
+
 export interface Polling<T> {
   data: Ref<T | undefined>
   /** What the last load threw, `undefined` after a success. */
@@ -18,6 +25,7 @@ export interface Polling<T> {
 export function usePolling<T>(
   load: (signal: AbortSignal) => Promise<T>,
   interval: number,
+  options: PollingOptions = {},
 ): Polling<T> {
   const data = shallowRef<T>()
   const error = shallowRef<unknown>()
@@ -26,6 +34,8 @@ export function usePolling<T>(
   let timer: ReturnType<typeof setTimeout> | undefined
   let controller: AbortController | undefined
   let stopped = false
+  let failures = 0
+  let gaveUp = false
 
   const hidden = () => document.visibilityState === 'hidden'
 
@@ -40,6 +50,11 @@ export function usePolling<T>(
     timer = setTimeout(() => void refresh(), Math.max(delay, 0))
   }
 
+  function backoff() {
+    const longest = options.maxInterval ?? interval * 15
+    return Math.min(interval * 2 ** Math.min(failures, 10), longest)
+  }
+
   async function refresh() {
     clear()
     controller?.abort()
@@ -52,14 +67,18 @@ export function usePolling<T>(
       data.value = value
       updatedAt.value = Date.now()
       error.value = undefined
+      failures = 0
+      gaveUp = false
     } catch (failure) {
       if (current.signal.aborted) return
       error.value = failure
+      failures++
+      gaveUp = options.giveUp?.(failure) ?? false
     } finally {
       if (controller === current) {
         loading.value = false
         controller = undefined
-        schedule(interval)
+        if (!gaveUp) schedule(backoff())
       }
     }
   }
@@ -68,7 +87,7 @@ export function usePolling<T>(
     if (hidden()) return clear()
     const age =
       updatedAt.value === undefined ? interval : Date.now() - updatedAt.value
-    if (!controller) schedule(interval - age)
+    if (!controller && !gaveUp) schedule(interval - age)
   }
 
   function stop() {

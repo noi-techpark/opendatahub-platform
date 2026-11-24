@@ -12,11 +12,12 @@ import {
 import { effectiveSort, type SearchSort } from '@opendatahub/catalog-ui'
 import {
   pageSize,
+  useDatasetOverview,
   useSearch,
   useSearchState,
 } from '@opendatahub/catalog-ui/vue'
-import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref, watch } from 'vue'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import AreaFilterDialog from '../components/search/AreaFilterDialog.vue'
 import DatasetResultCard from '../components/search/DatasetResultCard.vue'
 import FilterSidebar from '../components/search/FilterSidebar.vue'
@@ -28,7 +29,9 @@ import { usePageTitle } from '../composables/use-page-title.ts'
 const { t } = useMessages()
 const { number } = useContentLanguage()
 const search = useSearchState()
-const results = useSearch(search.request)
+const requestedPage = computed(() => search.state.value.page)
+const results = useSearch(search.request, requestedPage)
+const overview = useDatasetOverview()
 const { chips, remove } = useActiveFilters(search)
 
 usePageTitle(() => t('discovery.search.heading'))
@@ -60,6 +63,26 @@ const count = computed(() =>
   results.total.value === 1
     ? t('discovery.search.countOne')
     : t('discovery.search.count', { count: number(results.total.value) }),
+)
+const catalogTotal = computed(() => overview.data.value?.total)
+
+// The results line takes the focus and the view after a change of page, so a keyboard or screen
+// reader user lands on the new results and not on the pagination they used.
+const summary = ref<HTMLElement | null>(null)
+watch(
+  () => results.page.value,
+  async (page, before) => {
+    if (page === search.state.value.page) {
+      if (before !== undefined && before !== page) {
+        await nextTick()
+        summary.value?.focus({ preventScroll: true })
+        summary.value?.scrollIntoView({ block: 'start' })
+      }
+      return
+    }
+    // The URL asked for a page the results do not have.
+    void search.setPage(page)
+  },
 )
 
 const range = computed(() => {
@@ -124,8 +147,30 @@ const settled = computed(() => !results.query.isPending.value)
         :error="results.query.error.value"
         @retry="results.query.refetch()"
       >
-        <p class="text-ui text-ink-muted" aria-live="polite">
-          <strong class="text-ink">{{ count }}</strong>
+        <p
+          ref="summary"
+          tabindex="-1"
+          class="text-ui text-ink-muted outline-none"
+          aria-live="polite"
+        >
+          <I18nT
+            v-if="
+              catalogTotal !== undefined &&
+              catalogTotal >= results.total.value &&
+              results.total.value !== 1
+            "
+            keypath="discovery.search.countOf"
+            tag="span"
+            scope="global"
+          >
+            <template #count>
+              <strong class="text-ink">{{
+                number(results.total.value)
+              }}</strong>
+            </template>
+            <template #total>{{ number(catalogTotal) }}</template>
+          </I18nT>
+          <strong v-else class="text-ink">{{ count }}</strong>
         </p>
 
         <EmptyState v-if="results.items.value.length === 0">
@@ -157,7 +202,7 @@ const settled = computed(() => !results.query.isPending.value)
           :page-label="
             (page: number) => t('discovery.search.pagination.page', { page })
           "
-          @update:page="results.goTo"
+          @update:page="(page: number) => search.setPage(page)"
         >
           {{ range }}
         </Pagination>

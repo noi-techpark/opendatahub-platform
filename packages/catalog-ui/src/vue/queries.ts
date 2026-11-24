@@ -13,18 +13,20 @@ export const keys = {
   tools: ['tools'] as const,
 }
 
-/** The number of datasets in the catalog. */
-export function useDatasetTotal() {
+/** The number of datasets in the catalog and how many each facet value holds, from one request. */
+export function useDatasetOverview() {
   const client = useCatalogClient()
   return useQuery({
     queryKey: keys.total,
-    queryFn: async ({ signal }) =>
-      result(
+    queryFn: async ({ signal }) => {
+      const page = result(
         await client.GET('/v1/datasets', {
           params: { query: { limit: 1 } },
           signal,
         }),
-      ).total,
+      )
+      return { total: page.total, facets: page.facets }
+    },
     retry: retryRead,
   })
 }

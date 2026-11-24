@@ -29,6 +29,8 @@ export interface SearchState {
   to: string
   shape?: Area
   sort?: SearchSort
+  /** The page of results, from 1; it is not part of the API request, which pages by cursor. */
+  page: number
 }
 
 /** The shape of a vue-router `LocationQuery`, without depending on the router. */
@@ -48,6 +50,7 @@ const allowed: Record<FacetKey, readonly string[] | undefined> = {
 }
 
 const yearPattern = /^\d{4}$/
+const pagePattern = /^[1-9]\d{0,3}$/
 
 function list(value: QueryInput[string]): string[] {
   if (value === undefined || value === null) return []
@@ -78,6 +81,7 @@ export function parseSearch(query: QueryInput): SearchState {
   const from = single(query.from)
   const to = single(query.to)
   const sort = single(query.sort) as SearchSort
+  const page = single(query.page)
   return {
     q: single(query.q).trim(),
     facets,
@@ -87,6 +91,7 @@ export function parseSearch(query: QueryInput): SearchState {
     to: yearPattern.test(to) ? to : '',
     shape: parseShape(single(query.shape)),
     sort: searchSortValues.includes(sort) ? sort : undefined,
+    page: pagePattern.test(page) ? Number(page) : 1,
   }
 }
 
@@ -104,6 +109,7 @@ export function toQuery(state: SearchState): QueryOutput {
   if (state.to) query.to = state.to
   if (state.shape) query.shape = JSON.stringify(compactShape(state.shape))
   if (state.sort) query.sort = state.sort
+  if (state.page > 1) query.page = String(state.page)
   return query
 }
 

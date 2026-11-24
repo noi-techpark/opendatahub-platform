@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import './main.ts'
+import { cspNonce } from './main.ts'
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -132,5 +132,52 @@ describe('odh-search', () => {
     expect(searches[0]!.detail.url).toBe(
       'https://discovery.opendatahub.com/datasets?q=x',
     )
+  })
+
+  it('sends a suggestion through the same event, so the page can take it over', async () => {
+    const { root, searches } = await mount({
+      'discovery-url': 'https://d.example',
+    })
+    const link = [...root.querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Air quality',
+    )!
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    link.dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(true)
+    expect(searches).toHaveLength(1)
+    expect(searches[0]!.detail).toMatchObject({
+      url: 'https://d.example/datasets?q=air+quality',
+      q: 'air quality',
+    })
+  })
+
+  it('follows a change of the page language', async () => {
+    document.documentElement.lang = 'en'
+    const { root } = await mount()
+    expect(root.querySelector('button[type="submit"]')!.textContent).toBe(
+      'Search',
+    )
+    document.documentElement.lang = 'it'
+    await vi.waitFor(() =>
+      expect(root.querySelector('button[type="submit"]')!.textContent).toBe(
+        'Cerca',
+      ),
+    )
+    document.documentElement.lang = 'de'
+    await vi.waitFor(() =>
+      expect(root.querySelector('button[type="submit"]')!.textContent).toBe(
+        'Suchen',
+      ),
+    )
+  })
+
+  it('reads the style nonce the page names in a meta tag', () => {
+    expect(cspNonce()).toBeUndefined()
+    const meta = document.createElement('meta')
+    meta.name = 'csp-nonce'
+    meta.content = ' abc123 '
+    document.head.append(meta)
+    expect(cspNonce()).toBe('abc123')
+    meta.remove()
   })
 })

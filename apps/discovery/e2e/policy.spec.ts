@@ -18,7 +18,7 @@ test('runs under its Content-Security-Policy, map dialog included, without a vio
     }
   })
   await page.goto('/datasets')
-  await expect(page.getByText(/^\d+ datasets$/)).toBeVisible()
+  await expect(page.locator('p[aria-live="polite"]')).toContainText('datasets')
   await page.getByRole('button', { name: 'Filter by area' }).click()
   await expect(page.getByRole('dialog').locator('canvas').first()).toBeVisible()
   await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
@@ -28,10 +28,17 @@ test('runs under its Content-Security-Policy, map dialog included, without a vio
   expect([...violations, ...reported]).toEqual([])
 })
 
-test('serves the shell for a dotted distribution id', async ({ request }) => {
-  const shell = await request.get(
+test('serves the shell for a dotted distribution id, even one that ends like a file name', async ({
+  request,
+}) => {
+  for (const path of [
     '/distributions/parking-stations.bolzano.inventory',
-  )
-  expect(shell.status()).toBe(200)
-  expect(await shell.text()).toContain('<div id="app">')
+    '/distributions/parking-stations.bolzano.json',
+    '/distributions/x.y.xml/schema',
+    '/datasets/some.dataset.txt',
+  ]) {
+    const shell = await request.get(path)
+    expect(shell.status(), path).toBe(200)
+    expect(await shell.text(), path).toContain('<div id="app">')
+  }
 })

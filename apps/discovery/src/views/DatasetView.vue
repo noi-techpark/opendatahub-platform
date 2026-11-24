@@ -1,25 +1,34 @@
 <script setup lang="ts">
+import { ArrowDown, Key, Navigation } from '@lucide/vue'
 import {
+  Banner,
   Breadcrumb,
   Button,
   ChoiceChipGroup,
   DatasetHeader,
   EmptyState,
   FactList,
+  MetadataBlock,
   Panel,
-  StatGrid,
+  SmartLink,
   Tag,
   container,
+  focusRing,
   type FactItem,
+  type MetadataSection,
 } from '@odh/design-system'
+import { natureValues } from '@opendatahub/api'
 import {
   accessOf,
   accessRequestFor,
-  hasTimeSeries,
+  httpUrl,
   humanize,
   isNotFound,
+  labelIn,
+  langOf,
   localized,
   sortDistributions,
+  toolsFor,
   validBbox,
 } from '@opendatahub/catalog-ui'
 import { useDataset, useTools } from '@opendatahub/catalog-ui/vue'
@@ -27,8 +36,8 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
-import DataServices from '../components/dataset/DataServices.vue'
 import DistributionsTable from '../components/dataset/DistributionsTable.vue'
+import ExtentMap from '../components/dataset/ExtentMap.vue'
 import { lifecycleTones } from '../components/presentation.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
@@ -50,11 +59,21 @@ const text = computed(() =>
 usePageTitle(() => text.value?.title)
 
 const access = computed(() => accessOf(item.value?.distributions ?? []))
+const accessText = computed(() => {
+  if (access.value === 'open') return t('discovery.access.open')
+  if (access.value === 'closed') return t('discovery.access.closed')
+  return t('discovery.access.partly')
+})
 const accessRequest = computed(() => {
   const closed = item.value?.distributions.find(
-    (distribution) => distribution.closed && distribution.accessRequest,
+    (distribution) =>
+      distribution.closed &&
+      accessRequestFor({
+        closed: true,
+        accessRequest: distribution.accessRequest,
+      }),
   )
-  return closed?.accessRequest
+  return closed
     ? accessRequestFor({ closed: true, accessRequest: closed.accessRequest })
     : undefined
 })
@@ -66,25 +85,32 @@ const type = ref('all')
 watch(id, () => {
   type.value = 'all'
 })
-const typeOptions = computed(() => {
-  const natures = [...new Set(distributions.value.map((d) => d.nature))]
-  return [
-    { value: 'all', label: t('discovery.dataset.allTypes') },
-    ...natures.map((nature) => ({
-      value: nature,
-      label: labels.nature(nature),
-    })),
-  ]
-})
+const typeOptions = computed(() => [
+  { value: 'all', label: t('discovery.dataset.allTypes') },
+  ...natureValues.map((nature) => ({
+    value: nature,
+    label: labels.nature(nature),
+  })),
+])
 const shown = computed(() =>
   distributions.value.filter(
     (d) => type.value === 'all' || d.nature === type.value,
   ),
 )
+const formats = computed(() => [
+  ...new Set(distributions.value.map((d) => labels.standard(d.standard.name))),
+])
 
+const categories = computed(() =>
+  (item.value?.categories ?? []).map(labels.category),
+)
+const firstCategory = computed(() => item.value?.categories[0])
+const keywords = computed(() => (item.value?.tags ?? []).map(humanize))
 const bbox = computed(() =>
   validBbox(item.value?.bbox) ? item.value?.bbox : undefined,
 )
+
+const lifecycleLabel = computed(() => t('discovery.dataset.facts.lifecycle'))
 
 const facts = computed<FactItem[]>(() => {
   if (!item.value) return []
@@ -93,6 +119,15 @@ const facts = computed<FactItem[]>(() => {
       label: t('discovery.dataset.facts.coverage'),
       value:
         coverage(item.value.temporal) || t('discovery.dataset.facts.unknown'),
+      note: t('discovery.dataset.facts.coverageNote'),
+    },
+    ...(item.value.lifecycle
+      ? [{ label: lifecycleLabel.value, value: '' }]
+      : []),
+    {
+      label: t('discovery.dataset.facts.availability'),
+      value: accessText.value,
+      strong: true,
     },
     {
       label: t('discovery.dataset.facts.licenses'),
@@ -100,9 +135,17 @@ const facts = computed<FactItem[]>(() => {
         item.value.licenses.join(', ') || t('discovery.dataset.facts.none'),
     },
     {
+      label: t('discovery.dataset.facts.category'),
+      value: categories.value.join(' · '),
+    },
+    {
       label: t('discovery.dataset.facts.owners'),
       value:
         item.value.owners.join(', ') || t('discovery.dataset.facts.unknown'),
+    },
+    {
+      label: t('discovery.dataset.facts.keywords'),
+      value: keywords.value.join(', '),
     },
     {
       label: t('discovery.dataset.facts.modified'),
@@ -111,34 +154,55 @@ const facts = computed<FactItem[]>(() => {
   ]
 })
 
-const stats = computed(() => [
+const toolLinks = computed(() =>
+  distributions.value.flatMap((distribution) =>
+    toolsFor(tools.data.value ?? [], distribution).map((entry) => ({
+      key: `${distribution.id}/${entry.tool.id}`,
+      distribution: labelIn(distribution.title, lang.value) ?? distribution.id,
+      tool: localized(entry.tool.detail, lang.value).title,
+      href: entry.href,
+    })),
+  ),
+)
+
+const sections = computed<MetadataSection[]>(() => [
   {
-    value: String(item.value?.distributions.length ?? 0),
-    label: t('discovery.dataset.stats.distributions'),
+    id: 'keywords',
+    title: t('discovery.dataset.sections.keywords'),
+    count: keywords.value.length,
   },
   {
-    value: String(item.value?.dataServices.length ?? 0),
-    label: t('discovery.dataset.stats.services'),
+    id: 'categories',
+    title: t('discovery.dataset.sections.categories'),
+    preview: categories.value.join(' · '),
   },
+  {
+    id: 'services',
+    title: t('discovery.dataset.sections.services'),
+    count: item.value?.dataServices.length ?? 0,
+  },
+  ...(toolLinks.value.length
+    ? [
+        {
+          id: 'tools',
+          title: t('discovery.dataset.sections.tools'),
+          count: toolLinks.value.length,
+        },
+      ]
+    : []),
 ])
 
-const extent = computed(() => {
-  const [west, south, east, north] = bbox.value ?? []
-  return [
-    { label: t('discovery.dataset.extent.west'), value: west },
-    { label: t('discovery.dataset.extent.south'), value: south },
-    { label: t('discovery.dataset.extent.east'), value: east },
-    { label: t('discovery.dataset.extent.north'), value: north },
-  ].map(({ label, value }) => ({
-    label,
-    value: `${value?.toFixed(4)}°`,
-    mono: true,
-  }))
-})
+const linkClass = ['font-bold underline underline-offset-2', focusRing]
+
+function scrollToTable() {
+  document
+    .getElementById('distributions')
+    ?.scrollIntoView({ behavior: 'smooth' })
+}
 </script>
 
 <template>
-  <main :class="[container, 'py-6 sm:py-8']">
+  <div :class="[container, 'py-6 sm:py-8']">
     <EmptyState v-if="missing">
       <p class="text-heading font-bold">
         {{ t('discovery.dataset.notFoundTitle') }}
@@ -155,6 +219,10 @@ const extent = computed(() => {
       @retry="dataset.refetch()"
     />
     <template v-else-if="text">
+      <Banner v-if="accessRequest" class="mb-6">
+        {{ t('discovery.dataset.banner', { target: accessRequest.target }) }}
+      </Banner>
+
       <DatasetHeader :title="text.title" :description="text.description">
         <template #breadcrumb>
           <Breadcrumb
@@ -162,29 +230,39 @@ const extent = computed(() => {
             :label="t('discovery.dataset.breadcrumb')"
             :items="[
               { label: t('discovery.nav.datasets'), href: '/datasets' },
+              ...(firstCategory
+                ? [
+                    {
+                      label: labels.category(firstCategory),
+                      href: `/datasets?category=${firstCategory}`,
+                    },
+                  ]
+                : []),
               { label: text.title },
             ]"
           />
         </template>
         <template #badges>
-          <Tag :tone="access === 'open' ? 'success' : 'warning'">
-            {{
-              access === 'open'
-                ? t('discovery.access.open')
-                : access === 'closed'
-                  ? t('discovery.access.closed')
-                  : t('discovery.access.partly')
-            }}
+          <Tag v-if="access" :tone="access === 'open' ? 'success' : 'warning'">
+            {{ accessText }}
           </Tag>
           <Tag v-if="item.lifecycle" :tone="lifecycleTones[item.lifecycle]">
             {{ labels.lifecycle(item.lifecycle) }}
           </Tag>
-          <Tag v-if="hasTimeSeries(item)" tone="outline">
+          <Tag
+            v-if="item.standards.includes('opendatahub-timeseries')"
+            tone="plain"
+            class="!text-ink"
+          >
             {{ t('discovery.timeSeries') }}
           </Tag>
-          <Tag v-for="category in item.categories" :key="category" tone="plain">
-            {{ labels.category(category) }}
-          </Tag>
+          <span
+            v-if="categories.length"
+            class="text-eyebrow text-ink-muted inline-flex items-center gap-1.5 font-bold uppercase tracking-widest"
+          >
+            <Navigation class="size-4" aria-hidden="true" />
+            {{ categories.join(' · ') }}
+          </span>
         </template>
         <p v-if="item.modified">
           {{ t('discovery.dataset.updated', { date: date(item.modified) }) }}
@@ -192,35 +270,61 @@ const extent = computed(() => {
         <p v-if="text.lang !== lang" class="text-body-sm">
           {{ t('discovery.dataset.languageNote') }}
         </p>
+        <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span
+            class="text-eyebrow text-ink-muted font-bold uppercase tracking-widest"
+          >
+            {{ t('discovery.dataset.distributionsLine') }}
+          </span>
+          <span class="text-ink font-bold">
+            {{ item.distributions.length
+            }}<template v-if="formats.length">
+              · {{ formats.join(', ') }}</template
+            >
+          </span>
+          <button
+            type="button"
+            :class="[
+              'text-ink inline-flex items-center gap-1 font-bold underline underline-offset-2',
+              focusRing,
+            ]"
+            @click="scrollToTable"
+          >
+            {{ t('discovery.dataset.seeTable') }}
+            <ArrowDown class="size-3.5" aria-hidden="true" />
+          </button>
+        </p>
         <template v-if="accessRequest" #actions>
-          <div class="flex flex-col items-start gap-2 lg:items-end">
-            <Button variant="primary" :href="accessRequest.href">
-              {{ t('discovery.dataset.requestAccess') }}
-            </Button>
-            <p class="text-caption text-ink-muted">
-              {{ accessRequest.target }}
-            </p>
-          </div>
+          <Button variant="primary" :href="accessRequest.href">
+            <template #leading
+              ><Key class="size-4" aria-hidden="true"
+            /></template>
+            {{ t('discovery.dataset.requestAccess') }}
+          </Button>
         </template>
       </DatasetHeader>
 
       <div class="grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
-        <div class="flex min-w-0 flex-col gap-10">
-          <section id="distributions" aria-labelledby="distributions-heading">
+        <div class="min-w-0">
+          <section id="distributions" class="scroll-mt-6">
             <div
               class="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3"
             >
-              <h2
-                id="distributions-heading"
-                class="text-title-md sm:text-title"
-              >
+              <h2 class="text-title-md sm:text-title">
                 {{ t('discovery.dataset.distributions') }}
                 <span class="text-heading text-ink-muted font-normal">
                   {{ item.distributions.length }}
                 </span>
               </h2>
+              <a
+                v-if="accessRequest && access === 'closed'"
+                :href="accessRequest.href"
+                :class="['text-body underline', focusRing]"
+              >
+                {{ t('discovery.dataset.requestAccess') }}
+              </a>
               <ChoiceChipGroup
-                v-if="typeOptions.length > 2"
+                v-else-if="distributions.length > 2"
                 v-model="type"
                 :label="t('discovery.dataset.filterByType')"
                 :options="typeOptions"
@@ -232,44 +336,95 @@ const extent = computed(() => {
             >
               {{ t('discovery.dataset.noDistributions') }}
             </p>
-            <DistributionsTable
-              v-else
-              :distributions="shown"
-              :tools="tools.data.value ?? []"
-            />
-            <p v-if="accessRequest" class="text-body text-ink-muted mt-4">
-              {{ t('discovery.dataset.requestNote') }}
-            </p>
+            <DistributionsTable v-else :distributions="shown" />
           </section>
 
-          <DataServices :services="item.dataServices" />
+          <div class="mt-8">
+            <MetadataBlock :sections="sections">
+              <template #keywords>
+                <ul class="flex flex-wrap gap-2">
+                  <li v-for="keyword in keywords" :key="keyword">
+                    <Tag tone="muted">{{ keyword }}</Tag>
+                  </li>
+                </ul>
+              </template>
+              <template #categories>
+                <p>{{ categories.join(' · ') }}</p>
+              </template>
+              <template #services>
+                <p v-if="!item.dataServices.length" class="text-ink-muted">
+                  {{ t('discovery.dataset.noServices') }}
+                </p>
+                <ul v-else class="flex flex-col gap-3">
+                  <li
+                    v-for="service in item.dataServices"
+                    :key="service.id"
+                    class="flex flex-col gap-1"
+                  >
+                    <span class="font-bold" :lang="langOf(service.title, lang)">
+                      {{ labelIn(service.title, lang) }}
+                    </span>
+                    <SmartLink
+                      v-if="httpUrl(service.endpointURL)"
+                      :href="httpUrl(service.endpointURL)!"
+                      :class="[
+                        'text-body-sm break-all font-mono underline',
+                        focusRing,
+                      ]"
+                    >
+                      {{ service.endpointURL }}
+                    </SmartLink>
+                    <SmartLink
+                      v-if="httpUrl(service.endpointDescription)"
+                      :href="httpUrl(service.endpointDescription)!"
+                      :class="linkClass"
+                    >
+                      {{ t('discovery.dataset.documentation') }}
+                    </SmartLink>
+                  </li>
+                </ul>
+              </template>
+              <template #tools>
+                <ul class="flex flex-col gap-1.5">
+                  <li v-for="link in toolLinks" :key="link.key">
+                    <SmartLink :href="link.href" :class="linkClass">{{
+                      link.tool
+                    }}</SmartLink>
+                    <span class="text-ink-muted">
+                      · {{ link.distribution }}</span
+                    >
+                  </li>
+                </ul>
+              </template>
+            </MetadataBlock>
+          </div>
         </div>
 
         <aside class="flex min-w-0 flex-col gap-5">
-          <Panel :title="t('discovery.dataset.summary')">
-            <StatGrid :items="stats" />
-          </Panel>
           <Panel>
-            <FactList :items="facts" />
+            <FactList :items="facts">
+              <template #value="{ item: fact }">
+                <Tag
+                  v-if="
+                    fact.label === t('discovery.dataset.facts.lifecycle') &&
+                    item.lifecycle
+                  "
+                  :tone="lifecycleTones[item.lifecycle]"
+                >
+                  {{ labels.lifecycle(item.lifecycle) }}
+                </Tag>
+                <span v-else>{{ fact.value }}</span>
+              </template>
+            </FactList>
           </Panel>
           <Panel :title="t('discovery.dataset.extent.title')">
-            <FactList v-if="bbox" :items="extent" />
+            <ExtentMap v-if="bbox" :bbox="bbox" />
             <p v-else class="text-body text-ink-muted">
               {{ t('discovery.dataset.extent.none') }}
             </p>
           </Panel>
-          <Panel
-            v-if="item.tags.length"
-            :title="t('discovery.dataset.keywords')"
-          >
-            <ul class="flex flex-wrap gap-2">
-              <li v-for="tag in item.tags" :key="tag">
-                <Tag tone="muted">{{ humanize(tag) }}</Tag>
-              </li>
-            </ul>
-          </Panel>
         </aside>
       </div>
     </template>
-  </main>
+  </div>
 </template>

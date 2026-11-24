@@ -60,7 +60,8 @@ describe('DatasetResultCard', () => {
   it('reads the catalog text in the language of the page', () => {
     const wrapper = card({}, 'it')
     expect(wrapper.get('a').text()).toBe('Stazioni di parcheggio')
-    expect(wrapper.get('article').attributes('lang')).toBe('it')
+    expect(wrapper.get('h3').attributes('lang')).toBe('it')
+    expect(wrapper.get('article').attributes('lang')).toBeUndefined()
     expect(wrapper.text()).toContain('Mobilità')
     expect(wrapper.text()).toContain('Serie temporali')
   })

@@ -1,4 +1,5 @@
 import type { Distribution } from './types.ts'
+import { httpUrl } from './url.ts'
 
 export const pollInterval = 20_000
 
@@ -29,9 +30,10 @@ export function liveFeed(
   >,
 ): LiveFeed | undefined {
   if (distribution.nature !== 'realtime') return undefined
+  const url = httpUrl(distribution.accessURL)
+  if (!url) return undefined
   const mediaType = baseMediaType(distribution.mediaType)
   const { name, entity } = distribution.standard
-  const url = distribution.accessURL
   if (name === 'gtfs-rt' && mediaType === 'application/json') {
     return { url, accept: mediaType, format: 'json' }
   }

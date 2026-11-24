@@ -32,11 +32,15 @@ export function hasTimeSeries(dataset: Pick<DatasetSummary, 'standards'>) {
   return dataset.standards.includes('opendatahub-timeseries')
 }
 
-/** What a dataset's distributions say about access: all, some or none of them are closed. */
+/**
+ * What a dataset's distributions say about access: all, some or none of them are closed. A dataset
+ * without a live distribution says nothing.
+ */
 export function accessOf(
   distributions: Pick<DistributionSummary, 'closed' | 'lifecycle'>[],
-): 'open' | 'partly-closed' | 'closed' {
+): 'open' | 'partly-closed' | 'closed' | undefined {
   const live = distributions.filter((item) => item.lifecycle !== 'retired')
+  if (live.length === 0) return undefined
   const closed = live.filter((item) => item.closed).length
   if (closed === 0) return 'open'
   return closed === live.length ? 'closed' : 'partly-closed'
@@ -47,4 +51,10 @@ export function isArchived(
   distribution: Pick<DistributionSummary, 'lifecycle'>,
 ) {
   return distribution.lifecycle === 'retired'
+}
+
+/** The kind of file or stream a media type names, for a table cell: `application/x-protobuf` is PROTOBUF. */
+export function mediaLabel(mediaType: string) {
+  const subtype = mediaType.split(';')[0]!.split('/')[1] ?? mediaType
+  return subtype.replace(/^x-/, '').replace(/\+.*$/, '').toUpperCase()
 }

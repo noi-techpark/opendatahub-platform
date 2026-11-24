@@ -5,7 +5,13 @@ import type { AppConfig } from '../runtime/schema/index.ts'
 const origin = /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/
 
 function originOf(url: string): string {
-  const value = new URL(url).origin
+  const parsed = new URL(url)
+  if (parsed.username || parsed.password) {
+    throw new Error(
+      `Cannot put ${JSON.stringify(url)} into a Content-Security-Policy: it carries credentials.`,
+    )
+  }
+  const value = parsed.origin
   if (!origin.test(value)) {
     throw new Error(
       `Cannot put ${JSON.stringify(value)} into a Content-Security-Policy.`,
@@ -20,6 +26,13 @@ function connectOriginOf(url: string): string {
   const wildcard = /^(https?:\/\/)\*\./.exec(url)
   if (!wildcard) return originOf(url)
   const origin = originOf(url.replace('*.', ''))
+  // `*.com` would name every site under a public suffix; a wildcard needs a domain of its own.
+  const host = new URL(origin).hostname
+  if (host.split('.').length < 2) {
+    throw new Error(
+      `Cannot put ${JSON.stringify(url)} into a Content-Security-Policy: a wildcard needs a domain, such as *.example.com.`,
+    )
+  }
   return origin.replace('://', '://*.')
 }
 

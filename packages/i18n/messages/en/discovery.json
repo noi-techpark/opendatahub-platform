@@ -25,8 +25,8 @@
     "archive": "Archive"
   },
   "lifecycles": {
-    "supported": "Core",
-    "beta": "R&D",
+    "supported": "Core / Production",
+    "beta": "R&D / Beta",
     "deprecated": "Deprecated",
     "retired": "Archived"
   },
@@ -57,7 +57,10 @@
       "transport": "Public transport",
       "air": "Air quality"
     },
-    "browseAll": "Browse all datasets"
+    "browseAll": "Browse all datasets",
+    "domains": "Explore by domain",
+    "allDatasets": "All datasets",
+    "domainCount": "{count} datasets"
   },
   "search": {
     "heading": "Datasets",
@@ -98,15 +101,16 @@
       "geospatial": "Geospatial"
     },
     "lifecycle": {
-      "supported": "Stable, supported datasets",
-      "beta": "Experimental, may change",
-      "deprecated": "Being phased out"
+      "supported": "Reliable, maintained, ready for production",
+      "beta": "Experimental or pilot: coverage and quality may change",
+      "deprecated": "No longer maintained; archived 12 months after the announcement"
     },
     "coverage": {
       "from": "From year",
       "to": "To year",
       "fromPlaceholder": "From 2015",
-      "toPlaceholder": "To 2026"
+      "toPlaceholder": "To 2026",
+      "invalid": "The first year must not be after the last."
     },
     "geospatial": {
       "label": "Has a geographic extent",
@@ -143,7 +147,8 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "attribution": "Toggle attribution"
-    }
+    },
+    "countOf": "{count} of {total} datasets"
   },
   "card": {
     "distributions": "{count} distributions",
@@ -166,11 +171,12 @@
     "filterByType": "Filter by data type",
     "allTypes": "All",
     "columns": {
-      "name": "Name",
+      "name": "Name / version",
       "format": "Format",
-      "type": "Data type",
-      "lifecycle": "Lifecycle",
-      "actions": "Actions"
+      "type": "Type",
+      "lifecycle": "Status",
+      "actions": "Actions",
+      "updated": "Last updated"
     },
     "openDistribution": "Open {name}",
     "services": "Data services",
@@ -190,7 +196,12 @@
       "unknown": "Unknown",
       "since": "Since {year}",
       "until": "Until {year}",
-      "range": "{from} – {to}"
+      "range": "{from} – {to}",
+      "lifecycle": "Lifecycle",
+      "availability": "Availability",
+      "category": "Category",
+      "keywords": "Keywords",
+      "coverageNote": "Across all distributions. Each distribution shows its own period."
     },
     "extent": {
       "title": "Geographic coverage",
@@ -199,10 +210,20 @@
       "south": "South",
       "east": "East",
       "north": "North",
-      "label": "Bounding box of the dataset"
+      "label": "Bounding box of the dataset",
+      "caption": "Calculated from the geometry of the dataset's distributions."
     },
     "keywords": "Keywords",
-    "categories": "Categories"
+    "categories": "Categories",
+    "seeTable": "See the table",
+    "distributionsLine": "Distributions",
+    "sections": {
+      "keywords": "Keywords",
+      "categories": "Categories",
+      "services": "Data services",
+      "tools": "Open in a tool"
+    },
+    "banner": "This dataset is available on request. Use “Request access”: the provider replies at {target}."
   },
   "distribution": {
     "badge": "Distribution",
@@ -265,7 +286,15 @@
       "extent": "Bounding box",
       "modified": "Last changed",
       "unknown": "Unknown",
-      "notApplicable": "Not applicable"
+      "notApplicable": "Not applicable",
+      "lifecycle": "Lifecycle",
+      "availability": "Availability",
+      "license": "Licence",
+      "format": "Format",
+      "producer": "Producer",
+      "producerMore": "{count} providers, e.g. {name}",
+      "dataset": "Dataset",
+      "fields": "Fields"
     },
     "summary": "Summary",
     "others": "Other distributions of this dataset",
@@ -293,7 +322,9 @@
       "distinct": "Distinct values",
       "null": "null",
       "showAll": "Show all {count} fields",
-      "showFewer": "Show fewer fields"
+      "showFewer": "Show fewer fields",
+      "hint": "Fields with * are wildcard keys. [*] are array elements. Based on {count} rows.",
+      "loadFailed": "The schema could not be loaded."
     },
     "live": {
       "title": "Live sample",
@@ -311,6 +342,21 @@
       "label": "Sample payload",
       "copy": "Copy",
       "waiting": "Reading the feed…"
+    },
+    "aboutTitle": "About this distribution",
+    "sections": {
+      "endpoints": "Endpoints and formats",
+      "providers": "Providers",
+      "keywords": "Keywords",
+      "categories": "Categories",
+      "services": "Data services"
+    },
+    "dictionary": {
+      "title": "Data dictionary",
+      "open": "Open Schema tab →",
+      "field": "Column name",
+      "type": "Type",
+      "description": "Description"
     }
   },
   "searchElement": {

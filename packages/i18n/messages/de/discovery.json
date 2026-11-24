@@ -25,8 +25,8 @@
     "archive": "Archiv"
   },
   "lifecycles": {
-    "supported": "Kern",
-    "beta": "F&E",
+    "supported": "Kern / Produktion",
+    "beta": "F&E / Beta",
     "deprecated": "Veraltet",
     "retired": "Archiviert"
   },
@@ -57,7 +57,10 @@
       "transport": "Öffentlicher Verkehr",
       "air": "Luftqualität"
     },
-    "browseAll": "Alle Datensätze durchsuchen"
+    "browseAll": "Alle Datensätze durchsuchen",
+    "domains": "Nach Bereich entdecken",
+    "allDatasets": "Alle Datensätze",
+    "domainCount": "{count} Datensätze"
   },
   "search": {
     "heading": "Datensätze",
@@ -98,15 +101,16 @@
       "geospatial": "Georeferenziert"
     },
     "lifecycle": {
-      "supported": "Stabile, unterstützte Datensätze",
-      "beta": "Experimentell, kann sich ändern",
-      "deprecated": "Wird eingestellt"
+      "supported": "Zuverlässig, gepflegt, produktionsreif",
+      "beta": "Experimentell oder Pilot: Abdeckung und Qualität können sich ändern",
+      "deprecated": "Nicht mehr gepflegt; 12 Monate nach der Ankündigung archiviert"
     },
     "coverage": {
       "from": "Ab Jahr",
       "to": "Bis Jahr",
       "fromPlaceholder": "Ab 2015",
-      "toPlaceholder": "Bis 2026"
+      "toPlaceholder": "Bis 2026",
+      "invalid": "Das erste Jahr darf nicht nach dem letzten liegen."
     },
     "geospatial": {
       "label": "Hat eine geografische Ausdehnung",
@@ -143,7 +147,8 @@
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
       "attribution": "Quellenangaben ein- oder ausblenden"
-    }
+    },
+    "countOf": "{count} von {total} Datensätzen"
   },
   "card": {
     "distributions": "{count} Distributionen",
@@ -166,11 +171,12 @@
     "filterByType": "Nach Datentyp filtern",
     "allTypes": "Alle",
     "columns": {
-      "name": "Name",
+      "name": "Name / Version",
       "format": "Format",
-      "type": "Datentyp",
-      "lifecycle": "Lebenszyklus",
-      "actions": "Aktionen"
+      "type": "Typ",
+      "lifecycle": "Status",
+      "actions": "Aktionen",
+      "updated": "Zuletzt aktualisiert"
     },
     "openDistribution": "{name} öffnen",
     "services": "Datendienste",
@@ -190,7 +196,12 @@
       "unknown": "Unbekannt",
       "since": "Seit {year}",
       "until": "Bis {year}",
-      "range": "{from} – {to}"
+      "range": "{from} – {to}",
+      "lifecycle": "Lebenszyklus",
+      "availability": "Verfügbarkeit",
+      "category": "Kategorie",
+      "keywords": "Schlagwörter",
+      "coverageNote": "Über alle Distributionen. Jede Distribution zeigt ihren eigenen Zeitraum."
     },
     "extent": {
       "title": "Geografische Abdeckung",
@@ -199,10 +210,20 @@
       "south": "Süd",
       "east": "Ost",
       "north": "Nord",
-      "label": "Umgebende Box des Datensatzes"
+      "label": "Umgebende Box des Datensatzes",
+      "caption": "Berechnet aus der Geometrie der Distributionen des Datensatzes."
     },
     "keywords": "Schlagwörter",
-    "categories": "Kategorien"
+    "categories": "Kategorien",
+    "seeTable": "Zur Tabelle",
+    "distributionsLine": "Distributionen",
+    "sections": {
+      "keywords": "Schlagwörter",
+      "categories": "Kategorien",
+      "services": "Datendienste",
+      "tools": "In einem Werkzeug öffnen"
+    },
+    "banner": "Dieser Datensatz ist auf Anfrage verfügbar. Nutzen Sie „Zugang anfragen“: Der Anbieter antwortet unter {target}."
   },
   "distribution": {
     "badge": "Distribution",
@@ -265,7 +286,15 @@
       "extent": "Umgebende Box",
       "modified": "Zuletzt geändert",
       "unknown": "Unbekannt",
-      "notApplicable": "Nicht zutreffend"
+      "notApplicable": "Nicht zutreffend",
+      "lifecycle": "Lebenszyklus",
+      "availability": "Verfügbarkeit",
+      "license": "Lizenz",
+      "format": "Format",
+      "producer": "Produzent",
+      "producerMore": "{count} Anbieter, z. B. {name}",
+      "dataset": "Datensatz",
+      "fields": "Felder"
     },
     "summary": "Zusammenfassung",
     "others": "Weitere Distributionen dieses Datensatzes",
@@ -293,7 +322,9 @@
       "distinct": "Verschiedene Werte",
       "null": "Null",
       "showAll": "Alle {count} Felder anzeigen",
-      "showFewer": "Weniger Felder anzeigen"
+      "showFewer": "Weniger Felder anzeigen",
+      "hint": "Felder mit * sind Wildcard-Schlüssel. [*] sind Array-Elemente. Basierend auf {count} Zeilen.",
+      "loadFailed": "Das Schema konnte nicht geladen werden."
     },
     "live": {
       "title": "Live-Beispiel",
@@ -311,6 +342,21 @@
       "label": "Beispiel-Nutzdaten",
       "copy": "Kopieren",
       "waiting": "Der Feed wird gelesen …"
+    },
+    "aboutTitle": "Über diese Distribution",
+    "sections": {
+      "endpoints": "Endpunkte und Formate",
+      "providers": "Anbieter",
+      "keywords": "Schlagwörter",
+      "categories": "Kategorien",
+      "services": "Datendienste"
+    },
+    "dictionary": {
+      "title": "Datenwörterbuch",
+      "open": "Tab Schema öffnen →",
+      "field": "Spaltenname",
+      "type": "Typ",
+      "description": "Beschreibung"
     }
   },
   "searchElement": {

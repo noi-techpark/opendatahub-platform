@@ -3,68 +3,85 @@ import { ArrowRight } from '@lucide/vue'
 import {
   DataTable,
   SmartLink,
-  Tag,
+  StatusIndicator,
   focusRing,
   type DataTableColumn,
+  type StatusTone,
 } from '@odh/design-system'
 import {
   isArchived,
   labelIn,
   langOf,
-  localized,
-  toolsFor,
+  mediaLabel,
   type DistributionSummary,
-  type Tool,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
-import { lifecycleTones } from '../presentation.ts'
 
-const props = defineProps<{
-  distributions: DistributionSummary[]
-  tools: Tool[]
-}>()
+const props = defineProps<{ distributions: DistributionSummary[] }>()
 
 const { t } = useMessages()
-const { lang } = useContentLanguage()
+const { lang, date } = useContentLanguage()
 const labels = useLabels()
 
 const columns = computed<DataTableColumn[]>(() => [
   {
     key: 'name',
     label: t('discovery.dataset.columns.name'),
-    class: 'w-[34%]',
+    class: 'w-[27%]',
     mobile: 'title',
   },
   {
     key: 'format',
     label: t('discovery.dataset.columns.format'),
+    class: 'w-[19%]',
     mobile: 'meta',
   },
-  { key: 'nature', label: t('discovery.dataset.columns.type'), mobile: 'meta' },
+  {
+    key: 'nature',
+    label: t('discovery.dataset.columns.type'),
+    class: 'w-[12%]',
+    mobile: 'meta',
+  },
   {
     key: 'lifecycle',
     label: t('discovery.dataset.columns.lifecycle'),
+    class: 'w-[21%]',
     mobile: 'field',
   },
+  {
+    key: 'updated',
+    label: t('discovery.dataset.columns.updated'),
+    mobile: 'meta',
+  },
 ])
+
+const tones = {
+  supported: 'success',
+  beta: 'warning',
+  deprecated: 'danger',
+  retired: 'muted',
+} as const satisfies Record<DistributionSummary['lifecycle'], StatusTone>
 
 const rows = computed(() =>
   props.distributions.map((distribution) => ({
     id: distribution.id,
     name: labelIn(distribution.title, lang.value) ?? distribution.id,
     lang: langOf(distribution.title, lang.value),
-    format: labels.standard(distribution.standard.name),
+    sub: [distribution.standard.version, distribution.standard.entity]
+      .filter(Boolean)
+      .join(' · '),
+    format: `${labels.standard(distribution.standard.name)} · ${mediaLabel(distribution.mediaType)}`,
     nature: labels.nature(distribution.nature),
     lifecycle: distribution.lifecycle,
-    archived: isArchived(distribution),
-    tools: toolsFor(props.tools, distribution),
+    status: labels.lifecycle(
+      isArchived(distribution) ? 'retired' : distribution.lifecycle,
+    ),
+    updated: date(distribution.modified) || '—',
   })),
 )
-
-const toolName = (tool: Tool) => localized(tool.detail, lang.value).title
 
 const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
 </script>
@@ -75,7 +92,7 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
     row-key="id"
     :columns="columns"
     :rows="rows"
-    actions-class="w-64"
+    actions-class="w-14"
     :actions-label="t('discovery.dataset.columns.actions')"
   >
     <template #cell-name="{ row }">
@@ -86,38 +103,39 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
       >
         {{ row.name }}
       </SmartLink>
-      <span class="text-body-sm text-ink-muted block break-all font-mono">
-        {{ row.id }}
+      <span
+        v-if="row.sub"
+        class="text-body-sm text-ink-muted mt-0.5 block font-normal"
+      >
+        {{ row.sub }}
+      </span>
+    </template>
+    <template #cell-nature="{ row, placement }">
+      <span :class="placement === 'cell' ? 'text-tag uppercase' : ''">
+        {{ row.nature }}
       </span>
     </template>
     <template #cell-lifecycle="{ row }">
-      <Tag :tone="lifecycleTones[row.lifecycle]">
-        {{ labels.lifecycle(row.lifecycle) }}
-      </Tag>
+      <StatusIndicator :tone="tones[row.lifecycle]">
+        {{ row.status }}
+      </StatusIndicator>
+    </template>
+    <template #cell-updated="{ value }">
+      <span class="text-ink-muted">{{ value }}</span>
     </template>
     <template #actions="{ row }">
-      <span class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-        <SmartLink
-          v-for="entry in row.tools"
-          :key="entry.tool.id"
-          :href="entry.href"
-          :class="['text-body-sm underline underline-offset-2', focusRing]"
-        >
-          {{ toolName(entry.tool) }}
-        </SmartLink>
-        <SmartLink
-          :href="href(row.id)"
-          :aria-label="
-            t('discovery.dataset.openDistribution', { name: row.name })
-          "
-          :class="[
-            'rounded-control hover:bg-surface-muted inline-flex size-8 items-center justify-center',
-            focusRing,
-          ]"
-        >
-          <ArrowRight class="size-4" aria-hidden="true" />
-        </SmartLink>
-      </span>
+      <SmartLink
+        :href="href(row.id)"
+        :aria-label="
+          t('discovery.dataset.openDistribution', { name: row.name })
+        "
+        :class="[
+          'rounded-control hover:bg-surface-muted inline-flex size-8 items-center justify-center',
+          focusRing,
+        ]"
+      >
+        <ArrowRight class="size-4" aria-hidden="true" />
+      </SmartLink>
     </template>
   </DataTable>
 </template>

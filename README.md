@@ -105,9 +105,11 @@ Deployment is a Helm chart, `deploy/chart/opendatahub-frontend`, with one folder
 (`deploy/chart/console/test.yaml`, `prod.yaml`), the layout of the IAM chart; the values hold public
 configuration only; the chart has no defaults for an app, so a values file without the image, the
 host or the environment fails to render. `.github/workflows/frontends.yml` checks the workspace
-once and then, for each app of its matrix (console, discovery), builds the image on `main` and
-deploys it to test; `prod` promotes the image `main` built for that commit and never builds. A new
-app is one more entry in the three matrices and a folder under `deploy/chart/`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
+once and then calls `frontend-app.yml` for each app of its matrix (console, discovery): the image on
+`main`, then the deploy to test; `prod` promotes the image `main` built for that commit and never
+builds. Each app goes through that on its own, so one app's image does not hold another's deploy. A
+new app is one more entry in the matrix and a folder under `deploy/chart/`. The same run keeps the
+built search element (`odh-search.js` and its demo) as the artefact `odh-search`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
 
 `OPENDATAHUB_MAP_STYLE_URL` is optional: the style JSON of the base map of an app with a map. It
 reaches the app as `mapStyleUrl` of `getConfig()`, which hands it to `configureMap` of the design
@@ -210,7 +212,10 @@ opens.
 Attributes: `discovery-url` (an http or https URL, default `https://discovery.opendatahub.com`); it
 speaks the language of its `lang` attribute or of the page. It sends the visitor to
 `<discovery-url>/datasets?q=&category=`; the page may take over by cancelling the `odh-search` event
-(`detail.url`). The website copies the file into its own assets, so no CORS or image is involved.
+(`detail.url`). The website copies the file into its own assets, so no CORS or image is involved. A page with a
+Content-Security-Policy on `style-src` names its nonce in `<meta name="csp-nonce" content="…">`
+before the module loads, and the element's styles carry it. The language follows `lang` when it
+changes, and a suggestion link goes through the same event as the search.
 
 **`@opendatahub/ui-shell`.** The connector between the design system's app shell and the platform.
 Everything you see lives in `@odh/design-system` (`AppShell`, `EnvironmentTag`, `UserMenu`,

@@ -60,7 +60,8 @@ const distributions = (count: number) =>
 <template>
   <DatasetCard
     :title="text.title"
-    :lang="text.lang"
+    :title-lang="text.lang"
+    :description-lang="text.lang"
     :href="`/datasets/${encodeURIComponent(dataset.id)}`"
     :category="dataset.categories.map(labels.category).join(' · ')"
     :description="text.description"

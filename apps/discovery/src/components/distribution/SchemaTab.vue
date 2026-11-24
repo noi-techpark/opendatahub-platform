@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
-import { SchemaTable, TextInput } from '@odh/design-system'
+import { Alert, SchemaTable, TextInput } from '@odh/design-system'
 import {
   filterRows,
   schemaRows,
@@ -34,26 +34,26 @@ const labels = computed(() => ({
 
 <template>
   <div class="flex flex-col gap-5">
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <h2 class="text-kpi">{{ t('discovery.distribution.schema.title') }}</h2>
-      <p class="text-body text-ink-muted">
-        {{
-          t('discovery.distribution.schema.intro', {
-            count: number(schema.recordCount),
-          })
-        }}
-      </p>
-    </div>
-    <div class="max-w-xl">
-      <TextInput
-        v-model="query"
-        :label="t('discovery.distribution.schema.search')"
-        hide-label
-        size="lg"
-        :placeholder="t('discovery.distribution.schema.searchPlaceholder')"
-      >
-        <template #leading><Search /></template>
-      </TextInput>
+    <h2 class="sr-only">{{ t('discovery.distribution.schema.title') }}</h2>
+    <Alert tone="success">
+      {{
+        t('discovery.distribution.schema.hint', {
+          count: number(schema.recordCount),
+        })
+      }}
+    </Alert>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div class="min-w-[220px] flex-1">
+        <TextInput
+          v-model="query"
+          :label="t('discovery.distribution.schema.search')"
+          hide-label
+          size="lg"
+          :placeholder="t('discovery.distribution.schema.searchPlaceholder')"
+        >
+          <template #leading><Search /></template>
+        </TextInput>
+      </div>
     </div>
     <SchemaTable
       v-if="shown.length"

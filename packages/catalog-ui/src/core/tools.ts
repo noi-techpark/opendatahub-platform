@@ -1,4 +1,5 @@
 import type { Distribution, Tool } from './types.ts'
+import { httpUrl } from './url.ts'
 
 type Target = Pick<
   Distribution,
@@ -43,8 +44,12 @@ export function toolUrl(template: string, distribution: Target) {
   )
 }
 
+/** The tools that apply to a distribution, with their links; a tool whose link is not http(s) is left out. */
 export function toolsFor(tools: Tool[], distribution: Target) {
   return tools
     .filter((tool) => toolApplies(tool, distribution))
-    .map((tool) => ({ tool, href: toolUrl(tool.urlTemplate, distribution) }))
+    .flatMap((tool) => {
+      const href = httpUrl(toolUrl(tool.urlTemplate, distribution))
+      return href ? [{ tool, href }] : []
+    })
 }

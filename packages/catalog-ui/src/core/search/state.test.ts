@@ -67,6 +67,25 @@ describe('parseSearch', () => {
   })
 })
 
+describe('the page', () => {
+  it('reads a page from 1 and takes anything else as the first', () => {
+    expect(parseSearch({ page: '3' }).page).toBe(3)
+    for (const page of ['0', '-1', 'x', '2.5', '', '99999']) {
+      expect(parseSearch({ page }).page).toBe(1)
+    }
+    expect(parseSearch({}).page).toBe(1)
+  })
+
+  it('goes into the URL from the second page on, and is not part of the request', () => {
+    expect(toQuery(parseSearch({ page: '2' }))).toEqual({ page: '2' })
+    expect(toQuery(parseSearch({ page: '1' }))).toEqual({})
+    expect(toRequest(parseSearch({ page: '4' }), 'en')).toEqual({
+      sort: 'title',
+      lang: 'en',
+    })
+  })
+})
+
 describe('toQuery', () => {
   it('round-trips the state through the URL', () => {
     const state = parseSearch({

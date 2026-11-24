@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// The line that counts the results.
+const results = (page: Page) => page.locator('p[aria-live="polite"]')
+
 // The design system's checkbox is a visually hidden input under its label, so a person clicks the label.
 const tick = (page: Page, name: RegExp | string) =>
   page.locator('label', { hasText: name }).click()
@@ -38,7 +41,7 @@ test.describe('discovery on the local ecosystem', () => {
     page,
   }) => {
     await page.goto('/datasets?category=mobility')
-    await expect(page.getByText(/^\d+ datasets$/)).toBeVisible()
+    await expect(results(page)).toBeVisible()
     await expect(
       page.getByRole('link', { name: 'Parking stations' }),
     ).toBeVisible()
@@ -86,14 +89,16 @@ test.describe('discovery on the local ecosystem', () => {
     await request
     await expect(page.getByText('No dataset matches')).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()
-    await expect(page.getByText(/^\d+ datasets$/)).toBeVisible()
+    await expect(results(page)).toBeVisible()
   })
 
   test('paginates through the results', async ({ page }) => {
     await page.goto('/datasets')
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
     await page.getByRole('button', { name: 'Next page' }).click()
+    await expect(page).toHaveURL(/page=2/)
     await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
+    await expect(results(page)).toBeFocused()
     await page.getByRole('button', { name: 'Previous page' }).click()
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
   })
@@ -118,9 +123,40 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       page.getByRole('group', { name: 'Active filters' }),
     ).toContainText('Area: 11.20, 46.40, 11.60, 46.60')
-    await expect(page.getByText(/^\d+ datasets?$/)).toBeVisible()
+    await expect(results(page)).toBeVisible()
     await page.getByRole('button', { name: /Remove filter: Area/ }).click()
     await expect(page).not.toHaveURL(/shape=/)
+  })
+
+  test('opens a deep link to a later page, and the back button returns to the first', async ({
+    page,
+  }) => {
+    await page.goto('/datasets?page=2')
+    await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
+    await page.getByRole('button', { name: 'Previous page' }).click()
+    await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
+    await expect(page).not.toHaveURL(/page=/)
+  })
+
+  test('a page beyond the last is replaced by the last one', async ({
+    page,
+  }) => {
+    await page.goto('/datasets?page=40')
+    await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
+    await expect(page).toHaveURL(/page=2/)
+  })
+
+  test('refuses a time coverage that ends before it starts', async ({
+    page,
+  }) => {
+    await page.goto('/datasets')
+    await page.getByLabel('From year').fill('2022')
+    await page.getByLabel('To year').fill('2019')
+    await page.getByLabel('To year').blur()
+    await expect(
+      page.getByText('The first year must not be after the last.'),
+    ).toBeVisible()
+    await expect(page).not.toHaveURL(/to=2019/)
   })
 
   test('the geospatial yes and no switch filters by extent', async ({
@@ -149,9 +185,12 @@ test.describe('discovery on the local ecosystem', () => {
       page.getByRole('link', { name: 'Parking stations, inventory' }).first(),
     ).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: 'Data services' }),
+      page.getByRole('button', { name: /Data services/ }),
     ).toBeVisible()
     await expect(page.getByText('Geographic coverage')).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Mobility' }).first(),
+    ).toHaveAttribute('href', /category=mobility/)
 
     await page.getByRole('radio', { name: 'Realtime' }).click()
     await expect(
@@ -184,7 +223,10 @@ test.describe('discovery on the local ecosystem', () => {
     )
     await expect(page.getByRole('link', { name: 'Live sample' })).toHaveCount(0)
 
-    await page.getByRole('link', { name: 'Schema' }).click()
+    await page
+      .getByRole('navigation', { name: 'Distribution sections' })
+      .getByRole('link', { name: 'Schema' })
+      .click()
     await expect(page).toHaveURL(new RegExp(`${dottedId}/schema$`))
     await expect(page.getByRole('heading', { name: 'Schema' })).toBeVisible()
     await page.getByLabel('Search fields').fill('capacity')

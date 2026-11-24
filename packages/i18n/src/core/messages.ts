@@ -56,3 +56,13 @@ export const messages: Record<Locale, MessageSchema> = {
     login: deLogin,
   },
 }
+
+/**
+ * The `discovery` area alone, for a bundle that needs nothing else (the search element on the
+ * website): importing `messages` would carry every area of every locale.
+ */
+export const discoveryMessages: Record<Locale, MessageSchema['discovery']> = {
+  en: en.discovery,
+  it: messages.it.discovery,
+  de: messages.de.discovery,
+}

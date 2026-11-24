@@ -11,6 +11,7 @@ import {
   type TabNavItem,
 } from '@odh/design-system'
 import {
+  httpUrl,
   isArchived,
   isNotFound,
   labelIn,
@@ -69,12 +70,17 @@ usePageTitle(() => text.value?.title)
 
 const live = computed(() => (item.value ? liveFeed(item.value) : undefined))
 const requested = computed(() => (route.meta.tab as TabName) ?? 'overview')
+// The schema is known to be missing when the API said 404. A failed request is not that: the
+// schema tab then stays and says it could not load.
+const noSchema = computed(
+  () => schema.isSuccess.value && schema.data.value === null,
+)
 const available = computed<TabName[]>(() => [
   'overview',
-  ...(schema.data.value ? (['schema'] as const) : []),
+  ...(schema.data.value || schema.isError.value ? (['schema'] as const) : []),
   ...(live.value ? (['live'] as const) : []),
 ])
-const ready = computed(
+const settled = computed(
   () => item.value !== undefined && !schema.isPending.value,
 )
 const active = computed<TabName>(() =>
@@ -84,10 +90,10 @@ const active = computed<TabName>(() =>
 const base = computed(() => `/distributions/${encodeURIComponent(id.value)}`)
 
 // A tab that does not apply to this distribution sends the person to its overview.
-watch([ready, requested, available], () => {
-  if (ready.value && !available.value.includes(requested.value)) {
-    void router.replace({ path: base.value })
-  }
+watch([settled, requested, available, noSchema], () => {
+  if (!settled.value || available.value.includes(requested.value)) return
+  if (requested.value === 'schema' && !noSchema.value) return
+  void router.replace({ path: base.value })
 })
 
 const tabs = computed<TabNavItem[]>(() =>
@@ -147,7 +153,7 @@ const partItems = computed(
 </script>
 
 <template>
-  <main :class="[container, 'py-6 sm:py-8']">
+  <div :class="[container, 'py-6 sm:py-8']">
     <EmptyState v-if="missing">
       <p class="text-heading font-bold">
         {{ t('discovery.distribution.notFoundTitle') }}
@@ -219,7 +225,11 @@ const partItems = computed(
         </template>
         <template #actions>
           <div class="flex flex-wrap items-center gap-2">
-            <Button variant="primary" :href="item.accessURL">
+            <Button
+              v-if="httpUrl(item.accessURL)"
+              variant="primary"
+              :href="httpUrl(item.accessURL)"
+            >
               {{ t('discovery.distribution.download') }}
             </Button>
             <CopyButton
@@ -244,6 +254,8 @@ const partItems = computed(
         <OverviewTab
           v-if="active === 'overview'"
           :distribution="item"
+          :dataset="dataset.data.value"
+          :schema="schema.data.value"
           :siblings="siblings"
           :service="service"
           :parts="partItems"
@@ -251,10 +263,14 @@ const partItems = computed(
           :loading-parts="parts.isFetchingNextPage.value"
           @more-parts="parts.fetchNextPage()"
         />
-        <SchemaTab
-          v-else-if="active === 'schema' && schema.data.value"
-          :schema="schema.data.value"
-        />
+        <QueryState
+          v-else-if="active === 'schema'"
+          :loading="schema.isPending.value"
+          :error="schema.error.value"
+          @retry="schema.refetch()"
+        >
+          <SchemaTab v-if="schema.data.value" :schema="schema.data.value" />
+        </QueryState>
         <LiveTab
           v-else-if="active === 'live' && live"
           :key="item.id"
@@ -262,5 +278,5 @@ const partItems = computed(
         />
       </div>
     </template>
-  </main>
+  </div>
 </template>

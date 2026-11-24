@@ -5,7 +5,12 @@ import HomeView from './HomeView.vue'
 
 async function home() {
   const client = fakeCatalog({
-    '/v1/datasets': () => ok({ items: [], facets: {}, total: 37 }),
+    '/v1/datasets': () =>
+      ok({
+        items: [],
+        facets: { category: [{ value: 'mobility', count: 6 }] },
+        total: 37,
+      }),
   })
   const { plugins, router } = appPlugins(client)
   await router.push('/')
@@ -18,6 +23,20 @@ describe('HomeView', () => {
   it('states the dataset total from the catalog', async () => {
     const { wrapper } = await home()
     expect(wrapper.text()).toContain('37 datasets on mobility')
+  })
+
+  it('offers each domain as a link to the search of its category, with how many datasets it holds', async () => {
+    const { wrapper } = await home()
+    const links = wrapper.findAll('h3 a')
+    expect(links.map((a) => a.text())).toEqual([
+      'Mobility',
+      'Tourism',
+      'Environment',
+      'Agriculture',
+      'Municipality',
+    ])
+    expect(links[0]?.attributes('href')).toBe('/datasets?category=mobility')
+    expect(wrapper.text()).toContain('6 datasets')
   })
 
   it('sends the trimmed text of the search box to the datasets page', async () => {

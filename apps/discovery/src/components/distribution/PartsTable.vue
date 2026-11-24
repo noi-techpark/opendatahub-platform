@@ -7,7 +7,7 @@ import {
   focusRing,
   type DataTableColumn,
 } from '@odh/design-system'
-import { shortHash, type Part } from '@opendatahub/catalog-ui'
+import { httpUrl, shortHash, type Part } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
@@ -53,7 +53,7 @@ const rows = computed(() =>
     size: bytes(part.size),
     checksum: shortHash(part.sha256),
     sha256: part.sha256,
-    url: part.downloadURL,
+    url: httpUrl(part.downloadURL),
   })),
 )
 </script>
@@ -77,6 +77,7 @@ const rows = computed(() =>
       </template>
       <template #actions="{ row }">
         <SmartLink
+          v-if="row.url"
           :href="row.url"
           :aria-label="
             t('discovery.distribution.parts.downloadFile', { key: row.key })

@@ -35,10 +35,12 @@ const emit = defineEmits<{
 const { t } = useMessages()
 const labels = useLabels()
 
+// Counts are shown once the search has answered; before that a zero would be a claim.
 function count(
   values: { value: string; count: number }[] | undefined,
   value: string,
 ) {
+  if (!props.facets) return undefined
   return values?.find((item) => item.value === value)?.count ?? 0
 }
 
@@ -68,13 +70,15 @@ watch(
   },
 )
 
+const coverageInvalid = ref(false)
+
 function applyCoverage() {
   const year = /^\d{4}$/
-  emit(
-    'coverage',
-    year.test(from.value.trim()) ? from.value.trim() : '',
-    year.test(to.value.trim()) ? to.value.trim() : '',
-  )
+  const first = year.test(from.value.trim()) ? from.value.trim() : ''
+  const last = year.test(to.value.trim()) ? to.value.trim() : ''
+  coverageInvalid.value = first !== '' && last !== '' && first > last
+  if (coverageInvalid.value) return
+  emit('coverage', first, last)
 }
 
 const selected = (key: FacetKey, value: string) =>
@@ -146,13 +150,19 @@ const selected = (key: FacetKey, value: string) =>
         :selected="state.closed === false"
         @update:selected="emit('closed', $event ? false : undefined)"
       >
-        {{ t('discovery.access.open') }} ({{ count(facets?.closed, 'false') }})
+        {{ t('discovery.access.open')
+        }}<template v-if="facets">
+          ({{ count(facets.closed, 'false') }})</template
+        >
       </ChoiceChip>
       <ChoiceChip
         :selected="state.closed === true"
         @update:selected="emit('closed', $event ? true : undefined)"
       >
-        {{ t('discovery.access.closed') }} ({{ count(facets?.closed, 'true') }})
+        {{ t('discovery.access.closed')
+        }}<template v-if="facets">
+          ({{ count(facets.closed, 'true') }})</template
+        >
       </ChoiceChip>
     </div>
   </FilterGroup>
@@ -182,6 +192,7 @@ const selected = (key: FacetKey, value: string) =>
         inputmode="numeric"
         maxlength="4"
         :placeholder="t('discovery.search.coverage.fromPlaceholder')"
+        :invalid="coverageInvalid"
         @change="applyCoverage"
       />
       <span aria-hidden="true">–</span>
@@ -192,9 +203,17 @@ const selected = (key: FacetKey, value: string) =>
         inputmode="numeric"
         maxlength="4"
         :placeholder="t('discovery.search.coverage.toPlaceholder')"
+        :invalid="coverageInvalid"
         @change="applyCoverage"
       />
     </div>
+    <p
+      v-if="coverageInvalid"
+      role="alert"
+      class="text-body-sm text-danger mt-2"
+    >
+      {{ t('discovery.search.coverage.invalid') }}
+    </p>
   </FilterGroup>
 
   <FilterGroup :title="t('discovery.search.groups.geospatial')">

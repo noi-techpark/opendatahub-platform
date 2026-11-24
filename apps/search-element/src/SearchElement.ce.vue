@@ -5,8 +5,8 @@ import {
   type Category,
   type TopicKey,
 } from '@opendatahub/catalog-ui'
-import { messages } from '@opendatahub/i18n'
-import { computed, ref, useHost, useId } from 'vue'
+import { discoveryMessages } from '@opendatahub/i18n'
+import { computed, onBeforeUnmount, onMounted, ref, useHost, useId } from 'vue'
 import { resolveLanguage } from './language.ts'
 import { resolveDiscoveryUrl, searchUrl } from './search-url.ts'
 
@@ -21,14 +21,25 @@ const query = ref('')
 const category = ref<Category>()
 
 const discovery = computed(() => resolveDiscoveryUrl(props.discoveryUrl))
-const text = computed(() => {
-  // The element's own `lang`, or the nearest ancestor's, as for any element.
-  const locale = resolveLanguage(
-    host?.closest('[lang]')?.getAttribute('lang'),
-    navigator.languages,
-  )
-  return messages[locale].discovery
+// The element's own `lang`, or the nearest ancestor's, as for any element; followed when it changes.
+const declared = ref<string | null>(null)
+function readLanguage() {
+  declared.value = host?.closest('[lang]')?.getAttribute('lang') ?? null
+}
+const watcher = new MutationObserver(readLanguage)
+onMounted(() => {
+  readLanguage()
+  watcher.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+    subtree: true,
+  })
 })
+onBeforeUnmount(() => watcher.disconnect())
+
+const text = computed(
+  () => discoveryMessages[resolveLanguage(declared.value, navigator.languages)],
+)
 
 function toggle(value: Category) {
   category.value = category.value === value ? undefined : value
@@ -84,7 +95,12 @@ const topicUrl = (key: TopicKey) =>
     </div>
     <p class="suggestions">
       <span>{{ text.searchElement.suggestions }}</span>
-      <a v-for="key in topics" :key="key" :href="topicUrl(key)">
+      <a
+        v-for="key in topics"
+        :key="key"
+        :href="topicUrl(key)"
+        @click.prevent="go({ q: topicQueries[key] })"
+      >
         {{ text.home.topics[key] }}
       </a>
     </p>

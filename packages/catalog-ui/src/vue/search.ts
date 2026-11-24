@@ -8,9 +8,14 @@ export const pageSize = 20
 
 /**
  * One page of the search at a time. The API pages by cursor, so a page beyond the loaded ones is
- * reached by loading those before it; a change of the request starts again at the first.
+ * reached by loading those before it. `requested` is the page the URL asks for: it is reached when
+ * the first page has loaded, and again after each change of it; a change of the request makes the
+ * loading in progress stop. A page that cannot be loaded leaves the last one that could.
  */
-export function useSearch(request: Ref<SearchRequest>) {
+export function useSearch(
+  request: Ref<SearchRequest>,
+  requested: Ref<number> = ref(1),
+) {
   const client = useCatalogClient()
   const query = useInfiniteQuery({
     queryKey: computed(() => ['datasets', 'search', request.value]),
@@ -42,22 +47,33 @@ export function useSearch(request: Ref<SearchRequest>) {
   })
   const loaded = computed(() => query.data.value?.pages ?? [])
   const page = ref(1)
-  watch(request, () => {
-    page.value = 1
-  })
 
-  async function goTo(target: number) {
+  async function reach(target: number) {
+    const asked = request.value
     while (loaded.value.length < target && query.hasNextPage.value) {
-      await query.fetchNextPage()
+      const before = loaded.value.length
+      const outcome = await query.fetchNextPage()
+      if (request.value !== asked) return
+      if (outcome.isError || loaded.value.length <= before) break
     }
     page.value = Math.min(target, Math.max(loaded.value.length, 1))
   }
+
+  const ready = computed(
+    () => query.isSuccess.value && !query.isPlaceholderData.value,
+  )
+  watch(
+    [ready, requested, request],
+    () => {
+      if (ready.value) void reach(requested.value)
+    },
+    { immediate: true },
+  )
 
   const total = computed(() => loaded.value[0]?.total ?? 0)
   return {
     query,
     page: computed(() => page.value),
-    goTo,
     pageCount: computed(() => Math.ceil(total.value / pageSize)),
     items: computed(() => loaded.value[page.value - 1]?.items ?? []),
     facets: computed(() => loaded.value[0]?.facets),

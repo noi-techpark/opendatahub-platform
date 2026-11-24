@@ -57,6 +57,15 @@ describe('useSearchState', () => {
     expect(router.currentRoute.value.query.nature).toBeUndefined()
   })
 
+  it('keeps the page in the URL and starts again at the first when the search changes', async () => {
+    const { search, router } = await setup('/datasets?q=bike&page=3')
+    expect(search.state.value.page).toBe(3)
+    await search.setPage(4)
+    expect(router.currentRoute.value.query).toEqual({ q: 'bike', page: '4' })
+    await search.toggle('nature', 'realtime')
+    expect(router.currentRoute.value.query.page).toBeUndefined()
+  })
+
   it('sets and clears a flag and the coverage, and resets everything', async () => {
     const { search, router } = await setup('/datasets?q=bike')
     await search.setClosed(true)

@@ -21,9 +21,11 @@ export function useSearchState() {
   const request = computed(() => toRequest(state.value, lang.value))
   const activeCount = computed(() => activeFilterCount(state.value))
 
-  function update(change: (draft: SearchState) => void) {
+  // Any change of the search starts again at the first page; only `setPage` keeps it.
+  function update(change: (draft: SearchState) => void, keepPage = false) {
     const draft = structuredClone(parseSearch(route.query))
     change(draft)
+    if (!keepPage) draft.page = 1
     return router.replace({ query: toQuery(draft) })
   }
 
@@ -64,6 +66,10 @@ export function useSearchState() {
       update((draft) => {
         draft.shape = shape
       }),
+    setPage: (page: number) =>
+      update((draft) => {
+        draft.page = page
+      }, true),
     clearFilters: () =>
       update((draft) => {
         Object.assign(draft, emptySearch(), { q: draft.q, sort: draft.sort })

@@ -3,6 +3,7 @@ import {
   accessOf,
   hasTimeSeries,
   isArchived,
+  mediaLabel,
   sortDistributions,
 } from './distributions.ts'
 import { ApiError, isNotFound, result, retryRead } from './errors.ts'
@@ -18,6 +19,9 @@ import {
 import { elapsed, reachability } from './reachability.ts'
 import { humanize, labelIn, localized } from './text.ts'
 import { validBbox } from './geo.ts'
+import { liveFeed } from './live.ts'
+import { accessRequestFor } from './providers.ts'
+import { accessRequestUrl, httpUrl } from './url.ts'
 import { accessPath, toolApplies, toolsFor, toolUrl } from './tools.ts'
 
 describe('text', () => {
@@ -120,6 +124,17 @@ describe('distributions', () => {
     expect(accessOf([d(false), d(true, 'retired')])).toBe('open')
     expect(accessOf([d(false), d(true)])).toBe('partly-closed')
     expect(accessOf([d(true), d(true)])).toBe('closed')
+    expect(accessOf([d(true, 'retired')])).toBeUndefined()
+    expect(accessOf([])).toBeUndefined()
+  })
+
+  it('names a media type by its subtype', () => {
+    expect(mediaLabel('application/json')).toBe('JSON')
+    expect(mediaLabel('application/x-protobuf')).toBe('PROTOBUF')
+    expect(mediaLabel('application/zip')).toBe('ZIP')
+    expect(mediaLabel('application/geo+json; charset=utf-8')).toBe('GEO')
+    expect(mediaLabel('text/xml')).toBe('XML')
+    expect(mediaLabel('nonsense')).toBe('NONSENSE')
   })
 
   it('calls the retired lifecycle archived, whatever the nature', () => {
@@ -264,5 +279,61 @@ describe('validBbox', () => {
     expect(validBbox([10, 45, 200, 47])).toBe(false)
     expect(validBbox([10, 45, Number.NaN, 47])).toBe(false)
     expect(validBbox(undefined)).toBe(false)
+  })
+})
+
+describe('httpUrl and accessRequestUrl', () => {
+  it('lets through http and https only, and a mail address for a request for access', () => {
+    expect(httpUrl('https://a.example/x')).toBe('https://a.example/x')
+    expect(httpUrl('http://a.example')).toBe('http://a.example')
+    for (const value of [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      'mailto:a@b.c',
+      'file:///x',
+      '/relative',
+      'a.example',
+      '',
+      undefined,
+      null,
+    ]) {
+      expect(httpUrl(value), String(value)).toBeUndefined()
+    }
+    expect(accessRequestUrl('mailto:a@b.c')).toBe('mailto:a@b.c')
+    expect(accessRequestUrl('https://a.example/ask')).toBe(
+      'https://a.example/ask',
+    )
+    expect(accessRequestUrl('javascript:alert(1)')).toBeUndefined()
+  })
+
+  it('leaves out a tool whose link is not http(s), and a feed or request that is not', () => {
+    const distribution = {
+      id: 'a.b',
+      datasetId: 'a',
+      accessURL: 'javascript:alert(1)',
+      standard: { name: 'gtfs-rt' as const, entity: 'VehiclePosition' },
+      mediaType: 'application/json',
+      nature: 'realtime' as const,
+    }
+    const tool = (urlTemplate: string) =>
+      ({
+        id: urlTemplate,
+        urlTemplate,
+        appliesTo: { standards: [], natures: [] },
+      }) as unknown as Parameters<typeof toolsFor>[0][number]
+    expect(
+      toolsFor(
+        [
+          tool('https://t/{distributionId}'),
+          tool('javascript:alert({datasetId})'),
+          tool('{accessURL}'),
+        ],
+        distribution,
+      ).map((entry) => entry.href),
+    ).toEqual(['https://t/a.b'])
+    expect(liveFeed(distribution)).toBeUndefined()
+    expect(
+      accessRequestFor({ closed: true, accessRequest: 'javascript:alert(1)' }),
+    ).toBeUndefined()
   })
 })

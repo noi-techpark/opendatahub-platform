@@ -30,7 +30,7 @@ describe('useActiveFilters', () => {
       'Mobility',
       'GTFS-RT',
       'Archive',
-      'Lifecycle: R&D',
+      'Lifecycle: R&D / Beta',
       'CC0-1.0',
       'Upon request',
       'Geospatial: No',

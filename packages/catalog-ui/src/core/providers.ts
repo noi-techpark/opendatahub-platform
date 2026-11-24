@@ -1,4 +1,5 @@
 import type { Provider } from './types.ts'
+import { accessRequestUrl } from './url.ts'
 
 export interface AccessRequest {
   href: string
@@ -19,7 +20,7 @@ function hostOf(href: string) {
 export function accessRequestFor(
   provider: Pick<Provider, 'closed' | 'accessRequest'>,
 ): AccessRequest | undefined {
-  const href = provider.accessRequest
+  const href = accessRequestUrl(provider.accessRequest)
   if (!provider.closed || !href) return undefined
   if (href.startsWith('mailto:')) {
     const address = href.slice('mailto:'.length).split('?')[0]!
