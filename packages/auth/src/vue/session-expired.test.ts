@@ -57,7 +57,7 @@ describe('useSessionExpired', () => {
     const popup = { location: { href: '' }, closed: false }
     vi.spyOn(window, 'open').mockReturnValue(null)
     await context.prompt().signInAgain()
-    expect(context.prompt().failure.value).toContain('blocked')
+    expect(context.prompt().failure.value).toEqual({ code: 'popup-blocked' })
     expect(context.prompt().working.value).toBe(false)
 
     vi.spyOn(window, 'open').mockReturnValue(popup as unknown as Window)
@@ -77,7 +77,7 @@ describe('useSessionExpired', () => {
     await again
     await flushPromises()
     expect(context.wrapper.text()).toBe('closed')
-    expect(context.prompt().failure.value).toBe('')
+    expect(context.prompt().failure.value).toBeNull()
   })
 
   it('reports a window that was closed unanswered', async () => {
@@ -89,8 +89,6 @@ describe('useSessionExpired', () => {
     await vi.waitFor(() => expect(popup.location.href).not.toBe(''))
     await vi.advanceTimersByTimeAsync(1_100)
     await again
-    expect(context.prompt().failure.value).toBe(
-      'The sign-in window was closed.',
-    )
+    expect(context.prompt().failure.value).toEqual({ code: 'window-closed' })
   })
 })

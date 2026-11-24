@@ -4,8 +4,7 @@ import { remember } from './storage.ts'
 
 /** What the person should know about a sign-in they did not ask for. */
 export interface SessionNotice {
-  title: string
-  message: string
+  code: 'unreachable'
 }
 
 export interface Held {

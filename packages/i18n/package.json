@@ -1,0 +1,39 @@
+{
+  "name": "@opendatahub/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Messages of the OpenDataHub frontends in en, it and de, locale negotiation shared with Keycloak, and the export of the login theme's messages. A leaf: it imports no other workspace package.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./vue": "./src/vue/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "export:theme": "node src/node/bin.ts export ../../deploy/keycloak-theme",
+    "check:theme": "node src/node/bin.ts check ../../deploy/keycloak-theme"
+  },
+  "dependencies": {
+    "vue-i18n": "^11.4.14"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:"
+  }
+}

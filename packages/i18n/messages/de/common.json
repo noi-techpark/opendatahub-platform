@@ -1,0 +1,17 @@
+{
+  "signIn": "Anmelden",
+  "signOut": "Abmelden",
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "close": "Schließen",
+  "loading": "Wird geladen…",
+  "retry": "Erneut versuchen",
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen.",
+    "network": "Die Verbindung ist fehlgeschlagen. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
+    "unauthorized": "Sie sind nicht angemeldet.",
+    "forbidden": "Sie haben darauf keinen Zugriff.",
+    "notFound": "Wir haben nicht gefunden, wonach Sie gesucht haben.",
+    "server": "Der Dienst ist im Moment nicht verfügbar. Versuchen Sie es später erneut."
+  }
+}

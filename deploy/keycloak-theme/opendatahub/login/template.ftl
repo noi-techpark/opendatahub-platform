@@ -139,14 +139,6 @@
       </div>
     </#if>
   </div>
-
-  <#if realm.internationalizationEnabled && locale.supported?size gt 1>
-    <nav class="odh-languages" aria-label="${msg("languages")}">
-      <#list locale.supported?sort_by("label") as l>
-        <a href="${l.url}" lang="${l.languageTag}" hreflang="${l.languageTag}"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.label}</a>
-      </#list>
-    </nav>
-  </#if>
 </main>
 </body>
 </html>

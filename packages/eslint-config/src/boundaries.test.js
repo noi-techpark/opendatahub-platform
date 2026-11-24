@@ -140,3 +140,18 @@ test('an app may use every package through its exports, and nothing else', async
 test('an unknown package name is a mistake, not an app', () => {
   assert.throws(() => importBoundaries('discovery'), /Unknown package/)
 })
+
+test('framework-free code may not import vue or vue-i18n, nor the vue/ folder', async () => {
+  const lint = (code) => restrictions(identity, 'src/core/a.ts', code)
+  for (const name of ['vue', 'vue-i18n', 'pinia', '../vue/index.ts']) {
+    assert.equal(
+      (await lint(`import '${name}'`)).length > 0,
+      true,
+      `${name} must be refused`,
+    )
+  }
+  assert.deepEqual(
+    await restrictions(identity, 'src/vue/a.ts', `import 'vue-i18n'`),
+    [],
+  )
+})

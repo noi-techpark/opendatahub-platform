@@ -110,6 +110,7 @@ export const noVue = {
     '@vueuse/*',
     'pinia',
     'vue-router',
+    'vue-i18n',
   ],
   message:
     'This code is framework-free: Vue belongs to the vue/ folder of the package.',

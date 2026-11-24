@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { harness, jwt, tokenResponse } from '../../../test/support.ts'
+import {
+  harness,
+  jwt,
+  rejection,
+  tokenResponse,
+} from '../../../test/support.ts'
 import { SignInRequired } from './callback.ts'
 
 afterEach(() => {
@@ -31,11 +36,11 @@ describe('completing a sign-in', () => {
       session.completeLogin(
         new URLSearchParams({ code: 'c', state: 'theirs' }),
       ),
-    ).rejects.toThrow('does not match')
+    ).rejects.toMatchObject({ code: 'answer-mismatch' })
     sessionStorage.clear()
     await expect(
       session.completeLogin(new URLSearchParams({ code: 'c', state: 'mine' })),
-    ).rejects.toThrow('does not match')
+    ).rejects.toMatchObject({ code: 'answer-mismatch' })
     expect(session.signedIn.get()).toBe(false)
   })
 
@@ -50,16 +55,14 @@ describe('completing a sign-in', () => {
           error_description: 'Denied',
         }),
       ),
-    ).rejects.toThrow('Denied')
+    ).rejects.toMatchObject({ code: 'refused', detail: 'Denied' })
   })
 
   it('does not show the text of an error answer that carries no matching state', async () => {
     const context = harness()
     await stateOf(context)
     const forged = (params: Record<string, string>) =>
-      context.session
-        .completeLogin(new URLSearchParams(params))
-        .catch((error: Error) => error.message)
+      rejection(context.session.completeLogin(new URLSearchParams(params)))
     const withoutState = await forged({
       error: 'access_denied',
       error_description: 'Call 555-0100 to unlock your account',
@@ -69,9 +72,11 @@ describe('completing a sign-in', () => {
       error: 'access_denied',
       error_description: 'Call 555-0100 to unlock your account',
     })
-    expect(withoutState).toContain('does not match')
-    expect(wrongState).toContain('does not match')
+    expect(withoutState).toMatchObject({ code: 'answer-mismatch' })
+    expect(wrongState).toMatchObject({ code: 'answer-mismatch' })
     expect(`${withoutState}${wrongState}`).not.toContain('555-0100')
+    expect(withoutState.detail).toBeUndefined()
+    expect(wrongState.detail).toBeUndefined()
   })
 
   it('leaves the resume marker and the pending request alone on an unmatched answer', async () => {

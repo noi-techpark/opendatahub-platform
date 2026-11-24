@@ -1,3 +1,9 @@
+export {
+  AuthError,
+  failureOf,
+  type AuthFailure,
+  type AuthFailureCode,
+} from './errors.ts'
 export { createAuthFetch, type AuthFetchDeps } from './fetch/index.ts'
 export {
   createSession,

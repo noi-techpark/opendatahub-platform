@@ -9,4 +9,5 @@ export interface SessionContext {
   callbackPath: string
   signedOutPath: string
   redirectUri: () => string
+  authorizeParams: () => Record<string, string>
 }

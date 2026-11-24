@@ -32,6 +32,57 @@ describe('signing in', () => {
     expect(session.user.get()).toBe('bob')
   })
 
+  it('adds the authorize parameters, read when the request is made', async () => {
+    let locale = 'it'
+    const { session, navigate } = harness({
+      authorizeParams: () => ({ ui_locales: locale }),
+    })
+    await session.signIn('/')
+    expect(
+      new URL(navigate.mock.calls[0]![0]).searchParams.get('ui_locales'),
+    ).toBe('it')
+    locale = 'de'
+    await session.signIn('/')
+    expect(
+      new URL(navigate.mock.calls[1]![0]).searchParams.get('ui_locales'),
+    ).toBe('de')
+  })
+
+  it('adds them to the silent restore as well', async () => {
+    const { session, network, navigate } = harness({
+      authorizeParams: () => ({ ui_locales: 'de' }),
+    })
+    network.mockResolvedValue(new Response(null))
+    await session.resume('/back')
+    const target = new URL(navigate.mock.calls[0]![0])
+    expect(target.searchParams.get('prompt')).toBe('none')
+    expect(target.searchParams.get('ui_locales')).toBe('de')
+  })
+
+  it('drops authorize parameters that are not on the allow-list, silent restore included', async () => {
+    const { session, network, navigate } = harness({
+      authorizeParams: () => ({
+        ui_locales: 'de',
+        prompt: 'login',
+        scope: 'admin',
+        foo: 'bar',
+      }),
+    })
+    network.mockResolvedValue(new Response(null))
+    await session.signIn('/')
+    await session.resume('/')
+    const [interactive, silent] = navigate.mock.calls.map(
+      ([url]) => new URL(url).searchParams,
+    )
+    expect(interactive!.get('ui_locales')).toBe('de')
+    expect(interactive!.has('prompt')).toBe(false)
+    expect(silent!.get('prompt')).toBe('none')
+    for (const query of [interactive!, silent!]) {
+      expect(query.get('scope')).toBe('openid')
+      expect(query.has('foo')).toBe(false)
+    }
+  })
+
   it('keeps the tokens in memory only', async () => {
     const access = jwt()
     const { session, signInWith } = harness()

@@ -1,5 +1,6 @@
 // Copies the design system's tokens, fonts and logo into the theme so it renders with the same
-// assets as the apps. Run after the design system changes: `make theme`.
+// assets as the apps. Run after the design system changes: `make theme`, which also regenerates
+// the theme's messages from @opendatahub/i18n.
 import {
   copyFileSync,
   cpSync,

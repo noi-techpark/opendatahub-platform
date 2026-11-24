@@ -1,4 +1,5 @@
-import { readonly, ref, watch } from 'vue'
+import { readonly, ref, shallowRef, watch } from 'vue'
+import { failureOf, type AuthFailure } from '../core/index.ts'
 import { useSession } from './plugin.ts'
 import { useSessionState } from './session-state.ts'
 
@@ -10,20 +11,20 @@ export function useSessionExpired() {
   const session = useSession()
   const { signInNeeded } = useSessionState()
   const working = ref(false)
-  const failure = ref('')
+  const failure = shallowRef<AuthFailure | null>(null)
 
   watch(signInNeeded, (needed) => {
-    if (needed) failure.value = ''
+    if (needed) failure.value = null
   })
 
   async function signInAgain(): Promise<void> {
-    failure.value = ''
+    failure.value = null
     working.value = true
     try {
       const signedIn = await session.signInInPlace()
-      if (!signedIn) failure.value = 'The sign-in window was closed.'
+      if (!signedIn) failure.value = { code: 'window-closed' }
     } catch (error) {
-      failure.value = (error as Error).message
+      failure.value = failureOf(error)
     } finally {
       working.value = false
     }

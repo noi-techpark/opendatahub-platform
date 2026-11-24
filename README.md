@@ -15,7 +15,7 @@ The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run 
 | `packages/typescript-config` | shared tsconfig bases                                              | here            |
 | `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages   | here            |
 | `packages/ui-shell`          | the app frame, callback page and session-expired dialog            | planned, step 5 |
-| `packages/i18n`              | messages in en, it and de                                          | planned, step 5 |
+| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text | here            |
 | `packages/catalog-ui`        | catalog views and composables shared by the apps                   | planned, step 6 |
 | `packages/widgets`           | the dashboard widget library                                       | planned, step 9 |
 | `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx   | here            |
@@ -111,9 +111,18 @@ await session.restore() // true: the page is being left to re-establish the Keyc
 ```
 
 Route `/auth/callback` to a page built on `useAuthCallback()`, which reports `signed-in`,
-`sign-in-required`, `failed` or `handed-over` for the page to act on; the prompt shown when a
+`sign-in-required`, `failed` (with `failure.code` and Keycloak's `detail`) or `handed-over` for the
+page to act on; the prompt shown when a
 sign-in ended is built on `useSessionExpired()`. Both pages belong to `ui-shell`. The bearer goes
 only to the origins in `apiOrigins` (the catalog API and IAM), compared as `URL.origin`.
+`authorizeParams: () => ({ ui_locales: uiLocales(current) })` in the session options adds
+parameters to every authorization request (redirect, in-place window, silent restore). Only
+`ui_locales`, `login_hint`, `kc_idp_hint`, `acr_values` and `max_age` are taken; anything else is
+dropped, so the protocol's own parameters cannot be overridden.
+`@opendatahub/auth` holds no user-facing text: failures, the prompt's `failure` and the
+`notice` carry stable codes (`AuthFailureCode`: `answer-mismatch`, `refused`, `unreachable`,
+`ended`, `popup-blocked`, `storage-blocked`, `window-closed`, `unexpected`) that `ui-shell` maps to
+`auth.errors.<camelCase code>` and `auth.notices.*` of `@opendatahub/i18n`.
 `session.onEnd` runs on sign-out, on failure and when another user signs in over the page, so an
 app drops what it loaded for the user that left.
 
@@ -130,3 +139,55 @@ sidebar) and `access` (`/v1/me/access`, the roles per API client). `hasRole(clie
 the latter, never the Keycloak token. `createIdentity({ session, config })` binds it to the
 session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 `@opendatahub/identity/vue`.
+
+**`@opendatahub/i18n`.** A leaf: messages in `en` (default and fallback), `it` and `de`, as JSON per
+area in `messages/<locale>/<area>.json` (`common`, `auth`, `shell`, `login`). The English files are
+the schema: `MessageKey` is every path of them, `useMessages().t` accepts only those, and a test
+fails when `it` or `de` miss or add a key or change a placeholder. `@opendatahub/i18n` is
+framework-free: `createLocale()` picks the locale and sets `<html lang>`, in this order:
+
+1. the signed-in person's IAM preference, handed in from outside with `controller.adopt(locale)`
+   once IAM has answered, so `i18n` stays a leaf and imports neither `identity` nor `api`;
+2. the choice cached in this browser (`localStorage`, key `opendatahub.locale`): what an anonymous
+   visitor chose, and for a signed-in person the language last shown, so a reload renders in it at
+   once and the next login page is asked for it;
+3. `navigator.languages`;
+4. English.
+
+The shell calls `signIn()` as soon as a session exists and `adopt(preference)` when `/v1/me`
+answers. A `set()` after `signIn()` counts as the signed-in person's switch and wins over an
+`adopt()` that arrives later, from a load that began before it; an `adopt()` after `release()`
+(sign-out) is ignored too. `adopt()` also refreshes the cache, which sign-out keeps.
+
+`set(locale)` is the person's switch: it is cached in this browser and, when it changes the
+locale, reported through `onChange(locale, { signedIn })`, for the shell to write to IAM
+(`PUT /v1/me/preferences`) when `signedIn`. A switch to the language already shown reports
+nothing; the settings page calls `persist()` to save a preference IAM does not hold yet. `adopt()`
+never calls `onChange`. The tools read the preference from IAM after sign-in (`GET /v1/me`,
+`locale`), a switch made while signed in is written back to it, and the private area's settings
+page edits it; the IAM client and this wiring come with `ui-shell` (F5-4). Until then the choice
+is per browser and does not travel between discovery, console and backoffice. IAM holds the only
+language setting of a person: the login theme does not write Keycloak's own `locale` attribute.
+
+The language flows one way: `uiLocales(locale)` is the `ui_locales` value for the sign-in request,
+so the Keycloak login page opens in the app's language. Keycloak returns nothing on the callback,
+and the login theme has no language links; a direct visit (a password-reset link) falls back to
+the browser's `Accept-Language`. `@opendatahub/i18n/vue` binds the core to vue-i18n (Composition
+API):
+
+```ts
+app.use(createI18nPlugin())
+const { t } = useMessages() // typed keys
+const { current, available, set } = useLocale() // set() is the person's switch
+```
+
+The `login` area holds the strings the apps share with the Keycloak login theme. `make theme` (or
+`pnpm --filter @opendatahub/i18n run export:theme`) writes them, the theme-only strings of
+`deploy/keycloak-theme/theme-messages.json` into the theme's
+`messages_{en,it,de}.properties`, which are fully generated and never edited by hand (ASCII
+output, `\uXXXX` escapes, `'` doubled because Keycloak runs every message through `MessageFormat`;
+only `{0}`-style arguments are allowed). `check:theme` fails when the committed files differ from
+a fresh export and runs with `make check`.
+
+The Italian and German texts were written without a native speaker (German in the formal "Sie")
+and need a review by one before production.

@@ -1,0 +1,17 @@
+{
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "cancel": "Cancel",
+  "save": "Save",
+  "close": "Close",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "errors": {
+    "generic": "Something went wrong.",
+    "network": "The connection failed. Check your network and try again.",
+    "unauthorized": "You are not signed in.",
+    "forbidden": "You do not have access to this.",
+    "notFound": "We could not find what you asked for.",
+    "server": "The service is not available right now. Try again later."
+  }
+}

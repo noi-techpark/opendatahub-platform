@@ -1,0 +1,41 @@
+{
+  "en": {
+    "loginProfileTitle": "Update your account information",
+    "loginIdpReviewProfileTitle": "Update your account information",
+    "emailForgotTitle": "Forgot your password?",
+    "errorTitle": "Something went wrong",
+    "emailVerifyTitle": "Check your inbox",
+    "emailVerifyInstruction1": "We sent a link to {0}. Open it to confirm your email and sign in.",
+    "emailVerifyInstruction4": "We are about to send a link to {0}. Open it to confirm your email.",
+    "odhRegisterIntro": "One account for opendatahub.com and the platform.",
+    "odhResetSubmit": "Send reset link",
+    "odhVerifyDidNotArrive": "Did not get the email?",
+    "odhResendLink": "Send the link again"
+  },
+  "it": {
+    "loginProfileTitle": "Aggiorna i dati del tuo account",
+    "loginIdpReviewProfileTitle": "Aggiorna i dati del tuo account",
+    "emailForgotTitle": "Password dimenticata?",
+    "errorTitle": "Qualcosa è andato storto",
+    "emailVerifyTitle": "Controlla la tua casella di posta",
+    "emailVerifyInstruction1": "Abbiamo inviato un link a {0}. Aprilo per confermare la tua email e accedere.",
+    "emailVerifyInstruction4": "Stiamo per inviare un link a {0}. Aprilo per confermare la tua email.",
+    "odhRegisterIntro": "Un solo account per opendatahub.com e per la piattaforma.",
+    "odhResetSubmit": "Invia il link di reimpostazione",
+    "odhVerifyDidNotArrive": "Non hai ricevuto l'email?",
+    "odhResendLink": "Invia di nuovo il link"
+  },
+  "de": {
+    "loginProfileTitle": "Kontodaten aktualisieren",
+    "loginIdpReviewProfileTitle": "Kontodaten aktualisieren",
+    "emailForgotTitle": "Passwort vergessen?",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "emailVerifyTitle": "Prüfen Sie Ihr Postfach",
+    "emailVerifyInstruction1": "Wir haben einen Link an {0} gesendet. Öffnen Sie ihn, um Ihre E-Mail-Adresse zu bestätigen und sich anzumelden.",
+    "emailVerifyInstruction4": "Wir senden gleich einen Link an {0}. Öffnen Sie ihn, um Ihre E-Mail-Adresse zu bestätigen.",
+    "odhRegisterIntro": "Ein Konto für opendatahub.com und die Plattform.",
+    "odhResetSubmit": "Link zum Zurücksetzen senden",
+    "odhVerifyDidNotArrive": "Keine E-Mail erhalten?",
+    "odhResendLink": "Link erneut senden"
+  }
+}

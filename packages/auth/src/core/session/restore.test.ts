@@ -70,9 +70,7 @@ describe('after a reload', () => {
     await vi.advanceTimersByTimeAsync(4_100)
     expect(await result).toBe(false)
     expect(context.navigate).not.toHaveBeenCalled()
-    expect(context.session.notice.get()?.title).toBe(
-      'Sign-in service unreachable',
-    )
+    expect(context.session.notice.get()).toEqual({ code: 'unreachable' })
     expect(context.session.canResume()).toBe(false)
   })
 })

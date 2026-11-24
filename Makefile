@@ -17,8 +17,9 @@ logs:
 	$(COMPOSE) logs -f
 
 theme:
+	pnpm --filter @opendatahub/i18n run export:theme
 	node deploy/keycloak-theme/build.mjs
 
 check:
-	pnpm exec turbo run lint lint:root format:check typecheck test gen:check
+	pnpm exec turbo run lint lint:root format:check typecheck test gen:check check:theme
 	pnpm run test:realm

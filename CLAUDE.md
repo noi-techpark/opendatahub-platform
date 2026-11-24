@@ -52,7 +52,7 @@ packages/api                 clients and types generated from the catalog's and 
 packages/auth                OIDC session: framework-free core, Vue bindings under ./vue
 packages/identity            /v1/me, /v1/me/apps, /v1/me/access of IAM; roles per API client
 packages/ui-shell            (later) the app frame, the callback page, the session-expired dialog
-packages/i18n                (later) messages in en, it, de; a leaf
+packages/i18n                messages in en, it, de, locale negotiation shared with Keycloak, the login theme's messages; a leaf
 packages/catalog-ui          (later) catalog views and composables shared by the apps
 packages/widgets             (later) the dashboard widget library
 apps/discovery  apps/console  apps/backoffice  apps/search-element   (later)
@@ -114,6 +114,14 @@ apps/<name>/
 ```
 
 Business logic stays out of components; shared code goes into a package.
+
+### User-facing text
+
+Apps and `ui-shell` never hard-code user-facing text: every string is a message of
+`@opendatahub/i18n` (`useMessages().t`, typed keys), in en, it and de together. A key belongs to
+the area it is used in; the `login` area is shared with the Keycloak theme, whose
+`messages_*.properties` are generated (`make theme`), never edited by hand. Design-system
+components hold no text of their own: they get it through props and slots.
 
 ## 3. Conventions
 

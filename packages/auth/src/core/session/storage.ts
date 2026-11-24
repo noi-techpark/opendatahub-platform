@@ -1,3 +1,4 @@
+import { AuthError } from '../errors.ts'
 export interface Flow {
   state: string
   verifier: string
@@ -31,7 +32,7 @@ export function storeFlow(flow: Flow): void {
   try {
     sessionStorage.setItem(flowKey, JSON.stringify(flow))
   } catch {
-    throw new Error('This browser blocks the storage the sign-in needs.')
+    throw new AuthError('storage-blocked')
   }
 }
 

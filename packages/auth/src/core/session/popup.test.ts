@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { harness, jwt, tokenResponse } from '../../../test/support.ts'
+import {
+  harness,
+  jwt,
+  rejection,
+  tokenResponse,
+} from '../../../test/support.ts'
 
 afterEach(() => {
   sessionStorage.clear()
@@ -15,9 +20,9 @@ function popupStub() {
   return popup
 }
 
-async function expired() {
+async function expired(options: Parameters<typeof harness>[0] = {}) {
   vi.useFakeTimers()
-  const context = harness()
+  const context = harness(options)
   await context.signInWith(tokenResponse(jwt(), { expires_in: 60 }))
   context.network.mockResolvedValue(
     Response.json({ error: 'invalid_grant' }, { status: 400 }),
@@ -56,6 +61,21 @@ describe('signing in again in a window of its own', () => {
     expect(session.recovered.get()).toBe(1)
   })
 
+  it('adds the authorize parameters to the window it opens', async () => {
+    const { session } = await expired({
+      authorizeParams: () => ({ ui_locales: 'it' }),
+    })
+    const popup = popupStub()
+    const done = session.signInInPlace()
+    await opened(popup)
+    popup.closed = true
+    await vi.advanceTimersByTimeAsync(1_100)
+    await done
+    expect(new URL(popup.location.href).searchParams.get('ui_locales')).toBe(
+      'it',
+    )
+  })
+
   it('ignores an answer from another origin and refuses one for another request', async () => {
     const { session, network } = await expired()
     const popup = popupStub()
@@ -68,19 +88,20 @@ describe('signing in again in a window of its own', () => {
     expect(network).not.toHaveBeenCalled()
     expect(settled).not.toHaveBeenCalled()
     post(origin, '?code=c&state=someone-elses')
-    expect(String(await done)).toContain('does not match')
+    expect(await done).toMatchObject({ code: 'answer-mismatch' })
     expect(session.signInNeeded.get()).toBe(true)
   })
 
   it('does not show the text of an error answer for another request', async () => {
     const { session } = await expired()
     const popup = popupStub()
-    const done = session.signInInPlace().catch((error: Error) => error.message)
+    const done = rejection(session.signInInPlace())
     await opened(popup)
     post(origin, '?error=access_denied&error_description=Call+555-0100')
-    const message = await done
-    expect(message).toContain('does not match')
-    expect(message).not.toContain('555-0100')
+    const error = await done
+    expect(error).toMatchObject({ code: 'answer-mismatch' })
+    expect(error.message).not.toContain('555-0100')
+    expect(error.detail).toBeUndefined()
   })
 
   it('resolves false when the window is closed unanswered, and says when it is blocked', async () => {
@@ -92,7 +113,9 @@ describe('signing in again in a window of its own', () => {
     await vi.advanceTimersByTimeAsync(1_100)
     expect(await done).toBe(false)
     vi.spyOn(window, 'open').mockReturnValue(null)
-    await expect(session.signInInPlace()).rejects.toThrow('blocked')
+    await expect(session.signInInPlace()).rejects.toMatchObject({
+      code: 'popup-blocked',
+    })
   })
 
   it('still takes an answer that arrives right after the window closed', async () => {

@@ -53,11 +53,7 @@ export function createRestore(
     if (store.held.get() !== null || onCallbackPath()) return false
     if (!(await reachable())) {
       remember(false)
-      store.notice.set({
-        title: 'Sign-in service unreachable',
-        message:
-          'Keycloak could not be reached, so your sign-in could not be restored. Try again later.',
-      })
+      store.notice.set({ code: 'unreachable' })
       return false
     }
     // Only a sign-in that is adopted sets the marker again, so an answer that never arrives

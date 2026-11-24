@@ -1,6 +1,7 @@
 import type { SessionContext } from './context.ts'
 import { exchangeCode } from '../pkce/index.ts'
-import { answerMismatch, signInMessage, signInWindow } from './constants.ts'
+import { AuthError } from '../errors.ts'
+import { signInMessage, signInWindow } from './constants.ts'
 import { safePath } from './safe-path.ts'
 import { dropFlow, peekFlow, remember } from './storage.ts'
 
@@ -40,8 +41,9 @@ export function createCallback(
    */
   async function completeLogin(query: URLSearchParams): Promise<string> {
     const flow = peekFlow()
-    if (!flow || query.get('state') !== flow.state)
-      throw new Error(answerMismatch)
+    if (!flow || query.get('state') !== flow.state) {
+      throw new AuthError('answer-mismatch')
+    }
     dropFlow()
     const error = query.get('error')
     if (flow.silent && error && loginRequired.includes(error)) {
@@ -51,10 +53,10 @@ export function createCallback(
     const failure = query.get('error_description') || error
     if (failure) {
       remember(false)
-      throw new Error(failure)
+      throw new AuthError('refused', failure)
     }
     const code = query.get('code')
-    if (!code) throw new Error(answerMismatch)
+    if (!code) throw new AuthError('answer-mismatch')
     const startedIn = store.epoch()
     const tokens = await exchangeCode(
       oidc,
@@ -62,7 +64,7 @@ export function createCallback(
       send,
     )
     if (!store.adopt(tokens, startedIn)) {
-      throw new Error('The sign-in ended before it was completed.')
+      throw new AuthError('ended')
     }
     forgetRecoveries()
     return safePath(flow.next)

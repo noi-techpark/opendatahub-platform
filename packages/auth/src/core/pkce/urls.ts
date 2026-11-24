@@ -12,6 +12,28 @@ export interface AuthorizeRequest {
    * code, otherwise the error `login_required`.
    */
   silent?: boolean
+  /** Only the parameters of `extraAuthorizeParams` are taken; anything else is dropped. */
+  extra?: Record<string, string>
+}
+
+/**
+ * What an app may add to an authorization request: the display language, and hints that choose
+ * who signs in and how. Nothing that decides the client, the redirect or the flow.
+ */
+export const extraAuthorizeParams = [
+  'ui_locales',
+  'login_hint',
+  'kc_idp_hint',
+  'acr_values',
+  'max_age',
+] as const
+
+function allowed(extra: Record<string, string> = {}): Record<string, string> {
+  return Object.fromEntries(
+    extraAuthorizeParams
+      .filter((name) => typeof extra[name] === 'string')
+      .map((name) => [name, extra[name]!]),
+  )
 }
 
 export function authorizeUrl(
@@ -20,6 +42,7 @@ export function authorizeUrl(
 ): string {
   const url = new URL(`${config.issuer}/protocol/openid-connect/auth`)
   url.search = new URLSearchParams({
+    ...allowed(request.extra),
     client_id: config.clientId,
     response_type: 'code',
     scope: 'openid',

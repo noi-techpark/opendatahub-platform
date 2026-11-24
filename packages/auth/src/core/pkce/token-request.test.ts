@@ -60,7 +60,8 @@ describe('token requests', () => {
     expect(refused).toBeInstanceOf(TokenError)
     expect(refused).toMatchObject({
       refused: true,
-      message: 'Token is not active',
+      code: 'refused',
+      detail: 'Token is not active',
     })
     expect(
       await answer(async () => Response.json({}, { status: 503 })),

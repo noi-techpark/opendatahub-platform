@@ -1,3 +1,4 @@
+import { AuthError } from '../errors.ts'
 import { decodeClaims } from './claims.ts'
 import type { OidcConfig } from './urls.ts'
 
@@ -21,11 +22,15 @@ interface TokenResponse {
  * A refused token request (the code or refresh token is no good) is final; a network failure or a
  * server error may pass, so only those are worth another attempt.
  */
-export class TokenError extends Error {
+export class TokenError extends AuthError {
   readonly refused: boolean
 
-  constructor(message: string, refused: boolean) {
-    super(message)
+  constructor(
+    code: 'refused' | 'unreachable',
+    refused: boolean,
+    detail?: string,
+  ) {
+    super(code, detail)
     this.name = 'TokenError'
     this.refused = refused
   }
@@ -44,21 +49,19 @@ async function tokenRequest(
       body: new URLSearchParams({ client_id: config.clientId, ...form }),
     })
   } catch {
-    throw new TokenError('The sign-in service could not be reached.', false)
+    throw new TokenError('unreachable', false)
   }
   const body = (await response.json().catch(() => ({}))) as TokenResponse
   if (!response.ok || !body.access_token) {
     throw new TokenError(
-      body.error_description || body.error || 'The sign-in was refused.',
+      'refused',
       [400, 401, 403].includes(response.status),
+      body.error_description || body.error,
     )
   }
   const subject = decodeClaims(body.access_token).sub
   if (typeof subject !== 'string' || subject === '') {
-    throw new TokenError(
-      'The sign-in service returned a token without a subject.',
-      true,
-    )
+    throw new TokenError('refused', true, 'the token has no subject')
   }
   return {
     accessToken: body.access_token,

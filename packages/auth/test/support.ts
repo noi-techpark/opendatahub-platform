@@ -1,5 +1,9 @@
 import { vi } from 'vitest'
-import { createSession, type SessionOptions } from '../src/core/index.ts'
+import {
+  createSession,
+  type AuthError,
+  type SessionOptions,
+} from '../src/core/index.ts'
 
 export const issuer = 'https://auth.example/auth/realms/noi'
 export const iamUrl = 'https://account.example'
@@ -62,4 +66,14 @@ export function harness(options: Partial<SessionOptions> = {}) {
   }
 
   return { session, network, navigate, signInWith }
+}
+
+/** What `attempt` rejects with, as an `AuthError`; fails when it resolves. */
+export async function rejection(attempt: Promise<unknown>): Promise<AuthError> {
+  try {
+    await attempt
+  } catch (error) {
+    return error as AuthError
+  }
+  throw new Error('the attempt succeeded')
 }

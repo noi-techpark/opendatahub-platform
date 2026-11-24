@@ -508,26 +508,6 @@ ul.odh-error-text {
   margin-top: 10px;
 }
 
-.odh-languages {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 16px;
-  padding: 0 20px 24px;
-  font-size: 13px;
-  color: rgb(var(--color-ink-muted));
-}
-
-.odh-languages a {
-  text-underline-offset: 2px;
-}
-
-.odh-languages a[aria-current] {
-  color: rgb(var(--color-ink));
-  font-weight: 700;
-  text-decoration: none;
-}
-
 @media (min-width: 640px) {
   body {
     background: rgb(var(--color-surface-muted));
@@ -555,9 +535,5 @@ ul.odh-error-text {
   .odh-form > .odh-field--firstName,
   .odh-form > .odh-field--lastName {
     grid-column: auto;
-  }
-
-  .odh-languages {
-    padding-top: 16px;
   }
 }

@@ -77,7 +77,7 @@ describe('useAuthCallback', () => {
     await flushPromises()
     expect(callback.outcome.value).toEqual({
       status: 'failed',
-      message: 'Denied',
+      failure: { code: 'refused', detail: 'Denied' },
     })
     await callback.retry()
     expect(context.navigate).toHaveBeenCalledTimes(2)

@@ -1,0 +1,17 @@
+{
+  "signIn": "Accedi",
+  "signOut": "Esci",
+  "cancel": "Annulla",
+  "save": "Salva",
+  "close": "Chiudi",
+  "loading": "Caricamento…",
+  "retry": "Riprova",
+  "errors": {
+    "generic": "Qualcosa è andato storto.",
+    "network": "La connessione non è riuscita. Controlla la rete e riprova.",
+    "unauthorized": "Non hai effettuato l'accesso.",
+    "forbidden": "Non hai accesso a questa risorsa.",
+    "notFound": "Non abbiamo trovato quello che cercavi.",
+    "server": "Il servizio non è disponibile al momento. Riprova più tardi."
+  }
+}

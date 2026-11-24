@@ -5,24 +5,27 @@ import {
   randomToken,
 } from '../pkce/index.ts'
 import type { SessionContext } from './context.ts'
-import { answerMismatch, signInMessage, signInWindow } from './constants.ts'
+import { AuthError } from '../errors.ts'
+import { signInMessage, signInWindow } from './constants.ts'
 
 const pollInterval = 500
 
 /** Signing in again in a window of its own, so the page that asked is never left. */
 export function createPopup(
-  { oidc, store, send, redirectUri }: SessionContext,
+  { oidc, store, send, redirectUri, authorizeParams }: SessionContext,
   forgetRecoveries: () => void,
 ) {
   async function exchangeAnswer(
     query: URLSearchParams,
     request: { state: string; verifier: string; startedIn: number },
   ): Promise<boolean> {
-    if (query.get('state') !== request.state) throw new Error(answerMismatch)
+    if (query.get('state') !== request.state) {
+      throw new AuthError('answer-mismatch')
+    }
     const failure = query.get('error_description') || query.get('error')
-    if (failure) throw new Error(failure)
+    if (failure) throw new AuthError('refused', failure)
     const code = query.get('code')
-    if (!code) throw new Error(answerMismatch)
+    if (!code) throw new AuthError('answer-mismatch')
     const tokens = await exchangeCode(
       oidc,
       { code, verifier: request.verifier, redirectUri: redirectUri() },
@@ -38,9 +41,7 @@ export function createPopup(
   async function signInInPlace(): Promise<boolean> {
     const popup = window.open('', signInWindow, 'popup,width=520,height=720')
     if (!popup) {
-      throw new Error(
-        'The browser blocked the sign-in window. Allow pop-ups for this page and try again.',
-      )
+      throw new AuthError('popup-blocked')
     }
     const startedIn = store.epoch()
     const state = randomToken(16)
@@ -49,6 +50,7 @@ export function createPopup(
       redirectUri: redirectUri(),
       state,
       challenge: await challengeFor(verifier),
+      extra: authorizeParams(),
     })
     return new Promise<boolean>((resolve, reject) => {
       let closedSeen = false

@@ -11,6 +11,12 @@ export interface SessionOptions {
   callbackPath?: string
   /** Where the browser lands after Keycloak ended the session. */
   signedOutPath?: string
+  /**
+   * Parameters added to every authorization request (redirect, in-place window and silent
+   * restore), read when the request is made: `() => ({ ui_locales: 'it' })`. Only `ui_locales`,
+   * `login_hint`, `kc_idp_hint`, `acr_values` and `max_age` are taken; anything else is dropped.
+   */
+  authorizeParams?: () => Record<string, string>
   /** Test seams: the network and the page navigation. */
   fetch?: typeof fetch
   navigate?: (url: string) => void

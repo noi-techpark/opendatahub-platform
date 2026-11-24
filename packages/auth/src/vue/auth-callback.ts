@@ -1,5 +1,5 @@
 import { onMounted, readonly, shallowRef } from 'vue'
-import { SignInRequired } from '../core/index.ts'
+import { failureOf, SignInRequired, type AuthFailure } from '../core/index.ts'
 import { useSession } from './plugin.ts'
 
 export type CallbackOutcome =
@@ -10,7 +10,8 @@ export type CallbackOutcome =
   | { status: 'signed-in'; next: string }
   /** A silent sign-in found no Keycloak session; show the page signed out or start a sign-in. */
   | { status: 'sign-in-required'; next: string }
-  | { status: 'failed'; message: string }
+  /** `failure.code` is stable; the app chooses the text. */
+  | { status: 'failed'; failure: AuthFailure }
 
 /**
  * The logic of the callback route, without its markup: completes the sign-in when the component
@@ -23,18 +24,19 @@ export function useAuthCallback(
   const outcome = shallowRef<CallbackOutcome>({ status: 'working' })
 
   async function complete(): Promise<void> {
-    if (session.answerOpener(search())) {
+    const query = search()
+    if (session.answerOpener(query)) {
       outcome.value = { status: 'handed-over' }
       return
     }
     try {
-      const next = await session.completeLogin(new URLSearchParams(search()))
+      const next = await session.completeLogin(new URLSearchParams(query))
       outcome.value = { status: 'signed-in', next }
     } catch (error) {
       outcome.value =
         error instanceof SignInRequired
           ? { status: 'sign-in-required', next: error.next }
-          : { status: 'failed', message: (error as Error).message }
+          : { status: 'failed', failure: failureOf(error) }
     }
   }
 

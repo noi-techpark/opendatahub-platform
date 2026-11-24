@@ -4,8 +4,7 @@
 	
 	<#list profile.attributes as attribute>
 
-		<#if attribute.name=='locale' && realm.internationalizationEnabled && locale.currentLanguageTag?has_content>
-			<input type="hidden" id="${attribute.name}" name="${attribute.name}" value="${locale.currentLanguageTag}"/>
+		<#if attribute.name=='locale'>
 		<#else>
 
 			<#assign group = (attribute.group)!"">

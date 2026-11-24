@@ -22,6 +22,7 @@ export function createSession(options: SessionOptions) {
     callbackPath,
     signedOutPath: options.signedOutPath ?? '/',
     redirectUri: () => `${window.location.origin}${callbackPath}`,
+    authorizeParams: options.authorizeParams ?? (() => ({})),
   }
   const { store } = context
   const renewal = createRenewal(context)

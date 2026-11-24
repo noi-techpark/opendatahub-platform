@@ -1,0 +1,23 @@
+{
+  "environment": {
+    "local": "Lokal",
+    "test": "Test"
+  },
+  "userMenu": {
+    "label": "Benutzermenü",
+    "signedInAs": "Angemeldet als {name}",
+    "account": "Konto"
+  },
+  "navigation": {
+    "label": "Hauptnavigation",
+    "skipToContent": "Zum Inhalt springen",
+    "home": "Startseite",
+    "datasets": "Datensätze",
+    "tools": "Werkzeuge",
+    "backoffice": "Backoffice",
+    "console": "Konsole"
+  },
+  "language": {
+    "label": "Sprache"
+  }
+}

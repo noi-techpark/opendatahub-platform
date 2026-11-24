@@ -20,6 +20,13 @@
       "cache": false
     },
     "gen:check": {},
+    "check:theme": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/deploy/keycloak-theme/theme-messages.json",
+        "$TURBO_ROOT$/deploy/keycloak-theme/opendatahub/login/messages/*.properties"
+      ]
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]

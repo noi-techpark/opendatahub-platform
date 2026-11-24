@@ -15,6 +15,7 @@ export function createSignIn({
   navigate,
   redirectUri,
   signedOutPath,
+  authorizeParams,
 }: SessionContext) {
   async function beginLogin(next: string, silent = false): Promise<void> {
     const state = randomToken(16)
@@ -26,6 +27,7 @@ export function createSignIn({
         state,
         challenge: await challengeFor(verifier),
         silent,
+        extra: authorizeParams(),
       }),
     )
   }

@@ -16,6 +16,7 @@
     "build": "turbo run build",
     "gen": "turbo run gen",
     "gen:check": "turbo run gen:check",
+    "check:theme": "turbo run check:theme",
     "lint:root": "eslint .",
     "test:realm": "node --test deploy/local/keycloak/realm.test.mjs"
   },

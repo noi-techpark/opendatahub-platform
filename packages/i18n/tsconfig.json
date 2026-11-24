@@ -1,0 +1,7 @@
+{
+  "extends": "@opendatahub/typescript-config/library.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": ["src/core", "src/vue", "test", "vitest.config.ts"]
+}

@@ -1,0 +1,12 @@
+{
+  "doLogIn": "Accedi",
+  "doForgotPassword": "Password dimenticata?",
+  "noAccount": "Nuovo su OpenDataHub?",
+  "registerTitle": "Crea il tuo account",
+  "odhRegisterSubmit": "Crea account",
+  "odhHaveAccount": "Hai già un account?",
+  "odhLogIn": "Accedi",
+  "odhOptional": "facoltativo",
+  "identity-provider-login-label": "oppure accedi con",
+  "backToLogin": "Torna all'accesso"
+}
