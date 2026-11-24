@@ -387,12 +387,12 @@ describe('positions', () => {
     })
     await settle()
     expect(changes).toHaveLength(1)
-    const layout = layoutOf(changes[0])
+    const layout = layoutOf(changes[0]!)
     expect(layout.nodes.geometry).toEqual({ x: 620, y: 200 })
     expect(Object.keys(layout.nodes).sort()).toEqual(
       nodes.map((node) => node.id).sort(),
     )
-    expect(changes[0].text).toContain('\nlayout:\n  nodes:\n')
+    expect(changes[0]!.text).toContain('\nlayout:\n  nodes:\n')
   })
 
   it('rewrites only the line of a node it moves once the layout exists', async () => {
@@ -406,8 +406,8 @@ describe('positions', () => {
     })
     await settle()
     expect(changes).toHaveLength(2)
-    const before = changes[0].text.split('\n')
-    const after = changes[1].text.split('\n')
+    const before = changes[0]!.text.split('\n')
+    const after = changes[1]!.text.split('\n')
     const different = after.filter((line, index) => line !== before[index])
     expect(different).toEqual(['    geometry: {x: 640, y: 240}'])
   })
@@ -440,10 +440,10 @@ describe('positions', () => {
     const { wrapper, changes } = await open({}, placed)
     await wrapper.find('[data-testid="auto-arrange"]').trigger('click')
     await vi.waitFor(() => expect(changes).toHaveLength(1))
-    const layout = layoutOf(changes[0])
+    const layout = layoutOf(changes[0]!)
     expect(layout.nodes.gone).toBeUndefined()
-    expect(layout.nodes.fetch.x).toBeLessThan(5000)
-    expect(layout.nodes.fetch.x).toBeLessThan(layout.nodes.geometry.x)
+    expect(layout.nodes.fetch!.x).toBeLessThan(5000)
+    expect(layout.nodes.fetch!.x).toBeLessThan(layout.nodes.geometry!.x)
     expect(Object.keys(layout.nodes)).toHaveLength(9)
   })
 })
@@ -457,7 +457,7 @@ describe('the trigger node', () => {
   it('is the first node and says when the flow runs', async () => {
     const { wrapper } = await open({ trigger })
     const nodes = canvasProp(wrapper, 'nodes') as { id: string }[]
-    expect(nodes[0].id).toBe('@trigger')
+    expect(nodes[0]!.id).toBe('@trigger')
     const node = stepNode(wrapper, '@trigger')
     expect(node.text()).toContain('Rule: OpenDataHub content, every day')
     expect(node.attributes('aria-label')).toContain('Trigger')
@@ -495,7 +495,7 @@ describe('the trigger node', () => {
       nodes: [{ id: '@trigger', position: { x: -300, y: 60 } }],
     })
     await settle()
-    expect(layoutOf(changes[0]).trigger).toEqual({ x: -300, y: 60 })
+    expect(layoutOf(changes[0]!).trigger).toEqual({ x: -300, y: 60 })
   })
 
   it('is not drawn without a summary', async () => {
@@ -524,8 +524,10 @@ describe('connecting steps by drag', () => {
     const { wrapper, changes, opens } = await open({}, twoSteps)
     await drag(wrapper, 'fetch', 'write')
     expect(changes).toHaveLength(1)
-    expect(changes[0].text).toMatch(/after: \[fetch\]/)
-    expect(changes[0].text).toContain('records: ${steps.fetch.outputs.records}')
+    expect(changes[0]!.text).toMatch(/after: \[fetch\]/)
+    expect(changes[0]!.text).toContain(
+      'records: ${steps.fetch.outputs.records}',
+    )
     expect(message(wrapper).text()).toBe(
       'write now waits for fetch and filled Records from what comes before.',
     )
@@ -535,8 +537,8 @@ describe('connecting steps by drag', () => {
   it('adds after for a step with nothing to map', async () => {
     const { wrapper, changes } = await open()
     await drag(wrapper, 'shapes', 'summary')
-    expect(changes[0].text).toMatch(/id: summary[\s\S]*after: \[shapes\]/)
-    expect(changes[0].graph.dependencies('summary')).toContain('shapes')
+    expect(changes[0]!.text).toMatch(/id: summary[\s\S]*after: \[shapes\]/)
+    expect(changes[0]!.graph.dependencies('summary')).toContain('shapes')
   })
 
   it('refuses a connection that would close a cycle and names it', async () => {
@@ -621,7 +623,7 @@ describe('connecting a connection dropped on the body of a step', () => {
     const { wrapper, changes } = await open()
     await dropOn(wrapper, 'shapes', 'summary')
     expect(changes).toHaveLength(1)
-    expect(changes[0].graph.dependencies('summary')).toContain('shapes')
+    expect(changes[0]!.graph.dependencies('summary')).toContain('shapes')
     expect(message(wrapper).text()).toBe('summary now waits for shapes.')
   })
 
@@ -647,7 +649,7 @@ describe('connecting a connection dropped on the body of a step', () => {
     })
     await settle()
     expect(changes).toHaveLength(1)
-    expect(changes[0].graph.dependencies('tiles')).not.toContain('shapes')
+    expect(changes[0]!.graph.dependencies('tiles')).not.toContain('shapes')
   })
 })
 
@@ -680,8 +682,10 @@ describe('connecting and disconnecting from the step menu', () => {
     await dialog().find('select').setValue('write')
     await dialog().find('form').trigger('submit')
     await settle()
-    expect(changes[0].graph.dependencies('write')).toContain('fetch')
-    expect(changes[0].text).toContain('records: ${steps.fetch.outputs.records}')
+    expect(changes[0]!.graph.dependencies('write')).toContain('fetch')
+    expect(changes[0]!.text).toContain(
+      'records: ${steps.fetch.outputs.records}',
+    )
   })
 
   it('makes this step wait for another', async () => {
@@ -691,7 +695,7 @@ describe('connecting and disconnecting from the step menu', () => {
     await dialog().find('select').setValue('fetch')
     await dialog().find('form').trigger('submit')
     await settle()
-    expect(changes[0].graph.dependencies('write')).toContain('fetch')
+    expect(changes[0]!.graph.dependencies('write')).toContain('fetch')
   })
 
   it('keeps the dialog open and says why a connection is refused', async () => {
@@ -716,7 +720,9 @@ describe('connecting and disconnecting from the step menu', () => {
       'Disconnect write waits for write-schema',
     ).trigger('click')
     await settle()
-    expect(changes[0].graph.dependencies('write')).not.toContain('write-schema')
+    expect(changes[0]!.graph.dependencies('write')).not.toContain(
+      'write-schema',
+    )
     expect(message(wrapper).text()).toBe(
       'Disconnected write-schema from write.',
     )
@@ -763,7 +769,7 @@ steps:
     const { wrapper, changes } = await open({}, sockets)
     await dragSockets(wrapper, 'fetch', 'records', 'tiles', 'features')
     expect(changes).toHaveLength(1)
-    expect(changes[0].text).toContain(
+    expect(changes[0]!.text).toContain(
       'features: ${steps.fetch.outputs.records}',
     )
     expect(message(wrapper).text()).toBe(
@@ -828,8 +834,8 @@ steps:
     )
     await settle()
     expect(changes).toHaveLength(1)
-    expect(changes[0].text).not.toContain('records: ${steps.fetch')
-    expect(changes[0].graph.dependencies('write')).toEqual(['fetch'])
+    expect(changes[0]!.text).not.toContain('records: ${steps.fetch')
+    expect(changes[0]!.graph.dependencies('write')).toEqual(['fetch'])
   })
 })
 
@@ -856,7 +862,9 @@ describe('removing a connection', () => {
     press('Delete')
     await settle()
     expect(changes).toHaveLength(1)
-    expect(changes[0].graph.dependencies('write')).not.toContain('write-schema')
+    expect(changes[0]!.graph.dependencies('write')).not.toContain(
+      'write-schema',
+    )
     expect(message(wrapper).text()).toBe(
       'Disconnected write-schema from write.',
     )
@@ -889,18 +897,18 @@ describe('removing a connection', () => {
       await openDialog().find('[data-testid="edge-clear"]').trigger('click')
       await settle()
       expect(changes).toHaveLength(2)
-      expect(changes[1].text).not.toContain('records: ${steps')
-      expect(changes[1].text).not.toContain('after: [fetch]')
+      expect(changes[1]!.text).not.toContain('records: ${steps')
+      expect(changes[1]!.text).not.toContain('after: [fetch]')
     })
 
     it('can drop only the wait and keep the references', async () => {
       const { changes } = await ask()
       await openDialog().find('[data-testid="edge-keep"]').trigger('click')
       await settle()
-      expect(changes[1].text).toContain(
+      expect(changes[1]!.text).toContain(
         'records: ${steps.fetch.outputs.records}',
       )
-      expect(changes[1].text).not.toContain('after: [fetch]')
+      expect(changes[1]!.text).not.toContain('after: [fetch]')
     })
 
     it('says why a dependency a condition holds stays', async () => {
@@ -982,7 +990,7 @@ describe('deleting a step', () => {
     expect(references.text()).toContain('steps[8].with.preview')
     expect(changes).toEqual([])
     await confirmDelete()
-    expect(changes[0].graph.has('tiles')).toBe(false)
+    expect(changes[0]!.graph.has('tiles')).toBe(false)
     expect(message(wrapper).text()).toBe('Deleted step tiles.')
   })
 
@@ -993,7 +1001,7 @@ describe('deleting a step', () => {
     const { wrapper, changes } = await open({}, placed)
     await ask(wrapper, 'tiles')
     await confirmDelete()
-    expect(layoutOf(changes[0]).nodes).toEqual({ fetch: { x: 3, y: 4 } })
+    expect(layoutOf(changes[0]!).nodes).toEqual({ fetch: { x: 3, y: 4 } })
   })
 
   it('asks on the Delete key too, for the step that has the focus', async () => {
@@ -1087,13 +1095,15 @@ describe('adding steps with the picker', () => {
     )
     await entry(wrapper, 'geo.ingest').trigger('click')
     await settle()
-    expect(changes[0].graph.steps.indexOf('geo-ingest')).toBe(
-      changes[0].graph.steps.indexOf('shapes') + 1,
+    expect(changes[0]!.graph.steps.indexOf('geo-ingest')).toBe(
+      changes[0]!.graph.steps.indexOf('shapes') + 1,
     )
-    expect(changes[0].graph.dependencies('geo-ingest')).toContain('shapes')
-    const layout = layoutOf(changes[0])
+    expect(changes[0]!.graph.dependencies('geo-ingest')).toContain('shapes')
+    const layout = layoutOf(changes[0]!)
     expect(layout.nodes['geo-ingest']).toBeDefined()
-    expect(layout.nodes['geo-ingest'].x).toBeGreaterThan(layout.nodes.shapes.x)
+    expect(layout.nodes['geo-ingest']!.x).toBeGreaterThan(
+      layout.nodes.shapes!.x,
+    )
     expect(selects.at(-1)).toBe('geo-ingest')
     expect(message(wrapper).text()).toBe(
       'Added Publish the map layer as step geo-ingest.',
@@ -1107,12 +1117,13 @@ describe('adding steps with the picker', () => {
     await settle()
     await entry(wrapper, 'probe.http').trigger('click')
     await settle()
-    const layout = layoutOf(changes[0])
+    const layout = layoutOf(changes[0]!)
     const added = layout.nodes['probe-http']
     for (const [id, other] of Object.entries(layout.nodes)) {
       if (id === 'probe-http') continue
       const apart =
-        Math.abs(other.x - added.x) >= 300 || Math.abs(other.y - added.y) >= 150
+        Math.abs(other.x - added!.x) >= 300 ||
+        Math.abs(other.y - added!.y) >= 150
       expect(apart, `${id} and the new step overlap`).toBe(true)
     }
   })
@@ -1123,14 +1134,14 @@ describe('adding steps with the picker', () => {
     await settle()
     await entry(wrapper, 'write.enhancement').trigger('click')
     await settle()
-    expect(changes[0].text).toMatch(
+    expect(changes[0]!.text).toMatch(
       /id: write-enhancement[\s\S]*records: \$\{steps\.fetch\.outputs\.records\}/,
     )
     await button(wrapper, 'Add a step after fetch').trigger('click')
     await settle()
     await entry(wrapper, 'geo.ingest').trigger('click')
     await settle()
-    expect(changes[1].text).toMatch(/id: geo-ingest[\s\S]*after: \[fetch\]/)
+    expect(changes[1]!.text).toMatch(/id: geo-ingest[\s\S]*after: \[fetch\]/)
   })
 
   it('adds a finally step after a finally step without being asked', async () => {
@@ -1139,7 +1150,7 @@ describe('adding steps with the picker', () => {
     await settle()
     await entry(wrapper, 'probe.http').trigger('click')
     await settle()
-    expect(changes[0].graph.isFinally('probe-http')).toBe(true)
+    expect(changes[0]!.graph.isFinally('probe-http')).toBe(true)
   })
 
   it('adds a script step by script name', async () => {
@@ -1147,7 +1158,7 @@ describe('adding steps with the picker', () => {
     await openPicker(wrapper)
     await entry(wrapper, 'content.geometry').trigger('click')
     await settle()
-    expect(changes[0].text).toMatch(
+    expect(changes[0]!.text).toMatch(
       /id: content-geometry\s+kind: script\s+uses: content.geometry/,
     )
   })
@@ -1160,7 +1171,7 @@ describe('adding steps with the picker', () => {
       .find('input[type="search"]')
       .trigger('keydown', { key: 'Enter' })
     await settle()
-    expect(changes[0].graph.has('probe-http')).toBe(true)
+    expect(changes[0]!.graph.has('probe-http')).toBe(true)
     const again = await openPicker(wrapper)
     await again.trigger('keydown', { key: 'Escape' })
     await settle()
@@ -1175,7 +1186,7 @@ describe('adding steps with the picker', () => {
     await openPicker(wrapper)
     await entry(wrapper, 'fetch.crawl').trigger('click')
     await settle()
-    expect(changes[1].graph.has('fetch-crawl-2')).toBe(true)
+    expect(changes[1]!.graph.has('fetch-crawl-2')).toBe(true)
   })
 
   it('adds it as a finally step when asked', async () => {
@@ -1184,7 +1195,7 @@ describe('adding steps with the picker', () => {
     await picker.find('[data-testid="palette-finally"] input').setValue(true)
     await entry(wrapper, 'probe.http').trigger('click')
     await settle()
-    expect(changes[0].graph.isFinally('probe-http')).toBe(true)
+    expect(changes[0]!.graph.isFinally('probe-http')).toBe(true)
   })
 
   it('places a picker entry dropped on the canvas where it was dropped', async () => {
@@ -1202,9 +1213,9 @@ describe('adding steps with the picker', () => {
     })
     surface.element.dispatchEvent(dropped)
     await settle()
-    expect(changes[0].graph.has('probe-http')).toBe(true)
-    expect(changes[0].graph.dependencies('probe-http')).toEqual([])
-    expect(layoutOf(changes[0]).nodes['probe-http']).toBeDefined()
+    expect(changes[0]!.graph.has('probe-http')).toBe(true)
+    expect(changes[0]!.graph.dependencies('probe-http')).toEqual([])
+    expect(layoutOf(changes[0]!).nodes['probe-http']).toBeDefined()
   })
 })
 
@@ -1245,11 +1256,11 @@ describe('new script from the nodes panel', () => {
     await dialog.find('input').setValue('content.tidy-up')
     await dialog.find('form').trigger('submit')
     await settle()
-    expect(changes[0].text).toMatch(
+    expect(changes[0]!.text).toMatch(
       /id: tidy-up\s+kind: script\s+uses: content.tidy-up/,
     )
-    expect(changes[0].text).toMatch(/outputs:\s+result:/)
-    expect(changes[0].graph.dependencies('tidy-up')).toContain('shapes')
+    expect(changes[0]!.text).toMatch(/outputs:\s+result:/)
+    expect(changes[0]!.graph.dependencies('tidy-up')).toContain('shapes')
     expect(opens).toEqual(['tidy-up'])
   })
 })
@@ -1315,7 +1326,7 @@ describe('run overlay', () => {
       ['tiles', 'skipped', 'Skipped'],
       ['shapes', 'running', 'Running'],
     ]) {
-      const node = stepNode(wrapper, id).find('.flow-node')
+      const node = stepNode(wrapper, id!).find('.flow-node')
       expect(node.classes(), id).toContain(`status-${status}`)
       expect(node.attributes('data-status')).toBe(status)
       expect(node.text()).toContain(word)

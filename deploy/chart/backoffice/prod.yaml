@@ -25,5 +25,7 @@ env:
   OPENDATAHUB_DISCOVERY_URL: https://discovery.opendatahub.com
   OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.com
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.com
+  # Tool icons are served from the tools' own hosts.
+  OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
   # The backoffice is never indexed, in any environment.
   OPENDATAHUB_INDEXABLE: 'false'

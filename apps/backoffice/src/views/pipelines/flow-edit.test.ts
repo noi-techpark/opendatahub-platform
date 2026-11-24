@@ -107,7 +107,7 @@ function menuItems() {
 async function chooseFromMenu(wrapper: VueWrapper, id: string) {
   await openMenu(wrapper)
   const item = menuItems().find((entry) =>
-    entry.textContent?.startsWith(menuLabels[id]),
+    entry.textContent?.startsWith(menuLabels[id]!),
   )
   if (!item) throw new Error(`No menu item ${id}`)
   item.click()
@@ -1309,7 +1309,7 @@ describe('runs on the canvas', () => {
       ['geometry', 'succeeded'],
       ['write', 'failed'],
     ])
-      expect(statusOf(wrapper, id, '[data-testid="pane-canvas"]')).toBe(status)
+      expect(statusOf(wrapper, id!, '[data-testid="pane-canvas"]')).toBe(status)
     expect(wrapper.find('[data-testid="run-overlay"]').text()).toContain(
       'Failed',
     )

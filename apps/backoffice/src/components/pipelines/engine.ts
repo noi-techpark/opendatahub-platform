@@ -3,7 +3,6 @@ import type { StatusTone } from '@odh/design-system'
 import { ApiError } from '../../api/result.ts'
 import { errorText } from '../../api/error-text.ts'
 import { config } from '../../session.ts'
-import type { Badge } from '../../catalog/badge.ts'
 import type {
   FlowRun,
   FlowRunStatus,
@@ -23,26 +22,6 @@ import {
   parseStreamError,
   type StreamState,
 } from '../../composables/use-run-stream.ts'
-import { idWords } from './bindings/bindings.ts'
-
-export const runBadges: Record<FlowRunStatus, Badge> = {
-  queued: { label: 'Queued', tone: 'white' },
-  running: { label: 'Running', tone: 'blue' },
-  succeeded: { label: 'Succeeded', tone: 'green' },
-  failed: { label: 'Failed', tone: 'red' },
-  cancelled: { label: 'Cancelled', tone: 'yellow' },
-}
-
-export const stepBadges: Record<StepStatus, Badge> = {
-  pending: { label: 'Pending', tone: 'white' },
-  queued: { label: 'Queued', tone: 'white' },
-  running: { label: 'Running', tone: 'blue' },
-  waiting: { label: 'Waiting to retry', tone: 'yellow' },
-  succeeded: { label: 'Succeeded', tone: 'green' },
-  failed: { label: 'Failed', tone: 'red' },
-  skipped: { label: 'Skipped', tone: 'white' },
-  cancelled: { label: 'Cancelled', tone: 'yellow' },
-}
 
 type Translate = (key: MessageKey, values?: Record<string, unknown>) => string
 
@@ -112,7 +91,7 @@ export function runActive(run: Pick<FlowRun, 'status'> | undefined) {
   return run?.status === 'queued' || run?.status === 'running'
 }
 
-export function runTarget(run: FlowRun) {
+function targetOf(run: FlowRun) {
   if (run.distributionId)
     return {
       label: run.distributionId,
@@ -123,7 +102,7 @@ export function runTarget(run: FlowRun) {
       label: run.datasetId,
       to: `/catalog/datasets/${encodeURIComponent(run.datasetId)}`,
     }
-  return { label: 'The catalog', to: '' }
+  return { label: '', to: '' }
 }
 
 export interface RunActions {
@@ -163,19 +142,6 @@ export function runActions(
   }
 }
 
-export const triggerLabels: Record<FlowRunTrigger, string> = {
-  schedule: 'Schedule',
-  'after-run': 'After another run',
-  manual: 'Manual',
-  retry: 'Retry',
-  test: 'Test run',
-}
-
-export function triggerText(run: Pick<FlowRun, 'trigger' | 'requestedBy'>) {
-  const label = triggerLabels[run.trigger]
-  return run.requestedBy ? `${label} by ${run.requestedBy}` : label
-}
-
 export function shortId(id: string) {
   return id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id
 }
@@ -184,52 +150,9 @@ export function runLink(id: string) {
   return `/catalog/pipelines/runs/${encodeURIComponent(id)}`
 }
 
-// A conflict the person can act on gets its own wording; any other error keeps the server's.
-export function runProblemText(error: unknown) {
-  if (error instanceof ApiError && error.status === 409) {
-    if (error.kind === 'newer-run')
-      return 'A newer run of this flow for the same target exists, so reusing this run would write older data over newer. Start a new run instead.'
-  }
-  return (error as Error).message
-}
-
 export interface RunOutcome {
   tone: 'green' | 'red' | 'yellow' | 'blue' | 'white'
   text: string
-}
-
-// How the run ended, from what the run record carries. `finally` steps run after the others on
-// every outcome except a cancel, so a failed `finally` step fails a run whose steps succeeded.
-export function runOutcome(
-  run: FlowRun,
-  finallySteps: ReadonlySet<string> = new Set(),
-): RunOutcome {
-  if (run.status === 'queued') return { tone: 'white', text: 'Not started' }
-  if (run.status === 'running') return { tone: 'blue', text: 'In progress' }
-  if (run.status === 'cancelled')
-    return { tone: 'yellow', text: 'Cancelled; finally steps did not run' }
-  if (run.status === 'failed') {
-    const step = run.failedStep
-    if (step && finallySteps.has(step))
-      return { tone: 'red', text: `Failed in the finally step ${step}` }
-    return {
-      tone: 'red',
-      text: step ? `Failed at step ${step}` : 'Failed',
-    }
-  }
-  if (run.stoppedAtStep)
-    return {
-      tone: 'green',
-      text: `Stopped early at ${run.stoppedAtStep}; nothing was written for the flow`,
-    }
-  return { tone: 'green', text: 'Succeeded' }
-}
-
-export function stepsSummary(run: FlowRun) {
-  const done = run.steps.filter((step) =>
-    ['succeeded', 'skipped'].includes(step.status),
-  ).length
-  return `${done} of ${run.steps.length} steps done`
 }
 
 // A `finally` step runs again on every retry, so asking to retry from it means nothing.
@@ -348,16 +271,9 @@ export function traceLink(
     .replaceAll('{spanId}', encodeURIComponent(spanId ?? ''))
 }
 
-export function pauseText(pause: Pause) {
-  return pause.scope === 'global'
-    ? 'All pipeline runs are paused'
-    : `${pause.flow ?? 'Flow'} · ${idWords(pause.bindingId ?? '')} is paused`
-}
-
 export interface PauseGroup {
   key: string
   pauses: Pause[]
-  text: string
   pausedBy: string
   pausedAt: string
   reason?: string
@@ -376,7 +292,6 @@ export function pauseGroups(pauses: Pause[]): PauseGroup[] {
       groups.push({
         key: pause.key,
         pauses: [pause],
-        text: pauseText(pause),
         pausedBy: pause.pausedBy,
         pausedAt: pause.pausedAt,
         ...(pause.reason ? { reason: pause.reason } : {}),
@@ -389,14 +304,12 @@ export function pauseGroups(pauses: Pause[]): PauseGroup[] {
     if (found) {
       found.pauses.push(pause)
       found.target.bindingIds!.push(pause.bindingId!)
-      found.text = `${found.pauses.length} bindings of ${pause.flow} are paused`
       if (pause.pausedAt < found.pausedAt) found.pausedAt = pause.pausedAt
       continue
     }
     groups.push({
       key,
       pauses: [pause],
-      text: pauseText(pause),
       pausedBy: pause.pausedBy,
       pausedAt: pause.pausedAt,
       ...(pause.reason ? { reason: pause.reason } : {}),
@@ -482,7 +395,7 @@ export function defaultStep(run: FlowRun) {
 }
 
 export function runTargetOf(run: FlowRun, t: Translate) {
-  const target = runTarget(run)
+  const target = targetOf(run)
   return target.to ? target : { ...target, label: t(`${area}.runs.catalog`) }
 }
 
@@ -496,38 +409,33 @@ export function triggerLabel(
     : label
 }
 
+// How the run ended, from what the run record carries. `finally` steps run after the others on
+// every outcome except a cancel, so a failed `finally` step fails a run whose steps succeeded.
 export function runOutcomeText(
   run: FlowRun,
   t: Translate,
   finallySteps: ReadonlySet<string> = new Set(),
 ): RunOutcome {
-  const outcome = runOutcome(run, finallySteps)
   const step = run.failedStep ?? ''
-  if (run.status === 'queued')
-    return { ...outcome, text: t(`${area}.runs.outcome.notStarted`) }
-  if (run.status === 'running')
-    return { ...outcome, text: t(`${area}.runs.outcome.inProgress`) }
-  if (run.status === 'cancelled')
-    return { ...outcome, text: t(`${area}.runs.outcome.cancelled`) }
+  const outcome = (tone: RunOutcome['tone'], key: string, values = {}) => ({
+    tone,
+    text: t(`${area}.runs.outcome.${key}` as MessageKey, values),
+  })
+  if (run.status === 'queued') return outcome('white', 'notStarted')
+  if (run.status === 'running') return outcome('blue', 'inProgress')
+  if (run.status === 'cancelled') return outcome('yellow', 'cancelled')
   if (run.status === 'failed') {
-    if (step && finallySteps.has(step))
-      return {
-        ...outcome,
-        text: t(`${area}.runs.outcome.failedFinally`, { step }),
-      }
-    return {
-      ...outcome,
-      text: step
-        ? t(`${area}.runs.outcome.failedAt`, { step })
-        : t(`${area}.runs.outcome.failed`),
+    if (step && finallySteps.has(step)) {
+      return outcome('red', 'failedFinally', { step })
     }
+    return step
+      ? outcome('red', 'failedAt', { step })
+      : outcome('red', 'failed')
   }
-  if (run.stoppedAtStep)
-    return {
-      ...outcome,
-      text: t(`${area}.runs.outcome.stoppedEarly`, { step: run.stoppedAtStep }),
-    }
-  return { ...outcome, text: t(`${area}.runs.outcome.succeeded`) }
+  if (run.stoppedAtStep) {
+    return outcome('green', 'stoppedEarly', { step: run.stoppedAtStep })
+  }
+  return outcome('green', 'succeeded')
 }
 
 export function stepsDoneText(run: FlowRun, t: Translate) {

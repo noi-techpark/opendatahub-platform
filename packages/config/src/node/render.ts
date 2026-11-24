@@ -22,6 +22,14 @@ export function renderConfigJs(raw: RawConfig): string {
 }
 
 export const indexableName = 'OPENDATAHUB_INDEXABLE'
+export const imgUrlsName = 'OPENDATAHUB_IMG_URLS'
+
+function list(value: string | undefined) {
+  return (value ?? '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean)
+}
 
 function parseEnv(env: Env): { raw: RawConfig; config: AppConfig } {
   const raw = rawConfigFromEnv(env)
@@ -42,9 +50,12 @@ export function renderConfigFromEnv(env: Env): string {
   return renderConfigJs(parseEnv(env).raw)
 }
 
-/** The nginx include with the Content-Security-Policy of an app image. */
+/**
+ * The nginx include with the Content-Security-Policy of an app image. The optional,
+ * comma-separated `OPENDATAHUB_IMG_URLS` names the hosts it may load images from.
+ */
 export function renderCspFromEnv(env: Env): string {
-  return cspInclude(parseEnv(env).config)
+  return cspInclude(parseEnv(env).config, { imgUrls: list(env[imgUrlsName]) })
 }
 
 /**

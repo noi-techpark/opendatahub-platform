@@ -26,9 +26,7 @@ export async function openAs(page: Page, persona: Persona, path = '/') {
   await page.goto(path)
   await expect(page).toHaveURL(/auth\.localhost:8800\/auth\/realms\/noi/)
   await signInAtKeycloak(page, persona)
-  await expect(page).toHaveURL((url) => url.pathname !== '/auth/callback', {
-    timeout: 60_000,
-  })
+  await expect(page).toHaveURL((url) => url.pathname !== '/auth/callback')
   await useEnglish(page)
 }
 

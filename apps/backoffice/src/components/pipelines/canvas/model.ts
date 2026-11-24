@@ -116,7 +116,7 @@ export function describeCondition(t: Translate, condition: Condition): string {
       { field },
     )
   }
-  return t(operatorKeys[operator], {
+  return t(operatorKeys[operator]!, {
     field,
     value: valueText(condition[operator]),
   })
@@ -132,7 +132,7 @@ function conditions(step: Loose, key: 'when' | 'stopIf'): Condition[] {
 
 // `name@3` pins a script revision; the registry and the script list know the bare name.
 export function scriptName(uses: string): string {
-  return uses.split('@')[0]
+  return uses.split('@')[0]!
 }
 
 function literalText(value: unknown): string {
@@ -265,7 +265,7 @@ export function areaOf(
   if (byCategory) {
     return byCategory
   }
-  const area = areaPrefixes[uses.split('.')[0]]
+  const area = areaPrefixes[uses.split('.')[0]!]
   if (area) {
     return area
   }
@@ -526,7 +526,7 @@ function dependencyEdges(
     }
     const id = `dep:${source.from}>${source.to}`
     const reason: EdgeReason = {
-      kind: reasonKinds[source.kind],
+      kind: reasonKinds[source.kind]!,
       input: source.kind === 'with' ? source.input : '',
       via: source.via,
       path: source.path,

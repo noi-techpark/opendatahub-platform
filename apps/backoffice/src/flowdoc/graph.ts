@@ -214,7 +214,7 @@ export class StepGraph {
       this.edges.push(edge)
     }
     for (const use of scanUses(definition)) {
-      const to = stepId(steps[use.step])
+      const to = stepId(steps[use.step]!)
       for (const ref of useRefs(use)) {
         const { parts } = ref
         if (
@@ -227,11 +227,11 @@ export class StepGraph {
         if (parts[1] === to && use.kind === 'stopIf') {
           continue
         }
-        const via = use.kind === 'with' || use.kind === 'items' ? parts[3] : ''
+        const via = use.kind === 'with' || use.kind === 'items' ? parts[3]! : ''
         add(
-          { from: parts[1], to, via, path: use.path },
+          { from: parts[1]!, to, via, path: use.path },
           {
-            from: parts[1],
+            from: parts[1]!,
             to,
             via,
             path: use.path,
@@ -334,7 +334,7 @@ export class StepGraph {
     for (const component of this.components()) {
       const start = component[0]
       const inside = new Set(component)
-      const path = this.shortestLoop(start, inside)
+      const path = this.shortestLoop(start!, inside)
       if (path === null) {
         continue
       }
@@ -362,7 +362,7 @@ export class StepGraph {
         if (next === start) {
           const path = [current]
           while (path[0] !== start) {
-            path.unshift(previous.get(path[0]) as string)
+            path.unshift(previous.get(path[0]!) as string)
           }
           return path
         }
@@ -423,7 +423,7 @@ export class StepGraph {
         connect(id)
       }
     }
-    result.sort((a, b) => this.position(a[0]) - this.position(b[0]))
+    result.sort((a, b) => this.position(a[0]!) - this.position(b[0]!))
     return result
   }
 

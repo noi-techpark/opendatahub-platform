@@ -138,7 +138,7 @@ describe('params', () => {
     await enter(choices, '100\n500')
     expect(params(h).pageSize!.enum).toEqual([100, 500])
     await enter(choices, '1\n2')
-    expect(h.wrapper.text()).toContain('default is not one of the enum values')
+    expect(h.wrapper.text()).toContain('Default is not one of the enum values')
     expect(params(h).pageSize!.enum).toEqual([100, 500])
   })
 

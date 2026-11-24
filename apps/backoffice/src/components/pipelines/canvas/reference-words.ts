@@ -15,7 +15,7 @@ export function sourceWords(t: Translate, reference: string): string {
   const ref = exactRef(reference)
   if (!ref) return reference
   const parts = refPath(ref).split('.')
-  const root = roots[parts[0]]
+  const root = roots[parts[0]!]
   if (parts[0] === 'steps' && parts[2] === 'outputs' && parts.length >= 4) {
     return t('backoffice.pipelines.canvas.source.line', {
       source: parts[1],

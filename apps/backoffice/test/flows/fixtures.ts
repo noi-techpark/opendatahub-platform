@@ -88,7 +88,7 @@ export function comments(text: string): string[] {
 export function expectClean(flow: FlowDoc): FlowDoc {
   if (flow.syntaxProblems.length > 0) {
     throw new Error(
-      `broken YAML: ${flow.syntaxProblems[0].message}\n${flow.text}`,
+      `broken YAML: ${flow.syntaxProblems[0]!.message}\n${flow.text}`,
     )
   }
   return flow

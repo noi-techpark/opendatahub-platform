@@ -89,7 +89,7 @@ describe('sayError', () => {
       'backoffice.pipelines.flowdoc.anchorsUnsupported',
     )
     const twice = loadFlow('a: 1\n---\nb: 2\n')
-    expect(twice.syntaxProblems[0].say?.key).toBe(
+    expect(twice.syntaxProblems[0]!.say?.key).toBe(
       'backoffice.pipelines.flowdoc.syntaxOneDocument',
     )
   })

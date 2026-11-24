@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Binding } from '../../../composables/engine-types.ts'
-import { english } from './english.ts'
+import { english } from '../../../../test/english.ts'
 import { afterRunFlows, bindingLine, triggerSummary } from './trigger.ts'
 
 function binding(overrides: Partial<Binding>): Binding {

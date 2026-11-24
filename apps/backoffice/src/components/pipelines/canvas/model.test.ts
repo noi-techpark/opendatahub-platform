@@ -18,7 +18,7 @@ import {
   typesFit,
 } from './model.ts'
 import { contentFlow, stepTypes } from '../../../../test/canvas.ts'
-import { english } from './english.ts'
+import { english } from '../../../../test/english.ts'
 
 const model = buildCanvasModel(contentFlow(), stepTypes)
 const node = (id: string) => model.nodes.find((item) => item.id === id)!
@@ -72,12 +72,12 @@ steps:
       stepTypes,
     )
     const [write, other] = bare.nodes
-    expect(write.inputs).toEqual([
+    expect(write!.inputs).toEqual([
       expect.objectContaining({ name: 'records', required: true, set: false }),
     ])
-    expect(write.known).toBe(true)
-    expect(other.known).toBe(false)
-    expect(other.inputs).toEqual([
+    expect(write!.known).toBe(true)
+    expect(other!.known).toBe(false)
+    expect(other!.inputs).toEqual([
       expect.objectContaining({ name: 'anything', set: true }),
     ])
   })
@@ -442,7 +442,7 @@ steps:
       }),
     ])
     expect(write.inputs[0]).toMatchObject({ wired: true, shown: true })
-    expect(subline(english, write.inputs[0])).toBe('')
+    expect(subline(english, write.inputs[0]!)).toBe('')
   })
 
   it('shows an input with a default as pre-wired, not missing', () => {
@@ -464,11 +464,11 @@ steps:
 
   it('keeps every dependency that is not a wire as a run-order edge', () => {
     const [dependency] = built.edges
-    expect(dependency.waits).toBe(true)
-    expect(dependency.reasons.map((reason) => reason.kind).sort()).toEqual([
+    expect(dependency!.waits).toBe(true)
+    expect(dependency!.reasons.map((reason) => reason.kind).sort()).toEqual([
       'after',
       'with',
     ])
-    expect(dependency.reasons.filter((reason) => reason.wire)).toHaveLength(1)
+    expect(dependency!.reasons.filter((reason) => reason.wire)).toHaveLength(1)
   })
 })

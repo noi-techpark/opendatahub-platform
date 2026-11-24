@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { CompletionContext } from '@codemirror/autocomplete'
 import { EditorState } from '@codemirror/state'
 import { sdkCompletionSource, sdkMembers } from './sdk.ts'
-import { englishText } from './text.ts'
+import { english } from '../../../../test/english.ts'
 
-const sdkCompletion = sdkCompletionSource(englishText)
+const sdkCompletion = sdkCompletionSource(english)
 
 function complete(text: string, explicit = false) {
   const pos = text.indexOf('|')
@@ -87,7 +87,7 @@ describe('sdkCompletion', () => {
     const italian = sdkCompletionSource((key, values) =>
       key === 'backoffice.pipelines.scriptCode.sdk.log.info'
         ? 'riga informativa'
-        : englishText(key, values),
+        : english(key, values),
     )
     const state = EditorState.create({ doc: '    ctx.log.' })
     const found = italian(new CompletionContext(state, 12, false))

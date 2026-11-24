@@ -73,7 +73,7 @@ describe('step identity', () => {
     const uses = byLabel(h.wrapper, 'Script')
     await enter(uses, '')
     const message = h.wrapper.find('[id$="-error"]')
-    expect(message.text()).toContain('uses must not be empty')
+    expect(message.text()).toContain('Uses must not be empty')
     expect(uses.attributes('aria-invalid')).toBe('true')
     expect(uses.attributes('aria-describedby')).toContain(
       message.attributes('id'),
@@ -742,7 +742,7 @@ describe('repeating a step for each item', () => {
     const h = mountStep('schema')
     await section(h).find('input[type="checkbox"]').setValue(true)
     await enter(byLabel(section(h), 'Name of the item'), 'steps')
-    expect(section(h).text()).toContain('as must be a name')
+    expect(section(h).text()).toContain('As must be a name')
     expect(h.step('schema').forEach).toMatchObject({ as: 'item' })
     await enter(byLabel(section(h), 'Items at the same time'), '4')
     await enter(byLabel(section(h), 'Longest list'), '30')

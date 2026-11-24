@@ -1,7 +1,7 @@
 import { messages } from '@opendatahub/i18n'
-import type { Translate } from '../bindings/binding-text.ts'
+import type { Translate } from '../src/components/pipelines/bindings/binding-text.ts'
 
-// The messages in English without a component, for the pure helpers' tests.
+/** The messages in English without a component, for the pure helpers' tests. */
 export const english: Translate = (key, values = {}) => {
   let node: unknown = messages.en
   for (const part of key.split('.'))

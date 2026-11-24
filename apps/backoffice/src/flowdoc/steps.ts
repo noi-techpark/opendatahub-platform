@@ -97,7 +97,7 @@ function insertionAnchor(flow: FlowDoc, step: NewStep): string {
       anchor = dependency
     }
   }
-  return latest >= 0 ? anchor : flow.graph.steps[flow.graph.steps.length - 1]
+  return latest >= 0 ? anchor! : flow.graph.steps[flow.graph.steps.length - 1]!
 }
 
 function stepLines(
@@ -111,7 +111,7 @@ function stepLines(
   )
   const dash =
     ' '.repeat(dashColumn) + '-' + ' '.repeat(keyColumn - dashColumn - 1)
-  return [dash + body[0].slice(keyColumn), ...body.slice(1)]
+  return [dash + body[0]!.slice(keyColumn), ...body.slice(1)]
 }
 
 // Adds a step to the file after `options.after`, or after the last step it depends on. With a

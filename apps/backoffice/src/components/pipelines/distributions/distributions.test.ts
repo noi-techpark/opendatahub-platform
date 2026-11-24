@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { english as t } from '../bindings/english.ts'
+import { english as t } from '../../../../test/english.ts'
 import type { DistributionSummary } from '../../../api/types.ts'
 import type {
   Binding,

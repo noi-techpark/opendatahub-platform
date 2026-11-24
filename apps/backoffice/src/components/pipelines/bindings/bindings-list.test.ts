@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { english as t } from './english.ts'
+import { english as t } from '../../../../test/english.ts'
 import type { Binding, Flow } from '../../../composables/engine-types.ts'
 import {
   appliesTo,

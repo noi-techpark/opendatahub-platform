@@ -63,7 +63,7 @@ export function renderKey(key: string): string {
 function indentTail(text: string, indent: number): string[] {
   const lines = text.split('\n')
   const pad = ' '.repeat(indent + 2)
-  return [lines[0], ...lines.slice(1).map((line) => pad + line)]
+  return [lines[0]!, ...lines.slice(1).map((line) => pad + line)]
 }
 
 // `key: value` lines of a block mapping at the given indentation.
@@ -118,7 +118,7 @@ export function sequenceLines(items: unknown[], indent: number): string[] {
         return [`${pad}- ${flowText}`]
       }
       const [first, ...rest] = mappingLines(clean, indent + 2)
-      return [`${pad}- ${first.trimStart()}`, ...rest]
+      return [`${pad}- ${first!.trimStart()}`, ...rest]
     }
     const [first, ...rest] = indentTail(renderInline(clean, false), indent)
     return [`${pad}- ${first}`, ...rest]

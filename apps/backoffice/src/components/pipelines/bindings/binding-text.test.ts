@@ -15,7 +15,7 @@ import {
   pinOptions,
   scheduleText,
 } from './binding-text.ts'
-import { english as t } from './english.ts'
+import { english as t } from '../../../../test/english.ts'
 
 const rule = orchestratorExamples.listBindings[0] as Binding
 const override = orchestratorExamples.getBinding as Binding

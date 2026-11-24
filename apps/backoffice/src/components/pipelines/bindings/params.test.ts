@@ -1,4 +1,4 @@
-import { english as t } from './english.ts'
+import { english as t } from '../../../../test/english.ts'
 import { describe, expect, it } from 'vitest'
 import type { ParamSpec } from '../../../composables/engine-types.ts'
 import {

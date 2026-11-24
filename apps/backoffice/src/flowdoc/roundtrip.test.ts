@@ -23,7 +23,7 @@ describe('round trip', () => {
   )
 
   it('keeps CRLF line ends and a missing final newline', () => {
-    const text = validVectors[0].text.replace(/\n/g, '\r\n').trimEnd()
+    const text = validVectors[0]!.text.replace(/\n/g, '\r\n').trimEnd()
     expect(serializeFlow(loadFlow(text))).toBe(text)
   })
 
@@ -39,7 +39,7 @@ describe('round trip', () => {
   it('reports syntax problems with a position and refuses to edit', () => {
     const flow = loadFlow('format: 1\nsteps: [\n')
     expect(flow.syntaxProblems.length).toBeGreaterThan(0)
-    expect(flow.syntaxProblems[0].line).toBeGreaterThan(0)
+    expect(flow.syntaxProblems[0]!.line).toBeGreaterThan(0)
   })
 
   it('flags anchors as not editable', () => {

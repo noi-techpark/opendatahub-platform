@@ -1012,14 +1012,16 @@ function afterFlowChange(
 }
 
 // The newest stored revision: the one a save must name as its base.
-export async function latestFlowRevision(name: string): Promise<FlowRevision> {
+export async function latestFlowRevision(
+  name: string,
+): Promise<FlowRevision | undefined> {
   const page = result(
     await engine.GET('/orchestrator/flows/{flow}/revisions', {
       params: { path: { flow: name }, query: { limit: 1 } },
     }),
   )
   const newest = page.items[0]
-  if (!newest) throw new Error(`Flow ${name} has no revision.`)
+  if (!newest) return undefined
   return result(
     await engine.GET('/orchestrator/flows/{flow}/revisions/{revision}', {
       params: { path: { flow: name, revision: newest.revision } },

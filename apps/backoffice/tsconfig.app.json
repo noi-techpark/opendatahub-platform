@@ -6,7 +6,6 @@
     "noEmit": false,
     "emitDeclarationOnly": true,
     "outDir": "./node_modules/.tmp/app",
-    "noUncheckedIndexedAccess": false,
     "paths": {}
   },
   "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "test/**/*"]

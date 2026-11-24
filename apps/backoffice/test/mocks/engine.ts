@@ -268,7 +268,7 @@ function targetRun(
 
 function failedWrite(): Stored {
   const id = mockRunIds.failedWrite
-  const example = orchestratorExamples.listFlowRuns.items[0]
+  const example = orchestratorExamples.listFlowRuns.items[0]!
   return {
     run: {
       ...example,
@@ -297,7 +297,7 @@ function failedWrite(): Stored {
         attempt: 3,
         startedAt: ago(60),
         finishedAt: ago(59),
-        error: example.error,
+        error: example!.error,
       }),
     ],
     graph: contentGraph,

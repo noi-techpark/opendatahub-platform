@@ -32,7 +32,7 @@ export function useReuseRuns(
           ),
         ),
       )
-      return [...real.items, ...test.items]
+      return [...real!.items, ...test!.items]
         .filter((run) => !run.outputsExpired)
         .sort((a, b) => b.queuedAt.localeCompare(a.queuedAt))
     },

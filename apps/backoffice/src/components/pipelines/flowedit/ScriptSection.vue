@@ -298,7 +298,7 @@ async function save() {
         <ul v-if="editor.problems.value.length" class="mt-1 list-disc pl-5">
           <li
             v-for="problem in editor.problems.value"
-            :key="describeProblem(problem)"
+            :key="describeProblem(problem, t)"
           >
             <button
               v-if="problem.line !== undefined"
@@ -306,9 +306,9 @@ async function save() {
               class="text-left underline"
               @click="code?.goTo(problem)"
             >
-              {{ describeProblem(problem) }}
+              {{ describeProblem(problem, t) }}
             </button>
-            <template v-else>{{ describeProblem(problem) }}</template>
+            <template v-else>{{ describeProblem(problem, t) }}</template>
           </li>
         </ul>
       </Alert>

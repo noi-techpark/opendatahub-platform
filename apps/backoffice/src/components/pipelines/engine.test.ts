@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError } from '../../api/result.ts'
 import type { FlowRun, Pause, StepRun } from '../../composables/engine-types.ts'
 import { orchestratorExamples } from '../../../test/mocks/contract-examples.ts'
 import {
@@ -12,16 +11,12 @@ import {
   itemRows,
   nextTab,
   pauseGroups,
-  pauseText,
   progressPercent,
   runActions,
-  runOutcome,
-  runProblemText,
-  stepBadges,
   stepOutline,
   stepRunOf,
+  stepStatusKeys,
   traceLink,
-  triggerText,
 } from './engine.ts'
 
 const failed = orchestratorExamples.listFlowRuns.items[0] as FlowRun
@@ -335,51 +330,7 @@ describe('reused steps', () => {
   })
 
   it('has no step status partial', () => {
-    expect(Object.keys(stepBadges)).not.toContain('partial')
-  })
-})
-
-describe('runOutcome', () => {
-  const finals = new Set(['write'])
-
-  it.each([
-    [{ status: 'queued' as const }, 'Not started'],
-    [{ status: 'running' as const }, 'In progress'],
-    [{ status: 'succeeded' as const }, 'Succeeded'],
-    [
-      { status: 'succeeded' as const, stoppedAtStep: 'fetch' },
-      'Stopped early at fetch; nothing was written for the flow',
-    ],
-    [
-      { status: 'failed' as const, failedStep: 'geometry' },
-      'Failed at step geometry',
-    ],
-    [
-      { status: 'failed' as const, failedStep: 'write' },
-      'Failed in the finally step write',
-    ],
-    [{ status: 'cancelled' as const }, 'Cancelled; finally steps did not run'],
-  ])('reads %j as %s', (fields, text) => {
-    expect(runOutcome({ ...failed, ...fields }, finals).text).toBe(text)
-  })
-})
-
-describe('triggers and conflicts', () => {
-  it('names the trigger, with who asked', () => {
-    expect(triggerText({ trigger: 'retry', requestedBy: 'bob' })).toBe(
-      'Retry by bob',
-    )
-    expect(triggerText({ trigger: 'schedule' })).toBe('Schedule')
-  })
-
-  it('explains a newer run and keeps any other message', () => {
-    const problem = (kind: string) =>
-      new ApiError(409, 'server text', {
-        type: `https://opendatahub.com/problems/${kind}`,
-      })
-    expect(runProblemText(problem('newer-run'))).toContain('Start a new run')
-    expect(runProblemText(problem('run-active'))).toBe('server text')
-    expect(runProblemText(new Error('boom'))).toBe('boom')
+    expect(Object.keys(stepStatusKeys)).not.toContain('partial')
   })
 })
 
@@ -462,13 +413,6 @@ describe('pause groups', () => {
     pausedAt: '2026-11-22T10:00:00Z',
   } as Pause
 
-  it('says what a pause holds', () => {
-    expect(pauseText(global)).toBe('All pipeline runs are paused')
-    expect(pauseText(bindingPause('rule.probe.any.any', 'probe'))).toBe(
-      'probe · Every distribution is paused',
-    )
-  })
-
   it('keeps the global pause alone and groups the bindings of a flow paused together', () => {
     const groups = pauseGroups([
       global,
@@ -479,12 +423,7 @@ describe('pause groups', () => {
       bindingPause('rule.content.x.any', 'content'),
       bindingPause('rule.probe.x.any', 'probe', { reason: 'Other' }),
     ])
-    expect(groups.map((group) => group.text)).toEqual([
-      'All pipeline runs are paused',
-      '2 bindings of probe are paused',
-      'content · Every distribution (x) is paused',
-      'probe · Every distribution (x) is paused',
-    ])
+    expect(groups.map((group) => group.pauses.length)).toEqual([1, 2, 1, 1])
     expect(groups[0]!.target).toEqual({ global: true })
     expect(groups[1]!.target).toEqual({
       bindingIds: ['rule.probe.any.any', 'distribution.probe.a.b'],

@@ -11,6 +11,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
   workers: 1,
+  // Chromium now and then fails a request with ERR_NETWORK_CHANGED when the host's network
+  // interfaces change (containers coming and going); a page that was loading then stays unloaded.
   retries: 1,
   timeout: 120_000,
   expect: { timeout: 30_000 },

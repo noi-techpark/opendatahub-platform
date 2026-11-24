@@ -4,8 +4,6 @@ import type {
   BindingInput,
   BindingSchedule,
 } from '../../../composables/engine-types.ts'
-import { idWords as idText } from './binding-text.ts'
-import { english } from './english.ts'
 
 // How specific a binding is, which decides what wins for a distribution: `all` is the least, then
 // rules by what they match, then the bindings of one dataset, then one distribution's own.
@@ -15,11 +13,6 @@ export function bindingRank(binding: Pick<Binding, 'scope' | 'match'>) {
   const matched =
     (binding.match?.standard ? 2 : 0) + (binding.match?.nature ? 1 : 0)
   return binding.scope === 'dataset' ? 4 + matched : matched
-}
-
-// The engine's pause texts read a binding by its id and do not take a translator.
-export function idWords(id: string): string {
-  return idText(english, id)
 }
 
 export type ScheduleUnit = 'minutes' | 'hours' | 'days'

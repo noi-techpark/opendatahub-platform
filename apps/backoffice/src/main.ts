@@ -8,7 +8,18 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { createAppRouter } from './router/index.ts'
+import { reloadOnce } from './router/reload.ts'
 import { config, identity, locale, session } from './session.ts'
+
+// A file of a view that could not be fetched (a network change, a deploy replacing the files)
+// is loaded again by loading the page again, once.
+window.addEventListener('vite:preloadError', (event) => {
+  const path = `${window.location.pathname}${window.location.search}`
+  if (reloadOnce(path)) {
+    event.preventDefault()
+    window.location.assign(path)
+  }
+})
 
 const queryClient = new QueryClient()
 // What one person loaded is never shown to the next.

@@ -4,7 +4,6 @@ import type { Binding } from '../../../composables/engine-types.ts'
 import {
   bindingRank,
   bindingInputOf,
-  idWords,
   parseUnifiedDiff,
   pinChoices,
   pinsToSave,
@@ -17,12 +16,6 @@ const rule = orchestratorExamples.listBindings[0] as Binding
 const override = orchestratorExamples.getBinding as Binding
 
 describe('what a binding applies to', () => {
-  it('answers in English for the engine pause texts', () => {
-    expect(idWords('rule.gtfs.gtfs.static')).toBe(
-      'Every distribution (GTFS, Static)',
-    )
-  })
-
   it('ranks the scopes from `all` to one distribution', () => {
     const rank = (scope: Binding['scope'], match: Binding['match'] = {}) =>
       bindingRank({ scope, match })

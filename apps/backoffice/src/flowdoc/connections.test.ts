@@ -45,7 +45,7 @@ describe('setInput', () => {
       ],
     })
     const steps = flow.definition?.steps as { with: Record<string, string> }[]
-    expect(steps[1].with.descriptions).toBe(
+    expect(steps[1]!.with.descriptions).toBe(
       '${steps.fetch.outputs.descriptions}',
     )
   })

@@ -73,7 +73,7 @@ describe('graph parity with the Go engine', () => {
       'cycle: tiles -> write -> summary -> tiles',
       'cycle: loop -> loop',
     ])
-    expect(graph.cycles[0].edge.path).toBe('steps[1].after[0]')
+    expect(graph.cycles[0]!.edge.path).toBe('steps[1].after[0]')
     expect(graph.order).toBeNull()
   })
 

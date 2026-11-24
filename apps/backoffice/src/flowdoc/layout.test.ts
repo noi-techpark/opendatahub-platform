@@ -285,7 +285,7 @@ describe('every valid vector', () => {
         flow.graph.steps.map((id, index) => [id, { x: index * 340, y: 0 }]),
       )
       const placed = setLayout(flow, { nodes })
-      const first = flow.graph.steps[0]
+      const first = flow.graph.steps[0]!
       const moved = setLayout(placed, { nodes: { [first]: { x: 7, y: 9 } } })
       const change = changedLines(placed.text, moved.text)
       expect(change.removed).toHaveLength(1)

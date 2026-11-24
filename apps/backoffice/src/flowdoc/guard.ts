@@ -35,7 +35,7 @@ export function guardDependencies(before: FlowDoc, after: FlowDoc): FlowDoc {
       throw new FlowEditError(
         'invalid',
         `step "${to}" cannot wait for finally step "${from}"; only finally steps may`,
-        flowSay('finallyOrder', { to, from }),
+        flowSay('finallyOrder', { to: to!, from: from! }),
       )
     }
   }

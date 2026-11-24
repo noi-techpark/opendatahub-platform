@@ -9,11 +9,17 @@ import { firstSection } from '../navigation/sections.ts'
 import { catalogRoutes } from './catalog.ts'
 import './meta.ts'
 import { pipelinesRoutes } from './pipelines.ts'
+import { reloadOnce } from './reload.ts'
+
+// What a browser says when a lazily loaded route's file could not be fetched.
+const chunkFailure =
+  /dynamically imported module|Importing a module script failed|Unable to preload CSS/i
 
 export function createAppRouter(
   session: Pick<Session, 'signedIn' | 'resume'>,
   identity: Pick<Identity, 'access'>,
   history: RouterHistory = createWebHistory(),
+  reload: (path: string) => void = (path) => window.location.assign(path),
 ) {
   const router = createRouter({
     history,
@@ -68,6 +74,20 @@ export function createAppRouter(
       return { path: '/no-access', query: { role: needed, from: to.fullPath } }
     }
     return true
+  })
+
+  // A route's file that fails to load (a network change, a deploy replacing the files) would leave
+  // the page where it was, on the callback page after a sign-in. The session survives a reload,
+  // which resumes it through Keycloak, so the target is loaded afresh.
+  router.onError((error, to) => {
+    if (
+      chunkFailure.test(String((error as Error)?.message)) &&
+      reloadOnce(to.fullPath)
+    ) {
+      reload(to.fullPath)
+      return
+    }
+    console.error(error)
   })
 
   return router

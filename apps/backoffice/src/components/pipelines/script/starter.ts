@@ -1,4 +1,4 @@
-import { englishText, type Translate } from './text.ts'
+import type { Translate } from './text.ts'
 
 // Dotted kebab-case segments: `<area>.<name>`.
 export const SCRIPT_NAME =
@@ -7,7 +7,7 @@ export const SCRIPT_NAME =
 export function scriptNameProblem(
   name: string,
   taken: string[],
-  t: Translate = englishText,
+  t: Translate,
 ): string {
   const typed = name.trim()
   if (!SCRIPT_NAME.test(typed))

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { english } from '../../../../test/english.ts'
 import { Text } from '@codemirror/state'
 import {
   describeProblem,
@@ -45,11 +46,14 @@ describe('script problems', () => {
 
   it('describes a problem with its place', () => {
     expect(
-      describeProblem({ path: 'content', line: 4, column: 2, message: 'bad' }),
+      describeProblem(
+        { path: 'content', line: 4, column: 2, message: 'bad' },
+        english,
+      ),
     ).toBe('Line 4, column 2: bad')
-    expect(describeProblem({ path: 'language', message: 'not python' })).toBe(
-      'language: not python',
-    )
+    expect(
+      describeProblem({ path: 'language', message: 'not python' }, english),
+    ).toBe('language: not python')
   })
 
   it('describes a problem in the language of the translator', () => {

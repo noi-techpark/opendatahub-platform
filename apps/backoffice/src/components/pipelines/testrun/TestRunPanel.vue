@@ -27,7 +27,7 @@ import { useScriptDrafts } from '../../../composables/use-script-drafts.ts'
 import CheckboxGroup from '../../form/CheckboxGroup.vue'
 import SelectField from '../../form/SelectField.vue'
 import TextField from '../../form/TextField.vue'
-import { runTarget } from '../engine.ts'
+import { runTargetOf } from '../engine.ts'
 import { issueText } from '../forms/messages.ts'
 import { useFormat } from '../forms/use-format.ts'
 import ScriptChoiceRow from './ScriptChoiceRow.vue'
@@ -161,7 +161,7 @@ const reuseOptions = computed(() => {
       {
         id: run.id.slice(0, 8),
         trigger: t(triggerKeys[run.trigger]),
-        target: runTarget(run).label,
+        target: runTargetOf(run, t).label,
         status: t(statusKeys[run.status]),
         date: format.dateTime(run.queuedAt),
       },

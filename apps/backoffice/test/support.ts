@@ -78,10 +78,18 @@ export function stubs(options: Stubs = {}) {
 }
 
 /** Mounts the whole app at a path, over a session and identity that answer without a network. */
-export async function mountApp(path: string, options: Stubs = {}) {
+export async function mountApp(
+  path: string,
+  options: Stubs & { reload?: (path: string) => void } = {},
+) {
   holdRoles((options.roles ?? ['catalog-editor', 'pipeline-author']) as Role[])
   const { session, identity } = stubs(options)
-  const router = createAppRouter(session, identity, createMemoryHistory())
+  const router = createAppRouter(
+    session,
+    identity,
+    createMemoryHistory(),
+    options.reload,
+  )
   const queryClient = new QueryClient({
     defaultOptions: { queries: { gcTime: 0, retry: false } },
   })

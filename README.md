@@ -86,7 +86,7 @@ links, bindings, distributions, scripts under `/catalog/pipelines/`). Every call
 edge at `OPENDATAHUB_CATALOG_API_URL` with the Keycloak bearer. What a person sees comes from
 `/v1/me/access` of IAM: `catalog-editor` opens the catalog pages, `pipeline-viewer`, `-operator` and
 `-author` (cumulative) the Pipelines area, and a person with none of them gets a no-access page.
-`OPENDATAHUB_TRACE_URL_TEMPLATE` (optional, an https URL with `{traceId}` and optionally `{spanId}`)
+`OPENDATAHUB_IMG_URLS` (optional, comma-separated, `https://*.example.com` allowed) lets the image load tool icons from other hosts. `OPENDATAHUB_TRACE_URL_TEMPLATE` (optional, an https URL with `{traceId}` and optionally `{spanId}`)
 turns the trace ids of runs into links.
 
 Its Playwright specs run against a build served by `vite preview` on 5183 (`pnpm --filter

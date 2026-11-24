@@ -1,15 +1,18 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountApp, settle } from '../../test/support.ts'
 
 let cleanup: (() => void) | undefined
+const reload = vi.fn()
 
 afterEach(() => {
+  reload.mockClear()
+  sessionStorage.clear()
   cleanup?.()
   cleanup = undefined
 })
 
 async function open(path: string, roles?: string[], accessFails = false) {
-  const mounted = await mountApp(path, { roles, accessFails })
+  const mounted = await mountApp(path, { roles, accessFails, reload })
   cleanup = mounted.cleanup
   await settle(4)
   return mounted
@@ -100,5 +103,35 @@ describe('the backoffice router', () => {
   it('titles the document with the page and the app', async () => {
     await open('/catalog/distributions')
     expect(document.title).toBe('Distributions · OpenDataHub Backoffice')
+  })
+
+  it('loads the target afresh when its route file could not be fetched, once', async () => {
+    const { router } = await open('/catalog/datasets')
+    const failing = () =>
+      Promise.reject(
+        new TypeError('Failed to fetch dynamically imported module: x'),
+      )
+    router.addRoute({ path: '/catalog/flaky', component: failing })
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    await router.push('/catalog/flaky').catch(() => undefined)
+    expect(reload).toHaveBeenCalledExactlyOnceWith('/catalog/flaky')
+    expect(log).not.toHaveBeenCalled()
+    await router.push('/catalog/flaky').catch(() => undefined)
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(log).toHaveBeenCalledTimes(1)
+    log.mockRestore()
+  })
+
+  it('does not take any other navigation error for a missing file', async () => {
+    const { router } = await open('/catalog/datasets')
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    router.addRoute({
+      path: '/catalog/broken',
+      component: () => Promise.reject(new Error('boom')),
+    })
+    await router.push('/catalog/broken').catch(() => undefined)
+    expect(reload).not.toHaveBeenCalled()
+    expect(log).toHaveBeenCalledTimes(1)
+    log.mockRestore()
   })
 })

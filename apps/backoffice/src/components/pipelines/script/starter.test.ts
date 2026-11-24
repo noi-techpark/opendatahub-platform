@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { english } from '../../../../test/english.ts'
 import { SCRIPT_NAME, scriptNameProblem, starterScript } from './starter.ts'
 
 describe('script names', () => {
@@ -12,15 +13,17 @@ describe('script names', () => {
   it.each(['Content.geometry', 'content_geometry', 'content..x', '.x', 'a b'])(
     'refuses %s',
     (name) => {
-      expect(scriptNameProblem(name, [])).toContain('lower-case')
+      expect(scriptNameProblem(name, [], english)).toContain('lower-case')
     },
   )
 
   it('refuses a name that is taken', () => {
     expect(
-      scriptNameProblem('content.geometry', ['content.geometry']),
+      scriptNameProblem('content.geometry', ['content.geometry'], english),
     ).toContain('already exists')
-    expect(scriptNameProblem('content.new', ['content.geometry'])).toBe('')
+    expect(
+      scriptNameProblem('content.new', ['content.geometry'], english),
+    ).toBe('')
   })
 })
 

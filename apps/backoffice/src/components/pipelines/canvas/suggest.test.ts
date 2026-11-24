@@ -76,7 +76,7 @@ steps:
     after: [second]
 `)
     const { mapped } = applySuggestions(chained, stepTypes, 'write')
-    expect(mapped[0].step).toBe('second')
+    expect(mapped[0]!.step).toBe('second')
   })
 })
 

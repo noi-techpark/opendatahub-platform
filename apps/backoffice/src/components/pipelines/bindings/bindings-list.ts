@@ -52,16 +52,16 @@ function list(value: LocationQuery[string]) {
 }
 
 export function filterFromQuery(query: LocationQuery): BindingsFilter {
-  const scope = list(query.scope)[0] ?? ''
-  const paused = list(query.paused)[0] ?? ''
+  const scope = list(query.scope!)[0] ?? ''
+  const paused = list(query.paused!)[0] ?? ''
   return {
-    flows: list(query.flow),
+    flows: list(query.flow!),
     scope: scopes.find((item) => item === scope) ?? '',
     paused: paused === 'yes' || paused === 'no' ? paused : '',
-    status: list(query.status).filter((item): item is FlowRunStatus =>
+    status: list(query.status!).filter((item): item is FlowRunStatus =>
       runStatuses.includes(item as FlowRunStatus),
     ),
-    q: list(query.q)[0] ?? '',
+    q: list(query.q!)[0] ?? '',
   }
 }
 

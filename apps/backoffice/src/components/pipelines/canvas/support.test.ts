@@ -185,7 +185,7 @@ describe('palette groups', () => {
     expect(scripts.entries.map((entry) => entry.uses)).toEqual([
       'content.geometry',
     ])
-    expect(scripts.entries[0].title).toBe('content.geometry')
+    expect(scripts.entries[0]!.title).toBe('content.geometry')
   })
 
   it('titles a step type by its title and says what it does in one line', () => {

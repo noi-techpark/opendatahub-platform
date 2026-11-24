@@ -138,7 +138,7 @@ describe('conditions', () => {
     ]
     flow = expectClean(setConditions(flow, 'schema', 'stopIf', all))
     const steps = flow.definition?.steps as { stopIf: unknown[] }[]
-    expect(steps[1].stopIf).toEqual(all)
+    expect(steps[1]!.stopIf).toEqual(all)
   })
 
   it.each([
@@ -386,7 +386,7 @@ describe('params', () => {
       string,
       { default: unknown }
     >
-    expect(params.sources.default).toEqual(['Geo', 'LatLon'])
+    expect(params.sources!.default).toEqual(['Geo', 'LatLon'])
   })
 
   it('creates the params block before steps', () => {
@@ -447,7 +447,7 @@ describe('params', () => {
         string,
         { default: unknown }
       >
-      expect(params.p.default).toEqual(value)
+      expect(params.p!.default).toEqual(value)
     }
   })
 
@@ -512,11 +512,11 @@ describe('comment preservation', () => {
     for (const vector of [...validVectors, ...bundleFlows]) {
       const flow = loadFlow(vector.text)
       const id = flow.graph.steps[0]
-      const next = expectClean(setTimeoutSeconds(flow, id, 777))
+      const next = expectClean(setTimeoutSeconds(flow, id!, 777))
       expect(comments(next.text)).toEqual(comments(vector.text))
       const steps = flow.definition?.steps as { timeoutSeconds?: number }[]
-      if (steps[0].timeoutSeconds === undefined) {
-        expect(setTimeoutSeconds(next, id, null).text).toBe(vector.text)
+      if (steps[0]!.timeoutSeconds === undefined) {
+        expect(setTimeoutSeconds(next, id!, null).text).toBe(vector.text)
       }
     }
   })

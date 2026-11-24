@@ -1,13 +1,10 @@
 import type { Diagnostic } from '@codemirror/lint'
 import type { Text } from '@codemirror/state'
 import type { ValidationProblem } from '../../../composables/engine-types.ts'
-import { englishText, type Translate } from './text.ts'
+import type { Translate } from './text.ts'
 
 // Where in the source a problem points: a line, and a column when the engine knows it.
-export function describeProblem(
-  problem: ValidationProblem,
-  t: Translate = englishText,
-) {
+export function describeProblem(problem: ValidationProblem, t: Translate) {
   const where = problem.line
     ? problem.column
       ? t('backoffice.pipelines.scriptCode.problem.lineColumn', {

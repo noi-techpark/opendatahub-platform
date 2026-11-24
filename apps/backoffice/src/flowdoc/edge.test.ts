@@ -85,7 +85,7 @@ describe('formatting the author chose', () => {
       setInput(loadFlow(text), 'one', 'n', { literal: 'a: b #c' }),
     )
     const steps = colon.definition?.steps as { with: { n: string } }[]
-    expect(steps[0].with.n).toBe('a: b #c')
+    expect(steps[0]!.with.n).toBe('a: b #c')
   })
 
   it('edits documents with CRLF line ends without mixing line ends', () => {

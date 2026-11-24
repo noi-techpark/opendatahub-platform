@@ -94,3 +94,57 @@ describe('cspInclude', () => {
     expect(() => renderCspFromEnv({})).toThrow(/OPENDATAHUB_ENVIRONMENT/)
   })
 })
+
+const localEnv = {
+  OPENDATAHUB_ENVIRONMENT: 'test',
+  OPENDATAHUB_CATALOG_API_URL: config.catalogApiUrl,
+  OPENDATAHUB_IAM_URL: config.iamUrl,
+  OPENDATAHUB_KEYCLOAK_URL: config.keycloak.url,
+  OPENDATAHUB_KEYCLOAK_REALM: 'noi',
+  OPENDATAHUB_KEYCLOAK_CLIENT_ID: 'opendatahub-backoffice',
+  OPENDATAHUB_DISCOVERY_URL: 'https://discovery.opendatahub.testingmachine.eu',
+  OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
+  OPENDATAHUB_BACKOFFICE_URL:
+    'https://backoffice.opendatahub.testingmachine.eu',
+}
+
+describe('image origins', () => {
+  const imgSrc = (imgUrls: string[]) =>
+    directive(contentSecurityPolicy(config, { imgUrls }), 'img-src')
+
+  it('stays own files and data URIs without any', () => {
+    expect(imgSrc([])).toBe("'self' data:")
+  })
+
+  it('adds each origin once, a wildcard domain and a port included', () => {
+    expect(
+      imgSrc([
+        'https://icons.example.com/path',
+        'https://icons.example.com',
+        'https://*.opendatahub.com',
+        'http://localhost:9000',
+      ]),
+    ).toBe(
+      "'self' data: https://icons.example.com https://*.opendatahub.com http://localhost:9000",
+    )
+  })
+
+  it.each([
+    'https://*.com',
+    'https://user:secret@icons.example.com',
+    'ftp://icons.example.com',
+    'https://icons.example.com;script-src',
+  ])('refuses %s', (url) => {
+    expect(() => contentSecurityPolicy(config, { imgUrls: [url] })).toThrow()
+  })
+
+  it('is read from OPENDATAHUB_IMG_URLS of the image', () => {
+    const include = renderCspFromEnv({
+      ...localEnv,
+      OPENDATAHUB_IMG_URLS: 'https://*.opendatahub.com, https://tiles.example',
+    })
+    expect(include).toContain(
+      "img-src 'self' data: https://*.opendatahub.com https://tiles.example;",
+    )
+  })
+})

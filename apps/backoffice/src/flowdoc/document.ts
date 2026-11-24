@@ -97,7 +97,7 @@ export function loadFlow(text: string): FlowDoc {
   }
   if (documents.length > 1) {
     const extra = documents[1]
-    const offset = extra.contents?.range?.[0] ?? 0
+    const offset = extra!.contents?.range?.[0] ?? 0
     const position = lines.linePos(offset)
     syntaxProblems.push({
       message: 'only one YAML document is allowed',
@@ -166,8 +166,8 @@ export function assertEditable(flow: FlowDoc): void {
     const problem = flow.syntaxProblems[0]
     throw new FlowEditError(
       'unsupported',
-      `the YAML has errors: ${problem.message}`,
-      flowSay('yamlErrors', { detail: problem.message }),
+      `the YAML has errors: ${problem!.message}`,
+      flowSay('yamlErrors', { detail: problem!.message }),
     )
   }
   if (flow.unsupported !== null) {

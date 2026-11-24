@@ -31,7 +31,7 @@ export function operatorOf(condition: Condition): ConditionOperator | null {
   const present = CONDITION_OPERATORS.filter(
     (operator) => condition[operator] !== undefined,
   )
-  return present.length === 1 ? present[0] : null
+  return present.length === 1 ? present[0]! : null
 }
 
 // Checks a condition the way the engine does and returns it with `field` first.
@@ -52,7 +52,7 @@ export function normalizeCondition(condition: Condition): Condition {
     )
   }
   const operator = present[0]
-  const value = condition[operator]
+  const value = condition[operator!]
   switch (operator) {
     case 'equals':
     case 'notEquals':
@@ -87,7 +87,7 @@ export function normalizeCondition(condition: Condition): Condition {
       }
       break
   }
-  return { field: condition.field, [operator]: value } as unknown as Condition
+  return { field: condition.field, [operator!]: value } as unknown as Condition
 }
 
 function conditionsOf(
@@ -96,7 +96,7 @@ function conditionsOf(
   list: ConditionList,
 ): Condition[] {
   const steps = flow.definition?.steps as Record<string, unknown>[]
-  const value = steps[index][list]
+  const value = steps[index]![list]
   return Array.isArray(value) ? (value as Condition[]) : []
 }
 

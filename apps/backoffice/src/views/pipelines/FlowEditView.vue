@@ -229,10 +229,17 @@ const nameError = ref('')
 const shell = ref<HTMLElement>()
 const height = ref('')
 
-// The editor takes the height the page has left under the header, whatever the layout puts above.
+// The editor takes the height its container leaves it below its own top edge, so it does not
+// depend on what the layout puts above it or on the padding the layout gives its content.
 function fit() {
-  const top = shell.value?.getBoundingClientRect().top ?? 0
-  height.value = `${Math.max(640, window.innerHeight - top)}px`
+  const element = shell.value
+  if (!element) return
+  const container = element.parentElement
+  const padding = container
+    ? Number.parseFloat(getComputedStyle(container).paddingBottom) || 0
+    : 0
+  const top = element.getBoundingClientRect().top
+  height.value = `${Math.max(640, window.innerHeight - top - padding)}px`
 }
 
 let layoutWatch: ResizeObserver | undefined
@@ -244,6 +251,8 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined') {
     layoutWatch = new ResizeObserver(fit)
     layoutWatch.observe(document.body)
+    if (shell.value?.parentElement)
+      layoutWatch.observe(shell.value.parentElement)
   }
 })
 onBeforeUnmount(() => {

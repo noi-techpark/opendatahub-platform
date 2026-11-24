@@ -41,7 +41,7 @@ export function commit(flow: FlowDoc, patches: Patch[]): FlowDoc {
     .sort((a, b) => a.patch.start - b.patch.start || a.order - b.order)
     .map((item) => item.patch)
   for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i].start < sorted[i - 1].end) {
+    if (sorted[i]!.start < sorted[i - 1]!.end) {
       throw new FlowEditError(
         'invalid',
         'two edits touch the same text',
@@ -51,12 +51,12 @@ export function commit(flow: FlowDoc, patches: Patch[]): FlowDoc {
   }
   let text = flow.text
   for (let i = sorted.length - 1; i >= 0; i--) {
-    const { start, end, text: insert } = sorted[i]
+    const { start, end, text: insert } = sorted[i]!
     text = text.slice(0, start) + insert + text.slice(end)
   }
   const next = loadFlow(text)
   if (flow.syntaxProblems.length === 0 && next.syntaxProblems.length > 0) {
-    const detail = next.syntaxProblems[0].message
+    const detail = next.syntaxProblems[0]!.message
     throw new FlowEditError(
       'invalid',
       `the edit would break the YAML: ${detail}`,
@@ -147,7 +147,7 @@ function isBlank(text: string): boolean {
 export function contentEnd(text: string, node: Node): number {
   const [start, end] = rangeOf(node)
   let result = end
-  while (result > start && /\s/.test(text[result - 1])) {
+  while (result > start && /\s/.test(text[result - 1]!)) {
     result--
   }
   return result
@@ -290,9 +290,9 @@ function pairIsOnDashLine(text: string, pair: Pair): boolean {
 function removeBlockPair(flow: FlowDoc, map: YAMLMap, index: number): Patch {
   const text = flow.text
   const pair = map.items[index]
-  const keyStart = rangeOf(pair.key as Node)[0]
-  const end = nextLineStartOf(text, pairEnd(text, pair))
-  if (pairIsOnDashLine(text, pair)) {
+  const keyStart = rangeOf(pair!.key as Node)[0]
+  const end = nextLineStartOf(text, pairEnd(text, pair!))
+  if (pairIsOnDashLine(text, pair!)) {
     const next = map.items[index + 1]
     if (!next) {
       throw unsupported(
@@ -301,7 +301,7 @@ function removeBlockPair(flow: FlowDoc, map: YAMLMap, index: number): Patch {
       )
     }
     const nextStart = rangeOf(next.key as Node)[0]
-    if (text.slice(pairEnd(text, pair), nextStart).includes('#')) {
+    if (text.slice(pairEnd(text, pair!), nextStart).includes('#')) {
       throw unsupported(
         'a comment follows the first key of a list item',
         flowSay('commentAfterFirstKey'),
@@ -430,7 +430,7 @@ export function addEntry(
       return [{ start, end: start, text: rendered }]
     }
     const last = map.items[map.items.length - 1]
-    const end = pairEnd(text, last)
+    const end = pairEnd(text, last!)
     return [{ start: end, end, text: `, ${rendered}` }]
   }
   if (map.items.length === 0) {
@@ -439,7 +439,7 @@ export function addEntry(
       flowSay('cannotAddToEmptyMapping'),
     )
   }
-  const indent = columnOf(text, rangeOf(map.items[0].key as Node)[0])
+  const indent = columnOf(text, rangeOf(map.items[0]!.key as Node)[0])
   let previous = map.items[map.items.length - 1]
   const rank = order ? order.indexOf(key) : -1
   if (order && rank >= 0) {
@@ -455,7 +455,7 @@ export function addEntry(
   return [
     insertLinesAfter(
       flow,
-      pairEnd(text, previous),
+      pairEnd(text, previous!),
       entryLines(key, value, indent),
     ),
   ]
