@@ -1,0 +1,39 @@
+{
+  "name": "@opendatahub/identity",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Who the signed-in user is and what they may do: the /v1/me store of IAM, and roles per API client. The core is framework-free; the Vue bindings are under ./vue.",
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./vue": "./src/vue/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/auth": "workspace:*",
+    "@opendatahub/config": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:"
+  }
+}

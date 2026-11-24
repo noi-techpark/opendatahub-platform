@@ -1,0 +1,72 @@
+import type { SessionContext } from './context.ts'
+import { exchangeCode } from '../pkce/index.ts'
+import { answerMismatch, signInMessage, signInWindow } from './constants.ts'
+import { safePath } from './safe-path.ts'
+import { dropFlow, peekFlow, remember } from './storage.ts'
+
+const loginRequired = ['login_required', 'interaction_required']
+
+/** Keycloak had no session to answer a silent sign-in; the person must sign in. */
+export class SignInRequired extends Error {
+  readonly next: string
+
+  constructor(next: string) {
+    super('Your sign-in ended. Sign in again to continue.')
+    this.name = 'SignInRequired'
+    this.next = next
+  }
+}
+
+/** What Keycloak's answer on the callback page leads to. */
+export function createCallback(
+  { oidc, store, send, redirectUri }: SessionContext,
+  forgetRecoveries: () => void,
+) {
+  /** In the sign-in window: hands the answer to the page that opened it and closes. */
+  function answerOpener(search: string): boolean {
+    if (window.name !== signInWindow || !window.opener) return false
+    window.opener.postMessage(
+      { type: signInMessage, query: search },
+      window.location.origin,
+    )
+    window.close()
+    return true
+  }
+
+  /**
+   * On the callback page: turns Keycloak's answer into a session and returns where to go next.
+   * Only an answer whose `state` belongs to a request of this tab is believed, including the
+   * text of an error it carries; any other answer is refused alike and leaves the tab as it was.
+   */
+  async function completeLogin(query: URLSearchParams): Promise<string> {
+    const flow = peekFlow()
+    if (!flow || query.get('state') !== flow.state)
+      throw new Error(answerMismatch)
+    dropFlow()
+    const error = query.get('error')
+    if (flow.silent && error && loginRequired.includes(error)) {
+      store.clear()
+      throw new SignInRequired(safePath(flow.next))
+    }
+    const failure = query.get('error_description') || error
+    if (failure) {
+      remember(false)
+      throw new Error(failure)
+    }
+    const code = query.get('code')
+    if (!code) throw new Error(answerMismatch)
+    const startedIn = store.epoch()
+    const tokens = await exchangeCode(
+      oidc,
+      { code, verifier: flow.verifier, redirectUri: redirectUri() },
+      send,
+    )
+    if (!store.adopt(tokens, startedIn)) {
+      throw new Error('The sign-in ended before it was completed.')
+    }
+    forgetRecoveries()
+    return safePath(flow.next)
+  }
+
+  return { answerOpener, completeLogin }
+}

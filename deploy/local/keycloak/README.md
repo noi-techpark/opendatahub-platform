@@ -91,4 +91,4 @@ email is trusted, signatures are checked against the JWKS.
 
 Registration, password reset, login with email and remember me are on. Languages are `en` (default),
 `it` and `de`. Duplicate emails are not allowed, which login with email requires. The login theme is
-not set yet; the `opendatahub` theme (step 4) adds it.
+`opendatahub` (`deploy/keycloak-theme/`).

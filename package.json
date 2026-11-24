@@ -3,31 +3,27 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
   "scripts": {
-    "lint": "eslint .",
+    "lint": "turbo run lint lint:root",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "node scripts/workspaces.mjs typecheck",
-    "test": "node scripts/workspaces.mjs test",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "gen": "turbo run gen",
+    "gen:check": "turbo run gen:check",
+    "lint:root": "eslint .",
     "test:realm": "node --test deploy/local/keycloak/realm.test.mjs"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-vue": "^9.33.0",
-    "globals": "^17.14.0",
+    "@opendatahub/eslint-config": "workspace:*",
+    "eslint": "catalog:",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.6.14",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0",
-    "vue-tsc": "^2.2.12"
+    "turbo": "^2.11.13"
   }
 }

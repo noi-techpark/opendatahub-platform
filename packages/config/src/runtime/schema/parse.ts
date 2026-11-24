@@ -1,0 +1,74 @@
+import { ConfigError, type ConfigIssue } from './errors.ts'
+import { environmentField, nameField, urlField } from './fields.ts'
+import type { AppConfig, Badge, Environment, RawConfig } from './types.ts'
+
+function badgeOf(environment: Environment): Badge | null {
+  if (environment === 'local') return 'LOCAL'
+  if (environment === 'test') return 'TEST'
+  return null
+}
+
+export function parseConfig(raw: unknown): AppConfig {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new ConfigError([
+      {
+        key: 'window.__OPENDATAHUB_CONFIG__',
+        problem: 'not set; /config.js must load before the bundle',
+      },
+    ])
+  }
+  const input = raw as RawConfig
+  const keycloak = input.keycloak ?? {}
+  const appUrls = input.appUrls ?? {}
+  const issues: ConfigIssue[] = []
+
+  const given = environmentField(input.environment, issues)
+  const environment = given ?? 'local'
+  const origin = {
+    requireHttps: given !== undefined && given !== 'local',
+  }
+  const catalogApiUrl = urlField(
+    input.catalogApiUrl,
+    'catalogApiUrl',
+    issues,
+    origin,
+  )
+  const iamUrl = urlField(input.iamUrl, 'iamUrl', issues, origin)
+  const url = urlField(keycloak.url, 'keycloak.url', issues, {
+    ...origin,
+    allowPath: true,
+  })
+  const realm = nameField(keycloak.realm, 'keycloak.realm', issues)
+  const clientId = nameField(keycloak.clientId, 'keycloak.clientId', issues)
+  const discovery = urlField(
+    appUrls.discovery,
+    'appUrls.discovery',
+    issues,
+    origin,
+  )
+  const consoleUrl = urlField(
+    appUrls.console,
+    'appUrls.console',
+    issues,
+    origin,
+  )
+  const backoffice = urlField(
+    appUrls.backoffice,
+    'appUrls.backoffice',
+    issues,
+    origin,
+  )
+
+  if (issues.length > 0) {
+    throw new ConfigError(issues)
+  }
+  return {
+    environment,
+    badge: badgeOf(environment),
+    robots: environment === 'prod' ? 'index' : 'noindex',
+    catalogApiUrl,
+    iamUrl,
+    keycloak: { url, realm, clientId, issuer: `${url}/realms/${realm}` },
+    appUrls: { discovery, console: consoleUrl, backoffice },
+  }
+}

@@ -1,0 +1,37 @@
+export const environments = ['local', 'test', 'prod'] as const
+
+export type Environment = (typeof environments)[number]
+
+export type Badge = 'LOCAL' | 'TEST'
+
+export type Robots = 'noindex' | 'index'
+
+export interface RawConfig {
+  environment?: unknown
+  catalogApiUrl?: unknown
+  iamUrl?: unknown
+  keycloak?: { url?: unknown; realm?: unknown; clientId?: unknown }
+  appUrls?: { discovery?: unknown; console?: unknown; backoffice?: unknown }
+}
+
+export interface AppConfig {
+  environment: Environment
+  /** What the shell shows next to the logo; null in production. */
+  badge: Badge | null
+  /** `noindex` outside production; whether a production app is indexed is the app's call. */
+  robots: Robots
+  /** Origin of the catalog API (metadata-api and the engine, which lives under `/orchestrator/`). */
+  catalogApiUrl: string
+  iamUrl: string
+  keycloak: {
+    url: string
+    realm: string
+    clientId: string
+    issuer: string
+  }
+  appUrls: {
+    discovery: string
+    console: string
+    backoffice: string
+  }
+}

@@ -1,0 +1,115 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { harness, jwt, tokenResponse } from '../../../test/support.ts'
+
+afterEach(() => {
+  sessionStorage.clear()
+  window.history.replaceState(null, '', '/')
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+async function reloaded() {
+  await harness().signInWith(tokenResponse(jwt()))
+  const context = harness()
+  context.network.mockResolvedValue(new Response(null))
+  return context
+}
+
+describe('after a reload', () => {
+  it('resumes from a marker, never from stored tokens, with prompt=none', async () => {
+    const { session, navigate } = await reloaded()
+    expect(session.canResume()).toBe(true)
+    expect(await session.restore('/here?x=1')).toBe(true)
+    const target = new URL(navigate.mock.calls[0]![0])
+    expect(target.searchParams.get('prompt')).toBe('none')
+    expect(session.signedIn.get()).toBe(false)
+    expect(
+      JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!),
+    ).toMatchObject({ next: '/here?x=1', silent: true })
+  })
+
+  it('does nothing without a marker, or once the person signed out', async () => {
+    const first = harness()
+    expect(await first.session.restore()).toBe(false)
+    await first.signInWith(tokenResponse(jwt()))
+    first.session.signOut()
+    expect(await harness().session.restore()).toBe(false)
+  })
+
+  it('completes the silent sign-in with the session Keycloak still holds', async () => {
+    const context = await reloaded()
+    await context.session.restore('/back')
+    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
+      'state',
+    )!
+    context.network.mockResolvedValueOnce(
+      tokenResponse(jwt({ preferred_username: 'again' })),
+    )
+    const next = await context.session.completeLogin(
+      new URLSearchParams({ code: 'c', state }),
+    )
+    expect(next).toBe('/back')
+    expect(context.session.user.get()).toBe('again')
+    expect(context.session.canResume()).toBe(false)
+  })
+
+  it('leaves the tab signed out and says so when Keycloak does not answer', async () => {
+    vi.useFakeTimers()
+    const first = harness()
+    await first.signInWith(tokenResponse(jwt()))
+    const context = harness()
+    context.network.mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new Error('aborted')),
+          )
+        }),
+    )
+    const result = context.session.restore('/back')
+    await vi.advanceTimersByTimeAsync(4_100)
+    expect(await result).toBe(false)
+    expect(context.navigate).not.toHaveBeenCalled()
+    expect(context.session.notice.get()?.title).toBe(
+      'Sign-in service unreachable',
+    )
+    expect(context.session.canResume()).toBe(false)
+  })
+})
+
+describe('a reload that must not start another sign-in', () => {
+  it('does not resume over a session the tab holds', async () => {
+    const context = await reloaded()
+    await context.signInWith(tokenResponse(jwt()))
+    context.network.mockClear()
+    expect(await context.session.resume()).toBe(false)
+    expect(await context.session.restore()).toBe(false)
+    expect(context.network).not.toHaveBeenCalled()
+    expect(context.session.signedIn.get()).toBe(true)
+  })
+
+  it('never resumes on the callback path', async () => {
+    const context = await reloaded()
+    window.history.replaceState(null, '', '/auth/callback?code=c&state=s')
+    expect(context.session.canResume()).toBe(true)
+    expect(await context.session.restore()).toBe(false)
+    expect(await context.session.resume()).toBe(false)
+    expect(context.navigate).not.toHaveBeenCalled()
+  })
+
+  it('follows the callback path the session was given', async () => {
+    await harness().signInWith(tokenResponse(jwt()))
+    const context = harness({ callbackPath: '/admin/auth/callback' })
+    window.history.replaceState(null, '', '/admin/auth/callback/?error=x')
+    expect(await context.session.restore()).toBe(false)
+    expect(context.navigate).not.toHaveBeenCalled()
+  })
+
+  it('forgets the marker before leaving, so only an adopted sign-in sets it again', async () => {
+    const context = await reloaded()
+    expect(await context.session.restore('/back')).toBe(true)
+    expect(sessionStorage.getItem('opendatahub-oidc-session')).toBeNull()
+    expect(await context.session.restore('/back')).toBe(false)
+    expect(context.navigate).toHaveBeenCalledOnce()
+  })
+})

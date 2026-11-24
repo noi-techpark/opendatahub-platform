@@ -1,0 +1,142 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { harness, jwt, tokenResponse } from '../../../test/support.ts'
+import { SignInRequired } from './callback.ts'
+
+afterEach(() => {
+  sessionStorage.clear()
+  vi.restoreAllMocks()
+})
+
+const origin = window.location.origin
+
+function storeFlow(flow: object) {
+  sessionStorage.setItem('opendatahub-oidc-flow', JSON.stringify(flow))
+}
+
+async function stateOf(
+  context: ReturnType<typeof harness>,
+  next = '/',
+): Promise<string> {
+  await context.session.signIn(next)
+  return new URL(context.navigate.mock.calls.at(-1)![0]).searchParams.get(
+    'state',
+  )!
+}
+
+describe('completing a sign-in', () => {
+  it('refuses an answer whose state does not match, and one with no request behind it', async () => {
+    const { session } = harness()
+    storeFlow({ state: 'mine', verifier: 'v', next: '/' })
+    await expect(
+      session.completeLogin(
+        new URLSearchParams({ code: 'c', state: 'theirs' }),
+      ),
+    ).rejects.toThrow('does not match')
+    sessionStorage.clear()
+    await expect(
+      session.completeLogin(new URLSearchParams({ code: 'c', state: 'mine' })),
+    ).rejects.toThrow('does not match')
+    expect(session.signedIn.get()).toBe(false)
+  })
+
+  it('reports an error answer that belongs to this request', async () => {
+    const context = harness()
+    const state = await stateOf(context)
+    await expect(
+      context.session.completeLogin(
+        new URLSearchParams({
+          state,
+          error: 'access_denied',
+          error_description: 'Denied',
+        }),
+      ),
+    ).rejects.toThrow('Denied')
+  })
+
+  it('does not show the text of an error answer that carries no matching state', async () => {
+    const context = harness()
+    await stateOf(context)
+    const forged = (params: Record<string, string>) =>
+      context.session
+        .completeLogin(new URLSearchParams(params))
+        .catch((error: Error) => error.message)
+    const withoutState = await forged({
+      error: 'access_denied',
+      error_description: 'Call 555-0100 to unlock your account',
+    })
+    const wrongState = await forged({
+      state: 'forged',
+      error: 'access_denied',
+      error_description: 'Call 555-0100 to unlock your account',
+    })
+    expect(withoutState).toContain('does not match')
+    expect(wrongState).toContain('does not match')
+    expect(`${withoutState}${wrongState}`).not.toContain('555-0100')
+  })
+
+  it('leaves the resume marker and the pending request alone on an unmatched answer', async () => {
+    const first = harness()
+    await first.signInWith(tokenResponse(jwt()))
+    expect(sessionStorage.getItem('opendatahub-oidc-session')).toBe('1')
+    const context = harness()
+    const state = await stateOf(context)
+    await context.session
+      .completeLogin(new URLSearchParams({ error: 'server_error' }))
+      .catch(() => undefined)
+    expect(sessionStorage.getItem('opendatahub-oidc-session')).toBe('1')
+    expect(context.session.canResume()).toBe(true)
+    const next = harness()
+    next.network.mockResolvedValueOnce(tokenResponse(jwt()))
+    await expect(
+      next.session.completeLogin(new URLSearchParams({ code: 'c', state })),
+    ).resolves.toBe('/')
+  })
+
+  it('forgets the resume marker when its own request is answered with an error', async () => {
+    const first = harness()
+    await first.signInWith(tokenResponse(jwt()))
+    const context = harness()
+    const state = await stateOf(context)
+    await context.session
+      .completeLogin(new URLSearchParams({ state, error: 'server_error' }))
+      .catch(() => undefined)
+    expect(context.session.canResume()).toBe(false)
+  })
+
+  it('reports a silent sign-in that found no Keycloak session', async () => {
+    await harness().signInWith(tokenResponse(jwt()))
+    const context = harness()
+    context.network.mockResolvedValue(new Response(null))
+    await context.session.restore('/back')
+    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
+      'state',
+    )!
+    const failure = context.session.completeLogin(
+      new URLSearchParams({ state, error: 'login_required' }),
+    )
+    await expect(failure).rejects.toBeInstanceOf(SignInRequired)
+    await expect(failure).rejects.toMatchObject({ next: '/back' })
+  })
+})
+
+describe('the sign-in window', () => {
+  it('hands the answer to the opener, only from the sign-in window', () => {
+    const { session } = harness()
+    expect(session.answerOpener('?code=c')).toBe(false)
+    const post = vi.fn()
+    const close = vi.spyOn(window, 'close').mockImplementation(() => {})
+    Object.defineProperty(window, 'opener', {
+      value: { postMessage: post },
+      configurable: true,
+    })
+    window.name = 'opendatahub-oidc-popup'
+    expect(session.answerOpener('?code=c&state=s')).toBe(true)
+    expect(post).toHaveBeenCalledWith(
+      { type: 'opendatahub-oidc-answer', query: '?code=c&state=s' },
+      origin,
+    )
+    expect(close).toHaveBeenCalled()
+    window.name = ''
+    Object.defineProperty(window, 'opener', { value: null, configurable: true })
+  })
+})

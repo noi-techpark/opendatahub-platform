@@ -1,8 +1,12 @@
 node_modules
 dist
 coverage
-package-lock.json
+pnpm-lock.yaml
+.turbo
 deploy/local/keycloak/*.json
 playwright-report
 test-results
 deploy/local/keycloak/README.md
+packages/api/src/generated
+packages/api/contracts/*.yaml
+deploy/keycloak-theme/opendatahub/login/resources/design

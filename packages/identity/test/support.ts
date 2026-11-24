@@ -1,0 +1,29 @@
+import type { ApiAccess, App, Me } from '@opendatahub/api'
+
+export const carol: Me = {
+  id: 'user-1',
+  username: 'carol',
+  email: 'carol@example.org',
+  name: 'Carol',
+}
+
+export const carolAccess: ApiAccess[] = [
+  {
+    clientId: 'opendatahub-catalog',
+    label: 'Catalog',
+    roles: [{ name: 'pipeline-author', inherited: false }],
+  },
+]
+
+export const carolApps: App[] = [
+  {
+    id: 'opendatahub-console',
+    label: 'Console',
+    url: 'https://console.example',
+    icon: null,
+  },
+]
+
+export function meOf(name: string): Me {
+  return { id: name, username: name, email: '', name }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@opendatahub/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OIDC session of the OpenDataHub frontends: PKCE sign-in with Keycloak, tokens in memory, silent renew. The core is framework-free; the Vue bindings are under ./vue.",
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./vue": "./src/vue/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/config": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "openapi-fetch": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:"
+  }
+}

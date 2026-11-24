@@ -1,0 +1,4 @@
+{
+  "extends": "@opendatahub/typescript-config/node.json",
+  "include": ["src/node", "src/vite"]
+}

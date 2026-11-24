@@ -55,9 +55,50 @@ survive `make down`. `make reset` deletes the volumes, and realms are imported a
 `noi`; `realm-idp-dev.json` is the second realm brokered as NOI Techpark, Eurac Research / unibz
 and YANOVIS. `node --test keycloak/realm.test.mjs` (part of `make check`) checks the files.
 
+## Login theme
+
+`../keycloak-theme/opendatahub/` is the Keycloak login theme, mounted read-only into Keycloak at
+`/opt/keycloak/themes/opendatahub` and set as the realm `noi`'s login theme (`"loginTheme"` in the
+realm file). It reproduces the mockup's sign-in and register pages (`AuthLayout` of the design
+system) for every Keycloak page: login with the form above "or sign in with" and the identity-provider buttons, register,
+forgot and update password, verify email, profile review after a first login through a provider,
+info and error. Messages are in English, Italian and German. Pages with no override (one-time
+codes, the authenticator setup with its QR code, passkey registration and sign-in, authenticator
+choice) use the parent theme's templates inside the same layout. They render through the theme's
+`field.ftl` macros (all the parent's, `errorIcon` included), its `odh-*` classes and the parent's
+import map and passkey scripts; page-specific markup of the parent, such as the setup steps,
+keeps the browser's default styling. The login page offers the passkey button when the realm's
+passkey sign-in is on.
+
+- **Parent:** `keycloak.v2`. It carries every template and the field, error and password-policy
+  markup Keycloak keeps current; the theme drops PatternFly (`stylesCommon=` empty), points the
+  `kc*Class` properties at its own `odh-*` classes and replaces the layout, the field and button
+  macros and the pages above. Parent `base` would leave the one-time-code, passkey and
+  authenticator pages without any markup.
+- **Assets:** `design/` (tokens, fonts, logo) is copied from `opendatahub-design/packages/ui` by
+  `make theme` (`ODH_DESIGN_UI` overrides the path) and committed; run it when the design system
+  changes. `css/odh.css` is hand-written against those tokens.
+- **Iterating:** `make up` starts Keycloak with the theme mounted. `start-dev` does not cache
+  themes, so editing a template, a stylesheet or a message and reloading the page is enough.
+  An existing realm keeps its settings on import, so set the theme once with
+  `docker compose -f deploy/local/docker-compose.yml exec keycloak /opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080/auth --realm master --user admin --password admin`
+  followed by `... update realms/noi -s loginTheme=opendatahub`; a fresh import has it.
+- **Check:** `deploy/keycloak-theme/check.mjs` drives the running stack with Playwright: screenshots
+  of login (1280 and 390 wide), register and forgot password, then sign-in as `editor` and through
+  "NOI Techpark" as `noi.user`, both ending on `console.localhost:8800`. The platform has no
+  Playwright dependency yet; run it as described at the top of the script, for example
+  `PLAYWRIGHT_MODULE=<path to @playwright/test/index.mjs> SHOTS=/tmp/theme node deploy/keycloak-theme/check.mjs`.
+
 ## Layout
 
 - `postgres/init.sql`: creates the two databases.
+- `iam/config.json`: IAM's policy file for the local stack, mounted at `/etc/iam-platform/config.json`
+  (`IAM_CONFIG`). It is a copy of `config/dev.json` of the IAM repository and must stay in step
+  with it; the service keys come from `IAM_SERVICE_KEY_*` in the compose file.
+- IAM's `IAM_CORS_ORIGINS` in the compose file lists the browser origins (the three `*.localhost:8800`
+  apps and the Vite dev ports 5181 to 5183) that may call `/v1/me*`. Each origin must be lower-case
+  and omit the default port, exactly as a browser sends it; IAM refuses to start otherwise.
 - `edge/nginx.conf`: the edge nginx. It is where IAM's `auth_request` hook is applied to the catalog
   API once the catalog is configured in IAM.
 - `front/nginx.conf`, `front/placeholder.html`: the Host routing and the "app not built yet" page.
+- `../keycloak-theme/`: the login theme (see above) and its asset build and browser check.

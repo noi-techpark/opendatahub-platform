@@ -1,0 +1,41 @@
+{
+  "name": "@opendatahub/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runtime configuration of the OpenDataHub frontends: reads and validates /config.js.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/runtime/index.ts",
+    "./node": "./src/node/index.ts",
+    "./vite": "./src/vite/index.ts"
+  },
+  "bin": {
+    "opendatahub-render-config": "./src/node/bin.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "vite": "^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@opendatahub/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared ESLint flat configs of the OpenDataHub frontends and the import boundaries between their packages.",
+  "exports": {
+    "./base": "./src/base.js",
+    "./vue": "./src/vue.js",
+    "./boundaries": "./src/boundaries.js"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-vue": "catalog:",
+    "globals": "catalog:",
+    "typescript-eslint": "catalog:"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "eslint": "catalog:"
+  }
+}

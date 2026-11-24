@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f deploy/local/docker-compose.yml
 
-.PHONY: up down reset logs check
+.PHONY: up down reset logs check theme
 
 up:
 	$(COMPOSE) up -d --build --wait
@@ -16,9 +16,9 @@ reset:
 logs:
 	$(COMPOSE) logs -f
 
+theme:
+	node deploy/keycloak-theme/build.mjs
+
 check:
-	npm run lint
-	npm run format:check
-	npm run typecheck
-	npm run test
-	npm run test:realm
+	pnpm exec turbo run lint lint:root format:check typecheck test gen:check
+	pnpm run test:realm

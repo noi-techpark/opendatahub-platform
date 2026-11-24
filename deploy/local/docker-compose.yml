@@ -39,6 +39,7 @@ services:
       KC_HEALTH_ENABLED: 'true'
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro,z
+      - ../keycloak-theme/opendatahub:/opt/keycloak/themes/opendatahub:ro,z
     depends_on:
       postgres:
         condition: service_healthy
@@ -70,8 +71,13 @@ services:
       IAM_CACHE_TTL: ${IAM_CACHE_TTL:-15s}
       IAM_RATE_LIMIT_PER_MINUTE: ${IAM_RATE_LIMIT_PER_MINUTE:-300}
       IAM_JWT_TTL: ${IAM_JWT_TTL:-60s}
+      IAM_CONFIG: /etc/iam-platform/config.json
+      IAM_SERVICE_KEY_CATALOG: dev-catalog-service-key # dev only
+      # The browser apps' origins: the front nginx hosts and the app dev servers.
+      IAM_CORS_ORIGINS: http://console.localhost:8800,http://discovery.localhost:8800,http://backoffice.localhost:8800,http://localhost:5181,http://localhost:5182,http://localhost:5183
     volumes:
       - iam-data:/data
+      - ./iam/config.json:/etc/iam-platform/config.json:ro,z
     depends_on:
       postgres:
         condition: service_healthy

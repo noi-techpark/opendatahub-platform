@@ -1,0 +1,28 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "//#lint:root": {
+      "inputs": ["*.js", "*.mjs", "deploy/**/*.mjs", "deploy/**/*.js"]
+    },
+    "//#format:check": {
+      "inputs": ["**", "!node_modules/**", "!.turbo/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
+    "test": {
+      "dependsOn": ["^test"]
+    },
+    "gen": {
+      "cache": false
+    },
+    "gen:check": {},
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    }
+  }
+}

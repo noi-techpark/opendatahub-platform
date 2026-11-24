@@ -1,0 +1,29 @@
+{
+  "name": "@opendatahub/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed clients for the catalog API, the engine and IAM, generated from pinned copies of their contracts.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "gen": "node scripts/gen.mjs",
+    "gen:check": "node scripts/gen.mjs --check",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opendatahub/config": "workspace:*",
+    "openapi-fetch": "catalog:"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "openapi-typescript": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

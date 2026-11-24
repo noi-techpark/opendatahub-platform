@@ -1,0 +1,64 @@
+/*
+ * SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+ *
+ * SPDX-License-Identifier: CC0-1.0
+ */
+
+/* RGB channels, not colours: the Tailwind preset wraps them in rgb(… / alpha). */
+:root {
+  --color-ink: 31 33 37;
+  --color-ink-muted: 86 90 100;
+  --color-ink-subtle: 138 141 148;
+  --color-ink-disabled: 166 169 174;
+
+  --color-surface: 255 255 255;
+  --color-surface-sunken: 250 250 250;
+  --color-surface-muted: 243 243 243;
+
+  --color-line: 227 228 231;
+  --color-line-strong: 31 33 37;
+
+  --color-primary: 0 0 0;
+  --color-on-primary: 255 255 255;
+
+  --color-accent: 80 116 47;
+  --color-accent-strong: 61 90 35;
+  --color-on-accent: 255 255 255;
+
+  --color-success: 45 74 25;
+  --color-success-soft: 212 242 212;
+  --color-warning: 107 74 0;
+  --color-warning-soft: 251 236 200;
+  --color-warning-dot: 138 90 0;
+  --color-danger: 209 41 83;
+  --color-danger-soft: 250 241 243;
+
+  --color-focus: 80 116 47;
+
+  /* Map pins: the disc of a place that has no kind, and the grey of pins outside the selected kind. */
+  --color-map-pin: 128 204 255;
+  --color-map-pin-dimmed: 210 210 210;
+
+  /* Map kinds, for the page to name a colour per kind. Every slot has the same lightness: at least 3:1
+     against the pin's white body (the disc is a graphic) and about 5:1 against the ink letter in it. Hues are at least 30 degrees
+     apart and the slots are ordered so that the first few are the most different from each other. */
+  --color-map-kind-1: 237 97 97;
+  --color-map-kind-2: 78 144 235;
+  --color-map-kind-3: 18 164 91;
+  --color-map-kind-4: 219 115 24;
+  --color-map-kind-5: 168 117 240;
+  --color-map-kind-6: 19 158 171;
+  --color-map-kind-7: 236 82 185;
+  --color-map-kind-8: 145 149 17;
+
+  /* Categorical series, in fixed order; every slot is at least 4:1 on white. Slot 1 is ink and slot 2 the
+     accent green; 3 to 8 are muted hues with deutan/protan separation of at least 8 (OKLab x100) between neighbours. */
+  --color-chart-1: 31 33 37;
+  --color-chart-2: 80 116 47;
+  --color-chart-3: 47 109 176;
+  --color-chart-4: 192 98 31;
+  --color-chart-5: 111 88 176;
+  --color-chart-6: 10 138 165;
+  --color-chart-7: 184 68 107;
+  --color-chart-8: 138 106 0;
+}

@@ -5096,6 +5096,7 @@
     }
   ],
   "displayName": "OpenDataHub (local)",
+  "loginTheme": "opendatahub",
   "registrationAllowed": true,
   "registrationEmailAsUsername": false,
   "resetPasswordAllowed": true,

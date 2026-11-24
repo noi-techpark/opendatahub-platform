@@ -6,7 +6,7 @@ orchestrator; do not guess.
 
 - **What we build and why:** `opendatahub-catalog/docs/workpackages/frontend-integration/`
   (`analysis.md` holds the decisions, `plan.md` the steps and tasks `F<step>-<n>`).
-- **What this repository is:** the OpenDataHub frontends as one npm workspace, and the local
+- **What this repository is:** the OpenDataHub frontends as one pnpm workspace, and the local
   ecosystem they run in (`deploy/local/`). The APIs live in `opendatahub-catalog` and
   `opendatahub-iam`; the design system in `opendatahub-design`. Do not edit those from here.
 
@@ -15,7 +15,7 @@ orchestrator; do not guess.
 ## 1. Non-negotiable rules
 
 1. **Apps are thin.** No business logic in components: projection, search ranking, what is public and
-   what a user may do come from the APIs (`/v1/me` for roles and tools).
+   what a user may do come from the APIs (`/v1/me/access` for roles and `/v1/me/apps` for tools).
 2. **One design system.** UI is built from `@odh/design-system`, depended on as
    `file:../opendatahub-design/packages/ui` until `opendatahub-design` has a remote (then a pinned
    release tarball, without code changes). No second set of tokens, fonts, icons or form kits.
@@ -40,46 +40,98 @@ If a task seems to require breaking one of these, stop and report back.
 
 ---
 
-## 2. Layout
+## 2. Workspace layout
 
 ```
 CLAUDE.md  AGENTS.md -> CLAUDE.md  README.md  Makefile
-package.json  tsconfig.base.json  eslint.config.js  .prettierrc.json  .editorconfig  .nvmrc
-packages/api          clients and types generated from the catalog's and IAM's contracts
-packages/auth         OIDC session library for every app
-packages/config       runtime config.js, validation, badge and robots
-packages/catalog-ui   catalog views and composables shared by the apps
-packages/widgets      the dashboard widget library
-apps/discovery        the public catalog
-apps/console          the user's private area
-apps/backoffice       the OpenDataHub backoffice
-apps/search-element   the search webcomponent for the Hugo site
-deploy/local/         the local ecosystem (compose, Keycloak realms, edge, front nginx)
-scripts/              workspace helpers
+package.json  pnpm-workspace.yaml  pnpm-lock.yaml  turbo.json  eslint.config.js  .prettierrc.json
+packages/typescript-config   shared tsconfig bases: base, library, vue-app, node
+packages/eslint-config       shared flat configs: base, vue, and the import boundaries
+packages/config              runtime config.js, validation, badge and robots
+packages/api                 clients and types generated from the catalog's and IAM's contracts
+packages/auth                OIDC session: framework-free core, Vue bindings under ./vue
+packages/identity            /v1/me, /v1/me/apps, /v1/me/access of IAM; roles per API client
+packages/ui-shell            (later) the app frame, the callback page, the session-expired dialog
+packages/i18n                (later) messages in en, it, de; a leaf
+packages/catalog-ui          (later) catalog views and composables shared by the apps
+packages/widgets             (later) the dashboard widget library
+apps/discovery  apps/console  apps/backoffice  apps/search-element   (later)
+deploy/local/                the local ecosystem (compose, Keycloak realms, edge, front nginx)
 ```
 
-Packages and apps are added by the steps of the plan; the folders may not exist yet. Apps depend on
-packages, never the reverse and never on each other. Shared code goes into a package. No `util`
-packages, no import cycles.
+### Tooling
 
----
+- **pnpm workspaces** (`apps/*`, `packages/*`), `packageManager` pinned in the root `package.json`.
+  Internal dependencies are `workspace:*`; versions shared by several packages live in the
+  `catalog:` of `pnpm-workspace.yaml`. Packages are consumed as TypeScript source: no build step
+  for libraries.
+- **Turborepo** (`turbo.json`) runs `lint`, `typecheck`, `test`, `gen:check` and `build` per
+  package with `dependsOn` on the packages below it; the root tasks are `lint:root` (eslint of
+  the root and `deploy/`) and `format:check` (Prettier, one root config). `make check` runs them
+  and the realm test.
+- **Shared config as packages**: a package's `tsconfig.json` extends
+  `@opendatahub/typescript-config/<base|library|vue-app|node>.json`, its `eslint.config.js` builds
+  on `@opendatahub/eslint-config/<base|vue>` plus `importBoundaries(<name>)`.
+
+### A library
+
+- `package.json`: private, `@opendatahub/<name>`, `exports` lists the public API and nothing else:
+  `.` for the framework-free part, subpaths for what is not for every consumer (`./vue`, `./node`,
+  `./vite`). Nothing inside `src/` is importable by deep path.
+- One concern per module, a folder per concern once it has several files, no file over about 200
+  lines (generated code and tests excepted). No `util` packages.
+- Tests sit next to the module as `*.test.ts`. Shared test helpers live in the package's `test/`,
+  never under `src/`, never exported, imported by tests only.
+- Framework-free code (`src/core/` of `auth` and `identity`) imports no Vue; Vue bindings sit in
+  `src/vue/`. Browser code (`src/runtime/` of `config`) imports no Node or Vite; those sit in
+  `src/node/` and `src/vite/`. Generated code sits alone in `src/generated/`; a hand-written
+  stopgap (`api/src/iam/`) is isolated and says so.
+
+### Dependency direction
+
+```
+config <- api <- auth <- identity <- ui-shell <- apps        (i18n: a leaf, used by ui-shell and apps)
+```
+
+A package imports only the ones to its left, through their `exports`. `importBoundaries` in
+`@opendatahub/eslint-config/boundaries` enforces it with `no-restricted-imports`, and also bans
+deep `src/` and `test/` imports, relative paths into another package, Vue in the framework-free
+folders, and Node builtins, `vite` and the `node/` and `vite/` folders in browser code.
+An app's `eslint.config.js` uses `appBoundaries()` (every package through its exports, no relative
+path into another package or app). Apps depend on packages, never the reverse and never on each other. No import cycles.
+
+### An app
+
+The official `create-vue` structure, nothing else at the top:
+
+```
+apps/<name>/
+  index.html  vite.config.ts  package.json  tsconfig.json  eslint.config.js
+  public/
+  src/
+    assets/  components/  composables/  router/  stores/ (Pinia)  views/
+    App.vue  main.ts
+```
+
+Business logic stays out of components; shared code goes into a package.
 
 ## 3. Conventions
 
-- Vue 3 + Vite + TypeScript (`strict`, from `tsconfig.base.json`) + Tailwind 3, vue-router,
+- Vue 3 + Vite + TypeScript (`strict`, from `@opendatahub/typescript-config`) + Tailwind 3, vue-router,
   @tanstack/vue-query, openapi-fetch with generated types.
 - Composables for data access (`useDataset`, `useSearch`, ...); components stay presentational.
 - Accessibility: semantic elements, labels on inputs, keyboard-usable controls. Light theme only in
   this work package.
 - Code is written for reading: one statement per line, no packing several declarations or a whole
   template onto one line. Functions stay short enough to read in one screen.
-- Dependencies are pinned in `package-lock.json`. Add one only when the platform or an existing one
+- Dependencies are pinned in `pnpm-lock.yaml`. Add one only when the platform or an existing one
   cannot do it, and justify it in your report.
 - Tests: vitest next to the code, no network, recorded samples; Playwright against the local
   ecosystem. A bug fix comes with the test that would have caught it.
-- `npm run lint` (ESLint), `npm run format:check` (Prettier), `npm run typecheck` and `npm run test`
-  must pass; run `npm run format` before finishing. `make check` runs them with the realm test.
-- Node major is in `.nvmrc`.
+- `pnpm lint` (ESLint), `pnpm format:check` (Prettier), `pnpm typecheck`, `pnpm test` and
+  `pnpm gen:check` must pass; run `pnpm format` before finishing. `make check` runs them with the
+  realm test.
+- Node major is in `.nvmrc`; `engines` asks for 22.18 or later, the first with unflagged type stripping.
 
 ### Comments, naming, docs
 

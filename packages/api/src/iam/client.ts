@@ -1,0 +1,91 @@
+import type { AppConfig } from '@opendatahub/config'
+import type { ClientOptions } from '../options.ts'
+import {
+  IamError,
+  type ApiAccess,
+  type ApiClient,
+  type ApiToken,
+  type App,
+  type IamClient,
+  type CreatedApiToken,
+  type Me,
+  type UserData,
+} from './types.ts'
+
+export function createIamClient(
+  config: Pick<AppConfig, 'iamUrl'>,
+  options: ClientOptions = {},
+): IamClient {
+  const send = options.fetch ?? ((input, init) => fetch(input, init))
+
+  async function call(
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<Response> {
+    const response = await send(`${config.iamUrl}${path}`, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    })
+    if (response.ok) return response
+    const problem = (await response.json().catch(() => ({}))) as {
+      error?: string
+      message?: string
+    }
+    throw new IamError(
+      response.status,
+      problem.error ?? 'error',
+      problem.message ?? `IAM answered ${response.status}.`,
+    )
+  }
+
+  const namespace = (name: string) => `/v1/me/data/${encodeURIComponent(name)}`
+
+  return {
+    async me() {
+      return (await (await call('GET', '/v1/me')).json()) as Me
+    },
+    async apps() {
+      const apps = await (await call('GET', '/v1/me/apps')).json()
+      return (apps ?? []) as App[]
+    },
+    async access() {
+      const access = await (await call('GET', '/v1/me/access')).json()
+      return (access ?? []) as ApiAccess[]
+    },
+    async apis() {
+      const apis = await (await call('GET', '/v1/apis')).json()
+      return (apis ?? []) as ApiClient[]
+    },
+    async listTokens() {
+      const tokens = await (await call('GET', '/v1/me/tokens')).json()
+      return (tokens ?? []) as ApiToken[]
+    },
+    async createToken(token) {
+      const response = await call('POST', '/v1/me/tokens', token)
+      return (await response.json()) as CreatedApiToken
+    },
+    async revokeToken(id) {
+      await call('DELETE', `/v1/me/tokens/${encodeURIComponent(id)}`)
+    },
+    async getData(name) {
+      try {
+        return (await (await call('GET', namespace(name))).json()) as UserData
+      } catch (error) {
+        if (error instanceof IamError && error.status === 404) return undefined
+        throw error
+      }
+    },
+    async putData(name, data) {
+      const response = await call('PUT', namespace(name), data)
+      return (await response.json()) as UserData
+    },
+    async deleteData(name) {
+      await call('DELETE', namespace(name))
+    },
+  }
+}
