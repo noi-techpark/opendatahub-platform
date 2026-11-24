@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createLocale } from './controller.ts'
 import { memoryStorage } from '../../test/support.ts'
-import { browserLocaleStorage, storageKey } from './storage.ts'
+import {
+  accountStorageKey,
+  browserLocaleStorage,
+  storageKey,
+  subjectStorageKey,
+} from './storage.ts'
 
 function setup(stored?: string) {
   const backing = memoryStorage(stored ? { [storageKey]: stored } : {})
@@ -77,7 +82,7 @@ describe('precedence', () => {
       languages: [...languages],
       document: page,
     })
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt(remote)
     expect(locale.get()).toBe(expected)
     expect(page.documentElement.lang).toBe(expected)
@@ -90,48 +95,116 @@ describe('precedence', () => {
     const subscribed = vi.fn()
     locale.onChange(changed)
     locale.subscribe(subscribed)
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt('de')
     expect(changed).not.toHaveBeenCalled()
     expect(subscribed).toHaveBeenCalledWith('de')
   })
 
-  it('an adopted preference is cached in this browser and survives sign-out', () => {
+  it('an adopted preference is kept apart from the anonymous choice and dropped at sign-out', () => {
     const { backing, storage, page } = setup('it')
     const locale = createLocale({ storage, languages: ['en'], document: page })
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt('de')
-    expect(backing.getItem(storageKey)).toBe('de')
+    expect(backing.getItem(accountStorageKey)).toBe('de')
+    expect(backing.getItem(storageKey)).toBe('it')
     locale.release()
-    expect(locale.get()).toBe('de')
+    expect(locale.get()).toBe('it')
+    expect(backing.getItem(accountStorageKey)).toBeNull()
     expect(
       createLocale({ storage, languages: ['en'], document: page }).get(),
-    ).toBe('de')
+    ).toBe('it')
   })
 
-  it('a reload while signed in starts from the cached language', () => {
+  it('the next person with no preference gets the anonymous choice, not the last language', () => {
+    const { storage, page } = setup()
+    const locale = createLocale({ storage, languages: ['en'], document: page })
+    locale.signIn('u1')
+    locale.adopt('de')
+    locale.release()
+    locale.signIn('u1')
+    locale.adopt(null)
+    expect(locale.get()).toBe('en')
+  })
+
+  it('a reload starts from the language kept for the account, until the person is known', () => {
+    const { backing, storage, page } = setup('it')
+    backing.setItem(accountStorageKey, 'de')
+    backing.setItem(subjectStorageKey, 'u1')
+    const locale = createLocale({ storage, languages: ['en'], document: page })
+    expect(locale.get()).toBe('de')
+  })
+
+  it('keeps that language for the same person who signs in again after the reload', () => {
+    const { backing, storage, page } = setup('it')
+    backing.setItem(accountStorageKey, 'de')
+    backing.setItem(subjectStorageKey, 'u1')
+    const locale = createLocale({ storage, languages: ['en'], document: page })
+    const subscribed = vi.fn()
+    locale.subscribe(subscribed)
+    locale.signIn('u1')
+    expect(locale.get()).toBe('de')
+    expect(subscribed).not.toHaveBeenCalled()
+    expect(backing.getItem(accountStorageKey)).toBe('de')
+  })
+
+  it('drops it when another person signs in', () => {
+    const { backing, storage, page } = setup('it')
+    backing.setItem(accountStorageKey, 'de')
+    backing.setItem(subjectStorageKey, 'u1')
+    const locale = createLocale({ storage, languages: ['en'], document: page })
+    locale.signIn('u2')
+    expect(locale.get()).toBe('it')
+    expect(backing.getItem(accountStorageKey)).toBeNull()
+    expect(backing.getItem(subjectStorageKey)).toBeNull()
+  })
+
+  it('an anonymous choice outranks a language left by a session that lapsed', () => {
+    const { backing, storage, page } = setup()
+    backing.setItem(accountStorageKey, 'de')
+    backing.setItem(subjectStorageKey, 'u1')
+    const locale = createLocale({ storage, languages: ['en'], document: page })
+    expect(locale.get()).toBe('de')
+    locale.set('it')
+    expect(locale.get()).toBe('it')
+    expect(backing.getItem(storageKey)).toBe('it')
+    expect(backing.getItem(accountStorageKey)).toBeNull()
+  })
+
+  it('records whose language the account slot holds', () => {
+    const { backing, storage, page } = setup()
+    const locale = createLocale({ storage, languages: ['en'], document: page })
+    locale.signIn('u1')
+    locale.adopt('de')
+    expect(backing.getItem(subjectStorageKey)).toBe('u1')
+    locale.release()
+    expect(backing.getItem(subjectStorageKey)).toBeNull()
+  })
+
+  it('a reload while signed in starts from the anonymous choice without one', () => {
     const { storage, page } = setup('it')
     const locale = createLocale({ storage, languages: ['de'], document: page })
     expect(locale.get()).toBe('it')
   })
 
-  it('a switch while signed in is cached and reported as signed in', () => {
+  it('a switch while signed in is kept for the account and reported as signed in', () => {
     const { backing, storage, page } = setup('it')
     const locale = createLocale({ storage, languages: ['en'], document: page })
     const changed = vi.fn()
     locale.onChange(changed)
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt('de')
     locale.set('en')
     expect(locale.get()).toBe('en')
     expect(changed).toHaveBeenCalledWith('en', { signedIn: true })
-    expect(backing.getItem(storageKey)).toBe('en')
+    expect(backing.getItem(accountStorageKey)).toBe('en')
+    expect(backing.getItem(storageKey)).toBe('it')
   })
 
   it('choosing the language already shown does not block the IAM answer', () => {
     const { storage, page } = setup()
     const locale = createLocale({ storage, languages: ['en'], document: page })
-    locale.signIn()
+    locale.signIn('u1')
     locale.set('en')
     locale.adopt('de')
     expect(locale.get()).toBe('de')
@@ -142,7 +215,7 @@ describe('precedence', () => {
     const locale = createLocale({ storage, languages: ['en'], document: page })
     const changed = vi.fn()
     locale.onChange(changed)
-    locale.signIn()
+    locale.signIn('u1')
     locale.set('it')
     locale.adopt('de')
     expect(locale.get()).toBe('it')
@@ -152,19 +225,19 @@ describe('precedence', () => {
   it('an answer from a load that began before a switch is ignored, null included', () => {
     const { backing, storage, page } = setup()
     const locale = createLocale({ storage, languages: ['en'], document: page })
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt('de')
     locale.set('it')
     locale.adopt('de')
     locale.adopt(null)
     expect(locale.get()).toBe('it')
-    expect(backing.getItem(storageKey)).toBe('it')
+    expect(backing.getItem(accountStorageKey)).toBe('it')
   })
 
   it('an answer after sign-out is ignored', () => {
     const { storage, page } = setup()
     const locale = createLocale({ storage, languages: ['en'], document: page })
-    locale.signIn()
+    locale.signIn('u1')
     locale.release()
     locale.adopt('de')
     expect(locale.get()).toBe('en')
@@ -173,10 +246,10 @@ describe('precedence', () => {
   it('signing in again after sign-out lets the next answer through', () => {
     const { storage, page } = setup()
     const locale = createLocale({ storage, languages: ['en'], document: page })
-    locale.signIn()
+    locale.signIn('u1')
     locale.set('it')
     locale.release()
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt('de')
     expect(locale.get()).toBe('de')
   })
@@ -196,7 +269,7 @@ describe('precedence', () => {
     const locale = createLocale({ storage, languages: ['it'], document: page })
     const changed = vi.fn()
     locale.onChange(changed)
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt(null)
     locale.set('it')
     expect(changed).not.toHaveBeenCalled()
@@ -207,7 +280,7 @@ describe('precedence', () => {
     const locale = createLocale({ storage, languages: ['it'], document: page })
     const changed = vi.fn()
     locale.onChange(changed)
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt(null)
     locale.persist()
     expect(changed).toHaveBeenCalledWith('it', { signedIn: true })
@@ -218,7 +291,7 @@ describe('precedence', () => {
     const locale = createLocale({ storage, languages: ['de'], document: page })
     const subscribed = vi.fn()
     locale.subscribe(subscribed)
-    locale.signIn()
+    locale.signIn('u1')
     locale.adopt('de')
     locale.set('de')
     expect(subscribed).not.toHaveBeenCalled()

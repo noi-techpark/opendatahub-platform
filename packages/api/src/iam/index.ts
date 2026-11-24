@@ -13,6 +13,7 @@ export {
   type IamClient,
   type Me,
   type NewApiToken,
+  type Preferences,
   type Role,
   type UserData,
 } from './types.ts'

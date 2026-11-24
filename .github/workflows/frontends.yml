@@ -1,0 +1,134 @@
+name: Frontends
+
+on:
+  push:
+  pull_request:
+
+# Inactive until the repository variable DEPLOY_ENABLED is 'true': the design system is a
+# `file:` dependency of a repository that has no remote yet, so nothing here can run before that.
+# test deploys from main, prod from the prod branch.
+env:
+  DESIGN_REPOSITORY: noi-techpark/opendatahub-design
+  APP: console
+  IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-console
+  TAG: ${{ github.sha }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DESIGN_REPOSITORY }}
+          path: opendatahub-design
+      # Moved next to the repository, where the file dependency points, so that no linter, formatter
+      # or Docker context sees it inside the workspace.
+      - name: Build the design system next to the repository
+        run: |
+          mv opendatahub-design ../opendatahub-design
+          npm ci --prefix ../opendatahub-design
+          npm run build --prefix ../opendatahub-design -w packages/ui
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint lint:root format:check typecheck test gen:check check:theme
+      - run: pnpm run test:realm
+
+  # main builds the image under its commit; prod promotes that same image and never builds, so
+  # what runs in production is what ran in test. Bring the prod branch to a commit of main.
+  image:
+    runs-on: ubuntu-24.04
+    needs: check
+    if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/prod')
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Require the image that main built
+        if: github.ref == 'refs/heads/prod'
+        run: |
+          docker manifest inspect "$IMAGE:$TAG" > /dev/null || {
+            echo "No image $IMAGE:$TAG: merge into prod a commit of main whose image was built." >&2
+            exit 1
+          }
+      - uses: actions/checkout@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          repository: ${{ env.DESIGN_REPOSITORY }}
+          path: opendatahub-design
+      - name: Build the design system next to the repository
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mv opendatahub-design ../opendatahub-design
+          npm ci --prefix ../opendatahub-design
+          npm run build --prefix ../opendatahub-design -w packages/ui
+      - uses: docker/setup-buildx-action@v3
+        if: github.ref == 'refs/heads/main'
+      - uses: docker/build-push-action@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          context: .
+          file: deploy/app.Dockerfile
+          build-args: APP=${{ env.APP }}
+          build-contexts: design=../opendatahub-design
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+
+  deploy-test:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    needs: [check, image]
+    environment: test
+    concurrency: deploy-test-console
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the image in test.yaml
+        run: |
+          yq -i '.image.repository = strenv(IMAGE)' deploy/chart/${APP}/test.yaml
+          yq -i '.image.tag = strenv(TAG)' deploy/chart/${APP}/test.yaml
+      - name: Deploy on cluster
+        uses: noi-techpark/github-actions/helm-deploy@v3
+        with:
+          k8s-name: opendatahub-${{ env.APP }}
+          k8s-namespace: core
+          chart-path: deploy/chart/opendatahub-frontend
+          values-file: deploy/chart/${{ env.APP }}/test.yaml
+          aws-access-key-id: ${{ secrets[vars.AWS_KEY_ID] }}
+          aws-secret-access-key: ${{ secrets[vars.AWS_KEY_SECRET] }}
+          aws-eks-cluster-name: aws-main-eu-01
+          aws-region: eu-west-1
+
+  deploy-prod:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/prod'
+    needs: [check, image]
+    environment: prod
+    concurrency: deploy-prod-console
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the image in prod.yaml
+        run: |
+          yq -i '.image.repository = strenv(IMAGE)' deploy/chart/${APP}/prod.yaml
+          yq -i '.image.tag = strenv(TAG)' deploy/chart/${APP}/prod.yaml
+      - name: Deploy on cluster
+        uses: noi-techpark/github-actions/helm-deploy@v3
+        with:
+          k8s-name: opendatahub-${{ env.APP }}
+          k8s-namespace: core
+          chart-path: deploy/chart/opendatahub-frontend
+          values-file: deploy/chart/${{ env.APP }}/prod.yaml
+          aws-access-key-id: ${{ secrets[vars.AWS_KEY_ID] }}
+          aws-secret-access-key: ${{ secrets[vars.AWS_KEY_SECRET] }}
+          aws-eks-cluster-name: aws-main-eu-01
+          aws-region: eu-west-1

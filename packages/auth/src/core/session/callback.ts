@@ -45,10 +45,27 @@ export function createCallback(
       throw new AuthError('answer-mismatch')
     }
     dropFlow()
+    const next = safePath(flow.next)
+    try {
+      return await answer(flow, query, next)
+    } catch (error) {
+      // A retry returns to where the person was going, so the failure carries it.
+      if (error instanceof SignInRequired) throw error
+      throw error instanceof AuthError
+        ? new AuthError(error.code, error.detail, next)
+        : new AuthError('unexpected', String(error), next)
+    }
+  }
+
+  async function answer(
+    flow: NonNullable<ReturnType<typeof peekFlow>>,
+    query: URLSearchParams,
+    next: string,
+  ): Promise<string> {
     const error = query.get('error')
     if (flow.silent && error && loginRequired.includes(error)) {
       store.clear()
-      throw new SignInRequired(safePath(flow.next))
+      throw new SignInRequired(next)
     }
     const failure = query.get('error_description') || error
     if (failure) {
@@ -67,7 +84,7 @@ export function createCallback(
       throw new AuthError('ended')
     }
     forgetRecoveries()
-    return safePath(flow.next)
+    return next
   }
 
   return { answerOpener, completeLogin }

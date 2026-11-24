@@ -3,6 +3,7 @@ import type { Session } from '@opendatahub/auth'
 import type { AppConfig } from '@opendatahub/config'
 import { createResource } from './resource.ts'
 import { hasRole, rolesOf } from './roles.ts'
+import { isWebUrl } from './web-url.ts'
 
 export interface IdentityOptions {
   session: Pick<Session, 'subject' | 'fetch' | 'onEnd'>
@@ -18,7 +19,10 @@ export interface IdentityOptions {
 export function createIdentity({ session, config, iam }: IdentityOptions) {
   const client = iam ?? createIamClient(config, { fetch: session.fetch })
   const me = createResource(() => client.me())
-  const apps = createResource(() => client.apps())
+  // A tool is a link the person follows; only web links are kept, never `javascript:` or `data:`.
+  const apps = createResource(async () =>
+    (await client.apps()).filter((tool) => isWebUrl(tool.url)),
+  )
   const access = createResource(() => client.access())
   const resources = [me, apps, access]
 

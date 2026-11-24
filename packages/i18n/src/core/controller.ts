@@ -14,24 +14,29 @@ export interface LocaleController {
   readonly available: readonly Locale[]
   get(): Locale
   /**
-   * The person switches language. The choice is always kept in this browser, as the cache a reload
-   * and the next login page start from. When it changes the locale, `onChange` hears it; signed
-   * in, that is the shell's cue to write it to IAM.
+   * The person switches language. An anonymous choice is kept in this browser; a signed-in
+   * person's is kept apart from it and dropped at sign-out. Both are what a reload starts from.
+   * When it changes the locale, `onChange` hears it; signed in, that is the shell's cue to write
+   * it to IAM.
    */
   set(locale: Locale): void
   /**
-   * A session exists, before IAM has answered. From here on a `set` counts as the signed-in
-   * person's switch and outranks a later `adopt`.
+   * A session exists for `subject`, before IAM has answered. From here on a `set` counts as the
+   * signed-in person's switch and outranks a later `adopt`. A language kept in this browser for
+   * another person is dropped; one kept for this person stays, so a reload does not flicker.
    */
-  signIn(): void
+  signIn(subject: string): void
   /**
    * The signed-in person's IAM preference (`null`: none saved), once IAM has answered. It outranks
-   * the stored choice and is cached in this browser, and never reaches `onChange`. It is
+   * the anonymous choice, is kept in this browser until sign-out, and never reaches `onChange`. It is
    * ignored when the person switched since `signIn()`, because that switch is fresher, and when
    * nobody is signed in, because the load that produced it belongs to a session that ended.
    */
   adopt(remote: Locale | null): void
-  /** Sign-out. The language stays as it is, from the cache, until the next visit decides. */
+  /**
+   * Sign-out, or another person signing in: the signed-in person's language is dropped, so the
+   * anonymous choice (else the browser's language) applies again.
+   */
   release(): void
   /**
    * Reports the current locale to `onChange` although it did not change, for the settings page
@@ -47,8 +52,8 @@ export interface LocaleController {
 }
 
 /**
- * The locale is the signed-in person's IAM preference, else the choice cached in this browser,
- * else the first of `navigator.languages` that is offered, else English.
+ * The locale is the signed-in person's IAM preference, else the anonymous choice kept in this
+ * browser, else the first of `navigator.languages` that is offered, else English.
  */
 export function createLocale(options: LocaleOptions = {}): LocaleController {
   const storage = options.storage ?? browserLocaleStorage()
@@ -66,11 +71,15 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
   let switched = false
   let remote: Locale | null = null
   // Kept beside the storage so a browser that refuses to store still honours the choice.
-  let local = storage.read()
+  let local = storage.read('chosen')
+  let account = storage.read('account')
+  // Whose language `account` is: a reload may keep it for the person who is restored, nobody else.
+  let accountSubject = storage.readSubject()
+  let subject: string | null = null
 
   function resolve(): Locale {
     return negotiateLocale({
-      chosen: remote ?? local,
+      chosen: remote ?? account ?? local,
       languages:
         options.languages ??
         (typeof navigator === 'undefined' ? [] : navigator.languages),
@@ -84,9 +93,28 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
     page?.documentElement.setAttribute('lang', locale)
   }
 
-  function cache(locale: Locale): void {
-    local = locale
-    storage.write(locale)
+  function keepForAccount(locale: Locale): void {
+    account = locale
+    accountSubject = subject
+    storage.write('account', locale)
+    if (subject !== null) storage.writeSubject(subject)
+  }
+
+  function keep(locale: Locale): void {
+    if (signedIn) {
+      keepForAccount(locale)
+    } else {
+      // An anonymous choice outranks a language left behind by a session that lapsed.
+      forgetAccount()
+      local = locale
+      storage.write('chosen', locale)
+    }
+  }
+
+  function forgetAccount(): void {
+    account = null
+    accountSubject = null
+    storage.clear('account')
   }
 
   function refresh(): void {
@@ -110,25 +138,36 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
         switched = true
         remote = locale
       }
-      cache(locale)
+      keep(locale)
       refresh()
       if (changed) report(locale)
     },
-    signIn() {
+    signIn(who) {
       if (signedIn) return
       signedIn = true
       switched = false
+      subject = who
+      if (account !== null && accountSubject !== who) {
+        forgetAccount()
+        refresh()
+      }
     },
     adopt(preference) {
       if (!signedIn || switched) return
       remote = preference
-      if (preference) cache(preference)
+      if (preference) {
+        keepForAccount(preference)
+      } else {
+        forgetAccount()
+      }
       refresh()
     },
     release() {
       signedIn = false
       switched = false
+      subject = null
       remote = null
+      forgetAccount()
       refresh()
     },
     persist() {

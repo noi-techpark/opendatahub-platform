@@ -51,12 +51,15 @@ packages/config              runtime config.js, validation, badge and robots
 packages/api                 clients and types generated from the catalog's and IAM's contracts
 packages/auth                OIDC session: framework-free core, Vue bindings under ./vue
 packages/identity            /v1/me, /v1/me/apps, /v1/me/access of IAM; roles per API client
-packages/ui-shell            (later) the app frame, the callback page, the session-expired dialog
+packages/ui-shell            the app frame, callback, not-found and error pages, the session-expired dialog
 packages/i18n                messages in en, it, de, locale negotiation shared with Keycloak, the login theme's messages; a leaf
 packages/catalog-ui          (later) catalog views and composables shared by the apps
 packages/widgets             (later) the dashboard widget library
-apps/discovery  apps/console  apps/backoffice  apps/search-element   (later)
+apps/console                 the user's private area (frame and a placeholder overview)
+apps/discovery  apps/backoffice  apps/search-element   (later)
 deploy/local/                the local ecosystem (compose, Keycloak realms, edge, front nginx)
+deploy/app.Dockerfile        the image of any app (nginx, /config.js written at start); deploy/app/ holds its nginx
+deploy/chart/                the Helm chart opendatahub-frontend and the values of each app
 ```
 
 ### Tooling

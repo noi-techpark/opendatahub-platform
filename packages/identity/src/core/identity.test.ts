@@ -48,6 +48,23 @@ function bearerOf(call: unknown[]): string | null {
   return (call[0] as Request).headers.get('Authorization')
 }
 
+describe('the tools of a session', () => {
+  it('keeps only tools that open on the web', async () => {
+    const { session, signInAs, answer } = setup()
+    const [tool] = carolApps
+    answer('/v1/me/apps', [
+      tool,
+      { ...tool, id: 'a', url: 'javascript:alert(1)' },
+      { ...tool, id: 'b', url: 'data:text/html,x' },
+      { ...tool, id: 'c', url: '/relative' },
+    ])
+    const identity = createIdentity({ session, config })
+    await signInAs('u1')
+    await identity.apps.load()
+    expect(identity.apps.data.get()).toEqual([tool])
+  })
+})
+
 describe('the identity of a session', () => {
   it('reads what IAM says with the session bearer and forgets it on sign-out', async () => {
     const { network, session, signInAs, answer } = setup()

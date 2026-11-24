@@ -1,0 +1,47 @@
+{
+  "name": "@opendatahub/console",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The OpenDataHub console: the signed-in user's private area and their tools.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --build && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --build",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/auth": "workspace:*",
+    "@opendatahub/config": "workspace:*",
+    "@opendatahub/i18n": "workspace:*",
+    "@opendatahub/identity": "workspace:*",
+    "@opendatahub/ui-shell": "workspace:*",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "autoprefixer": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

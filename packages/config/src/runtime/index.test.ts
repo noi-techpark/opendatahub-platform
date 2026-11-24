@@ -6,6 +6,7 @@ import {
   getConfig,
   loadConfig,
   robotsContent,
+  robotsTxt,
 } from './index.ts'
 import { secureConfig } from '../../test/fixtures.ts'
 
@@ -36,6 +37,16 @@ describe('loadConfig', () => {
 })
 
 describe('robots', () => {
+  it('writes robots.txt from the same setting', () => {
+    expect(robotsTxt({ robots: 'noindex' })).toBe(
+      'User-agent: *\nDisallow: /\n',
+    )
+    expect(robotsTxt({ robots: 'index' })).toBe('User-agent: *\nAllow: /\n')
+    expect(robotsTxt({ robots: 'index' }, { indexable: false })).toBe(
+      'User-agent: *\nDisallow: /\n',
+    )
+  })
+
   it('is noindex outside production and for apps that are never indexed', () => {
     expect(robotsContent({ robots: 'noindex' })).toBe('noindex, nofollow')
     expect(robotsContent({ robots: 'index' }, { indexable: false })).toBe(

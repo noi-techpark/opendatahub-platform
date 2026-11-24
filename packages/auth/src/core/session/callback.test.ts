@@ -58,6 +58,34 @@ describe('completing a sign-in', () => {
     ).rejects.toMatchObject({ code: 'refused', detail: 'Denied' })
   })
 
+  it('carries where the person was going on every failure of its own request', async () => {
+    const context = harness()
+    const state = await stateOf(context, '/datasets?q=bus')
+    const refused = await rejection(
+      context.session.completeLogin(
+        new URLSearchParams({ state, error: 'access_denied' }),
+      ),
+    )
+    expect(refused.next).toBe('/datasets?q=bus')
+
+    const second = await stateOf(context, '/tools')
+    context.network.mockRejectedValueOnce(new TypeError('offline'))
+    const unreachable = await rejection(
+      context.session.completeLogin(
+        new URLSearchParams({ state: second, code: 'c' }),
+      ),
+    )
+    expect(unreachable.next).toBe('/tools')
+  })
+
+  it('has no destination for an answer that belongs to no request', async () => {
+    const { session } = harness()
+    const mismatch = await rejection(
+      session.completeLogin(new URLSearchParams({ code: 'c', state: 'x' })),
+    )
+    expect(mismatch.next).toBeUndefined()
+  })
+
   it('does not show the text of an error answer that carries no matching state', async () => {
     const context = harness()
     await stateOf(context)

@@ -5,7 +5,11 @@ import { join } from 'node:path'
 import vm from 'node:vm'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseConfig } from '../runtime/schema/index.ts'
-import { renderConfigFromEnv, renderConfigJs } from './render.ts'
+import {
+  renderConfigFromEnv,
+  renderConfigJs,
+  renderRobotsFromEnv,
+} from './render.ts'
 
 const env = {
   OPENDATAHUB_ENVIRONMENT: 'test',
@@ -52,6 +56,33 @@ describe('renderConfigFromEnv', () => {
   })
 })
 
+describe('renderRobotsFromEnv', () => {
+  it('disallows everything outside production', () => {
+    expect(renderRobotsFromEnv(env)).toBe('User-agent: *\nDisallow: /\n')
+  })
+
+  it('allows an indexable app in production only', () => {
+    const prod = {
+      ...env,
+      OPENDATAHUB_ENVIRONMENT: 'prod',
+      OPENDATAHUB_CATALOG_API_URL: 'https://catalog.opendatahub.com',
+      OPENDATAHUB_IAM_URL: 'https://account.opendatahub.com',
+      OPENDATAHUB_KEYCLOAK_URL: 'https://auth.opendatahub.com/auth',
+      OPENDATAHUB_DISCOVERY_URL: 'https://discovery.opendatahub.com',
+      OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.com',
+      OPENDATAHUB_BACKOFFICE_URL: 'https://backoffice.opendatahub.com',
+    }
+    expect(renderRobotsFromEnv(prod)).toBe('User-agent: *\nAllow: /\n')
+    expect(
+      renderRobotsFromEnv({ ...prod, OPENDATAHUB_INDEXABLE: 'false' }),
+    ).toBe('User-agent: *\nDisallow: /\n')
+  })
+
+  it('refuses an invalid environment like the config does', () => {
+    expect(() => renderRobotsFromEnv({})).toThrow(/OPENDATAHUB_ENVIRONMENT/)
+  })
+})
+
 describe('renderConfigJs', () => {
   it('cannot be turned into code or closed early by a hostile value', () => {
     const hostile = '"});alert(1);({"</script><script>alert(2)</script> x'
@@ -78,6 +109,27 @@ describe('the render-config command', () => {
     })
     expect(readFileSync(file, 'utf8')).toBe(printed)
     expect(printed).toContain('"environment":"test"')
+  })
+
+  it('writes robots.txt and the CSP include beside the config when given more paths', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'opendatahub-config-'))
+    directories.push(dir)
+    execFileSync(
+      'node',
+      [
+        cli,
+        join(dir, 'config.js'),
+        join(dir, 'robots.txt'),
+        join(dir, 'csp.conf'),
+      ],
+      { env: { ...env, PATH: process.env.PATH } },
+    )
+    expect(readFileSync(join(dir, 'csp.conf'), 'utf8')).toMatch(
+      /^add_header Content-Security-Policy ".*connect-src 'self' https:\/\/account\.opendatahub\.testingmachine\.eu/,
+    )
+    expect(readFileSync(join(dir, 'robots.txt'), 'utf8')).toBe(
+      'User-agent: *\nDisallow: /\n',
+    )
   })
 
   it('fails with the variable names when the environment is incomplete', () => {

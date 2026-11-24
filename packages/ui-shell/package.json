@@ -1,0 +1,39 @@
+{
+  "name": "@opendatahub/ui-shell",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The OpenDataHub app frame on the design system: header with environment badge, user menu and language switch, the callback, not-found and error pages, and the session-expired dialog.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/auth": "workspace:*",
+    "@opendatahub/config": "workspace:*",
+    "@opendatahub/i18n": "workspace:*",
+    "@opendatahub/identity": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

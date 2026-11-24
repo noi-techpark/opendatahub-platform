@@ -10,3 +10,4 @@ deploy/local/keycloak/README.md
 packages/api/src/generated
 packages/api/contracts/*.yaml
 deploy/keycloak-theme/opendatahub/login/resources/design
+deploy/chart/*/templates

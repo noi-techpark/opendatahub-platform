@@ -1,0 +1,6 @@
+apiVersion: v2
+name: opendatahub-frontend
+description: One OpenDataHub frontend app (console, discovery or backoffice), the image of deploy/app.Dockerfile behind an ingress
+type: application
+version: 0.1.0
+appVersion: dev

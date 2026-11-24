@@ -1,5 +1,6 @@
 export { getConfig, loadConfig, type ConfigSource } from './load.ts'
-export { applyRobotsMeta, robotsContent, type RobotsOptions } from './robots.ts'
+export { robotsContent, robotsTxt, type RobotsOptions } from './indexing.ts'
+export { applyRobotsMeta } from './robots.ts'
 export {
   ConfigError,
   environments,

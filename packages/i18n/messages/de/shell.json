@@ -1,4 +1,5 @@
 {
+  "brand": "OpenDataHub",
   "environment": {
     "local": "Lokal",
     "test": "Test"
@@ -6,7 +7,8 @@
   "userMenu": {
     "label": "Benutzermenü",
     "signedInAs": "Angemeldet als {name}",
-    "account": "Konto"
+    "account": "Konto",
+    "tools": "Ihre Werkzeuge"
   },
   "navigation": {
     "label": "Hauptnavigation",
@@ -15,9 +17,20 @@
     "datasets": "Datensätze",
     "tools": "Werkzeuge",
     "backoffice": "Backoffice",
-    "console": "Konsole"
+    "console": "Konsole",
+    "menu": "Menü"
   },
   "language": {
-    "label": "Sprache"
+    "label": "Sprache",
+    "saveFailed": "Ihre Sprache konnte nicht in Ihrem Konto gespeichert werden. Sie gilt nur für diese Seite."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Diese Seite existiert nicht oder wurde verschoben.",
+    "home": "Zur Startseite"
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Die Seite konnte nicht angezeigt werden. Versuchen Sie es erneut oder kommen Sie später wieder."
   }
 }

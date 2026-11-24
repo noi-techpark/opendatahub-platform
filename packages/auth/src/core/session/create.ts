@@ -6,6 +6,7 @@ import { createPopup } from './popup.ts'
 import { createRenewal } from './renewal.ts'
 import { createRestore } from './restore.ts'
 import { createSignIn } from './signin.ts'
+import { peekFlow } from './storage.ts'
 import { createSessionStore } from './store.ts'
 
 export function createSession(options: SessionOptions) {
@@ -52,6 +53,11 @@ export function createSession(options: SessionOptions) {
     signIn: signing.signIn,
     signOut: signing.signOut,
     canResume: restoring.canResume,
+    /**
+     * True while a sign-in of this tab has been sent to Keycloak and its answer has not been
+     * completed: on the callback page, the person who comes back may be the one the page knew.
+     */
+    signInPending: () => peekFlow() !== null,
     restore: restoring.restore,
     resume: restoring.resume,
     completeLogin: callback.completeLogin,

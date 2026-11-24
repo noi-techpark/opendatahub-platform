@@ -9,6 +9,7 @@ import {
   type IamClient,
   type CreatedApiToken,
   type Me,
+  type Preferences,
   type UserData,
 } from './types.ts'
 
@@ -48,6 +49,10 @@ export function createIamClient(
   return {
     async me() {
       return (await (await call('GET', '/v1/me')).json()) as Me
+    },
+    async putPreferences(preferences) {
+      const response = await call('PUT', '/v1/me/preferences', preferences)
+      return (await response.json()) as Preferences
     },
     async apps() {
       const apps = await (await call('GET', '/v1/me/apps')).json()

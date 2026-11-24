@@ -71,16 +71,32 @@ describe('useAuthCallback', () => {
 
   it('reports why a sign-in failed and starts another on request', async () => {
     const context = harness()
-    const state = await stateOf(context, '/')
+    const state = await stateOf(context, '/datasets?q=bus')
     arrive(`?state=${state}&error=access_denied&error_description=Denied`)
     const { callback } = mountCallback(context)
     await flushPromises()
     expect(callback.outcome.value).toEqual({
       status: 'failed',
-      failure: { code: 'refused', detail: 'Denied' },
+      failure: { code: 'refused', detail: 'Denied', next: '/datasets?q=bus' },
     })
     await callback.retry()
     expect(context.navigate).toHaveBeenCalledTimes(2)
+    const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
+    expect(flow.next).toBe('/datasets?q=bus')
+  })
+
+  it('retries to the start page when the answer belongs to no request of this tab', async () => {
+    const context = harness()
+    arrive('?code=c&state=forged')
+    const { callback } = mountCallback(context)
+    await flushPromises()
+    expect(callback.outcome.value).toEqual({
+      status: 'failed',
+      failure: { code: 'answer-mismatch' },
+    })
+    await callback.retry()
+    const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
+    expect(flow.next).toBe('/')
   })
 
   it('passes the answer to the page that opened the sign-in window', async () => {

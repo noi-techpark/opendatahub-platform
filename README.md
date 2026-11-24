@@ -2,26 +2,25 @@
 
 The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run in.
 
-| Path                         | Holds                                                              | Status          |
-| ---------------------------- | ------------------------------------------------------------------ | --------------- |
-| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                   | planned, step 6 |
-| `apps/console`               | the user's private area (`console.opendatahub.com`)                | planned, step 6 |
-| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)          | planned, step 6 |
-| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site             | planned, step 6 |
-| `packages/config`            | runtime `config.js`, its validation, environment badge             | here            |
-| `packages/api`               | clients and types generated from the catalog's and IAM's contracts | here            |
-| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings | here            |
-| `packages/identity`          | the signed-in user, their tools and roles from IAM                 | here            |
-| `packages/typescript-config` | shared tsconfig bases                                              | here            |
-| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages   | here            |
-| `packages/ui-shell`          | the app frame, callback page and session-expired dialog            | planned, step 5 |
-| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text | here            |
-| `packages/catalog-ui`        | catalog views and composables shared by the apps                   | planned, step 6 |
-| `packages/widgets`           | the dashboard widget library                                       | planned, step 9 |
-| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx   | here            |
+| Path                         | Holds                                                                      | Status                             |
+| ---------------------------- | -------------------------------------------------------------------------- | ---------------------------------- |
+| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                           | planned, step 6                    |
+| `apps/console`               | the user's private area (`console.opendatahub.com`)                        | here (frame, overview placeholder) |
+| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)                  | planned, step 6                    |
+| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site                     | planned, step 6                    |
+| `packages/config`            | runtime `config.js`, its validation, environment badge                     | here                               |
+| `packages/api`               | clients and types generated from the catalog's and IAM's contracts         | here                               |
+| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings         | here                               |
+| `packages/identity`          | the signed-in user, their tools and roles from IAM                         | here                               |
+| `packages/typescript-config` | shared tsconfig bases                                                      | here                               |
+| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages           | here                               |
+| `packages/ui-shell`          | the app frame, callback, not-found and error pages, session-expired dialog | here                               |
+| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text         | here                               |
+| `packages/catalog-ui`        | catalog views and composables shared by the apps                           | planned, step 6                    |
+| `packages/widgets`           | the dashboard widget library                                               | planned, step 9                    |
+| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx           | here                               |
 
-`apps/` is empty for now; the work plan is in
-`opendatahub-catalog/docs/workpackages/frontend-integration/plan.md`.
+The work plan is in `opendatahub-catalog/docs/workpackages/frontend-integration/plan.md`.
 The UI is built on `@odh/design-system` from `opendatahub-design`, which
 `package.json` of each app will reference as `file:../opendatahub-design/packages/ui`
 until that repository has a remote.
@@ -29,7 +28,9 @@ until that repository has a remote.
 ## Requirements
 
 Node 22.18 or later (`.nvmrc`), pnpm (`corepack enable` reads the version from `package.json`), Docker with Compose. Checkouts of `opendatahub-iam` and
-`opendatahub-design` next to this repository (`IAM_SRC` overrides the IAM path).
+`opendatahub-design` next to this repository (`IAM_SRC` and `DESIGN_SRC` override the paths; use
+absolute ones). The design system must be built, because apps and images take its `dist/`:
+`npm run build -w packages/ui` in `opendatahub-design`.
 
 ## Run the local ecosystem
 
@@ -38,6 +39,7 @@ make up       # Keycloak, its Postgres, IAM, the edge and the front nginx
 make down     # stop, keep the data
 make reset    # stop, delete the data, start again
 make logs
+make e2e      # Playwright against the running stack (see apps/console)
 ```
 
 The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it. Browsers resolve
@@ -50,7 +52,7 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 | http://account.localhost:8800    | IAM and its account console                                               |
 | http://catalog.localhost:8800    | the catalog API through the edge (answers 502 until the catalog is wired) |
 | http://discovery.localhost:8800  | the public catalog (placeholder until its app exists)                     |
-| http://console.localhost:8800    | the user's private area (placeholder)                                     |
+| http://console.localhost:8800    | the console app (image built from `apps/console`)                         |
 | http://backoffice.localhost:8800 | the backoffice (placeholder)                                              |
 
 ### Personas
@@ -70,6 +72,42 @@ pnpm gen:check            # the generated API types match the pinned contracts
 make check                # all of the above plus the realm test
 ```
 
+An app runs in the dev server with `pnpm --filter @opendatahub/console dev` (port 5182, which the
+realm's redirect URIs allow). `/config.js` is served from the `OPENDATAHUB_*` values of the app's
+`.env`, which point at the local ecosystem; `.env.local` overrides them. Browsers
+for the Playwright specs come with `pnpm --filter @opendatahub/console exec playwright install chromium`.
+
+### App images
+
+`deploy/app.Dockerfile` builds one app of the workspace (`--build-arg APP=console`) and serves it
+with nginx on port 8080, as an unprivileged user and with a read-only filesystem:
+
+```
+docker build -f deploy/app.Dockerfile --build-arg APP=console \
+  --build-context design=../opendatahub-design -t opendatahub-console .
+```
+
+The design system is a `file:` dependency outside this repository, so it comes in as the named
+build context `design`. At start, `entrypoint.sh` runs `opendatahub-render-config`, which writes
+`/config.js` and `/robots.txt` from the `OPENDATAHUB_*` variables and stops the container, naming
+each variable, when one is missing or invalid. It also renders a Content-Security-Policy into an
+nginx include from the same validated values: the app's own files, and the origins of IAM, Keycloak
+and the catalog API for `connect-src`, nothing inline, no framing. `robots.txt` disallows everything outside
+production, and always when `OPENDATAHUB_INDEXABLE=false` (the image default, `--build-arg
+INDEXABLE=true` changes it for discovery). Node 22 is in the image only for that renderer: it is
+TypeScript run by Node's type stripping, and rendering at build time instead would lose the
+validation of the environment the container actually starts in. nginx serves `index.html` as the
+fallback for any router path without a file extension (a missing `favicon.ico` or `foo.js` is a
+404), `assets/` with a one-year `immutable` cache, and `index.html`, `config.js` and `robots.txt`
+with `no-cache`. The local compose service runs it read-only, like the cluster.
+
+Deployment is a Helm chart, `deploy/chart/opendatahub-frontend`, with one folder of values per app
+(`deploy/chart/console/test.yaml`, `prod.yaml`), the layout of the IAM chart; the values hold public
+configuration only; the chart has no defaults for an app, so a values file without the image, the
+host or the environment fails to render. `.github/workflows/frontends.yml` checks, builds the image
+on `main` and deploys it to test; `prod` promotes the image `main` built for that commit and never
+builds. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
+
 Per-environment values (API URLs, Keycloak URL, realm, client, badge, robots) come from
 `/config.js`, generated at container start; apps never read `import.meta.env` for them.
 `CLAUDE.md` holds the engineering rules.
@@ -86,7 +124,7 @@ segments; realm and client are plain identifiers. The file is rendered from
 `OPENDATAHUB_ENVIRONMENT`, `OPENDATAHUB_CATALOG_API_URL`, `OPENDATAHUB_IAM_URL`,
 `OPENDATAHUB_KEYCLOAK_URL`, `OPENDATAHUB_KEYCLOAK_REALM`, `OPENDATAHUB_KEYCLOAK_CLIENT_ID`,
 `OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL` and `OPENDATAHUB_BACKOFFICE_URL` by
-`opendatahub-render-config [path]` (`@opendatahub/config/node`; an app image runs it at start and it
+`opendatahub-render-config [config.js path [robots.txt path]]` (`@opendatahub/config/node`; an app image runs it at start and it
 refuses to start on a bad environment). In the dev server the `openDataHubConfig()` Vite plugin of
 `@opendatahub/config/vite` serves the same file from those variables in `.env.local`. `badge` and
 `robots` are derived from the environment. The renderer is TypeScript run by Node's type
@@ -140,33 +178,58 @@ the latter, never the Keycloak token. `createIdentity({ session, config })` bind
 session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 `@opendatahub/identity/vue`.
 
+**`@opendatahub/ui-shell`.** The app frame on `@odh/design-system`; its text is all `@opendatahub/i18n`
+(`shell` area). `AppShell` renders the skip link, the environment badge (`config.badge`: LOCAL,
+TEST, none in production), the header with the app name, the language switch and the user controls,
+the session's notices, the main region (inside an error boundary that clears when `resetKey`, the
+router's path, changes) and the session-expired dialog. A dismissed dialog leaves a banner with
+"Sign in again" until the person signs in or out. A switch of language that IAM did not accept is
+announced with a "Try again" button; the page keeps the language chosen. Tool links that are not
+`http:` or `https:` are dropped by `@opendatahub/identity`.
+Signed in, the controls show the name from `/v1/me` and a menu of the tools of `/v1/me/apps`, the
+account page and sign-out; anonymous visitors get a sign-in button. It calls `useLocaleSync`, the
+wiring described under `@opendatahub/i18n`. `NotFoundPage` and `ErrorPage` are for the router's
+catch-all route and for failures; `AuthCallbackPage` wraps `useAuthCallback()` and emits
+`signedIn(next)` and `signInRequired(next)` for the app's router to act on. The shell has no router
+dependency. The design system has no dark tokens yet, so the shell is light only, as the rules ask.
+
+```vue
+<AppShell :app-name="t('shell.navigation.console')" :config="config">
+  <RouterView />
+</AppShell>
+```
+
 **`@opendatahub/i18n`.** A leaf: messages in `en` (default and fallback), `it` and `de`, as JSON per
-area in `messages/<locale>/<area>.json` (`common`, `auth`, `shell`, `login`). The English files are
+area in `messages/<locale>/<area>.json` (`common`, `auth`, `shell`, `console`, `login`). The English files are
 the schema: `MessageKey` is every path of them, `useMessages().t` accepts only those, and a test
 fails when `it` or `de` miss or add a key or change a placeholder. `@opendatahub/i18n` is
 framework-free: `createLocale()` picks the locale and sets `<html lang>`, in this order:
 
 1. the signed-in person's IAM preference, handed in from outside with `controller.adopt(locale)`
    once IAM has answered, so `i18n` stays a leaf and imports neither `identity` nor `api`;
-2. the choice cached in this browser (`localStorage`, key `opendatahub.locale`): what an anonymous
-   visitor chose, and for a signed-in person the language last shown, so a reload renders in it at
-   once and the next login page is asked for it;
+2. the choice kept in this browser (`localStorage`, key `opendatahub.locale`): what an anonymous
+   visitor chose. A signed-in person's language is kept apart (`opendatahub.locale.account`: what
+   IAM said, or their last switch), so a reload renders in it at once, and it is dropped at
+   sign-out;
 3. `navigator.languages`;
 4. English.
 
-The shell calls `signIn()` as soon as a session exists and `adopt(preference)` when `/v1/me`
-answers. A `set()` after `signIn()` counts as the signed-in person's switch and wins over an
+The shell (`connectLocale` of `@opendatahub/ui-shell`) releases the controller and calls
+`signIn()` as soon as a person's session exists, so the language of the person before never
+reaches the next, and `adopt(preference)` when `/v1/me` answers. A `set()` after `signIn()` counts as the signed-in person's switch and wins over an
 `adopt()` that arrives later, from a load that began before it; an `adopt()` after `release()`
-(sign-out) is ignored too. `adopt()` also refreshes the cache, which sign-out keeps.
+(sign-out) is ignored too. `release()` drops the account's language, so after sign-out, and for the
+next person whose IAM has none, the anonymous choice or the browser's language applies, never the
+language of the person before. The shell saves a switch to IAM one request at a time, and after
+the one in flight only the latest choice.
 
-`set(locale)` is the person's switch: it is cached in this browser and, when it changes the
+`set(locale)` is the person's switch: it is kept in this browser (as the anonymous choice, or for the account when signed in) and, when it changes the
 locale, reported through `onChange(locale, { signedIn })`, for the shell to write to IAM
 (`PUT /v1/me/preferences`) when `signedIn`. A switch to the language already shown reports
 nothing; the settings page calls `persist()` to save a preference IAM does not hold yet. `adopt()`
 never calls `onChange`. The tools read the preference from IAM after sign-in (`GET /v1/me`,
-`locale`), a switch made while signed in is written back to it, and the private area's settings
-page edits it; the IAM client and this wiring come with `ui-shell` (F5-4). Until then the choice
-is per browser and does not travel between discovery, console and backoffice. IAM holds the only
+`locale`), a switch made while signed in is written back to it (`onChange` of the controller,
+wired by the shell), and the private area's settings page edits it. IAM holds the only
 language setting of a person: the login theme does not write Keycloak's own `locale` attribute.
 
 The language flows one way: `uiLocales(locale)` is the `ui_locales` value for the sign-in request,

@@ -1,6 +1,9 @@
+import { cspInclude } from './csp.ts'
+import { robotsTxt } from '../runtime/indexing.ts'
 import {
   ConfigError,
   parseConfig,
+  type AppConfig,
   type RawConfig,
 } from '../runtime/schema/index.ts'
 import { envNames, rawConfigFromEnv, type Env } from './env.ts'
@@ -18,11 +21,12 @@ export function renderConfigJs(raw: RawConfig): string {
   return `window.__OPENDATAHUB_CONFIG__ = ${literal(raw)};\n`
 }
 
-/** The file an app image writes at start; refuses to start on an invalid environment. */
-export function renderConfigFromEnv(env: Env): string {
+export const indexableName = 'OPENDATAHUB_INDEXABLE'
+
+function parseEnv(env: Env): { raw: RawConfig; config: AppConfig } {
   const raw = rawConfigFromEnv(env)
   try {
-    parseConfig(raw)
+    return { raw, config: parseConfig(raw) }
   } catch (error) {
     if (error instanceof ConfigError) {
       throw new Error(
@@ -31,5 +35,23 @@ export function renderConfigFromEnv(env: Env): string {
     }
     throw error
   }
-  return renderConfigJs(raw)
+}
+
+/** The file an app image writes at start; refuses to start on an invalid environment. */
+export function renderConfigFromEnv(env: Env): string {
+  return renderConfigJs(parseEnv(env).raw)
+}
+
+/** The nginx include with the Content-Security-Policy of an app image. */
+export function renderCspFromEnv(env: Env): string {
+  return cspInclude(parseEnv(env).config)
+}
+
+/**
+ * The `robots.txt` of an app image. `OPENDATAHUB_INDEXABLE=false` keeps an app out of the index
+ * even in production; any other value, or none, leaves the environment's setting in force.
+ */
+export function renderRobotsFromEnv(env: Env): string {
+  const { config } = parseEnv(env)
+  return robotsTxt(config, { indexable: env[indexableName] !== 'false' })
 }

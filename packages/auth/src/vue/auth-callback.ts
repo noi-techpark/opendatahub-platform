@@ -10,7 +10,7 @@ export type CallbackOutcome =
   | { status: 'signed-in'; next: string }
   /** A silent sign-in found no Keycloak session; show the page signed out or start a sign-in. */
   | { status: 'sign-in-required'; next: string }
-  /** `failure.code` is stable; the app chooses the text. */
+  /** `failure.code` is stable; the app chooses the text; `failure.next` is where a retry returns to. */
   | { status: 'failed'; failure: AuthFailure }
 
 /**
@@ -44,7 +44,12 @@ export function useAuthCallback(
 
   return {
     outcome: readonly(outcome),
-    /** Starts a new sign-in after a failed one. */
-    retry: (next = '/') => session.signIn(next),
+    /** Starts a new sign-in after a failed one, back to where the failed one was going. */
+    retry: (next?: string) => {
+      const current = outcome.value
+      const target =
+        current.status === 'failed' ? current.failure.next : undefined
+      return session.signIn(next ?? target ?? '/')
+    },
   }
 }

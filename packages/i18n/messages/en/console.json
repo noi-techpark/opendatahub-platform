@@ -1,0 +1,10 @@
+{
+  "overview": {
+    "title": "Overview",
+    "greeting": "Welcome, {name}",
+    "description": "Your private area on OpenDataHub.",
+    "tools": "Your tools",
+    "noTools": "No tools are available to you yet.",
+    "signedOut": "Sign in to see your tools."
+  }
+}

@@ -1,0 +1,25 @@
+# Nothing here describes an app: the values file of each app (deploy/chart/<app>/test.yaml,
+# prod.yaml) sets the image, the host and the environment, and the templates refuse to render
+# without them.
+replicaCount: 1
+
+image:
+  repository: ''
+  tag: ''
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+ingress:
+  host: ''
+  className: nginx
+  annotations: {}
+
+# Becomes the container's environment; the image writes /config.js, /robots.txt and its
+# Content-Security-Policy from it at start and refuses to start when a value is missing or
+# invalid. Nothing here is a secret: the apps are public clients and the browser reads all of it.
+env: {}
+
+resources:
+  requests: { cpu: 20m, memory: 32Mi }
+  limits: { memory: 128Mi }

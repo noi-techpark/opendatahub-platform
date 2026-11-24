@@ -15,6 +15,22 @@ async function reloaded() {
   return context
 }
 
+describe('a sign-in in flight', () => {
+  it('is pending from the redirect to Keycloak until the answer is completed', async () => {
+    const context = harness()
+    expect(context.session.signInPending()).toBe(false)
+    await context.session.resume('/here')
+    expect(context.session.canResume()).toBe(false)
+    expect(context.session.signInPending()).toBe(true)
+  })
+
+  it('is no longer pending once the answer was completed', async () => {
+    const context = harness()
+    await context.signInWith(tokenResponse(jwt()))
+    expect(context.session.signInPending()).toBe(false)
+  })
+})
+
 describe('after a reload', () => {
   it('resumes from a marker, never from stored tokens, with prompt=none', async () => {
     const { session, navigate } = await reloaded()

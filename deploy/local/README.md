@@ -9,12 +9,13 @@ with `make up`. Every credential here is a throwaway dev value.
 The browser uses `http://<name>.localhost:8800`. The port is fixed: the realm's redirect URIs
 and the identity providers' URLs name it.
 
-| Name                                 | Routed to                     | Notes                                                                                   |
-| ------------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------- |
-| `auth`                               | `keycloak:8080`, path `/auth` | admin console login `admin` / `admin`, dev only                                         |
-| `account`                            | `iam:4010`                    | IAM: `/v1/me*`, tokens, account console                                                 |
-| `catalog`                            | `edge:4011`                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec` |
-| `discovery`, `console`, `backoffice` | placeholder page              | until the apps exist (step 6)                                                           |
+| Name                      | Routed to                     | Notes                                                                                   |
+| ------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| `auth`                    | `keycloak:8080`, path `/auth` | admin console login `admin` / `admin`, dev only                                         |
+| `account`                 | `iam:4010`                    | IAM: `/v1/me*`, tokens, account console                                                 |
+| `catalog`                 | `edge:4011`                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec` |
+| `console`                 | `console:8080`                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                   |
+| `discovery`, `backoffice` | placeholder page              | until the apps exist (step 6)                                                           |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
@@ -108,4 +109,7 @@ passkey sign-in is on.
 - `edge/check.sh`: a curl check of the running edge (bodies above the hook's default limit reach the API,
   an oversized body gets a 413 with the CORS header); run it after changing the edge config.
 - `front/nginx.conf`, `front/placeholder.html`: the Host routing and the "app not built yet" page.
+- `console` service: the image of `apps/console`, built with the design system as the named build
+  context `design` (`DESIGN_SRC`, default `../opendatahub-design`; its `dist/` must be built). Its
+  `OPENDATAHUB_*` variables are the local `/config.js`; `make up` rebuilds it.
 - `../keycloak-theme/`: the login theme (see above) and its asset build and browser check.

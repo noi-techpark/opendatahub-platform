@@ -20,6 +20,7 @@ const me: Me = {
   username: 'anna',
   email: 'anna@example.org',
   name: 'Anna',
+  locale: null,
 }
 
 describe('the IAM client', () => {
@@ -27,6 +28,15 @@ describe('the IAM client', () => {
     const { iam, send } = client(() => Response.json(me))
     expect(await iam.me()).toEqual(me)
     expect(send.mock.calls[0]![0]).toBe(`${iamUrl}/v1/me`)
+  })
+
+  it('saves the language with PUT /v1/me/preferences', async () => {
+    const { iam, send } = client(() => Response.json({ locale: 'it' }))
+    expect(await iam.putPreferences({ locale: 'it' })).toEqual({ locale: 'it' })
+    const [url, init] = send.mock.calls[0]!
+    expect(url).toBe(`${iamUrl}/v1/me/preferences`)
+    expect(init?.method).toBe('PUT')
+    expect(init?.body).toBe('{"locale":"it"}')
   })
 
   it('reads the tools the user may open from /v1/me/apps', async () => {

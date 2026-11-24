@@ -16,6 +16,13 @@ export interface Me {
   username: string
   name: string
   email: string
+  /** The language the user saved in IAM, as a lower-case tag; `null` while unset. */
+  locale: string | null
+}
+
+/** The user's settings; `PUT` replaces them, so `locale` is always sent. */
+export interface Preferences {
+  locale: string | null
 }
 
 /** A tool the user may open: a client with at least one role and a configured URL. */
@@ -76,6 +83,8 @@ export class IamError extends Error {
 
 export interface IamClient {
   me(): Promise<Me>
+  /** `PUT /v1/me/preferences`: IAM's answer to a language switch, or `null` to clear it. */
+  putPreferences(preferences: Preferences): Promise<Preferences>
   apps(): Promise<App[]>
   /** Roles per API client, only the clients the user holds a role in, composite roles expanded. */
   access(): Promise<ApiAccess[]>

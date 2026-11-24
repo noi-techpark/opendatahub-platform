@@ -18,25 +18,32 @@ export type AuthFailureCode =
 export class AuthError extends Error {
   readonly code: AuthFailureCode
   readonly detail: string | undefined
+  /** Where the person was going, when the sign-in that failed is known; always a safe path. */
+  readonly next: string | undefined
 
-  constructor(code: AuthFailureCode, detail?: string) {
+  constructor(code: AuthFailureCode, detail?: string, next?: string) {
     super(detail ? `${code}: ${detail}` : code)
     this.name = 'AuthError'
     this.code = code
     this.detail = detail
+    this.next = next
   }
 }
 
 export interface AuthFailure {
   code: AuthFailureCode
   detail?: string
+  /** Where the failed sign-in was meant to lead, for a retry to return to. */
+  next?: string
 }
 
 export function failureOf(error: unknown): AuthFailure {
   if (error instanceof AuthError) {
-    return error.detail
-      ? { code: error.code, detail: error.detail }
-      : { code: error.code }
+    return {
+      code: error.code,
+      ...(error.detail ? { detail: error.detail } : {}),
+      ...(error.next ? { next: error.next } : {}),
+    }
   }
   return {
     code: 'unexpected',

@@ -5,6 +5,7 @@ export const carol: Me = {
   username: 'carol',
   email: 'carol@example.org',
   name: 'Carol',
+  locale: null,
 }
 
 export const carolAccess: ApiAccess[] = [
@@ -25,5 +26,5 @@ export const carolApps: App[] = [
 ]
 
 export function meOf(name: string): Me {
-  return { id: name, username: name, email: '', name }
+  return { id: name, username: name, email: '', name, locale: null }
 }
