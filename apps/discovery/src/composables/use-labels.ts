@@ -1,0 +1,41 @@
+import {
+  categoryValues,
+  datasetLifecycleValues,
+  lifecycleValues,
+  natureValues,
+  standardNameValues,
+} from '@opendatahub/api'
+import type {
+  Category,
+  DatasetLifecycle,
+  Lifecycle,
+  Nature,
+  StandardName,
+} from '@opendatahub/catalog-ui'
+import { useMessages } from '@opendatahub/i18n/vue'
+
+function known<T extends string>(
+  values: readonly T[],
+  value: string,
+): value is T {
+  return (values as readonly string[]).includes(value)
+}
+
+/** The words for the catalog's enumerations; a value the app does not know yet is shown as it is. */
+export function useLabels() {
+  const { t } = useMessages()
+  return {
+    category: (value: Category | string) =>
+      known(categoryValues, value) ? t(`discovery.categories.${value}`) : value,
+    standard: (value: StandardName | string) =>
+      known(standardNameValues, value)
+        ? t(`discovery.standards.${value}`)
+        : value,
+    nature: (value: Nature | string) =>
+      known(natureValues, value) ? t(`discovery.natures.${value}`) : value,
+    lifecycle: (value: Lifecycle | DatasetLifecycle | string) =>
+      known(lifecycleValues, value) || known(datasetLifecycleValues, value)
+        ? t(`discovery.lifecycles.${value}`)
+        : value,
+  }
+}

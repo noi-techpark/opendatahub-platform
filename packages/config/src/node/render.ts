@@ -22,6 +22,15 @@ export function renderConfigJs(raw: RawConfig): string {
 }
 
 export const indexableName = 'OPENDATAHUB_INDEXABLE'
+export const mapUrlsName = 'OPENDATAHUB_MAP_URLS'
+export const connectUrlsName = 'OPENDATAHUB_CONNECT_URLS'
+
+function list(value: string | undefined) {
+  return (value ?? '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean)
+}
 
 function parseEnv(env: Env): { raw: RawConfig; config: AppConfig } {
   const raw = rawConfigFromEnv(env)
@@ -42,9 +51,17 @@ export function renderConfigFromEnv(env: Env): string {
   return renderConfigJs(parseEnv(env).raw)
 }
 
-/** The nginx include with the Content-Security-Policy of an app image. */
+/**
+ * The nginx include with the Content-Security-Policy of an app image. Two optional,
+ * comma-separated lists widen it for apps that need more than the APIs: `OPENDATAHUB_MAP_URLS`
+ * names the map servers of an app that shows a map, `OPENDATAHUB_CONNECT_URLS` other origins it
+ * fetches from, such as the live feeds of the catalog.
+ */
 export function renderCspFromEnv(env: Env): string {
-  return cspInclude(parseEnv(env).config)
+  return cspInclude(parseEnv(env).config, {
+    mapUrls: list(env[mapUrlsName]),
+    connectUrls: list(env[connectUrlsName]),
+  })
 }
 
 /**

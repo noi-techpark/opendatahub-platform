@@ -14,13 +14,34 @@ function originOf(url: string): string {
   return value
 }
 
+// `https://*.opendatahub.com` names every subdomain; the wildcard is taken out for the parsing and
+// put back, so what is left is validated like any origin.
+function connectOriginOf(url: string): string {
+  const wildcard = /^(https?:\/\/)\*\./.exec(url)
+  if (!wildcard) return originOf(url)
+  const origin = originOf(url.replace('*.', ''))
+  return origin.replace('://', '://*.')
+}
+
+export interface CspOptions {
+  /** Origins the page may also fetch from, such as `https://*.opendatahub.com` for live feeds. */
+  connectUrls?: string[]
+  /** URLs of the map style and tile servers an app with a map reads from, such as `https://tiles.example`. */
+  mapUrls?: string[]
+}
+
 /**
  * The Content-Security-Policy of an app: its own files only, and the APIs, Keycloak and IAM it
  * talks to. The values come from the validated config, so one image serves every environment.
+ * An app with a map also names its map servers, for data and images, and may start map workers
+ * from blobs.
  */
 export function contentSecurityPolicy(
   config: Pick<AppConfig, 'catalogApiUrl' | 'iamUrl' | 'keycloak'>,
+  options: CspOptions = {},
 ): string {
+  const mapOrigins = [...new Set((options.mapUrls ?? []).map(originOf))]
+  const connectOrigins = (options.connectUrls ?? []).map(connectOriginOf)
   const keycloak = originOf(config.keycloak.url)
   const connect = [
     ...new Set([
@@ -28,14 +49,18 @@ export function contentSecurityPolicy(
       originOf(config.iamUrl),
       keycloak,
       originOf(config.catalogApiUrl),
+      ...mapOrigins,
+      ...connectOrigins,
     ]),
   ]
+  const map = mapOrigins.length > 0
   return [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
     `connect-src ${connect.join(' ')}`,
-    "img-src 'self' data:",
+    `img-src 'self' data:${map ? ` blob: ${mapOrigins.join(' ')}` : ''}`,
+    ...(map ? ["worker-src 'self' blob:"] : []),
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -47,6 +72,7 @@ export function contentSecurityPolicy(
 /** An nginx include that adds the policy to every response of the location that includes it. */
 export function cspInclude(
   config: Pick<AppConfig, 'catalogApiUrl' | 'iamUrl' | 'keycloak'>,
+  options: CspOptions = {},
 ): string {
-  return `add_header Content-Security-Policy "${contentSecurityPolicy(config)}" always;\n`
+  return `add_header Content-Security-Policy "${contentSecurityPolicy(config, options)}" always;\n`
 }

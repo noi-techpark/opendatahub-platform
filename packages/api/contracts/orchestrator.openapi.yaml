@@ -22,13 +22,11 @@ info:
     W3C trace context (`traceparent`) in their AMQP headers. Step workers ack on receipt.
 
 
-    Authentication: a bearer token, either a static token from `CATALOG_TOKENS` (local
-    deployment, agents) or a Keycloak access token. Engine operations name the role they need in
-    `x-required-role`; roles are cumulative (`pipeline-author` includes `pipeline-operator`, which
-    includes `pipeline-viewer`). A static `human` token holds every role; a static `automation`
-    token holds none. A deployment configures the backoffice for one kind of session: Keycloak
-    when `KEYCLOAK_ISSUER_URL` is set, static tokens otherwise (local development); metadata-api
-    accepts the same Keycloak tokens for catalog writes (ADR 0028). Errors are RFC 9457 problem documents (`application/problem+json`). Times
+    Authentication: an IAM bearer token (see the `iamBearer` scheme): a Keycloak session token or
+    a personal API token sent through the edge, or a machine's JWT from IAM. Engine operations name
+    the role they need in `x-required-role`; roles are cumulative (`pipeline-author` includes
+    `pipeline-operator`, which includes `pipeline-viewer`). A token without a pipeline role holds
+    none. metadata-api accepts the same JWTs for catalog writes (ADR 0031). Errors are RFC 9457 problem documents (`application/problem+json`). Times
     are RFC 3339 UTC.
   license:
     name: AGPL-3.0-or-later
@@ -54,8 +52,7 @@ tags:
   - name: export
     description: Export and import of flows, scripts and bindings.
 security:
-  - bearerAuth: []
-  - keycloak: []
+  - iamBearer: []
 paths:
   /orchestrator/steps:
     get:
@@ -2681,22 +2678,19 @@ paths:
           $ref: '#/components/responses/ScriptCheckUnavailable'
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      description: >-
-        Static token from `CATALOG_TOKENS`, mapped to a writer kind and a writer name. A `human`
-        token holds every engine role (narrowed by `ENGINE_TOKEN_ROLES`); an `automation` token
-        holds none and gets 403.
-    keycloak:
+    iamBearer:
       type: http
       scheme: bearer
       bearerFormat: JWT
       description: >-
-        Keycloak access token of the OpenDataHub realm, audience `opendatahub-catalog`. The roles
-        are the client roles `pipeline-viewer`, `pipeline-operator` and `pipeline-author` of that
-        client. The writer is `preferred_username`; a service account (client credentials) is
-        writer kind `automation`, a user `human`.
+        An IAM JWT for the audience `opendatahub-catalog`, the only credential the API accepts. Send
+        a Keycloak access token of the realm `noi` or a personal API token (`odh_pat_...`) to the
+        catalog host and IAM's edge hook swaps it for the JWT; a machine gets the JWT from IAM's
+        `POST /v1/token` (client credentials) and may send it directly. The roles are the client
+        roles `pipeline-viewer`, `pipeline-operator` and `pipeline-author` of `opendatahub-catalog`
+        in the token. The writer is `preferred_username` for a user or personal API token (`human`)
+        and the client id for a machine (`automation`); a token without the role an operation needs
+        gets 403.
   parameters:
     FlowNamePath:
       name: flow

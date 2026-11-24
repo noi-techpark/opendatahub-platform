@@ -1,0 +1,262 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// The design system's checkbox is a visually hidden input under its label, so a person clicks the label.
+const tick = (page: Page, name: RegExp | string) =>
+  page.locator('label', { hasText: name }).click()
+
+const dottedId = 'parking-stations.inventory'
+
+test.describe('discovery on the local ecosystem', () => {
+  test('home sends a search to the datasets page', async ({ page }) => {
+    await page.goto('/')
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Real data/ }),
+    ).toBeVisible()
+    await expect(page.getByText(/\d+ datasets on mobility/)).toBeVisible()
+    await page
+      .getByRole('searchbox')
+      .or(page.getByRole('textbox'))
+      .first()
+      .fill('parking')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/datasets\?q=parking/)
+    await expect(
+      page.getByRole('link', { name: 'Parking stations' }),
+    ).toBeVisible()
+  })
+
+  test('a topic link opens the search with that text', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Hiking trails' }).click()
+    await expect(page).toHaveURL(/q=hiking/)
+    await expect(
+      page.getByRole('link', { name: 'Hiking trails' }),
+    ).toBeVisible()
+  })
+
+  test('search narrows by category, sorts and clears its filters', async ({
+    page,
+  }) => {
+    await page.goto('/datasets?category=mobility')
+    await expect(page.getByText(/^\d+ datasets$/)).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Parking stations' }),
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Accommodation' })).toHaveCount(
+      0,
+    )
+    await expect(
+      page.getByRole('group', { name: 'Active filters' }),
+    ).toContainText('Mobility')
+
+    await page.getByLabel('Sort by').selectOption('modified')
+    await expect(page).toHaveURL(/sort=modified/)
+
+    await tick(page, 'OpenDataHub time series')
+    await expect(page).toHaveURL(/standard=opendatahub-timeseries/)
+    await expect(page.getByRole('link', { name: 'Air quality' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Clear all' }).click()
+    await expect(page).not.toHaveURL(/category=|standard=/)
+    await expect(page).toHaveURL(/sort=modified/)
+  })
+
+  test('sorting by name lists the datasets alphabetically', async ({
+    page,
+  }) => {
+    await page.goto('/datasets?sort=title')
+    await expect(page.locator('article h3').first()).toBeVisible()
+    const titles = await page.locator('article h3').allInnerTexts()
+    expect(titles.length).toBeGreaterThan(5)
+    const sorted = [...titles].sort((a, b) =>
+      a.localeCompare(b, 'en', { sensitivity: 'base' }),
+    )
+    expect(titles).toEqual(sorted)
+  })
+
+  test('the lifecycle and data type filters reach the API', async ({
+    page,
+  }) => {
+    await page.goto('/datasets')
+    const request = page.waitForRequest(
+      (r) =>
+        r.url().includes('/v1/datasets') && r.url().includes('lifecycle=beta'),
+    )
+    await tick(page, 'R&D')
+    await request
+    await expect(page.getByText('No dataset matches')).toBeVisible()
+    await page.getByRole('button', { name: 'Clear filters' }).click()
+    await expect(page.getByText(/^\d+ datasets$/)).toBeVisible()
+  })
+
+  test('paginates through the results', async ({ page }) => {
+    await page.goto('/datasets')
+    await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
+    await page.getByRole('button', { name: 'Next page' }).click()
+    await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
+    await page.getByRole('button', { name: 'Previous page' }).click()
+    await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
+  })
+
+  test('the geospatial filter works with a typed area, without a pointer', async ({
+    page,
+  }) => {
+    await page.goto('/datasets')
+    await page.getByRole('button', { name: 'Filter by area' }).click()
+    const dialog = page.getByRole('dialog')
+    // The map attaches its drawing when its style has loaded and then redraws the area, so a
+    // value typed before that is replaced; wait for the map to settle.
+    await expect(dialog.locator('canvas').first()).toBeVisible()
+    await page
+      .waitForLoadState('networkidle', { timeout: 8000 })
+      .catch(() => {})
+    await dialog.getByText('Enter coordinates').click()
+    await dialog.getByLabel('West').fill('11.2')
+    await dialog.getByLabel('South').fill('46.4')
+    await dialog.getByLabel('East').fill('11.6')
+    await dialog.getByLabel('North').fill('46.6')
+    await dialog.getByRole('button', { name: 'Set area' }).click()
+    await dialog
+      .getByRole('button', { name: 'Show datasets in this area' })
+      .click()
+    await expect(dialog).toBeHidden()
+    await expect(page).toHaveURL(/shape=/)
+    await expect(
+      page.getByRole('group', { name: 'Active filters' }),
+    ).toContainText('Area: 11.20, 46.40, 11.60, 46.60')
+    await expect(page.getByText(/^\d+ datasets?$/)).toBeVisible()
+    await page.getByRole('button', { name: /Remove filter: Area/ }).click()
+    await expect(page).not.toHaveURL(/shape=/)
+  })
+
+  test('the geospatial yes and no switch filters by extent', async ({
+    page,
+  }) => {
+    await page.goto('/datasets')
+    await page.getByRole('button', { name: 'Yes', exact: true }).click()
+    await expect(page).toHaveURL(/geospatial=true/)
+    await expect(
+      page.getByRole('group', { name: 'Active filters' }),
+    ).toContainText('Geospatial: Yes')
+  })
+
+  test('a dataset page lists its distributions, services and coverage', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/parking-stations')
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Parking stations' }),
+    ).toBeVisible()
+    await expect(page.getByText('Time series').first()).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Distributions' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Parking stations, inventory' }).first(),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Data services' }),
+    ).toBeVisible()
+    await expect(page.getByText('Geographic coverage')).toBeVisible()
+
+    await page.getByRole('radio', { name: 'Realtime' }).click()
+    await expect(
+      page.getByRole('link', { name: 'Parking stations, inventory' }),
+    ).toHaveCount(0)
+  })
+
+  test('an unknown dataset says so', async ({ page }) => {
+    await page.goto('/datasets/no-such-dataset')
+    await expect(page.getByText('Dataset not found')).toBeVisible()
+  })
+
+  test('a distribution with a dotted id opens by deep link, with its tabs', async ({
+    page,
+  }) => {
+    await page.goto(`/distributions/${dottedId}`)
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Parking stations, inventory',
+      }),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/Reachable|Not checked yet|Unreachable/),
+    ).toBeVisible()
+    await expect(page.getByText('Records')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(page.getByRole('link', { name: 'Live sample' })).toHaveCount(0)
+
+    await page.getByRole('link', { name: 'Schema' }).click()
+    await expect(page).toHaveURL(new RegExp(`${dottedId}/schema$`))
+    await expect(page.getByRole('heading', { name: 'Schema' })).toBeVisible()
+    await page.getByLabel('Search fields').fill('capacity')
+    await expect(
+      page.getByRole('cell', { name: /capacity/ }).first(),
+    ).toBeVisible()
+    await page.getByLabel('Search fields').fill('zzzz-no-field')
+    await expect(page.getByText(/No field matches/)).toBeVisible()
+  })
+
+  test('the live sample reads the feed from the browser', async ({ page }) => {
+    const id = 'sta-public-transport.gtfs-rt-vehicle-positions-json'
+    await page.route('https://gtfs.api.opendatahub.com/**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          header: { gtfs_realtime_version: '2.0' },
+          entity: [{ id: 'bus-1' }, { id: 'bus-2' }],
+        }),
+      }),
+    )
+    await page.goto(`/distributions/${id}/live`)
+    await expect(
+      page.getByRole('heading', { name: 'Live sample' }),
+    ).toBeVisible()
+    await expect(page.getByText('"id": "bus-1"')).toBeVisible()
+    await expect(page.getByTestId('live-updated')).toBeVisible()
+  })
+
+  test('a tab that does not apply falls back to the overview', async ({
+    page,
+  }) => {
+    await page.goto(`/distributions/${dottedId}/live`)
+    await expect(page).toHaveURL(new RegExp(`${dottedId}$`))
+  })
+
+  test('an archive distribution is not an archived one: nature and lifecycle differ', async ({
+    page,
+  }) => {
+    await page.goto('/datasets?nature=archive')
+    await expect(
+      page.getByRole('group', { name: 'Active filters' }),
+    ).toContainText('Archive')
+    await expect(
+      page.getByRole('group', { name: 'Active filters' }),
+    ).not.toContainText('Archived')
+  })
+
+  test('the language switch translates the page and the catalog texts', async ({
+    page,
+  }) => {
+    await page.goto('/datasets')
+    await page.getByLabel('Language').selectOption('de')
+    await expect(page.getByRole('heading', { name: 'Kategorie' })).toBeVisible()
+    await expect(page.getByText(/\d+ Datensätze/)).toBeVisible()
+    await page.getByLabel('Sprache').selectOption('en')
+    await expect(page.getByRole('heading', { name: 'Category' })).toBeVisible()
+  })
+
+  test('is anonymous: no sign-in is asked, the shell offers one', async ({
+    page,
+  }) => {
+    await page.goto('/datasets')
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+    await expect(page).toHaveURL(/\/datasets$/)
+  })
+})

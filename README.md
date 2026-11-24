@@ -4,10 +4,10 @@ The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run 
 
 | Path                         | Holds                                                                | Status                             |
 | ---------------------------- | -------------------------------------------------------------------- | ---------------------------------- |
-| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | planned, step 6                    |
+| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | here (iteration 1)                 |
 | `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (frame, overview placeholder) |
 | `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | planned, step 6                    |
-| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | planned, step 6                    |
+| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | here                               |
 | `packages/config`            | runtime `config.js`, its validation, environment badge               | here                               |
 | `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                               |
 | `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings   | here                               |
@@ -16,7 +16,7 @@ The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run 
 | `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages     | here                               |
 | `packages/ui-shell`          | connects the design system's app shell to session, identity and i18n | here                               |
 | `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text   | here                               |
-| `packages/catalog-ui`        | catalog views and composables shared by the apps                     | planned, step 6                    |
+| `packages/catalog-ui`        | the catalog's data layer for the apps                                | here                               |
 | `packages/widgets`           | the dashboard widget library                                         | planned, step 9                    |
 | `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx     | here                               |
 
@@ -51,7 +51,7 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 | http://auth.localhost:8800/auth  | Keycloak, realm `noi` (admin console: `admin` / `admin`, dev only)        |
 | http://account.localhost:8800    | IAM and its account console                                               |
 | http://catalog.localhost:8800    | the catalog API through the edge (answers 502 until the catalog is wired) |
-| http://discovery.localhost:8800  | the public catalog (placeholder until its app exists)                     |
+| http://discovery.localhost:8800  | the public catalog (image built from `apps/discovery`)                    |
 | http://console.localhost:8800    | the console app (image built from `apps/console`)                         |
 | http://backoffice.localhost:8800 | the backoffice (placeholder)                                              |
 
@@ -73,7 +73,7 @@ make check                # all of the above plus the realm test
 ```
 
 An app runs in the dev server with `pnpm --filter @opendatahub/console dev` (port 5182, which the
-realm's redirect URIs allow). `/config.js` is served from the `OPENDATAHUB_*` values of the app's
+realm's redirect URIs allow; discovery is on 5181, `pnpm --filter @opendatahub/discovery dev`). `/config.js` is served from the `OPENDATAHUB_*` values of the app's
 `.env`, which point at the local ecosystem; `.env.local` overrides them. Browsers
 for the Playwright specs come with `pnpm --filter @opendatahub/console exec playwright install chromium`.
 
@@ -107,6 +107,13 @@ configuration only; the chart has no defaults for an app, so a values file witho
 host or the environment fails to render. `.github/workflows/frontends.yml` checks, builds the image
 on `main` and deploys it to test; `prod` promotes the image `main` built for that commit and never
 builds. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
+
+Two optional variables widen the Content-Security-Policy of an app image beyond its APIs, each a
+comma-separated list of origins: `OPENDATAHUB_MAP_URLS` for the map style and tile servers of an app
+with a map (adds them to `connect-src` and `img-src`, and allows blob workers), and
+`OPENDATAHUB_CONNECT_URLS` for other origins it fetches from, which may start with `*.` (discovery
+reads live feeds of `https://*.opendatahub.com`). `OPENDATAHUB_INDEXABLE=true` in the values of
+production lets discovery, the only app that is indexed, say so in its `robots.txt`.
 
 Per-environment values (API URLs, Keycloak URL, realm, client, badge, robots) come from
 `/config.js`, generated at container start; apps never read `import.meta.env` for them.
@@ -177,6 +184,29 @@ sidebar) and `access` (`/v1/me/access`, the roles per API client). `hasRole(clie
 the latter, never the Keycloak token. `createIdentity({ session, config })` binds it to the
 session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 `@opendatahub/identity/vue`.
+
+**`@opendatahub/catalog-ui`.** What the apps share of the catalog, on the generated client of
+`@opendatahub/api`. `@opendatahub/catalog-ui` is framework-free and tested: the search state and its
+URL (`parseSearch`, `toQuery`, `toRequest`: text, category, standard, nature, lifecycle, licence,
+access, time coverage, geospatial, drawn shape and sort), shape simplification for the URL, text in the
+chosen language, formatting, the tool links, the live-feed rule, the schema rows and the problem
+errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch` with its pages,
+`useSearchState` on the router, `useDataset`, `useDistribution`, `useSchema`, `useParts`, `useTools`,
+`useLiveFeed`); `app.use(catalogPlugin(createCatalogClient(config)))` installs them. The search is
+read anonymously.
+
+**Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: home, search with its filters, sort
+and pagination (`/datasets?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=`),
+dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/live`) pages. Texts
+are the `discovery` area of `@opendatahub/i18n`. The area filter loads the map only when its dialog
+opens.
+
+**`@opendatahub/search-element`.** The element `<odh-search>` for the Hugo site, one ES module
+(`pnpm --filter @opendatahub/search-element build`, then `dist/odh-search.js`, with `dist/demo.html`).
+Attributes: `discovery-url` (an http or https URL, default `https://discovery.opendatahub.com`); it
+speaks the language of its `lang` attribute or of the page. It sends the visitor to
+`<discovery-url>/datasets?q=&category=`; the page may take over by cancelling the `odh-search` event
+(`detail.url`). The website copies the file into its own assets, so no CORS or image is involved.
 
 **`@opendatahub/ui-shell`.** The connector between the design system's app shell and the platform.
 Everything you see lives in `@odh/design-system` (`AppShell`, `EnvironmentTag`, `UserMenu`,

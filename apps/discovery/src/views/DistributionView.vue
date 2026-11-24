@@ -1,0 +1,266 @@
+<script setup lang="ts">
+import {
+  Breadcrumb,
+  Button,
+  CopyButton,
+  DistributionHeader,
+  EmptyState,
+  Tag,
+  container,
+  type SiblingDistribution,
+  type TabNavItem,
+} from '@odh/design-system'
+import {
+  isArchived,
+  isNotFound,
+  labelIn,
+  liveFeed,
+  localized,
+  providerLicenses,
+  sortDistributions,
+  summarize,
+  toolsFor,
+} from '@opendatahub/catalog-ui'
+import {
+  useDataset,
+  useDistribution,
+  useParts,
+  useSchema,
+  useTools,
+} from '@opendatahub/catalog-ui/vue'
+import { useMessages } from '@opendatahub/i18n/vue'
+import { computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import QueryState from '../components/QueryState.vue'
+import LiveTab from '../components/distribution/LiveTab.vue'
+import OverviewTab from '../components/distribution/OverviewTab.vue'
+import SchemaTab from '../components/distribution/SchemaTab.vue'
+import { lifecycleTones } from '../components/presentation.ts'
+import { useContentLanguage } from '../composables/use-content-language.ts'
+import { useLabels } from '../composables/use-labels.ts'
+import { usePageTitle } from '../composables/use-page-title.ts'
+
+type TabName = 'overview' | 'schema' | 'live'
+
+const { t } = useMessages()
+const { lang, date } = useContentLanguage()
+const labels = useLabels()
+const route = useRoute()
+const router = useRouter()
+
+const id = computed(() => String(route.params.id))
+const distribution = useDistribution(id)
+const datasetId = computed(() => distribution.data.value?.datasetId ?? '')
+const dataset = useDataset(
+  datasetId,
+  computed(() => datasetId.value !== ''),
+)
+const schema = useSchema(id)
+const tools = useTools()
+const item = computed(() => distribution.data.value)
+const isArchive = computed(() => item.value?.nature === 'archive')
+const parts = useParts(id, isArchive)
+
+const missing = computed(() => isNotFound(distribution.error.value))
+const text = computed(() =>
+  item.value ? localized(item.value.detail, lang.value) : undefined,
+)
+usePageTitle(() => text.value?.title)
+
+const live = computed(() => (item.value ? liveFeed(item.value) : undefined))
+const requested = computed(() => (route.meta.tab as TabName) ?? 'overview')
+const available = computed<TabName[]>(() => [
+  'overview',
+  ...(schema.data.value ? (['schema'] as const) : []),
+  ...(live.value ? (['live'] as const) : []),
+])
+const ready = computed(
+  () => item.value !== undefined && !schema.isPending.value,
+)
+const active = computed<TabName>(() =>
+  available.value.includes(requested.value) ? requested.value : 'overview',
+)
+
+const base = computed(() => `/distributions/${encodeURIComponent(id.value)}`)
+
+// A tab that does not apply to this distribution sends the person to its overview.
+watch([ready, requested, available], () => {
+  if (ready.value && !available.value.includes(requested.value)) {
+    void router.replace({ path: base.value })
+  }
+})
+
+const tabs = computed<TabNavItem[]>(() =>
+  available.value.map((name) => ({
+    label: t(`discovery.distribution.tabs.${name}`),
+    href: name === 'overview' ? base.value : `${base.value}/${name}`,
+    current: name === active.value,
+  })),
+)
+
+const siblings = computed(() =>
+  sortDistributions(dataset.data.value?.distributions ?? [], lang.value),
+)
+const siblingLinks = computed<SiblingDistribution[]>(() =>
+  siblings.value.map((sibling) => ({
+    label: labelIn(sibling.title, lang.value) ?? sibling.id,
+    href: `/distributions/${encodeURIComponent(sibling.id)}`,
+    aside: labels.nature(sibling.nature),
+    current: sibling.id === id.value,
+  })),
+)
+const datasetTitle = computed(() =>
+  dataset.data.value
+    ? localized(dataset.data.value.detail, lang.value).title
+    : datasetId.value,
+)
+const datasetHref = computed(
+  () => `/datasets/${encodeURIComponent(datasetId.value)}`,
+)
+
+const service = computed(() =>
+  dataset.data.value?.dataServices.find(
+    (entry) => entry.id === item.value?.accessService,
+  ),
+)
+
+const standardText = computed(() => {
+  const standard = item.value?.standard
+  if (!standard) return ''
+  return [labels.standard(standard.name), standard.version, standard.entity]
+    .filter(Boolean)
+    .join(' · ')
+})
+const closed = computed(
+  () => item.value?.providers.some((provider) => provider.closed) ?? false,
+)
+const providers = computed(() =>
+  summarize(item.value?.providers.map((provider) => provider.name) ?? [], 3),
+)
+const licenses = computed(() => providerLicenses(item.value?.providers ?? []))
+const toolLinks = computed(() =>
+  item.value ? toolsFor(tools.data.value ?? [], item.value) : [],
+)
+const partItems = computed(
+  () => parts.data.value?.pages.flatMap((page) => page.items) ?? [],
+)
+</script>
+
+<template>
+  <main :class="[container, 'py-6 sm:py-8']">
+    <EmptyState v-if="missing">
+      <p class="text-heading font-bold">
+        {{ t('discovery.distribution.notFoundTitle') }}
+      </p>
+      <p>{{ t('discovery.distribution.notFoundBody') }}</p>
+      <template #action>
+        <Button href="/datasets">{{ t('discovery.notFound.back') }}</Button>
+      </template>
+    </EmptyState>
+    <QueryState
+      v-else-if="!item"
+      :loading="distribution.isPending.value"
+      :error="distribution.error.value"
+      @retry="distribution.refetch()"
+    />
+    <template v-else-if="text">
+      <DistributionHeader
+        :title="text.title"
+        :description="text.description"
+        :dataset-title="datasetTitle"
+        :dataset-href="datasetHref"
+        :siblings="siblingLinks.length > 1 ? siblingLinks : []"
+        :siblings-label="
+          t('discovery.distribution.siblings', { count: siblingLinks.length })
+        "
+        :tabs="tabs"
+        :tabs-label="t('discovery.distribution.tabsLabel')"
+        :actions-note="t('discovery.distribution.actionsNote')"
+      >
+        <template #breadcrumb>
+          <Breadcrumb
+            size="sm"
+            :label="t('discovery.distribution.breadcrumb')"
+            :items="[
+              { label: t('discovery.nav.datasets'), href: '/datasets' },
+              { label: datasetTitle, href: datasetHref },
+              { label: text.title },
+            ]"
+          />
+        </template>
+        <template #badges>
+          <Tag tone="dark">{{ t('discovery.distribution.badge') }}</Tag>
+          <Tag tone="muted">{{ standardText }}</Tag>
+          <Tag tone="plain">{{ labels.nature(item.nature) }}</Tag>
+          <Tag :tone="lifecycleTones[item.lifecycle]">
+            {{
+              labels.lifecycle(isArchived(item) ? 'retired' : item.lifecycle)
+            }}
+          </Tag>
+          <Tag :tone="closed ? 'warning' : 'success'">
+            {{
+              closed ? t('discovery.access.closed') : t('discovery.access.open')
+            }}
+          </Tag>
+        </template>
+        <template #meta>
+          <span v-if="item.enhancement.modified">
+            {{
+              t('discovery.distribution.updated', {
+                date: date(item.enhancement.modified),
+              })
+            }}
+          </span>
+          <span v-if="providers.shown.length">
+            · {{ providers.shown.join(', ')
+            }}<template v-if="providers.more"> +{{ providers.more }}</template>
+          </span>
+          <span v-if="licenses.length"> · {{ licenses.join(', ') }}</span>
+        </template>
+        <template #actions>
+          <div class="flex flex-wrap items-center gap-2">
+            <Button variant="primary" :href="item.accessURL">
+              {{ t('discovery.distribution.download') }}
+            </Button>
+            <CopyButton
+              variant="secondary"
+              :value="item.accessURL"
+              :label="t('discovery.distribution.copyUrl')"
+              :copied-label="t('discovery.distribution.copied')"
+              :failed-label="t('discovery.distribution.copyFailed')"
+            />
+            <Button
+              v-for="entry in toolLinks"
+              :key="entry.tool.id"
+              :href="entry.href"
+            >
+              {{ localized(entry.tool.detail, lang).title }}
+            </Button>
+          </div>
+        </template>
+      </DistributionHeader>
+
+      <div class="mt-6 sm:mt-8">
+        <OverviewTab
+          v-if="active === 'overview'"
+          :distribution="item"
+          :siblings="siblings"
+          :service="service"
+          :parts="partItems"
+          :has-more-parts="Boolean(parts.hasNextPage.value)"
+          :loading-parts="parts.isFetchingNextPage.value"
+          @more-parts="parts.fetchNextPage()"
+        />
+        <SchemaTab
+          v-else-if="active === 'schema' && schema.data.value"
+          :schema="schema.data.value"
+        />
+        <LiveTab
+          v-else-if="active === 'live' && live"
+          :key="item.id"
+          :feed="live"
+        />
+      </div>
+    </template>
+  </main>
+</template>
