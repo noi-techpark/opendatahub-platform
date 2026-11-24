@@ -1,18 +1,87 @@
 <script setup lang="ts">
-import { Button, PageHeader, Panel, SmartLink } from '@odh/design-system'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { Button, PageHeader, SmartLink, TokenRow } from '@odh/design-system'
+import { useLocale, useMessages } from '@opendatahub/i18n/vue'
+import { computed } from 'vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
-import RoleTags from '../components/RoleTags.vue'
 import { useOverview } from '../composables/use-overview.ts'
+import { useTokens } from '../composables/use-tokens.ts'
+import { daysBetween, formatMonth } from '../format/dates.ts'
+import { descriptionOf } from '../format/description.ts'
+import { wordmarkOf } from '../format/wordmark.ts'
+import {
+  eyebrowClass,
+  linkClass,
+  panelClass,
+  underlinedLinkClass,
+} from '../ui/classes.ts'
+import type { ApiToken } from '@opendatahub/api'
 
 const { t } = useMessages()
+const locale = useLocale()
 const overview = useOverview()
+const tokens = useTokens()
 
-const linkClass =
-  'font-bold text-ink underline underline-offset-2 hover:text-ink-muted'
+const hostOf = (url: string): string => new URL(url).host
 
-function hostOf(url: string): string {
-  return new URL(url).host
+const accessSummary = computed(() => {
+  const apis = overview.access.value
+  const roleCount = apis.reduce((sum, api) => sum + api.roles.length, 0)
+  return {
+    count: apis.length,
+    kpi:
+      apis.length === 0
+        ? t('console.overview.access.none')
+        : apis.length === 1
+          ? t('console.overview.access.apisOne')
+          : t('console.overview.access.apis', { count: apis.length }),
+    roles:
+      roleCount === 1
+        ? t('console.overview.access.rolesOne')
+        : t('console.overview.access.roles', { count: roleCount }),
+  }
+})
+
+const listedTokens = computed(() =>
+  tokens.tokens.value.slice(0, 5).map((token) => ({
+    id: token.id,
+    name: token.name,
+    ...expiryOf(token),
+  })),
+)
+
+function expiryOf(token: ApiToken): {
+  meta: string
+  tone: 'default' | 'danger'
+} {
+  const none = {
+    meta: t('console.overview.tokens.expires.noExpiry'),
+    tone: 'default' as const,
+  }
+  if (token.expired) {
+    return {
+      meta: t('console.overview.tokens.expires.expired'),
+      tone: 'danger',
+    }
+  }
+  if (!token.expiresAt) return none
+  const end = new Date(token.expiresAt)
+  const days = daysBetween(new Date(), end)
+  if (days <= 1) {
+    return {
+      meta: t('console.overview.tokens.expires.tomorrow'),
+      tone: 'danger',
+    }
+  }
+  if (days <= 14) {
+    return {
+      meta: t('console.overview.tokens.expires.inDays', { days }),
+      tone: 'danger',
+    }
+  }
+  return {
+    meta: t('console.overview.tokens.expires.on', { date: formatMonth(end) }),
+    tone: 'default',
+  }
 }
 </script>
 
@@ -20,8 +89,9 @@ function hostOf(url: string): string {
   <div class="flex flex-col gap-8">
     <template v-if="overview.signedIn.value">
       <PageHeader
-        :title="t('console.overview.greeting', { name: overview.name.value })"
-        :description="t('console.overview.description')"
+        :title="
+          t('console.overview.welcome', { name: overview.firstName.value })
+        "
       />
 
       <ErrorNotice
@@ -30,106 +100,129 @@ function hostOf(url: string): string {
         @retry="overview.reload"
       />
 
-      <section aria-labelledby="tools-heading" class="flex flex-col gap-4">
-        <h2 id="tools-heading" class="text-title-md">
-          {{ t('console.overview.tools') }}
-        </h2>
-        <ul v-if="overview.tools.value.length > 0" class="flex flex-wrap gap-4">
-          <li
-            v-for="tool in overview.tools.value"
-            :key="tool.id"
-            class="border-line bg-surface rounded-control flex flex-col items-start gap-2 border p-4"
-          >
-            <Button variant="primary" :href="tool.url">{{ tool.label }}</Button>
-            <span class="text-body-sm text-ink-muted">{{
-              hostOf(tool.url)
-            }}</span>
-          </li>
-        </ul>
-        <p
-          v-else-if="overview.toolsReady.value"
-          class="text-body-lg text-ink-muted"
-        >
-          {{ t('console.overview.noTools') }}
-        </p>
-        <p
-          v-else-if="!overview.failed.value"
-          class="text-ink-muted"
-          role="status"
-        >
-          {{ t('common.loading') }}
-        </p>
-      </section>
-
-      <section aria-labelledby="access-heading" class="flex flex-col gap-4">
-        <div>
-          <h2 id="access-heading" class="text-title-md">
-            {{ t('console.overview.access.title') }}
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section aria-labelledby="my-tools">
+          <h2 id="my-tools" :class="eyebrowClass">
+            {{ t('console.overview.tools.heading') }}
           </h2>
-          <p class="text-body text-ink-muted mt-1">
-            {{ t('console.overview.access.description') }}
-          </p>
-        </div>
-        <ul
-          v-if="overview.access.value.length > 0"
-          class="grid gap-4 sm:grid-cols-2"
-        >
-          <li v-for="api in overview.access.value" :key="api.clientId">
-            <Panel :title="api.label" :heading-level="3">
-              <RoleTags
-                :roles="api.roles.map((role) => role.name)"
-                :inherited="
-                  api.roles
-                    .filter((role) => role.inherited)
-                    .map((role) => role.name)
-                "
-                :inherited-title="t('console.overview.access.inherited')"
-              />
-            </Panel>
-          </li>
-        </ul>
-        <p
-          v-else-if="overview.accessReady.value"
-          class="text-body-lg text-ink-muted"
-        >
-          {{ t('console.overview.access.empty') }}
-          <SmartLink
-            v-if="overview.isNewcomer.value"
-            href="/first-access"
-            :class="linkClass"
+          <ul
+            v-if="overview.tools.value.length > 0"
+            class="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-2"
           >
-            {{ t('console.overview.account.firstAccess') }}
-          </SmartLink>
-        </p>
-      </section>
-
-      <section aria-labelledby="account-heading" class="flex flex-col gap-4">
-        <h2 id="account-heading" class="text-title-md">
-          {{ t('console.overview.account.title') }}
-        </h2>
-        <ul class="grid gap-4 sm:grid-cols-2">
-          <li>
-            <Panel>
-              <SmartLink href="/settings" :class="linkClass">{{
-                t('console.overview.account.settings')
-              }}</SmartLink>
-              <p class="text-body text-ink-muted mt-1">
-                {{ t('console.overview.account.settingsBody') }}
+            <li
+              v-for="tool in overview.tools.value"
+              :key="tool.id"
+              :class="[panelClass, 'flex flex-col gap-3.5 p-[23px]']"
+            >
+              <span
+                class="border-primary text-eyebrow-lg inline-block w-fit border-2 px-2 py-1 uppercase leading-none"
+              >
+                <span
+                  v-for="line in wordmarkOf(tool.label)"
+                  :key="line"
+                  class="block"
+                  >{{ line }}</span
+                >
+              </span>
+              <p class="text-ui text-ink-muted">
+                {{
+                  descriptionOf(tool.description, locale.current.value) ??
+                  hostOf(tool.url)
+                }}
               </p>
-            </Panel>
-          </li>
-          <li>
-            <Panel>
-              <SmartLink href="/tokens" :class="linkClass">{{
-                t('console.overview.account.tokens')
-              }}</SmartLink>
-              <p class="text-body text-ink-muted mt-1">
-                {{ t('console.overview.account.tokensBody') }}
-              </p>
-            </Panel>
-          </li>
-        </ul>
-      </section>
+              <div
+                class="mt-auto flex flex-wrap items-center justify-end gap-3 pt-1"
+              >
+                <Button
+                  variant="primary"
+                  :href="tool.url"
+                  :aria-label="`${t('console.overview.tools.open')} ${tool.label}`"
+                >
+                  {{ t('console.overview.tools.open') }} ↗
+                </Button>
+              </div>
+            </li>
+          </ul>
+          <p
+            v-else-if="overview.toolsReady.value"
+            class="text-body-lg text-ink-muted mt-3"
+          >
+            {{ t('console.overview.tools.empty') }}
+          </p>
+          <p
+            v-else-if="!overview.failed.value"
+            class="text-ink-muted mt-3"
+            role="status"
+          >
+            {{ t('common.loading') }}
+          </p>
+        </section>
+        <div class="flex min-w-0 flex-col gap-4 lg:mt-8">
+          <section :class="[panelClass, 'p-[21px]']">
+            <h2 class="text-heading">
+              {{ t('console.overview.tokens.title') }}
+            </h2>
+            <ErrorNotice
+              v-if="tokens.status.value === 'error'"
+              class="mt-3"
+              :message="t('console.overview.tokens.loadFailed')"
+              @retry="tokens.load"
+            />
+            <p
+              v-else-if="tokens.status.value === 'loading'"
+              class="text-ink-muted mt-3"
+              role="status"
+            >
+              {{ t('common.loading') }}
+            </p>
+            <p
+              v-else-if="listedTokens.length === 0"
+              class="text-body text-ink-muted mt-3.5"
+            >
+              {{ t('console.overview.tokens.empty') }}
+            </p>
+            <ul v-else class="divide-line border-line mt-3.5 divide-y border-y">
+              <li v-for="token in listedTokens" :key="token.id" class="py-2.5">
+                <TokenRow
+                  :name="token.name"
+                  :meta="token.meta"
+                  :meta-tone="token.tone"
+                />
+              </li>
+            </ul>
+            <p class="text-body-sm text-ink-muted mt-3">
+              {{ t('console.overview.tokens.notStored') }}
+            </p>
+            <SmartLink
+              href="/credentials"
+              :class="[linkClass, 'text-body mt-3.5 inline-block']"
+              >{{ t('console.overview.tokens.viewAll') }} →</SmartLink
+            >
+          </section>
+          <section :class="[panelClass, 'p-[21px]']">
+            <p class="text-body-sm text-ink-muted">
+              {{ t('console.overview.access.label') }}
+            </p>
+            <p class="text-body-lg text-ink-muted mt-1.5">
+              <strong class="text-kpi text-ink">{{ accessSummary.kpi }}</strong>
+              <template v-if="accessSummary.count > 0">
+                · {{ accessSummary.roles }}</template
+              >
+            </p>
+            <p class="mt-3.5 flex flex-wrap gap-x-5 gap-y-1">
+              <SmartLink href="/credentials" :class="[linkClass, 'text-body']"
+                >{{ t('console.overview.access.view') }} →</SmartLink
+              >
+              <SmartLink
+                v-if="overview.isNewcomer.value"
+                href="/first-access"
+                :class="[underlinedLinkClass, 'text-body']"
+                >{{ t('console.overview.access.firstAccess') }}</SmartLink
+              >
+            </p>
+          </section>
+        </div>
+      </div>
     </template>
     <PageHeader
       v-else

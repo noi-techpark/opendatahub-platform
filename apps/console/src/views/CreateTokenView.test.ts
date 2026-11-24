@@ -9,7 +9,7 @@ import {
   fakeIam,
   token,
 } from '../../test/support.ts'
-import NewTokenView from './NewTokenView.vue'
+import CreateTokenView from './CreateTokenView.vue'
 
 afterEach(() => {
   localStorage.clear()
@@ -22,12 +22,12 @@ async function view(iam = fakeIam()) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/tokens', component: Empty },
-      { path: '/tokens/new', component: NewTokenView },
+      { path: '/credentials', component: Empty },
+      { path: '/credentials/new', component: CreateTokenView },
     ],
   })
-  await router.push('/tokens/new')
-  const wrapper = mount(NewTokenView, {
+  await router.push('/credentials/new')
+  const wrapper = mount(CreateTokenView, {
     attachTo: document.body,
     global: {
       plugins: [
@@ -43,7 +43,7 @@ async function view(iam = fakeIam()) {
 const fillName = (
   wrapper: Awaited<ReturnType<typeof view>>['wrapper'],
   name: string,
-) => wrapper.get('input[type="text"]').setValue(name)
+) => wrapper.get('input[maxlength="64"]').setValue(name)
 const submit = (wrapper: Awaited<ReturnType<typeof view>>['wrapper']) =>
   wrapper.get('form').trigger('submit')
 const group = (
@@ -54,7 +54,48 @@ const group = (
     .findAll('fieldset')
     .find((fieldset) => fieldset.get('legend').text() === label)!
 
-describe('NewTokenView', () => {
+const choose = (fieldset: ReturnType<typeof group>, value: string) =>
+  fieldset.get(`button[role="radio"][value="${value}"]`).trigger('click')
+
+describe('CreateTokenView', () => {
+  it('has no token type and no presets, which do not exist yet', async () => {
+    const { wrapper } = await view()
+    expect(wrapper.text()).not.toMatch(
+      /token type|presets|read-only|full access|later/i,
+    )
+    expect(wrapper.find('button[role="radio"][disabled]').exists()).toBe(false)
+  })
+
+  it('has the permissions as the section of the page, the summary under it', async () => {
+    const { wrapper } = await view()
+    const panel = wrapper.get('.overflow-hidden')
+    const text = panel.text()
+    expect(text.indexOf('Permissions')).toBeLessThan(
+      text.indexOf('This token will be able to:'),
+    )
+    expect(text.indexOf('This token will be able to:')).toBeLessThan(
+      text.indexOf('Expiration'),
+    )
+  })
+
+  it('lists what the token will be able to do from the roles chosen, inherited ones included', async () => {
+    const { wrapper } = await view()
+    expect(wrapper.text()).toContain('Nothing yet: choose permissions below')
+    await choose(group(wrapper, 'Catalog'), 'some')
+    await group(wrapper, 'Catalog').get('button[aria-pressed]').trigger('click')
+    const text = wrapper.get('.bg-surface-sunken').text()
+    expect(text).toContain('Catalog: catalog-editor')
+    expect(text).toContain('Catalog: catalog-basic (always included)')
+  })
+
+  it('computes the expiration dates of the options', async () => {
+    const { wrapper } = await view()
+    const options = wrapper.findAll('option').map((option) => option.text())
+    expect(options[0]).toMatch(/^30 days · \d\d\.\d\d\.\d{4}$/)
+    expect(options[2]).toMatch(/^1 year · \d\d\.\d\d\.\d{4}$/)
+    expect(options[3]).toBe('No expiry')
+  })
+
   it('offers every API IAM lists, with the roles the person may pick', async () => {
     const { wrapper } = await view()
     const legends = wrapper.findAll('legend').map((legend) => legend.text())
@@ -79,7 +120,7 @@ describe('NewTokenView', () => {
   it('asks for a role when the person chose to pick them', async () => {
     const { wrapper, iam } = await view()
     await fillName(wrapper, 'ci')
-    await group(wrapper, 'Catalog').get('input[value="some"]').setValue(true)
+    await choose(group(wrapper, 'Catalog'), 'some')
     await submit(wrapper)
     expect(group(wrapper, 'Catalog').get('[role="alert"]').text()).toContain(
       'Select at least one role',
@@ -91,8 +132,8 @@ describe('NewTokenView', () => {
     const { wrapper, iam } = await view()
     await fillName(wrapper, '  ci  ')
     const catalog = group(wrapper, 'Catalog')
-    await catalog.get('input[value="some"]').setValue(true)
-    await catalog.get('input[type="checkbox"]').setValue(true)
+    await await choose(catalog, 'some')
+    await catalog.get('button[aria-pressed]').trigger('click')
     await wrapper.get('select').setValue('30')
     await submit(wrapper)
     expect(iam.createToken).toHaveBeenCalledExactlyOnceWith({
@@ -105,7 +146,7 @@ describe('NewTokenView', () => {
   it('leaves the expiry out for a token that does not expire', async () => {
     const { wrapper, iam } = await view()
     await fillName(wrapper, 'ci')
-    await group(wrapper, 'Catalog').get('input[value="all"]').setValue(true)
+    await choose(group(wrapper, 'Catalog'), 'all')
     await wrapper.get('select').setValue('never')
     await submit(wrapper)
     expect(iam.createToken).toHaveBeenCalledExactlyOnceWith({
@@ -131,7 +172,7 @@ describe('NewTokenView', () => {
       .find((button) => button.textContent?.trim() === 'I have saved it')!
       .click()
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/tokens')
+    expect(router.currentRoute.value.path).toBe('/credentials')
     expect(document.body.textContent).not.toContain('odh_pat_s3cret')
   })
 

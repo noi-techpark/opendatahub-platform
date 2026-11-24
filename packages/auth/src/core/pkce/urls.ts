@@ -12,6 +12,8 @@ export interface AuthorizeRequest {
    * code, otherwise the error `login_required`.
    */
   silent?: boolean
+  /** Opens Keycloak's registration page instead of its login page (`prompt=create`). */
+  register?: boolean
   /** Only the parameters of `extraAuthorizeParams` are taken; anything else is dropped. */
   extra?: Record<string, string>
 }
@@ -51,6 +53,7 @@ export function authorizeUrl(
     code_challenge: request.challenge,
     code_challenge_method: 'S256',
     ...(request.silent ? { prompt: 'none' } : {}),
+    ...(request.register && !request.silent ? { prompt: 'create' } : {}),
   }).toString()
   return url.href
 }

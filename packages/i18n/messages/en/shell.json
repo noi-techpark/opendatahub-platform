@@ -31,5 +31,13 @@
   "error": {
     "title": "Something went wrong",
     "body": "The page could not be shown. Try again, or come back later."
+  },
+  "header": {
+    "external": "opendatahub.com ↗",
+    "logIn": "Log in",
+    "register": "Register",
+    "account": "Account",
+    "sendRequest": "Send a request",
+    "requestSubject": "OpenDataHub request"
   }
 }

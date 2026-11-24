@@ -16,16 +16,18 @@ const { t } = useMessages()
 <template>
   <Modal
     v-model:open="open"
-    :title="t('console.tokens.revokeTitle')"
+    :title="t('console.credentials.tokens.revokeTitle')"
     :close-label="t('common.close')"
     size="sm"
   >
-    <p class="text-body">{{ t('console.tokens.revokeBody', { name }) }}</p>
+    <p class="text-body">
+      {{ t('console.credentials.tokens.revokeBody', { name }) }}
+    </p>
     <Alert v-if="error" tone="danger" class="mt-4">{{ error }}</Alert>
     <template #footer>
       <Button @click="open = false">{{ t('common.cancel') }}</Button>
       <Button variant="danger" :loading="busy" @click="$emit('confirm')">
-        {{ t('console.tokens.revokeConfirm') }}
+        {{ t('console.credentials.tokens.revokeConfirm') }}
       </Button>
     </template>
   </Modal>

@@ -56,7 +56,10 @@ export function createIamClient(
     },
     async apps() {
       const apps = await (await call('GET', '/v1/me/apps')).json()
-      return (apps ?? []) as App[]
+      return ((apps ?? []) as App[]).map((app) => ({
+        ...app,
+        description: app.description ?? {},
+      }))
     },
     async access() {
       const access = await (await call('GET', '/v1/me/access')).json()

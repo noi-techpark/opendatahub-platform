@@ -31,5 +31,13 @@
   "error": {
     "title": "Qualcosa è andato storto",
     "body": "La pagina non può essere mostrata. Riprova o torna più tardi."
+  },
+  "header": {
+    "external": "opendatahub.com ↗",
+    "logIn": "Accedi",
+    "register": "Registrati",
+    "account": "Account",
+    "sendRequest": "Invia una richiesta",
+    "requestSubject": "Richiesta OpenDataHub"
   }
 }

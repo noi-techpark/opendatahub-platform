@@ -9,6 +9,13 @@ import { vi } from 'vitest'
 import type { Component } from 'vue'
 
 export const iamUrl = 'https://account.example'
+export const consoleUrl = 'https://console.example'
+export const helpEmail = 'help@example.org'
+export const appUrls = {
+  discovery: 'https://discovery.example',
+  console: consoleUrl,
+  backoffice: 'https://backoffice.example',
+}
 
 export interface Person {
   subject: string
@@ -36,6 +43,8 @@ export const catalogTool = {
   label: 'Catalog backoffice',
   url: 'https://backoffice.example/catalog',
   icon: null,
+  description: {},
+  open: false,
 }
 
 function jwt(person: Person): string {

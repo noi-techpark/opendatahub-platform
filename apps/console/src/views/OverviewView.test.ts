@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   appPlugins,
   catalogAccess,
+  fakeIam,
+  token,
   tool,
   type PluginOptions,
 } from '../../test/support.ts'
@@ -15,43 +17,56 @@ function view(options: PluginOptions) {
 }
 
 describe('OverviewView', () => {
-  it('greets the person by the name IAM gives and lists their tools', async () => {
-    const wrapper = view({ signedIn: true, tools: [tool] })
-    await flushPromises()
-    expect(wrapper.get('h1').text()).toBe('Welcome, Edda Editor')
-    const link = wrapper.get('a')
-    expect(link.text()).toBe('Catalog backoffice')
-    expect(link.attributes('href')).toBe(tool.url)
-  })
-
-  it('says so when there are no tools', async () => {
-    const wrapper = view({ signedIn: true, tools: [] })
-    await flushPromises()
-    expect(wrapper.text()).toContain('No tools are available to you yet.')
-  })
-
-  it('shows the roles per API, the inherited ones apart', async () => {
-    const wrapper = view({ signedIn: true, access: [catalogAccess] })
-    await flushPromises()
-    const panel = wrapper.get('section[aria-labelledby="access-heading"]')
-    expect(panel.get('h3').text()).toBe('Catalog')
-    const tags = panel.findAll('li li')
-    expect(tags.map((tag) => tag.text())).toEqual([
-      'catalog-editor',
-      'catalog-basic',
-    ])
-    expect(tags[1]!.get('[title]').attributes('title')).toBe(
-      'Included in every token you create',
-    )
-    expect(tags[0]!.find('[title]').exists()).toBe(false)
-  })
-
-  it('sends a person with no tool and no role to the first-access page', async () => {
+  it('welcomes the person back by their first name', async () => {
     const wrapper = view({ signedIn: true })
     await flushPromises()
-    expect(wrapper.text()).toContain('You do not hold a role on any API yet.')
-    const link = wrapper.get('a[href="/first-access"]')
-    expect(link.text()).toBe('New here? See what you can do.')
+    expect(wrapper.get('h1').text()).toBe('Welcome back, Edda')
+  })
+
+  it('shows each tool as a card with its wordmark and an Open button', async () => {
+    const wrapper = view({ signedIn: true, tools: [tool] })
+    await flushPromises()
+    const card = wrapper.get('section[aria-labelledby="my-tools"] li')
+    expect(card.text()).toContain('Catalog')
+    expect(card.text()).toContain('backoffice')
+    const link = card.get('a')
+    expect(link.text()).toBe('Open ↗')
+    expect(link.attributes('href')).toBe(tool.url)
+    expect(link.attributes('aria-label')).toBe('Open Catalog backoffice')
+  })
+
+  it('describes a tool in the language shown, else in English, else by its host', async () => {
+    const wrapper = view({ signedIn: true, tools: [tool] })
+    await flushPromises()
+    expect(
+      wrapper.get('section[aria-labelledby="my-tools"] li').text(),
+    ).toContain('Edit the catalog.')
+    const bare = view({
+      signedIn: true,
+      tools: [{ ...tool, description: {} }],
+    })
+    await flushPromises()
+    expect(bare.get('section[aria-labelledby="my-tools"] li').text()).toContain(
+      'backoffice.example',
+    )
+  })
+
+  it('says so when there are no tools, and points a newcomer to the first-access page', async () => {
+    const wrapper = view({ signedIn: true })
+    await flushPromises()
+    expect(wrapper.text()).toContain('No tools are available to you yet.')
+    expect(wrapper.get('a[href="/first-access"]').text()).toBe(
+      'New here? See what you can do.',
+    )
+  })
+
+  it('points a person with only open tools and no role to the first-access page', async () => {
+    const wrapper = view({
+      signedIn: true,
+      tools: [{ ...tool, open: true }],
+    })
+    await flushPromises()
+    expect(wrapper.find('a[href="/first-access"]').exists()).toBe(true)
   })
 
   it('does not call a person with a role a newcomer', async () => {
@@ -60,15 +75,44 @@ describe('OverviewView', () => {
     expect(wrapper.find('a[href="/first-access"]').exists()).toBe(false)
   })
 
-  it('links to the settings and the tokens', async () => {
+  it('summarises the access from the roles IAM reports, linking to the credentials', async () => {
+    const wrapper = view({ signedIn: true, access: [catalogAccess] })
+    await flushPromises()
+    const text = wrapper.text()
+    expect(text).toContain('1 API')
+    expect(text).toContain('2 roles')
+    expect(wrapper.find('a[href="/credentials"]').exists()).toBe(true)
+  })
+
+  it('lists the real tokens with how long they last, and never invents numbers', async () => {
+    const soon = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+    const iam = fakeIam({
+      listTokens: async () => [
+        token({ id: 'a', name: 'forever' }),
+        token({ id: 'b', name: 'ending', expiresAt: soon }),
+        token({ id: 'c', name: 'later', expiresAt: '2030-03-05T00:00:00Z' }),
+      ],
+    })
+    const wrapper = view({ signedIn: true, iam })
+    await flushPromises()
+    const text = wrapper.text()
+    expect(text).toContain('forever')
+    expect(text).toContain('no expiry')
+    expect(text).toContain('expires in 3 days')
+    expect(text).toContain('expires 03.2030')
+  })
+
+  it('shows nothing that does not exist yet, no usage, notifications or requests', async () => {
     const wrapper = view({ signedIn: true })
     await flushPromises()
-    expect(wrapper.find('a[href="/settings"]').exists()).toBe(true)
-    expect(wrapper.find('a[href="/tokens"]').exists()).toBe(true)
+    const text = wrapper.text()
+    expect(text).not.toMatch(
+      /usage|notifications|requests|later|\d+k|RPS|unread/i,
+    )
   })
 
   it('asks an anonymous visitor to sign in', () => {
-    const wrapper = view({ signedIn: false, tools: [] })
+    const wrapper = view({ signedIn: false })
     expect(wrapper.get('h1').text()).toBe('Overview')
     expect(wrapper.text()).toContain('Sign in to see your tools.')
   })

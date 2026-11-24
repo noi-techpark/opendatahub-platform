@@ -11,23 +11,20 @@ export function useOverview() {
   const failed = computed(
     () => apps.status.value === 'error' || access.status.value === 'error',
   )
-  const ready = computed(() => apps.ready.value && access.ready.value)
   return {
     signedIn,
-    name: computed(
-      () => me.data.value?.name || me.data.value?.username || user.value,
-    ),
+    firstName: computed(() => {
+      const name = me.data.value?.name || me.data.value?.username || user.value
+      return name.trim().split(/\s+/)[0] ?? ''
+    }),
     tools: computed(() => apps.data.value ?? []),
     toolsReady: apps.ready,
     access: computed(() => access.data.value ?? []),
     accessReady: access.ready,
     failed,
-    /** Nothing to open and no role anywhere: the person who just arrived. */
+    /** No role anywhere, whatever open tools there are: the person who just arrived. */
     isNewcomer: computed(
-      () =>
-        ready.value &&
-        (apps.data.value ?? []).length === 0 &&
-        (access.data.value ?? []).length === 0,
+      () => access.ready.value && (access.data.value ?? []).length === 0,
     ),
     reload: () => Promise.all([apps.load(), access.load()]),
   }

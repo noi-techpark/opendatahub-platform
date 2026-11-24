@@ -1,31 +1,58 @@
 import type { Session } from '@opendatahub/auth'
 import { NotFoundPage } from '@opendatahub/ui-shell'
 import { createRouter, createWebHistory } from 'vue-router'
-import AccountLayout from '../layouts/AccountLayout.vue'
+import type { Section } from '../nav/sections.ts'
 import CallbackView from '../views/CallbackView.vue'
+import CreateTokenView from '../views/CreateTokenView.vue'
+import CredentialsView from '../views/CredentialsView.vue'
 import FirstAccessView from '../views/FirstAccessView.vue'
-import NewTokenView from '../views/NewTokenView.vue'
 import OverviewView from '../views/OverviewView.vue'
-import SettingsView from '../views/SettingsView.vue'
-import TokensView from '../views/TokensView.vue'
+import ProfileView from '../views/ProfileView.vue'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresSignIn?: boolean
+    /** The sidebar item to mark as current. */
+    section?: Section
+    /**
+     * The callback page completes a sign-in once; a frame that changes when the session appears
+     * would mount it twice, so it keeps the site frame.
+     */
+    frame?: 'site'
+  }
+}
+
+const meta = (section: Section) => ({ requiresSignIn: true, section })
 
 export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
   const router = createRouter({
     history: createWebHistory(),
     routes: [
+      { path: '/', component: OverviewView, meta: meta('overview') },
+      { path: '/profile', component: ProfileView, meta: meta('profile') },
       {
-        path: '/',
-        component: AccountLayout,
-        meta: { requiresSignIn: true },
-        children: [
-          { path: '', component: OverviewView },
-          { path: 'settings', component: SettingsView },
-          { path: 'tokens', component: TokensView },
-          { path: 'tokens/new', component: NewTokenView },
-          { path: 'first-access', component: FirstAccessView },
-        ],
+        path: '/credentials',
+        component: CredentialsView,
+        meta: meta('credentials'),
       },
-      { path: '/auth/callback', component: CallbackView },
+      {
+        path: '/credentials/new',
+        component: CreateTokenView,
+        meta: meta('credentials'),
+      },
+      {
+        path: '/first-access',
+        component: FirstAccessView,
+        meta: meta('overview'),
+      },
+      { path: '/settings', redirect: '/profile' },
+      { path: '/tokens', redirect: '/credentials' },
+      { path: '/tokens/new', redirect: '/credentials/new' },
+      {
+        path: '/auth/callback',
+        component: CallbackView,
+        meta: { frame: 'site' },
+      },
       { path: '/:path(.*)*', component: NotFoundPage },
     ],
   })

@@ -12,6 +12,8 @@ export interface RawConfig {
   iamUrl?: unknown
   keycloak?: { url?: unknown; realm?: unknown; clientId?: unknown }
   appUrls?: { discovery?: unknown; console?: unknown; backoffice?: unknown }
+  docsUrl?: unknown
+  helpEmail?: unknown
 }
 
 export interface AppConfig {
@@ -34,4 +36,8 @@ export interface AppConfig {
     console: string
     backoffice: string
   }
+  /** The documentation the apps link to; defaults to https://docs.opendatahub.com. */
+  docsUrl: string
+  /** Where "Send a request" writes to, as a mailto link; defaults to help@opendatahub.com. */
+  helpEmail: string
 }

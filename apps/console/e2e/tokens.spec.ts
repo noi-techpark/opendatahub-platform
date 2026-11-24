@@ -1,36 +1,45 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { signInAs } from './support.ts'
+import { signInAs, withLanguages } from './support.ts'
 
 const prefix = 'e2e-'
 const name = `${prefix}${Date.now()}`
 
-// Tokens belong to the person, so these specs share one persona and run one after the other.
+// Tokens belong to the person, so these specs run one after the other.
 test.describe.configure({ mode: 'serial' })
 
-// The radios and boxes are drawn by their labels, which is what a person clicks.
+// Chips are buttons drawn by their text, which is what a person clicks.
 async function choose(group: Locator, label: string) {
   await group.getByText(label, { exact: true }).click()
 }
 
+async function revoke(page: Page, tokenName: string) {
+  const main = page.getByRole('main')
+  await main.getByRole('button', { name: `Actions for ${tokenName}` }).click()
+  await page.getByRole('menuitem', { name: 'Revoke' }).click()
+  const confirm = page.getByRole('dialog', { name: 'Revoke this token?' })
+  await expect(confirm).toContainText(tokenName)
+  await confirm.getByRole('button', { name: 'Revoke token' }).click()
+  await expect(confirm).toBeHidden()
+  await expect(main.getByText(tokenName)).toHaveCount(0)
+}
+
 async function revokeAll(page: Page) {
-  await page.goto('/tokens')
+  await page.goto('/credentials')
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { level: 1 })).toBeVisible()
   for (;;) {
     const mine = main.getByRole('button', {
-      name: new RegExp(`^Revoke ${prefix}`),
+      name: new RegExp(`^Actions for ${prefix}`),
     })
     if ((await mine.count()) === 0) return
-    await mine.first().click()
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Revoke token' })
-      .click()
-    await expect(page.getByRole('dialog')).toBeHidden()
+    const label = (await mine.first().getAttribute('aria-label')) ?? ''
+    await revoke(page, label.replace('Actions for ', ''))
   }
 }
 
 test.describe('personal API tokens', () => {
+  withLanguages(test, ['editor', 'anna'])
+
   test.afterEach(async ({ page }) => {
     await revokeAll(page)
   })
@@ -38,17 +47,20 @@ test.describe('personal API tokens', () => {
   test('creates a token, shows its value once and revokes it', async ({
     page,
   }) => {
-    await signInAs(page, 'editor', '/tokens')
+    await signInAs(page, 'editor', '/credentials')
     const main = page.getByRole('main')
     await expect(main.getByText('You have no tokens yet.')).toBeVisible()
-    await main.getByRole('link', { name: 'New token' }).click()
-    await expect(page).toHaveURL(/\/tokens\/new$/)
+    await main.getByRole('link', { name: '+ Create token' }).click()
+    await expect(page).toHaveURL(/\/credentials\/new$/)
 
     await main.getByLabel('Token name').fill(name)
-    await main.getByLabel('Expires after').selectOption('30')
+    await main.getByLabel('Expiration').selectOption('30')
     const catalog = main.getByRole('group', { name: 'Catalog' })
-    await choose(catalog, 'Only the roles I select')
+    await choose(catalog, 'Selected roles')
     await choose(catalog, 'catalog-editor')
+    await expect(
+      main.getByText('Catalog: catalog-editor', { exact: true }),
+    ).toBeVisible()
     await main.getByRole('button', { name: 'Create token' }).click()
 
     const dialog = page.getByRole('dialog', { name: 'Save your token' })
@@ -66,27 +78,60 @@ test.describe('personal API tokens', () => {
     expect(stored).not.toContain(secret)
 
     await dialog.getByRole('button', { name: 'I have saved it' }).click()
-    await expect(page).toHaveURL(/\/tokens$/)
+    await expect(page).toHaveURL(/\/credentials$/)
     await expect(page.getByText(secret)).toHaveCount(0)
 
-    const table = main.getByRole('table', { name: 'Your API tokens' })
-    const row = table.getByRole('row', { name: new RegExp(name) })
+    const row = main
+      .getByRole('table', { name: 'Your API tokens' })
+      .getByRole('row', { name: new RegExp(name) })
     await expect(row).toContainText('Catalog')
     await expect(row).toContainText('catalog-editor')
-    await expect(row).toContainText('Never')
+    await expect(row).toContainText('Not stored')
 
-    await row.getByRole('button', { name: `Revoke ${name}` }).click()
-    const confirm = page.getByRole('dialog', { name: 'Revoke this token?' })
-    await expect(confirm).toContainText(name)
-    await confirm.getByRole('button', { name: 'Revoke token' }).click()
-    await expect(confirm).toBeHidden()
-    await expect(main.getByText(name)).toHaveCount(0)
+    await revoke(page, name)
+  })
+
+  test('builds a token with selected roles on two APIs as anna, then revokes it', async ({
+    page,
+  }) => {
+    const anna = `${name}-anna`
+    await signInAs(page, 'anna', '/credentials/new')
+    const main = page.getByRole('main')
+    await main.getByLabel('Token name').fill(anna)
+
+    const timeseries = main.getByRole('group', { name: 'Timeseries API' })
+    await choose(timeseries, 'Selected roles')
+    await choose(timeseries, 'BDP_A22')
+    const content = main.getByRole('group', { name: 'Content API' })
+    await choose(content, 'Selected roles')
+    await choose(content, 'IDM')
+    await choose(content, 'ArticleNOIManager')
+
+    const can = main.getByText('This token will be able to:').locator('..')
+    await expect(can).toContainText('Timeseries API: BDP_A22')
+    await expect(can).toContainText('Content API: IDM, ArticleNOIManager')
+    await expect(can).toContainText('(always included)')
+
+    await main.getByRole('button', { name: 'Create token' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Save your token' })
+    await expect(dialog.locator('output')).toContainText('odh_pat_')
+    await expect(dialog).toContainText('Timeseries API, Content API')
+    await dialog.getByRole('button', { name: 'I have saved it' }).click()
+
+    const row = main.getByRole('row', { name: new RegExp(anna) })
+    await expect(row).toContainText('BDP_A22')
+    await expect(row).not.toContainText('BDP_BLC')
+    await expect(row).toContainText('IDM')
+    await expect(row).toContainText('ArticleNOIManager')
+    await expect(row).not.toContainText('EventNOIManager')
+
+    await revoke(page, anna)
   })
 
   test('refuses an empty name, a name already taken and a selection of no role', async ({
     page,
   }) => {
-    await signInAs(page, 'editor', '/tokens/new')
+    await signInAs(page, 'editor', '/credentials/new')
     const main = page.getByRole('main')
     const submit = main.getByRole('button', { name: 'Create token' })
     await expect(submit).toBeVisible()
@@ -97,7 +142,7 @@ test.describe('personal API tokens', () => {
     const taken = `${name}-taken`
     await main.getByLabel('Token name').fill(taken)
     const catalog = main.getByRole('group', { name: 'Catalog' })
-    await choose(catalog, 'Only the roles I select')
+    await choose(catalog, 'Selected roles')
     await submit.click()
     await expect(catalog.getByRole('alert')).toHaveText(
       'Select at least one role, or choose another option.',
@@ -108,12 +153,9 @@ test.describe('personal API tokens', () => {
       .getByRole('dialog')
       .getByRole('button', { name: 'I have saved it' })
       .click()
-    await expect(page).toHaveURL(/\/tokens$/)
+    await expect(page).toHaveURL(/\/credentials$/)
 
-    await page
-      .getByRole('main')
-      .getByRole('link', { name: 'New token' })
-      .click()
+    await main.getByRole('link', { name: '+ Create token' }).click()
     await main.getByLabel('Token name').fill(taken)
     await main.getByRole('button', { name: 'Create token' }).click()
     await expect(main.getByRole('alert')).toHaveText(
@@ -124,7 +166,7 @@ test.describe('personal API tokens', () => {
   test('shows what a token follows when it takes all roles', async ({
     page,
   }) => {
-    await signInAs(page, 'editor', '/tokens/new')
+    await signInAs(page, 'editor', '/credentials/new')
     const main = page.getByRole('main')
     await main.getByLabel('Token name').fill(`${name}-all`)
     await choose(main.getByRole('group', { name: 'Catalog' }), 'All my roles')
@@ -135,6 +177,6 @@ test.describe('personal API tokens', () => {
       .click()
 
     const row = main.getByRole('row', { name: new RegExp(`${name}-all`) })
-    await expect(row).toContainText('follows all your roles')
+    await expect(row).toContainText('all your roles')
   })
 })

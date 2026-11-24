@@ -41,4 +41,49 @@ describe('App', () => {
     await flushPromises()
     expect(wrapper.get('main').text()).toBe('fine')
   })
+
+  it('has the documentation, the request and the help address at the bottom of the sidebar, and the request in the header', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: true,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+    const Fine = defineComponent({ setup: () => () => h('p', 'fine') })
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: Fine }],
+    })
+    await router.push('/')
+    const wrapper = mount(App, {
+      props: { config },
+      global: { plugins: [...appPlugins({ signedIn: true }), router] },
+    })
+    await flushPromises()
+    const footer = wrapper.get('aside nav').findAll('a')
+    const links = footer
+      .slice(-3)
+      .map((link) => [link.text(), link.attributes('href')])
+    expect(links).toEqual([
+      ['Documentation', config.docsUrl],
+      [
+        'Send a request',
+        `mailto:${config.helpEmail}?subject=OpenDataHub%20request`,
+      ],
+      [config.helpEmail, `mailto:${config.helpEmail}`],
+    ])
+    expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
+      `mailto:${config.helpEmail}?subject=OpenDataHub%20request`,
+    )
+    expect(
+      wrapper
+        .findAll('header a')
+        .some((a) => a.attributes('href') === config.docsUrl),
+    ).toBe(true)
+    vi.unstubAllGlobals()
+  })
 })

@@ -1,129 +1,128 @@
 {
   "nav": {
-    "label": "Il tuo account",
+    "label": "Account",
     "overview": "Panoramica",
-    "settings": "Impostazioni",
-    "tokens": "Token API"
+    "tools": "I miei strumenti",
+    "admin": "Amministrazione dell'account",
+    "profile": "Profilo",
+    "credentials": "Credenziali e token",
+    "documentation": "Documentazione",
+    "sendRequest": "Invia una richiesta"
+  },
+  "header": {
+    "datasets": "Dataset",
+    "about": "Chi siamo",
+    "apiDocs": "Documentazione API"
   },
   "overview": {
     "title": "Panoramica",
-    "greeting": "Benvenuto, {name}",
-    "description": "La tua area privata su OpenDataHub.",
-    "tools": "I tuoi strumenti",
-    "noTools": "Per ora non hai strumenti disponibili.",
+    "welcome": "Bentornato, {name}",
     "signedOut": "Accedi per vedere i tuoi strumenti.",
     "loadFailed": "Non è stato possibile caricare i tuoi strumenti e i tuoi accessi.",
-    "access": {
-      "title": "I tuoi accessi",
-      "description": "I ruoli che hai su ciascuna API. Li assegna un amministratore.",
-      "empty": "Per ora non hai ruoli su nessuna API.",
-      "inherited": "Incluso in ogni token che crei"
+    "tools": {
+      "heading": "I miei strumenti",
+      "empty": "Per ora non hai strumenti disponibili.",
+      "open": "Apri"
     },
-    "account": {
-      "title": "Il tuo account",
-      "settings": "Impostazioni",
-      "settingsBody": "La tua lingua e i dati del tuo profilo.",
-      "tokens": "Token API",
-      "tokensBody": "Crea e revoca i token usati dai tuoi script e dalle tue applicazioni.",
-      "firstAccess": "Sei nuovo? Scopri cosa puoi fare."
+    "access": {
+      "label": "I tuoi accessi",
+      "apis": "{count} API",
+      "apisOne": "1 API",
+      "none": "Ancora nessun ruolo",
+      "view": "Vedi gli accessi",
+      "firstAccess": "Sei nuovo? Scopri cosa puoi fare.",
+      "roles": "{count} ruoli",
+      "rolesOne": "1 ruolo"
+    },
+    "tokens": {
+      "title": "Token",
+      "empty": "Non hai ancora token.",
+      "notStored": "I valori vengono mostrati una sola volta, quando il token viene creato.",
+      "viewAll": "Vedi tutti i token",
+      "loadFailed": "Non è stato possibile caricare i tuoi token.",
+      "expires": {
+        "noExpiry": "senza scadenza",
+        "on": "scade {date}",
+        "inDays": "scade tra {days} giorni",
+        "tomorrow": "scade domani",
+        "expired": "scaduto"
+      }
     }
   },
-  "firstAccess": {
-    "title": "Benvenuto su OpenDataHub",
-    "description": "Ecco cosa puoi fare adesso.",
-    "explore": "Esplora i dataset",
-    "exploreBody": "Per sfogliare e scaricare gli open data non serve nessun token.",
-    "tokens": "Usi le API da codice?",
-    "tokensBody": "Crea un token quando ti serve, nella sezione Token API.",
-    "settings": "Scegli la tua lingua",
-    "settingsBody": "La tua lingua viene conservata nel tuo account.",
-    "start": "Inizia a esplorare"
-  },
-  "settings": {
-    "title": "Impostazioni",
-    "description": "La tua lingua e il tuo profilo.",
-    "language": {
-      "title": "Lingua",
-      "description": "La lingua di OpenDataHub per te, su tutti gli strumenti che seguono il tuo account.",
-      "label": "Lingua",
-      "notSaved": "Il tuo account non ha ancora una lingua, quindi OpenDataHub segue il tuo browser.",
-      "save": "Salva {language} nel mio account"
-    },
-    "profile": {
-      "title": "Profilo",
-      "description": "Come li conserva il tuo account. OpenDataHub non modifica questi dati.",
-      "name": "Nome",
-      "username": "Nome utente",
-      "email": "Email",
-      "userId": "ID utente",
-      "none": "Non impostato",
-      "manage": "Gestisci il tuo account su Keycloak",
-      "manageHint": "Lì puoi cambiare nome, email e password."
-    },
-    "loadFailed": "Non è stato possibile caricare il tuo profilo."
-  },
-  "tokens": {
-    "title": "Token API",
-    "description": "Un token agisce come te sulle API di OpenDataHub, limitato ai ruoli che scegli. Quando i tuoi ruoli cambiano, i tuoi token li seguono entro circa un minuto.",
-    "create": "Nuovo token",
-    "listLabel": "I tuoi token API",
-    "notStored": "OpenDataHub non conserva i valori dei token. Il valore viene mostrato una sola volta, quando il token viene creato. Hai perso un token? Revocalo e creane uno nuovo.",
-    "empty": "Non hai ancora token.",
-    "loadFailed": "Non è stato possibile caricare i tuoi token.",
-    "columns": {
-      "name": "Nome",
-      "access": "Ruoli attuali",
-      "created": "Creato",
-      "expires": "Scadenza",
-      "lastUsed": "Ultimo uso",
-      "actions": "Azioni"
-    },
+  "credentials": {
+    "title": "Credenziali e token",
+    "create": "+ Crea token",
     "access": {
-      "none": "Nessun ruolo, ti identifica soltanto",
-      "allRoles": "segue tutti i tuoi ruoli"
+      "title": "Accessi",
+      "hint": "I ruoli che hai su ciascuna API. Li assegna un amministratore. Un ruolo con «sempre» è incluso in ogni token che crei.",
+      "empty": "Per ora non hai ruoli su nessuna API.",
+      "inherited": "sempre",
+      "current": "I tuoi ruoli",
+      "included": "Incluso",
+      "notIncluded": "Non incluso",
+      "roles": "{count} ruoli",
+      "oneRole": "1 ruolo"
     },
-    "expires": {
+    "tokens": {
+      "title": "Token",
+      "listLabel": "I tuoi token API",
+      "notStored": "OpenDataHub non conserva i valori dei token. Il valore viene mostrato una sola volta, quando il token viene creato; qui vedi solo nome, permessi e scadenza. Hai perso un token? Revocalo e creane uno nuovo.",
+      "empty": "Non hai ancora token.",
+      "loadFailed": "Non è stato possibile caricare i tuoi token.",
+      "columns": {
+        "name": "Nome",
+        "created": "Creato",
+        "expires": "Scadenza",
+        "lastUsed": "Ultimo uso",
+        "permissions": "Permessi",
+        "value": "Valore",
+        "actions": "Azioni"
+      },
+      "valueNotStored": "Non conservato",
       "never": "Mai",
+      "noExpiry": "Nessuna scadenza",
+      "expiresOn": "Scade {date}",
+      "usedOn": "Usato {date}",
+      "neverUsed": "Mai usato",
+      "allRoles": "tutti i tuoi ruoli",
+      "noRoles": "Nessun ruolo, ti identifica soltanto",
+      "expiresSoon": "Scade a breve",
       "expired": "Scaduto il {date}",
-      "on": "Scade il {date}",
-      "soon": "Scade a breve",
-      "noExpiry": "Nessuna scadenza"
-    },
-    "lastUsed": {
-      "never": "Mai",
-      "on": "Ultimo uso {date}",
-      "neverUsed": "Mai usato"
-    },
-    "revoke": "Revoca",
-    "revokeLabel": "Revoca {name}",
-    "revokeTitle": "Revocare questo token?",
-    "revokeBody": "Tutto ciò che usa «{name}» smette subito di funzionare. L'operazione non si può annullare.",
-    "revokeConfirm": "Revoca il token",
-    "revokeFailed": "Non è stato possibile revocare il token."
+      "actionsFor": "Azioni per {name}",
+      "revoke": "Revoca",
+      "revokeTitle": "Revocare questo token?",
+      "revokeBody": "Tutto ciò che usa «{name}» smette subito di funzionare. L'operazione non si può annullare.",
+      "revokeConfirm": "Revoca il token",
+      "revokeFailed": "Non è stato possibile revocare il token."
+    }
   },
   "tokenForm": {
-    "title": "Nuovo token",
-    "breadcrumb": "Token API",
+    "title": "Crea token",
+    "breadcrumb": "Credenziali e token",
     "name": "Nome del token",
-    "nameHint": "Al massimo 64 caratteri. Serve a distinguere i tuoi token.",
-    "expiry": "Scade dopo",
-    "expiry30": "30 giorni",
-    "expiry90": "90 giorni",
-    "expiry365": "1 anno",
-    "expiryNever": "Nessuna scadenza",
-    "scopes": "Cosa può usare questo token",
+    "can": "Questo token potrà:",
+    "canNone": "Ancora niente: scegli i permessi qui sotto",
+    "canAll": "{api}: tutti i tuoi ruoli, compresi quelli che ti verranno assegnati in seguito",
+    "canSome": "{api}: {roles}",
+    "canInherited": "{api}: {roles} (sempre inclusi)",
+    "expiration": "Scadenza",
+    "exp30": "30 giorni · {date}",
+    "exp90": "90 giorni · {date}",
+    "exp365": "1 anno · {date}",
+    "expNever": "Nessuna scadenza",
+    "personal": "Il token è personale: non si può condividere né riassegnare ad altri utenti.",
     "scopesHint": "Un token non può mai fare più di te.",
     "scopesNone": "Senza un ruolo su nessuna API, il token ti identifica soltanto.",
+    "modes": "Accesso a {api}",
     "modeNone": "Nessun accesso",
-    "modeNoneBody": "Niente su questa API.",
     "modeAll": "Tutti i miei ruoli",
+    "modeSome": "Ruoli scelti",
+    "modeNoneBody": "Niente su questa API.",
     "modeAllBody": "Ogni ruolo che hai su questa API, compresi quelli che ti verranno assegnati in seguito.",
-    "modeSome": "Solo i ruoli che seleziono",
     "modeSomeBody": "Scegli i ruoli qui sotto.",
     "noRoles": "Su questa API non hai ruoli selezionabili.",
     "inherited": "Sempre inclusi: {roles}",
     "submit": "Crea il token",
-    "cancel": "Annulla",
     "errors": {
       "nameRequired": "Dai un nome al token.",
       "nameTaken": "Hai già un token con questo nome.",
@@ -132,7 +131,8 @@
       "invalidGrants": "Un ruolo selezionato non è più disponibile per te. Ricarica la pagina e scegli di nuovo.",
       "tooMany": "Hai troppi token. Revoca un token prima di crearne un altro.",
       "failed": "Non è stato possibile creare il token."
-    }
+    },
+    "permissions": "Permessi"
   },
   "reveal": {
     "title": "Salva il tuo token",
@@ -145,6 +145,33 @@
     "copied": "Copiato",
     "copyFailed": "Copia non riuscita, seleziona il valore a mano",
     "done": "L'ho salvato",
-    "noAccess": "Ti identifica soltanto"
+    "noAccess": "Ti identifica soltanto",
+    "never": "Mai"
+  },
+  "profile": {
+    "title": "Profilo",
+    "fullName": "Nome e cognome",
+    "email": "Email",
+    "username": "Nome utente",
+    "userId": "ID utente",
+    "language": "Lingua",
+    "languageHint": "La lingua di OpenDataHub per te, su tutti gli strumenti che seguono il tuo account.",
+    "languageNotSaved": "Il tuo account non ha ancora una lingua, quindi OpenDataHub segue il tuo browser.",
+    "languageSave": "Salva {language} nel mio account",
+    "keycloak": "Gestisci il tuo account su Keycloak",
+    "keycloakHint": "Lì puoi cambiare nome, email e password.",
+    "none": "Non impostato",
+    "loadFailed": "Non è stato possibile caricare il tuo profilo."
+  },
+  "firstAccess": {
+    "title": "Benvenuto su OpenDataHub",
+    "description": "La tua email è confermata. Ecco cosa puoi fare adesso.",
+    "explore": "Esplora i dataset",
+    "exploreBody": "Per sfogliare e scaricare gli open data non serve nessun token.",
+    "tokens": "Usi le API da codice?",
+    "tokensBody": "Crea un token quando ti serve, in Credenziali e token.",
+    "language": "Scegli la tua lingua",
+    "languageBody": "La tua lingua viene conservata nel tuo account.",
+    "start": "Inizia a esplorare"
   }
 }

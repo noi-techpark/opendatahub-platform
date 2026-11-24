@@ -22,14 +22,14 @@ test.describe('the console image', () => {
     })
     await page.goto('/')
     await signInAtKeycloak(page, 'editor')
-    await expect(page.getByTestId('user-name')).toHaveText('Edda Editor')
-    await page.getByRole('button', { name: 'User menu' }).click()
     await expect(
-      page.getByRole('menuitem', { name: 'Catalog backoffice' }),
+      page.getByRole('link', { name: 'Account: Edda Editor' }),
     ).toBeVisible()
-    await page.keyboard.press('Escape')
     await page.setViewportSize({ width: 390, height: 800 })
     await page.getByRole('button', { name: 'Menu' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Overview' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
 

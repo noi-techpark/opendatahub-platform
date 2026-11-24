@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { signInAtKeycloak } from './support.ts'
+import { signInAtKeycloak, withLanguages } from './support.ts'
 
 test.describe('the console on the local ecosystem', () => {
+  withLanguages(test, ['editor', 'user'])
+
   test('sends a visitor to sign in, then shows their name, tools and the badge', async ({
     page,
   }) => {
@@ -13,27 +15,30 @@ test.describe('the console on the local ecosystem', () => {
     await expect(page).toHaveURL(/\/$/)
     await expect(page).not.toHaveURL(/auth\.localhost/)
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Welcome, Edda Editor' }),
+      page.getByRole('heading', { level: 1, name: 'Welcome back, Edda' }),
     ).toBeVisible()
-    await expect(page.getByTestId('user-name')).toHaveText('Edda Editor')
+    await expect(
+      page.getByRole('link', { name: 'Account: Edda Editor' }),
+    ).toBeVisible()
     await expect(page.getByTestId('environment-badge')).toHaveText(/local$/i)
     await expect(
-      page.getByRole('main').getByRole('link', { name: 'Catalog backoffice' }),
+      page
+        .getByRole('main')
+        .getByRole('link', { name: 'Open Catalog backoffice' }),
     ).toHaveAttribute('href', /backoffice\.localhost:8800\/catalog/)
   })
 
-  test('opens the user menu and signs out of Keycloak as well', async ({
-    page,
-  }) => {
+  test('signs out of Keycloak as well', async ({ page }) => {
     await page.goto('/')
     await signInAtKeycloak(page, 'editor')
-    await expect(page.getByTestId('user-name')).toHaveText('Edda Editor')
-
-    await page.getByRole('button', { name: 'User menu' }).click()
     await expect(
-      page.getByRole('menuitem', { name: 'Catalog backoffice' }),
+      page.getByRole('link', { name: 'Account: Edda Editor' }),
     ).toBeVisible()
-    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+
+    await page
+      .getByRole('banner')
+      .getByRole('button', { name: 'Sign out' })
+      .click()
 
     // The Keycloak session ended too, so the private area asks for a sign-in instead of
     // resuming one.
@@ -48,7 +53,7 @@ test.describe('the console on the local ecosystem', () => {
     await page.goto('/')
     await signInAtKeycloak(page, 'user')
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Welcome, Una User' }),
+      page.getByRole('heading', { level: 1, name: 'Welcome back, Una' }),
     ).toBeVisible()
     const saved = page.waitForResponse(
       (response) =>
@@ -58,7 +63,7 @@ test.describe('the console on the local ecosystem', () => {
     await page.getByLabel('Language').selectOption('it')
     expect((await saved).ok()).toBe(true)
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Benvenuto, Una User' }),
+      page.getByRole('heading', { level: 1, name: 'Bentornato, Una' }),
     ).toBeVisible()
 
     const other = await browser.newContext()
@@ -67,12 +72,12 @@ test.describe('the console on the local ecosystem', () => {
       await second.goto('/')
       await signInAtKeycloak(second, 'user')
       await expect(
-        second.getByRole('heading', { level: 1, name: 'Benvenuto, Una User' }),
+        second.getByRole('heading', { level: 1, name: 'Bentornato, Una' }),
       ).toBeVisible()
     } finally {
       await second.getByLabel('Lingua').selectOption('en')
       await expect(
-        second.getByRole('heading', { level: 1, name: 'Welcome, Una User' }),
+        second.getByRole('heading', { level: 1, name: 'Welcome back, Una' }),
       ).toBeVisible()
       await other.close()
     }

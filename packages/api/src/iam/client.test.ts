@@ -41,11 +41,26 @@ describe('the IAM client', () => {
 
   it('reads the tools the user may open from /v1/me/apps', async () => {
     const apps = [
-      { id: 'console', label: 'Console', url: 'https://c.example', icon: null },
+      {
+        id: 'console',
+        label: 'Console',
+        url: 'https://c.example',
+        icon: null,
+        description: { en: 'The private area.' },
+        open: true,
+      },
     ]
     const { iam, send } = client(() => Response.json(apps))
     expect(await iam.apps()).toEqual(apps)
     expect(send.mock.calls[0]![0]).toBe(`${iamUrl}/v1/me/apps`)
+  })
+
+  it('reads a tool without a description as one with none', async () => {
+    const apps = [
+      { id: 'x', label: 'X', url: 'https://x.example', icon: null, open: true },
+    ]
+    const { iam } = client(() => Response.json(apps))
+    expect((await iam.apps())[0]!.description).toEqual({})
   })
 
   it('reads the roles per API client from /v1/me/access', async () => {

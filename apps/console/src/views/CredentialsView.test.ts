@@ -1,8 +1,13 @@
 import { IamError, type ApiToken } from '@opendatahub/api'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { appPlugins, fakeIam, token } from '../../test/support.ts'
-import TokensView from './TokensView.vue'
+import {
+  appPlugins,
+  catalogAccess,
+  fakeIam,
+  token,
+} from '../../test/support.ts'
+import CredentialsView from './CredentialsView.vue'
 
 afterEach(() => {
   localStorage.clear()
@@ -11,30 +16,77 @@ afterEach(() => {
 
 async function view(listed: ApiToken[], iam = fakeIam()) {
   vi.mocked(iam.listTokens).mockResolvedValue(listed)
-  const wrapper = mount(TokensView, {
+  const wrapper = mount(CredentialsView, {
     attachTo: document.body,
-    global: { plugins: appPlugins({ signedIn: true, iam }) },
+    global: {
+      plugins: appPlugins({ signedIn: true, iam, access: [catalogAccess] }),
+    },
   })
   await flushPromises()
   return { wrapper, iam }
 }
 
-describe('TokensView', () => {
+async function openRowMenu(wrapper: VueWrapper, name: string) {
+  await wrapper
+    .get(`button[aria-label="Actions for ${name}"]`)
+    .trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+}
+
+describe('CredentialsView', () => {
+  it('shows the roles the person holds as cards, the inherited ones marked', async () => {
+    const { wrapper } = await view([])
+    const card = wrapper.get('#access-level').element.closest('section')!
+    expect(card.textContent).toContain('Catalog')
+    expect(card.textContent).toContain('2 roles')
+    expect(card.textContent).toContain('catalog-editor')
+    expect(card.textContent).toContain('catalog-basic')
+    expect(card.textContent).toContain('always')
+  })
+
+  it('has no request for more access, which does not exist yet', async () => {
+    const { wrapper } = await view([])
+    expect(wrapper.text()).not.toMatch(/request more access|later/i)
+  })
+
+  it('links to the new token form', async () => {
+    const { wrapper } = await view([])
+    expect(wrapper.get('a[href="/credentials/new"]').text()).toBe(
+      '+ Create token',
+    )
+  })
+
   it('lists what each token carries now, by API', async () => {
     const { wrapper } = await view([token()])
     const row = wrapper.get('tbody tr')
     expect(row.text()).toContain('ci')
     expect(row.text()).toContain('Catalog')
-    expect(row.text()).toContain('catalog-editor')
-    expect(row.text()).toContain('catalog-basic')
+    expect(row.text()).toContain('catalog-editor, catalog-basic')
     expect(row.text()).toContain('Never')
+    expect(row.text()).toContain('Not stored')
+  })
+
+  it('draws dates as dd.mm.yyyy and the last use relative to now', async () => {
+    const used = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+    const { wrapper } = await view([
+      token({
+        createdAt: '2026-10-12T10:00:00',
+        expiresAt: '2030-03-04T10:00:00',
+        lastUsedAt: used,
+      }),
+    ])
+    const text = wrapper.get('tbody tr').text()
+    expect(text).toContain('12.10.2026')
+    expect(text).toContain('04.03.2030')
+    expect(text).toContain('2 hours ago')
   })
 
   it('says when a token follows every role of its owner', async () => {
     const { wrapper } = await view([
       token({ grants: { 'opendatahub-catalog': ['*'] } }),
     ])
-    expect(wrapper.get('tbody').text()).toContain('follows all your roles')
+    expect(wrapper.get('tbody').text()).toContain('all your roles')
   })
 
   it('says when a token identifies the person and nothing else', async () => {
@@ -51,12 +103,12 @@ describe('TokensView', () => {
         id: 'a',
         name: 'old',
         expired: true,
-        expiresAt: '2026-01-01T00:00:00Z',
+        expiresAt: '2026-01-01T00:00:00',
       }),
       token({ id: 'b', name: 'ending', expiresAt: soon }),
     ])
     const rows = wrapper.findAll('tbody tr')
-    expect(rows[0]!.text()).toContain('Expired')
+    expect(rows[0]!.text()).toContain('Expired 01.01.2026')
     expect(rows[1]!.text()).toContain('Expires soon')
   })
 
@@ -65,17 +117,14 @@ describe('TokensView', () => {
     expect(wrapper.text()).toContain('You have no tokens yet.')
   })
 
-  it('links to the new token form', async () => {
-    const { wrapper } = await view([])
-    expect(wrapper.get('a[href="/tokens/new"]').text()).toBe('New token')
-  })
-
   it('asks before it revokes, then revokes and reads the list again', async () => {
     const iam = fakeIam()
     const { wrapper } = await view([token()], iam)
     vi.mocked(iam.listTokens).mockResolvedValue([])
 
-    await wrapper.get('button[aria-label="Revoke ci"]').trigger('click')
+    const items = await openRowMenu(wrapper, 'ci')
+    expect(items.map((item) => item.textContent?.trim())).toEqual(['Revoke'])
+    items[0]!.click()
     await flushPromises()
     const dialog = document.body.querySelector('[role="dialog"]')!
     expect(dialog.textContent).toContain('Revoke this token?')
@@ -98,7 +147,7 @@ describe('TokensView', () => {
       }),
     })
     const { wrapper } = await view([token()], iam)
-    await wrapper.get('button[aria-label="Revoke ci"]').trigger('click')
+    ;(await openRowMenu(wrapper, 'ci'))[0]!.click()
     await flushPromises()
     const dialog = document.body.querySelector('[role="dialog"]')!
     ;[...dialog.querySelectorAll('button')]
@@ -118,7 +167,7 @@ describe('TokensView', () => {
         .mockRejectedValueOnce(new Error('down'))
         .mockResolvedValue([token()]),
     })
-    const wrapper = mount(TokensView, {
+    const wrapper = mount(CredentialsView, {
       attachTo: document.body,
       global: { plugins: appPlugins({ signedIn: true, iam }) },
     })

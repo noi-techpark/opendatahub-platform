@@ -10,6 +10,8 @@ export const envNames = {
   'appUrls.discovery': 'OPENDATAHUB_DISCOVERY_URL',
   'appUrls.console': 'OPENDATAHUB_CONSOLE_URL',
   'appUrls.backoffice': 'OPENDATAHUB_BACKOFFICE_URL',
+  docsUrl: 'OPENDATAHUB_DOCS_URL',
+  helpEmail: 'OPENDATAHUB_HELP_EMAIL',
 } as const
 
 export type Env = Record<string, string | undefined>
@@ -30,5 +32,7 @@ export function rawConfigFromEnv(env: Env): RawConfig {
       console: value('appUrls.console'),
       backoffice: value('appUrls.backoffice'),
     },
+    docsUrl: value('docsUrl'),
+    helpEmail: value('helpEmail'),
   }
 }

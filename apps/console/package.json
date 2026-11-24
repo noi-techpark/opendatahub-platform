@@ -17,6 +17,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@lucide/vue": "^1.77.0",
     "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/auth": "workspace:*",

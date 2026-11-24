@@ -45,6 +45,28 @@ describe('renderConfigFromEnv', () => {
     expect(config.keycloak.clientId).toBe('opendatahub-backoffice')
   })
 
+  it('defaults the documentation link and the help address, and takes the ones given', () => {
+    const plain = parseConfig(evaluate(renderConfigFromEnv(env)))
+    expect(plain.docsUrl).toBe('https://docs.opendatahub.com')
+    const given = parseConfig(
+      evaluate(
+        renderConfigFromEnv({
+          ...env,
+          OPENDATAHUB_DOCS_URL: 'https://docs.example.org',
+          OPENDATAHUB_HELP_EMAIL: 'help@example.org',
+        }),
+      ),
+    )
+    expect(given.docsUrl).toBe('https://docs.example.org')
+    expect(given.helpEmail).toBe('help@example.org')
+  })
+
+  it('names the variable of a wrong help address', () => {
+    expect(() =>
+      renderConfigFromEnv({ ...env, OPENDATAHUB_HELP_EMAIL: 'nope' }),
+    ).toThrow(/OPENDATAHUB_HELP_EMAIL/)
+  })
+
   it('names the environment variables that are missing or wrong', () => {
     const { OPENDATAHUB_IAM_URL, ...rest } = env
     void OPENDATAHUB_IAM_URL

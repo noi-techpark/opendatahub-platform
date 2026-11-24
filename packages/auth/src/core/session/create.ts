@@ -51,6 +51,7 @@ export function createSession(options: SessionOptions) {
     /** `fetch` that adds the bearer for the API origins and retries once after a 401. */
     fetch: authFetch,
     signIn: signing.signIn,
+    register: signing.register,
     signOut: signing.signOut,
     canResume: restoring.canResume,
     /**

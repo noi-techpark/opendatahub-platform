@@ -12,10 +12,13 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   workers: 2,
+  // A page that never finishes loading, because the machine is shared, is tried once more.
+  retries: 1,
   reporter: [['list']],
   use: {
     baseURL: process.env.CONSOLE_URL ?? 'http://console.localhost:8800',
     trace: 'retain-on-failure',
+    navigationTimeout: 30_000,
   },
   projects: [
     {

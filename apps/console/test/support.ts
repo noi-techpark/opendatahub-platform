@@ -1,5 +1,6 @@
 import type {
   ApiAccess,
+  App,
   ApiClient,
   ApiToken,
   IamClient,
@@ -16,11 +17,13 @@ import { identityPlugin } from '@opendatahub/identity/vue'
 import { vi } from 'vitest'
 import { appContextPlugin } from '../src/context.ts'
 
-export const tool = {
+export const tool: App = {
   id: 'opendatahub-catalog',
   label: 'Catalog backoffice',
   url: 'https://backoffice.example/catalog',
   icon: null,
+  description: { en: 'Edit the catalog.', it: 'Modifica il catalogo.' },
+  open: false,
 }
 
 export const config = {
@@ -40,6 +43,8 @@ export const config = {
     console: 'https://console.example',
     backoffice: 'https://backoffice.example',
   },
+  docsUrl: 'https://docs.example',
+  helpEmail: 'help@example.org',
 } as const satisfies AppConfig
 
 export const catalogAccess: ApiAccess = {

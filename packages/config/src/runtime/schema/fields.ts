@@ -130,3 +130,38 @@ export function environmentField(
   }
   return known
 }
+
+export const defaultDocsUrl = 'https://docs.opendatahub.com'
+export const defaultHelpEmail = 'help@opendatahub.com'
+
+/** An optional URL: absent means the default, a given one is checked like any other. */
+export function optionalUrlField(
+  value: unknown,
+  key: string,
+  issues: ConfigIssue[],
+  fallback: string,
+  rules: UrlRules = {},
+): string {
+  if (text(value) === undefined) return fallback
+  return urlField(value, key, issues, rules)
+}
+
+// No whitespace, `<>`, `,` or `?`, so the address cannot smuggle a second recipient or a header
+// into a mailto link.
+const emailAddress = /^[^\s@<>,;?"']+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/
+
+/** An optional mail address: absent means the default. */
+export function optionalEmailField(
+  value: unknown,
+  key: string,
+  issues: ConfigIssue[],
+  fallback: string,
+): string {
+  const given = text(value)
+  if (given === undefined) return fallback
+  if (!emailAddress.test(given)) {
+    issues.push({ key, problem: `"${given}" is not a mail address` })
+    return ''
+  }
+  return given
+}

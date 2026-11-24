@@ -120,6 +120,8 @@ services:
       OPENDATAHUB_DISCOVERY_URL: http://discovery.localhost:8800
       OPENDATAHUB_CONSOLE_URL: http://console.localhost:8800
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
+      OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
+      OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
     # As in the cluster: nothing is written outside the two tmpfs mounts.
     read_only: true
     tmpfs:
