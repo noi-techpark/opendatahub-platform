@@ -1,0 +1,124 @@
+{
+  "realm": "idp-dev",
+  "displayName": "Identity providers (local stand-in)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "clients": [
+    {
+      "clientId": "broker-noi-techpark",
+      "name": "Broker for NOI Techpark",
+      "description": "Confidential client the realm noi uses to broker logins through NOI Techpark; stands in for that organisation's own identity provider.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "broker-noi-techpark-local-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://auth.localhost:8800/auth/realms/noi/broker/noi-techpark/endpoint"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
+      "clientId": "broker-eurac-unibz",
+      "name": "Broker for Eurac Research / unibz",
+      "description": "Confidential client the realm noi uses to broker logins through Eurac Research / unibz; stands in for that organisation's own identity provider.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "broker-eurac-unibz-local-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://auth.localhost:8800/auth/realms/noi/broker/eurac-unibz/endpoint"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
+      "clientId": "broker-yanovis",
+      "name": "Broker for YANOVIS",
+      "description": "Confidential client the realm noi uses to broker logins through YANOVIS; stands in for that organisation's own identity provider.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "broker-yanovis-local-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://auth.localhost:8800/auth/realms/noi/broker/yanovis/endpoint"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "noi.user",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "noi.user@noi.example",
+      "firstName": "Nora",
+      "lastName": "Noi",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "noi.user",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "eurac.user",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "eurac.user@eurac.example",
+      "firstName": "Elias",
+      "lastName": "Eurac",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "eurac.user",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "yanovis.user",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "yanovis.user@yanovis.example",
+      "firstName": "Yara",
+      "lastName": "Yanovis",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "yanovis.user",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

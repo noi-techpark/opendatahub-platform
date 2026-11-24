@@ -1,0 +1,126 @@
+# Local ecosystem: Keycloak, IAM, its edge and the front nginx that routes the
+# *.localhost hosts. Every credential in this file is a throwaway dev value.
+name: opendatahub-platform
+
+x-service-keys: &service-keys
+  IAM_SERVICE_KEY_TIMESERIES: dev-timeseries-service-key
+  IAM_SERVICE_KEY_CONTENT: dev-content-service-key
+  IAM_SERVICE_KEY_PARKING: dev-parking-service-key
+
+services:
+  postgres:
+    image: docker.io/library/postgres:17-alpine
+    environment:
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD: platform # dev only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro,z
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U platform -d keycloak']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin # dev only
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin # dev only
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: platform
+      KC_DB_PASSWORD: platform # dev only
+      KC_HTTP_RELATIVE_PATH: /auth
+      # The issuer of every token is the browser-facing URL, whichever address fetched it.
+      KC_HOSTNAME: http://auth.localhost:8800/auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: 'true'
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro,z
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl; the management port answers under the relative path, /auth/health/ready.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /auth/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && read -r status <&3 && [[ $$status == *" 200 "* ]]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+
+  iam:
+    image: odh-iam:platform-local
+    build: ${IAM_SRC:-../../../opendatahub-iam}
+    environment:
+      <<: *service-keys
+      IAM_PUBLIC_URL: http://account.localhost:8800
+      IAM_DATABASE_URL: postgres://platform:platform@postgres:5432/iam # dev only
+      IAM_KEYCLOAK_URL: http://keycloak:8080/auth
+      IAM_KEYCLOAK_ISSUER: http://auth.localhost:8800/auth/realms/noi
+      IAM_KEYCLOAK_REALM: noi
+      IAM_KEYCLOAK_CLIENT_ID: odh-iam
+      IAM_KEYCLOAK_CLIENT_SECRET: odh-iam-dev-secret # dev only, the realm defines the same value
+      TELEMETRY_ENABLED: 'false'
+      LOG_LEVEL: DEBUG
+      IAM_CACHE_TTL: ${IAM_CACHE_TTL:-15s}
+      IAM_RATE_LIMIT_PER_MINUTE: ${IAM_RATE_LIMIT_PER_MINUTE:-300}
+      IAM_JWT_TTL: ${IAM_JWT_TTL:-60s}
+    volumes:
+      - iam-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:4010/readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  edge:
+    image: docker.io/library/nginx:1.27-alpine
+    volumes:
+      - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro,z
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:4011/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  front:
+    image: docker.io/library/nginx:1.27-alpine
+    ports:
+      - '127.0.0.1:8800:8800'
+    volumes:
+      - ./front/nginx.conf:/etc/nginx/nginx.conf:ro,z
+      - ./front/placeholder.html:/usr/share/nginx/html/placeholder.html:ro,z
+    networks:
+      default:
+        # Containers reach the browser-facing names, for instance Keycloak's
+        # back-channel calls to the idp-dev realm.
+        aliases:
+          - auth.localhost
+          - account.localhost
+          - catalog.localhost
+          - discovery.localhost
+          - console.localhost
+          - backoffice.localhost
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8800/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  default:
+    name: opendatahub-local
+
+volumes:
+  pgdata:
+  iam-data:

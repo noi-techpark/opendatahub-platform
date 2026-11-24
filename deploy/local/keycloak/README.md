@@ -1,0 +1,94 @@
+# Local Keycloak realms
+
+Two realms, imported on first start of the local Keycloak (26.3, under `/auth`, hostname
+`http://auth.localhost:8800/auth`):
+
+- `realm-noi-local.json`: realm `noi`, the single realm of the whole local ecosystem. It is IAM's
+  dev realm (`opendatahub-iam/keycloak/realm-noi-dev.json`) plus the catalog's clients and roles,
+  the three app clients, the databrowser client, one user per persona and the three identity
+  providers.
+- `realm-idp-dev.json`: realm `idp-dev`, a stand-in for the three organisations behind the login
+  buttons. `noi` brokers it three times, as "NOI Techpark", "Eurac Research / unibz" and "YANOVIS".
+
+Every password and secret below is a throwaway local value and is committed on purpose. Never reuse
+them anywhere else.
+
+## Users
+
+Password equals the username unless stated.
+
+### Realm `noi`
+
+| Username | Password | Roles | Use it for |
+|---|---|---|---|
+| `user` | `user` | none | a signed-in user with no roles: the console's first-access path, empty tool list, no backoffice access |
+| `editor` | `editor` | `opendatahub-catalog`: `catalog-editor` | catalog human writes (registrations, owned fields) and admin reads |
+| `pipeline-viewer` | `pipeline-viewer` | `opendatahub-catalog`: `pipeline-viewer` | read-only Pipelines area |
+| `pipeline-operator` | `pipeline-operator` | `opendatahub-catalog`: `pipeline-operator` (includes viewer) | start, retry, cancel, pause runs |
+| `pipeline-author` | `pipeline-author` | `opendatahub-catalog`: `pipeline-author` (includes operator, viewer), `catalog-editor` | edit flows, scripts, bindings; also writes to the catalog |
+| `iam-admin` | `iam-admin` | `odh-iam`: `iam-admin` | IAM operator routes (users, access requests) |
+| `anna` | `anna` | `odh-mobility-v2`: `BDP_A22`, `BDP_BLC`, `ODH_ROLE_PREMIUM`; `odh-api-core`: `EventNOIManager`, `ArticleNOIManager`, `IDM`; `opendatahub-parking-control-tower`: `operator`, `origin:A22`, `origin:STA` | a user with several tools and data tiers (IAM's own dev user, unchanged) |
+| `walter` | `walter` | `odh-mobility-v2`: `BDP_ADMIN`; `odh-api-core`: `DataWriter`; `realm-management`: `view-users`; `odh-iam`: `iam-admin` | an IAM administrator with provider roles (IAM's own dev user, unchanged) |
+| `bob` | `bob` | none | IAM's own dev user without roles, unchanged |
+| `service-account-odh-iam` | none | `realm-management`: `view-users`, `view-clients`, `view-authorization` | IAM's own service account (client `odh-iam`) |
+| `service-account-odh-tourism-api` | none | `odh-tourism-api`: `uma_protection` | the tourism API's service account |
+| `service-account-catalogctl-ci` | none | `opendatahub-catalog`: `pipeline-author` | machine writes to the engine (client `catalogctl-ci`) |
+
+Registration is open, so a user can also sign up through the login page; such a user has no roles.
+
+### Realm `idp-dev` (the organisations)
+
+| Username | Password | Email | Use it for |
+|---|---|---|---|
+| `noi.user` | `noi.user` | `noi.user@noi.example` | the "NOI Techpark" button |
+| `eurac.user` | `eurac.user` | `eurac.user@eurac.example` | the "Eurac Research / unibz" button |
+| `yanovis.user` | `yanovis.user` | `yanovis.user@yanovis.example` | the "YANOVIS" button |
+
+A first login through a button creates a role-less user in `noi`.
+
+## Clients
+
+### Realm `noi`
+
+| Client id | Type | Used by |
+|---|---|---|
+| `opendatahub-discovery` | public, code + PKCE S256, `odh-iam` audience | the discovery app at `discovery.localhost:8800`, dev server `localhost:5181` |
+| `opendatahub-console` | public, code + PKCE S256, `odh-iam` audience | the console app at `console.localhost:8800`, dev server `localhost:5182` |
+| `opendatahub-backoffice` | public, code + PKCE S256, `odh-iam` audience | the backoffice app at `backoffice.localhost:8800`, dev server `localhost:5183` |
+| `it.bz.opendatahub.databrowser` | public, code + PKCE S256 | the databrowser's dev server at `localhost:3000` (its vite default; the databrowser is not served by this stack) |
+| `opendatahub-catalog` | public, code + PKCE S256; holds the roles `pipeline-viewer`, `pipeline-operator`, `pipeline-author`, `catalog-editor` | the catalog's current SPA (`localhost:8000`, redirect `/admin/auth/callback`; its vite dev server is `localhost:5173` in the catalog repo) and the audience and role holder of every catalog token |
+| `catalogctl` | public, device authorization grant and, locally, the password grant (the only client with it) | `catalogctl login`, and `make demo` signing in as the local users |
+| `catalogctl-ci` | confidential, service account, secret `catalogctl-ci-local-secret` | machine imports of flow bundles |
+| `odh-iam` | confidential, service account, secret `odh-iam-dev-secret`; holds the role `iam-admin` | the IAM service (Keycloak admin reads, operator role) |
+| `odh-iam-ui` | public, code + PKCE S256, `odh-iam` audience | IAM's own web console at `account.localhost:8800` |
+| `odh-api-core` | confidential, secret `odh-api-core-dev-secret` | the tourism content API: its tokens and roles |
+| `odh-mobility-v2` | bearer only | the mobility and timeseries API: roles only |
+| `odh-tourism-api` | confidential, service account, authorization services | the tourism API's resources and `uma_protection` |
+| `opendatahub-parking-control-tower` | public, PKCE S256 | the parking control tower: roles `operator`, `admin`, `origin:*` |
+
+Public clients are also reachable from their dev server origins listed above; their post-logout
+redirect URIs are `+` (same as the redirect URIs).
+
+### Realm `idp-dev`
+
+| Client id | Type | Used by |
+|---|---|---|
+| `broker-noi-techpark` | confidential, secret `broker-noi-techpark-local-secret` | the identity provider `noi-techpark` of `noi` |
+| `broker-eurac-unibz` | confidential, secret `broker-eurac-unibz-local-secret` | the identity provider `eurac-unibz` of `noi` |
+| `broker-yanovis` | confidential, secret `broker-yanovis-local-secret` | the identity provider `yanovis` of `noi` |
+
+Redirect URIs are `http://auth.localhost:8800/auth/realms/noi/broker/<alias>/endpoint`.
+
+## Identity providers of `noi`
+
+In login order: `noi-techpark` "NOI Techpark", `eurac-unibz` "Eurac Research / unibz", `yanovis`
+"YANOVIS". The browser goes to `http://auth.localhost:8800/auth/realms/idp-dev/...`. Keycloak's
+back-channel calls (token, user info, JWKS) use the same address, which resolves inside the network
+through the front's aliases, so issuer and endpoints share one name. Sync mode is import,
+email is trusted, signatures are checked against the JWKS.
+
+## Realm settings
+
+Registration, password reset, login with email and remember me are on. Languages are `en` (default),
+`it` and `de`. Duplicate emails are not allowed, which login with email requires. The login theme is
+not set yet; the `opendatahub` theme (step 4) adds it.

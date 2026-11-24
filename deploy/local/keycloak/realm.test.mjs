@@ -1,0 +1,152 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const dir = dirname(fileURLToPath(import.meta.url))
+const files = readdirSync(dir).filter((name) => name.endsWith('.json'))
+
+const realms = files.flatMap((name) => {
+  const parsed = JSON.parse(readFileSync(join(dir, name), 'utf8'))
+  return (Array.isArray(parsed) ? parsed : [parsed]).map((realm) => ({
+    file: name,
+    realm,
+  }))
+})
+
+const clientsOf = ({ realm }) => realm.clients ?? []
+const noi = realms.find(({ realm }) => realm.realm === 'noi')
+
+test('realm files are present', () => {
+  assert.ok(files.length > 0, 'no realm JSON in deploy/local/keycloak')
+  assert.ok(noi, 'no realm named noi')
+})
+
+test('client descriptions fit Keycloak limit of 255 characters', () => {
+  for (const entry of realms) {
+    for (const client of clientsOf(entry)) {
+      const length = (client.description ?? '').length
+      assert.ok(
+        length <= 255,
+        `${entry.file}: client ${client.clientId} description is ${length} characters`,
+      )
+    }
+  }
+})
+
+test('public clients use PKCE S256', () => {
+  for (const entry of realms) {
+    for (const client of clientsOf(entry).filter(
+      (c) => c.publicClient === true,
+    )) {
+      assert.equal(
+        client.attributes?.['pkce.code.challenge.method'],
+        'S256',
+        `${entry.file}: public client ${client.clientId} lacks PKCE S256`,
+      )
+    }
+  }
+})
+
+for (const clientId of [
+  'opendatahub-discovery',
+  'opendatahub-console',
+  'opendatahub-backoffice',
+]) {
+  test(`${clientId} adds the odh-iam audience`, () => {
+    const client = clientsOf(noi).find((c) => c.clientId === clientId)
+    assert.ok(client, `client ${clientId} is missing from realm noi`)
+    const mapper = (client.protocolMappers ?? []).find(
+      (m) =>
+        m.protocolMapper === 'oidc-audience-mapper' &&
+        (m.config?.['included.client.audience'] === 'odh-iam' ||
+          m.config?.['included.custom.audience'] === 'odh-iam'),
+    )
+    assert.ok(
+      mapper,
+      `client ${clientId} has no oidc-audience-mapper for odh-iam`,
+    )
+  })
+}
+
+test('realm noi brokers the three identity providers', () => {
+  const aliases = (noi.realm.identityProviders ?? []).map((idp) => idp.alias)
+  for (const alias of ['noi-techpark', 'eurac-unibz', 'yanovis']) {
+    assert.ok(
+      aliases.includes(alias),
+      `identity provider ${alias} is missing from realm noi`,
+    )
+  }
+})
+
+// Keycloak creates these clients and their roles itself on import.
+const builtInClients = new Set(['realm-management', 'broker', 'account'])
+
+test('user role grants name roles that exist', () => {
+  for (const { file, realm } of realms) {
+    const clientRoles = realm.roles?.client ?? {}
+    const realmRoles = new Set(
+      (realm.roles?.realm ?? []).map((role) => role.name),
+    )
+    for (const user of realm.users ?? []) {
+      for (const [clientId, names] of Object.entries(user.clientRoles ?? {})) {
+        if (builtInClients.has(clientId)) continue
+        const defined = new Set(
+          (clientRoles[clientId] ?? []).map((role) => role.name),
+        )
+        for (const name of names) {
+          assert.ok(
+            defined.has(name),
+            `${file}: ${user.username} holds missing role ${clientId}/${name}`,
+          )
+        }
+      }
+      for (const name of user.realmRoles ?? []) {
+        if (name.startsWith('default-roles-')) continue
+        assert.ok(
+          realmRoles.has(name),
+          `${file}: ${user.username} holds missing realm role ${name}`,
+        )
+      }
+    }
+  }
+})
+
+test('every broker of noi matches a client of idp-dev', () => {
+  const idp = realms.find(({ realm }) => realm.realm === 'idp-dev')
+  assert.ok(idp, 'no realm named idp-dev')
+  const brokers = new Map(
+    clientsOf(idp).map((client) => [client.clientId, client]),
+  )
+  for (const provider of noi.realm.identityProviders ?? []) {
+    const client = brokers.get(provider.config.clientId)
+    assert.ok(
+      client,
+      `${provider.alias}: no idp-dev client ${provider.config.clientId}`,
+    )
+    assert.equal(
+      client.secret,
+      provider.config.clientSecret,
+      `${provider.alias}: secret differs`,
+    )
+    const endpoint = `http://auth.localhost:8800/auth/realms/noi/broker/${provider.alias}/endpoint`
+    assert.ok(
+      client.redirectUris.includes(endpoint),
+      `${provider.alias}: idp-dev client lacks ${endpoint}`,
+    )
+  }
+})
+
+test('only catalogctl has the password grant', () => {
+  for (const { file, realm } of realms) {
+    for (const client of realm.clients ?? []) {
+      if (client.clientId === 'catalogctl') continue
+      assert.notEqual(
+        client.directAccessGrantsEnabled,
+        true,
+        `${file}: ${client.clientId} has the password grant`,
+      )
+    }
+  }
+})

@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+package-lock.json
+deploy/local/keycloak/*.json
+playwright-report
+test-results
+deploy/local/keycloak/README.md
