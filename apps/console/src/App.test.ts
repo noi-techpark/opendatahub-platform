@@ -3,31 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from './App.vue'
-import { appPlugins } from '../test/support.ts'
+import { appPlugins, config } from '../test/support.ts'
 
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
 })
-
-const config = {
-  environment: 'prod',
-  badge: null,
-  robots: 'index',
-  catalogApiUrl: 'https://catalog.example',
-  iamUrl: 'https://account.example',
-  keycloak: {
-    url: 'https://auth.example/auth',
-    realm: 'noi',
-    clientId: 'opendatahub-console',
-    issuer: 'https://auth.example/auth/realms/noi',
-  },
-  appUrls: {
-    discovery: 'https://discovery.example',
-    console: 'https://console.example',
-    backoffice: 'https://backoffice.example',
-  },
-} as const
 
 describe('App', () => {
   it('shows the error page for a failing route and the next route once the person navigates', async () => {
@@ -41,6 +22,7 @@ describe('App', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
+        { path: '/', component: Fine },
         { path: '/broken', component: Broken },
         { path: '/fine', component: Fine },
       ],

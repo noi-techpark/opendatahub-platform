@@ -1,10 +1,150 @@
 {
+  "nav": {
+    "label": "Ihr Konto",
+    "overview": "Übersicht",
+    "settings": "Einstellungen",
+    "tokens": "API-Token"
+  },
   "overview": {
     "title": "Übersicht",
     "greeting": "Willkommen, {name}",
     "description": "Ihr privater Bereich auf OpenDataHub.",
     "tools": "Ihre Werkzeuge",
     "noTools": "Für Sie sind noch keine Werkzeuge verfügbar.",
-    "signedOut": "Melden Sie sich an, um Ihre Werkzeuge zu sehen."
+    "signedOut": "Melden Sie sich an, um Ihre Werkzeuge zu sehen.",
+    "loadFailed": "Ihre Werkzeuge und Zugriffe konnten nicht geladen werden.",
+    "access": {
+      "title": "Ihre Zugriffe",
+      "description": "Die Rollen, die Sie auf jeder API haben. Eine Administratorin oder ein Administrator vergibt sie.",
+      "empty": "Sie haben noch auf keiner API eine Rolle.",
+      "inherited": "In jedem Token enthalten, das Sie erstellen"
+    },
+    "account": {
+      "title": "Ihr Konto",
+      "settings": "Einstellungen",
+      "settingsBody": "Ihre Sprache und die Angaben Ihres Profils.",
+      "tokens": "API-Token",
+      "tokensBody": "Erstellen und widerrufen Sie die Token, die Ihre Skripte und Anwendungen verwenden.",
+      "firstAccess": "Neu hier? Sehen Sie, was Sie tun können."
+    }
+  },
+  "firstAccess": {
+    "title": "Willkommen bei OpenDataHub",
+    "description": "Das können Sie jetzt tun.",
+    "explore": "Datensätze erkunden",
+    "exploreBody": "Offene Daten durchsuchen und herunterladen geht ohne Token.",
+    "tokens": "Die APIs aus Code aufrufen?",
+    "tokensBody": "Erstellen Sie ein Token, wenn Sie eines brauchen, unter API-Token.",
+    "settings": "Sprache wählen",
+    "settingsBody": "Ihre Sprache wird in Ihrem Konto gespeichert.",
+    "start": "Jetzt erkunden"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "description": "Ihre Sprache und Ihr Profil.",
+    "language": {
+      "title": "Sprache",
+      "description": "Die Sprache von OpenDataHub für Sie, in allen Werkzeugen, die Ihrem Konto folgen.",
+      "label": "Sprache",
+      "notSaved": "Ihr Konto hat noch keine Sprache, deshalb folgt OpenDataHub Ihrem Browser.",
+      "save": "{language} in meinem Konto speichern"
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "So, wie Ihr Konto sie führt. OpenDataHub ändert diese Angaben nicht.",
+      "name": "Name",
+      "username": "Benutzername",
+      "email": "E-Mail",
+      "userId": "Benutzer-ID",
+      "none": "Nicht angegeben",
+      "manage": "Ihr Konto bei Keycloak verwalten",
+      "manageHint": "Dort ändern Sie Name, E-Mail und Passwort."
+    },
+    "loadFailed": "Ihr Profil konnte nicht geladen werden."
+  },
+  "tokens": {
+    "title": "API-Token",
+    "description": "Ein Token handelt auf den OpenDataHub-APIs als Sie, beschränkt auf die Rollen, die Sie wählen. Ändern sich Ihre Rollen, folgen Ihre Token innerhalb etwa einer Minute.",
+    "create": "Neues Token",
+    "listLabel": "Ihre API-Token",
+    "notStored": "OpenDataHub speichert keine Token-Werte. Ein Wert wird einmal angezeigt, wenn das Token erstellt wird. Token verloren? Widerrufen Sie es und erstellen Sie ein neues.",
+    "empty": "Sie haben noch keine Token.",
+    "loadFailed": "Ihre Token konnten nicht geladen werden.",
+    "columns": {
+      "name": "Name",
+      "access": "Aktuelle Rollen",
+      "created": "Erstellt",
+      "expires": "Läuft ab",
+      "lastUsed": "Zuletzt verwendet",
+      "actions": "Aktionen"
+    },
+    "access": {
+      "none": "Keine Rollen, es identifiziert nur Sie",
+      "allRoles": "folgt allen Ihren Rollen"
+    },
+    "expires": {
+      "never": "Nie",
+      "expired": "Abgelaufen am {date}",
+      "on": "Läuft ab am {date}",
+      "soon": "Läuft bald ab",
+      "noExpiry": "Kein Ablauf"
+    },
+    "lastUsed": {
+      "never": "Nie",
+      "on": "Zuletzt verwendet {date}",
+      "neverUsed": "Nie verwendet"
+    },
+    "revoke": "Widerrufen",
+    "revokeLabel": "{name} widerrufen",
+    "revokeTitle": "Dieses Token widerrufen?",
+    "revokeBody": "Alles, was „{name}“ verwendet, funktioniert sofort nicht mehr. Das lässt sich nicht rückgängig machen.",
+    "revokeConfirm": "Token widerrufen",
+    "revokeFailed": "Das Token konnte nicht widerrufen werden."
+  },
+  "tokenForm": {
+    "title": "Neues Token",
+    "breadcrumb": "API-Token",
+    "name": "Name des Tokens",
+    "nameHint": "Höchstens 64 Zeichen. Damit unterscheiden Sie Ihre Token.",
+    "expiry": "Läuft ab nach",
+    "expiry30": "30 Tagen",
+    "expiry90": "90 Tagen",
+    "expiry365": "1 Jahr",
+    "expiryNever": "Kein Ablauf",
+    "scopes": "Was dieses Token nutzen darf",
+    "scopesHint": "Ein Token kann nie mehr als Sie selbst.",
+    "scopesNone": "Ohne Rolle auf einer API identifiziert das Token nur Sie.",
+    "modeNone": "Kein Zugriff",
+    "modeNoneBody": "Nichts auf dieser API.",
+    "modeAll": "Alle meine Rollen",
+    "modeAllBody": "Jede Rolle, die Sie auf dieser API haben, auch die, die Sie später erhalten.",
+    "modeSome": "Nur die Rollen, die ich auswähle",
+    "modeSomeBody": "Wählen Sie unten die Rollen.",
+    "noRoles": "Sie haben auf dieser API keine wählbare Rolle.",
+    "inherited": "Immer enthalten: {roles}",
+    "submit": "Token erstellen",
+    "cancel": "Abbrechen",
+    "errors": {
+      "nameRequired": "Geben Sie dem Token einen Namen.",
+      "nameTaken": "Sie haben bereits ein Token mit diesem Namen.",
+      "nameInvalid": "Geben Sie dem Token einen Namen mit höchstens 64 Zeichen.",
+      "rolesRequired": "Wählen Sie mindestens eine Rolle oder eine andere Option.",
+      "invalidGrants": "Eine gewählte Rolle steht Ihnen nicht mehr zur Verfügung. Laden Sie die Seite neu und wählen Sie erneut.",
+      "tooMany": "Sie haben zu viele Token. Widerrufen Sie eines, bevor Sie ein neues erstellen.",
+      "failed": "Das Token konnte nicht erstellt werden."
+    }
+  },
+  "reveal": {
+    "title": "Token speichern",
+    "warningLead": "Kopieren Sie es jetzt. Nur jetzt wird es angezeigt.",
+    "warning": "OpenDataHub speichert den Wert nicht. Wenn Sie ihn verlieren, widerrufen Sie das Token und erstellen ein neues.",
+    "name": "Name",
+    "access": "Zugriff",
+    "expires": "Läuft ab",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen, markieren Sie den Wert von Hand",
+    "done": "Ich habe es gespeichert",
+    "noAccess": "Identifiziert nur Sie"
   }
 }

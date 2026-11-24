@@ -5,7 +5,7 @@ The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run 
 | Path                         | Holds                                                                | Status                             |
 | ---------------------------- | -------------------------------------------------------------------- | ---------------------------------- |
 | `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | planned, step 6                    |
-| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (frame, overview placeholder) |
+| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (overview, settings & tokens) |
 | `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | planned, step 6                    |
 | `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | planned, step 6                    |
 | `packages/config`            | runtime `config.js`, its validation, environment badge               | here                               |
@@ -76,6 +76,9 @@ An app runs in the dev server with `pnpm --filter @opendatahub/console dev` (por
 realm's redirect URIs allow). `/config.js` is served from the `OPENDATAHUB_*` values of the app's
 `.env`, which point at the local ecosystem; `.env.local` overrides them. Browsers
 for the Playwright specs come with `pnpm --filter @opendatahub/console exec playwright install chromium`.
+`make e2e` runs the specs against the image at `console.localhost:8800`; against the dev server run
+`CONSOLE_URL=http://localhost:5182 pnpm --filter @opendatahub/console exec playwright test --project=app`
+(the `image` project checks what only the nginx image does: CSP, 404s, `robots.txt`).
 
 ### App images
 

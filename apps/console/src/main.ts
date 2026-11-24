@@ -1,6 +1,7 @@
 import '@odh/design-system/fonts.css'
 import '@odh/design-system/tokens.css'
 import './assets/main.css'
+import { createIamClient } from '@opendatahub/api'
 import { createSession, sessionOptions } from '@opendatahub/auth'
 import { sessionPlugin } from '@opendatahub/auth/vue'
 import { getConfig } from '@opendatahub/config'
@@ -10,6 +11,7 @@ import { createIdentity } from '@opendatahub/identity'
 import { identityPlugin } from '@opendatahub/identity/vue'
 import { createApp } from 'vue'
 import App from './App.vue'
+import { appContextPlugin } from './context.ts'
 import { createAppRouter } from './router/index.ts'
 
 const config = getConfig()
@@ -27,6 +29,12 @@ if (!(await session.restore())) {
     .use(createI18nPlugin(controller))
     .use(sessionPlugin(session))
     .use(identityPlugin(identity))
+    .use(
+      appContextPlugin({
+        config,
+        iam: createIamClient(config, { fetch: session.fetch }),
+      }),
+    )
     .use(createAppRouter(session))
     .mount('#app')
 }

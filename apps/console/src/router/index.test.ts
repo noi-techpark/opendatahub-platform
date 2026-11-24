@@ -19,6 +19,16 @@ describe('the console router', () => {
     expect(router.currentRoute.value.path).toBe('/')
   })
 
+  it.each(['/settings', '/tokens', '/tokens/new', '/first-access'])(
+    'asks for a session before it shows %s',
+    async (path) => {
+      const { router, resume } = setup(false, false)
+      await router.push(path)
+      expect(resume).toHaveBeenCalledExactlyOnceWith(path)
+      expect(router.currentRoute.value.path).toBe(path)
+    },
+  )
+
   it('stays where it is while the page is being left for Keycloak', async () => {
     const { router } = setup(false, true)
     const failure = await router.push('/')
