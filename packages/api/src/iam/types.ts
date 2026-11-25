@@ -73,6 +73,19 @@ export interface CreatedApiToken {
 /** One user data namespace: a JSON object of at most 64 KiB. */
 export type UserData = Record<string, unknown>
 
+/** A namespace with the version IAM answered it with, the `ETag` as sent (opaque, quotes included). */
+export interface StoredData {
+  data: UserData
+  version: string
+}
+
+/**
+ * What a write requires of the stored namespace: `ifMatch` the version that was read,
+ * `create` that nothing is stored yet. A write without a condition replaces unconditionally.
+ * A condition that does not hold is an `IamError` with status 412 and code `precondition_failed`.
+ */
+export type DataCondition = { ifMatch: string } | { create: true }
+
 export class IamError extends Error {
   readonly status: number
   readonly code: string
@@ -97,7 +110,11 @@ export interface IamClient {
   listTokens(): Promise<ApiToken[]>
   createToken(token: NewApiToken): Promise<CreatedApiToken>
   revokeToken(id: string): Promise<void>
-  getData(namespace: string): Promise<UserData | undefined>
-  putData(namespace: string, data: UserData): Promise<UserData>
+  getData(namespace: string): Promise<StoredData | undefined>
+  putData(
+    namespace: string,
+    data: UserData,
+    condition?: DataCondition,
+  ): Promise<StoredData>
   deleteData(namespace: string): Promise<void>
 }

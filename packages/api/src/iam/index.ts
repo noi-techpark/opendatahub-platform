@@ -9,11 +9,13 @@ export {
   type ApiToken,
   type App,
   type CreatedApiToken,
+  type DataCondition,
   type Grants,
   type IamClient,
   type Me,
   type NewApiToken,
   type Preferences,
   type Role,
+  type StoredData,
   type UserData,
 } from './types.ts'
