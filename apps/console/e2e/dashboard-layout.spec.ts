@@ -223,7 +223,10 @@ test.describe('laying out the dashboard', () => {
       mail,
       'a mail address opens the mail program, not a new tab',
     ).not.toHaveAttribute('target', '_blank')
-    await expect(tile.locator('p')).toHaveCount(0)
+    await expect(
+      tile.locator('p:not([role="status"])'),
+      "the frame's own live region is not content",
+    ).toHaveCount(0)
   })
 
   test('sizes a section title full width and one or two rows high, and keeps it out of the way of a screen reader', async ({
