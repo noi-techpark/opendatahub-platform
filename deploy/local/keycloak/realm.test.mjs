@@ -99,7 +99,7 @@ test('the theme links back only to an http(s) base URL, and to the site otherwis
     join(dir, '../../keycloak-theme/opendatahub/login/template.ftl'),
     'utf8',
   )
-  assert.match(template, /homeUrl\?matches\("https\?:\/\/\.\+"\)/)
+  assert.match(template, /homeUrl\?matches\("https\?:\/\/\.\+", "i"\)/)
   assert.match(template, /homeUrl = "https:\/\/opendatahub\.com"/)
 })
 

@@ -6,7 +6,7 @@ import {
 } from '../pkce/index.ts'
 import type { SessionContext } from './context.ts'
 import { currentPath, safePath } from './safe-path.ts'
-import { clearDeclined, storeFlow } from './storage.ts'
+import { clearDeclined, decline, storeFlow } from './storage.ts'
 
 /** Sending the browser to Keycloak to sign in, and to end the session there. */
 export function createSignIn({
@@ -53,6 +53,7 @@ export function createSignIn({
     const wasSignedIn = store.held.get() !== null
     store.clear()
     if (!wasSignedIn) return
+    decline()
     navigate(
       logoutUrl(oidc, idToken, `${window.location.origin}${signedOutPath}`),
     )

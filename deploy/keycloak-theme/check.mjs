@@ -155,21 +155,25 @@ async function serveBuild(context, origin, dist) {
   })
 }
 
-async function loginOf(app, width, height = 800, engine = browser) {
-  const context = await engine.newContext({
-    viewport: { width, height },
-    locale: 'en',
-  })
+async function enterLogin(page, app) {
   if (app.name === 'console' && process.env.CONSOLE_DIST) {
-    await serveBuild(context, app.origin, process.env.CONSOLE_DIST)
+    await serveBuild(page.context(), app.origin, process.env.CONSOLE_DIST)
   }
-  const page = await context.newPage()
   await page.goto(`${app.origin}/`)
   await app.openLogin(page)
   await page.waitForURL(/realms\/noi\/protocol\/openid-connect\/auth/, {
     timeout: 20000,
   })
   await page.getByRole('heading', { name: 'Sign in to your account' }).waitFor()
+}
+
+async function loginOf(app, width, height = 800, engine = browser) {
+  const context = await engine.newContext({
+    viewport: { width, height },
+    locale: 'en',
+  })
+  const page = await context.newPage()
+  await enterLogin(page, app)
   return page
 }
 
@@ -222,8 +226,20 @@ for (const app of apps) {
     ['', browser],
     [' with the back-forward cache', cached],
   ]) {
-    const back = await loginOf(app, 1280, 800, engine)
+    const back = await engine
+      .newContext({ viewport: { width: 1280, height: 800 }, locale: 'en' })
+      .then((context) => context.newPage())
+    const callbacks = []
+    back.on('framenavigated', (frame) => {
+      if (frame.url().includes('/auth/callback?')) callbacks.push(frame.url())
+    })
+    await enterLogin(back, app)
     await back.goBack()
+    // Chromium skips history entries the person never touched, which every redirect of the
+    // console's sign-in is; the same visit is then made to the callback address it recorded.
+    if (back.url() === 'about:blank' && callbacks.length > 0) {
+      await back.goto(callbacks[0])
+    }
     await back.waitForTimeout(4000)
     if (!back.url().startsWith(app.origin)) {
       throw new Error(`${app.name} Back button${label}: ended on ${back.url()}`)

@@ -9,6 +9,7 @@ import {
   dropFlow,
   peekFlow,
   remember,
+  remembered,
   rememberAnswer,
 } from './storage.ts'
 
@@ -79,6 +80,12 @@ export function createCallback(
     }
   }
 
+  // A tab whose session Keycloak may still hold keeps restoring it; only a tab without one is
+  // left declined, so its next page does not go back to the login it just left.
+  function leave(): void {
+    if (!remembered()) decline()
+  }
+
   // An answer this tab used or abandoned, or an empty visit with no flow to answer, is no failure;
   // anything else that does not belong to the stored flow may come from another tab and is refused.
   function refused(
@@ -93,12 +100,12 @@ export function createCallback(
       if (known.kind === 'abandoned' && query.has('code')) {
         return new SignInRequired(next)
       }
-      decline()
+      leave()
       return new NothingToComplete(next)
     }
     const empty = !query.has('code') && !query.has('error')
     if (!flow && empty) {
-      decline()
+      leave()
       return new NothingToComplete('/')
     }
     return new AuthError('answer-mismatch')

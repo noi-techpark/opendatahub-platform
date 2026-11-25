@@ -193,10 +193,38 @@ describe('a tab that turned the sign-in down', () => {
 
   it('is asked again once a sign-in is adopted', async () => {
     await declinedTab()
+    await harness().signInWith(tokenResponse(jwt()))
+    const reloadedTab = harness()
+    reloadedTab.network.mockResolvedValue(new Response(null))
+    expect(await reloadedTab.session.restore('/here')).toBe(true)
+  })
+
+  it('is declined by signing out, so the next page shows the prompt instead of Keycloak', async () => {
     const context = harness()
     await context.signInWith(tokenResponse(jwt()))
     context.session.signOut()
+    context.navigate.mockClear()
     context.network.mockResolvedValue(new Response(null))
-    expect(await context.session.resume('/here')).toBe(true)
+    expect(await context.session.resume('/')).toBe(false)
+    expect(context.navigate).not.toHaveBeenCalled()
+    await context.session.signIn('/')
+    sessionStorage.removeItem('opendatahub-oidc-flow')
+    expect(await context.session.resume('/')).toBe(true)
+  })
+
+  it('keeps restoring a session Keycloak may hold when the Back button meets a used answer', async () => {
+    const first = harness()
+    await first.signInWith(tokenResponse(jwt()), '/profile')
+    const state = (
+      JSON.parse(sessionStorage.getItem('opendatahub-oidc-answered')!) as {
+        state: string
+      }[]
+    )[0]!.state
+    const reloadedTab = harness()
+    reloadedTab.network.mockResolvedValue(new Response(null))
+    await expect(
+      reloadedTab.session.completeLogin(new URLSearchParams({ state })),
+    ).rejects.toMatchObject({ name: 'NothingToComplete' })
+    expect(await reloadedTab.session.restore('/profile')).toBe(true)
   })
 })
