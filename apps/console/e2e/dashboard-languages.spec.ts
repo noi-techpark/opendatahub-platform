@@ -15,7 +15,9 @@ const texts = {
     catalogue: 'Aggiungi un widget',
     chartTitle: 'Grafico di serie temporali',
     showTable: 'Mostra come tabella',
-    pinTitle: 'Aggiungi alla dashboard',
+    layout: 'Layout',
+    sectionTitle: 'Titolo di sezione',
+    pinSource: 'Da Analytics.',
     optionPeriod: 'Periodo',
   },
   de: {
@@ -27,7 +29,9 @@ const texts = {
     catalogue: 'Widget hinzufügen',
     chartTitle: 'Zeitreihendiagramm',
     showTable: 'Als Tabelle anzeigen',
-    pinTitle: 'An Ihr Dashboard anheften',
+    layout: 'Layout',
+    sectionTitle: 'Abschnittstitel',
+    pinSource: 'Von Analytics.',
     optionPeriod: 'Zeitraum',
   },
 } as const
@@ -64,6 +68,12 @@ for (const [locale, words] of Object.entries(texts)) {
       await page.getByRole('button', { name: words.addWidget }).first().click()
       const drawer = page.getByRole('dialog', { name: words.catalogue })
       await expect(
+        drawer.getByRole('heading', { level: 3, name: words.sectionTitle }),
+      ).toBeVisible()
+      await expect(
+        drawer.getByRole('radio', { name: words.layout }),
+      ).toBeVisible()
+      await expect(
         drawer.getByRole('heading', { level: 3, name: words.chartTitle }),
       ).toBeVisible()
       await drawer
@@ -82,16 +92,18 @@ for (const [locale, words] of Object.entries(texts)) {
       await expect(configure.getByLabel(words.optionPeriod)).toBeVisible()
     })
 
-    test('words the pin page in the person language', async ({ page }) => {
+    test('words the pin drawer in the person language', async ({ page }) => {
       await stubTimeseriesApi(page)
       await signInAs(page, persona)
       await expect(
         page.getByRole('heading', { level: 1, name: words.welcome }),
       ).toBeVisible()
       await page.goto(links.chart)
+      const drawer = page.getByRole('dialog', { name: words.catalogue })
+      await expect(drawer).toContainText(words.pinSource)
       await expect(
-        page.getByRole('heading', { level: 1, name: words.pinTitle }),
-      ).toBeVisible()
+        drawer.getByRole('group').locator('odh-timeseries-chart'),
+      ).toHaveAttribute('lang', locale)
     })
   })
 }

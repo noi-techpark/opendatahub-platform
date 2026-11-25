@@ -84,3 +84,99 @@ export const links = {
     url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
   })!,
 }
+
+const cell = (x: number, y: number, w: number, h: number) => ({ x, y, w, h })
+
+/** A stored widget with the same place on every breakpoint's grid, for a spec that writes a dashboard. */
+export function placed(
+  id: string,
+  type: string,
+  options: Record<string, unknown>,
+  at: { x: number; y: number; w: number; h: number },
+) {
+  return {
+    id,
+    type,
+    options,
+    layout: {
+      lg: cell(at.x, at.y, at.w, at.h),
+      md: cell(0, at.y, Math.min(at.w, 6), at.h),
+      xs: cell(0, at.y, 2, at.h),
+    },
+  }
+}
+
+/** A dashboard laid out with sections, text, a map, a chart and link buttons, for the screenshots and the checks of how they sit together. */
+export const laidOut = [
+  placed(
+    'h1',
+    'console.section-title',
+    {
+      title: 'Mobility in Bolzano',
+      description:
+        'Parking and charging, from the sensors the municipality runs.',
+    },
+    { x: 0, y: 0, w: 12, h: 2 },
+  ),
+  placed(
+    'map',
+    'odh-map-view',
+    { title: 'Parking and charging', layers: ['parking-sensors'] },
+    { x: 0, y: 2, w: 8, h: 5 },
+  ),
+  placed(
+    't1',
+    'console.text',
+    {
+      text: 'The map shows the sensors the catalogue holds. Figures for the last hour can still change.',
+    },
+    { x: 8, y: 2, w: 4, h: 2 },
+  ),
+  placed(
+    'l1',
+    'console.databrowser-link',
+    {
+      title: 'Open the data',
+      label: 'Parking stations',
+      dataset: 'mobility/ParkingStation',
+    },
+    { x: 8, y: 4, w: 4, h: 3 },
+  ),
+  placed(
+    'h2',
+    'console.section-title',
+    { title: 'Free places over time', description: '' },
+    { x: 0, y: 7, w: 12, h: 1 },
+  ),
+  placed(
+    'chart',
+    'odh-timeseries-chart',
+    {
+      title: 'Free places, Bolzano',
+      stationType: 'ParkingStation',
+      stations: ['105', '106'],
+      dataType: 'free',
+    },
+    { x: 0, y: 8, w: 8, h: 4 },
+  ),
+  placed(
+    'l2',
+    'console.databrowser-link',
+    {
+      title: 'Stays',
+      label: 'Accommodation',
+      dataset: 'tourism/Accommodation',
+    },
+    { x: 8, y: 8, w: 4, h: 2 },
+  ),
+  placed(
+    'l3',
+    'console.databrowser-link',
+    {
+      title: '',
+      label: 'Charging stations',
+      dataset: 'mobility/EChargingStation',
+    },
+    { x: 8, y: 10, w: 4, h: 2 },
+  ),
+]

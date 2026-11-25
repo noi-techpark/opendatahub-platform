@@ -128,6 +128,24 @@ export async function storedDashboard(page: Page, bearer: string) {
   }
 }
 
+/** Replaces what IAM holds for the person; the app reads it again on the next load. */
+export async function putDashboard(
+  page: Page,
+  bearer: string,
+  widgets: unknown[] = [],
+) {
+  const response = await page.request.put(dashboardUrl, {
+    headers: { Authorization: bearer },
+    data: {
+      schema: 1,
+      updatedAt: new Date().toISOString(),
+      custom: [],
+      widgets,
+    },
+  })
+  expect(response.ok()).toBe(true)
+}
+
 export async function forgetDashboard(page: Page, bearer: string) {
   await page.request.delete(dashboardUrl, {
     headers: { Authorization: bearer },
