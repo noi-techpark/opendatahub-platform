@@ -28,99 +28,42 @@ export const catalogExamples = {
         shapeCoverage: 0.62,
       },
     ],
-    facets: {
-      category: [{ value: 'mobility', count: 1 }],
-      tag: [{ value: 'parking', count: 1 }],
-      license: [{ value: 'CC0-1.0', count: 6 }],
-      owner: [{ value: 'Municipality of Bolzano', count: 2 }],
-      standard: [
-        { value: 'opendatahub-timeseries', count: 4 },
-        { value: 'gtfs', count: 2 },
-      ],
-      mediaType: [{ value: 'application/json', count: 6 }],
-      nature: [
-        { value: 'static', count: 7 },
-        { value: 'realtime', count: 5 },
-      ],
-      closed: [
-        { value: 'false', count: 6 },
-        { value: 'true', count: 1 },
-      ],
-      lifecycle: [
-        { value: 'supported', count: 5 },
-        { value: 'beta', count: 1 },
-      ],
-      geospatial: [
-        { value: 'true', count: 5 },
-        { value: 'false', count: 2 },
-      ],
-      timeseries: [
-        { value: 'free', count: 1 },
-        { value: 'occupied', count: 1 },
-      ],
-    },
     total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies catalogValues.operations['listDatasets']['responses'][200]['content']['application/json'],
-  searchDatasets: {
-    items: [
-      {
-        id: 'parking-stations',
-        detail: {
-          en: {
-            title: 'Parking stations',
-            description:
-              'Parking facilities in South Tyrol with their capacity and occupancy.',
-          },
-        },
-        hasLanguage: ['en', 'it', 'de'],
-        categories: ['mobility'],
-        tags: ['parking'],
-        owners: ['Municipality of Bolzano', 'Municipality of Merano'],
-        licenses: ['CC0-1.0'],
-        standards: ['opendatahub-timeseries'],
-        natures: ['static', 'realtime'],
-        closed: false,
-        lifecycle: 'supported',
-        distributionCount: 2,
-        bbox: [11.13, 46.48, 11.37, 46.68],
-        temporal: { start: '2014-03-01T00:00:00Z' },
-        modified: '2026-11-20T08:00:00Z',
-        shapeCoverage: 0.62,
-      },
+  listDatasetFacets: {
+    category: [{ value: 'mobility', count: 1 }],
+    tag: [{ value: 'parking', count: 1 }],
+    license: [{ value: 'CC0-1.0', count: 6 }],
+    owner: [{ value: 'Municipality of Bolzano', count: 2 }],
+    standard: [
+      { value: 'opendatahub-timeseries', count: 4 },
+      { value: 'gtfs', count: 2 },
     ],
-    facets: {
-      category: [{ value: 'mobility', count: 1 }],
-      tag: [{ value: 'parking', count: 1 }],
-      license: [{ value: 'CC0-1.0', count: 6 }],
-      owner: [{ value: 'Municipality of Bolzano', count: 2 }],
-      standard: [
-        { value: 'opendatahub-timeseries', count: 4 },
-        { value: 'gtfs', count: 2 },
-      ],
-      mediaType: [{ value: 'application/json', count: 6 }],
-      nature: [
-        { value: 'static', count: 7 },
-        { value: 'realtime', count: 5 },
-      ],
-      closed: [
-        { value: 'false', count: 6 },
-        { value: 'true', count: 1 },
-      ],
-      lifecycle: [
-        { value: 'supported', count: 5 },
-        { value: 'beta', count: 1 },
-      ],
-      geospatial: [
-        { value: 'true', count: 5 },
-        { value: 'false', count: 2 },
-      ],
-      timeseries: [
-        { value: 'free', count: 1 },
-        { value: 'occupied', count: 1 },
-      ],
-    },
-    total: 1,
-  } satisfies catalogValues.operations['searchDatasets']['responses'][200]['content']['application/json'],
+    mediaType: [{ value: 'application/json', count: 6 }],
+    nature: [
+      { value: 'static', count: 7 },
+      { value: 'realtime', count: 5 },
+    ],
+    closed: [
+      { value: 'false', count: 6 },
+      { value: 'true', count: 1 },
+    ],
+    lifecycle: [
+      { value: 'supported', count: 5 },
+      { value: 'beta', count: 1 },
+    ],
+    geospatial: [
+      { value: 'true', count: 5 },
+      { value: 'false', count: 2 },
+    ],
+    timeseries: [
+      { value: 'free', count: 1 },
+      { value: 'occupied', count: 1 },
+    ],
+  } satisfies catalogValues.operations['listDatasetFacets']['responses'][200]['content']['application/json'],
   getDataset: {
     id: 'parking-stations',
     aliases: ['178ea911-cc54-418e-b42e-52cad18f1ec1'],
@@ -297,7 +240,10 @@ export const catalogExamples = {
         health: 'reachable',
       },
     ],
-    nextCursor: 'eyJpZCI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkifQ',
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies catalogValues.operations['listDistributions']['responses'][200]['content']['application/json'],
   getDistribution: {
     id: 'parking-stations.inventory',
@@ -500,6 +446,10 @@ export const catalogExamples = {
           'https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz',
       },
     ],
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies catalogValues.operations['listDistributionParts']['responses'][200]['content']['application/json'],
   listTimeseries: {
     items: [
@@ -514,7 +464,10 @@ export const catalogExamples = {
         distributions: 2,
       },
     ],
-    nextCursor: 'eyJuYW1lIjoiZnJlZSJ9',
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies catalogValues.operations['listTimeseries']['responses'][200]['content']['application/json'],
   getTimeseries: {
     name: 'free',
@@ -644,7 +597,7 @@ export const catalogExamples = {
         distributionId: 'parking-stations.inventory',
         pipeline: 'timeseries',
         jobId: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
-        pipelineVersion: '1.4.0',
+        pipelineVersion: '1.4.0+flow.7',
         sourceVersion:
           'sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f',
         status: 'ok',
@@ -706,7 +659,7 @@ export const catalogExamples = {
         distributionId: 'parking-stations.inventory',
         pipeline: 'timeseries',
         jobId: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
-        pipelineVersion: '1.4.0',
+        pipelineVersion: '1.4.0+flow.7',
         sourceVersion:
           'sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f',
         status: 'ok',
@@ -724,8 +677,10 @@ export const catalogExamples = {
         ],
       },
     ],
-    nextCursor:
-      'eyJkaXN0cmlidXRpb25JZCI6InBhcmtpbmctc3RhdGlvbnMuaW52ZW50b3J5In0',
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies catalogValues.operations['listEnhancements']['responses'][200]['content']['application/json'],
   getTimeseriesIndexStatus: {
     projectedAt: '2026-11-20T08:21:05Z',
@@ -838,6 +793,10 @@ export const orchestratorExamples = {
         parentRevision: 7,
       },
     ],
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies orchestratorValues.operations['listFlowRevisions']['responses'][200]['content']['application/json'],
   createFlowRevision: {
     flow: 'probe',
@@ -942,6 +901,10 @@ export const orchestratorExamples = {
         parentRevision: 3,
       },
     ],
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies orchestratorValues.operations['listScriptRevisions']['responses'][200]['content']['application/json'],
   createScriptRevision: {
     script: 'content.geometry',
@@ -1177,7 +1140,10 @@ export const orchestratorExamples = {
         ],
       },
     ],
-    nextCursor: 'eyJpZCI6Im11c2V1bXMucG9pcyJ9',
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies orchestratorValues.operations['listAllDistributionFlows']['responses'][200]['content']['application/json'],
   listPauses: [
     {

@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Search datasets
-         * @description Lists datasets matching every given filter, with facet counts. Repeating a filter matches any of its values; different filters must all match. `sort` picks the order: `relevance` (the default) is text relevance over title and description in every language plus tags when `q` is set and the order by id otherwise, `modified` is newest first and `title` is alphabetical in the language `lang`. Every order ends in the id, so pages are stable and a cursor is valid only with the filters and `sort` (and, for `title`, `lang`) it was issued for. Each facet counts the result set with every filter applied except its own, so a selected value does not hide its alternatives. Anonymous.
+         * @description Lists one page of the datasets matching every given filter. Repeating a filter matches any of its values; different filters must all match. `shape` (a WKT polygon) keeps the datasets with geometry inside it, converted to H3 cells (resolution 7, or 5 when the shape covers more than about 20,000 cells at resolution 7) and matched against each dataset's projected cells with the simplified hull as prefilter; datasets without geometry never match a shape. `sort` picks the order: `relevance` (the default) is the share of the shape's cells the dataset covers (`shapeCoverage`) when there is a shape, then text relevance over title and description in every language plus tags when `q` is set, then the id; `modified` is newest first and `title` is alphabetical in the language `lang`, both of which still report `shapeCoverage`. Every order ends in the id, so a page is stable between two reads. Pages are numbered from 1 with `pagenumber` and `pagesize`; a page past the last is empty. The facet counts for the same filters are `GET /v1/datasets/facets`. Anonymous.
          */
         get: operations["listDatasets"];
         put?: never;
@@ -24,20 +24,20 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/datasets/search": {
+    "/v1/datasets/facets": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
         /**
-         * Search datasets with a drawn shape
-         * @description Same filters as `GET /v1/datasets`, sent as a body so that a GeoJSON shape fits. The shape is converted to H3 cells (resolution 7, or 5 when the shape covers more than about 20,000 cells at resolution 7) and matched against each dataset's projected cells, with the simplified hull as prefilter. Datasets without geometry never match a shape. With `sort` `relevance` (the default) results are ranked by the share of the shape's cells the dataset covers (`shapeCoverage`), then by text relevance, then by id; `modified` and `title` order as in `GET /v1/datasets` and still report `shapeCoverage`. Anonymous.
+         * Count the facets of a dataset search
+         * @description Counts, for the same filters as `GET /v1/datasets`, how many matching datasets have each value of each facet. Each facet counts the result set with every filter applied except its own, so a selected value does not hide its alternatives; values with a count of zero are left out. It takes no `sort`, `lang` or paging parameter. The dataset id `facets` is reserved so that this path never shadows a dataset. Anonymous.
          */
-        post: operations["searchDatasets"];
+        get: operations["listDatasetFacets"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -64,7 +64,7 @@ export interface paths {
         get: operations["getDataset"];
         /**
          * Register or replace a dataset
-         * @description Creates the dataset or replaces all of its owned fields. Idempotent: sending the same body twice leaves the same state. Projected fields cannot be written here; they are written only by the projection pipeline. The id `search` is reserved. Requires a `human` bearer token.
+         * @description Creates the dataset or replaces all of its owned fields. Idempotent: sending the same body twice leaves the same state. Projected fields cannot be written here; they are written only by the projection pipeline. The id `facets` is reserved. Requires a `human` bearer token.
          */
         put: operations["putDataset"];
         post?: never;
@@ -407,7 +407,7 @@ export interface paths {
         get?: never;
         /**
          * Register or replace a connected tool
-         * @description Creates the tool or replaces all of its fields. Idempotent. Requires a `human` bearer token.
+         * @description Creates the tool or replaces all of its fields. Idempotent. Each URL template may use only the placeholders listed on its field, written `{name}`, and `recordUrlTemplate` must contain `{recordId}` and `areaUrlTemplate` `{bbox}` or `{shape}`; a template that breaks this, an unknown placeholder and a stray brace included, is answered with 400 naming the template. A literal brace is written `%7B` or `%7D`. Requires a `human` bearer token.
          */
         put: operations["putTool"];
         post?: never;
@@ -1487,7 +1487,7 @@ export interface components {
              */
             timeseries: components["schemas"]["FacetValue"][];
         };
-        /** @description One page of a dataset search. */
+        /** @description One page of a dataset search; the facet counts are `GET /v1/datasets/facets`. */
         DatasetPage: {
             /**
              * @description The datasets of this page, in result order.
@@ -1529,186 +1529,26 @@ export interface components {
              */
             items: components["schemas"]["DatasetSummary"][];
             /**
-             * @description Facet counts of the whole result set, not only this page.
-             * @example {
-             *       "category": [],
-             *       "tag": [],
-             *       "license": [
-             *         {
-             *           "value": "CC0-1.0",
-             *           "count": 6
-             *         }
-             *       ],
-             *       "owner": [],
-             *       "standard": [],
-             *       "mediaType": [],
-             *       "nature": [],
-             *       "closed": [],
-             *       "lifecycle": [],
-             *       "geospatial": [],
-             *       "timeseries": []
-             *     }
-             */
-            facets: components["schemas"]["Facets"];
-            /**
              * Format: int64
-             * @description Number of datasets matching the filters.
+             * @description Number of items matching the request, over every page.
              * @example 7
              */
             total: number;
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when nothing matches.
+             * @example 1
              */
-            nextCursor?: string;
-        };
-        /** @description Search filters as a body; every filter is optional and has the meaning of its `GET /v1/datasets` parameter. */
-        SearchRequest: {
+            totalPages: number;
             /**
-             * @description Free text over title, description and tags.
-             * @example parking
+             * @description The number of this page, as requested.
+             * @example 1
              */
-            q?: string;
+            pagenumber: number;
             /**
-             * @description Result order, as the `sort` parameter of `GET /v1/datasets`; `relevance` when absent.
-             * @example modified
+             * @description The size of a page, as requested or the default.
+             * @example 50
              */
-            sort?: components["schemas"]["SearchSort"];
-            /**
-             * @description Language of the title `sort` `title` orders by; `en` when absent.
-             * @example it
-             */
-            lang?: components["schemas"]["Language"];
-            /**
-             * @description Categories, any of them.
-             * @example [
-             *       "mobility"
-             *     ]
-             */
-            category?: components["schemas"]["Category"][];
-            /**
-             * @description Tags, any of them.
-             * @example [
-             *       "parking"
-             *     ]
-             */
-            tag?: components["schemas"]["Tag"][];
-            /**
-             * @description Licenses, any of them.
-             * @example [
-             *       "CC0-1.0"
-             *     ]
-             */
-            license?: string[];
-            /**
-             * @description Provider names, any of them.
-             * @example [
-             *       "Municipality of Bolzano"
-             *     ]
-             */
-            owner?: string[];
-            /**
-             * @description Standards, any of them.
-             * @example [
-             *       "opendatahub-timeseries"
-             *     ]
-             */
-            standard?: components["schemas"]["StandardName"][];
-            /**
-             * @description Media types, any of them.
-             * @example [
-             *       "application/json"
-             *     ]
-             */
-            mediaType?: string[];
-            /**
-             * @description Natures, any of them.
-             * @example [
-             *       "realtime"
-             *     ]
-             */
-            nature?: components["schemas"]["Nature"][];
-            /**
-             * @description Open providers only (`false`) or with a closed provider (`true`).
-             * @example false
-             */
-            closed?: boolean;
-            /**
-             * @description Dataset lifecycles, any of them.
-             * @example [
-             *       "supported",
-             *       "beta"
-             *     ]
-             */
-            lifecycle?: components["schemas"]["DatasetLifecycle"][];
-            /**
-             * @description Datasets with a bounding box (`true`) or without (`false`).
-             * @example true
-             */
-            geospatial?: boolean;
-            /**
-             * @description Series names, any of them.
-             * @example [
-             *       "free"
-             *     ]
-             */
-            timeseries?: components["schemas"]["TimeseriesName"][];
-            /**
-             * @description Bounding box the dataset's bounding box must intersect.
-             * @example [
-             *       11.3,
-             *       46.47,
-             *       11.38,
-             *       46.52
-             *     ]
-             */
-            bbox?: components["schemas"]["BBox"];
-            /**
-             * @description Interval the dataset's temporal coverage must overlap.
-             * @example 2025-01-01/..
-             */
-            temporal?: components["schemas"]["TemporalInterval"];
-            /**
-             * @description Drawn area; only datasets with geometry inside it match, ranked by the share they cover.
-             * @example {
-             *       "type": "Polygon",
-             *       "coordinates": [
-             *         [
-             *           [
-             *             11.3,
-             *             46.47
-             *           ],
-             *           [
-             *             11.38,
-             *             46.47
-             *           ],
-             *           [
-             *             11.38,
-             *             46.52
-             *           ],
-             *           [
-             *             11.3,
-             *             46.52
-             *           ],
-             *           [
-             *             11.3,
-             *             46.47
-             *           ]
-             *         ]
-             *       ]
-             *     }
-             */
-            shape?: components["schemas"]["Area"];
-            /**
-             * @description Maximum number of datasets in one page; 50 when absent.
-             * @example 20
-             */
-            limit?: number;
-            /**
-             * @description Cursor from the previous page; only valid with the same filters, shape, `sort` and `lang`.
-             * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-             */
-            cursor?: string;
+            pagesize: number;
         };
         /**
          * @description Result of the latest probe: `reachable` answered with a 2xx or 3xx status, `unreachable` did not, `unknown` has not been probed yet.
@@ -2109,10 +1949,26 @@ export interface components {
              */
             items: components["schemas"]["DistributionSummary"][];
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkifQ
+             * Format: int64
+             * @description Number of items matching the request, over every page.
+             * @example 7
              */
-            nextCursor?: string;
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when nothing matches.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
         };
         /**
          * @description JSON type observed for a field; `mixed` when records disagree. Null values count as empty, not as a type.
@@ -2458,10 +2314,26 @@ export interface components {
              */
             items: components["schemas"]["Part"][];
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJrZXkiOiIyMDE5LzIwMTktMDYuanNvbi5neiJ9
+             * Format: int64
+             * @description Number of items matching the request, over every page.
+             * @example 7
              */
-            nextCursor?: string;
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when nothing matches.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
         };
         /** @description The complete list of parts as listed by the archive pipeline. */
         PartsInput: {
@@ -2495,8 +2367,8 @@ export interface components {
              */
             jobId: components["schemas"]["JobId"];
             /**
-             * @description Version of the pipeline code.
-             * @example 1.4.0
+             * @description `<version>+flow.<revision>`: the version of the pipeline code and the revision of the flow that wrote the slice. A format flow's `fetch` step compares it with the current revision and stops a run at an unchanged source only when they match, so a new revision recomputes the slice once (ADR 0035). Operator field.
+             * @example 1.4.0+flow.7
              */
             pipelineVersion: string;
             /**
@@ -2644,8 +2516,8 @@ export interface components {
              */
             jobId: components["schemas"]["JobId"];
             /**
-             * @description Version of the pipeline code.
-             * @example 1.4.0
+             * @description `<version>+flow.<revision>`: the version of the pipeline code and the revision of the flow that wrote the slice. A format flow's `fetch` step compares it with the current revision and stops a run at an unchanged source only when they match, so a new revision recomputes the slice once (ADR 0035). Operator field.
+             * @example 1.4.0+flow.7
              */
             pipelineVersion: string;
             /**
@@ -2789,7 +2661,7 @@ export interface components {
              *         "distributionId": "parking-stations.inventory",
              *         "pipeline": "timeseries",
              *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-             *         "pipelineVersion": "1.4.0",
+             *         "pipelineVersion": "1.4.0+flow.7",
              *         "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
              *         "status": "ok",
              *         "enhancedAt": "2026-11-20T08:16:40Z",
@@ -2867,7 +2739,7 @@ export interface components {
              *         "distributionId": "parking-stations.inventory",
              *         "pipeline": "timeseries",
              *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-             *         "pipelineVersion": "1.4.0",
+             *         "pipelineVersion": "1.4.0+flow.7",
              *         "status": "ok",
              *         "enhancedAt": "2026-11-20T08:16:40Z",
              *         "facts": [],
@@ -2884,10 +2756,26 @@ export interface components {
              */
             items: components["schemas"]["EnhancementSlice"][];
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJkaXN0cmlidXRpb25JZCI6InBhcmtpbmctc3RhdGlvbnMuaW52ZW50b3J5In0
+             * Format: int64
+             * @description Number of items matching the request, over every page.
+             * @example 7
              */
-            nextCursor?: string;
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when nothing matches.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
         };
         /** @description A dataset's projection as written by the projection pipeline. */
         ProjectionInput: {
@@ -3092,6 +2980,12 @@ export interface components {
              * @example 300
              */
             period: number;
+            /**
+             * Format: uri
+             * @description Address of this one series' data in the timeseries API, written by the `timeseries` pipeline: the distribution's `accessURL` with the series name as a path segment (in the `*` slot of a latest `accessURL`, appended to an inventory one) and its query kept. Absent when the `accessURL` has neither shape or the name contains `%`, which the timeseries API answers with 404. It says where the data is, not that there is data now.
+             * @example https://mobility.api.opendatahub.com/v2/flat/ParkingStation/free/latest
+             */
+            url?: string;
         };
         /** @description One series of the timeseries index, as listed. */
         TimeseriesSummary: {
@@ -3272,10 +3166,26 @@ export interface components {
              */
             items: components["schemas"]["TimeseriesSummary"][];
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJuYW1lIjoiZnJlZSJ9
+             * Format: int64
+             * @description Number of items matching the request, over every page.
+             * @example 7
              */
-            nextCursor?: string;
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when nothing matches.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
         };
         /** @description The complete timeseries index as written by the `timeseries-index` pipeline. */
         TimeseriesIndexInput: {
@@ -3524,17 +3434,17 @@ export interface components {
              */
             icon: string;
             /**
-             * @description URL with placeholders `{distributionId}`, `{datasetId}` and `{accessURL}`, which the frontend replaces with the URL-encoded values of the distribution, and `{accessPath}`, replaced unencoded with the path and query of `accessURL` without the leading slash (e.g. `v1/ODHActivityPoi?source=lts`).
+             * @description URL with placeholders `{distributionId}`, `{datasetId}` and `{accessURL}`, which the frontend replaces with the URL-encoded values of the distribution, and `{accessPath}`, replaced unencoded with the path and query of `accessURL` without the leading slash (e.g. `v1/ODHActivityPoi?source=lts`). No other placeholder is accepted.
              * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
              */
             urlTemplate: string;
             /**
-             * @description Optional URL that opens one record of a distribution in the tool, for maps and record lists. Placeholders `{distributionId}`, `{datasetId}` and `{recordId}`, replaced with their URL-encoded values; `{recordId}` is the record id carried in the feature data (`data.id`), never the numeric tile feature id. Omitted when the tool cannot open a single record.
+             * @description Optional URL that opens one record of a distribution in the tool, for maps and record lists. Placeholders `{distributionId}`, `{datasetId}` and `{recordId}`, replaced with their URL-encoded values; `{recordId}` is the record id carried in the feature data (`data.id`), never the numeric tile feature id, and the template must contain it. No other placeholder is accepted. Omitted when the tool cannot open a single record.
              * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
              */
             recordUrlTemplate?: string;
             /**
-             * @description Optional URL that opens the records of a distribution inside a map area in the tool, for the "show in table" action of a map cluster. Placeholders `{distributionId}`, `{datasetId}` and `{bbox}`, replaced with their URL-encoded values; `{bbox}` is `west,south,east,north` in decimal degrees (EPSG:4326), encoded as a whole. Omitted when the tool cannot filter by area.
+             * @description Optional URL that opens the records of a distribution inside a map area in the tool, for the "show in table" action of a map cluster and for a drawn area. Placeholders `{distributionId}`, `{datasetId}`, `{bbox}` and `{shape}`, replaced with their URL-encoded values. `{bbox}` is `west,south,east,north` in decimal degrees (EPSG:4326), encoded as a whole. `{shape}` is the area as WKT, as the `shape` parameter of `GET /v1/datasets` takes it: a `POLYGON` or `MULTIPOLYGON`, longitude then latitude in EPSG:4326, no `SRID=` suffix, at most 5000 characters, 250 vertices and 10 polygons, encoded as a whole; for example `https://tool.example/{distributionId}?area={shape}`. A template contains `{bbox}`, `{shape}` or both, and every placeholder is filled from the same area. No other placeholder is accepted. Omitted when the tool cannot filter by area.
              * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
              */
             areaUrlTemplate?: string;
@@ -3579,17 +3489,17 @@ export interface components {
              */
             icon: string;
             /**
-             * @description URL with `{distributionId}`, `{datasetId}`, `{accessURL}` (URL-encoded) and `{accessPath}` (unencoded path and query of `accessURL`) placeholders.
+             * @description URL with `{distributionId}`, `{datasetId}`, `{accessURL}` (URL-encoded) and `{accessPath}` (unencoded path and query of `accessURL`) placeholders; no other is accepted.
              * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
              */
             urlTemplate: string;
             /**
-             * @description Optional URL that opens one record in the tool, with `{distributionId}`, `{datasetId}` and `{recordId}` (the record id in the feature data) placeholders, all URL-encoded.
+             * @description Optional URL that opens one record in the tool, with `{distributionId}`, `{datasetId}` and `{recordId}` (the record id in the feature data) placeholders, all URL-encoded; it contains `{recordId}`.
              * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
              */
             recordUrlTemplate?: string;
             /**
-             * @description Optional URL that opens the records inside a map area, with `{distributionId}`, `{datasetId}` and `{bbox}` (`west,south,east,north`, decimal degrees, encoded as a whole) placeholders.
+             * @description Optional URL that opens the records inside a map area, with `{distributionId}`, `{datasetId}`, `{bbox}` (`west,south,east,north`, decimal degrees, encoded as a whole) and `{shape}` (the area as WKT, encoded as a whole; see `ToolInput`) placeholders; it contains `{bbox}` or `{shape}`.
              * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
              */
             areaUrlTemplate?: string;
@@ -3774,15 +3684,15 @@ export interface components {
          */
         DataServiceIdPath: components["schemas"]["DataServiceId"];
         /**
-         * @description Maximum number of items in one page.
+         * @description Number of the page to return, counted from 1. A page past the last one is empty.
+         * @example 2
+         */
+        PageNumber: number;
+        /**
+         * @description Number of items in one page, at most 200; there is no unbounded page.
          * @example 20
          */
-        Limit: number;
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-         */
-        Cursor: string;
+        PageSize: number;
         /**
          * @description Free text matched against title and description in every language and against tags.
          * @example parking bolzano
@@ -3896,6 +3806,11 @@ export interface components {
          * @example 2025-01-01/..
          */
         TemporalFilter: components["schemas"]["TemporalInterval"];
+        /**
+         * @description A drawn area as WKT, a `POLYGON` or a `MULTIPOLYGON` whose rings may have holes, with coordinates as longitude then latitude in EPSG:4326 as in GeoJSON; no `SRID=` suffix, no other geometry type, no `bbc` or `bbi`. Keeps datasets whose geometry lies inside it. At most 5000 characters, 250 vertices over all rings and 10 polygons in a `MULTIPOLYGON`, every ring closed; a longer shape is answered with 400 and never simplified, so the client simplifies it first.
+         * @example POLYGON ((11.30 46.47, 11.38 46.47, 11.38 46.52, 11.30 46.52, 11.30 46.47))
+         */
+        ShapeFilter: string;
     };
     requestBodies: never;
     headers: never;
@@ -4013,15 +3928,20 @@ export interface operations {
                  */
                 temporal?: components["parameters"]["TemporalFilter"];
                 /**
-                 * @description Maximum number of items in one page.
+                 * @description A drawn area as WKT, a `POLYGON` or a `MULTIPOLYGON` whose rings may have holes, with coordinates as longitude then latitude in EPSG:4326 as in GeoJSON; no `SRID=` suffix, no other geometry type, no `bbc` or `bbi`. Keeps datasets whose geometry lies inside it. At most 5000 characters, 250 vertices over all rings and 10 polygons in a `MULTIPOLYGON`, every ring closed; a longer shape is answered with 400 and never simplified, so the client simplifies it first.
+                 * @example POLYGON ((11.30 46.47, 11.38 46.47, 11.38 46.52, 11.30 46.52, 11.30 46.47))
+                 */
+                shape?: components["parameters"]["ShapeFilter"];
+                /**
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
+                 */
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
                  * @example 20
                  */
-                limit?: components["parameters"]["Limit"];
-                /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-                 */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path?: never;
@@ -4029,7 +3949,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One page of matching datasets and the facet counts of the whole result set. */
+            /** @description One page of matching datasets with the paging fields. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4041,64 +3961,124 @@ export interface operations {
             400: components["responses"]["BadRequest"];
         };
     };
-    searchDatasets: {
+    listDatasetFacets: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Free text matched against title and description in every language and against tags.
+                 * @example parking bolzano
+                 */
+                q?: components["parameters"]["Query"];
+                /**
+                 * @description Categories; matches datasets in any of them.
+                 * @example [
+                 *       "mobility"
+                 *     ]
+                 */
+                category?: components["parameters"]["CategoryFilter"];
+                /**
+                 * @description Tags; matches datasets with any of them.
+                 * @example [
+                 *       "parking"
+                 *     ]
+                 */
+                tag?: components["parameters"]["TagFilter"];
+                /**
+                 * @description Licenses (SPDX id or license URI, exact); matches datasets where any provider of a non-retired distribution has one of them.
+                 * @example [
+                 *       "CC0-1.0"
+                 *     ]
+                 */
+                license?: components["parameters"]["LicenseFilter"];
+                /**
+                 * @description Provider names (exact); matches datasets where one of them provides data to a non-retired distribution.
+                 * @example [
+                 *       "Municipality of Bolzano"
+                 *     ]
+                 */
+                owner?: components["parameters"]["OwnerFilter"];
+                /**
+                 * @description Standards; matches entries with any of them.
+                 * @example [
+                 *       "gtfs",
+                 *       "netex"
+                 *     ]
+                 */
+                standard?: components["parameters"]["StandardFilter"];
+                /**
+                 * @description Media types (exact); matches datasets where any distribution has one of them.
+                 * @example [
+                 *       "application/json"
+                 *     ]
+                 */
+                mediaType?: components["parameters"]["MediaTypeFilter"];
+                /**
+                 * @description Natures; matches entries with any of them.
+                 * @example [
+                 *       "realtime"
+                 *     ]
+                 */
+                nature?: components["parameters"]["NatureFilter"];
+                /**
+                 * @description `false` keeps datasets whose non-retired distributions have only open providers; `true` keeps datasets with at least one closed provider.
+                 * @example false
+                 */
+                closed?: components["parameters"]["ClosedFilter"];
+                /**
+                 * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
+                 * @example [
+                 *       "supported",
+                 *       "beta"
+                 *     ]
+                 */
+                lifecycle?: components["parameters"]["DatasetLifecycleFilter"];
+                /**
+                 * @description `true` keeps datasets with a bounding box (some non-retired distribution has geometry), `false` keeps those without.
+                 * @example true
+                 */
+                geospatial?: components["parameters"]["GeospatialFilter"];
+                /**
+                 * @description Series names (exact, as in `GET /v1/timeseries`); matches datasets whose non-retired distributions carry any of them.
+                 * @example [
+                 *       "free",
+                 *       "occupied"
+                 *     ]
+                 */
+                timeseries?: components["parameters"]["TimeseriesFilter"];
+                /**
+                 * @description `west,south,east,north` in EPSG:4326; keeps datasets whose bounding box intersects it.
+                 * @example [
+                 *       11.3,
+                 *       46.47,
+                 *       11.38,
+                 *       46.52
+                 *     ]
+                 */
+                bbox?: components["parameters"]["BBoxFilter"];
+                /**
+                 * @description ISO 8601 interval `<start>/<end>` of dates or RFC 3339 times, `..` for an open bound; keeps datasets whose temporal coverage overlaps it. Datasets without temporal coverage never match.
+                 * @example 2025-01-01/..
+                 */
+                temporal?: components["parameters"]["TemporalFilter"];
+                /**
+                 * @description A drawn area as WKT, a `POLYGON` or a `MULTIPOLYGON` whose rings may have holes, with coordinates as longitude then latitude in EPSG:4326 as in GeoJSON; no `SRID=` suffix, no other geometry type, no `bbc` or `bbi`. Keeps datasets whose geometry lies inside it. At most 5000 characters, 250 vertices over all rings and 10 polygons in a `MULTIPOLYGON`, every ring closed; a longer shape is answered with 400 and never simplified, so the client simplifies it first.
+                 * @example POLYGON ((11.30 46.47, 11.38 46.47, 11.38 46.52, 11.30 46.52, 11.30 46.47))
+                 */
+                shape?: components["parameters"]["ShapeFilter"];
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** @description Filters, an optional shape and paging. */
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "q": "parking",
-                 *       "nature": [
-                 *         "realtime",
-                 *         "static"
-                 *       ],
-                 *       "shape": {
-                 *         "type": "Polygon",
-                 *         "coordinates": [
-                 *           [
-                 *             [
-                 *               11.3,
-                 *               46.47
-                 *             ],
-                 *             [
-                 *               11.38,
-                 *               46.47
-                 *             ],
-                 *             [
-                 *               11.38,
-                 *               46.52
-                 *             ],
-                 *             [
-                 *               11.3,
-                 *               46.52
-                 *             ],
-                 *             [
-                 *               11.3,
-                 *               46.47
-                 *             ]
-                 *           ]
-                 *         ]
-                 *       },
-                 *       "limit": 20
-                 *     }
-                 */
-                "application/json": components["schemas"]["SearchRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description One page of matching datasets and the facet counts of the whole result set. */
+            /** @description The facet counts of the whole result set. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatasetPage"];
+                    "application/json": components["schemas"]["Facets"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -4242,15 +4222,15 @@ export interface operations {
                  */
                 lifecycle?: components["schemas"]["Lifecycle"][];
                 /**
-                 * @description Maximum number of items in one page.
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
+                 */
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
                  * @example 20
                  */
-                limit?: components["parameters"]["Limit"];
-                /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-                 */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path?: never;
@@ -4286,7 +4266,10 @@ export interface operations {
                      *           "health": "reachable"
                      *         }
                      *       ],
-                     *       "nextCursor": "eyJpZCI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkifQ"
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["DistributionPage"];
@@ -4539,15 +4522,15 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Maximum number of items in one page.
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
+                 */
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
                  * @example 20
                  */
-                limit?: components["parameters"]["Limit"];
-                /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-                 */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path: {
@@ -4580,7 +4563,11 @@ export interface operations {
                      *           "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
                      *           "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
                      *         }
-                     *       ]
+                     *       ],
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["PartPage"];
@@ -4665,7 +4652,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-                 *       "pipelineVersion": "1.4.0",
+                 *       "pipelineVersion": "1.4.0+flow.7",
                  *       "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
                  *       "status": "ok",
                  *       "bbox": [
@@ -4881,15 +4868,15 @@ export interface operations {
                  */
                 q?: string;
                 /**
-                 * @description Maximum number of items in one page.
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
+                 */
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
                  * @example 20
                  */
-                limit?: components["parameters"]["Limit"];
-                /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-                 */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path?: never;
@@ -4923,7 +4910,10 @@ export interface operations {
                      *           "distributions": 2
                      *         }
                      *       ],
-                     *       "nextCursor": "eyJuYW1lIjoiZnJlZSJ9"
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["TimeseriesPage"];
@@ -5372,7 +5362,7 @@ export interface operations {
                      *           "distributionId": "parking-stations.inventory",
                      *           "pipeline": "timeseries",
                      *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-                     *           "pipelineVersion": "1.4.0",
+                     *           "pipelineVersion": "1.4.0+flow.7",
                      *           "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
                      *           "status": "ok",
                      *           "enhancedAt": "2026-11-20T08:16:40Z",
@@ -5546,15 +5536,15 @@ export interface operations {
                  */
                 pipeline: components["schemas"]["PipelineName"];
                 /**
-                 * @description Maximum number of items in one page.
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
+                 */
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
                  * @example 20
                  */
-                limit?: components["parameters"]["Limit"];
-                /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-                 */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path?: never;
@@ -5575,7 +5565,7 @@ export interface operations {
                      *           "distributionId": "parking-stations.inventory",
                      *           "pipeline": "timeseries",
                      *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-                     *           "pipelineVersion": "1.4.0",
+                     *           "pipelineVersion": "1.4.0+flow.7",
                      *           "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
                      *           "status": "ok",
                      *           "enhancedAt": "2026-11-20T08:16:40Z",
@@ -5592,7 +5582,10 @@ export interface operations {
                      *           ]
                      *         }
                      *       ],
-                     *       "nextCursor": "eyJkaXN0cmlidXRpb25JZCI6InBhcmtpbmctc3RhdGlvbnMuaW52ZW50b3J5In0"
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["EnhancementSlicePage"];

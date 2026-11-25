@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",

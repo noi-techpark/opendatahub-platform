@@ -17,7 +17,8 @@ import {
   project,
   schemaFixture,
 } from './fixtures.ts'
-import { searchRows, type SearchRow } from './search.ts'
+import { numberedResponse } from './paging.ts'
+import { facetsOf, searchRows, summaryOf, type SearchRow } from './search.ts'
 
 let state = buildCatalog()
 
@@ -140,26 +141,14 @@ function searchFromQuery(url: URL): SearchRequest {
     const values = query.getAll(key)
     if (values.length) request[key] = values
   }
-  for (const key of ['q', 'temporal', 'cursor', 'sort', 'lang']) {
+  for (const key of ['q', 'temporal', 'shape', 'sort', 'lang']) {
     const value = query.get(key)
     if (value) request[key] = value
   }
   if (query.has('closed')) request.closed = query.get('closed') === 'true'
   if (query.has('geospatial'))
     request.geospatial = query.get('geospatial') === 'true'
-  if (query.has('limit')) request.limit = Number(query.get('limit'))
   return request as SearchRequest
-}
-
-function page<T>(items: T[], url: URL, defaultLimit = 50) {
-  const offset = Number(url.searchParams.get('cursor') ?? 0)
-  const limit = Number(url.searchParams.get('limit') ?? defaultLimit)
-  return {
-    items: items.slice(offset, offset + limit),
-    ...(offset + limit < items.length
-      ? { nextCursor: String(offset + limit) }
-      : {}),
-  }
 }
 
 function reproject(datasetId: string) {
@@ -175,15 +164,15 @@ function hasIdentifier(
 }
 
 export const catalogHandlers: HttpHandler[] = [
-  http.get('*/v1/datasets', ({ request }) =>
-    HttpResponse.json(
-      searchRows(rows(), searchFromQuery(new URL(request.url))),
-    ),
-  ),
-  http.post('*/v1/datasets/search', async ({ request }) =>
-    HttpResponse.json(
-      searchRows(rows(), (await request.json()) as SearchRequest),
-    ),
+  http.get('*/v1/datasets', ({ request }) => {
+    const url = new URL(request.url)
+    return numberedResponse(
+      searchRows(rows(), searchFromQuery(url)).map(summaryOf),
+      url,
+    )
+  }),
+  http.get('*/v1/datasets/facets', ({ request }) =>
+    HttpResponse.json(facetsOf(rows(), searchFromQuery(new URL(request.url)))),
   ),
   http.get('*/v1/datasets/:id', ({ params }) => {
     const dataset = fullDataset(hasIdentifier(params))
@@ -237,7 +226,7 @@ export const catalogHandlers: HttpHandler[] = [
       )
       .sort((a, b) => a.id.localeCompare(b.id))
       .map(summary)
-    return HttpResponse.json(page(items, url))
+    return numberedResponse(items, url)
   }),
   http.get('*/v1/distributions/:id/schema', ({ params }) => {
     const id = hasIdentifier(params)
@@ -273,7 +262,7 @@ export const catalogHandlers: HttpHandler[] = [
     if (!item) return notFound('distribution')
     const parts =
       item.nature === 'archive' ? localize(partFixtures, request) : []
-    return HttpResponse.json(page(parts, new URL(request.url), 50))
+    return numberedResponse(parts, new URL(request.url))
   }),
   http.get('*/v1/distributions/:id', ({ params, request }) => {
     const item = state.distributions.get(hasIdentifier(params))
@@ -323,7 +312,7 @@ export const catalogHandlers: HttpHandler[] = [
         ...item,
         distributions: item.distributions.length,
       }))
-    return HttpResponse.json(page(items, url))
+    return numberedResponse(items, url)
   }),
   http.get('*/v1/timeseries/:name', ({ params }) => {
     const item = state.timeseries.get(decodeURIComponent(String(params.name)))

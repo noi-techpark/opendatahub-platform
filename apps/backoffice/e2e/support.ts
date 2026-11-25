@@ -45,7 +45,7 @@ export function catalog(): CatalogClient {
 
 export async function firstDataset() {
   const { data } = await catalog().GET('/v1/datasets', {
-    params: { query: { limit: 1 } },
+    params: { query: { pagesize: 1 } },
   })
   const dataset = data?.items[0]
   if (!dataset)
@@ -58,7 +58,7 @@ export async function distributionWith(
 ) {
   const { data } = await catalog().GET('/v1/distributions', {
     params: {
-      query: { standard: [standard], lifecycle: ['supported'], limit: 1 },
+      query: { standard: [standard], lifecycle: ['supported'], pagesize: 1 },
     },
   })
   const distribution = data?.items[0]
@@ -71,7 +71,7 @@ export async function distributionWith(
 export async function closedDistribution() {
   const client = catalog()
   const { data } = await client.GET('/v1/datasets', {
-    params: { query: { closed: true, limit: 1 } },
+    params: { query: { closed: true, pagesize: 1 } },
   })
   const found = data?.items[0]
   if (!found) throw new Error('No dataset has a closed provider.')

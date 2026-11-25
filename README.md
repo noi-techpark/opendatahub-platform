@@ -230,7 +230,7 @@ session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 **`@opendatahub/catalog-ui`.** What the apps share of the catalog, on the generated client of
 `@opendatahub/api`. `@opendatahub/catalog-ui` is framework-free and tested: the search state and its
 URL (`parseSearch`, `toQuery`, `toRequest`: text, category, standard, nature, lifecycle, licence,
-access, time coverage, geospatial, drawn shape and sort), shape simplification for the URL, text in the
+access, time coverage, geospatial, drawn shape and sort), the area as WKT, checked and simplified by the design system's Vue-free shape entry (`@odh/design-system/shape`), text in the
 chosen language, formatting, the tool links, the live-feed rule, the schema rows and the problem
 errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch` with its pages,
 `useSearchState` on the router, `useDataset`, `useDistribution`, `useSchema`, `useParts`, `useTools`,
@@ -327,7 +327,7 @@ what differs here is listed below.
   console has no translation for. The widgets take the language from their `lang` attribute.
 
 **Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: home, search with its filters, sort
-and pagination (`/datasets?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=`),
+and pagination (`/datasets?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=&page=`),
 dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/sample`, with `/live` redirecting) pages. Texts
 are the `discovery` area of `@opendatahub/i18n`. The area filter loads the map only when its dialog
 opens.

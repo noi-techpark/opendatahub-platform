@@ -63,6 +63,20 @@ export function formatDuration(milliseconds: number) {
   return `${(milliseconds / 1000).toFixed(1)} s`
 }
 
+/** A measurement period in seconds as "30 s", "5 min", "1 min 30 s", "1 h 59 min 59 s"; the units read the same in every language of the catalog. */
+export function formatPeriod(seconds: number) {
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const rest = Math.round(seconds % 60)
+  return [
+    hours ? `${hours} h` : '',
+    minutes ? `${minutes} min` : '',
+    rest || (!hours && !minutes) ? `${rest} s` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
 /** A date range as "from – to"; an open end is left to the caller to word. */
 export function formatDateRange(range: DateRange, lang: Language = 'en') {
   const from = formatDate(range.from, lang)

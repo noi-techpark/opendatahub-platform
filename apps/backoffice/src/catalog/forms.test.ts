@@ -263,14 +263,17 @@ describe('tool form', () => {
   it('accepts an area template with bbox and omits it when empty', () => {
     const draft = toolDraft(tool)
     draft.areaUrlTemplate = 'https://x.example/{distributionId}'
-    expect(validateTool(draft, false).areaUrlTemplate?.key).toBe(
-      'backoffice.catalog.validation.templateNeeds',
-    )
+    expect(validateTool(draft, false).areaUrlTemplate).toEqual({
+      key: 'backoffice.catalog.validation.templateNeedsEither',
+      values: { first: '{bbox}', second: '{shape}' },
+    })
     draft.areaUrlTemplate = 'https://x.example/{recordId}?bbox={bbox}'
     expect(validateTool(draft, false).areaUrlTemplate?.key).toBe(
       'backoffice.catalog.validation.templatePlaceholders',
     )
     draft.areaUrlTemplate = 'https://x.example/{distributionId}?bbox={bbox}'
+    expect(validateTool(draft, false)).toEqual({})
+    draft.areaUrlTemplate = 'https://x.example/{distributionId}?polygon={shape}'
     expect(validateTool(draft, false)).toEqual({})
     draft.areaUrlTemplate = ''
     expect(toolInput(draft)).not.toHaveProperty('areaUrlTemplate')

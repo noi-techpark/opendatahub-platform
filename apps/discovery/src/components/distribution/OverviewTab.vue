@@ -36,6 +36,7 @@ import PartsTable from './PartsTable.vue'
 import CoveragePanel from '../extent/CoveragePanel.vue'
 import ProviderList from './ProviderList.vue'
 import ReachabilityLine from './ReachabilityLine.vue'
+import TimeseriesSection from './TimeseriesSection.vue'
 
 const props = defineProps<{
   distribution: Distribution
@@ -250,6 +251,11 @@ const others = computed(() =>
           </template>
         </MetadataBlock>
       </div>
+
+      <TimeseriesSection
+        v-if="enhancement.timeseries?.length"
+        :series="enhancement.timeseries"
+      />
 
       <section v-if="isArchive" class="mt-10" aria-labelledby="parts">
         <h2 id="parts" class="text-kpi mb-3">

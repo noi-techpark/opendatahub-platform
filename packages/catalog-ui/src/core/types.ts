@@ -1,4 +1,4 @@
-import type { CatalogSchemas } from '@opendatahub/api'
+import type { CatalogPaths, CatalogSchemas } from '@opendatahub/api'
 
 export type Area = CatalogSchemas['Area']
 export type Category = CatalogSchemas['Category']
@@ -26,8 +26,13 @@ export type Preview = CatalogSchemas['Preview']
 export type Provider = CatalogSchemas['Provider']
 export type PublicProbe = CatalogSchemas['PublicProbe']
 export type SchemaField = CatalogSchemas['SchemaField']
-export type SearchRequest = CatalogSchemas['SearchRequest']
+export type SearchRequest = Omit<
+  NonNullable<CatalogPaths['/v1/datasets']['get']['parameters']['query']>,
+  'pagenumber' | 'pagesize'
+>
+export type FacetsRequest = Omit<SearchRequest, 'sort' | 'lang'>
 export type SearchSort = CatalogSchemas['SearchSort']
 export type StandardName = CatalogSchemas['StandardName']
 export type Temporal = CatalogSchemas['Temporal']
+export type TimeseriesObservation = CatalogSchemas['TimeseriesObservation']
 export type Tool = CatalogSchemas['Tool']

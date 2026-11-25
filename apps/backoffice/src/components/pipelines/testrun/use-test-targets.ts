@@ -57,7 +57,7 @@ export function useTestTargets(
                     ? { nature: [rule.match.nature] }
                     : {}),
                   lifecycle: [...live],
-                  limit: perRule,
+                  pagesize: perRule,
                 },
               },
               signal,

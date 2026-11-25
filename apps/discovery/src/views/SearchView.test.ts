@@ -3,17 +3,47 @@ import { describe, expect, it } from 'vitest'
 import { RouterView } from 'vue-router'
 import { appPlugins, fakeCatalog, ok, summary } from '../../test/support.ts'
 
-async function open(total: number, path = '/datasets') {
+type Query = { params: { query: Record<string, unknown> } }
+
+const pageSize = 20
+
+function datasets(
+  totalOf: number | ((query: Query['params']['query']) => number),
+  asked: Query['params']['query'][] = [],
+) {
+  return (init: unknown) => {
+    const query = (init as Query).params.query
+    const total = typeof totalOf === 'number' ? totalOf : totalOf(query)
+    // The overview behind "N of M datasets" asks for one dataset; it is not a search.
+    if (query.pagesize !== 1) asked.push(query)
+    const pagenumber = Number(query.pagenumber ?? 1)
+    const start = (pagenumber - 1) * pageSize
+    return ok({
+      items: Array.from(
+        { length: Math.max(0, Math.min(pageSize, total - start)) },
+        (_, index) => ({ ...summary, id: `d${start + index}` }),
+      ),
+      total,
+      totalPages: Math.ceil(total / pageSize),
+      pagenumber,
+      pagesize: pageSize,
+    })
+  }
+}
+
+async function open(
+  total: number | ((query: Query['params']['query']) => number),
+  path = '/datasets',
+  asked: Query['params']['query'][] = [],
+  facets: Query['params']['query'][] = [],
+) {
   const client = fakeCatalog({
-    '/v1/datasets': () =>
-      ok({
-        items: Array.from({ length: Math.min(total, 20) }, (_, index) => ({
-          ...summary,
-          id: `d${index}`,
-        })),
-        facets: {},
-        total,
-      }),
+    '/v1/datasets': datasets(total, asked),
+    '/v1/datasets/facets': (init) => {
+      const query = (init as Partial<Query>).params?.query
+      if (query) facets.push(query)
+      return ok({})
+    },
   })
   const { plugins, router } = appPlugins(client)
   await router.push(path)
@@ -22,7 +52,7 @@ async function open(total: number, path = '/datasets') {
     attachTo: document.body,
   })
   await flushPromises()
-  return wrapper
+  return { wrapper, router }
 }
 
 const navs = (wrapper: ReturnType<typeof mount>) =>
@@ -34,7 +64,7 @@ const navs = (wrapper: ReturnType<typeof mount>) =>
 
 describe('SearchView pagination', () => {
   it('shows the pages above the results and below them, named apart', async () => {
-    const wrapper = await open(45)
+    const { wrapper } = await open(45)
     const found = navs(wrapper)
     expect(found.map((nav) => nav.attributes('aria-label'))).toEqual([
       'Pages of results, top',
@@ -51,14 +81,75 @@ describe('SearchView pagination', () => {
   })
 
   it('writes the range once, at the bottom', async () => {
-    const wrapper = await open(45)
+    const { wrapper } = await open(45)
     const [top, bottom] = navs(wrapper)
     expect(top!.text()).not.toContain('Showing')
     expect(bottom!.text()).toContain('Showing 1–20 of 45')
   })
 
   it('has neither pagination when everything fits on one page', async () => {
-    const wrapper = await open(12)
+    const { wrapper } = await open(12)
     expect(navs(wrapper)).toHaveLength(0)
+  })
+})
+
+describe('SearchView paging through the API', () => {
+  it('states the total and the page count above the results', async () => {
+    const { wrapper } = await open(45, '/datasets?page=2')
+    expect(wrapper.get('p[aria-live]').text()).toBe(
+      '45 of 45 datasets · Page 2 of 3',
+    )
+  })
+
+  it('asks for the page of the URL and for the facets at the same time, without paging or order', async () => {
+    const asked: Query['params']['query'][] = []
+    const facets: Query['params']['query'][] = []
+    const { wrapper } = await open(45, '/datasets?q=park&page=3', asked, facets)
+    expect(asked).toEqual([
+      { q: 'park', sort: 'relevance', lang: 'en', pagenumber: 3, pagesize: 20 },
+    ])
+    expect(facets).toEqual([{ q: 'park' }])
+    expect(wrapper.text()).toContain('Showing 41–45 of 45')
+  })
+
+  it('puts the page in the URL, so back returns to the page before', async () => {
+    const { wrapper, router } = await open(45)
+    await wrapper.get('button[aria-label="Page 2"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('2')
+    await wrapper.get('button[aria-label="Page 3"]').trigger('click')
+    await flushPromises()
+    router.back()
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('2')
+    expect(wrapper.text()).toContain('Showing 21–40 of 45')
+  })
+
+  it('lands on the last page for a link beyond it', async () => {
+    const { wrapper, router } = await open(45, '/datasets?page=9')
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('3')
+    expect(wrapper.text()).toContain('Showing 41–45 of 45')
+  })
+
+  it('keeps the page of a link to a larger search that replaces a one-page search', async () => {
+    const { wrapper, router } = await open((query) =>
+      query.q === 'big' ? 45 : 5,
+    )
+    expect(navs(wrapper)).toHaveLength(0)
+    await router.push('/datasets?q=big&page=2')
+    await flushPromises()
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('2')
+    expect(wrapper.text()).toContain('Showing 21–40 of 45')
+  })
+
+  it('sends a drawn area as WKT in the query of the list and of the facets', async () => {
+    const shape = 'POLYGON ((11 46, 12 46, 12 47, 11 46))'
+    const asked: Query['params']['query'][] = []
+    const facets: Query['params']['query'][] = []
+    await open(3, `/datasets?shape=${encodeURIComponent(shape)}`, asked, facets)
+    expect(asked[0]?.shape).toBe(shape)
+    expect(facets[0]?.shape).toBe(shape)
   })
 })

@@ -17,9 +17,9 @@ import type {
   DataServiceInput,
   DatasetInput,
   DistributionInput,
-  DistributionPage,
   ToolInput,
 } from '../api/types.ts'
+import { nextPageNumber } from '../api/paging.ts'
 import { runActive } from '../components/pipelines/engine.ts'
 import type { FlowRun } from './engine-types.ts'
 import { keys } from './use-catalog.ts'
@@ -45,15 +45,15 @@ export function useAdminDatasets(q: Ref<string>) {
           params: {
             query: {
               ...(q.value ? { q: q.value } : {}),
-              limit: 50,
-              ...(pageParam ? { cursor: pageParam } : {}),
+              pagenumber: pageParam,
+              pagesize: 50,
             },
           },
           signal,
         }),
       ),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.nextCursor,
+    initialPageParam: 1,
+    getNextPageParam: nextPageNumber,
     retry: retryRead,
   })
 }
@@ -67,15 +67,15 @@ export function useAdminDistributions(datasetId: Ref<string>) {
           params: {
             query: {
               ...(datasetId.value ? { datasetId: datasetId.value } : {}),
-              limit: 50,
-              ...(pageParam ? { cursor: pageParam } : {}),
+              pagenumber: pageParam,
+              pagesize: 50,
             },
           },
           signal,
         }),
       ),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page: DistributionPage) => page.nextCursor,
+    initialPageParam: 1,
+    getNextPageParam: nextPageNumber,
     retry: retryRead,
   })
 }
@@ -253,25 +253,16 @@ export function useTimeseriesIndexStatus() {
   })
 }
 
-// The index list carries no total, so its pages are walked at the largest page size.
 export function useTimeseriesCount() {
   return useQuery({
     queryKey: adminKeys.timeseriesCount,
-    queryFn: async ({ signal }) => {
-      let count = 0
-      let cursor: string | undefined
-      do {
-        const page = result(
-          await catalog.GET('/v1/timeseries', {
-            params: { query: { limit: 200, ...(cursor ? { cursor } : {}) } },
-            signal,
-          }),
-        )
-        count += page.items.length
-        cursor = page.nextCursor
-      } while (cursor)
-      return count
-    },
+    queryFn: async ({ signal }) =>
+      result(
+        await catalog.GET('/v1/timeseries', {
+          params: { query: { pagesize: 1 } },
+          signal,
+        }),
+      ).total,
     retry: retryRead,
   })
 }

@@ -39,18 +39,8 @@ describe('useActiveFilters', () => {
   })
 
   it('writes the bounds of a drawn area into its chip', async () => {
-    const shape = JSON.stringify({
-      type: 'Polygon',
-      coordinates: [
-        [
-          [11.2, 46.4],
-          [11.6, 46.4],
-          [11.6, 46.6],
-          [11.2, 46.6],
-          [11.2, 46.4],
-        ],
-      ],
-    })
+    const shape =
+      'POLYGON ((11.2 46.4, 11.6 46.4, 11.6 46.6, 11.2 46.6, 11.2 46.4))'
     const { filters } = await setup(
       `/datasets?shape=${encodeURIComponent(shape)}`,
     )

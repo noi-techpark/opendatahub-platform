@@ -62,6 +62,7 @@
     "accessRequest": "Geben Sie eine https-URL oder eine mailto:-Adresse ein.",
     "notDatasetIds": "Keine Datensatz-ID: {ids}",
     "templateNeeds": "Fügen Sie {placeholder} ein oder lassen Sie das Feld leer.",
+    "templateNeedsEither": "Fügen Sie {first} oder {second} ein oder lassen Sie das Feld leer.",
     "templatePlaceholders": "Nur {placeholders} sind Platzhalter.",
     "templateUrl": "Die Vorlage muss eine http- oder https-URL sein."
   },
@@ -245,7 +246,7 @@
       "icon": "SVG bevorzugt.",
       "urlTemplate": "{encoded} werden URL-kodiert ersetzt; {path} ist Pfad und Query der Zugriffs-URL, unkodiert.",
       "recordUrlTemplate": "Öffnet einen einzelnen Eintrag aus einer Karte. {placeholders} werden URL-kodiert ersetzt; {record} ist die ID in den Feature-Daten.",
-      "areaUrlTemplate": "Öffnet die Einträge innerhalb eines Kartenclusters. {placeholders} werden URL-kodiert ersetzt; {bbox} ist West,Süd,Ost,Nord.",
+      "areaUrlTemplate": "Öffnet die Einträge innerhalb eines Kartenclusters. {placeholders} werden URL-kodiert ersetzt; {bbox} ist West,Süd,Ost,Nord und {shape} das Gebiet als WKT.",
       "applies": "Eine Distribution erhält die Schaltfläche, wenn Standard und Art passen; ohne Auswahl passt jeder Wert."
     },
     "example": "Beispiel:"

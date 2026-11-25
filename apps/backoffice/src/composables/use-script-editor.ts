@@ -17,7 +17,7 @@ export interface EditorNotice {
 export async function latestScriptRevision(name: string) {
   const page = result(
     await engine.GET('/orchestrator/scripts/{script}/revisions', {
-      params: { path: { script: name }, query: { limit: 1 } },
+      params: { path: { script: name }, query: { pagesize: 1 } },
     }),
   )
   const newest = page.items[0]

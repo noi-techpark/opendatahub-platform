@@ -5,8 +5,13 @@ import {
   searchSortValues,
   standardNameValues,
 } from '@opendatahub/api'
-import type { Area, Language, SearchRequest, SearchSort } from '../types.ts'
-import { compactShape, parseShape } from './shape.ts'
+import type {
+  FacetsRequest,
+  Language,
+  SearchRequest,
+  SearchSort,
+} from '../types.ts'
+import { parseShape } from './shape.ts'
 
 export const facetKeys = [
   'category',
@@ -27,9 +32,10 @@ export interface SearchState {
   /** Four-digit years of the time coverage. */
   from: string
   to: string
-  shape?: Area
+  /** The drawn area as WKT, already within the API's limits; the design system's shape module makes it. */
+  shape?: string
   sort?: SearchSort
-  /** The page of results, from 1; it is not part of the API request, which pages by cursor. */
+  /** The page of results, from 1; it is the `pagenumber` of the list request, not of the filters. */
   page: number
 }
 
@@ -107,7 +113,7 @@ export function toQuery(state: SearchState): QueryOutput {
   }
   if (state.from) query.from = state.from
   if (state.to) query.to = state.to
-  if (state.shape) query.shape = JSON.stringify(compactShape(state.shape))
+  if (state.shape) query.shape = state.shape
   if (state.sort) query.sort = state.sort
   if (state.page > 1) query.page = String(state.page)
   return query
@@ -147,6 +153,14 @@ export function toRequest(state: SearchState, lang: Language): SearchRequest {
   if (temporal) request.temporal = temporal
   if (state.shape) request.shape = state.shape
   return request
+}
+
+/** The filters of a search without what the facet counts ignore: the order and its language. */
+export function toFacetsRequest(request: SearchRequest): FacetsRequest {
+  const filters = Object.entries(request).filter(
+    ([key]) => key !== 'sort' && key !== 'lang',
+  )
+  return Object.fromEntries(filters)
 }
 
 export function activeFilterCount(state: SearchState) {

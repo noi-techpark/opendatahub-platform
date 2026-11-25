@@ -238,8 +238,8 @@ paths:
       x-required-role: pipeline-viewer
       tags: [flows]
       parameters:
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: One page of revisions, newest first.
@@ -257,6 +257,10 @@ paths:
                     createdAt: '2026-11-22T10:12:00Z'
                     active: false
                     parentRevision: 7
+                total: 1
+                totalPages: 1
+                pagenumber: 1
+                pagesize: 50
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -605,8 +609,8 @@ paths:
       x-required-role: pipeline-viewer
       tags: [scripts]
       parameters:
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: One page of revisions, newest first.
@@ -624,6 +628,10 @@ paths:
                     createdAt: '2026-11-22T09:30:00Z'
                     active: true
                     parentRevision: 3
+                total: 1
+                totalPages: 1
+                pagenumber: 1
+                pagesize: 50
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1491,8 +1499,8 @@ paths:
           schema:
             $ref: '#/components/schemas/Nature'
           example: static
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: One page of distributions with the flows that apply to each, ordered by distribution id.
@@ -1517,7 +1525,10 @@ paths:
                         bindingIds: [rule.content.opendatahub-content.static]
                         winningBindingId: rule.content.opendatahub-content.static
                         nextRunAt: '2026-11-22T18:00:00Z'
-                nextCursor: eyJpZCI6Im11c2V1bXMucG9pcyJ9
+                total: 1
+                totalPages: 1
+                pagenumber: 1
+                pagesize: 50
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2799,6 +2810,27 @@ components:
         maximum: 500
         default: 50
       example: 50
+    PageNumber:
+      name: pagenumber
+      in: query
+      required: false
+      description: Number of the page to return, counted from 1. A page past the last one is empty.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      example: 2
+    PageSize:
+      name: pagesize
+      in: query
+      required: false
+      description: Number of items in one page, at most 200; there is no unbounded page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+      example: 20
     Cursor:
       name: cursor
       in: query
@@ -3933,7 +3965,7 @@ components:
     RevisionPage:
       type: object
       additionalProperties: false
-      required: [items]
+      required: [items, total, totalPages, pagenumber, pagesize]
       description: One page of revisions.
       properties:
         items:
@@ -3949,10 +3981,28 @@ components:
               writerKind: human
               createdAt: '2026-11-22T10:12:00Z'
               active: false
-        nextCursor:
-          type: string
-          description: Cursor of the next page; absent on the last page.
-          example: eyJyZXZpc2lvbiI6N30
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of items over every page.
+          example: 8
+        totalPages:
+          type: integer
+          minimum: 0
+          description: Number of pages of `pagesize` items that `total` makes; 0 when there are none.
+          example: 1
+        pagenumber:
+          type: integer
+          minimum: 1
+          description: The number of this page, as requested.
+          example: 1
+        pagesize:
+          type: integer
+          minimum: 1
+          maximum: 200
+          description: The size of a page, as requested or the default.
+          example: 50
     FlowRevision:
       type: object
       additionalProperties: false
@@ -4713,7 +4763,7 @@ components:
     DistributionFlowsPage:
       type: object
       additionalProperties: false
-      required: [items]
+      required: [items, total, totalPages, pagenumber, pagesize]
       description: One page of distributions with the flows that apply to each.
       properties:
         items:
@@ -4731,10 +4781,28 @@ components:
                   pinned: false
                   params: {}
                   bindingIds: [rule.probe.any.any]
-        nextCursor:
-          type: string
-          description: Cursor of the next page; absent on the last page.
-          example: eyJpZCI6Im11c2V1bXMucG9pcyJ9
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of items over every page.
+          example: 8
+        totalPages:
+          type: integer
+          minimum: 0
+          description: Number of pages of `pagesize` items that `total` makes; 0 when there are none.
+          example: 1
+        pagenumber:
+          type: integer
+          minimum: 1
+          description: The number of this page, as requested.
+          example: 1
+        pagesize:
+          type: integer
+          minimum: 1
+          maximum: 200
+          description: The size of a page, as requested or the default.
+          example: 50
     PauseKey:
       type: string
       pattern: ^(global|binding:(rule\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|dataset\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|distribution\.[a-z0-9-]+\.[a-z0-9.-]+|all\.[a-z0-9-]+))$

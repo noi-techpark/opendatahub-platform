@@ -5,6 +5,7 @@ import type { ClientOptions } from '../options.ts'
 
 export type { components, paths }
 export type CatalogSchemas = components['schemas']
+export type CatalogPaths = paths
 
 export function createCatalogClient(
   config: Pick<AppConfig, 'catalogApiUrl'>,

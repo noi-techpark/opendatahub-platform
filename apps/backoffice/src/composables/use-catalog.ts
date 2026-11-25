@@ -1,8 +1,8 @@
 import { computed, type Ref } from 'vue'
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/vue-query'
 import { catalog } from '../api/client.ts'
+import { nextPageNumber } from '../api/paging.ts'
 import { isNotFound, result, retryRead } from '../api/result.ts'
-import type { PartPage, TimeseriesPage } from '../api/types.ts'
 
 export const keys = {
   dataset: (id: string) => ['dataset', id] as const,
@@ -94,13 +94,13 @@ export function useParts(id: Ref<string>, enabled: Ref<boolean>) {
         await catalog.GET('/v1/distributions/{id}/parts', {
           params: {
             path: { id: id.value },
-            query: { limit: 50, ...(pageParam ? { cursor: pageParam } : {}) },
+            query: { pagenumber: pageParam, pagesize: 50 },
           },
           signal,
         }),
       ),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page: PartPage) => page.nextCursor,
+    initialPageParam: 1,
+    getNextPageParam: nextPageNumber,
     enabled,
     retry: retryRead,
   })
@@ -133,16 +133,16 @@ export function useTimeseriesList(q: Ref<string>) {
         await catalog.GET('/v1/timeseries', {
           params: {
             query: {
-              limit: 50,
+              pagenumber: pageParam,
+              pagesize: 50,
               ...(q.value ? { q: q.value } : {}),
-              ...(pageParam ? { cursor: pageParam } : {}),
             },
           },
           signal,
         }),
       ),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page: TimeseriesPage) => page.nextCursor,
+    initialPageParam: 1,
+    getNextPageParam: nextPageNumber,
     retry: retryRead,
   })
 }

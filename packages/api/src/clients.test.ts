@@ -21,9 +21,9 @@ describe('the generated clients', () => {
     const { catalog } = createApiClients(config, {
       fetch: send,
     })
-    await catalog.GET('/v1/datasets', { params: { query: { limit: 1 } } })
+    await catalog.GET('/v1/datasets', { params: { query: { pagesize: 1 } } })
     expect(urlOf(send.mock.calls[0]!)).toBe(
-      'http://catalog.localhost:8800/v1/datasets?limit=1',
+      'http://catalog.localhost:8800/v1/datasets?pagesize=1',
     )
   })
 

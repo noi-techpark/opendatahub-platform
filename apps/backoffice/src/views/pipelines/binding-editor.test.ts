@@ -164,7 +164,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
   })
 
   it('offers older revisions of the flow to pin', async () => {
-    const page = (from: number, to: number, nextCursor?: string) => ({
+    const page = (from: number, to: number, pagenumber: number) => ({
       items: Array.from({ length: from - to + 1 }, (_, index) => ({
         flow: 'content',
         revision: from - index,
@@ -173,14 +173,17 @@ describe('binding editor', { timeout: 20_000 }, () => {
         author: 'alice',
         createdAt: '2026-11-01T10:00:00Z',
       })),
-      ...(nextCursor ? { nextCursor } : {}),
+      total: 30,
+      totalPages: 2,
+      pagenumber,
+      pagesize: 5,
     })
     server.use(
       http.get('*/orchestrator/flows/:flow/revisions', ({ request }) =>
         HttpResponse.json(
-          new URL(request.url).searchParams.get('cursor')
-            ? page(25, 1)
-            : page(30, 26, 'older'),
+          new URL(request.url).searchParams.get('pagenumber') === '2'
+            ? page(25, 1, 2)
+            : page(30, 26, 1),
         ),
       ),
     )
