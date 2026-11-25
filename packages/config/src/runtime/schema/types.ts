@@ -15,6 +15,8 @@ export interface RawConfig {
   docsUrl?: unknown
   helpEmail?: unknown
   mapStyleUrl?: unknown
+  databrowserUrl?: unknown
+  analyticsUrl?: unknown
   traceUrlTemplate?: unknown
 }
 
@@ -44,6 +46,10 @@ export interface AppConfig {
   helpEmail: string
   /** Style JSON of the base map in apps that show one; absent means the design system's default. */
   mapStyleUrl?: string
+  /** Origin of the Databrowser the console's table links and pins point at; absent where there is none. */
+  databrowserUrl?: string
+  /** Origin of the Analytics tool whose pins the console accepts; absent where there is none. */
+  analyticsUrl?: string
   /**
    * Where the backoffice sends a person to look at a run's trace: an https URL with `{traceId}`
    * and, optionally, `{spanId}`. Absent when the environment has no trace viewer.

@@ -27,6 +27,9 @@ COPY --from=design packages/widgets/dist /opendatahub-design/packages/widgets/di
 COPY . .
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
+# The console serves widget files by the hash its committed catalogue pins; an image whose files or
+# catalogue differ from the design repository's is not built.
+RUN if [ "$APP" = "console" ]; then pnpm --filter @opendatahub/console run catalogue:check; fi
 RUN pnpm exec turbo run build --filter="@opendatahub/${APP}"
 
 FROM ${NODE_IMAGE} AS runtime

@@ -244,6 +244,28 @@ describe('parsePin', () => {
   })
 })
 
+describe('parsePin without the origin of a tool', () => {
+  it('refuses a Databrowser address when the environment does not say where the Databrowser is', () => {
+    const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
+      label: 'x',
+      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation',
+    })
+    expect(parsePin(search(link), { catalog: origins.catalog })).toMatchObject({
+      ok: false,
+      failure: { reason: 'invalid-payload', detail: 'origin-unknown' },
+    })
+  })
+
+  it('still reads a pin that needs no origin, and a custom view', () => {
+    const chart = pinLink(consoleUrl, 'analytics', 'chart', {
+      stationType: 'ParkingStation',
+      stations: ['105'],
+      dataType: 'free',
+    })
+    expect(parsePin(search(chart), { catalog: origins.catalog }).ok).toBe(true)
+  })
+})
+
 describe('withoutHidden', () => {
   it('drops hidden options at every depth and keeps the rest', () => {
     const schema = {

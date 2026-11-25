@@ -12,6 +12,8 @@
     "retry": "Erneut versuchen",
     "unreadable": "Ihr gespeichertes Dashboard kann nicht gelesen werden",
     "unreadableBody": "Es wurde von einer anderen Version der Konsole gespeichert. Es wurde nichts geändert. Sie können mit dem Standard-Dashboard neu beginnen; beim Speichern wird das gespeicherte ersetzt.",
+    "unsupported": "Ihr gespeichertes Dashboard stammt von einer neueren Version der Konsole",
+    "unsupportedBody": "Es wird nicht angezeigt und nicht verändert. Verwenden Sie die Konsolenversion, die es gespeichert hat, oder bitten Sie um Hilfe, falls das nicht möglich ist.",
     "startAgain": "Mit dem Standard-Dashboard neu beginnen",
     "emptyText": "Ihr Dashboard ist leer. Fügen Sie eine Karte, ein Diagramm oder Verknüpfungen zu den Tabellen hinzu, die Sie am häufigsten öffnen.",
     "addWidget": "Widget hinzufügen",
@@ -37,6 +39,7 @@
     "reload": "Gespeichertes Dashboard neu laden",
     "keepMine": "Meine Änderungen behalten",
     "saveFailed": "Das Dashboard konnte nicht gespeichert werden. Ihre Änderungen sind noch da.",
+    "tooMany": "Das Dashboard hat {count} Widgets mehr als die 24, die gespeichert werden können. Entfernen Sie sie und speichern Sie dann erneut.",
     "tooLarge": "Das Dashboard ist zu groß zum Speichern. Entfernen Sie ein Widget oder kürzen Sie die Optionen eines Widgets und versuchen Sie es erneut."
   },
   "phone": {
@@ -115,6 +118,8 @@
     "loading": "{title} wird geladen …",
     "failedTitle": "Dieses Widget konnte nicht geladen werden",
     "failedBody": "Die Datei ist nicht erreichbar oder stimmt nicht mit ihrem Integritäts-Hash überein und wurde deshalb nicht ausgeführt. Der Rest des Dashboards ist nicht betroffen.",
+    "undefinedBody": "Die Datei wurde geladen, hat das Widget aber nicht definiert, und diese Seite kann sie nicht erneut ausführen. Laden Sie die Seite neu, um es noch einmal zu versuchen.",
+    "reload": "Seite neu laden",
     "retry": "Erneut versuchen",
     "gone": "Dieses Widget ist nicht mehr verfügbar. Es bleibt auf Ihrem Dashboard, bis Sie es entfernen.",
     "revokedTitle": "Sie haben keinen Zugriff mehr auf dieses Widget",
@@ -389,6 +394,7 @@
         "url": "Die Adresse fehlt",
         "notAddress": "Die Adresse ist keine gültige Adresse",
         "origin": "Die Adresse liegt nicht auf der Seite des Werkzeugs",
+        "originUnknown": "Diese Umgebung gibt nicht an, wo der Databrowser liegt",
         "notTable": "Die Adresse ist keine Tabellenansicht",
         "notObject": "Die Daten sind kein Objekt",
         "unavailable": "Das Widget ist nicht verfügbar"

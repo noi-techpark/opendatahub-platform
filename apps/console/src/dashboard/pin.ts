@@ -22,8 +22,8 @@ const widgetOf: Record<PinTool, Record<string, string>> = {
 
 /** Where each tool lives; a table address in a payload must be on the Databrowser's origin. */
 export interface ToolOrigins {
-  databrowser: string
-  analytics: string
+  databrowser?: string
+  analytics?: string
   catalog: string
 }
 
@@ -32,6 +32,7 @@ export type PinDetail =
   | 'url-required'
   | 'url-not-address'
   | 'url-origin'
+  | 'origin-unknown'
   | 'url-not-table'
   | 'not-object'
   | 'widget-unavailable'
@@ -66,9 +67,10 @@ type Mapped = { options: unknown; title: unknown } | PinDetail
 
 /** A Databrowser table address becomes the button that opens it again. Only the tool's own origin and table routes are accepted. */
 function tableButton(
-  origin: string,
+  origin: string | undefined,
   payload: Record<string, unknown>,
 ): Record<string, unknown> | PinDetail {
+  if (!origin) return 'origin-unknown'
   if (typeof payload.url !== 'string') return 'url-required'
   let url: URL
   try {

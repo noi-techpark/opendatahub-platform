@@ -48,6 +48,8 @@ export const config = {
   },
   docsUrl: 'https://docs.example',
   helpEmail: 'help@example.org',
+  databrowserUrl: 'https://databrowser.example',
+  analyticsUrl: 'https://analytics.example',
 } as const satisfies AppConfig
 
 export const catalogAccess: ApiAccess = {

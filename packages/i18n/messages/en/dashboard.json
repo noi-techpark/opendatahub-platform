@@ -12,6 +12,8 @@
     "retry": "Try again",
     "unreadable": "Your saved dashboard cannot be read",
     "unreadableBody": "It was saved by a different version of the console. Nothing was changed. You can start again from the standard dashboard; saving then replaces the stored one.",
+    "unsupported": "Your saved dashboard was made by a newer version of the console",
+    "unsupportedBody": "It is not shown and it is not changed. Use the console version that saved it, or ask for help if that is not possible.",
     "startAgain": "Start from the standard dashboard",
     "emptyText": "Your dashboard is empty. Add a map, a chart or shortcuts to the tables you open most.",
     "addWidget": "Add widget",
@@ -37,6 +39,7 @@
     "reload": "Reload saved dashboard",
     "keepMine": "Keep my changes",
     "saveFailed": "The dashboard could not be saved. Your changes are still here.",
+    "tooMany": "The dashboard has {count} widgets more than the 24 that can be saved. Remove them, then save again.",
     "tooLarge": "The dashboard is too large to save. Remove a widget or shorten the options of one, then try again."
   },
   "phone": {
@@ -115,6 +118,8 @@
     "loading": "Loading {title}…",
     "failedTitle": "This widget could not be loaded",
     "failedBody": "The file is unreachable or does not match its integrity hash, so it was not run. The rest of the dashboard is not affected.",
+    "undefinedBody": "The file loaded but did not define the widget, and this page cannot run it again. Reload the page to try once more.",
+    "reload": "Reload the page",
     "retry": "Try again",
     "gone": "This widget is no longer available. It stays on your dashboard until you remove it.",
     "revokedTitle": "You no longer have access to this widget",
@@ -389,6 +394,7 @@
         "url": "The address is missing",
         "notAddress": "The address is not an address",
         "origin": "The address is not on the tool's own site",
+        "originUnknown": "This environment does not say where the Databrowser is",
         "notTable": "The address is not a table view",
         "notObject": "The data is not an object",
         "unavailable": "The widget is not available"

@@ -89,6 +89,13 @@ export function parseConfig(raw: unknown): AppConfig {
         })
       : undefined
 
+  const toolOrigin = (value: unknown, key: string) =>
+    typeof value === 'string' && value.trim() !== ''
+      ? urlField(value, key, issues, origin)
+      : undefined
+  const databrowserUrl = toolOrigin(input.databrowserUrl, 'databrowserUrl')
+  const analyticsUrl = toolOrigin(input.analyticsUrl, 'analyticsUrl')
+
   const traceUrlTemplate = traceTemplateField(
     input.traceUrlTemplate,
     issues,
@@ -109,6 +116,8 @@ export function parseConfig(raw: unknown): AppConfig {
     docsUrl,
     helpEmail,
     ...(mapStyleUrl ? { mapStyleUrl } : {}),
+    ...(databrowserUrl ? { databrowserUrl } : {}),
+    ...(analyticsUrl ? { analyticsUrl } : {}),
     ...(traceUrlTemplate ? { traceUrlTemplate } : {}),
   }
 }

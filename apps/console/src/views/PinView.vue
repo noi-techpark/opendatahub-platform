@@ -44,13 +44,18 @@ const option = useOptionText()
 const names = usePinNames(config.catalogApiUrl)
 const dash = useDashboard({
   iam,
-  defaults: () => defaultWidgets({ newcomer: overview.isNewcomer.value }),
+  defaults: () =>
+    defaultWidgets({
+      newcomer: overview.isNewcomer.value,
+      tools: overview.tools.value.length,
+    }),
+  context: () => ({ tools: overview.tools.value.length }),
 })
 
 const parsed = computed(() =>
   parsePin(
     new URLSearchParams(route.fullPath.split('?')[1] ?? ''),
-    environment.toolOrigins.value,
+    environment.toolOrigins,
   ),
 )
 const pin = computed(() => (parsed.value.ok ? parsed.value.pin : undefined))
@@ -67,7 +72,7 @@ const kindLabel = computed(() =>
   pin.value ? t(`dashboard.pin.kinds.${pin.value.kind}` as MessageKey) : '',
 )
 const toolOrigin = computed(() =>
-  pin.value ? environment.toolOrigins.value[pin.value.tool] : undefined,
+  pin.value ? environment.toolOrigins[pin.value.tool] : undefined,
 )
 
 const title = ref('')
@@ -108,7 +113,7 @@ const facts = computed(() =>
     ? pinFacts(pin.value, {
         fact: (name, values) =>
           t(`dashboard.pin.facts.${name}` as MessageKey, values),
-        databrowserOrigin: environment.toolOrigins.value.databrowser,
+        databrowserOrigin: environment.toolOrigins.databrowser,
         optionValue: (name, value) =>
           option.value(
             name,
@@ -125,7 +130,8 @@ const saveFailed = ref<'error' | 'too-large' | null>(null)
 const settled = computed(
   () =>
     overview.signedIn.value &&
-    (overview.accessReady.value || overview.failed.value),
+    (overview.accessReady.value || overview.failed.value) &&
+    (overview.toolsReady.value || overview.failed.value),
 )
 let started = false
 watch(
@@ -235,6 +241,7 @@ const detailKey: Record<PinDetail, string> = {
   'url-required': 'url',
   'url-not-address': 'notAddress',
   'url-origin': 'origin',
+  'origin-unknown': 'originUnknown',
   'url-not-table': 'notTable',
   'not-object': 'notObject',
   'widget-unavailable': 'unavailable',
@@ -369,9 +376,11 @@ const requestHref = computed(() => `mailto:${config.helpEmail}`)
           <Alert v-if="dash.status === 'error'" tone="danger">{{
             t('dashboard.pin.loadFailed')
           }}</Alert>
-          <Alert v-if="dash.status === 'unreadable'" tone="warning">{{
-            t('dashboard.pin.unreadable')
-          }}</Alert>
+          <Alert
+            v-if="dash.status === 'unreadable' || dash.status === 'unsupported'"
+            tone="warning"
+            >{{ t('dashboard.pin.unreadable') }}</Alert
+          >
           <p class="text-body-sm text-ink-muted">
             {{ t('dashboard.pin.unverified', { tool: toolLabel }) }}
           </p>

@@ -12,6 +12,8 @@
     "retry": "Riprova",
     "unreadable": "La dashboard salvata non può essere letta",
     "unreadableBody": "È stata salvata da una versione diversa della console. Nulla è stato modificato. Puoi ripartire dalla dashboard standard; salvando, quella memorizzata verrà sostituita.",
+    "unsupported": "La dashboard salvata è stata creata da una versione più recente della console",
+    "unsupportedBody": "Non viene mostrata e non viene modificata. Usa la versione della console che l'ha salvata, oppure chiedi aiuto se non è possibile.",
     "startAgain": "Riparti dalla dashboard standard",
     "emptyText": "La dashboard è vuota. Aggiungi una mappa, un grafico o collegamenti alle tabelle che apri più spesso.",
     "addWidget": "Aggiungi widget",
@@ -37,6 +39,7 @@
     "reload": "Ricarica la dashboard salvata",
     "keepMine": "Tieni le mie modifiche",
     "saveFailed": "Impossibile salvare la dashboard. Le modifiche sono ancora qui.",
+    "tooMany": "La dashboard ha {count} widget più dei 24 salvabili. Rimuovili, poi salva di nuovo.",
     "tooLarge": "La dashboard è troppo grande per essere salvata. Rimuovi un widget o accorcia le opzioni di uno, poi riprova."
   },
   "phone": {
@@ -115,6 +118,8 @@
     "loading": "Caricamento di {title}…",
     "failedTitle": "Impossibile caricare questo widget",
     "failedBody": "Il file non è raggiungibile o non corrisponde al suo hash di integrità, quindi non è stato eseguito. Il resto della dashboard non è interessato.",
+    "undefinedBody": "Il file è stato caricato ma non ha definito il widget, e questa pagina non può eseguirlo di nuovo. Ricarica la pagina per riprovare.",
+    "reload": "Ricarica la pagina",
     "retry": "Riprova",
     "gone": "Questo widget non è più disponibile. Resta nella dashboard finché non lo rimuovi.",
     "revokedTitle": "Non hai più accesso a questo widget",
@@ -389,6 +394,7 @@
         "url": "Manca l'indirizzo",
         "notAddress": "L'indirizzo non è valido",
         "origin": "L'indirizzo non è sul sito dello strumento",
+        "originUnknown": "Questo ambiente non indica dove si trova il Databrowser",
         "notTable": "L'indirizzo non è una vista tabella",
         "notObject": "I dati non sono un oggetto",
         "unavailable": "Il widget non è disponibile"

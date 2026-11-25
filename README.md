@@ -142,6 +142,11 @@ builds. Each app goes through that on its own, so one app's image does not hold 
 new app is one more entry in the matrix and a folder under `deploy/chart/`. The same run keeps the
 built search element (`odh-search.js` and its demo) as the artefact `odh-search`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
 
+`OPENDATAHUB_DATABROWSER_URL` and `OPENDATAHUB_ANALYTICS_URL` are optional origins of those tools
+(`databrowserUrl`, `analyticsUrl` of `getConfig()`, https outside local, no path). The console's
+table links and pin validation use them; a tool the environment does not name is unknown, and a
+pin that needs it is refused, never checked against a guessed production address.
+
 `OPENDATAHUB_MAP_STYLE_URL` is optional: the style JSON of the base map of an app with a map. It
 reaches the app as `mapStyleUrl` of `getConfig()`, which hands it to `configureMap` of the design
 system, and its origin is allowed in the app's Content-Security-Policy (`connect-src` and `img-src`,
@@ -253,8 +258,11 @@ what differs here is listed below.
   namespace: a read keeps it, Save sends `If-Match` (`If-None-Match: *` for the first), and a 412 is
   the "changed somewhere else" state. `parseDocument` takes the stored value as untrusted data:
   options are corrected against the widget's schema (hidden options never stored), cells are
-  clamped and overlaps resolved, the layouts not arranged by hand are derived again from `lg`, a
-  widget the catalogue no longer lists is kept and shown as unavailable, another schema is refused.
+  clamped to the grid and the widget's limits (a cell that is not believable, such as a row of 10^12, is
+  placed again), the layouts not arranged by hand are derived again from `lg`, a widget the catalogue no
+  longer lists is kept and shown as unavailable. A document of another schema is shown as read-only and
+  never offered for replacement; a damaged one offers to start again; one over 24 widgets is read in
+  full and cannot be saved until it is trimmed.
 - _Layout._ `lg` 12 columns from 900 px of the grid's own width, `md` 6 from 560, `xs` 2; row height
   72 px. The layout maths (`layout.ts`) is ours and tested; `grid-layout-plus` only draws and drags.
   The keyboard path is `WidgetFrame`'s handle (Enter picks up, arrows move, Shift and arrows resize,

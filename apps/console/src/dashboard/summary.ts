@@ -11,7 +11,7 @@ export interface Fact {
 export interface SummaryContext {
   /** Message lookup by name below `dashboard.pin.facts`. */
   fact: (name: string, values?: Record<string, string | number>) => string
-  databrowserOrigin: string
+  databrowserOrigin: string | undefined
   /** The label of one value of an enumerated option, as the options form shows it. */
   optionValue: (name: string, value: string) => string
   /** Station names by code and dataset titles by id, where they are known; the code or id stands in otherwise. */
@@ -47,7 +47,9 @@ export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
       },
       {
         label: ctx.fact('address'),
-        value: tableUrl(ctx.databrowserOrigin, button) ?? '',
+        value:
+          (ctx.databrowserOrigin && tableUrl(ctx.databrowserOrigin, button)) ||
+          '',
         mono: true,
       },
     ]
