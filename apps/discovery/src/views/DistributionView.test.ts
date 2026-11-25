@@ -384,6 +384,35 @@ describe('DistributionView about block', () => {
     expect(more.text()).toBe('+3')
   })
 
+  it('names the list a button shortens, and keeps two lists apart', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        enhancement: {
+          facts: [
+            { key: 'frames', label: { en: 'Frames' }, value: frames },
+            { key: 'kinds', label: { en: 'Kinds' }, value: frames },
+            { key: 'clash', label: { en: 'Dataset' }, value: 5 },
+          ],
+        },
+      },
+    })
+    const buttons = wrapper.findAll('aside dl button')
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0]!.attributes('aria-label')).toBe(
+      'Show 3 more values of Frames',
+    )
+    await buttons[0]!.trigger('click')
+    expect(buttons[0]!.attributes('aria-label')).toBe('Show less of Frames')
+    expect(buttons[0]!.text()).toBe('Show less')
+    expect(buttons[1]!.text()).toBe('+3')
+    expect(wrapper.findAll('aside dt').map((dt) => dt.text())).toEqual(
+      expect.arrayContaining(['Dataset']),
+    )
+    expect(
+      wrapper.findAll('aside dt').filter((dt) => dt.text() === 'Dataset'),
+    ).toHaveLength(1)
+  })
+
   it('names the format plainly in the header and gives the version and type to the facts', async () => {
     const { wrapper } = await open(
       '/distributions/parking.inventory',
@@ -475,7 +504,7 @@ describe('DistributionView content sample', () => {
     expect(fetcher.mock.calls[0]![0]).toBe(
       'https://tourism.api.opendatahub.com/v1/Accommodation?lang=en&pagesize=3',
     )
-    expect(wrapper.text()).toContain('First 2 of 120 records')
+    expect(wrapper.text()).toContain('Records shown: 2 of 120')
     expect(wrapper.text()).toContain('GET https://tourism.api.opendatahub.com')
     expect(wrapper.findAll('button').some((b) => b.text() === 'Copy')).toBe(
       true,
@@ -498,7 +527,7 @@ describe('DistributionView content sample', () => {
     await vi.waitFor(() =>
       expect(failed.wrapper.text()).toContain('The source did not answer'),
     )
-    expect(failed.wrapper.text()).toContain('The feed answered 503.')
+    expect(failed.wrapper.text()).toContain('The source answered 503.')
 
     stubFetch(async () => new Response('{"TotalResults":0,"Items":[]}'))
     const empty = await open(page, {

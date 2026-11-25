@@ -342,7 +342,8 @@
       "dataset": "Datensatz",
       "fields": "Felder",
       "more": "{count} weitere Werte von {label} anzeigen",
-      "showLess": "Weniger anzeigen"
+      "showLess": "Weniger anzeigen",
+      "showLessOf": "Weniger von {label} anzeigen"
     },
     "others": "Weitere Distributionen dieses Datensatzes",
     "parts": {
@@ -393,14 +394,19 @@
     },
     "contentSample": {
       "note": "Beim Öffnen dieses Tabs aus der Quelle gelesen · der Katalog speichert keine Datensätze",
-      "first": "Erste {shown} Datensätze",
-      "firstOf": "Erste {shown} von {total} Datensätzen",
+      "first": "Angezeigte Datensätze: {shown}",
+      "firstOf": "Angezeigte Datensätze: {shown} von {total}",
       "empty": "Die Quelle hat keine Datensätze geliefert.",
       "errorTitle": "Die Quelle hat nicht geantwortet",
       "fallback": "Quelle direkt öffnen.",
       "open": "Vollständige Antwort öffnen",
       "request": "Anfrage: GET {url}",
-      "refresh": "Erneut lesen"
+      "refresh": "Erneut lesen",
+      "status": "Die Quelle hat mit {status} geantwortet.",
+      "size": "Die Antwort ist zu groß, um sie im Browser zu lesen.",
+      "format": "Die Quelle hat kein JSON geliefert.",
+      "failed": "Die Anfrage ist fehlgeschlagen.",
+      "truncated": "Es wird nur der Anfang gezeigt; Kopieren übernimmt die ganze Antwort."
     },
     "aboutTitle": "Über diese Distribution",
     "sections": {

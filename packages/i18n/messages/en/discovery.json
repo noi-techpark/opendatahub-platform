@@ -342,7 +342,8 @@
       "dataset": "Dataset",
       "fields": "Fields",
       "more": "Show {count} more values of {label}",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "showLessOf": "Show less of {label}"
     },
     "others": "Other distributions of this dataset",
     "parts": {
@@ -393,14 +394,19 @@
     },
     "contentSample": {
       "note": "Read from the source when you opened this tab · the catalog stores no records",
-      "first": "First {shown} records",
-      "firstOf": "First {shown} of {total} records",
+      "first": "Records shown: {shown}",
+      "firstOf": "Records shown: {shown} of {total}",
       "empty": "The source returned no records.",
       "errorTitle": "The source did not answer",
       "fallback": "Open the source directly.",
       "open": "Open full response",
       "request": "Request: GET {url}",
-      "refresh": "Read again"
+      "refresh": "Read again",
+      "status": "The source answered {status}.",
+      "size": "The answer is too large to read in the browser.",
+      "format": "The source did not return JSON.",
+      "failed": "The request failed.",
+      "truncated": "Only the beginning is shown; Copy takes the whole answer."
     },
     "aboutTitle": "About this distribution",
     "sections": {

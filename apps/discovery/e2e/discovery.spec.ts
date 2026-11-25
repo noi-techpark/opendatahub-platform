@@ -307,10 +307,12 @@ test.describe('discovery on the local ecosystem', () => {
       .getByRole('link', { name: 'Sample' })
       .click()
     await expect(page.getByText('"Id": "hotel-1"')).toBeVisible()
-    await expect(page.getByText('First 3 of 40 records')).toBeVisible()
+    await expect(page.getByText('Records shown: 3 of 40')).toBeVisible()
     expect(requested).toHaveLength(1)
     expect(requested[0]).toContain('pagesize=3')
-    await expect(page.getByRole('button', { name: 'Copy' })).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Copy', exact: true }),
+    ).toBeVisible()
   })
 
   test('a tab that does not apply falls back to the overview', async ({

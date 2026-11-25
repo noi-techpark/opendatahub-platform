@@ -70,7 +70,8 @@ describe('contentSampleOf', () => {
     }))
     const sample = contentSampleOf(JSON.stringify({ Items: items }))
     expect(sample.truncated).toBe(true)
-    expect(sample.text.endsWith('…')).toBe(true)
+    expect(sample.display.endsWith('…')).toBe(true)
+    expect(JSON.parse(sample.text)).toEqual({ Items: items })
   })
 
   it('throws on a payload that is not JSON', () => {

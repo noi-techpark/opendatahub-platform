@@ -46,6 +46,7 @@ type DetailKey =
   | 'fields'
 
 interface Row extends FactItem {
+  id: string
   kind?: 'lifecycle' | 'dataset'
   all?: string[]
 }
@@ -76,11 +77,18 @@ const described = computed<Row[]>(() => {
   const records = enhancement.value.recordCount
   const fields = props.schema ? schemaRows(props.schema.fields).length : 0
   const row = (key: DetailKey, value: string): Row[] =>
-    value ? [{ label: t(`discovery.distribution.facts.${key}`), value }] : []
+    value
+      ? [{ id: key, label: t(`discovery.distribution.facts.${key}`), value }]
+      : []
   return [
     ...row('coverage', timeCoverage),
-    { label: t('discovery.distribution.facts.lifecycle'), kind: 'lifecycle' },
     {
+      id: 'lifecycle',
+      label: t('discovery.distribution.facts.lifecycle'),
+      kind: 'lifecycle',
+    },
+    {
+      id: 'availability',
       label: t('discovery.distribution.facts.availability'),
       value: closed.value
         ? t('discovery.access.closed')
@@ -106,24 +114,30 @@ const described = computed<Row[]>(() => {
 })
 
 const items = computed<Row[]>(() => {
-  const taken = new Set(described.value.map((row) => row.label))
+  const dataset: Row = {
+    id: 'dataset',
+    label: t('discovery.distribution.facts.dataset'),
+    kind: 'dataset',
+  }
+  const taken = new Set([...described.value, dataset].map((row) => row.label))
   const facts = factRows(enhancement.value.facts, lang.value)
     .filter((fact) => !taken.has(fact.label))
-    .map((fact) => ({ label: fact.label, value: fact.value, all: fact.all }))
-  return [
-    ...described.value,
-    ...facts,
-    { label: t('discovery.distribution.facts.dataset'), kind: 'dataset' },
-  ]
+    .map((fact) => ({
+      id: `fact:${fact.key}`,
+      label: fact.label,
+      value: fact.value,
+      all: fact.all,
+    }))
+  return [...described.value, ...facts, dataset]
 })
-const byLabel = computed(
-  () => new Map(items.value.map((row) => [row.label, row])),
-)
+
+// The value slot hands back the very object of `items`, so its extra fields are there.
+const rowOf = (item: FactItem) => item as Row
 
 const expanded = ref(new Set<string>())
-function toggle(label: string) {
+function toggle(id: string) {
   const next = new Set(expanded.value)
-  if (!next.delete(label)) next.add(label)
+  if (!next.delete(id)) next.add(id)
   expanded.value = next
 }
 const hidden = (row: Row) => (row.all?.length ?? 0) - factListLimit
@@ -143,32 +157,34 @@ const datasetHref = computed(
     <FactList :items="items">
       <template #value="{ item }">
         <Tag
-          v-if="byLabel.get(item.label)?.kind === 'lifecycle'"
+          v-if="rowOf(item).kind === 'lifecycle'"
           :tone="lifecycleTones[distribution.lifecycle]"
         >
           {{ labels.lifecycle(distribution.lifecycle) }}
         </Tag>
         <SmartLink
-          v-else-if="byLabel.get(item.label)?.kind === 'dataset'"
+          v-else-if="rowOf(item).kind === 'dataset'"
           :href="datasetHref"
           :class="['font-bold underline underline-offset-2', focusRing]"
         >
           {{ datasetTitle }}
         </SmartLink>
-        <template v-else-if="byLabel.get(item.label)?.all">
+        <template v-else-if="rowOf(item).all">
           <span>{{
-            expanded.has(item.label)
-              ? byLabel.get(item.label)?.all?.join(', ')
+            expanded.has(rowOf(item).id)
+              ? rowOf(item).all?.join(', ')
               : item.value
           }}</span>
           <button
             type="button"
-            :aria-expanded="expanded.has(item.label)"
+            :aria-expanded="expanded.has(rowOf(item).id)"
             :aria-label="
-              expanded.has(item.label)
-                ? t('discovery.distribution.facts.showLess')
+              expanded.has(rowOf(item).id)
+                ? t('discovery.distribution.facts.showLessOf', {
+                    label: item.label,
+                  })
                 : t('discovery.distribution.facts.more', {
-                    count: hidden(byLabel.get(item.label)!),
+                    count: hidden(rowOf(item)),
                     label: item.label,
                   })
             "
@@ -176,12 +192,12 @@ const datasetHref = computed(
               'rounded-inner bg-surface-muted hover:bg-surface-sunken text-caption ml-1.5 px-1.5 font-bold',
               focusRing,
             ]"
-            @click="toggle(item.label)"
+            @click="toggle(rowOf(item).id)"
           >
             {{
-              expanded.has(item.label)
+              expanded.has(rowOf(item).id)
                 ? t('discovery.distribution.facts.showLess')
-                : `+${hidden(byLabel.get(item.label)!)}`
+                : `+${hidden(rowOf(item))}`
             }}
           </button>
         </template>

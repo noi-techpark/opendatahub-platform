@@ -4,6 +4,7 @@ import {
   Alert,
   Button,
   CodePanel,
+  CopyButton,
   SmartLink,
   focusRing,
 } from '@odh/design-system'
@@ -21,18 +22,17 @@ const sample = useContentSample(props.url)
 const failure = computed(() => {
   const error = sample.error.value
   if (!error) return ''
+  const area = 'discovery.distribution.contentSample'
   if (error instanceof FeedError && error.reason === 'status') {
-    return t('discovery.distribution.live.status', {
-      status: error.status ?? 0,
-    })
+    return t(`${area}.status`, { status: error.status ?? 0 })
   }
   if (error instanceof FeedError && error.reason === 'size') {
-    return t('discovery.distribution.live.size')
+    return t(`${area}.size`)
   }
   if (error instanceof FeedError && error.reason === 'format') {
-    return t('discovery.distribution.live.format')
+    return t(`${area}.format`)
   }
-  return t('discovery.distribution.live.failed')
+  return t(`${area}.failed`)
 })
 
 const summary = computed(() => {
@@ -102,28 +102,36 @@ const summary = computed(() => {
       {{ t('discovery.distribution.contentSample.empty') }}
     </p>
     <template v-else-if="sample.data.value">
-      <div
-        class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
-      >
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p class="text-body-sm text-ink-muted">{{ summary }}</p>
-        <SmartLink
-          :href="url"
-          :class="['text-ui font-bold underline underline-offset-2', focusRing]"
-        >
-          {{ t('discovery.distribution.contentSample.open') }}
-        </SmartLink>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <CopyButton
+            variant="secondary"
+            :value="sample.data.value.text"
+            :label="t('discovery.distribution.live.copy')"
+            :copied-label="t('discovery.distribution.copied')"
+            :failed-label="t('discovery.distribution.copyFailed')"
+          />
+          <SmartLink
+            :href="url"
+            :class="[
+              'text-ui font-bold underline underline-offset-2',
+              focusRing,
+            ]"
+          >
+            {{ t('discovery.distribution.contentSample.open') }}
+          </SmartLink>
+        </div>
       </div>
       <p v-if="sample.data.value.truncated" class="text-body-sm text-ink-muted">
-        {{ t('discovery.distribution.live.truncated') }}
+        {{ t('discovery.distribution.contentSample.truncated') }}
       </p>
       <CodePanel
         :label="t('discovery.distribution.live.label')"
         hide-label
-        :code="sample.data.value.text"
+        :code="sample.data.value.display"
         :line-numbers="false"
-        :copy-label="t('discovery.distribution.live.copy')"
-        :copied-label="t('discovery.distribution.copied')"
-        :copy-failed-label="t('discovery.distribution.copyFailed')"
+        :copyable="false"
       />
     </template>
     <p class="text-body-sm text-ink-muted">

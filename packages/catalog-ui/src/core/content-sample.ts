@@ -25,7 +25,10 @@ export function contentSampleUrl(
 }
 
 export interface ContentSample {
+  /** The whole answer as formatted JSON, what a copy takes. */
   text: string
+  /** The beginning of `text` that fits on the page; equal to it unless `truncated`. */
+  display: string
   /** Records in the answer, when it lists them. */
   shown?: number
   /** Records the source holds, when it says so. */
@@ -58,7 +61,8 @@ export function contentSampleOf(payload: string): ContentSample {
   const pretty = JSON.stringify(parsed, null, 2)
   const truncated = pretty.length > maxSampleCharacters
   return {
-    text: truncated ? `${pretty.slice(0, maxSampleCharacters)}…` : pretty,
+    text: pretty,
+    display: truncated ? `${pretty.slice(0, maxSampleCharacters)}…` : pretty,
     shown: records?.length,
     total: totalOf(parsed),
     empty: records?.length === 0,
