@@ -27,3 +27,6 @@ env:
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.testingmachine.eu
   OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
   OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
+  # The dashboard's map widget: its base map, and the public timeseries API of the chart widget.
+  OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
+  OPENDATAHUB_CONNECT_URLS: https://mobility.api.opendatahub.com
