@@ -1,0 +1,52 @@
+{
+  "name": "@opendatahub/discovery",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenDataHub discovery: the public catalog, anonymous by default.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --build && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --build",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.77.0",
+    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/auth": "workspace:*",
+    "@opendatahub/catalog-ui": "workspace:*",
+    "@opendatahub/config": "workspace:*",
+    "@opendatahub/i18n": "workspace:*",
+    "@opendatahub/identity": "workspace:*",
+    "@opendatahub/ui-shell": "workspace:*",
+    "maplibre-gl": "^6.19.0",
+    "terra-draw": "^1.40.0",
+    "terra-draw-maplibre-gl-adapter": "^1.5.0",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "autoprefixer": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

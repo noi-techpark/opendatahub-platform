@@ -1,0 +1,369 @@
+{
+  "appName": "Discovery",
+  "nav": {
+    "datasets": "Datasets"
+  },
+  "categories": {
+    "mobility": "Mobility",
+    "tourism": "Tourism",
+    "environment": "Environment",
+    "agriculture": "Agriculture",
+    "municipality": "Municipality"
+  },
+  "standards": {
+    "opendatahub-content": "OpenDataHub content",
+    "opendatahub-timeseries": "OpenDataHub time series",
+    "gtfs": "GTFS",
+    "gtfs-rt": "GTFS-RT",
+    "siri": "SIRI",
+    "netex": "NeTEx",
+    "gbfs": "GBFS"
+  },
+  "natures": {
+    "static": "Static",
+    "realtime": "Realtime",
+    "archive": "Archive"
+  },
+  "lifecycles": {
+    "supported": "Core / Production",
+    "beta": "R&D / Beta",
+    "deprecated": "Deprecated",
+    "retired": "Archived"
+  },
+  "access": {
+    "open": "Open",
+    "partly": "Partly upon request",
+    "closed": "Upon request"
+  },
+  "timeSeries": "Time series",
+  "notFound": {
+    "back": "All datasets"
+  },
+  "loadFailed": "The data could not be loaded.",
+  "home": {
+    "eyebrow": "Data platform",
+    "title": "Real data.\nReady to use.",
+    "description": "{count} datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
+    "descriptionNoCount": "Datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
+    "searchLabel": "Search datasets",
+    "searchPlaceholder": "Search datasets, e.g. parking, trails, air quality…",
+    "searchSubmit": "Search",
+    "topicsLabel": "Popular topics",
+    "topics": {
+      "parking": "Parking occupancy",
+      "charging": "E-charging",
+      "bikes": "Bike sharing",
+      "hiking": "Hiking trails",
+      "transport": "Public transport",
+      "air": "Air quality"
+    },
+    "browseAll": "Browse all datasets",
+    "domains": "Explore by domain",
+    "allDatasets": "All datasets",
+    "domainCount": "{count} datasets"
+  },
+  "search": {
+    "heading": "Datasets",
+    "placeholder": "Search datasets",
+    "submit": "Search",
+    "sortLabel": "Sort by",
+    "sortPrefix": "Sort:",
+    "sort": {
+      "relevance": "Relevance",
+      "modified": "Recently updated",
+      "title": "Name"
+    },
+    "filters": "Filters",
+    "showResults": "Show results",
+    "activeFilters": "Active filters",
+    "clearAll": "Clear all",
+    "removeFilter": "Remove filter",
+    "count": "{count} datasets",
+    "countOne": "1 dataset",
+    "empty": "No dataset matches this search and these filters.",
+    "clearFilters": "Clear filters",
+    "pagination": {
+      "label": "Pages of results",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}",
+      "range": "Showing {from}–{to} of {total}"
+    },
+    "groups": {
+      "category": "Category",
+      "standard": "Format",
+      "standardHint": "In any distribution",
+      "nature": "Data type",
+      "lifecycle": "Lifecycle",
+      "access": "Access",
+      "license": "Licence",
+      "coverage": "Time coverage",
+      "geospatial": "Geospatial"
+    },
+    "lifecycle": {
+      "supported": "Reliable, maintained, ready for production",
+      "beta": "Experimental or pilot: coverage and quality may change",
+      "deprecated": "No longer maintained; archived 12 months after the announcement"
+    },
+    "coverage": {
+      "from": "From year",
+      "to": "To year",
+      "fromPlaceholder": "From 2015",
+      "toPlaceholder": "To 2026",
+      "invalid": "The first year must not be after the last."
+    },
+    "geospatial": {
+      "label": "Has a geographic extent",
+      "yes": "Yes",
+      "no": "No",
+      "area": "Filter by area",
+      "changeArea": "Change area"
+    },
+    "chips": {
+      "lifecycle": "Lifecycle: {value}",
+      "geospatial": "Geospatial: {value}",
+      "coverage": "Time coverage: {range}",
+      "area": "Area: {bounds}"
+    },
+    "area": {
+      "title": "Filter by area",
+      "description": "Draw a rectangle or polygon, or enter its edges. Datasets whose coverage overlaps the area are kept.",
+      "apply": "Show datasets in this area",
+      "clear": "Clear area",
+      "tooComplex": "This area is too complex to keep in a link. Draw a simpler one.",
+      "map": "Map to draw the area on",
+      "drawRectangle": "Draw rectangle",
+      "drawPolygon": "Draw polygon",
+      "cancel": "Cancel drawing",
+      "coordinates": "Enter coordinates",
+      "west": "West",
+      "south": "South",
+      "east": "East",
+      "north": "North",
+      "set": "Set area",
+      "invalidBounds": "Enter longitudes between -180 and 180 and latitudes between -90 and 90, with west left of east and south below north.",
+      "hintRectangle": "Click one corner, then the opposite corner, or press and drag. Escape cancels.",
+      "hintPolygon": "Click to add corners, click the first corner or press Enter to close the shape, Escape to cancel.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "attribution": "Toggle attribution"
+    },
+    "countOf": "{count} of {total} datasets"
+  },
+  "card": {
+    "distributions": "{count} distributions",
+    "distributionOne": "1 distribution",
+    "updated": "Updated {date}",
+    "dataFrom": "Data from {year}"
+  },
+  "dataset": {
+    "title": "Dataset",
+    "notFoundTitle": "Dataset not found",
+    "notFoundBody": "No dataset has this identifier. It may have been renamed.",
+    "breadcrumb": "Breadcrumb",
+    "requestAccess": "Request access",
+    "requestNote": "Distributions that are not open are available on request.",
+    "updated": "Updated {date}",
+    "languageNote": "Not available in your language; shown in English.",
+    "distributions": "Distributions",
+    "distributionsLabel": "Distributions of this dataset",
+    "noDistributions": "No distribution is registered yet.",
+    "filterByType": "Filter by data type",
+    "allTypes": "All",
+    "columns": {
+      "name": "Name / version",
+      "format": "Format",
+      "type": "Type",
+      "lifecycle": "Status",
+      "actions": "Actions",
+      "updated": "Last updated"
+    },
+    "openDistribution": "Open {name}",
+    "services": "Data services",
+    "noServices": "No API is registered for this dataset.",
+    "documentation": "API documentation",
+    "summary": "Summary",
+    "stats": {
+      "distributions": "distributions",
+      "services": "data services"
+    },
+    "facts": {
+      "coverage": "Time coverage",
+      "licenses": "Licences",
+      "owners": "Owners",
+      "modified": "Last updated",
+      "none": "None declared",
+      "unknown": "Unknown",
+      "since": "Since {year}",
+      "until": "Until {year}",
+      "range": "{from} – {to}",
+      "lifecycle": "Lifecycle",
+      "availability": "Availability",
+      "category": "Category",
+      "keywords": "Keywords",
+      "coverageNote": "Across all distributions. Each distribution shows its own period."
+    },
+    "extent": {
+      "title": "Geographic coverage",
+      "none": "No distribution has geometry yet.",
+      "west": "West",
+      "south": "South",
+      "east": "East",
+      "north": "North",
+      "label": "Bounding box of the dataset",
+      "caption": "Calculated from the geometry of the dataset's distributions."
+    },
+    "keywords": "Keywords",
+    "categories": "Categories",
+    "seeTable": "See the table",
+    "distributionsLine": "Distributions",
+    "sections": {
+      "keywords": "Keywords",
+      "categories": "Categories",
+      "services": "Data services",
+      "tools": "Open in a tool"
+    },
+    "banner": "This dataset is available on request. Use “Request access”: the provider replies at {target}."
+  },
+  "distribution": {
+    "badge": "Distribution",
+    "notFoundTitle": "Distribution not found",
+    "notFoundBody": "No distribution has this identifier.",
+    "breadcrumb": "Breadcrumb",
+    "tabsLabel": "Distribution sections",
+    "tabs": {
+      "overview": "Overview",
+      "schema": "Schema",
+      "live": "Live sample"
+    },
+    "siblings": "{count} distributions in this dataset",
+    "actionsNote": "Actions apply to this distribution only",
+    "updated": "Updated {date}",
+    "providers": "Providers",
+    "download": "Open the data",
+    "copyUrl": "Copy URL",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "endpoints": {
+      "title": "Endpoint",
+      "url": "Access URL",
+      "mediaType": "Media type",
+      "service": "Data service",
+      "documentation": "API documentation",
+      "format": "Format"
+    },
+    "reachability": {
+      "unknown": "Not checked yet",
+      "reachable": "Reachable · {latency} · checked {ago}",
+      "unreachable": "Unreachable",
+      "unreachableSince": "Unreachable since {date}",
+      "httpStatus": "HTTP {status}",
+      "noAnswer": "No answer",
+      "checked": "checked {ago}",
+      "ago": {
+        "now": "just now",
+        "minutes": "{count} min ago",
+        "hours": "{count} h ago",
+        "days": "{count} d ago"
+      }
+    },
+    "realtimeNote": "A browser cannot read this realtime feed directly ({mediaType}). Fetch it from the access URL.",
+    "providerList": {
+      "title": "Providers",
+      "hint": "Organisations whose data this endpoint returns, each under its own licence and access terms.",
+      "technical": "Technical provider: {name}",
+      "license": "Licence: {license}",
+      "open": "Open",
+      "closed": "Upon request",
+      "ask": "Ask for access ({target})"
+    },
+    "facts": {
+      "title": "Facts",
+      "none": "No facts yet: the pipelines have not analysed this distribution.",
+      "records": "Records",
+      "notAnalysed": "Not analysed yet",
+      "coverage": "Time covered",
+      "extent": "Bounding box",
+      "modified": "Last changed",
+      "unknown": "Unknown",
+      "notApplicable": "Not applicable",
+      "lifecycle": "Lifecycle",
+      "availability": "Availability",
+      "license": "Licence",
+      "format": "Format",
+      "producer": "Producer",
+      "producerMore": "{count} providers, e.g. {name}",
+      "dataset": "Dataset",
+      "fields": "Fields"
+    },
+    "summary": "Summary",
+    "others": "Other distributions of this dataset",
+    "parts": {
+      "title": "Files",
+      "label": "Files of this archive",
+      "none": "No file is listed yet.",
+      "period": "Period",
+      "size": "Size",
+      "checksum": "Checksum",
+      "download": "Download",
+      "downloadFile": "Download {key}",
+      "more": "Show more files"
+    },
+    "schema": {
+      "title": "Schema",
+      "intro": "Based on {count} records.",
+      "search": "Search fields",
+      "searchPlaceholder": "Search by name or description",
+      "none": "No field matches “{query}”.",
+      "caption": "Fields of the distribution",
+      "field": "Field",
+      "type": "Type",
+      "completeness": "Completeness",
+      "distinct": "Distinct values",
+      "null": "null",
+      "showAll": "Show all {count} fields",
+      "showFewer": "Show fewer fields",
+      "hint": "Fields with * are wildcard keys. [*] are array elements. Based on {count} rows.",
+      "loadFailed": "The schema could not be loaded."
+    },
+    "live": {
+      "title": "Live sample",
+      "note": "Read from the source every 20 seconds while this tab is visible.",
+      "updated": "Updated {ago}",
+      "refresh": "Read now",
+      "entities": "{count} entities, the first {shown} shown.",
+      "truncated": "Only the beginning of the payload is shown.",
+      "errorTitle": "The live feed could not be read",
+      "fallback": "Fetch it directly from the access URL.",
+      "status": "The feed answered {status}.",
+      "size": "The feed is too large to read in the browser.",
+      "format": "The feed did not return the expected format.",
+      "failed": "The request failed.",
+      "label": "Sample payload",
+      "copy": "Copy",
+      "waiting": "Reading the feed…"
+    },
+    "aboutTitle": "About this distribution",
+    "sections": {
+      "endpoints": "Endpoints and formats",
+      "providers": "Providers",
+      "keywords": "Keywords",
+      "categories": "Categories",
+      "services": "Data services"
+    },
+    "dictionary": {
+      "title": "Data dictionary",
+      "open": "Open Schema tab →",
+      "field": "Column name",
+      "type": "Type",
+      "description": "Description"
+    }
+  },
+  "searchElement": {
+    "label": "Search the OpenDataHub catalog",
+    "placeholder": "Search datasets, e.g. parking, trails, air quality…",
+    "submit": "Search",
+    "categories": "Browse by category",
+    "suggestions": "Popular searches"
+  }
+}

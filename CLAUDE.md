@@ -53,10 +53,12 @@ packages/auth                OIDC session: framework-free core, Vue bindings und
 packages/identity            /v1/me, /v1/me/apps, /v1/me/access of IAM; roles per API client
 packages/ui-shell            connects the design system's app shell (header, menus, pages, dialog) to session, identity and i18n
 packages/i18n                messages in en, it, de, locale negotiation shared with Keycloak, the login theme's messages; a leaf
-packages/catalog-ui          (later) catalog views and composables shared by the apps
+packages/catalog-ui          the catalog's data layer shared by the apps: search state, queries, presentation logic
 packages/widgets             (later) the dashboard widget library
 apps/console                 the user's private area (frame and a placeholder overview)
-apps/discovery  apps/backoffice  apps/search-element   (later)
+apps/discovery               the public catalog
+apps/search-element          the catalog search as a webcomponent for the Hugo site
+apps/backoffice              (later)
 deploy/local/                the local ecosystem (compose, Keycloak realms, edge, front nginx)
 deploy/app.Dockerfile        the image of any app (nginx, /config.js written at start); deploy/app/ holds its nginx
 deploy/chart/                the Helm chart opendatahub-frontend and the values of each app
@@ -93,7 +95,8 @@ deploy/chart/                the Helm chart opendatahub-frontend and the values 
 ### Dependency direction
 
 ```
-config <- api <- auth <- identity <- ui-shell <- apps        (i18n: a leaf, used by ui-shell and apps)
+config <- api <- auth <- identity <- ui-shell <- apps        (i18n: a leaf, used by ui-shell and apps;
+                                                              catalog-ui: config, api, i18n, used by apps)
 ```
 
 A package imports only the ones to its left, through their `exports`. `importBoundaries` in

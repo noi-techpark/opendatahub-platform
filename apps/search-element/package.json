@@ -1,0 +1,39 @@
+{
+  "name": "@opendatahub/search-element",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The catalog search box as a webcomponent for the OpenDataHub website; it sends the visitor to discovery.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --build && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --build",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/catalog-ui": "workspace:*",
+    "@opendatahub/i18n": "workspace:*",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

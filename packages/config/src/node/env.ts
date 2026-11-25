@@ -12,6 +12,7 @@ export const envNames = {
   'appUrls.backoffice': 'OPENDATAHUB_BACKOFFICE_URL',
   docsUrl: 'OPENDATAHUB_DOCS_URL',
   helpEmail: 'OPENDATAHUB_HELP_EMAIL',
+  mapStyleUrl: 'OPENDATAHUB_MAP_STYLE_URL',
 } as const
 
 export type Env = Record<string, string | undefined>
@@ -34,5 +35,6 @@ export function rawConfigFromEnv(env: Env): RawConfig {
     },
     docsUrl: value('docsUrl'),
     helpEmail: value('helpEmail'),
+    mapStyleUrl: value('mapStyleUrl'),
   }
 }

@@ -137,6 +137,43 @@ test('an app may use every package through its exports, and nothing else', async
   )
 })
 
+test('catalog-ui uses config, api and i18n; apps use it and the shell does not', async () => {
+  const catalogUi = importBoundaries('catalog-ui', [
+    { dir: 'src/core', patterns: [noVue, noVueFolder] },
+  ])
+  const lint = (code, file = 'src/vue/a.ts') =>
+    restrictions(catalogUi, file, code)
+  for (const name of ['config', 'api', 'i18n']) {
+    assert.deepEqual(await lint(`import '@opendatahub/${name}'`), [])
+  }
+  for (const name of ['auth', 'identity', 'ui-shell']) {
+    assert.equal(
+      (await lint(`import '@opendatahub/${name}'`)).length,
+      1,
+      `${name} must be refused`,
+    )
+  }
+  assert.ok((await lint(`import 'vue'`, 'src/core/a.ts')).length > 0)
+  assert.deepEqual(
+    await restrictions(
+      app,
+      'src/views/Home.ts',
+      `import '@opendatahub/catalog-ui/vue'`,
+    ),
+    [],
+  )
+  assert.equal(
+    (
+      await restrictions(
+        importBoundaries('ui-shell'),
+        'src/a.ts',
+        `import '@opendatahub/catalog-ui'`,
+      )
+    ).length,
+    1,
+  )
+})
+
 test('an unknown package name is a mistake, not an app', () => {
   assert.throws(() => importBoundaries('discovery'), /Unknown package/)
 })

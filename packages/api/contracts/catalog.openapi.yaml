@@ -9,9 +9,10 @@ info:
 
 
     Access is split by writer kind. Public reads are anonymous. Owned fields (datasets,
-    distributions, data services, tools) are written with a `human` bearer token from the
-    backoffice. Derived fields (enhancements, schemas, probes, archive parts, dataset projections,
-    the timeseries index) are written only by pipelines with an `automation` bearer token, and
+    distributions, data services, tools) are written with a `human` IAM bearer token (role
+    `catalog-editor`). Derived fields (enhancements, schemas, probes, archive parts, dataset
+    projections, the timeseries index) are written only by pipelines with an `automation` IAM
+    bearer token (role `catalog-automation`), and
     every such write carries the `jobId` of the orchestrator run that produced it. Admin reads
     expose operator fields and need a bearer token. Provenance (`writerKind`, `writer`, `writtenAt`) is assigned by the server from
     the token and its clock and never appears in public reads.
@@ -50,13 +51,18 @@ paths:
       summary: Search datasets
       description: >-
         Lists datasets matching every given filter, with facet counts. Repeating a filter matches
-        any of its values; different filters must all match. Without `q` the order is by id; with
-        `q` it is by text relevance over title and description in every language plus tags. Each
-        facet counts the result set with every filter applied except its own, so a selected value
-        does not hide its alternatives. Anonymous.
+        any of its values; different filters must all match. `sort` picks the order: `relevance`
+        (the default) is text relevance over title and description in every language plus tags
+        when `q` is set and the order by id otherwise, `modified` is newest first and `title` is
+        alphabetical in the language `lang`. Every order ends in the id, so pages are stable and a
+        cursor is valid only with the filters and `sort` (and, for `title`, `lang`) it was issued
+        for. Each facet counts the result set with every filter applied except its own, so a
+        selected value does not hide its alternatives. Anonymous.
       tags: [datasets]
       parameters:
         - $ref: '#/components/parameters/Query'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Lang'
         - $ref: '#/components/parameters/CategoryFilter'
         - $ref: '#/components/parameters/TagFilter'
         - $ref: '#/components/parameters/LicenseFilter'
@@ -65,6 +71,8 @@ paths:
         - $ref: '#/components/parameters/MediaTypeFilter'
         - $ref: '#/components/parameters/NatureFilter'
         - $ref: '#/components/parameters/ClosedFilter'
+        - $ref: '#/components/parameters/DatasetLifecycleFilter'
+        - $ref: '#/components/parameters/GeospatialFilter'
         - $ref: '#/components/parameters/TimeseriesFilter'
         - $ref: '#/components/parameters/BBoxFilter'
         - $ref: '#/components/parameters/TemporalFilter'
@@ -90,9 +98,10 @@ paths:
         Same filters as `GET /v1/datasets`, sent as a body so that a GeoJSON shape fits. The shape
         is converted to H3 cells (resolution 7, or 5 when the shape covers more than about 20,000
         cells at resolution 7) and matched against each dataset's projected cells, with the
-        simplified hull as prefilter. Datasets without geometry never match a shape. Results are
-        ranked by the share of the shape's cells the dataset covers (`shapeCoverage`), then by text
-        relevance, then by id. Anonymous.
+        simplified hull as prefilter. Datasets without geometry never match a shape. With
+        `sort` `relevance` (the default) results are ranked by the share of the shape's cells the
+        dataset covers (`shapeCoverage`), then by text relevance, then by id; `modified` and `title`
+        order as in `GET /v1/datasets` and still report `shapeCoverage`. Anonymous.
       tags: [datasets]
       requestBody:
         required: true
@@ -157,8 +166,7 @@ paths:
         by the projection pipeline. The id `search` is reserved. Requires a `human` bearer token.
       tags: [datasets]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       requestBody:
         required: true
         description: Every owned field of the dataset; omitted optional fields are cleared.
@@ -303,8 +311,7 @@ paths:
         Requires a `human` bearer token.
       tags: [distributions]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       requestBody:
         required: true
         description: Every owned field of the distribution; omitted optional fields are cleared.
@@ -401,7 +408,7 @@ paths:
         `automation` bearer token.
       tags: [pipeline-writes]
       security:
-        - bearerAuth: []
+        - iamBearer: []
       requestBody:
         required: true
         description: The complete field tree with the job that computed it.
@@ -448,7 +455,7 @@ paths:
         `automation` bearer token.
       tags: [pipeline-writes]
       security:
-        - bearerAuth: []
+        - iamBearer: []
       requestBody:
         required: true
         description: The probe result with the job that produced it.
@@ -520,7 +527,7 @@ paths:
         with 409. Requires an `automation` bearer token.
       tags: [pipeline-writes]
       security:
-        - bearerAuth: []
+        - iamBearer: []
       requestBody:
         required: true
         description: Every part currently in the archive, with the job that listed them.
@@ -577,7 +584,7 @@ paths:
         slice it stores what the write carries). Requires an `automation` bearer token.
       tags: [pipeline-writes]
       security:
-        - bearerAuth: []
+        - iamBearer: []
       requestBody:
         required: true
         description: The pipeline's complete slice; omitted derived fields are cleared, unless the status is `failed`.
@@ -646,7 +653,7 @@ paths:
         the stored one is rejected with 409. Requires an `automation` bearer token.
       tags: [pipeline-writes]
       security:
-        - bearerAuth: []
+        - iamBearer: []
       requestBody:
         required: true
         description: The complete projection and the hash of the inputs it was computed from.
@@ -740,7 +747,7 @@ paths:
         `automation` bearer token.
       tags: [pipeline-writes]
       security:
-        - bearerAuth: []
+        - iamBearer: []
       requestBody:
         required: true
         description: Every series of the index and the hash of the slices it was computed from.
@@ -876,8 +883,7 @@ paths:
         `servesDatasets` must name a registered dataset. Requires a `human` bearer token.
       tags: [data-services]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       requestBody:
         required: true
         description: Every field of the data service; omitted optional fields are cleared.
@@ -929,8 +935,7 @@ paths:
         until they point elsewhere. Requires a `human` bearer token.
       tags: [data-services]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       responses:
         '204':
           description: The data service was deleted.
@@ -993,8 +998,7 @@ paths:
       description: Creates the tool or replaces all of its fields. Idempotent. Requires a `human` bearer token.
       tags: [tools]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       requestBody:
         required: true
         description: Every field of the tool; omitted optional fields are cleared.
@@ -1046,8 +1050,7 @@ paths:
       description: Removes the tool; its action buttons disappear from every distribution. Requires a `human` bearer token.
       tags: [tools]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       responses:
         '204':
           description: The tool was deleted.
@@ -1070,8 +1073,7 @@ paths:
         projection pipeline reads its inputs here. Requires a bearer token of either writer kind.
       tags: [admin]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       responses:
         '200':
           description: Every slice of the distribution, ordered by pipeline name.
@@ -1144,8 +1146,7 @@ paths:
         writer kind.
       tags: [admin]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       parameters:
         - name: limit
           in: query
@@ -1193,8 +1194,7 @@ paths:
         writer kind.
       tags: [admin]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       responses:
         '200':
           description: The operator fields of the projection.
@@ -1224,8 +1224,7 @@ paths:
         Requires a bearer token of either writer kind.
       tags: [admin]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       parameters:
         - name: pipeline
           in: query
@@ -1278,8 +1277,7 @@ paths:
         write. Requires a bearer token of either writer kind.
       tags: [admin]
       security:
-        - bearerAuth: []
-        - keycloak: []
+        - iamBearer: []
       responses:
         '200':
           description: The operator fields of the index.
@@ -1299,23 +1297,22 @@ paths:
           $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      description: >-
-        Static token from `CATALOG_TOKENS` (`human:alice=<token>,automation:pipelines=<token>`),
-        mapped to a writer kind and a writer name. Each operation states the writer kind it needs;
-        a valid token of the wrong kind gets 403.
-    keycloak:
+    iamBearer:
       type: http
       scheme: bearer
       bearerFormat: JWT
       description: >-
-        Keycloak access token of the OpenDataHub realm, audience `opendatahub-catalog`, accepted
-        on the human-only operations and the admin reads when the server has a Keycloak issuer
-        configured. A user token holding the client role `catalog-editor` of `opendatahub-catalog`
-        is a `human` writer named by `preferred_username`. A token without that role, and a service
-        account, get 403. The automation-only operations accept static `automation` tokens only.
+        An IAM JWT for the audience `opendatahub-catalog`, the only credential the API accepts.
+        Send any of these to the catalog host and IAM's edge hook swaps it for the JWT: a Keycloak
+        access token of the realm `noi` (a signed-in user), or a personal API token
+        (`odh_pat_...`, acting as its owner). A machine gets the JWT itself from IAM's
+        `POST /v1/token` (client credentials) and may send it directly. Roles are the client roles
+        of `opendatahub-catalog` in the token. `catalog-editor` makes the holder a `human` writer
+        (named by `preferred_username`, or by the client id for a machine): it is needed for the
+        human-only operations and the admin reads. A machine holding `catalog-automation` is an
+        `automation` writer named by its client id: it makes the automation-only operations and the
+        admin reads. Each operation states the writer kind it needs; a valid token of the wrong kind
+        or without the role gets 403.
   parameters:
     DatasetIdPath:
       name: id
@@ -1484,6 +1481,55 @@ components:
       schema:
         type: boolean
       example: false
+    Sort:
+      name: sort
+      in: query
+      required: false
+      description: >-
+        Result order. `relevance` (default): the share of a drawn shape covered when there is one,
+        then text relevance when `q` is set, then id; without a shape or `q` it is the order by
+        id, so the value is accepted but changes nothing. `modified`: newest `modified` first,
+        datasets without one last. `title`: the title in `lang` (English when the dataset has none
+        or an empty one in that language), case-insensitive, in the collation of that language, so
+        that Ä sorts with A in German. Ties break by id.
+      schema:
+        $ref: '#/components/schemas/SearchSort'
+      example: modified
+    Lang:
+      name: lang
+      in: query
+      required: false
+      description: >-
+        Language whose title `sort=title` orders by, with that language's collation; a dataset
+        without a title in it is ordered by its English one. Ignored by the other orders.
+      schema:
+        $ref: '#/components/schemas/Language'
+      example: it
+    DatasetLifecycleFilter:
+      name: lifecycle
+      in: query
+      required: false
+      description: >-
+        Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired`
+        is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no
+        value matches it.
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/DatasetLifecycle'
+      example: [supported, beta]
+    GeospatialFilter:
+      name: geospatial
+      in: query
+      required: false
+      description: >-
+        `true` keeps datasets with a bounding box (some non-retired distribution has geometry),
+        `false` keeps those without.
+      schema:
+        type: boolean
+      example: true
     TimeseriesFilter:
       name: timeseries
       in: query
@@ -1648,6 +1694,23 @@ components:
         Support state of a distribution, independent of its nature. `retired` means the
         distribution itself is gone; retired distributions are left out of the projection.
       example: supported
+    DatasetLifecycle:
+      type: string
+      enum: [supported, beta, deprecated]
+      x-enum-varnames: [DatasetLifecycleSupported, DatasetLifecycleBeta, DatasetLifecycleDeprecated]
+      description: >-
+        How alive a dataset is, projected from its non-retired distributions: the most alive of
+        their lifecycles, `supported` over `beta` over `deprecated`. There is no `retired`: a
+        dataset whose distributions are all retired has no lifecycle.
+      example: supported
+    SearchSort:
+      type: string
+      enum: [relevance, modified, title]
+      description: >-
+        Order of a dataset search: `relevance` (the share of a drawn shape covered, then text
+        relevance, then id), `modified` (newest first) or `title` (alphabetical in the requested
+        language, by that language's collation). Ties always break by id.
+      example: relevance
     EnhancementStatus:
       type: string
       enum: [ok, partial, failed]
@@ -2136,6 +2199,13 @@ components:
           type: boolean
           description: Projected; true if any provider of a non-retired distribution is closed.
           example: false
+        lifecycle:
+          $ref: '#/components/schemas/DatasetLifecycle'
+          description: >-
+            Projected; the most alive lifecycle among the non-retired distributions (`supported`,
+            then `beta`, then `deprecated`). Absent while the dataset has no non-retired
+            distribution or has not been projected yet.
+          example: supported
         timeseries:
           type: array
           items:
@@ -2203,7 +2273,7 @@ components:
     DatasetSummary:
       type: object
       additionalProperties: false
-      required: [id, detail, hasLanguage, categories, tags, owners, licenses, standards, natures, closed]
+      required: [id, detail, hasLanguage, categories, tags, owners, licenses, standards, natures, closed, distributionCount]
       description: A dataset in a search result.
       properties:
         id:
@@ -2264,6 +2334,17 @@ components:
           type: boolean
           description: Projected; true if any provider of a non-retired distribution is closed.
           example: false
+        lifecycle:
+          $ref: '#/components/schemas/DatasetLifecycle'
+          description: >-
+            Projected; the most alive lifecycle among the non-retired distributions. Absent while
+            the dataset has no non-retired distribution or has not been projected yet.
+          example: supported
+        distributionCount:
+          type: integer
+          minimum: 0
+          description: Number of the dataset's distributions that are not retired, read at request time.
+          example: 2
         bbox:
           $ref: '#/components/schemas/BBox'
           description: Projected bounding box; absent without geometry.
@@ -2313,7 +2394,7 @@ components:
     Facets:
       type: object
       additionalProperties: false
-      required: [category, tag, license, owner, standard, mediaType, nature, closed, timeseries]
+      required: [category, tag, license, owner, standard, mediaType, nature, closed, lifecycle, geospatial, timeseries]
       description: >-
         Counts per filter value over the result set, each with every filter applied except its
         own; values with a count of zero are left out.
@@ -2366,6 +2447,18 @@ components:
             $ref: '#/components/schemas/FacetValue'
           description: Counts for `true` and `false`.
           example: [{value: 'false', count: 6}, {value: 'true', count: 1}]
+        lifecycle:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+          description: Counts per dataset lifecycle; datasets without one are not counted.
+          example: [{value: supported, count: 5}, {value: beta, count: 1}]
+        geospatial:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetValue'
+          description: Counts for `true` (has a bounding box) and `false`.
+          example: [{value: 'true', count: 5}, {value: 'false', count: 2}]
         timeseries:
           type: array
           items:
@@ -2394,6 +2487,8 @@ components:
               standards: [opendatahub-timeseries]
               natures: [static, realtime]
               closed: false
+              lifecycle: supported
+              distributionCount: 2
         facets:
           $ref: '#/components/schemas/Facets'
           description: Facet counts of the whole result set, not only this page.
@@ -2406,6 +2501,8 @@ components:
             mediaType: []
             nature: []
             closed: []
+            lifecycle: []
+            geospatial: []
             timeseries: []
         total:
           type: integer
@@ -2427,6 +2524,14 @@ components:
           maxLength: 200
           description: Free text over title, description and tags.
           example: parking
+        sort:
+          $ref: '#/components/schemas/SearchSort'
+          description: Result order, as the `sort` parameter of `GET /v1/datasets`; `relevance` when absent.
+          example: modified
+        lang:
+          $ref: '#/components/schemas/Language'
+          description: Language of the title `sort` `title` orders by; `en` when absent.
+          example: it
         category:
           type: array
           items:
@@ -2473,6 +2578,16 @@ components:
           type: boolean
           description: Open providers only (`false`) or with a closed provider (`true`).
           example: false
+        lifecycle:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetLifecycle'
+          description: Dataset lifecycles, any of them.
+          example: [supported, beta]
+        geospatial:
+          type: boolean
+          description: Datasets with a bounding box (`true`) or without (`false`).
+          example: true
         timeseries:
           type: array
           items:
@@ -2502,7 +2617,7 @@ components:
           example: 20
         cursor:
           type: string
-          description: Cursor from the previous page; only valid with the same filters and shape.
+          description: Cursor from the previous page; only valid with the same filters, shape, `sort` and `lang`.
           example: eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
     Health:
       type: string
@@ -2605,6 +2720,21 @@ components:
           $ref: '#/components/schemas/Health'
           description: Result of the latest probe.
           example: reachable
+        modified:
+          type: string
+          format: date-time
+          description: >-
+            When the data last changed, as the distribution's `enhancement.modified` reads (the
+            fetch slice, the archive slice for an archive). Absent until a first run observed it.
+          example: '2026-11-20T08:00:00Z'
+        accessRequest:
+          type: string
+          format: uri
+          description: >-
+            Where to ask for access to this distribution's closed data: the `accessRequest` of the
+            first closed provider, in the providers' order, that has one. Absent when no closed
+            provider has one.
+          example: mailto:help@opendatahub.com
     DistributionInput:
       type: object
       additionalProperties: false
@@ -3577,6 +3707,12 @@ components:
           type: boolean
           description: True if any provider of a non-retired distribution is closed.
           example: false
+        lifecycle:
+          $ref: '#/components/schemas/DatasetLifecycle'
+          description: >-
+            The most alive lifecycle among the non-retired distributions, `supported` over `beta`
+            over `deprecated`; absent when every distribution is retired or there is none.
+          example: supported
         timeseries:
           type: array
           items:
@@ -4242,6 +4378,7 @@ components:
         mediaTypes: [application/json]
         natures: [static, realtime]
         closed: false
+        lifecycle: supported
         timeseries: [free, occupied]
         bbox: [11.13, 46.48, 11.37, 46.68]
         temporal:
@@ -4304,6 +4441,8 @@ components:
             standards: [opendatahub-timeseries]
             natures: [static, realtime]
             closed: false
+            lifecycle: supported
+            distributionCount: 2
             bbox: [11.13, 46.48, 11.37, 46.68]
             temporal:
               start: '2014-03-01T00:00:00Z'
@@ -4318,6 +4457,8 @@ components:
           mediaType: [{value: application/json, count: 6}]
           nature: [{value: static, count: 7}, {value: realtime, count: 5}]
           closed: [{value: 'false', count: 6}, {value: 'true', count: 1}]
+          lifecycle: [{value: supported, count: 5}, {value: beta, count: 1}]
+          geospatial: [{value: 'true', count: 5}, {value: 'false', count: 2}]
           timeseries: [{value: free, count: 1}, {value: occupied, count: 1}]
         total: 1
     Distribution:

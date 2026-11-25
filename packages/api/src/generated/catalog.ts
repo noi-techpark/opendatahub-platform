@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Search datasets
-         * @description Lists datasets matching every given filter, with facet counts. Repeating a filter matches any of its values; different filters must all match. Without `q` the order is by id; with `q` it is by text relevance over title and description in every language plus tags. Each facet counts the result set with every filter applied except its own, so a selected value does not hide its alternatives. Anonymous.
+         * @description Lists datasets matching every given filter, with facet counts. Repeating a filter matches any of its values; different filters must all match. `sort` picks the order: `relevance` (the default) is text relevance over title and description in every language plus tags when `q` is set and the order by id otherwise, `modified` is newest first and `title` is alphabetical in the language `lang`. Every order ends in the id, so pages are stable and a cursor is valid only with the filters and `sort` (and, for `title`, `lang`) it was issued for. Each facet counts the result set with every filter applied except its own, so a selected value does not hide its alternatives. Anonymous.
          */
         get: operations["listDatasets"];
         put?: never;
@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Search datasets with a drawn shape
-         * @description Same filters as `GET /v1/datasets`, sent as a body so that a GeoJSON shape fits. The shape is converted to H3 cells (resolution 7, or 5 when the shape covers more than about 20,000 cells at resolution 7) and matched against each dataset's projected cells, with the simplified hull as prefilter. Datasets without geometry never match a shape. Results are ranked by the share of the shape's cells the dataset covers (`shapeCoverage`), then by text relevance, then by id. Anonymous.
+         * @description Same filters as `GET /v1/datasets`, sent as a body so that a GeoJSON shape fits. The shape is converted to H3 cells (resolution 7, or 5 when the shape covers more than about 20,000 cells at resolution 7) and matched against each dataset's projected cells, with the simplified hull as prefilter. Datasets without geometry never match a shape. With `sort` `relevance` (the default) results are ranked by the share of the shape's cells the dataset covers (`shapeCoverage`), then by text relevance, then by id; `modified` and `title` order as in `GET /v1/datasets` and still report `shapeCoverage`. Anonymous.
          */
         post: operations["searchDatasets"];
         delete?: never;
@@ -599,6 +599,18 @@ export interface components {
          */
         Lifecycle: "beta" | "supported" | "deprecated" | "retired";
         /**
+         * @description How alive a dataset is, projected from its non-retired distributions: the most alive of their lifecycles, `supported` over `beta` over `deprecated`. There is no `retired`: a dataset whose distributions are all retired has no lifecycle.
+         * @example supported
+         * @enum {string}
+         */
+        DatasetLifecycle: "supported" | "beta" | "deprecated";
+        /**
+         * @description Order of a dataset search: `relevance` (the share of a drawn shape covered, then text relevance, then id), `modified` (newest first) or `title` (alphabetical in the requested language, by that language's collation). Ties always break by id.
+         * @example relevance
+         * @enum {string}
+         */
+        SearchSort: "relevance" | "modified" | "title";
+        /**
          * @description Outcome of a pipeline run: `ok` computed everything, `partial` computed some derived fields and explains the rest in `error`, `failed` computed nothing usable.
          * @example ok
          * @enum {string}
@@ -1122,6 +1134,11 @@ export interface components {
              */
             closed: boolean;
             /**
+             * @description Projected; the most alive lifecycle among the non-retired distributions (`supported`, then `beta`, then `deprecated`). Absent while the dataset has no non-retired distribution or has not been projected yet.
+             * @example supported
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"];
+            /**
              * @description Projected distinct series names carried by the non-retired distributions, as in `GET /v1/timeseries`; absent when none carries any.
              * @example [
              *       "free",
@@ -1277,6 +1294,16 @@ export interface components {
              */
             closed: boolean;
             /**
+             * @description Projected; the most alive lifecycle among the non-retired distributions. Absent while the dataset has no non-retired distribution or has not been projected yet.
+             * @example supported
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"];
+            /**
+             * @description Number of the dataset's distributions that are not retired, read at request time.
+             * @example 2
+             */
+            distributionCount: number;
+            /**
              * @description Projected bounding box; absent without geometry.
              * @example [
              *       11.13,
@@ -1418,6 +1445,34 @@ export interface components {
              */
             closed: components["schemas"]["FacetValue"][];
             /**
+             * @description Counts per dataset lifecycle; datasets without one are not counted.
+             * @example [
+             *       {
+             *         "value": "supported",
+             *         "count": 5
+             *       },
+             *       {
+             *         "value": "beta",
+             *         "count": 1
+             *       }
+             *     ]
+             */
+            lifecycle: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts for `true` (has a bounding box) and `false`.
+             * @example [
+             *       {
+             *         "value": "true",
+             *         "count": 5
+             *       },
+             *       {
+             *         "value": "false",
+             *         "count": 2
+             *       }
+             *     ]
+             */
+            geospatial: components["schemas"]["FacetValue"][];
+            /**
              * @description Counts per series name.
              * @example [
              *       {
@@ -1466,7 +1521,9 @@ export interface components {
              *           "static",
              *           "realtime"
              *         ],
-             *         "closed": false
+             *         "closed": false,
+             *         "lifecycle": "supported",
+             *         "distributionCount": 2
              *       }
              *     ]
              */
@@ -1487,6 +1544,8 @@ export interface components {
              *       "mediaType": [],
              *       "nature": [],
              *       "closed": [],
+             *       "lifecycle": [],
+             *       "geospatial": [],
              *       "timeseries": []
              *     }
              */
@@ -1510,6 +1569,16 @@ export interface components {
              * @example parking
              */
             q?: string;
+            /**
+             * @description Result order, as the `sort` parameter of `GET /v1/datasets`; `relevance` when absent.
+             * @example modified
+             */
+            sort?: components["schemas"]["SearchSort"];
+            /**
+             * @description Language of the title `sort` `title` orders by; `en` when absent.
+             * @example it
+             */
+            lang?: components["schemas"]["Language"];
             /**
              * @description Categories, any of them.
              * @example [
@@ -1564,6 +1633,19 @@ export interface components {
              * @example false
              */
             closed?: boolean;
+            /**
+             * @description Dataset lifecycles, any of them.
+             * @example [
+             *       "supported",
+             *       "beta"
+             *     ]
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"][];
+            /**
+             * @description Datasets with a bounding box (`true`) or without (`false`).
+             * @example true
+             */
+            geospatial?: boolean;
             /**
              * @description Series names, any of them.
              * @example [
@@ -1623,7 +1705,7 @@ export interface components {
              */
             limit?: number;
             /**
-             * @description Cursor from the previous page; only valid with the same filters and shape.
+             * @description Cursor from the previous page; only valid with the same filters, shape, `sort` and `lang`.
              * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
              */
             cursor?: string;
@@ -1730,6 +1812,18 @@ export interface components {
              * @example reachable
              */
             health: components["schemas"]["Health"];
+            /**
+             * Format: date-time
+             * @description When the data last changed, as the distribution's `enhancement.modified` reads (the fetch slice, the archive slice for an archive). Absent until a first run observed it.
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * Format: uri
+             * @description Where to ask for access to this distribution's closed data: the `accessRequest` of the first closed provider, in the providers' order, that has one. Absent when no closed provider has one.
+             * @example mailto:help@opendatahub.com
+             */
+            accessRequest?: string;
         };
         /** @description The owned fields of a distribution, as written from the backoffice. A distribution is one endpoint, never a filtered cut of one by provider. */
         DistributionInput: {
@@ -2850,6 +2944,11 @@ export interface components {
              */
             closed: boolean;
             /**
+             * @description The most alive lifecycle among the non-retired distributions, `supported` over `beta` over `deprecated`; absent when every distribution is retired or there is none.
+             * @example supported
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"];
+            /**
              * @description Distinct series names over the `timeseries` slices of the non-retired distributions; absent or empty when none carries any.
              * @example [
              *       "free",
@@ -3752,6 +3851,29 @@ export interface components {
          */
         ClosedFilter: boolean;
         /**
+         * @description Result order. `relevance` (default): the share of a drawn shape covered when there is one, then text relevance when `q` is set, then id; without a shape or `q` it is the order by id, so the value is accepted but changes nothing. `modified`: newest `modified` first, datasets without one last. `title`: the title in `lang` (English when the dataset has none or an empty one in that language), case-insensitive, in the collation of that language, so that Ä sorts with A in German. Ties break by id.
+         * @example modified
+         */
+        Sort: components["schemas"]["SearchSort"];
+        /**
+         * @description Language whose title `sort=title` orders by, with that language's collation; a dataset without a title in it is ordered by its English one. Ignored by the other orders.
+         * @example it
+         */
+        Lang: components["schemas"]["Language"];
+        /**
+         * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
+         * @example [
+         *       "supported",
+         *       "beta"
+         *     ]
+         */
+        DatasetLifecycleFilter: components["schemas"]["DatasetLifecycle"][];
+        /**
+         * @description `true` keeps datasets with a bounding box (some non-retired distribution has geometry), `false` keeps those without.
+         * @example true
+         */
+        GeospatialFilter: boolean;
+        /**
          * @description Series names (exact, as in `GET /v1/timeseries`); matches datasets whose non-retired distributions carry any of them.
          * @example [
          *       "free",
@@ -3789,6 +3911,16 @@ export interface operations {
                  * @example parking bolzano
                  */
                 q?: components["parameters"]["Query"];
+                /**
+                 * @description Result order. `relevance` (default): the share of a drawn shape covered when there is one, then text relevance when `q` is set, then id; without a shape or `q` it is the order by id, so the value is accepted but changes nothing. `modified`: newest `modified` first, datasets without one last. `title`: the title in `lang` (English when the dataset has none or an empty one in that language), case-insensitive, in the collation of that language, so that Ä sorts with A in German. Ties break by id.
+                 * @example modified
+                 */
+                sort?: components["parameters"]["Sort"];
+                /**
+                 * @description Language whose title `sort=title` orders by, with that language's collation; a dataset without a title in it is ordered by its English one. Ignored by the other orders.
+                 * @example it
+                 */
+                lang?: components["parameters"]["Lang"];
                 /**
                  * @description Categories; matches datasets in any of them.
                  * @example [
@@ -3844,6 +3976,19 @@ export interface operations {
                  * @example false
                  */
                 closed?: components["parameters"]["ClosedFilter"];
+                /**
+                 * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
+                 * @example [
+                 *       "supported",
+                 *       "beta"
+                 *     ]
+                 */
+                lifecycle?: components["parameters"]["DatasetLifecycleFilter"];
+                /**
+                 * @description `true` keeps datasets with a bounding box (some non-retired distribution has geometry), `false` keeps those without.
+                 * @example true
+                 */
+                geospatial?: components["parameters"]["GeospatialFilter"];
                 /**
                  * @description Series names (exact, as in `GET /v1/timeseries`); matches datasets whose non-retired distributions carry any of them.
                  * @example [
@@ -5501,6 +5646,8 @@ export const languageValues: ReadonlyArray<FlattenedDeepRequired<components>["sc
 export const standardNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StandardName"]> = ["opendatahub-content", "opendatahub-timeseries", "gtfs", "gtfs-rt", "siri", "netex", "gbfs"];
 export const natureValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Nature"]> = ["static", "realtime", "archive"];
 export const lifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Lifecycle"]> = ["beta", "supported", "deprecated", "retired"];
+export const datasetLifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatasetLifecycle"]> = ["supported", "beta", "deprecated"];
+export const searchSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SearchSort"]> = ["relevance", "modified", "title"];
 export const enhancementStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["EnhancementStatus"]> = ["ok", "partial", "failed"];
 export const pipelineNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PipelineName"]> = ["fetch", "probe", "archive", "projection", "gtfs", "netex", "gtfs-rt", "siri", "gbfs", "timeseries", "timeseries-index", "content"];
 export const categoryValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Category"]> = ["mobility", "tourism", "environment", "agriculture", "municipality"];

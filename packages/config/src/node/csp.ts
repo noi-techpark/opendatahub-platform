@@ -5,7 +5,13 @@ import type { AppConfig } from '../runtime/schema/index.ts'
 const origin = /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/
 
 function originOf(url: string): string {
-  const value = new URL(url).origin
+  const parsed = new URL(url)
+  if (parsed.username || parsed.password) {
+    throw new Error(
+      `Cannot put ${JSON.stringify(url)} into a Content-Security-Policy: it carries credentials.`,
+    )
+  }
+  const value = parsed.origin
   if (!origin.test(value)) {
     throw new Error(
       `Cannot put ${JSON.stringify(value)} into a Content-Security-Policy.`,
@@ -14,13 +20,48 @@ function originOf(url: string): string {
   return value
 }
 
+// `https://*.opendatahub.com` names every subdomain; the wildcard is taken out for the parsing and
+// put back, so what is left is validated like any origin.
+function connectOriginOf(url: string): string {
+  const wildcard = /^(https?:\/\/)\*\./.exec(url)
+  if (!wildcard) return originOf(url)
+  const origin = originOf(url.replace('*.', ''))
+  // `*.com` would name every site under a public suffix; a wildcard needs a domain of its own.
+  const host = new URL(origin).hostname
+  if (host.split('.').length < 2) {
+    throw new Error(
+      `Cannot put ${JSON.stringify(url)} into a Content-Security-Policy: a wildcard needs a domain, such as *.example.com.`,
+    )
+  }
+  return origin.replace('://', '://*.')
+}
+
+export interface CspOptions {
+  /** Origins the page may also fetch from, such as `https://*.opendatahub.com` for live feeds. */
+  connectUrls?: string[]
+  /** URLs of the map style and tile servers an app with a map reads from, such as `https://tiles.example`. */
+  mapUrls?: string[]
+}
+
 /**
  * The Content-Security-Policy of an app: its own files only, and the APIs, Keycloak and IAM it
  * talks to. The values come from the validated config, so one image serves every environment.
+ * An app with a map also names its map servers (the origin of `mapStyleUrl` and any in
+ * `mapUrls`), for data and images, and may start map workers from blobs.
  */
 export function contentSecurityPolicy(
-  config: Pick<AppConfig, 'catalogApiUrl' | 'iamUrl' | 'keycloak'>,
+  config: Pick<
+    AppConfig,
+    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl'
+  >,
+  options: CspOptions = {},
 ): string {
+  const mapUrls = [
+    ...(config.mapStyleUrl ? [config.mapStyleUrl] : []),
+    ...(options.mapUrls ?? []),
+  ]
+  const mapOrigins = [...new Set(mapUrls.map(originOf))]
+  const connectOrigins = (options.connectUrls ?? []).map(connectOriginOf)
   const keycloak = originOf(config.keycloak.url)
   const connect = [
     ...new Set([
@@ -28,14 +69,18 @@ export function contentSecurityPolicy(
       originOf(config.iamUrl),
       keycloak,
       originOf(config.catalogApiUrl),
+      ...mapOrigins,
+      ...connectOrigins,
     ]),
   ]
+  const map = mapOrigins.length > 0
   return [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
     `connect-src ${connect.join(' ')}`,
-    "img-src 'self' data:",
+    `img-src 'self' data:${map ? ` blob: ${mapOrigins.join(' ')}` : ''}`,
+    ...(map ? ["worker-src 'self' blob:"] : []),
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -46,7 +91,11 @@ export function contentSecurityPolicy(
 
 /** An nginx include that adds the policy to every response of the location that includes it. */
 export function cspInclude(
-  config: Pick<AppConfig, 'catalogApiUrl' | 'iamUrl' | 'keycloak'>,
+  config: Pick<
+    AppConfig,
+    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl'
+  >,
+  options: CspOptions = {},
 ): string {
-  return `add_header Content-Security-Policy "${contentSecurityPolicy(config)}" always;\n`
+  return `add_header Content-Security-Policy "${contentSecurityPolicy(config, options)}" always;\n`
 }

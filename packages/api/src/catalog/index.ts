@@ -3,3 +3,13 @@ export {
   type CatalogClient,
   type CatalogSchemas,
 } from './client.ts'
+export {
+  categoryValues,
+  datasetLifecycleValues,
+  healthValues,
+  languageValues,
+  lifecycleValues,
+  natureValues,
+  searchSortValues,
+  standardNameValues,
+} from '../generated/catalog.ts'

@@ -1,0 +1,45 @@
+{
+  "name": "@opendatahub/catalog-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The catalog's data layer for the apps: search state, request building and presentation logic framework-free, and the vue-query composables over the generated client under ./vue.",
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./vue": "./src/vue/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/config": "workspace:*",
+    "@opendatahub/i18n": "workspace:*",
+    "@tanstack/vue-query": "catalog:"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  }
+}

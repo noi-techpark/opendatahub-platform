@@ -80,6 +80,14 @@ export function parseConfig(raw: unknown): AppConfig {
     defaultHelpEmail,
   )
 
+  const mapStyleUrl =
+    typeof input.mapStyleUrl === 'string' && input.mapStyleUrl.trim() !== ''
+      ? urlField(input.mapStyleUrl, 'mapStyleUrl', issues, {
+          ...origin,
+          allowPath: true,
+        })
+      : undefined
+
   if (issues.length > 0) {
     throw new ConfigError(issues)
   }
@@ -93,5 +101,6 @@ export function parseConfig(raw: unknown): AppConfig {
     appUrls: { discovery, console: consoleUrl, backoffice },
     docsUrl,
     helpEmail,
+    ...(mapStyleUrl ? { mapStyleUrl } : {}),
   }
 }

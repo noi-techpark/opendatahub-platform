@@ -10,6 +10,7 @@ export const allowedImports = {
   auth: ['config', 'api'],
   identity: ['config', 'api', 'auth'],
   i18n: [],
+  'catalog-ui': ['config', 'api', 'i18n'],
   'ui-shell': ['config', 'api', 'auth', 'identity', 'i18n'],
 }
 

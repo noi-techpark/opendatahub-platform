@@ -14,6 +14,7 @@ export interface RawConfig {
   appUrls?: { discovery?: unknown; console?: unknown; backoffice?: unknown }
   docsUrl?: unknown
   helpEmail?: unknown
+  mapStyleUrl?: unknown
 }
 
 export interface AppConfig {
@@ -40,4 +41,6 @@ export interface AppConfig {
   docsUrl: string
   /** Where "Send a request" writes to, as a mailto link; defaults to help@opendatahub.com. */
   helpEmail: string
+  /** Style JSON of the base map in apps that show one; absent means the design system's default. */
+  mapStyleUrl?: string
 }

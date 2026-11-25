@@ -1,0 +1,369 @@
+{
+  "appName": "Discovery",
+  "nav": {
+    "datasets": "Dataset"
+  },
+  "categories": {
+    "mobility": "Mobilità",
+    "tourism": "Turismo",
+    "environment": "Ambiente",
+    "agriculture": "Agricoltura",
+    "municipality": "Comune"
+  },
+  "standards": {
+    "opendatahub-content": "OpenDataHub content",
+    "opendatahub-timeseries": "OpenDataHub serie temporali",
+    "gtfs": "GTFS",
+    "gtfs-rt": "GTFS-RT",
+    "siri": "SIRI",
+    "netex": "NeTEx",
+    "gbfs": "GBFS"
+  },
+  "natures": {
+    "static": "Statico",
+    "realtime": "Tempo reale",
+    "archive": "Archivio"
+  },
+  "lifecycles": {
+    "supported": "Core / Produzione",
+    "beta": "R&S / Beta",
+    "deprecated": "Obsoleto",
+    "retired": "Archiviato"
+  },
+  "access": {
+    "open": "Aperto",
+    "partly": "In parte su richiesta",
+    "closed": "Su richiesta"
+  },
+  "timeSeries": "Serie temporali",
+  "notFound": {
+    "back": "Tutti i dataset"
+  },
+  "loadFailed": "Non è stato possibile caricare i dati.",
+  "home": {
+    "eyebrow": "Piattaforma dati",
+    "title": "Dati reali.\nPronti all'uso.",
+    "description": "{count} dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
+    "descriptionNoCount": "Dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
+    "searchLabel": "Cerca dataset",
+    "searchPlaceholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
+    "searchSubmit": "Cerca",
+    "topicsLabel": "Argomenti frequenti",
+    "topics": {
+      "parking": "Occupazione parcheggi",
+      "charging": "Ricarica elettrica",
+      "bikes": "Bike sharing",
+      "hiking": "Sentieri escursionistici",
+      "transport": "Trasporto pubblico",
+      "air": "Qualità dell'aria"
+    },
+    "browseAll": "Sfoglia tutti i dataset",
+    "domains": "Esplora per ambito",
+    "allDatasets": "Tutti i dataset",
+    "domainCount": "{count} dataset"
+  },
+  "search": {
+    "heading": "Dataset",
+    "placeholder": "Cerca dataset",
+    "submit": "Cerca",
+    "sortLabel": "Ordina per",
+    "sortPrefix": "Ordine:",
+    "sort": {
+      "relevance": "Pertinenza",
+      "modified": "Aggiornati di recente",
+      "title": "Nome"
+    },
+    "filters": "Filtri",
+    "showResults": "Mostra i risultati",
+    "activeFilters": "Filtri attivi",
+    "clearAll": "Rimuovi tutti",
+    "removeFilter": "Rimuovi filtro",
+    "count": "{count} dataset",
+    "countOne": "1 dataset",
+    "empty": "Nessun dataset corrisponde a questa ricerca e a questi filtri.",
+    "clearFilters": "Rimuovi i filtri",
+    "pagination": {
+      "label": "Pagine dei risultati",
+      "previous": "Pagina precedente",
+      "next": "Pagina successiva",
+      "page": "Pagina {page}",
+      "range": "Risultati {from}–{to} di {total}"
+    },
+    "groups": {
+      "category": "Categoria",
+      "standard": "Formato",
+      "standardHint": "In qualsiasi distribuzione",
+      "nature": "Tipo di dati",
+      "lifecycle": "Ciclo di vita",
+      "access": "Accesso",
+      "license": "Licenza",
+      "coverage": "Copertura temporale",
+      "geospatial": "Geospaziale"
+    },
+    "lifecycle": {
+      "supported": "Affidabile, mantenuto, pronto per la produzione",
+      "beta": "Sperimentale o pilota: copertura e qualità possono cambiare",
+      "deprecated": "Non più mantenuto; archiviato 12 mesi dopo l'annuncio"
+    },
+    "coverage": {
+      "from": "Dall'anno",
+      "to": "All'anno",
+      "fromPlaceholder": "Dal 2015",
+      "toPlaceholder": "Al 2026",
+      "invalid": "Il primo anno non può essere successivo all'ultimo."
+    },
+    "geospatial": {
+      "label": "Ha un'estensione geografica",
+      "yes": "Sì",
+      "no": "No",
+      "area": "Filtra per area",
+      "changeArea": "Cambia area"
+    },
+    "chips": {
+      "lifecycle": "Ciclo di vita: {value}",
+      "geospatial": "Geospaziale: {value}",
+      "coverage": "Copertura temporale: {range}",
+      "area": "Area: {bounds}"
+    },
+    "area": {
+      "title": "Filtra per area",
+      "description": "Disegna un rettangolo o un poligono, oppure inserisci i suoi bordi. Restano i dataset la cui copertura si sovrappone all'area.",
+      "apply": "Mostra i dataset in quest'area",
+      "clear": "Rimuovi area",
+      "tooComplex": "Quest'area è troppo complessa per stare in un link. Disegnane una più semplice.",
+      "map": "Mappa su cui disegnare l'area",
+      "drawRectangle": "Disegna rettangolo",
+      "drawPolygon": "Disegna poligono",
+      "cancel": "Annulla disegno",
+      "coordinates": "Inserisci le coordinate",
+      "west": "Ovest",
+      "south": "Sud",
+      "east": "Est",
+      "north": "Nord",
+      "set": "Imposta area",
+      "invalidBounds": "Inserisci longitudini tra -180 e 180 e latitudini tra -90 e 90, con l'ovest a sinistra dell'est e il sud sotto il nord.",
+      "hintRectangle": "Clicca un angolo, poi l'angolo opposto, oppure premi e trascina. Esc annulla.",
+      "hintPolygon": "Clicca per aggiungere angoli, clicca il primo angolo o premi Invio per chiudere la forma, Esc per annullare.",
+      "zoomIn": "Ingrandisci",
+      "zoomOut": "Riduci",
+      "attribution": "Mostra o nascondi le attribuzioni"
+    },
+    "countOf": "{count} di {total} dataset"
+  },
+  "card": {
+    "distributions": "{count} distribuzioni",
+    "distributionOne": "1 distribuzione",
+    "updated": "Aggiornato il {date}",
+    "dataFrom": "Dati dal {year}"
+  },
+  "dataset": {
+    "title": "Dataset",
+    "notFoundTitle": "Dataset non trovato",
+    "notFoundBody": "Nessun dataset ha questo identificativo. Potrebbe essere stato rinominato.",
+    "breadcrumb": "Percorso",
+    "requestAccess": "Richiedi l'accesso",
+    "requestNote": "Le distribuzioni che non sono aperte sono disponibili su richiesta.",
+    "updated": "Aggiornato il {date}",
+    "languageNote": "Non disponibile nella tua lingua; mostrato in inglese.",
+    "distributions": "Distribuzioni",
+    "distributionsLabel": "Distribuzioni di questo dataset",
+    "noDistributions": "Nessuna distribuzione è ancora registrata.",
+    "filterByType": "Filtra per tipo di dati",
+    "allTypes": "Tutti",
+    "columns": {
+      "name": "Nome / versione",
+      "format": "Formato",
+      "type": "Tipo",
+      "lifecycle": "Stato",
+      "actions": "Azioni",
+      "updated": "Ultimo aggiornamento"
+    },
+    "openDistribution": "Apri {name}",
+    "services": "Servizi dati",
+    "noServices": "Nessuna API è registrata per questo dataset.",
+    "documentation": "Documentazione dell'API",
+    "summary": "Riepilogo",
+    "stats": {
+      "distributions": "distribuzioni",
+      "services": "servizi dati"
+    },
+    "facts": {
+      "coverage": "Copertura temporale",
+      "licenses": "Licenze",
+      "owners": "Titolari",
+      "modified": "Ultimo aggiornamento",
+      "none": "Nessuna dichiarata",
+      "unknown": "Sconosciuto",
+      "since": "Dal {year}",
+      "until": "Fino al {year}",
+      "range": "{from} – {to}",
+      "lifecycle": "Ciclo di vita",
+      "availability": "Disponibilità",
+      "category": "Categoria",
+      "keywords": "Parole chiave",
+      "coverageNote": "Su tutte le distribuzioni. Ogni distribuzione mostra il proprio periodo."
+    },
+    "extent": {
+      "title": "Copertura geografica",
+      "none": "Nessuna distribuzione ha ancora una geometria.",
+      "west": "Ovest",
+      "south": "Sud",
+      "east": "Est",
+      "north": "Nord",
+      "label": "Riquadro di delimitazione del dataset",
+      "caption": "Calcolata dalla geometria delle distribuzioni del dataset."
+    },
+    "keywords": "Parole chiave",
+    "categories": "Categorie",
+    "seeTable": "Vedi la tabella",
+    "distributionsLine": "Distribuzioni",
+    "sections": {
+      "keywords": "Parole chiave",
+      "categories": "Categorie",
+      "services": "Servizi dati",
+      "tools": "Apri in uno strumento"
+    },
+    "banner": "Questo dataset è disponibile su richiesta. Usa «Richiedi l'accesso»: il fornitore risponde a {target}."
+  },
+  "distribution": {
+    "badge": "Distribuzione",
+    "notFoundTitle": "Distribuzione non trovata",
+    "notFoundBody": "Nessuna distribuzione ha questo identificativo.",
+    "breadcrumb": "Percorso",
+    "tabsLabel": "Sezioni della distribuzione",
+    "tabs": {
+      "overview": "Panoramica",
+      "schema": "Schema",
+      "live": "Esempio dal vivo"
+    },
+    "siblings": "{count} distribuzioni in questo dataset",
+    "actionsNote": "Le azioni valgono solo per questa distribuzione",
+    "updated": "Aggiornata il {date}",
+    "providers": "Fornitori",
+    "download": "Apri i dati",
+    "copyUrl": "Copia URL",
+    "copied": "Copiato",
+    "copyFailed": "Copia non riuscita",
+    "endpoints": {
+      "title": "Endpoint",
+      "url": "URL di accesso",
+      "mediaType": "Tipo di media",
+      "service": "Servizio dati",
+      "documentation": "Documentazione dell'API",
+      "format": "Formato"
+    },
+    "reachability": {
+      "unknown": "Non ancora verificata",
+      "reachable": "Raggiungibile · {latency} · verificata {ago}",
+      "unreachable": "Non raggiungibile",
+      "unreachableSince": "Non raggiungibile dal {date}",
+      "httpStatus": "HTTP {status}",
+      "noAnswer": "Nessuna risposta",
+      "checked": "verificata {ago}",
+      "ago": {
+        "now": "proprio ora",
+        "minutes": "{count} min fa",
+        "hours": "{count} h fa",
+        "days": "{count} g fa"
+      }
+    },
+    "realtimeNote": "Un browser non può leggere direttamente questo feed in tempo reale ({mediaType}). Scaricalo dall'URL di accesso.",
+    "providerList": {
+      "title": "Fornitori",
+      "hint": "Organizzazioni i cui dati questo endpoint restituisce, ciascuna con la propria licenza e le proprie condizioni di accesso.",
+      "technical": "Fornitore tecnico: {name}",
+      "license": "Licenza: {license}",
+      "open": "Aperto",
+      "closed": "Su richiesta",
+      "ask": "Richiedi l'accesso ({target})"
+    },
+    "facts": {
+      "title": "Fatti",
+      "none": "Ancora nessun fatto: le pipeline non hanno ancora analizzato questa distribuzione.",
+      "records": "Record",
+      "notAnalysed": "Non ancora analizzata",
+      "coverage": "Periodo coperto",
+      "extent": "Riquadro di delimitazione",
+      "modified": "Ultima modifica",
+      "unknown": "Sconosciuta",
+      "notApplicable": "Non applicabile",
+      "lifecycle": "Ciclo di vita",
+      "availability": "Disponibilità",
+      "license": "Licenza",
+      "format": "Formato",
+      "producer": "Produttore",
+      "producerMore": "{count} fornitori, ad es. {name}",
+      "dataset": "Dataset",
+      "fields": "Campi"
+    },
+    "summary": "Riepilogo",
+    "others": "Altre distribuzioni di questo dataset",
+    "parts": {
+      "title": "File",
+      "label": "File di questo archivio",
+      "none": "Nessun file è ancora elencato.",
+      "period": "Periodo",
+      "size": "Dimensione",
+      "checksum": "Checksum",
+      "download": "Scarica",
+      "downloadFile": "Scarica {key}",
+      "more": "Mostra altri file"
+    },
+    "schema": {
+      "title": "Schema",
+      "intro": "Basato su {count} record.",
+      "search": "Cerca campi",
+      "searchPlaceholder": "Cerca per nome o descrizione",
+      "none": "Nessun campo corrisponde a «{query}».",
+      "caption": "Campi della distribuzione",
+      "field": "Campo",
+      "type": "Tipo",
+      "completeness": "Completezza",
+      "distinct": "Valori distinti",
+      "null": "nulli",
+      "showAll": "Mostra tutti i {count} campi",
+      "showFewer": "Mostra meno campi",
+      "hint": "I campi con * sono chiavi jolly. [*] sono elementi di array. Basato su {count} righe.",
+      "loadFailed": "Non è stato possibile caricare lo schema."
+    },
+    "live": {
+      "title": "Esempio dal vivo",
+      "note": "Letto dalla fonte ogni 20 secondi finché questa scheda è visibile.",
+      "updated": "Aggiornato {ago}",
+      "refresh": "Leggi ora",
+      "entities": "{count} entità, mostrate le prime {shown}.",
+      "truncated": "È mostrato solo l'inizio del contenuto.",
+      "errorTitle": "Non è stato possibile leggere il feed dal vivo",
+      "fallback": "Scaricalo direttamente dall'URL di accesso.",
+      "status": "Il feed ha risposto {status}.",
+      "size": "Il feed è troppo grande per essere letto nel browser.",
+      "format": "Il feed non ha restituito il formato atteso.",
+      "failed": "La richiesta non è riuscita.",
+      "label": "Contenuto di esempio",
+      "copy": "Copia",
+      "waiting": "Lettura del feed in corso…"
+    },
+    "aboutTitle": "Informazioni su questa distribuzione",
+    "sections": {
+      "endpoints": "Endpoint e formati",
+      "providers": "Fornitori",
+      "keywords": "Parole chiave",
+      "categories": "Categorie",
+      "services": "Servizi dati"
+    },
+    "dictionary": {
+      "title": "Dizionario dei dati",
+      "open": "Apri la scheda Schema →",
+      "field": "Nome colonna",
+      "type": "Tipo",
+      "description": "Descrizione"
+    }
+  },
+  "searchElement": {
+    "label": "Cerca nel catalogo OpenDataHub",
+    "placeholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
+    "submit": "Cerca",
+    "categories": "Sfoglia per categoria",
+    "suggestions": "Ricerche frequenti"
+  }
+}

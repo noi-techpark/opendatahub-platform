@@ -1,0 +1,47 @@
+import { NotFoundPage } from '@opendatahub/ui-shell'
+import { createRouter, createWebHistory } from 'vue-router'
+import CallbackView from '../views/CallbackView.vue'
+import HomeView from '../views/HomeView.vue'
+
+/**
+ * Distribution ids contain dots (`parking-stations.bolzano.inventory`); the route takes the whole
+ * segment, and the app's nginx serves the shell for it.
+ */
+export function createAppRouter(history = createWebHistory()) {
+  return createRouter({
+    history,
+    scrollBehavior: (to, from, saved) => {
+      if (saved) return saved
+      if (to.path === from.path) return false
+      return { top: 0 }
+    },
+    routes: [
+      { path: '/', component: HomeView },
+      {
+        path: '/datasets',
+        component: () => import('../views/SearchView.vue'),
+      },
+      {
+        path: '/datasets/:id',
+        component: () => import('../views/DatasetView.vue'),
+      },
+      {
+        path: '/distributions/:id',
+        component: () => import('../views/DistributionView.vue'),
+        meta: { tab: 'overview' },
+      },
+      {
+        path: '/distributions/:id/schema',
+        component: () => import('../views/DistributionView.vue'),
+        meta: { tab: 'schema' },
+      },
+      {
+        path: '/distributions/:id/live',
+        component: () => import('../views/DistributionView.vue'),
+        meta: { tab: 'live' },
+      },
+      { path: '/auth/callback', component: CallbackView },
+      { path: '/:path(.*)*', component: NotFoundPage },
+    ],
+  })
+}

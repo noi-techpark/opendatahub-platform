@@ -1,0 +1,111 @@
+name: Frontend app
+
+# One app of the workspace: its image, then its deploy to test (from main) or prod (from the prod
+# branch). Called by frontends.yml once per app. main builds the image under its commit; prod
+# promotes that same image and never builds, so what runs in production is what ran in test.
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: The folder name of the app under apps/ and deploy/chart/
+        type: string
+        required: true
+
+env:
+  DESIGN_REPOSITORY: noi-techpark/opendatahub-design
+  TAG: ${{ github.sha }}
+  APP: ${{ inputs.app }}
+  IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ inputs.app }}
+
+jobs:
+  # Bring the prod branch to a commit of main whose image was built.
+  image:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/prod')
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Require the image that main built
+        if: github.ref == 'refs/heads/prod'
+        run: |
+          docker manifest inspect "$IMAGE:$TAG" > /dev/null || {
+            echo "No image $IMAGE:$TAG: merge into prod a commit of main whose image was built." >&2
+            exit 1
+          }
+      - uses: actions/checkout@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          repository: ${{ env.DESIGN_REPOSITORY }}
+          path: opendatahub-design
+      - name: Build the design system next to the repository
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mv opendatahub-design ../opendatahub-design
+          npm ci --prefix ../opendatahub-design
+          npm run build --prefix ../opendatahub-design -w packages/ui
+      - uses: docker/setup-buildx-action@v3
+        if: github.ref == 'refs/heads/main'
+      - uses: docker/build-push-action@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          context: .
+          file: deploy/app.Dockerfile
+          build-args: APP=${{ env.APP }}
+          build-contexts: design=../opendatahub-design
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+
+  deploy-test:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    needs: image
+    environment: test
+    concurrency: deploy-test-${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the image in test.yaml
+        run: |
+          yq -i '.image.repository = strenv(IMAGE)' deploy/chart/${APP}/test.yaml
+          yq -i '.image.tag = strenv(TAG)' deploy/chart/${APP}/test.yaml
+      - name: Deploy on cluster
+        uses: noi-techpark/github-actions/helm-deploy@v3
+        with:
+          k8s-name: opendatahub-${{ env.APP }}
+          k8s-namespace: core
+          chart-path: deploy/chart/opendatahub-frontend
+          values-file: deploy/chart/${{ env.APP }}/test.yaml
+          aws-access-key-id: ${{ secrets[vars.AWS_KEY_ID] }}
+          aws-secret-access-key: ${{ secrets[vars.AWS_KEY_SECRET] }}
+          aws-eks-cluster-name: aws-main-eu-01
+          aws-region: eu-west-1
+
+  deploy-prod:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/prod'
+    needs: image
+    environment: prod
+    concurrency: deploy-prod-${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set the image in prod.yaml
+        run: |
+          yq -i '.image.repository = strenv(IMAGE)' deploy/chart/${APP}/prod.yaml
+          yq -i '.image.tag = strenv(TAG)' deploy/chart/${APP}/prod.yaml
+      - name: Deploy on cluster
+        uses: noi-techpark/github-actions/helm-deploy@v3
+        with:
+          k8s-name: opendatahub-${{ env.APP }}
+          k8s-namespace: core
+          chart-path: deploy/chart/opendatahub-frontend
+          values-file: deploy/chart/${{ env.APP }}/prod.yaml
+          aws-access-key-id: ${{ secrets[vars.AWS_KEY_ID] }}
+          aws-secret-access-key: ${{ secrets[vars.AWS_KEY_SECRET] }}
+          aws-eks-cluster-name: aws-main-eu-01
+          aws-region: eu-west-1

@@ -57,6 +57,94 @@ describe('contentSecurityPolicy', () => {
     )
   })
 
+  it('names no map server unless the app has a map', () => {
+    expect(policy).not.toContain('blob:')
+    expect(directive(policy, 'worker-src')).toBeUndefined()
+    expect(directive(policy, 'img-src')).toBe("'self' data:")
+  })
+
+  it('lets an app with a map read tiles and images from its map server and run blob workers', () => {
+    const map = contentSecurityPolicy(config, {
+      mapUrls: [
+        'https://tiles.example/styles/positron',
+        'https://tiles.example',
+      ],
+    })
+    expect(directive(map, 'connect-src')).toContain(' https://tiles.example')
+    expect(
+      directive(map, 'connect-src')?.match(/tiles\.example/g),
+    ).toHaveLength(1)
+    expect(directive(map, 'img-src')).toBe(
+      "'self' data: blob: https://tiles.example",
+    )
+    expect(directive(map, 'worker-src')).toBe("'self' blob:")
+    expect(directive(map, 'script-src')).toBe("'self'")
+  })
+
+  it('allows the origin of the map style the config names, once', () => {
+    const map = contentSecurityPolicy(
+      { ...config, mapStyleUrl: 'https://tiles.example/styles/positron' },
+      { mapUrls: ['https://tiles.example', 'https://glyphs.example'] },
+    )
+    expect(directive(map, 'img-src')).toBe(
+      "'self' data: blob: https://tiles.example https://glyphs.example",
+    )
+    expect(
+      directive(map, 'connect-src')?.match(/tiles\.example/g),
+    ).toHaveLength(1)
+    expect(directive(map, 'worker-src')).toBe("'self' blob:")
+  })
+
+  it('lets an app fetch from more origins, a wildcard subdomain included', () => {
+    const wide = contentSecurityPolicy(config, {
+      connectUrls: ['https://*.opendatahub.com', 'https://feeds.example:8443'],
+    })
+    expect(directive(wide, 'connect-src')).toContain(
+      ' https://*.opendatahub.com https://feeds.example:8443',
+    )
+    expect(directive(wide, 'img-src')).toBe("'self' data:")
+  })
+
+  it('refuses a connect origin that could break out of the header', () => {
+    for (const url of [
+      'https://*.a.example"; x "',
+      'https://*',
+      'javascript:alert(1)',
+    ]) {
+      expect(
+        () => contentSecurityPolicy(config, { connectUrls: [url] }),
+        url,
+      ).toThrow()
+    }
+  })
+
+  it('refuses credentials in any origin it names', () => {
+    expect(() =>
+      contentSecurityPolicy({
+        ...config,
+        catalogApiUrl: 'https://u:p@catalog.example',
+      }),
+    ).toThrow(/credentials/)
+    expect(() =>
+      contentSecurityPolicy(config, { mapUrls: ['https://u@tiles.example'] }),
+    ).toThrow(/credentials/)
+  })
+
+  it('accepts a wildcard over a domain of two labels or more', () => {
+    const wide = contentSecurityPolicy(config, {
+      connectUrls: ['https://*.opendatahub.com', 'https://*.a.b.example'],
+    })
+    expect(directive(wide, 'connect-src')).toContain(
+      'https://*.opendatahub.com https://*.a.b.example',
+    )
+  })
+
+  it('refuses a map server that could break out of the header', () => {
+    expect(() =>
+      contentSecurityPolicy(config, { mapUrls: ['https://a.example"; x "'] }),
+    ).toThrow()
+  })
+
   it('refuses an origin that could break out of the header', () => {
     expect(() =>
       contentSecurityPolicy({
@@ -92,5 +180,49 @@ describe('cspInclude', () => {
     })
     expect(include).toContain('https://auth.opendatahub.testingmachine.eu')
     expect(() => renderCspFromEnv({})).toThrow(/OPENDATAHUB_ENVIRONMENT/)
+  })
+
+  it('takes the map origin from OPENDATAHUB_MAP_STYLE_URL', () => {
+    const include = renderCspFromEnv({
+      OPENDATAHUB_ENVIRONMENT: 'test',
+      OPENDATAHUB_CATALOG_API_URL: config.catalogApiUrl,
+      OPENDATAHUB_IAM_URL: config.iamUrl,
+      OPENDATAHUB_KEYCLOAK_URL: config.keycloak.url,
+      OPENDATAHUB_KEYCLOAK_REALM: 'noi',
+      OPENDATAHUB_KEYCLOAK_CLIENT_ID: 'opendatahub-discovery',
+      OPENDATAHUB_DISCOVERY_URL:
+        'https://discovery.opendatahub.testingmachine.eu',
+      OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
+      OPENDATAHUB_BACKOFFICE_URL:
+        'https://backoffice.opendatahub.testingmachine.eu',
+      OPENDATAHUB_MAP_STYLE_URL: 'https://tiles.example/styles/positron',
+    })
+    expect(include).toContain('blob: https://tiles.example;')
+  })
+
+  it('reads the map servers of the image from OPENDATAHUB_MAP_URLS', () => {
+    const env = {
+      OPENDATAHUB_ENVIRONMENT: 'test',
+      OPENDATAHUB_CATALOG_API_URL: config.catalogApiUrl,
+      OPENDATAHUB_IAM_URL: config.iamUrl,
+      OPENDATAHUB_KEYCLOAK_URL: config.keycloak.url,
+      OPENDATAHUB_KEYCLOAK_REALM: 'noi',
+      OPENDATAHUB_KEYCLOAK_CLIENT_ID: 'opendatahub-discovery',
+      OPENDATAHUB_DISCOVERY_URL:
+        'https://discovery.opendatahub.testingmachine.eu',
+      OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
+      OPENDATAHUB_BACKOFFICE_URL:
+        'https://backoffice.opendatahub.testingmachine.eu',
+    }
+    expect(renderCspFromEnv(env)).not.toContain('worker-src')
+    expect(
+      renderCspFromEnv({
+        ...env,
+        OPENDATAHUB_MAP_URLS:
+          'https://tiles.openfreemap.org, https://a.example',
+      }),
+    ).toContain(
+      "img-src 'self' data: blob: https://tiles.openfreemap.org https://a.example",
+    )
   })
 })
