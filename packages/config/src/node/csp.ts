@@ -43,6 +43,11 @@ export interface CspOptions {
   mapUrls?: string[]
   /** Origins the page may load images from, such as `https://*.opendatahub.com` for tool icons. */
   imgUrls?: string[]
+  /**
+   * Allows `<style>` elements that carry the nonce of the response, which nginx also writes into
+   * `<meta name="csp-nonce">`. For a library that injects its styles at run time, such as CodeMirror.
+   */
+  styleNonce?: boolean
 }
 
 /**
@@ -88,7 +93,7 @@ export function contentSecurityPolicy(
   return [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self'",
+    `style-src 'self'${options.styleNonce ? " 'nonce-$request_id'" : ''}`,
     `connect-src ${connect.join(' ')}`,
     `img-src ${img.join(' ')}`,
     ...(map ? ["worker-src 'self' blob:"] : []),
@@ -108,5 +113,7 @@ export function cspInclude(
   >,
   options: CspOptions = {},
 ): string {
-  return `add_header Content-Security-Policy "${contentSecurityPolicy(config, options)}" always;\n`
+  const header = `add_header Content-Security-Policy "${contentSecurityPolicy(config, options)}" always;\n`
+  if (!options.styleNonce) return header
+  return `${header}sub_filter '<head>' '<head><meta name="csp-nonce" content="$request_id">';\nsub_filter_once on;\n`
 }

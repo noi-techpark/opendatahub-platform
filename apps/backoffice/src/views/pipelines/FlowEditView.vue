@@ -421,6 +421,9 @@ async function askToActivate(revision: number) {
   activationDone.value = undefined
   activationProblems.value = []
   activationError.value = ''
+  // The revisions panel is a native modal dialog, which makes the page behind it, the activation
+  // dialog included, unreachable.
+  modal.value = ''
   await nextTick()
   dialog.value?.open()
 }

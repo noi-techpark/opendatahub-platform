@@ -25,6 +25,7 @@ export const indexableName = 'OPENDATAHUB_INDEXABLE'
 export const mapUrlsName = 'OPENDATAHUB_MAP_URLS'
 export const connectUrlsName = 'OPENDATAHUB_CONNECT_URLS'
 export const imgUrlsName = 'OPENDATAHUB_IMG_URLS'
+export const styleNonceName = 'OPENDATAHUB_STYLE_NONCE'
 
 function list(value: string | undefined) {
   return (value ?? '')
@@ -58,12 +59,14 @@ export function renderConfigFromEnv(env: Env): string {
  * is always allowed for a map, `OPENDATAHUB_MAP_URLS` names further map servers (tiles, glyphs and
  * sprites on other hosts), `OPENDATAHUB_CONNECT_URLS` other origins it fetches from, such as the
  * live feeds of the catalog, and `OPENDATAHUB_IMG_URLS` hosts it loads images from, such as tool icons.
+ * `OPENDATAHUB_STYLE_NONCE=true` lets styles injected at run time carry a per-response nonce.
  */
 export function renderCspFromEnv(env: Env): string {
   return cspInclude(parseEnv(env).config, {
     mapUrls: list(env[mapUrlsName]),
     connectUrls: list(env[connectUrlsName]),
     imgUrls: list(env[imgUrlsName]),
+    styleNonce: env[styleNonceName] === 'true',
   })
 }
 

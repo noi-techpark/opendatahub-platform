@@ -27,5 +27,7 @@ env:
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.testingmachine.eu
   # Tool icons are served from the tools' own hosts.
   OPENDATAHUB_IMG_URLS: https://*.opendatahub.com,https://*.opendatahub.testingmachine.eu
+  # The code editors add their styles at run time; they carry the nonce of the response.
+  OPENDATAHUB_STYLE_NONCE: 'true'
   # The backoffice is never indexed, in any environment.
   OPENDATAHUB_INDEXABLE: 'false'

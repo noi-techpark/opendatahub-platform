@@ -240,6 +240,35 @@ const localEnv = {
     'https://backoffice.opendatahub.testingmachine.eu',
 }
 
+describe('style nonce', () => {
+  it("stays 'self' without it", () => {
+    expect(directive(contentSecurityPolicy(config), 'style-src')).toBe("'self'")
+    expect(cspInclude(config)).not.toContain('sub_filter')
+  })
+
+  it('allows the nonce of the response and writes it into the page', () => {
+    const include = cspInclude(config, { styleNonce: true })
+    expect(
+      directive(
+        contentSecurityPolicy(config, { styleNonce: true }),
+        'style-src',
+      ),
+    ).toBe("'self' 'nonce-$request_id'")
+    expect(include).toContain(
+      `sub_filter '<head>' '<head><meta name="csp-nonce" content="$request_id">';`,
+    )
+  })
+
+  it('is switched on by OPENDATAHUB_STYLE_NONCE of the image', () => {
+    const include = renderCspFromEnv({
+      ...localEnv,
+      OPENDATAHUB_STYLE_NONCE: 'true',
+    })
+    expect(include).toContain("style-src 'self' 'nonce-$request_id'")
+    expect(renderCspFromEnv(localEnv)).not.toContain('nonce')
+  })
+})
+
 describe('image origins', () => {
   const imgSrc = (imgUrls: string[]) =>
     directive(contentSecurityPolicy(config, { imgUrls }), 'img-src')

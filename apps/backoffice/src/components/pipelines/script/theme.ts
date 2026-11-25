@@ -1,6 +1,8 @@
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
+import type { Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
+import { styleNonce } from './csp-nonce.ts'
 
 // Every colour is a design-system token read as a CSS variable. The editor is a light theme to
 // CodeMirror, so these rules replace its light defaults at equal specificity.
@@ -12,7 +14,7 @@ const token = (name: string, alpha?: number) =>
 const fontStack =
   'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
 
-export const editorTheme = EditorView.theme(
+const theme = EditorView.theme(
   {
     '&': {
       color: token('ink'),
@@ -155,6 +157,8 @@ export const editorTheme = EditorView.theme(
   },
   { dark: false },
 )
+
+export const editorTheme: Extension = [theme, styleNonce()]
 
 // Token colours pass 4.5:1 on the editor surface.
 export const highlighting = syntaxHighlighting(

@@ -1086,6 +1086,8 @@ describe('activation and rollback', () => {
     await openRevisions(wrapper)
     await button(wrapper, 'Activate revision 6').trigger('click')
     await settle(3)
+    // A native modal panel would leave the dialog behind it unreachable.
+    expect(wrapper.find('[data-testid="modal-panel"]').exists()).toBe(false)
     const dialog = dialogOf(wrapper)
     expect(dialog.text()).toContain('Roll content back to revision 6')
     expect(dialog.find('[data-testid="script-note"]').text()).toContain(
@@ -1097,6 +1099,7 @@ describe('activation and rollback', () => {
     await settle(8)
     expect(dialog.text()).toContain('Revision 6 of content is active')
     expect(dialog.find('[data-testid="relocked"]').exists()).toBe(false)
+    await openRevisions(wrapper)
     expect(document.querySelector('[data-revision="9"]')).toBeNull()
     expect(
       document.querySelector('[data-revision="6"]')?.closest('tr')?.textContent,

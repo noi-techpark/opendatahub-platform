@@ -195,6 +195,8 @@ services:
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
       # Tool icons are served from the tools' own hosts.
       OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
+      # The code editors add their styles at run time; they carry the nonce of the response.
+      OPENDATAHUB_STYLE_NONCE: 'true'
     read_only: true
     tmpfs:
       - /tmp
