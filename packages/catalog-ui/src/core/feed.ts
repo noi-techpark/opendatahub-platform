@@ -1,4 +1,4 @@
-export type FeedFailure = 'status' | 'size' | 'format' | 'url'
+export type FeedFailure = 'status' | 'size' | 'format' | 'url' | 'timeout'
 
 export class FeedError extends Error {
   constructor(

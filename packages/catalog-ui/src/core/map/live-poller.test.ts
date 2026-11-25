@@ -89,25 +89,31 @@ describe('the live poller', () => {
     poller.stop()
   })
 
-  it('waits twice as long after each failure, up to five minutes, and keeps the last positions', async () => {
+  it('waits 20 s after the first failure, then 40 and 80, up to five minutes, and keeps the last positions', async () => {
     const { poller, fetch, features, statuses } = setup([good, failing])
     poller.setFeeds([feed()])
     await vi.advanceTimersByTimeAsync(0)
     expect(features).toHaveLength(1)
     await vi.advanceTimersByTimeAsync(20_000)
     expect(fetch).toHaveBeenCalledTimes(2)
-    await vi.advanceTimersByTimeAsync(39_999)
+    await vi.advanceTimersByTimeAsync(19_999)
     expect(fetch).toHaveBeenCalledTimes(2)
     await vi.advanceTimersByTimeAsync(1)
     expect(fetch).toHaveBeenCalledTimes(3)
-    await vi.advanceTimersByTimeAsync(80_000)
+    await vi.advanceTimersByTimeAsync(39_999)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    await vi.advanceTimersByTimeAsync(1)
     expect(fetch).toHaveBeenCalledTimes(4)
+    await vi.advanceTimersByTimeAsync(80_000)
+    expect(fetch).toHaveBeenCalledTimes(5)
     await vi.advanceTimersByTimeAsync(160_000)
-    await vi.advanceTimersByTimeAsync(300_000)
     expect(fetch).toHaveBeenCalledTimes(6)
+    await vi.advanceTimersByTimeAsync(299_999)
+    expect(fetch).toHaveBeenCalledTimes(6)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fetch).toHaveBeenCalledTimes(7)
     expect(features).toHaveLength(1)
-    const last = statuses.at(-1)![1]
-    expect(last).toMatchObject({ state: 'error', failures: 5 })
+    expect(statuses.at(-1)![1]).toMatchObject({ state: 'error', failures: 6 })
     poller.stop()
   })
 
@@ -115,7 +121,7 @@ describe('the live poller', () => {
     const { poller, fetch } = setup([failing, good, good])
     poller.setFeeds([feed()])
     await vi.advanceTimersByTimeAsync(0)
-    await vi.advanceTimersByTimeAsync(40_000)
+    await vi.advanceTimersByTimeAsync(20_000)
     expect(fetch).toHaveBeenCalledTimes(2)
     await vi.advanceTimersByTimeAsync(20_000)
     expect(fetch).toHaveBeenCalledTimes(3)
@@ -152,7 +158,7 @@ describe('the live poller', () => {
     expect((statuses[0]![1] as { error: FeedError }).error.reason).toBe(
       'format',
     )
-    await vi.advanceTimersByTimeAsync(40_000)
+    await vi.advanceTimersByTimeAsync(20_000)
     expect(statuses[1]![1]).toMatchObject({ state: 'error' })
     poller.stop()
   })
@@ -194,5 +200,105 @@ describe('the live poller', () => {
     poller.stop()
     await vi.advanceTimersByTimeAsync(120_000)
     expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  describe('with a read that does not end', () => {
+    /** A fetch that answers when asked to and never otherwise, and ends when its signal does. */
+    function hanging() {
+      const asked: string[] = []
+      const fetch = vi.fn(async (url: string, init: RequestInit) => {
+        asked.push(url)
+        const answer = answers.get(url)
+        if (answer) return answer()
+        return new Promise<Response>((_, reject) =>
+          init.signal!.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          ),
+        )
+      })
+      return { asked, fetch }
+    }
+    const answers = new Map<string, () => Response>()
+
+    function create(fetch: ReturnType<typeof hanging>['fetch']) {
+      const statuses: LiveStatus[] = []
+      const poller = createLivePoller({
+        fetch: fetch as unknown as typeof globalThis.fetch,
+        page: new Page() as unknown as Document,
+        onFeatures: () => {},
+        onStatus: (_, status) => statuses.push(status),
+      })
+      return { poller, statuses }
+    }
+
+    beforeEach(() => answers.clear())
+
+    it('fails a read that takes longer than one interval, as a timeout, and goes on', async () => {
+      const { fetch, asked } = hanging()
+      const { poller, statuses } = create(fetch)
+      poller.setFeeds([feed()])
+      await vi.advanceTimersByTimeAsync(19_999)
+      expect(statuses).toEqual([])
+      await vi.advanceTimersByTimeAsync(1)
+      expect(statuses).toHaveLength(1)
+      expect((statuses[0] as { error: FeedError }).error.reason).toBe('timeout')
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(asked).toHaveLength(2)
+      poller.stop()
+    })
+
+    it('does not read again for a layer that was dropped while it was reading', async () => {
+      const { fetch, asked } = hanging()
+      const { poller, statuses } = create(fetch)
+      poller.setFeeds([feed()])
+      await vi.advanceTimersByTimeAsync(5_000)
+      poller.setFeeds([])
+      await vi.advanceTimersByTimeAsync(600_000)
+      expect(asked).toHaveLength(1)
+      expect(statuses).toEqual([])
+      poller.stop()
+    })
+
+    it('reads a layer whose address changed mid-read once, from the new address, with no schedule left over', async () => {
+      const { fetch, asked } = hanging()
+      answers.set('https://feed.example/new', () => new Response(gtfsSample))
+      const { poller } = create(fetch)
+      poller.setFeeds([feed('a', 'https://feed.example/old')])
+      await vi.advanceTimersByTimeAsync(5_000)
+      poller.setFeeds([feed('a', 'https://feed.example/new')])
+      await vi.advanceTimersByTimeAsync(0)
+      expect(asked).toEqual([
+        'https://feed.example/old',
+        'https://feed.example/new',
+      ])
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(asked.filter((url) => url.endsWith('/old'))).toHaveLength(1)
+      expect(asked.filter((url) => url.endsWith('/new'))).toHaveLength(4)
+      poller.stop()
+    })
+
+    it('replaces a read in flight when asked to read now, and reports once', async () => {
+      const first = hanging()
+      let calls = 0
+      const fetch = vi.fn(async (url: string, init: RequestInit) => {
+        calls += 1
+        if (calls === 1) return first.fetch(url, init)
+        return new Response(gtfsSample)
+      })
+      const features: string[] = []
+      const poller = createLivePoller({
+        fetch: fetch as unknown as typeof globalThis.fetch,
+        page: new Page() as unknown as Document,
+        onFeatures: (id) => features.push(id),
+        onStatus: () => {},
+      })
+      poller.setFeeds([feed()])
+      await vi.advanceTimersByTimeAsync(1_000)
+      await poller.refresh('a')
+      expect(features).toEqual(['a'])
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(fetch).toHaveBeenCalledTimes(3)
+      poller.stop()
+    })
   })
 })

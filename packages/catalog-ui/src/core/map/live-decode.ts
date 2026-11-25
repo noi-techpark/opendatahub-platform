@@ -118,6 +118,9 @@ function childText(
  * parsed as XML and read through the DOM, never inserted into the page.
  */
 export function decodeSiriVm(text: string): MapFeatureInput[] {
+  // A SIRI answer declares no document type. A browser expands the entities one declares, which is
+  // how a small answer becomes a large one, so such an answer is refused unread.
+  if (/<!(?:DOCTYPE|ENTITY)/i.test(text)) throw new FeedError('format')
   const document = new DOMParser().parseFromString(text, 'text/xml')
   if (document.getElementsByTagName('parsererror').length > 0) {
     throw new FeedError('format')

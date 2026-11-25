@@ -149,6 +149,14 @@ describe('decodeSiriVm', () => {
     expect(only!.title).toBe('<img src=x onerror=alert(1)>')
   })
 
+  it('refuses an answer that declares a document type or entities, unread', () => {
+    const bomb = `<?xml version="1.0"?><!DOCTYPE Siri [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;">]><Siri><ServiceDelivery><VehicleMonitoringDelivery><VehicleActivity><MonitoredVehicleJourney><VehicleRef>&b;</VehicleRef><VehicleLocation><Longitude>11</Longitude><Latitude>46</Latitude></VehicleLocation></MonitoredVehicleJourney></VehicleActivity></VehicleMonitoringDelivery></ServiceDelivery></Siri>`
+    expect(() => decodeSiriVm(bomb)).toThrow(FeedError)
+    expect(() => decodeSiriVm('<!doctype Siri><Siri/>')).toThrow(FeedError)
+    const external = `<?xml version="1.0"?><!ENTITY xxe SYSTEM "file:///etc/passwd"><Siri/>`
+    expect(() => decodeSiriVm(external)).toThrow(FeedError)
+  })
+
   it('refuses malformed XML and documents that are not SIRI', () => {
     expect(() => decodeSiriVm('<Siri><unclosed>')).toThrow(FeedError)
     expect(() => decodeSiriVm('<html></html>')).toThrow(FeedError)

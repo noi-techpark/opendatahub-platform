@@ -126,32 +126,31 @@ export function recordActions(
     ]
   })
   const api = httpUrl(href)
-  const site = context.catalogSite
+  const catalog = (
+    kind: 'catalog' | 'dataset',
+    label: string,
+    path: string,
+  ) => {
+    const link = context.catalogSite
+      ? httpUrl(catalogUrl(context.catalogSite, path))
+      : undefined
+    return link ? [{ kind, label, href: link }] : []
+  }
   return [
     ...tools,
     ...(api
       ? [{ kind: 'api' as const, label: context.labels.api, href: api }]
       : []),
-    ...(site
-      ? [
-          {
-            kind: 'catalog' as const,
-            label: context.labels.catalog,
-            href: catalogUrl(
-              site,
-              `/distributions/${encodeURIComponent(distribution.id)}`,
-            ),
-          },
-          {
-            kind: 'dataset' as const,
-            label: context.labels.dataset,
-            href: catalogUrl(
-              site,
-              `/datasets/${encodeURIComponent(distribution.datasetId)}`,
-            ),
-          },
-        ]
-      : []),
+    ...catalog(
+      'catalog',
+      context.labels.catalog,
+      `/distributions/${encodeURIComponent(distribution.id)}`,
+    ),
+    ...catalog(
+      'dataset',
+      context.labels.dataset,
+      `/datasets/${encodeURIComponent(distribution.datasetId)}`,
+    ),
   ]
 }
 

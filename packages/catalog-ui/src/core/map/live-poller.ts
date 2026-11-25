@@ -69,19 +69,33 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
   let stopped = false
 
   const hidden = () => page?.visibilityState === 'hidden'
+  /** A reader the poller dropped or replaced must neither read nor schedule again. */
+  const current = (reader: Reader) =>
+    readers.get(reader.feed.layerId) === reader
 
   function clear(reader: Reader) {
     if (reader.timer !== undefined) clearTimeout(reader.timer)
     reader.timer = undefined
   }
 
+  /** Stops the timer and the read in flight; the controller is forgotten first, so the read's own cleanup finds it gone. */
+  function cancel(reader: Reader) {
+    clear(reader)
+    const controller = reader.controller
+    reader.controller = undefined
+    controller?.abort()
+  }
+
   function schedule(reader: Reader) {
     clear(reader)
-    if (stopped || hidden()) return
-    const wait = Math.min(
-      reader.feed.intervalMs * 2 ** Math.min(reader.failures, 10),
-      maxBackoff,
-    )
+    if (stopped || hidden() || !current(reader)) return
+    const wait =
+      reader.failures === 0
+        ? reader.feed.intervalMs
+        : Math.min(
+            reader.feed.intervalMs * 2 ** Math.min(reader.failures - 1, 10),
+            maxBackoff,
+          )
     reader.timer = setTimeout(() => void read(reader), wait)
   }
 
@@ -95,12 +109,18 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
     return decoders[feed.kind](await readCapped(response, cap))
   }
 
+  /** A read that takes longer than one interval has failed: a hung feed must not hold its layer's schedule. */
   async function read(reader: Reader) {
-    clear(reader)
-    reader.controller?.abort()
+    if (stopped || !current(reader)) return
+    cancel(reader)
     const controller = new AbortController()
     reader.controller = controller
     const { feed } = reader
+    let timedOut = false
+    const deadline = setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, feed.intervalMs)
     try {
       const features = await load(feed, controller.signal)
       if (controller.signal.aborted) return
@@ -112,10 +132,13 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
         count: features.length,
       })
     } catch (failure) {
-      if (controller.signal.aborted) return
+      if (controller.signal.aborted && !timedOut) return
       reader.failures += 1
-      const error =
-        failure instanceof FeedError ? failure : new FeedError('status')
+      const error = timedOut
+        ? new FeedError('timeout')
+        : failure instanceof FeedError
+          ? failure
+          : new FeedError('status')
       options.onStatus(feed.layerId, {
         state: 'error',
         error,
@@ -123,6 +146,7 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
         failures: reader.failures,
       })
     } finally {
+      clearTimeout(deadline)
       if (reader.controller === controller) {
         reader.controller = undefined
         schedule(reader)
@@ -133,9 +157,7 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
   function onVisibility() {
     for (const reader of readers.values()) {
       if (hidden()) {
-        clear(reader)
-        reader.controller?.abort()
-        reader.controller = undefined
+        cancel(reader)
       } else if (!reader.controller) {
         void read(reader)
       }
@@ -150,9 +172,8 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
       const wanted = new Set(feeds.map((feed) => feed.layerId))
       for (const [layerId, reader] of readers) {
         if (wanted.has(layerId)) continue
-        clear(reader)
-        reader.controller?.abort()
         readers.delete(layerId)
+        cancel(reader)
       }
       for (const feed of feeds) {
         const known = readers.get(feed.layerId)
@@ -160,10 +181,7 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
           known.feed = feed
           continue
         }
-        if (known) {
-          clear(known)
-          known.controller?.abort()
-        }
+        if (known) cancel(known)
         const reader: Reader = {
           feed,
           timer: undefined,
@@ -183,10 +201,7 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
     stop() {
       stopped = true
       page?.removeEventListener('visibilitychange', onVisibility)
-      for (const reader of readers.values()) {
-        clear(reader)
-        reader.controller?.abort()
-      }
+      for (const reader of readers.values()) cancel(reader)
       readers.clear()
     },
   }

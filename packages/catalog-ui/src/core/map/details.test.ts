@@ -140,6 +140,21 @@ describe('recordActions', () => {
     expect(actions.map((action) => action.kind)).toEqual(['catalog', 'dataset'])
   })
 
+  it('has no catalog links for a site that is not http or https', () => {
+    for (const catalogSite of [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      'not a url',
+    ]) {
+      const actions = recordActions(
+        distribution,
+        '1',
+        context({ catalogSite, tools: [] }),
+      )
+      expect(actions, catalogSite).toEqual([])
+    }
+  })
+
   it('has no catalog links without a catalog site', () => {
     const actions = recordActions(
       distribution,
