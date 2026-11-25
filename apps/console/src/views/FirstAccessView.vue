@@ -2,7 +2,7 @@
 import { Database, KeyRound, Languages } from '@lucide/vue'
 import { ActionList, Button, Modal } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppContext } from '../context.ts'
 
@@ -11,7 +11,7 @@ const router = useRouter()
 const { config } = useAppContext()
 
 const welcomeOpen = ref(true)
-const items = [
+const items = computed(() => [
   {
     title: t('console.firstAccess.explore'),
     description: t('console.firstAccess.exploreBody'),
@@ -30,7 +30,7 @@ const items = [
     href: '/profile',
     icon: Languages,
   },
-]
+])
 
 // Closing the welcome lands on the overview; the primary action goes exploring instead.
 watch(welcomeOpen, (open) => {

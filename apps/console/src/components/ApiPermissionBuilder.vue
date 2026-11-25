@@ -4,7 +4,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { ScopeChoice } from '../tokens/grants.ts'
 
-defineProps<{
+const props = defineProps<{
   clientId: string
   label: string
   selectable: string[]
@@ -24,7 +24,10 @@ const options = computed(() => [
 const body = computed(
   () =>
     ({
-      none: t('console.tokenForm.modeNoneBody'),
+      none:
+        props.inherited.length > 0
+          ? t('console.tokenForm.modeNoneInherited')
+          : t('console.tokenForm.modeNoneBody'),
       all: t('console.tokenForm.modeAllBody'),
       some: t('console.tokenForm.modeSomeBody'),
     })[choice.value.mode],

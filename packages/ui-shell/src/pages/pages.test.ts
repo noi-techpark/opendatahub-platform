@@ -16,6 +16,17 @@ function plugins(language = 'en') {
 }
 
 describe('NotFoundPage', () => {
+  it('brings no container of its own when framed, as the account frame pads the page', () => {
+    const framed = mount(NotFoundPage, {
+      props: { framed: true },
+      global: { plugins: plugins() },
+    })
+    expect(framed.get('h1').text()).toBe('Page not found')
+    expect(framed.html()).not.toMatch(/max-w-container|mx-auto/)
+    const plain = mount(NotFoundPage, { global: { plugins: plugins() } })
+    expect(plain.html()).toMatch(/max-w-container/)
+  })
+
   it('has the page heading and a way back', () => {
     const wrapper = mount(NotFoundPage, { global: { plugins: plugins() } })
     expect(wrapper.get('h1').text()).toBe('Page not found')

@@ -146,9 +146,9 @@ export function optionalUrlField(
   return urlField(value, key, issues, rules)
 }
 
-// No whitespace, `<>`, `,` or `?`, so the address cannot smuggle a second recipient or a header
-// into a mailto link.
-const emailAddress = /^[^\s@<>,;?"']+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/
+// The local part is plain letters, digits and `._+-`: nothing that could smuggle a second recipient
+// or a header into a mailto link.
+const emailAddress = /^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/
 
 /** An optional mail address: absent means the default. */
 export function optionalEmailField(

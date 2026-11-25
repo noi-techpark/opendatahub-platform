@@ -12,9 +12,6 @@
   "navigation": {
     "label": "Navigazione principale",
     "skipToContent": "Vai al contenuto",
-    "home": "Home",
-    "datasets": "Dataset",
-    "tools": "Strumenti",
     "backoffice": "Backoffice",
     "console": "Console",
     "menu": "Menu"
@@ -38,6 +35,7 @@
     "register": "Registrati",
     "account": "Account",
     "sendRequest": "Invia una richiesta",
-    "requestSubject": "Richiesta OpenDataHub"
+    "requestSubject": "Richiesta OpenDataHub",
+    "profile": "Profilo"
   }
 }

@@ -48,7 +48,7 @@ const grantedLines = computed(() => {
         }),
       )
     }
-    if (lines.length > 0 && scope.inherited.length > 0) {
+    if (scope.inherited.length > 0) {
       lines.push(
         t('console.tokenForm.canInherited', {
           api: scope.label,
@@ -104,6 +104,7 @@ const revealed = computed(() => {
       <template #breadcrumb>
         <Breadcrumb
           size="sm"
+          :label="t('console.tokenForm.breadcrumbLabel')"
           :items="[
             { label: t('console.tokenForm.breadcrumb'), href: '/credentials' },
             { label: t('console.tokenForm.title') },
@@ -200,7 +201,7 @@ const revealed = computed(() => {
           </section>
         </div>
         <div class="border-line border-t p-4">
-          <span id="token-expiration" :class="[fieldLabelClass, 'block']">{{
+          <span :class="[fieldLabelClass, 'block']" aria-hidden="true">{{
             t('console.tokenForm.expiration')
           }}</span>
           <div class="mt-2 max-w-xs">
@@ -255,6 +256,7 @@ const revealed = computed(() => {
       :copy-label="t('console.reveal.copy')"
       :copied-label="t('console.reveal.copied')"
       :copy-failed-label="t('console.reveal.copyFailed')"
+      :close-label="t('common.close')"
     />
   </div>
 </template>

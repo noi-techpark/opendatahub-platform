@@ -117,11 +117,23 @@ test.describe('the private area', () => {
     await expect(dialog).toBeHidden()
   })
 
-  test('has the avatar as the link to the profile', async ({ page }) => {
+  test('has the avatar as a menu with the profile and sign-out, routed inside the console', async ({
+    page,
+  }) => {
     await signInAs(page, 'editor')
-    await expect(
-      page.getByRole('link', { name: 'Account: Edda Editor' }),
-    ).toHaveAttribute('href', /\/profile$/)
+    const avatar = page.getByRole('button', { name: 'Account: Edda Editor' })
+    await expect(avatar).toBeVisible()
+    await page.evaluate(() => {
+      ;(window as { __stays?: boolean }).__stays = true
+    })
+    await avatar.click()
+    const menu = page.getByRole('menu')
+    await expect(menu.getByText('Edda Editor')).toBeVisible()
+    await menu.getByRole('menuitem', { name: 'Profile' }).click()
+    await expect(page).toHaveURL(/\/profile$/)
+    expect(
+      await page.evaluate(() => (window as { __stays?: boolean }).__stays),
+    ).toBe(true)
   })
 
   test('shows the profile as IAM holds it and links to the account at Keycloak', async ({

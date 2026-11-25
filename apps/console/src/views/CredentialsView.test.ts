@@ -112,6 +112,11 @@ describe('CredentialsView', () => {
     expect(rows[1]!.text()).toContain('Expires soon')
   })
 
+  it('says once in bold that a value is shown once', async () => {
+    const { wrapper } = await view([])
+    expect(wrapper.get('p strong').text()).toBe('once')
+  })
+
   it('says there are no tokens', async () => {
     const { wrapper } = await view([])
     expect(wrapper.text()).toContain('You have no tokens yet.')
@@ -138,6 +143,21 @@ describe('CredentialsView', () => {
     await flushPromises()
     expect(iam.revokeToken).toHaveBeenCalledExactlyOnceWith('t1')
     expect(wrapper.text()).toContain('You have no tokens yet.')
+  })
+
+  it('drops the revoked token at once, even when the refresh of the list fails', async () => {
+    const iam = fakeIam()
+    const { wrapper } = await view([token()], iam)
+    vi.mocked(iam.listTokens).mockRejectedValue(new Error('down'))
+    ;(await openRowMenu(wrapper, 'ci'))[0]!.click()
+    await flushPromises()
+    ;[...document.body.querySelectorAll<HTMLElement>('[role="dialog"] button')]
+      .find((button) => button.textContent?.trim() === 'Revoke token')!
+      .click()
+    await flushPromises()
+    expect(iam.revokeToken).toHaveBeenCalledOnce()
+    expect(wrapper.text()).toContain('You have no tokens yet.')
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
   })
 
   it('keeps the token and says so when IAM refuses the revoke', async () => {

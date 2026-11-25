@@ -1,6 +1,5 @@
 {
   "nav": {
-    "label": "Account",
     "overview": "Panoramica",
     "tools": "I miei strumenti",
     "admin": "Amministrazione dell'account",
@@ -57,7 +56,6 @@
       "hint": "I ruoli che hai su ciascuna API. Li assegna un amministratore. Un ruolo con «sempre» è incluso in ogni token che crei.",
       "empty": "Per ora non hai ruoli su nessuna API.",
       "inherited": "sempre",
-      "current": "I tuoi ruoli",
       "included": "Incluso",
       "notIncluded": "Non incluso",
       "roles": "{count} ruoli",
@@ -66,7 +64,7 @@
     "tokens": {
       "title": "Token",
       "listLabel": "I tuoi token API",
-      "notStored": "OpenDataHub non conserva i valori dei token. Il valore viene mostrato una sola volta, quando il token viene creato; qui vedi solo nome, permessi e scadenza. Hai perso un token? Revocalo e creane uno nuovo.",
+      "notStored": "OpenDataHub non conserva i valori dei token. Il valore viene mostrato {once}, quando il token viene creato; qui vedi solo nome, permessi e scadenza. Hai perso un token? Revocalo e creane uno nuovo.",
       "empty": "Non hai ancora token.",
       "loadFailed": "Non è stato possibile caricare i tuoi token.",
       "columns": {
@@ -93,7 +91,8 @@
       "revokeTitle": "Revocare questo token?",
       "revokeBody": "Tutto ciò che usa «{name}» smette subito di funzionare. L'operazione non si può annullare.",
       "revokeConfirm": "Revoca il token",
-      "revokeFailed": "Non è stato possibile revocare il token."
+      "revokeFailed": "Non è stato possibile revocare il token.",
+      "notStoredOnce": "una sola volta"
     }
   },
   "tokenForm": {
@@ -101,7 +100,7 @@
     "breadcrumb": "Credenziali e token",
     "name": "Nome del token",
     "can": "Questo token potrà:",
-    "canNone": "Ancora niente: scegli i permessi qui sotto",
+    "canNone": "Ancora niente: scegli i permessi",
     "canAll": "{api}: tutti i tuoi ruoli, compresi quelli che ti verranno assegnati in seguito",
     "canSome": "{api}: {roles}",
     "canInherited": "{api}: {roles} (sempre inclusi)",
@@ -132,7 +131,9 @@
       "tooMany": "Hai troppi token. Revoca un token prima di crearne un altro.",
       "failed": "Non è stato possibile creare il token."
     },
-    "permissions": "Permessi"
+    "permissions": "Permessi",
+    "modeNoneInherited": "Solo i ruoli sempre inclusi.",
+    "breadcrumbLabel": "Percorso"
   },
   "reveal": {
     "title": "Salva il tuo token",
@@ -160,12 +161,11 @@
     "languageSave": "Salva {language} nel mio account",
     "keycloak": "Gestisci il tuo account su Keycloak",
     "keycloakHint": "Lì puoi cambiare nome, email e password.",
-    "none": "Non impostato",
     "loadFailed": "Non è stato possibile caricare il tuo profilo."
   },
   "firstAccess": {
     "title": "Benvenuto su OpenDataHub",
-    "description": "La tua email è confermata. Ecco cosa puoi fare adesso.",
+    "description": "Ecco cosa puoi fare adesso.",
     "explore": "Esplora i dataset",
     "exploreBody": "Per sfogliare e scaricare gli open data non serve nessun token.",
     "tokens": "Usi le API da codice?",

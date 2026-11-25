@@ -18,7 +18,7 @@ test.describe('the console on the local ecosystem', () => {
       page.getByRole('heading', { level: 1, name: 'Welcome back, Edda' }),
     ).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'Account: Edda Editor' }),
+      page.getByRole('button', { name: 'Account: Edda Editor' }),
     ).toBeVisible()
     await expect(page.getByTestId('environment-badge')).toHaveText(/local$/i)
     await expect(
@@ -32,13 +32,11 @@ test.describe('the console on the local ecosystem', () => {
     await page.goto('/')
     await signInAtKeycloak(page, 'editor')
     await expect(
-      page.getByRole('link', { name: 'Account: Edda Editor' }),
+      page.getByRole('button', { name: 'Account: Edda Editor' }),
     ).toBeVisible()
 
-    await page
-      .getByRole('banner')
-      .getByRole('button', { name: 'Sign out' })
-      .click()
+    await page.getByRole('button', { name: 'Account: Edda Editor' }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
 
     // The Keycloak session ended too, so the private area asks for a sign-in instead of
     // resuming one.

@@ -78,14 +78,33 @@ describe('CreateTokenView', () => {
     )
   })
 
-  it('lists what the token will be able to do from the roles chosen, inherited ones included', async () => {
+  it('lists what the token will be able to do from the roles chosen', async () => {
     const { wrapper } = await view()
-    expect(wrapper.text()).toContain('Nothing yet: choose permissions below')
     await choose(group(wrapper, 'Catalog'), 'some')
     await group(wrapper, 'Catalog').get('button[aria-pressed]').trigger('click')
-    const text = wrapper.get('.bg-surface-sunken').text()
-    expect(text).toContain('Catalog: catalog-editor')
-    expect(text).toContain('Catalog: catalog-basic (always included)')
+    expect(wrapper.get('.bg-surface-sunken').text()).toContain(
+      'Catalog: catalog-editor',
+    )
+  })
+
+  it('always lists the inherited roles, whatever the mode, since every token carries them', async () => {
+    const { wrapper } = await view()
+    const line = 'Catalog: catalog-basic (always included)'
+    expect(wrapper.get('.bg-surface-sunken').text()).toContain(line)
+    expect(wrapper.get('.bg-surface-sunken').text()).not.toContain(
+      'Nothing yet',
+    )
+    await choose(group(wrapper, 'Catalog'), 'all')
+    expect(wrapper.get('.bg-surface-sunken').text()).toContain(line)
+    await choose(group(wrapper, 'Catalog'), 'none')
+    expect(wrapper.get('.bg-surface-sunken').text()).toContain(line)
+  })
+
+  it('says an API with inherited roles and no choice gives only those', async () => {
+    const { wrapper } = await view()
+    expect(group(wrapper, 'Catalog').text()).toContain(
+      'Only the always-included roles.',
+    )
   })
 
   it('computes the expiration dates of the options', async () => {

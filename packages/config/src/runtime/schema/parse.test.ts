@@ -53,6 +53,16 @@ describe('parseConfig', () => {
     expect(config.helpEmail).toBe('help@opendatahub.com')
   })
 
+  it.each([
+    'help@example.org',
+    'first.last+tag@sub.example.org',
+    'a_b-c@x-y.org',
+  ])('takes the help address %s', (address) => {
+    expect(parseConfig({ ...localConfig, helpEmail: address }).helpEmail).toBe(
+      address,
+    )
+  })
+
   it('takes a documentation link and a help address that are given', () => {
     const config = parseConfig({
       ...localConfig,
@@ -69,6 +79,10 @@ describe('parseConfig', () => {
     ['helpEmail', 'not an address'],
     ['helpEmail', 'a@example.org,b@example.org'],
     ['helpEmail', 'a@example.org?bcc=b@example.org'],
+    ['helpEmail', 'a%0d%0abcc@example.org'],
+    ['helpEmail', '"a"@example.org'],
+    ['helpEmail', 'a b@example.org'],
+    ['helpEmail', 'a/b@example.org'],
   ])('refuses %s = %s', (key, value) => {
     expect(issuesOf({ ...localConfig, [key]: value })).toEqual([key])
   })

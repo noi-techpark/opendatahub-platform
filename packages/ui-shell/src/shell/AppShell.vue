@@ -35,12 +35,13 @@ const props = withDefaults(
     groups?: AccountNavGroup[]
     /** The `account` layout's current section, the label of the button that opens the sidebar. */
     currentLabel?: string
-    /** The badge of the sidebar items that wait for a backend. */
-    laterLabel?: string
-    /** Under the person's name in the sidebar. */
-    userSummary?: string
     /** The link to the organisation's own site. */
     externalHref?: string
+    /**
+     * Where the avatar menu's Profile leads; the console's profile page by default. The console
+     * itself passes its own path, which its router follows without a page load.
+     */
+    accountHref?: string
   }>(),
   {
     layout: 'site',
@@ -48,9 +49,8 @@ const props = withDefaults(
     resetKey: undefined,
     groups: () => [],
     currentLabel: '',
-    laterLabel: undefined,
-    userSummary: undefined,
     externalHref: 'https://opendatahub.com',
+    accountHref: undefined,
   },
 )
 
@@ -67,7 +67,9 @@ const person = useHeaderUser()
 const requestHref = computed(() =>
   mailtoHref(props.config.helpEmail, t('shell.header.requestSubject')),
 )
-const accountHref = computed(() => `${props.config.appUrls.console}/profile`)
+const profileHref = computed(
+  () => props.accountHref ?? `${props.config.appUrls.console}/profile`,
+)
 const productName = computed(() => `${t('shell.brand')} / ${props.appName}`)
 const useAccountFrame = computed(
   () => props.layout === 'account' && person.signedIn.value,
@@ -80,17 +82,19 @@ const useAccountFrame = computed(
     :product-name="productName"
     :nav-items="navItems"
     :user="person.user.value"
-    :user-summary="userSummary"
-    :later-label="laterLabel"
     :groups="groups"
     :current-label="currentLabel"
-    :account-href="accountHref"
+    :account-href="profileHref"
     :account-label="t('shell.header.account')"
+    :sign-out-label="t('common.signOut')"
+    :profile-label="t('shell.header.profile')"
+    :close-label="t('common.close')"
     :logo-alt="t('shell.brand')"
     :menu-label="t('shell.navigation.menu')"
     :nav-label="t('shell.navigation.label')"
     :skip-label="t('shell.navigation.skipToContent')"
     :sidebar-label="t('shell.header.account')"
+    @sign-out="session.signOut()"
   >
     <template v-if="config.badge" #environment>
       <EnvironmentBadge :badge="config.badge" />
@@ -113,7 +117,7 @@ const useAccountFrame = computed(
       />
       <SessionExpired />
     </template>
-    <ErrorBoundary :reset-key="resetKey">
+    <ErrorBoundary :reset-key="resetKey" framed>
       <slot />
     </ErrorBoundary>
   </AccountShell>
@@ -123,8 +127,11 @@ const useAccountFrame = computed(
     :product-name="productName"
     :nav-items="navItems"
     :user="person.user.value"
-    :account-href="accountHref"
+    :account-href="profileHref"
     :account-label="t('shell.header.account')"
+    :sign-out-label="t('common.signOut')"
+    :profile-label="t('shell.header.profile')"
+    :close-label="t('common.close')"
     :logo-alt="t('shell.brand')"
     :menu-label="t('shell.navigation.menu')"
     :nav-label="t('shell.navigation.label')"
@@ -136,6 +143,7 @@ const useAccountFrame = computed(
     }"
     :sign-in-link="{ label: t('shell.header.logIn') }"
     :register-link="{ label: t('shell.header.register') }"
+    @sign-out="session.signOut()"
     @sign-in="session.signIn()"
     @register="session.register()"
   >

@@ -33,6 +33,7 @@ watchEffect(() => {
   <AppShell
     :layout="route.meta.frame ?? 'account'"
     :app-name="appName()"
+    account-href="/profile"
     :config="config"
     :nav-items="navItems"
     :groups="nav.groups.value"

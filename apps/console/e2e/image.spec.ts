@@ -23,7 +23,7 @@ test.describe('the console image', () => {
     await page.goto('/')
     await signInAtKeycloak(page, 'editor')
     await expect(
-      page.getByRole('link', { name: 'Account: Edda Editor' }),
+      page.getByRole('button', { name: 'Account: Edda Editor' }),
     ).toBeVisible()
     await page.setViewportSize({ width: 390, height: 800 })
     await page.getByRole('button', { name: 'Menu' }).click()

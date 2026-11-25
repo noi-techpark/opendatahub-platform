@@ -1,4 +1,4 @@
-import { type VueWrapper } from '@vue/test-utils'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   anna,
@@ -31,7 +31,13 @@ function shell(
 }
 
 const accountLink = (wrapper: VueWrapper) =>
-  wrapper.find('a[aria-label^="Account: "]')
+  wrapper.find('button[aria-label^="Account: "]')
+
+async function openAccountMenu(wrapper: VueWrapper) {
+  await accountLink(wrapper).trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+}
 
 describe('the environment badge', () => {
   it.each([
@@ -185,14 +191,30 @@ describe('a signed-in person', () => {
         'Account: Edda Editor',
       ),
     )
-    expect(accountLink(wrapper).attributes('href')).toBe(
-      `${consoleUrl}/profile`,
-    )
+    const items = await openAccountMenu(wrapper)
+    expect(items.map((item) => item.textContent?.trim())).toEqual([
+      'Profile',
+      'Sign out',
+    ])
+    expect(items[0]!.getAttribute('href')).toBe(`${consoleUrl}/profile`)
     expect(
       wrapper
         .findAll('header button')
         .some((b) => ['Log in', 'Register'].includes(b.text())),
     ).toBe(false)
+  })
+
+  it('takes the profile path the app gives, which its router can follow', async () => {
+    const context = harness()
+    const wrapper = context.mountShell(AppShell, {
+      appName: 'Console',
+      accountHref: '/profile',
+      config: { badge: null, iamUrl, helpEmail, appUrls },
+    })
+    await context.signInAs(edda)
+    expect((await openAccountMenu(wrapper))[0]!.getAttribute('href')).toBe(
+      '/profile',
+    )
   })
 
   it('falls back to the username while IAM has not answered', async () => {
@@ -204,15 +226,16 @@ describe('a signed-in person', () => {
     )
   })
 
-  it('signs out from the header', async () => {
+  it('signs out from the avatar menu, which is the only Sign out of the header bar', async () => {
     const context = harness()
     const signOut = vi.spyOn(context.session, 'signOut')
     const { wrapper } = shell(context)
     await context.signInAs(edda)
-    await wrapper
-      .findAll('header button')
-      .find((b) => b.text() === 'Sign out')!
-      .trigger('click')
+    expect(
+      wrapper.findAll('header button').some((b) => b.text() === 'Sign out'),
+    ).toBe(false)
+    const items = await openAccountMenu(wrapper)
+    items.at(-1)!.click()
     expect(signOut).toHaveBeenCalledOnce()
   })
 
@@ -299,6 +322,24 @@ describe('the account frame', () => {
     )
   })
 
+  it('puts the request, the organisation link and Sign out in that order in the small-screen menu', async () => {
+    const context = harness()
+    const wrapper = accountShell(context)
+    await context.signInAs(edda)
+    await vi.waitFor(() => expect(wrapper.find('aside').exists()).toBe(true))
+    await wrapper.get('button[aria-haspopup="dialog"]').trigger('click')
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    const order = [...dialog.querySelectorAll('a, button')]
+      .map((element) => element.textContent?.trim())
+      .filter((text) =>
+        ['Send a request', 'opendatahub.com ↗', 'Sign out'].includes(
+          text ?? '',
+        ),
+      )
+    expect(order).toEqual(['Send a request', 'opendatahub.com ↗', 'Sign out'])
+  })
+
   it('keeps the environment tag beside the wordmark', async () => {
     const context = harness()
     const wrapper = accountShell(context)
@@ -316,10 +357,7 @@ describe('the account frame', () => {
     await context.signInAs(edda)
     await vi.waitFor(() => expect(wrapper.find('aside').exists()).toBe(true))
     expect(wrapper.find('header select').exists()).toBe(true)
-    await wrapper
-      .findAll('header button')
-      .find((b) => b.text() === 'Sign out')!
-      .trigger('click')
+    ;(await openAccountMenu(wrapper)).at(-1)!.click()
     expect(signOut).toHaveBeenCalledOnce()
   })
 })

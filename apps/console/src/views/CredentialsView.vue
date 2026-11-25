@@ -7,11 +7,12 @@ import {
   Tag,
   TierCard,
   TokenRow,
+  useMediaQuery,
   type DataTableColumn,
 } from '@odh/design-system'
 import { EyeOff } from '@lucide/vue'
 import type { ApiToken } from '@opendatahub/api'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { useAccess } from '@opendatahub/identity/vue'
 import { computed, ref } from 'vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
@@ -40,6 +41,8 @@ type Row = {
 }
 
 const { t } = useMessages()
+// The tier list scrolls below `lg`, where the keyboard needs to reach it.
+const isDesktop = useMediaQuery('(min-width: 1024px)')
 const relative = useRelativeTime()
 const state = useTokens()
 const access = useAccess()
@@ -196,7 +199,7 @@ async function confirmRevoke(): Promise<void> {
         v-if="tiers.length > 0"
         class="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:-mx-10 md:scroll-px-10 md:px-10 lg:mx-0 lg:grid lg:scroll-px-0 lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0"
         :aria-label="t('console.credentials.access.title')"
-        tabindex="0"
+        :tabindex="isDesktop ? undefined : 0"
       >
         <li
           v-for="tier in tiers"
@@ -223,7 +226,13 @@ async function confirmRevoke(): Promise<void> {
         class="rounded-control border-line bg-surface-sunken text-body flex items-start gap-3 border px-[14px] py-3"
       >
         <EyeOff class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-        <p>{{ t('console.credentials.tokens.notStored') }}</p>
+        <I18nT keypath="console.credentials.tokens.notStored" tag="p">
+          <template #once
+            ><strong>{{
+              t('console.credentials.tokens.notStoredOnce')
+            }}</strong></template
+          >
+        </I18nT>
       </div>
 
       <ErrorNotice

@@ -15,8 +15,9 @@ export function useAccountNav() {
   const route = useRoute()
   const apps = useApps()
 
-  const current = computed<Section>(() =>
-    isSection(route.meta.section) ? route.meta.section : 'overview',
+  // A page that is no section, such as the not-found page, marks no item.
+  const current = computed<Section | null>(() =>
+    isSection(route.meta.section) ? route.meta.section : null,
   )
 
   const labels = computed<Record<Section, string>>(() => ({
@@ -61,6 +62,8 @@ export function useAccountNav() {
 
   return {
     groups,
-    currentLabel: computed(() => labels.value[current.value]),
+    currentLabel: computed(() =>
+      current.value ? labels.value[current.value] : t('shell.header.account'),
+    ),
   }
 }

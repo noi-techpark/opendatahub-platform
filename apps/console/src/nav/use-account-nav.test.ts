@@ -21,6 +21,7 @@ async function nav(path: string, tools: (typeof tool)[] = [tool]) {
         component: Page,
         meta: { section: 'credentials' },
       },
+      { path: '/:path(.*)*', component: Page },
     ],
   })
   await router.push(path)
@@ -76,6 +77,14 @@ describe('useAccountNav', () => {
   it('leaves the tools group out when the person has none', async () => {
     const { groups } = await nav('/', [])
     expect(groups.value.map((group) => group.id)).toEqual(['main', 'admin'])
+  })
+
+  it('marks no item on a page that is no section, such as the not-found page', async () => {
+    const { groups, currentLabel } = await nav('/nowhere')
+    expect(
+      groups.value.flatMap((group) => group.items).some((item) => item.current),
+    ).toBe(false)
+    expect(currentLabel.value).toBe('Account')
   })
 
   it('marks the section of the route as current, also on a page below it', async () => {

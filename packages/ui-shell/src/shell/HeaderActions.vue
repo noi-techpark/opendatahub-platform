@@ -32,9 +32,6 @@ const session = useSession()
       class="text-ui font-semibold hover:underline"
       >{{ t('shell.header.sendRequest') }}</a
     >
-    <Button v-if="signedIn" variant="ghost" @click="session.signOut()">
-      {{ t('common.signOut') }}
-    </Button>
   </template>
   <template v-else>
     <a
@@ -43,14 +40,14 @@ const session = useSession()
       class="min-h-touch text-ui flex items-center font-semibold"
       >{{ t('shell.header.sendRequest') }}</a
     >
-    <Button v-if="signedIn" variant="ghost" block @click="session.signOut()">
-      {{ t('common.signOut') }}
-    </Button>
     <a
       v-if="externalHref"
       :href="externalHref"
-      class="min-h-touch text-ui text-ink-muted mt-2 flex items-center"
+      class="min-h-touch text-ui text-ink-muted flex items-center"
       >{{ t('shell.header.external') }}</a
     >
+    <Button v-if="signedIn" variant="ghost" block @click="session.signOut()">
+      {{ t('common.signOut') }}
+    </Button>
   </template>
 </template>

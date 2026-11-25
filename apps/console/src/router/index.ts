@@ -1,5 +1,4 @@
 import type { Session } from '@opendatahub/auth'
-import { NotFoundPage } from '@opendatahub/ui-shell'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { Section } from '../nav/sections.ts'
 import CallbackView from '../views/CallbackView.vue'
@@ -7,6 +6,7 @@ import CreateTokenView from '../views/CreateTokenView.vue'
 import CredentialsView from '../views/CredentialsView.vue'
 import FirstAccessView from '../views/FirstAccessView.vue'
 import OverviewView from '../views/OverviewView.vue'
+import NotFoundView from '../views/NotFoundView.vue'
 import ProfileView from '../views/ProfileView.vue'
 
 declare module 'vue-router' {
@@ -53,7 +53,7 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
         component: CallbackView,
         meta: { frame: 'site' },
       },
-      { path: '/:path(.*)*', component: NotFoundPage },
+      { path: '/:path(.*)*', component: NotFoundView },
     ],
   })
 

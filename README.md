@@ -203,7 +203,7 @@ session's notices, the auth failure codes mapped to messages and `AuthCallbackPa
 session-expired dialog leaves a banner with "Sign in again" until the person signs in or out. A switch
 of language that IAM did not accept is announced with a "Try again" button; the page keeps the
 language chosen. Tool links that are not `http:` or `https:` are dropped by `@opendatahub/identity`
-and again by the design system. The avatar links to the console's profile (`config.appUrls.console`). The connector calls `useLocaleSync`, the wiring
+and again by the design system. The avatar is a menu (Profile, Sign out); Profile leads to the console's profile (`config.appUrls.console`, or the `accountHref` an app gives, which the console passes as its own `/profile`). The connector calls `useLocaleSync`, the wiring
 described under `@opendatahub/i18n`. `NotFoundPage` and `ErrorPage` are for the router's catch-all
 route and for failures; `AuthCallbackPage` wraps `useAuthCallback()` and emits `signedIn(next)` and
 `signInRequired(next)` for the app's router to act on. The shell has no router dependency. The design

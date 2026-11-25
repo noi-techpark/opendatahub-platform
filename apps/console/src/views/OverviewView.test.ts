@@ -51,6 +51,23 @@ describe('OverviewView', () => {
     )
   })
 
+  it('does not read the APIs, which only the credentials need', async () => {
+    const iam = fakeIam()
+    view({ signedIn: true, iam })
+    await flushPromises()
+    expect(iam.apis).not.toHaveBeenCalled()
+    expect(iam.listTokens).toHaveBeenCalled()
+  })
+
+  it('survives a tool whose URL is malformed', async () => {
+    const wrapper = view({
+      signedIn: true,
+      tools: [{ ...tool, url: 'not a url', description: {} }],
+    })
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toContain('Welcome back')
+  })
+
   it('says so when there are no tools, and points a newcomer to the first-access page', async () => {
     const wrapper = view({ signedIn: true })
     await flushPromises()

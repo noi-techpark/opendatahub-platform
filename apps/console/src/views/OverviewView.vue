@@ -19,9 +19,15 @@ import type { ApiToken } from '@opendatahub/api'
 const { t } = useMessages()
 const locale = useLocale()
 const overview = useOverview()
-const tokens = useTokens()
+const tokens = useTokens({ withApis: false })
 
-const hostOf = (url: string): string => new URL(url).host
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host
+  } catch {
+    return ''
+  }
+}
 
 const accessSummary = computed(() => {
   const apis = overview.access.value
@@ -99,129 +105,137 @@ function expiryOf(token: ApiToken): {
         :message="t('console.overview.loadFailed')"
         @retry="overview.reload"
       />
-
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section aria-labelledby="my-tools">
-          <h2 id="my-tools" :class="eyebrowClass">
-            {{ t('console.overview.tools.heading') }}
-          </h2>
-          <ul
-            v-if="overview.tools.value.length > 0"
-            class="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-2"
+      <section aria-labelledby="my-tools">
+        <h2 id="my-tools" :class="eyebrowClass">
+          {{ t('console.overview.tools.heading') }}
+        </h2>
+        <ul
+          v-if="overview.tools.value.length > 0"
+          class="mt-3 grid gap-5 sm:grid-cols-2"
+        >
+          <li
+            v-for="tool in overview.tools.value"
+            :key="tool.id"
+            :class="[panelClass, 'flex flex-col gap-3.5 p-[23px]']"
           >
-            <li
-              v-for="tool in overview.tools.value"
-              :key="tool.id"
-              :class="[panelClass, 'flex flex-col gap-3.5 p-[23px]']"
+            <span
+              class="border-primary text-eyebrow-lg inline-block w-fit border-2 px-2 py-1 uppercase leading-none"
             >
               <span
-                class="border-primary text-eyebrow-lg inline-block w-fit border-2 px-2 py-1 uppercase leading-none"
+                v-for="line in wordmarkOf(tool.label)"
+                :key="line"
+                class="block"
+                >{{ line }}</span
               >
-                <span
-                  v-for="line in wordmarkOf(tool.label)"
-                  :key="line"
-                  class="block"
-                  >{{ line }}</span
-                >
-              </span>
-              <p class="text-ui text-ink-muted">
-                {{
-                  descriptionOf(tool.description, locale.current.value) ??
-                  hostOf(tool.url)
-                }}
-              </p>
-              <div
-                class="mt-auto flex flex-wrap items-center justify-end gap-3 pt-1"
+            </span>
+            <p class="text-ui text-ink-muted">
+              {{
+                descriptionOf(tool.description, locale.current.value) ??
+                hostOf(tool.url)
+              }}
+            </p>
+            <div
+              class="mt-auto flex flex-wrap items-center justify-end gap-3 pt-1"
+            >
+              <Button
+                variant="primary"
+                :href="tool.url"
+                :aria-label="`${t('console.overview.tools.open')} ${tool.label}`"
               >
-                <Button
-                  variant="primary"
-                  :href="tool.url"
-                  :aria-label="`${t('console.overview.tools.open')} ${tool.label}`"
-                >
-                  {{ t('console.overview.tools.open') }} ↗
-                </Button>
-              </div>
-            </li>
-          </ul>
-          <p
-            v-else-if="overview.toolsReady.value"
-            class="text-body-lg text-ink-muted mt-3"
+                {{ t('console.overview.tools.open') }} ↗
+              </Button>
+            </div>
+          </li>
+        </ul>
+        <p
+          v-else-if="overview.toolsReady.value"
+          class="text-body-lg text-ink-muted mt-3"
+        >
+          {{ t('console.overview.tools.empty') }}
+        </p>
+        <p
+          v-else-if="!overview.failed.value"
+          class="text-ink-muted mt-3"
+          role="status"
+        >
+          {{ t('common.loading') }}
+        </p>
+      </section>
+
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div class="flex min-w-0 flex-col gap-4">
+          <section
+            :class="[
+              panelClass,
+              'flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-[21px]',
+            ]"
           >
-            {{ t('console.overview.tools.empty') }}
-          </p>
+            <div>
+              <p class="text-body-sm text-ink-muted">
+                {{ t('console.overview.access.label') }}
+              </p>
+              <p class="text-body-lg text-ink-muted mt-1.5">
+                <strong class="text-kpi text-ink">{{
+                  accessSummary.kpi
+                }}</strong>
+                <template v-if="accessSummary.count > 0">
+                  · {{ accessSummary.roles }}</template
+                >
+              </p>
+              <SmartLink
+                v-if="overview.isNewcomer.value"
+                href="/first-access"
+                :class="[underlinedLinkClass, 'text-body mt-2 inline-block']"
+                >{{ t('console.overview.access.firstAccess') }}</SmartLink
+              >
+            </div>
+            <SmartLink href="/credentials" :class="[linkClass, 'text-body']"
+              >{{ t('console.overview.access.view') }} →</SmartLink
+            >
+          </section>
+        </div>
+
+        <section :class="[panelClass, 'self-start p-[21px]']">
+          <h2 class="text-heading">
+            {{ t('console.overview.tokens.title') }}
+          </h2>
+          <ErrorNotice
+            v-if="tokens.status.value === 'error'"
+            class="mt-3"
+            :message="t('console.overview.tokens.loadFailed')"
+            @retry="tokens.load"
+          />
           <p
-            v-else-if="!overview.failed.value"
+            v-else-if="tokens.status.value === 'loading'"
             class="text-ink-muted mt-3"
             role="status"
           >
             {{ t('common.loading') }}
           </p>
+          <p
+            v-else-if="listedTokens.length === 0"
+            class="text-body text-ink-muted mt-3.5"
+          >
+            {{ t('console.overview.tokens.empty') }}
+          </p>
+          <ul v-else class="divide-line border-line mt-3.5 divide-y border-y">
+            <li v-for="token in listedTokens" :key="token.id" class="py-2.5">
+              <TokenRow
+                :name="token.name"
+                :meta="token.meta"
+                :meta-tone="token.tone"
+              />
+            </li>
+          </ul>
+          <p class="text-body-sm text-ink-muted mt-3">
+            {{ t('console.overview.tokens.notStored') }}
+          </p>
+          <SmartLink
+            href="/credentials"
+            :class="[linkClass, 'text-body mt-3.5 inline-block']"
+            >{{ t('console.overview.tokens.viewAll') }} →</SmartLink
+          >
         </section>
-        <div class="flex min-w-0 flex-col gap-4 lg:mt-8">
-          <section :class="[panelClass, 'p-[21px]']">
-            <h2 class="text-heading">
-              {{ t('console.overview.tokens.title') }}
-            </h2>
-            <ErrorNotice
-              v-if="tokens.status.value === 'error'"
-              class="mt-3"
-              :message="t('console.overview.tokens.loadFailed')"
-              @retry="tokens.load"
-            />
-            <p
-              v-else-if="tokens.status.value === 'loading'"
-              class="text-ink-muted mt-3"
-              role="status"
-            >
-              {{ t('common.loading') }}
-            </p>
-            <p
-              v-else-if="listedTokens.length === 0"
-              class="text-body text-ink-muted mt-3.5"
-            >
-              {{ t('console.overview.tokens.empty') }}
-            </p>
-            <ul v-else class="divide-line border-line mt-3.5 divide-y border-y">
-              <li v-for="token in listedTokens" :key="token.id" class="py-2.5">
-                <TokenRow
-                  :name="token.name"
-                  :meta="token.meta"
-                  :meta-tone="token.tone"
-                />
-              </li>
-            </ul>
-            <p class="text-body-sm text-ink-muted mt-3">
-              {{ t('console.overview.tokens.notStored') }}
-            </p>
-            <SmartLink
-              href="/credentials"
-              :class="[linkClass, 'text-body mt-3.5 inline-block']"
-              >{{ t('console.overview.tokens.viewAll') }} →</SmartLink
-            >
-          </section>
-          <section :class="[panelClass, 'p-[21px]']">
-            <p class="text-body-sm text-ink-muted">
-              {{ t('console.overview.access.label') }}
-            </p>
-            <p class="text-body-lg text-ink-muted mt-1.5">
-              <strong class="text-kpi text-ink">{{ accessSummary.kpi }}</strong>
-              <template v-if="accessSummary.count > 0">
-                · {{ accessSummary.roles }}</template
-              >
-            </p>
-            <p class="mt-3.5 flex flex-wrap gap-x-5 gap-y-1">
-              <SmartLink href="/credentials" :class="[linkClass, 'text-body']"
-                >{{ t('console.overview.access.view') }} →</SmartLink
-              >
-              <SmartLink
-                v-if="overview.isNewcomer.value"
-                href="/first-access"
-                :class="[underlinedLinkClass, 'text-body']"
-                >{{ t('console.overview.access.firstAccess') }}</SmartLink
-              >
-            </p>
-          </section>
-        </div>
       </div>
     </template>
     <PageHeader
