@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Button, FormField, Modal } from '@odh/design-system'
+import { Button, FormField, Modal, Textarea } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { ref, useId } from 'vue'
-import TextArea from '../form/TextArea.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -46,7 +45,7 @@ defineExpose({
         :hint="props.hint || t('backoffice.pipelines.dialog.reasonHint')"
       >
         <template #default="field">
-          <TextArea v-model="reason" v-bind="field" :rows="3" maxlength="500" />
+          <Textarea v-model="reason" v-bind="field" :rows="3" maxlength="500" />
         </template>
       </FormField>
       <p v-if="error" class="text-body-sm text-danger mt-3" role="alert">

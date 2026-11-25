@@ -148,6 +148,7 @@ watch(
 )
 
 const validation = useFlowValidation(editor.doc, {
+  t,
   validate: validateFlowText,
   enabled: () => editor.loaded.value && !editor.broken.value,
 })

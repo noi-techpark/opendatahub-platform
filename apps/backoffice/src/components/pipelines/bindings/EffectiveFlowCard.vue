@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import { Alert, Button, StatusIndicator, Tag } from '@odh/design-system'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -82,7 +83,7 @@ async function runNow() {
     })
     message.value = t(key('queued'), { flow: props.effective.flow })
   } catch (error) {
-    failure.value = (error as Error).message
+    failure.value = errorText(error, t)
   }
 }
 
@@ -103,7 +104,7 @@ async function disable() {
           },
     })
   } catch (error) {
-    disableFailure.value = (error as Error).message
+    disableFailure.value = errorText(error, t)
     return
   }
   disableDialog.value?.close()

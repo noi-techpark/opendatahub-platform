@@ -1,4 +1,4 @@
-import { computed, watch, type Ref } from 'vue'
+import { computed, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 import {
   useInfiniteQuery,
   useMutation,
@@ -290,9 +290,11 @@ const timeseriesIndexRuns = {
   since: 'any' as const,
 }
 
-export function useTimeseriesIndexRuns() {
+export function useTimeseriesIndexRuns(
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   const client = useQueryClient()
-  const runs = useFlowRuns(timeseriesIndexRuns)
+  const runs = useFlowRuns(timeseriesIndexRuns, enabled)
   const newest = computed(() => runs.data.value?.pages[0]?.items[0])
   watch(
     () => newest.value?.status,

@@ -77,8 +77,12 @@ const listInterval = 15_000
 const pauseInterval = 30_000
 
 // The contract has no time filter; pages are cut at the window and paging stops behind it.
-export function useFlowRuns(filter: MaybeRefOrGetter<RunListFilter>) {
+export function useFlowRuns(
+  filter: MaybeRefOrGetter<RunListFilter>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   return useInfiniteQuery({
+    enabled: computed(() => toValue(enabled)),
     queryKey: computed(() => engineKeys.runs(toValue(filter))),
     queryFn: async ({ pageParam, signal }) => {
       const current = toValue(filter)

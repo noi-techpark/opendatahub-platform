@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { Button, IconButton, Select, TextInput } from '@odh/design-system'
+import {
+  Button,
+  IconButton,
+  Select,
+  Textarea,
+  TextInput,
+} from '@odh/design-system'
 import { X } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
-import TextArea from '../../form/TextArea.vue'
 import SocketGlyph from '../canvas/SocketGlyph.vue'
 import { carriesRef, draggedRef } from '../ndv/ref-drag.ts'
 import FieldShell from './FieldShell.vue'
@@ -216,7 +221,7 @@ function clear() {
               :aria-invalid="invalid ? true : undefined"
               @update:model-value="choose"
             />
-            <TextArea
+            <Textarea
               v-else-if="multiline"
               :id="id"
               v-model="text"

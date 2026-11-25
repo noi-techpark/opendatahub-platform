@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Checkbox, Select, Tag, TextInput } from '@odh/design-system'
+import { Checkbox, Select, Tag, Textarea, TextInput } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useId } from 'vue'
-import TextArea from '../../form/TextArea.vue'
 import {
   defaultText,
   isChoice,
@@ -95,7 +94,7 @@ function keep(event: KeyboardEvent) {
         :aria-invalid="Boolean(errors[field.name])"
         @update:model-value="(value) => update(field.name, { text: value })"
       />
-      <TextArea
+      <Textarea
         v-else-if="field.type === 'list' || field.type === 'object'"
         :id="`${id}-${field.name}`"
         :model-value="model[field.name]?.text"

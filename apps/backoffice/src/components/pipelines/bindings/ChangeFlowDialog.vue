@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import { Button, Modal } from '@odh/design-system'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -191,7 +192,7 @@ async function submit() {
       })
     }
   } catch (error) {
-    failure.value = (error as Error).message
+    failure.value = errorText(error, t)
     return
   }
   emit(

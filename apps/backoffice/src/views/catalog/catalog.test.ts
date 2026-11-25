@@ -99,6 +99,23 @@ describe('dataset editing', () => {
   })
 })
 
+describe('the dataset page', () => {
+  it('links the public page of the dataset to discovery', async () => {
+    const { wrapper } = await open('/catalog/datasets/parking-stations')
+    expect(
+      wrapper
+        .find('a[href^="https://discovery.example/datasets/"]')
+        .attributes('href'),
+    ).toBe('https://discovery.example/datasets/parking-stations')
+  })
+
+  it('shows the standard of a distribution with its version and entity', async () => {
+    const { wrapper } = await open('/catalog/datasets/parking-stations')
+    const section = wrapper.find('#distributions')
+    expect(section.text()).toContain('OpenDataHub timeseries · v2 · ')
+  })
+})
+
 describe('distribution editing', () => {
   it('edits the providers list and saves it in order without derived fields', async () => {
     const { wrapper } = await open(

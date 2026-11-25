@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Select, TextInput } from '@odh/design-system'
+import { Select, Textarea, TextInput } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
-import TextArea from '../../form/TextArea.vue'
 import FieldShell from './FieldShell.vue'
 import {
   LIST_EXAMPLE,
@@ -113,7 +112,7 @@ function choose(value: string | undefined) {
         :aria-invalid="invalid ? true : undefined"
         @update:model-value="choose"
       />
-      <TextArea
+      <Textarea
         v-else-if="multiline"
         :id="id"
         v-model="text"

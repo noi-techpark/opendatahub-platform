@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { TextInput } from '@odh/design-system'
+import { Textarea, TextInput } from '@odh/design-system'
 import { ref, watch } from 'vue'
-import TextArea from '../../form/TextArea.vue'
 import FieldShell from './FieldShell.vue'
 import type { MappedProblem } from './problems.ts'
 
@@ -56,7 +55,7 @@ watch(
     :required="required"
   >
     <template #default="{ id, describedby, invalid }">
-      <TextArea
+      <Textarea
         v-if="multiline"
         :id="id"
         v-model="text"

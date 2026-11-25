@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import {
   Alert,
   Button,
@@ -85,7 +86,7 @@ async function run(flow: string, held: boolean) {
       distribution: summary.value.id,
     })
   } catch (error) {
-    failure.value = (error as Error).message
+    failure.value = errorText(error, t)
   }
 }
 

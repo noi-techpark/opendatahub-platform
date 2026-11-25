@@ -7,6 +7,7 @@ import {
   watch,
   type MaybeRefOrGetter,
 } from 'vue'
+import { errorText } from '../../../api/error-text.ts'
 import type { FlowDoc } from '../../../flowdoc/index.ts'
 import type { FlowValidation } from '../../../composables/engine-types.ts'
 import { mapProblems, type MappedProblem } from './problems.ts'
@@ -18,6 +19,8 @@ export type Validate = (
 
 export interface FlowValidationOptions {
   validate: Validate
+  /** The page's translator, for the text of a failed request. */
+  t: Parameters<typeof errorText>[1]
   delayMs?: number
   enabled?: MaybeRefOrGetter<boolean>
 }
@@ -72,7 +75,7 @@ export function useFlowValidation(
       if (ticket !== latest || current.signal.aborted) {
         return
       }
-      failure.value = error instanceof Error ? error.message : String(error)
+      failure.value = errorText(error, options.t)
     } finally {
       if (ticket === latest) {
         pending.value = false

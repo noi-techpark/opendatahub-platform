@@ -251,9 +251,6 @@ catalogs:
     happy-dom:
       specifier: ^20.14.6
       version: 20.14.6
-    maplibre-gl:
-      specifier: ^6.16.0
-      version: 6.19.0
     msw:
       specifier: ^2.15.0
       version: 2.15.0
@@ -272,12 +269,6 @@ catalogs:
     tailwindcss:
       specifier: ^3.4.19
       version: 3.4.19
-    terra-draw:
-      specifier: ^1.0.0
-      version: 1.40.0
-    terra-draw-maplibre-gl-adapter:
-      specifier: ^1.0.0
-      version: 1.5.0
     typescript:
       specifier: ^5.9.3
       version: 5.9.3
@@ -391,15 +382,6 @@ importers:
       elkjs:
         specifier: 'catalog:'
         version: 0.12.1
-      maplibre-gl:
-        specifier: 'catalog:'
-        version: 6.19.0
-      terra-draw:
-        specifier: 'catalog:'
-        version: 1.40.0
-      terra-draw-maplibre-gl-adapter:
-        specifier: 'catalog:'
-        version: 1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0)
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@5.9.3)
@@ -3465,23 +3447,29 @@ snapshots:
     dependencies:
       vue: 3.5.46(typescript@5.9.3)
 
-  '@mapbox/jsonlint-lines-primitives@2.0.3': {}
+  '@mapbox/jsonlint-lines-primitives@2.0.3':
+    optional: true
 
-  '@mapbox/point-geometry@1.1.0': {}
+  '@mapbox/point-geometry@1.1.0':
+    optional: true
 
-  '@mapbox/tiny-sdf@2.3.0': {}
+  '@mapbox/tiny-sdf@2.3.0':
+    optional: true
 
-  '@mapbox/unitbezier@1.0.0': {}
+  '@mapbox/unitbezier@1.0.0':
+    optional: true
 
   '@mapbox/vector-tile@3.0.0':
     dependencies:
       '@mapbox/point-geometry': 1.1.0
       '@types/geojson': 7946.0.16
       pbf: 5.2.0
+    optional: true
 
   '@maplibre/geojson-vt@6.3.3':
     dependencies:
       kdbush: 4.1.0
+    optional: true
 
   '@maplibre/maplibre-gl-style-spec@26.9.0':
     dependencies:
@@ -3491,16 +3479,19 @@ snapshots:
       minimist: 1.2.8
       quickselect: 3.0.0
       tinyqueue: 3.0.0
+    optional: true
 
   '@maplibre/mlt@1.3.0':
     dependencies:
       '@mapbox/point-geometry': 1.1.0
+    optional: true
 
   '@maplibre/vt-pbf@4.3.3':
     dependencies:
       '@mapbox/point-geometry': 1.1.0
       '@types/geojson': 7946.0.16
       pbf: 5.2.0
+    optional: true
 
   '@marijn/find-cluster-break@1.0.4': {}
 
@@ -3727,7 +3718,8 @@ snapshots:
 
   '@types/estree@1.0.10': {}
 
-  '@types/geojson@7946.0.16': {}
+  '@types/geojson@7946.0.16':
+    optional: true
 
   '@types/json-schema@7.0.15': {}
 
@@ -4084,6 +4076,7 @@ snapshots:
   bidi-js@1.1.0:
     dependencies:
       require-from-string: 2.0.2
+    optional: true
 
   binary-extensions@2.3.0: {}
 
@@ -4248,7 +4241,8 @@ snapshots:
 
   dlv@1.1.3: {}
 
-  earcut@3.2.4: {}
+  earcut@3.2.4:
+    optional: true
 
   editorconfig@3.0.2:
     dependencies:
@@ -4470,7 +4464,8 @@ snapshots:
 
   get-caller-file@2.0.5: {}
 
-  gl-matrix@3.4.4: {}
+  gl-matrix@3.4.4:
+    optional: true
 
   glob-parent@5.1.2:
     dependencies:
@@ -4596,9 +4591,11 @@ snapshots:
 
   json-stable-stringify-without-jsonify@1.0.1: {}
 
-  json-stringify-pretty-compact@4.0.0: {}
+  json-stringify-pretty-compact@4.0.0:
+    optional: true
 
-  kdbush@4.1.0: {}
+  kdbush@4.1.0:
+    optional: true
 
   keyv@4.5.4:
     dependencies:
@@ -4655,6 +4652,7 @@ snapshots:
       - immer
       - react
       - use-sync-external-store
+    optional: true
 
   merge2@1.4.1: {}
 
@@ -4684,7 +4682,8 @@ snapshots:
     dependencies:
       brace-expansion: 2.1.8
 
-  minimist@1.2.8: {}
+  minimist@1.2.8:
+    optional: true
 
   minipass@7.1.3: {}
 
@@ -4717,7 +4716,8 @@ snapshots:
 
   muggle-string@0.4.1: {}
 
-  murmurhash-js@1.0.0: {}
+  murmurhash-js@1.0.0:
+    optional: true
 
   mute-stream@3.0.0: {}
 
@@ -4816,6 +4816,7 @@ snapshots:
   pbf@5.2.0:
     dependencies:
       protocol-buffers-schema: 3.6.1
+    optional: true
 
   picocolors@1.1.1: {}
 
@@ -4870,7 +4871,8 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.4
 
-  potpack@2.1.0: {}
+  potpack@2.1.0:
+    optional: true
 
   prelude-ls@1.2.1: {}
 
@@ -4882,13 +4884,15 @@ snapshots:
 
   proto-list@1.2.4: {}
 
-  protocol-buffers-schema@3.6.1: {}
+  protocol-buffers-schema@3.6.1:
+    optional: true
 
   punycode@2.3.1: {}
 
   queue-microtask@1.2.3: {}
 
-  quickselect@3.0.0: {}
+  quickselect@3.0.0:
+    optional: true
 
   read-cache@1.0.2: {}
 
@@ -5058,8 +5062,10 @@ snapshots:
     dependencies:
       maplibre-gl: 6.19.0
       terra-draw: 1.40.0
+    optional: true
 
-  terra-draw@1.40.0: {}
+  terra-draw@1.40.0:
+    optional: true
 
   thenify-all@1.6.0:
     dependencies:
@@ -5080,7 +5086,8 @@ snapshots:
 
   tinypool@1.1.1: {}
 
-  tinyqueue@3.0.0: {}
+  tinyqueue@3.0.0:
+    optional: true
 
   tinyrainbow@2.0.0: {}
 
@@ -5333,4 +5340,5 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zustand@5.1.0: {}
+  zustand@5.1.0:
+    optional: true

@@ -22,6 +22,7 @@ import {
   useTimeseriesIndexRuns,
   useTimeseriesIndexStatus,
 } from '../../composables/use-admin.ts'
+import { useRoles } from '../../composables/use-roles.ts'
 import { shortHash } from '../../format.ts'
 
 const { t } = useMessages()
@@ -30,7 +31,10 @@ const area = 'backoffice.pipelines.timeseriesIndex'
 
 const status = useTimeseriesIndexStatus()
 const count = useTimeseriesCount()
-const runs = useTimeseriesIndexRuns()
+const { can } = useRoles()
+const canSeeRuns = computed(() => can('pipeline-viewer'))
+const canRebuild = computed(() => can('pipeline-operator'))
+const runs = useTimeseriesIndexRuns(canSeeRuns)
 const rebuild = useRebuildTimeseriesIndex()
 const message = ref('')
 const failure = ref('')
@@ -59,7 +63,7 @@ async function rebuildNow() {
 
 <template>
   <ListPage :title="t(`${area}.title`)" :description="t(`${area}.description`)">
-    <template #actions>
+    <template v-if="canRebuild" #actions>
       <Button
         variant="primary"
         :disabled="rebuild.isPending.value"
@@ -127,7 +131,7 @@ async function rebuildNow() {
             </div>
           </dl>
         </QueryState>
-        <p v-if="activeRun" class="flex items-center gap-2">
+        <p v-if="canSeeRuns && activeRun" class="flex items-center gap-2">
           <RunStatus :status="activeRun.status" />
           {{ t(`${area}.inProgress`, { at: dateTime(activeRun.queuedAt) }) }}
         </p>
@@ -136,7 +140,7 @@ async function rebuildNow() {
       </div>
     </Panel>
 
-    <Panel :title="t(`${area}.historyHeading`)">
+    <Panel v-if="canSeeRuns" :title="t(`${area}.historyHeading`)">
       <QueryState
         :loading="runs.isPending.value"
         :error="runs.error.value"

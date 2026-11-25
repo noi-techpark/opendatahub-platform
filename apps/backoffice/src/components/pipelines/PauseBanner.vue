@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../api/error-text.ts'
 import { Alert, Button } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
@@ -11,6 +12,10 @@ import { pauseGroups, type PauseGroup } from './engine.ts'
 
 const { can } = useRoles()
 const { t } = useMessages()
+
+function errorMessage(error: Error | null) {
+  return error ? errorText(error, t) : undefined
+}
 const { when } = useTimes()
 
 // With `manage`, an operator can resume a pause from here; a flow's pauses are also a switch on
@@ -138,7 +143,7 @@ async function confirm() {
     :confirm-label="t('backoffice.pipelines.pause.resume')"
     variant="primary"
     :pending="resume.isPending.value"
-    :error="resume.error.value?.message"
+    :error="errorMessage(resume.error.value)"
     @confirm="confirm"
   />
 </template>

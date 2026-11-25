@@ -119,6 +119,20 @@ function itemRow(
 const detailPath = (id: string) => `/catalog/pipelines/runs/${id}`
 const rows = (wrapper: VueWrapper) => wrapper.findAll('tbody tr')
 
+describe('a recovered session', () => {
+  it('loads the engine queries of the page again', async () => {
+    const { session } = await open('/catalog/pipelines/runs')
+    const count = () =>
+      seen.filter((request) => request.path === '/orchestrator/flow-runs')
+        .length
+    const before = count()
+    expect(before).toBeGreaterThan(0)
+    session.recovered.set(session.recovered.get() + 1)
+    await settle(4)
+    expect(count()).toBeGreaterThan(before)
+  })
+})
+
 describe('flow runs list', () => {
   it('shows failed runs nobody dismissed by default', async () => {
     const { wrapper } = await open('/catalog/pipelines/runs')

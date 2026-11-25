@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import { Alert, Button, EmptyState, SectionHeading } from '@odh/design-system'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -87,7 +88,7 @@ function done(text: string) {
 }
 
 function fail(error: unknown) {
-  failure.value = (error as Error).message
+  failure.value = errorText(error, t)
   message.value = ''
 }
 

@@ -16,6 +16,8 @@ const props = withDefaults(
     required?: boolean
     optional?: boolean
     columns?: boolean
+    /** Lays the options out in one wrapping row, for short labels. */
+    inline?: boolean
   }>(),
   {
     hint: undefined,
@@ -49,7 +51,13 @@ function toggle(value: T, checked: boolean) {
     :optional="optional"
     :optional-label="t('backoffice.editor.optional')"
   >
-    <div class="grid gap-x-6 gap-y-2" :class="columns ? 'sm:grid-cols-2' : ''">
+    <div
+      :class="
+        inline
+          ? 'flex flex-wrap gap-x-6 gap-y-2'
+          : ['grid gap-x-6 gap-y-2', columns ? 'sm:grid-cols-2' : '']
+      "
+    >
       <Checkbox
         v-for="option in options"
         :key="option.value"

@@ -1,7 +1,12 @@
 import type { Session } from '@opendatahub/auth'
 import type { Identity } from '@opendatahub/identity'
 import { NotFoundPage } from '@opendatahub/ui-shell'
-import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+  type Router,
+  type RouterHistory,
+} from 'vue-router'
 import { allows, catalogRoles } from '../access/roles.ts'
 import CatalogLayout from '../views/CatalogLayout.vue'
 import CallbackView from '../views/CallbackView.vue'
@@ -9,11 +14,18 @@ import { firstSection } from '../navigation/sections.ts'
 import { catalogRoutes } from './catalog.ts'
 import './meta.ts'
 import { pipelinesRoutes } from './pipelines.ts'
-import { reloadOnce } from './reload.ts'
+import { forgetReload, reloadOnce } from './reload.ts'
 
 // What a browser says when a lazily loaded route's file could not be fetched.
 const chunkFailure =
   /dynamically imported module|Importing a module script failed|Unable to preload CSS/i
+
+const pending = new WeakMap<Router, number>()
+
+/** Whether a navigation of the router has started and not ended, which a failed file belongs to. */
+export function isNavigating(router: Router): boolean {
+  return (pending.get(router) ?? 0) > 0
+}
 
 export function createAppRouter(
   session: Pick<Session, 'signedIn' | 'resume'>,
@@ -51,6 +63,16 @@ export function createAppRouter(
 
   // A person Keycloak already knows arrives signed in; otherwise the callback page starts the
   // sign-in. When Keycloak cannot be asked the page renders signed out, with the session's notice.
+  const count = (change: number) =>
+    pending.set(router, Math.max(0, (pending.get(router) ?? 0) + change))
+  router.beforeEach(() => {
+    count(1)
+  })
+  router.afterEach((to, _from, failure) => {
+    count(-1)
+    if (!failure) forgetReload(to.fullPath)
+  })
+
   router.beforeEach(async (to) => {
     if (!to.meta.requiresSignIn) return true
     if (!session.signedIn.get()) return !(await session.resume(to.fullPath))
@@ -80,6 +102,7 @@ export function createAppRouter(
   // the page where it was, on the callback page after a sign-in. The session survives a reload,
   // which resumes it through Keycloak, so the target is loaded afresh.
   router.onError((error, to) => {
+    count(-1)
     if (
       chunkFailure.test(String((error as Error)?.message)) &&
       reloadOnce(to.fullPath)

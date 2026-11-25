@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -150,7 +151,7 @@ const scalar = computed(
         class="text-danger text-caption"
         role="alert"
       >
-        {{ sample.error.value.message }}
+        {{ errorText(sample.error.value, t) }}
       </p>
     </template>
     <p v-if="value.truncated" class="text-ink-muted text-caption">

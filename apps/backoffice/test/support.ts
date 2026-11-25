@@ -9,6 +9,7 @@ import { createMemoryHistory } from 'vue-router'
 import type { Role } from '../src/access/roles.ts'
 import App from '../src/App.vue'
 import { createAppRouter } from '../src/router/index.ts'
+import { followSession } from '../src/session-queries.ts'
 import { holdRoles } from './roles.ts'
 
 export const config = {
@@ -51,6 +52,7 @@ export function stubs(options: Stubs = {}) {
     notice: createState(null),
     canResume: () => false,
     signInPending: () => false,
+    onEnd: () => () => undefined,
     resume: async () => false,
     fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init),
   } as unknown as Session
@@ -93,6 +95,7 @@ export async function mountApp(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { gcTime: 0, retry: false } },
   })
+  followSession(session, queryClient)
   await router.push(path)
   const wrapper = mount(App, {
     props: { config },
@@ -111,6 +114,7 @@ export async function mountApp(
     wrapper,
     router,
     queryClient,
+    session,
     cleanup() {
       wrapper.unmount()
       queryClient.clear()

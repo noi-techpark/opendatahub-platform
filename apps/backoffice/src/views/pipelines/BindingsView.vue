@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../api/error-text.ts'
 import { Alert, Button, EmptyState, SearchBar } from '@odh/design-system'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -39,6 +40,10 @@ import QueryState from '../../components/QueryState.vue'
 
 const { can } = useRoles()
 const { t } = useMessages()
+
+function errorMessage(error: Error | null) {
+  return error ? errorText(error, t) : undefined
+}
 
 function key(name: string) {
   return `backoffice.pipelines.bindings.page.${name}` as MessageKey
@@ -313,7 +318,7 @@ async function confirmDelete() {
       :confirm-label="t('backoffice.pipelines.pause.pause')"
       :hint="t('backoffice.pipelines.pause.reasonHint')"
       :pending="pause.isPending.value"
-      :error="pause.error.value?.message"
+      :error="errorMessage(pause.error.value)"
       @confirm="pauseSelected"
     />
     <ConfirmDialog
@@ -328,7 +333,7 @@ async function confirmDelete() {
       :confirm-label="t('backoffice.pipelines.pause.resume')"
       variant="primary"
       :pending="resume.isPending.value"
-      :error="resume.error.value?.message"
+      :error="errorMessage(resume.error.value)"
       @confirm="resumeSelected"
     />
     <ConfirmDialog
@@ -344,7 +349,7 @@ async function confirmDelete() {
       :description="t(key('deleteDescription'))"
       :confirm-label="t('backoffice.pipelines.bindings.table.delete')"
       :pending="remove.isPending.value"
-      :error="remove.error.value?.message"
+      :error="errorMessage(remove.error.value)"
       @confirm="confirmDelete"
     />
   </ListPage>

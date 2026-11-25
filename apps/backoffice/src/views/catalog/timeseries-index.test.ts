@@ -30,8 +30,8 @@ afterEach(() => {
   server.events.removeAllListeners()
 })
 
-async function open(path: string) {
-  const mounted = await mountApp(path)
+async function open(path: string, roles?: string[]) {
+  const mounted = await mountApp(path, { roles })
   cleanup = mounted.cleanup
   await settle(8)
   return mounted
@@ -110,5 +110,26 @@ describe('timeseries index', () => {
       'A rebuild is already running; it is listed below.',
     )
     expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+  })
+})
+
+describe('the timeseries index by role', () => {
+  it('shows an editor the status and series, no run history, no rebuild and no engine request', async () => {
+    const { wrapper } = await open('/catalog/timeseries', ['catalog-editor'])
+    expect(wrapper.text()).toContain('20 Nov 2026')
+    expect(wrapper.text()).not.toContain('Run history')
+    expect(wrapper.text()).not.toContain('Rebuild now')
+    expect(
+      requests.filter((request) => request.url.startsWith('/orchestrator')),
+    ).toEqual([])
+  })
+
+  it('lets a viewer read the history but not rebuild', async () => {
+    const { wrapper } = await open('/catalog/timeseries', [
+      'catalog-editor',
+      'pipeline-viewer',
+    ])
+    expect(wrapper.text()).toContain('Run history')
+    expect(wrapper.text()).not.toContain('Rebuild now')
   })
 })

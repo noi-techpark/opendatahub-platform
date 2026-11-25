@@ -41,9 +41,6 @@
     "@tanstack/vue-query": "catalog:",
     "@xyflow/vue": "catalog:",
     "elkjs": "catalog:",
-    "maplibre-gl": "catalog:",
-    "terra-draw": "catalog:",
-    "terra-draw-maplibre-gl-adapter": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:",
     "yaml": "catalog:"
@@ -65,7 +62,6 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
-    "vue-tsc": "catalog:",
-    "yaml": "catalog:"
+    "vue-tsc": "catalog:"
   }
 }

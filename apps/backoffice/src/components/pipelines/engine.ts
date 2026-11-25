@@ -111,7 +111,6 @@ export interface RunActions {
   dismiss: boolean
   rerun: boolean
   testRun: boolean
-  retryNote: string
   retryExpired: boolean
 }
 
@@ -134,10 +133,6 @@ export function runActions(
       !runActive(run) &&
       !run.outputsExpired &&
       !run.draft,
-    retryNote:
-      operator && ended && !test && run.outputsExpired
-        ? 'The step outputs of this run expired, so a retry runs every step again.'
-        : '',
     retryExpired: Boolean(operator && ended && !test && run.outputsExpired),
   }
 }

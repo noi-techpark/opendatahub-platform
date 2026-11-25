@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sayError } from '../../../flowdoc/message.ts'
 import { Button, TextInput } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -151,7 +152,7 @@ function map(path: string, input: string) {
     message.value = t('backoffice.pipelines.ndv.map.mapped', { path, name })
   } catch (error) {
     if (error instanceof FlowEditError) {
-      message.value = error.message
+      message.value = sayError(error, t)
       return
     }
     throw error
@@ -168,7 +169,7 @@ function rewire(script: string) {
     })
   } catch (error) {
     if (error instanceof FlowEditError) {
-      message.value = error.message
+      message.value = sayError(error, t)
       return
     }
     throw error

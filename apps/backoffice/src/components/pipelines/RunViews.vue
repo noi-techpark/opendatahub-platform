@@ -21,11 +21,13 @@ function choose(id: string | undefined) {
 </script>
 
 <template>
-  <SegmentedControl
-    :model-value="active"
-    :options="options"
-    :aria-label="label"
-    shape="pill"
-    @update:model-value="choose"
-  />
+  <div>
+    <SegmentedControl
+      :model-value="active"
+      :options="options"
+      :aria-label="label"
+      shape="pill"
+      @update:model-value="choose"
+    />
+  </div>
 </template>

@@ -11,7 +11,7 @@ const route = useRoute()
 const { roles } = useRoles()
 
 // The groups are what the account layout's sidebar takes; until the shell hosts them, they are
-// listed above the page.
+// listed above the page, and the page gets the padding the account shell's content area has.
 const groups = computed(() => navGroups(roles.value, route.path, t))
 </script>
 
@@ -19,7 +19,7 @@ const groups = computed(() => navGroups(roles.value, route.path, t))
   <nav
     v-if="groups.length"
     :aria-label="t('backoffice.catalog.navigationLabel')"
-    class="border-line -mx-4 mb-6 border-b px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
+    class="border-line border-b px-4 sm:px-6 lg:px-10"
   >
     <ul class="flex gap-x-8 overflow-x-auto">
       <template v-for="group in groups" :key="group.id">
@@ -46,5 +46,7 @@ const groups = computed(() => navGroups(roles.value, route.path, t))
       </template>
     </ul>
   </nav>
-  <RouterView />
+  <div class="px-4 py-6 sm:px-6 md:py-9 lg:px-10">
+    <RouterView />
+  </div>
 </template>

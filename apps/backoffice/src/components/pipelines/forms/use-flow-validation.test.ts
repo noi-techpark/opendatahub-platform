@@ -1,3 +1,4 @@
+import { english } from '../../../../test/english.ts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, shallowRef, type EffectScope } from 'vue'
 import { loadFlow, type FlowDoc } from '../../../flowdoc/index.ts'
@@ -31,7 +32,9 @@ afterEach(() => {
 
 function start(validate: Validate, delayMs = 300) {
   const flow = shallowRef<FlowDoc>(loadFlow(flowText))
-  const state = scope.run(() => useFlowValidation(flow, { validate, delayMs }))!
+  const state = scope.run(() =>
+    useFlowValidation(flow, { validate, delayMs, t: english }),
+  )!
   return { flow, state }
 }
 
@@ -124,7 +127,7 @@ describe('live validation', () => {
     await settle()
     flow.value = loadFlow(flowText + '# x\n')
     await vi.advanceTimersByTimeAsync(300)
-    expect(state.failure.value).toBe('The engine is not reachable.')
+    expect(state.failure.value).toBe('Something went wrong.')
     expect(state.problems.value).toHaveLength(2)
     expect(state.pending.value).toBe(false)
   })
@@ -145,7 +148,13 @@ describe('live validation', () => {
   it('does not call the engine while disabled', async () => {
     const validate = vi.fn<Validate>()
     const flow = shallowRef<FlowDoc>(loadFlow(flowText))
-    scope.run(() => useFlowValidation(flow, { validate, enabled: () => false }))
+    scope.run(() =>
+      useFlowValidation(flow, {
+        validate,
+        enabled: () => false,
+        t: english,
+      }),
+    )
     await settle()
     expect(validate).not.toHaveBeenCalled()
   })

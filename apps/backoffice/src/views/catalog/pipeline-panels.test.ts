@@ -60,24 +60,32 @@ describe('the dataset projection', () => {
     expect(wrapper.text()).toContain('Projection queued.')
   })
 
-  it('adds the section to the navigation, only with a pipeline role', async () => {
-    const operator = await open('/catalog/datasets/parking-stations')
-    const links = () =>
-      operator.wrapper
-        .findAll('nav[aria-label] a[href^="#"]')
-        .map((link) => link.attributes('href'))
-    expect(links()).toContain('#projection')
-    operator.cleanup()
-    cleanup = undefined
-    requests.length = 0
-    const editor = await open('/catalog/datasets/parking-stations', [
+  it('shows the projection status to an editor, without runs or the lever, and asks the engine for nothing', async () => {
+    const { wrapper } = await open('/catalog/datasets/parking-stations', [
       'catalog-editor',
     ])
-    expect(editor.wrapper.find('#projection').exists()).toBe(false)
-    expect(editor.wrapper.text()).not.toContain('Project now')
+    const panel = wrapper.find('#projection')
+    expect(panel.exists()).toBe(true)
+    expect(panel.text()).toContain('20 Nov 2026')
+    expect(panel.text()).not.toContain('Project now')
+    expect(panel.find('table').exists()).toBe(false)
+    expect(wrapper.find('nav[aria-label] a[href="#projection"]').exists()).toBe(
+      true,
+    )
     expect(
       requests.filter((request) => request.url.startsWith('/orchestrator')),
     ).toEqual([])
+  })
+
+  it('lets a viewer read the runs but not start one', async () => {
+    const { wrapper } = await open('/catalog/datasets/parking-stations', [
+      'catalog-editor',
+      'pipeline-viewer',
+    ])
+    expect(wrapper.find('#projection').text()).not.toContain('Project now')
+    expect(
+      requests.some((request) => request.url === '/orchestrator/flow-runs'),
+    ).toBe(true)
   })
 })
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import { Toggle } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
@@ -93,7 +94,7 @@ async function run(action: () => Promise<unknown>, done: string) {
   try {
     await action()
   } catch (error) {
-    failure.value = (error as Error).message
+    failure.value = errorText(error, t)
     return false
   } finally {
     pending.value = false

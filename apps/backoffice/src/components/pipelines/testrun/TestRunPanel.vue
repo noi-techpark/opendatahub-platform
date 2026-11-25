@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import {
   Alert,
   Button,
@@ -281,7 +282,7 @@ async function run() {
     )
     emit('started', queued)
   } catch (error) {
-    failure.value = (error as Error).message
+    failure.value = errorText(error, t)
     problems.value = problemsOf(error)
   }
 }

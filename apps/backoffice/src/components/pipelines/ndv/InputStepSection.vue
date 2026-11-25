@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorText } from '../../../api/error-text.ts'
 import { ChevronRight } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, useId } from 'vue'
@@ -96,7 +97,7 @@ const declared = computed<SchemaRow[]>(() =>
         class="text-danger text-caption"
         role="alert"
       >
-        {{ io.error.value.message }}
+        {{ errorText(io.error.value, t) }}
       </p>
       <template v-else-if="hasValues">
         <DataCard

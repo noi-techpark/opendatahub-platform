@@ -7,13 +7,18 @@ import { identityPlugin } from '@opendatahub/identity/vue'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createApp } from 'vue'
 import App from './App.vue'
-import { createAppRouter } from './router/index.ts'
+import { createAppRouter, isNavigating } from './router/index.ts'
 import { reloadOnce } from './router/reload.ts'
 import { config, identity, locale, session } from './session.ts'
+import { followSession } from './session-queries.ts'
+
+const router = createAppRouter(session, identity)
 
 // A file of a view that could not be fetched (a network change, a deploy replacing the files)
 // is loaded again by loading the page again, once.
 window.addEventListener('vite:preloadError', (event) => {
+  // A route's file that fails during a navigation is the router's to handle.
+  if (isNavigating(router)) return
   const path = `${window.location.pathname}${window.location.search}`
   if (reloadOnce(path)) {
     event.preventDefault()
@@ -22,8 +27,7 @@ window.addEventListener('vite:preloadError', (event) => {
 })
 
 const queryClient = new QueryClient()
-// What one person loaded is never shown to the next.
-session.onEnd(() => queryClient.clear())
+followSession(session, queryClient)
 
 // True when the page is being left for Keycloak to re-establish a session; nothing to mount then.
 if (!(await session.restore())) {
@@ -32,6 +36,6 @@ if (!(await session.restore())) {
     .use(sessionPlugin(session))
     .use(identityPlugin(identity))
     .use(VueQueryPlugin, { queryClient })
-    .use(createAppRouter(session, identity))
+    .use(router)
     .mount('#app')
 }

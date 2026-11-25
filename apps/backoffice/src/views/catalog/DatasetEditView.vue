@@ -17,7 +17,7 @@ import {
   lifecycleTones,
   natureKeys,
   natureTones,
-  standardKeys,
+  standardText,
 } from '../../catalog/labels.ts'
 import { labelIn, localized } from '../../catalog/text.ts'
 import CheckboxGroup from '../../components/form/CheckboxGroup.vue'
@@ -28,9 +28,9 @@ import EditorLayout from '../../components/editor/EditorLayout.vue'
 import EditorSection from '../../components/editor/EditorSection.vue'
 import QueryState from '../../components/QueryState.vue'
 import { useSaveDataset } from '../../composables/use-admin.ts'
+import { config } from '../../session.ts'
 import { useDataset } from '../../composables/use-catalog.ts'
 import { useEditor } from '../../composables/use-editor.ts'
-import { useRoles } from '../../composables/use-roles.ts'
 
 const { t } = useMessages()
 const { current } = useLocale()
@@ -43,8 +43,6 @@ const dataset = useDataset(
   computed(() => !creating.value),
 )
 const saveDataset = useSaveDataset()
-const { can } = useRoles()
-const showProjection = computed(() => !creating.value && can('pipeline-viewer'))
 
 const editor = useEditor({
   source: computed(() => dataset.data.value),
@@ -67,7 +65,7 @@ const sections = computed(() => [
   ...(creating.value
     ? []
     : [{ id: 'distributions', label: t(`${area}.sections.distributions`) }]),
-  ...(showProjection.value
+  ...(!creating.value
     ? [
         {
           id: 'projection',
@@ -85,6 +83,9 @@ const title = computed(() =>
     : dataset.data.value
       ? localized(dataset.data.value.detail, current.value).title
       : id.value,
+)
+const publicPage = computed(
+  () => `${config.appUrls.discovery}/datasets/${encodeURIComponent(id.value)}`,
 )
 const trail = computed(() => [
   { label: t('backoffice.modules.catalog'), href: '/catalog' },
@@ -116,6 +117,9 @@ const trail = computed(() => [
     <template #intro>
       <Alert tone="info" class="mb-6">
         {{ t(`${area}.intro`) }}
+        <a v-if="!creating" :href="publicPage" class="ml-1 underline">
+          {{ t('backoffice.catalog.openPublicPage') }}
+        </a>
       </Alert>
     </template>
 
@@ -192,7 +196,7 @@ const trail = computed(() => [
             <p class="text-caption text-ink-muted font-mono">{{ item.id }}</p>
           </div>
           <div class="flex flex-wrap gap-1">
-            <Tag tone="dark">{{ t(standardKeys[item.standard.name]) }}</Tag>
+            <Tag tone="dark">{{ standardText(item.standard, t) }}</Tag>
             <Tag :tone="natureTones[item.nature]">{{
               t(natureKeys[item.nature])
             }}</Tag>
@@ -213,6 +217,6 @@ const trail = computed(() => [
       </div>
     </EditorSection>
 
-    <ProjectionPanel v-if="showProjection" :dataset-id="id" />
+    <ProjectionPanel v-if="!creating" :dataset-id="id" />
   </EditorLayout>
 </template>

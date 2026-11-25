@@ -87,6 +87,7 @@ export function parseJsonObject(text: string): JsonObject {
       ok: false,
       error: {
         key: 'backoffice.pipelines.testRun.jsonInvalid',
+        // The parser's own wording says where the JSON breaks; it is not app text.
         values: { reason: (error as Error).message },
       },
     }

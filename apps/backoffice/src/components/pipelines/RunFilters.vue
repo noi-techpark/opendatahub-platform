@@ -54,7 +54,7 @@ function apply() {
     :aria-label="t(`${area}.label`)"
     @submit.prevent="apply"
   >
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
       <SelectField
         v-model="draft.flow"
         :label="t(`${area}.flow`)"
@@ -64,13 +64,13 @@ function apply() {
         v-model="draft.distributionId"
         :label="t(`${area}.distribution`)"
         mono
-        :hint="t(`${area}.distributionHint`)"
+        :placeholder="t(`${area}.distributionHint`)"
       />
       <TextField
         v-model="draft.datasetId"
         :label="t(`${area}.dataset`)"
         mono
-        :hint="t(`${area}.datasetHint`)"
+        :placeholder="t(`${area}.datasetHint`)"
       />
       <SelectField
         v-model="draft.trigger"
@@ -88,7 +88,7 @@ function apply() {
         v-model="draft.status"
         :legend="t(`${area}.status`)"
         :options="statusOptions"
-        :columns="false"
+        inline
       />
       <div class="self-end">
         <Checkbox

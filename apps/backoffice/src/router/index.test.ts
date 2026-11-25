@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountApp, settle } from '../../test/support.ts'
+import { isNavigating } from './index.ts'
 
 let cleanup: (() => void) | undefined
 const reload = vi.fn()
@@ -120,6 +121,49 @@ describe('the backoffice router', () => {
     expect(reload).toHaveBeenCalledTimes(1)
     expect(log).toHaveBeenCalledTimes(1)
     log.mockRestore()
+  })
+
+  it('forgets a path once it loaded, so a later failure of it recovers again', async () => {
+    const { router } = await open('/catalog/datasets')
+    let broken = true
+    router.addRoute({
+      path: '/catalog/deployed',
+      component: () =>
+        broken
+          ? Promise.reject(
+              new TypeError('Failed to fetch dynamically imported module: x'),
+            )
+          : Promise.resolve({ render: () => null }),
+    })
+    await router.push('/catalog/deployed').catch(() => undefined)
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(sessionStorage.getItem('opendatahub-backoffice-reloaded')).toContain(
+      '/catalog/deployed',
+    )
+    broken = false
+    await router.push('/catalog/deployed')
+    expect(router.currentRoute.value.path).toBe('/catalog/deployed')
+    expect(
+      sessionStorage.getItem('opendatahub-backoffice-reloaded'),
+    ).not.toContain('/catalog/deployed')
+  })
+
+  it('knows a navigation is pending while a route file loads', async () => {
+    const { router } = await open('/catalog/datasets')
+    let release: () => void = () => undefined
+    router.addRoute({
+      path: '/catalog/slow',
+      component: () =>
+        new Promise((resolve) => {
+          release = () => resolve({ render: () => null })
+        }),
+    })
+    expect(isNavigating(router)).toBe(false)
+    const navigation = router.push('/catalog/slow')
+    await vi.waitFor(() => expect(isNavigating(router)).toBe(true))
+    release()
+    await navigation
+    expect(isNavigating(router)).toBe(false)
   })
 
   it('does not take any other navigation error for a missing file', async () => {

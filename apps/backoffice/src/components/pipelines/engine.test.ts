@@ -76,7 +76,6 @@ describe('runActions', () => {
       retry: false,
       rerun: false,
       dismiss: true,
-      retryNote: '',
       retryExpired: false,
     })
   })
@@ -101,7 +100,7 @@ describe('runActions', () => {
     })
   })
 
-  it('still retries once the server says the outputs expired, and says every step runs again', () => {
+  it('still retries once the server says the outputs expired, and marks the retry as expired', () => {
     const run = {
       ...failed,
       outputsExpireAt: '2999-01-01T00:00:00Z',
@@ -109,7 +108,6 @@ describe('runActions', () => {
     }
     const actions = runActions(run, () => true)
     expect(actions.retry).toBe(true)
-    expect(actions.retryNote).toContain('every step again')
     expect(actions.retryExpired).toBe(true)
     expect(actions.testRun).toBe(false)
   })

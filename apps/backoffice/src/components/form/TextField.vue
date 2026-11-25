@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { FormField, TextInput } from '@odh/design-system'
+import { FormField, Textarea, TextInput } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { errorMessage } from '../../catalog/form-error.ts'
 import type { FormError } from '../../catalog/forms.ts'
-import TextArea from './TextArea.vue'
 
 const model = defineModel<string>({ required: true })
 
@@ -51,7 +50,7 @@ const message = computed(() => errorMessage(props.error, t))
     :optional-label="t('backoffice.editor.optional')"
   >
     <template #default="field">
-      <TextArea
+      <Textarea
         v-if="multiline"
         v-model="model"
         v-bind="field"

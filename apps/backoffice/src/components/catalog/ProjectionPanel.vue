@@ -4,6 +4,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { errorText } from '../../api/error-text.ts'
 import { useProjectionStatus } from '../../composables/use-admin.ts'
+import { useRoles } from '../../composables/use-roles.ts'
 import { useFlowRuns, useRunFlow } from '../../composables/use-engine.ts'
 import { shortHash } from '../../format.ts'
 import { runActive } from '../pipelines/engine.ts'
@@ -20,15 +21,21 @@ const area = 'backoffice.pipelines.panels.projection'
 const id = computed(() => props.datasetId)
 const enabled = computed(() => Boolean(id.value))
 const status = useProjectionStatus(id, enabled)
-const runs = useFlowRuns(() => ({
-  flow: 'projection',
-  distributionId: '',
-  datasetId: id.value,
-  trigger: '',
-  status: [],
-  hideDismissed: false,
-  since: 'any',
-}))
+const { can } = useRoles()
+const canSeeRuns = computed(() => can('pipeline-viewer'))
+const canProject = computed(() => can('pipeline-operator'))
+const runs = useFlowRuns(
+  () => ({
+    flow: 'projection',
+    distributionId: '',
+    datasetId: id.value,
+    trigger: '',
+    status: [],
+    hideDismissed: false,
+    since: 'any',
+  }),
+  canSeeRuns,
+)
 const runFlow = useRunFlow()
 const message = ref('')
 const failure = ref('')
@@ -97,6 +104,7 @@ async function project() {
             </dl>
             <p v-else class="text-ink-muted">{{ t(`${area}.notProjected`) }}</p>
             <Button
+              v-if="canProject"
               variant="primary"
               size="sm"
               :disabled="busy"
@@ -109,6 +117,7 @@ async function project() {
         <Alert v-if="failure" tone="danger">{{ failure }}</Alert>
         <Alert v-else-if="message" tone="success">{{ message }}</Alert>
         <QueryState
+          v-if="canSeeRuns"
           :loading="runs.isPending.value"
           :error="runs.error.value"
           @retry="runs.refetch()"
