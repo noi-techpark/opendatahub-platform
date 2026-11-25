@@ -1,0 +1,188 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[0].with.pageSize",
+      "line": 12,
+      "column": 17,
+      "message": "input \"pageSize\" takes an integer, but ${distribution.id} is a string"
+    },
+    {
+      "path": "steps[0].with.compareWith",
+      "line": 13,
+      "column": 20,
+      "message": "input \"compareWith\" takes a string, found a number"
+    },
+    {
+      "path": "steps[1].kind",
+      "line": 15,
+      "column": 11,
+      "message": "step type fetch.crawl is a builtin step, not go"
+    },
+    {
+      "path": "steps[2].with.records",
+      "line": 22,
+      "column": 16,
+      "message": "input \"records\" takes a file; give it a reference to a file output"
+    },
+    {
+      "path": "steps[2].with.descriptions",
+      "line": 23,
+      "column": 21,
+      "message": "input \"descriptions\" takes an object, but ${steps.fetch.outputs.changed} is a boolean"
+    },
+    {
+      "path": "steps[2].with.extra",
+      "line": 24,
+      "column": 7,
+      "message": "step type records.schema has no input \"extra\"; it has: descriptions, records"
+    },
+    {
+      "path": "steps[3]",
+      "line": 25,
+      "column": 5,
+      "message": "step type content.shapes needs input \"records\""
+    },
+    {
+      "path": "steps[3].outputs",
+      "line": 29,
+      "column": 7,
+      "message": "builtin steps take their outputs from the step registry; only scripts declare outputs"
+    },
+    {
+      "path": "steps[4]",
+      "line": 30,
+      "column": 5,
+      "message": "step type geo.ingest needs input \"version\""
+    },
+    {
+      "path": "steps[4].with.key",
+      "line": 34,
+      "column": 12,
+      "message": "only scalars can be interpolated into text; ${params.sources} is a list"
+    },
+    {
+      "path": "steps[5].uses",
+      "line": 38,
+      "column": 11,
+      "message": "unknown step type \"made.up\""
+    },
+    {
+      "path": "steps[6].uses",
+      "line": 41,
+      "column": 11,
+      "message": "uses \"NotAType\" is not a step type name like fetch.crawl"
+    },
+    {
+      "path": "steps[7]",
+      "line": 42,
+      "column": 5,
+      "message": "a script step declares its outputs"
+    },
+    {
+      "path": "steps[7].uses",
+      "line": 44,
+      "column": 11,
+      "message": "uses \"content.geometry@0\" pins revision \"0\"; it must be a positive integer"
+    },
+    {
+      "path": "steps[8].uses",
+      "line": 48,
+      "column": 11,
+      "message": "script content.geometry has no revision 9"
+    },
+    {
+      "path": "steps[8].outputs.stats.type",
+      "line": 51,
+      "column": 21,
+      "message": "type must be one of string, integer, number, boolean, list, object, file, found \"dictionary\""
+    },
+    {
+      "path": "steps[9].uses",
+      "line": 54,
+      "column": 11,
+      "message": "unknown script \"no.such-script\""
+    },
+    {
+      "path": "steps[10].with.required",
+      "line": 63,
+      "column": 7,
+      "message": "step type records.schema has no input \"required\"; it has: descriptions, records"
+    },
+    {
+      "path": "steps[10].with.required",
+      "line": 63,
+      "column": 17,
+      "message": "step geometry-old has no output \"missing\"; it has: features, stats"
+    },
+    {
+      "path": "steps[11].with.slice",
+      "line": 68,
+      "column": 14,
+      "message": "flow types owns the \"types\" slice and may not write the \"content\" slice; declare `slice: content` on the flow to write it"
+    },
+    {
+      "path": "steps[11].with.sourceVersion",
+      "line": 69,
+      "column": 22,
+      "message": "input \"sourceVersion\" takes a string, but ${steps.nameless-script.outputs.value} is an integer"
+    },
+    {
+      "path": "steps[11].with.warnings",
+      "line": 72,
+      "column": 17,
+      "message": "input \"warnings\" takes a list, found a mapping"
+    }
+  ],
+  "order": [
+    "fetch",
+    "records",
+    "schema",
+    "shapes",
+    "ingest",
+    "unknown-type",
+    "bad-name",
+    "geometry",
+    "geometry-old",
+    "nameless-script",
+    "counts",
+    "use-outputs"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "schema",
+      "via": "changed"
+    },
+    {
+      "from": "fetch",
+      "to": "ingest",
+      "via": "records"
+    },
+    {
+      "from": "fetch",
+      "to": "geometry",
+      "via": "records"
+    },
+    {
+      "from": "geometry-old",
+      "to": "counts",
+      "via": "features"
+    },
+    {
+      "from": "geometry-old",
+      "to": "counts",
+      "via": "missing"
+    },
+    {
+      "from": "geometry-old",
+      "to": "counts",
+      "via": "stats"
+    },
+    {
+      "from": "nameless-script",
+      "to": "use-outputs",
+      "via": "value"
+    }
+  ]
+}

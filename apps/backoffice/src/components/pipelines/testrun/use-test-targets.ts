@@ -1,0 +1,82 @@
+import { toValue, type MaybeRefOrGetter } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { catalog } from '../../../api/client.ts'
+import { result, retryRead } from '../../../api/result.ts'
+import { engine } from '../../../composables/use-engine.ts'
+
+export interface TestTarget {
+  id: string
+  title: string
+  // Why the target is offered: a binding for it alone, or a rule that matches it.
+  because: 'override' | 'dataset' | 'rule'
+}
+
+const live = ['beta', 'supported', 'deprecated'] as const
+const perRule = 50
+
+// The distributions a flow is bound to: the overrides name them, and each enabled rule, and each
+// enabled binding of one dataset, is asked of the catalog by its standard and nature. Which bindings win for a distribution is left to
+// the engine (`listDistributionFlows`), not worked out here.
+export function useTestTargets(
+  flow: MaybeRefOrGetter<string>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
+  return useQuery({
+    queryKey: ['engine', 'test-targets', flow] as const,
+    queryFn: async ({ signal }): Promise<TestTarget[]> => {
+      const bindings = result(
+        await engine.GET('/orchestrator/bindings', {
+          params: { query: { flow: toValue(flow) } },
+          signal,
+        }),
+      ).filter((binding) => binding.enabled && !binding.orphan)
+      const found = new Map<string, TestTarget>()
+      for (const binding of bindings)
+        if (binding.scope === 'distribution' && binding.distributionId)
+          found.set(binding.distributionId, {
+            id: binding.distributionId,
+            title: binding.distributionId,
+            because: 'override',
+          })
+      const rules = bindings.filter(
+        (binding) => binding.scope === 'rule' || binding.scope === 'dataset',
+      )
+      const lists = await Promise.all(
+        rules.map(async (rule) => ({
+          because:
+            rule.scope === 'dataset' ? ('dataset' as const) : ('rule' as const),
+          page: result(
+            await catalog.GET('/v1/distributions', {
+              params: {
+                query: {
+                  ...(rule.datasetId ? { datasetId: rule.datasetId } : {}),
+                  ...(rule.match?.standard
+                    ? { standard: [rule.match.standard] }
+                    : {}),
+                  ...(rule.match?.nature
+                    ? { nature: [rule.match.nature] }
+                    : {}),
+                  lifecycle: [...live],
+                  limit: perRule,
+                },
+              },
+              signal,
+            }),
+          ),
+        })),
+      )
+      for (const { because, page } of lists)
+        for (const item of page.items)
+          if (!found.has(item.id))
+            found.set(item.id, {
+              id: item.id,
+              title: item.title.en ?? item.id,
+              because,
+            })
+      return [...found.values()].sort((a, b) => a.id.localeCompare(b.id))
+    },
+    enabled: () => toValue(enabled),
+    retry: retryRead,
+    staleTime: 60_000,
+  })
+}

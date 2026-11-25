@@ -1,0 +1,8 @@
+format: 1
+name: catalog-target
+target: catalog
+steps:
+  - id: observe
+    kind: builtin
+    uses: timeseries.observe
+    with: {mode: "${dataset.id}"}

@@ -1,0 +1,36 @@
+format: 1
+name: projection
+description: Derive a dataset's fields from its distributions and their slices, and write them only when the inputs changed (ADR 0008).
+target: dataset
+on:
+  - afterRun: {flows: [content, timeseries, gtfs, netex, gbfs, gtfs-rt, siri]}
+concurrency: {runs: 8, steps: 2}
+steps:
+  # Admin reads as the projection identity. A retry reads again: the catalog may have changed since.
+  - id: inputs
+    kind: builtin
+    uses: catalog.projection-inputs
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+    timeoutSeconds: 300
+
+  # The input hash decides: equal to the current projection's, the run stops and writes nothing.
+  - id: project
+    kind: go
+    uses: projection.compute
+    with:
+      inputs: ${steps.inputs.outputs.inputs}
+      currentHash: ${steps.inputs.outputs.currentHash}
+    stopIf:
+      - {field: steps.project.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+    timeoutSeconds: 300
+    resources: {memoryMB: 512}
+
+  - id: write
+    kind: builtin
+    uses: catalog.projection
+    finally: true
+    with:
+      projection: ${steps.project.outputs.projection}
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+    timeoutSeconds: 300

@@ -1,0 +1,158 @@
+format: 1
+name: gbfs
+description: Read a GBFS source's feeds into entities, count them in SQL, let the gbfs.rules script decide facts and layers, tile the stations, record the source version and write the gbfs slice.
+target: distribution
+concurrency: {runs: 1, steps: 4}
+steps:
+  # Lists the feeds the catalog reads (the others are filtered here) from the discovery document.
+  - id: discover
+    kind: builtin
+    uses: gbfs.discover
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 300
+
+  # One download per feed. Each stores its snapshot and leaves the fetch slice to `record`, which
+  # writes the source's one version; a retry reuses the feeds that were fetched.
+  - id: feed
+    kind: builtin
+    uses: fetch.download
+    forEach: {items: "${steps.discover.outputs.feeds}", as: feed, maxParallel: 4, maxItems: 30}
+    with:
+      url: ${feed.url}
+      record: false
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 600
+
+  # Decodes every feed, whatever the GBFS version, into one entity file per type. No rule is
+  # applied: stations without a position or an id are written as they are.
+  - id: read
+    kind: go
+    uses: gbfs.read
+    with:
+      feeds: ${steps.discover.outputs.feeds}
+      snapshots: ${steps.feed.outputs.snapshot}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+
+  # The stations the map can draw, named as the tile properties are (backend/internal/geo/README.md).
+  - id: layer
+    kind: go
+    uses: query.sql
+    with:
+      inputs: {stations: "${steps.read.outputs.stations}"}
+      columns:
+        stations: {station_id: VARCHAR, name: VARCHAR, name_it: VARCHAR, name_de: VARCHAR, lon: DOUBLE, lat: DOUBLE, address: VARCHAR, region_id: VARCHAR, capacity: DOUBLE, is_virtual_station: BOOLEAN}
+      sql: |
+        SELECT station_id AS id, name AS title, name_it AS title_it, name_de AS title_de,
+               CASE WHEN coalesce(is_virtual_station, false) THEN 'virtual station' ELSE 'station' END AS kind,
+               address, region_id, capacity, lon, lat
+        FROM stations
+        WHERE station_id <> '' AND lon BETWEEN -180 AND 180 AND lat BETWEEN -90 AND 90
+      memoryMB: 256
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+
+  # Counts the stations and what station_status reports; a status naming a station that
+  # station_information lacks is counted when the source lists stations at all.
+  - id: counts
+    kind: go
+    uses: query.sql
+    with:
+      inputs:
+        stations: ${steps.read.outputs.stations}
+        station_status: ${steps.read.outputs.station_status}
+      columns:
+        stations: {station_id: VARCHAR}
+        station_status: {station_id: VARCHAR, num_vehicles_available: BIGINT, num_docks_available: BIGINT}
+      sql: |
+        SELECT
+          (SELECT count(*) FROM stations)::INTEGER AS stations,
+          (SELECT count(*) FROM station_status)::INTEGER AS statuses,
+          (SELECT coalesce(sum(num_vehicles_available), 0) FROM station_status)::BIGINT AS vehicles,
+          (SELECT coalesce(sum(num_docks_available), 0) FROM station_status)::BIGINT AS docks,
+          (SELECT count(*) FROM station_status s
+            WHERE EXISTS (SELECT 1 FROM stations)
+              AND NOT EXISTS (SELECT 1 FROM stations i WHERE i.station_id = s.station_id))::INTEGER AS orphans
+      memoryMB: 256
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+
+  # What only GBFS sources know: the facts, what is wrong with the feed, and that stations are the
+  # one layer.
+  - id: rules
+    kind: script
+    uses: gbfs.rules
+    with:
+      feeds: ${steps.discover.outputs.feeds}
+      version: ${steps.discover.outputs.version}
+      counts: ${steps.counts.outputs.row}
+      located: ${steps.layer.outputs.rowCount}
+    outputs:
+      layers: {type: list, description: "The layers geo.features builds."}
+      facts: {type: list, description: "The version, feeds, stations and availability facts."}
+      warnings: {type: list, description: "Defects of the feed; any makes the slice partial."}
+      recordCount: {type: integer, description: "Stations in station_information."}
+    timeoutSeconds: 300
+    resources: {memoryMB: 256, cpuSeconds: 60}
+
+  - id: features
+    kind: go
+    uses: geo.features
+    with:
+      entities: {stations: "${steps.layer.outputs.result}"}
+      layers: ${steps.rules.outputs.layers}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 600
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.features.outputs.features}"}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 600
+  # Realtime geometry is measured above and never tiled.
+  - id: tiles
+    kind: builtin
+    uses: geo.ingest
+    when:
+      - {field: distribution.nature, notIn: [realtime]}
+      - {field: steps.features.outputs.featureCount, greaterThan: 0}
+    with:
+      version: ${run.id}
+      features: ${steps.features.outputs.features}
+    retry: {maxAttempts: 2, backoffSeconds: 30}
+    timeoutSeconds: 1800
+
+  # Writes the fetch slice: one source version for the discovery document and every feed, or the
+  # failure of the run, keeping the last known version. Nothing when the run was stopped.
+  - id: record
+    kind: builtin
+    uses: fetch.record
+    finally: true
+    with:
+      versions:
+        - ${steps.discover.outputs.discoveryVersion}
+        - ${steps.feed.outputs.sourceVersion}
+    retry: {maxAttempts: 3, backoffSeconds: 30}
+
+  # Records the run in the gbfs slice: ok or partial on success, failed with the error otherwise.
+  # GBFS has a spec, so no schema is written (ADR 0005).
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    after: [record]
+    with:
+      slice: gbfs
+      sourceVersion: ${steps.record.outputs.sourceVersion}
+      recordCount: ${steps.rules.outputs.recordCount}
+      facts: ${steps.rules.outputs.facts}
+      geometry: ${steps.summary.outputs.geometry}
+      preview: ${steps.tiles.outputs.preview}
+      warnings:
+        - ${steps.discover.outputs.warnings}
+        - ${steps.rules.outputs.warnings}
+        - ${steps.tiles.outputs.warnings}
+    retry: {maxAttempts: 3, backoffSeconds: 30}

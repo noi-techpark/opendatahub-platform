@@ -174,13 +174,47 @@ services:
       timeout: 3s
       retries: 10
 
+  backoffice:
+    image: opendatahub-backoffice:platform-local
+    build:
+      context: ../..
+      dockerfile: deploy/app.Dockerfile
+      args:
+        APP: backoffice
+      additional_contexts:
+        design: ${DESIGN_SRC:-../../../opendatahub-design}
+    environment:
+      OPENDATAHUB_ENVIRONMENT: local
+      OPENDATAHUB_CATALOG_API_URL: http://catalog.localhost:8800
+      OPENDATAHUB_IAM_URL: http://account.localhost:8800
+      OPENDATAHUB_KEYCLOAK_URL: http://auth.localhost:8800/auth
+      OPENDATAHUB_KEYCLOAK_REALM: noi
+      OPENDATAHUB_KEYCLOAK_CLIENT_ID: opendatahub-backoffice
+      OPENDATAHUB_DISCOVERY_URL: http://discovery.localhost:8800
+      OPENDATAHUB_CONSOLE_URL: http://console.localhost:8800
+      OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
+      # Tool icons are served from the tools' own hosts.
+      OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /srv/runtime:uid=1000,gid=1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8080/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   front:
     image: docker.io/library/nginx:1.27-alpine
     ports:
       - '127.0.0.1:8800:8800'
     volumes:
       - ./front/nginx.conf:/etc/nginx/nginx.conf:ro,z
-      - ./front/placeholder.html:/usr/share/nginx/html/placeholder.html:ro,z
     networks:
       default:
         # Containers reach the browser-facing names, for instance Keycloak's

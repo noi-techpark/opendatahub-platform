@@ -1,0 +1,38 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "params.base",
+      "line": 5,
+      "column": 9,
+      "message": "YAML anchors are not allowed"
+    },
+    {
+      "path": "params.copy",
+      "line": 6,
+      "column": 9,
+      "message": "YAML aliases are not allowed"
+    },
+    {
+      "path": "params.copy",
+      "line": 6,
+      "column": 9,
+      "message": "expected a mapping, found null"
+    },
+    {
+      "path": "params.copy",
+      "line": 6,
+      "column": 9,
+      "message": "missing required field \"type\""
+    },
+    {
+      "path": "steps[0].with.url",
+      "line": 11,
+      "column": 17,
+      "message": "YAML anchors are not allowed"
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

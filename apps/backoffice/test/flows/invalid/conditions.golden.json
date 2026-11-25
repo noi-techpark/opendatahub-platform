@@ -1,0 +1,110 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[0].when[0]",
+      "line": 12,
+      "column": 9,
+      "message": "a condition has exactly one operator, found equals and notEquals"
+    },
+    {
+      "path": "steps[0].when[1]",
+      "line": 13,
+      "column": 9,
+      "message": "a condition needs one operator: equals, notEquals, in, notIn, exists, greaterThan, lessThan"
+    },
+    {
+      "path": "steps[0].when[2].equals",
+      "line": 14,
+      "column": 46,
+      "message": "equals cannot compare with null; use exists"
+    },
+    {
+      "path": "steps[0].when[3].greaterThan",
+      "line": 15,
+      "column": 51,
+      "message": "greaterThan compares numbers, but distribution.nature is a string"
+    },
+    {
+      "path": "steps[0].when[4].in",
+      "line": 16,
+      "column": 35,
+      "message": "in must be a list, found a number"
+    },
+    {
+      "path": "steps[0].when[5].equals",
+      "line": 17,
+      "column": 39,
+      "message": "the field is an integer, but the value is a string"
+    },
+    {
+      "path": "steps[0].when[7].field",
+      "line": 19,
+      "column": 17,
+      "message": "param \"nothing\" is not declared"
+    },
+    {
+      "path": "steps[0].when[8].equals",
+      "line": 20,
+      "column": 36,
+      "message": "conditions compare with literal values; references are not allowed here"
+    },
+    {
+      "path": "steps[0].when[9].field",
+      "line": 21,
+      "column": 17,
+      "message": "${steps.fetch}: a step output is written steps.\u003cid\u003e.outputs.\u003cname\u003e"
+    },
+    {
+      "path": "steps[0].when[10].field",
+      "line": 22,
+      "column": 17,
+      "message": "\"bad field\" is not a valid reference path"
+    },
+    {
+      "path": "steps[0].when[11]",
+      "line": 23,
+      "column": 9,
+      "message": "missing required field \"field\""
+    },
+    {
+      "path": "steps[0].stopIf[1].equals",
+      "line": 26,
+      "column": 54,
+      "message": "the field is a file, but the value is a string"
+    },
+    {
+      "path": "steps[0].stopIf[2].exists",
+      "line": 27,
+      "column": 60,
+      "message": "exists must be true or false, found a string"
+    },
+    {
+      "path": "steps[0].stopIf[3].greaterThan",
+      "line": 28,
+      "column": 60,
+      "message": "greaterThan must be a number, found a string"
+    },
+    {
+      "path": "steps[0].stopIf[4].notIn[1]",
+      "line": 29,
+      "column": 43,
+      "message": "the field is a string, but the value is a number"
+    },
+    {
+      "path": "steps[0].stopIf[5].in[1]",
+      "line": 30,
+      "column": 40,
+      "message": "in cannot compare with null; use exists"
+    },
+    {
+      "path": "steps[0].stopIf[5].in[1]",
+      "line": 30,
+      "column": 40,
+      "message": "the field is a string, but the value is null"
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

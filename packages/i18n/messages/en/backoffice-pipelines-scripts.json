@@ -1,0 +1,228 @@
+{
+  "scriptEditor": {
+    "editTitle": "Edit {name}",
+    "descriptionNew": "Scripts compute inside flows; builtin steps do the writing.",
+    "descriptionExisting": "Store a new revision of the script.",
+    "viewScript": "View script",
+    "readOnly": "You can read this script. Storing and activating revisions needs the {role} role.",
+    "tabs": {
+      "label": "Script sections",
+      "source": "Source",
+      "revisions": "Revisions"
+    },
+    "stale": {
+      "title": "Someone stored a newer revision",
+      "body": "Revision {revision} was stored by {author} while you were editing revision {base}. Nothing of yours was lost.",
+      "reapply": "Reload and reapply my edits",
+      "takeNewer": "Discard my edits and load revision {revision}"
+    },
+    "failure": {
+      "title": "The script was not stored",
+      "marked": "The lines are marked in the editor."
+    },
+    "name": {
+      "label": "Name",
+      "hint": "Dotted lower-case segments, such as content.geometry. It cannot change later.",
+      "invalid": "Use dotted lower-case segments such as content.geometry (letters, digits and hyphens)."
+    },
+    "source": {
+      "heading": "Source",
+      "fromRevision": "From revision {revision}",
+      "notStored": "Not stored yet",
+      "unsaved": "Unsaved changes",
+      "find": "Find",
+      "showChanges": "Show changes",
+      "hideChanges": "Hide changes",
+      "discard": "Discard changes",
+      "label": "Python source of {name}",
+      "labelNew": "Python source of the new script",
+      "helpFind": "Ctrl+F finds and Ctrl+Space completes ctx. members.",
+      "helpSave": "Ctrl+S goes to the message for the revision.",
+      "helpLeave": "Press Escape, then Tab, to leave the editor with the keyboard.",
+      "changesHeading": "Your changes",
+      "template": "Template",
+      "yourEdit": "Your edit",
+      "revision": "Revision {revision}"
+    },
+    "store": {
+      "label": "Store a revision",
+      "message": "What changed",
+      "messageHint": "Kept with the revision.",
+      "messageRequired": "Say why it changed.",
+      "submit": "Store revision",
+      "storing": "Storing…",
+      "activate": "Activate revision {revision}…",
+      "pending": "Revision {revision} is stored but not active; runs still use revision {active}.",
+      "noneActive": "none"
+    },
+    "leave": "Leave this page and lose the changes you have not stored?",
+    "notice": {
+      "restored": "The source of revision {revision} is in the editor. Save it as a new revision to use it again.",
+      "stored": "Stored revision {revision}. It is not active yet.",
+      "unchanged": "Nothing stored: the source equals revision {revision}.",
+      "reapplied": "Your edits were reapplied on revision {revision}. Review the changes, then save.",
+      "overlap": "Your edits touch the same lines as revision {revision}. Your text replaces it as it stands; review the changes before saving.",
+      "noRevision": "Script {name} has no revision."
+    },
+    "activate": {
+      "message": "Activate revision {revision}",
+      "titleActivate": "Activate revision {revision} of {script}?",
+      "titleRollback": "Roll {script} back to revision {revision}?",
+      "doneTitle": "Revision {revision} of {script} is active",
+      "doneBody": "Every run that starts from now on uses it, unless its step or its binding names another revision.",
+      "effectReplace": "Runs that start from now on use revision {revision} instead of revision {active}.",
+      "effectFirst": "Runs that start from now on use revision {revision}.",
+      "effectKept": "Runs already started keep the revision they recorded. A step that names {pinned} and a binding that pins the script keep theirs.",
+      "why": "Why",
+      "whyHint": "Kept in the activation history.",
+      "confirmActivate": "Activate",
+      "confirmRollback": "Roll back",
+      "working": "Working…",
+      "cancel": "Cancel",
+      "close": "Close"
+    },
+    "revisions": {
+      "caption": "Revisions of {name}, newest first",
+      "empty": "No revision is stored yet.",
+      "revision": "Revision",
+      "message": "Why it changed",
+      "author": "Stored by",
+      "created": "Stored",
+      "actions": "Actions",
+      "active": "Active",
+      "compare": "Compare",
+      "compareLabel": "Compare revision {revision} with the one before it",
+      "load": "Load in editor",
+      "loadLabel": "Load in editor, revision {revision}",
+      "activate": "Activate",
+      "activateLabel": "Activate revision {revision}",
+      "older": "Show older revisions",
+      "compareHeading": "Compare two revisions",
+      "from": "Older",
+      "to": "Newer",
+      "choose": "Choose a revision",
+      "option": "Revision {revision}: {message}",
+      "chooseTwo": "Choose two different revisions, or use Compare in a row."
+    }
+  },
+  "scriptCode": {
+    "name": {
+      "shape": "Use lower-case words joined by hyphens, with dots between parts, such as content.geometry.",
+      "taken": "A script named {name} already exists."
+    },
+    "problem": {
+      "line": "Line {line}",
+      "lineColumn": "Line {line}, column {column}",
+      "described": "{where}: {message}"
+    },
+    "diff": {
+      "unified": "{modified} compared with {original}. Removed lines show in red, added lines in green.",
+      "unifiedLabel": "{modified}, with the changes from {original}"
+    },
+    "phrases": {
+      "find": "Find",
+      "replace": "Replace",
+      "next": "next",
+      "previous": "previous",
+      "all": "all",
+      "matchCase": "match case",
+      "regexp": "regexp",
+      "byWord": "by word",
+      "replaceOne": "replace",
+      "replaceAll": "replace all",
+      "close": "close",
+      "goToLine": "Go to line",
+      "go": "go",
+      "currentMatch": "current match",
+      "onLine": "on line",
+      "replacedMatches": "replaced $ matches",
+      "replacedMatch": "replaced match on line $",
+      "diagnostics": "Diagnostics",
+      "noDiagnostics": "No diagnostics",
+      "completions": "Completions",
+      "controlCharacter": "Control character",
+      "unchangedLines": "$ unchanged lines",
+      "foldedCode": "folded code",
+      "to": "to",
+      "unfold": "unfold",
+      "selectionDeleted": "Selection deleted"
+    },
+    "sdk": {
+      "skeleton": {
+        "detail": "script skeleton",
+        "info": "A script with the step entry point."
+      },
+      "decorator": "Marks the entry point of a script: {entry}.",
+      "imports": {
+        "step": "Decorator of the entry point: {entry}.",
+        "Context": "The type of the ctx argument.",
+        "InputFile": "A downloaded file input.",
+        "OutputFile": "The handle of a file output.",
+        "OutputError": "Raised when an output is invalid.",
+        "Run": "The type of ctx.run.",
+        "Target": "The type of ctx.target."
+      },
+      "context": {
+        "inputs": "Typed access to the step inputs.",
+        "params": "The flow params as bound for this run, read-only.",
+        "outputs": "Sets the declared outputs.",
+        "target": "The distribution and dataset of the run.",
+        "run": "Run, step, attempt and mode.",
+        "log": "Structured logging, masked before it leaves.",
+        "metrics": "Counters and gauges.",
+        "span": "Opens an OpenTelemetry span: {usage}.",
+        "progress": "Reports progress, throttled to one frame a second.",
+        "traced": "Decorator: runs the function inside a span named after it.",
+        "ndjson": "Streams JSON lines: iterate to read, .write(obj) to write.",
+        "geojsonseq": "Streams a GeoJSON text sequence: iterate to read, .write(obj) to write."
+      },
+      "inputs": {
+        "get": "The input as it is. A KeyError names a missing input without default.",
+        "str": "A text input; a wrong type raises TypeError.",
+        "int": "A whole number input.",
+        "float": "A number input.",
+        "bool": "A yes/no input.",
+        "list": "A list input.",
+        "dict": "An object input.",
+        "file": "A file input: path, size, sha256, lines, media_type and open().",
+        "files": "The files of a list input; a missing item is None.",
+        "open": "Opens a file input for reading, streaming; inputs are read-only.",
+        "names": "The names of the inputs given."
+      },
+      "outputs": {
+        "set": "Sets a declared value output. An undeclared name raises at once.",
+        "file": "Declares a file output and returns a handle with .path and .open(). The file is uploaded when the script ends.",
+        "isSet": "Whether the output has a value or a file already."
+      },
+      "log": {
+        "debug": "A debug line, tagged with run, step and span.",
+        "info": "An info line, tagged with run, step and span.",
+        "warn": "A warning line, tagged with run, step and span.",
+        "error": "An error line, tagged with run, step and span."
+      },
+      "metrics": {
+        "count": "Adds to a counter; it shows on the step run.",
+        "gauge": "Sets a gauge; it shows on the step run.",
+        "asOutput": "Makes the counters an object output, so a writer step can put them in facts."
+      },
+      "target": {
+        "distributionId": "The distribution of the run.",
+        "datasetId": "The dataset of the run.",
+        "accessUrl": "accessURL of the distribution.",
+        "standard": "Standard of the distribution.",
+        "nature": "static, realtime or archive."
+      },
+      "run": {
+        "id": "The run id (UUIDv7).",
+        "stepId": "The id of this step in the flow.",
+        "flow": "The flow name.",
+        "revision": "The flow revision the run started with.",
+        "attempt": "Attempt number, from 1.",
+        "item": "Position of the entry in a forEach step, from 0; None in any other step.",
+        "mode": "normal, dry-run or the mode of a test run.",
+        "traceId": "The OpenTelemetry trace id.",
+        "dryRun": "True in a dry run, where nothing is written."
+      }
+    }
+  }
+}

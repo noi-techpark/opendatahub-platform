@@ -1,0 +1,14 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "slice",
+      "line": 4,
+      "column": 8,
+      "message": "slice must be one of archive, content, gbfs, gtfs, gtfs-rt, netex, siri, timeseries, found a list"
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

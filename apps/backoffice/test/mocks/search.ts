@@ -1,0 +1,192 @@
+import type {
+  Area,
+  DatasetPage,
+  DatasetSummary,
+  FacetValue,
+  Facets,
+  SearchRequest,
+} from '../../src/api/types.ts'
+
+type Key = keyof Facets
+const listKeys = [
+  'category',
+  'tag',
+  'license',
+  'owner',
+  'standard',
+  'mediaType',
+  'nature',
+  'lifecycle',
+  'timeseries',
+] as const
+
+type Row = DatasetSummary & {
+  mediaTypes: string[]
+  timeseries: string[]
+}
+
+function valuesOf(row: Row, key: Key): string[] {
+  switch (key) {
+    case 'category':
+      return row.categories
+    case 'tag':
+      return row.tags
+    case 'license':
+      return row.licenses
+    case 'owner':
+      return row.owners
+    case 'standard':
+      return row.standards
+    case 'mediaType':
+      return row.mediaTypes
+    case 'nature':
+      return row.natures
+    case 'lifecycle':
+      return row.lifecycle ? [row.lifecycle] : []
+    case 'geospatial':
+      return [String(row.bbox !== undefined)]
+    case 'timeseries':
+      return row.timeseries
+    case 'closed':
+      return [String(row.closed)]
+  }
+}
+
+function areaBox(area: Area) {
+  const polygons =
+    area.type === 'Polygon' ? [area.coordinates] : area.coordinates
+  const points = polygons.flat(2)
+  return [
+    Math.min(...points.map((point) => point[0]!)),
+    Math.min(...points.map((point) => point[1]!)),
+    Math.max(...points.map((point) => point[0]!)),
+    Math.max(...points.map((point) => point[1]!)),
+  ]
+}
+
+function overlap(a: number[], b: number[]) {
+  const west = Math.max(a[0]!, b[0]!)
+  const south = Math.max(a[1]!, b[1]!)
+  const east = Math.min(a[2]!, b[2]!)
+  const north = Math.min(a[3]!, b[3]!)
+  if (west >= east || south >= north) return 0
+  const area = (box: number[]) => (box[2]! - box[0]!) * (box[3]! - box[1]!)
+  return ((east - west) * (north - south)) / area(a)
+}
+
+function temporalOverlaps(row: Row, interval: string) {
+  if (!row.temporal) return false
+  const [from, to] = interval.split('/')
+  const start = row.temporal.start ?? '0000'
+  const end = row.temporal.end ?? '9999'
+  if (from && from !== '..' && end < from) return false
+  if (to && to !== '..' && start > `${to}T23:59:59Z`) return false
+  return true
+}
+
+function matches(row: Row, request: SearchRequest, skip?: Key) {
+  if (request.q) {
+    const needle = request.q.toLowerCase()
+    const haystack = [
+      ...Object.values(row.detail).flatMap((text) => [
+        text?.title,
+        text?.description,
+      ]),
+      ...row.tags,
+    ]
+      .join(' ')
+      .toLowerCase()
+    if (!needle.split(/\s+/).every((word) => haystack.includes(word)))
+      return false
+  }
+  for (const key of listKeys) {
+    if (key === skip) continue
+    const wanted = request[key] as string[] | undefined
+    if (
+      wanted?.length &&
+      !valuesOf(row, key).some((value) => wanted.includes(value))
+    )
+      return false
+  }
+  if (skip !== 'closed' && request.closed !== undefined) {
+    if (request.closed !== row.closed) return false
+  }
+  if (skip !== 'geospatial' && request.geospatial !== undefined) {
+    if (request.geospatial !== (row.bbox !== undefined)) return false
+  }
+  if (request.temporal && !temporalOverlaps(row, request.temporal)) return false
+  if (request.shape) {
+    if (!row.bbox) return false
+    if (overlap(areaBox(request.shape), row.bbox) === 0) return false
+  }
+  return true
+}
+
+function countFacet(
+  rows: Row[],
+  request: SearchRequest,
+  key: Key,
+): FacetValue[] {
+  const counts = new Map<string, number>()
+  for (const row of rows) {
+    if (!matches(row, request, key)) continue
+    for (const value of valuesOf(row, key))
+      counts.set(value, (counts.get(value) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([value, count]) => ({ value, count }))
+}
+
+export function searchRows(rows: Row[], request: SearchRequest): DatasetPage {
+  let found = rows.filter((row) => matches(row, request))
+  if (request.shape) {
+    const shapeBox = areaBox(request.shape)
+    found = found
+      .map((row) => ({
+        ...row,
+        shapeCoverage: Number(overlap(shapeBox, row.bbox!).toFixed(2)),
+      }))
+      .sort(
+        (a, b) => b.shapeCoverage - a.shapeCoverage || a.id.localeCompare(b.id),
+      )
+  }
+  if (request.sort === 'modified') {
+    found = [...found].sort(
+      (a, b) =>
+        (b.modified ?? '').localeCompare(a.modified ?? '') ||
+        a.id.localeCompare(b.id),
+    )
+  } else if (request.sort === 'title') {
+    const lang = request.lang ?? 'en'
+    const title = (row: Row) =>
+      (row.detail[lang]?.title ?? row.detail.en.title).toLowerCase()
+    found = [...found].sort(
+      (a, b) => title(a).localeCompare(title(b)) || a.id.localeCompare(b.id),
+    )
+  }
+  const offset = Number(request.cursor ?? 0)
+  const limit = request.limit ?? 50
+  const facets = Object.fromEntries(
+    [...listKeys, 'closed' as const, 'geospatial' as const].map((key) => [
+      key,
+      countFacet(rows, request, key),
+    ]),
+  ) as unknown as Facets
+  const items = found.slice(offset, offset + limit).map((row) => {
+    const summary: DatasetSummary & Partial<Row> = { ...row }
+    delete summary.mediaTypes
+    delete summary.timeseries
+    return summary as DatasetSummary
+  })
+  return {
+    items,
+    facets,
+    total: found.length,
+    ...(offset + limit < found.length
+      ? { nextCursor: String(offset + limit) }
+      : {}),
+  }
+}
+
+export type SearchRow = Row

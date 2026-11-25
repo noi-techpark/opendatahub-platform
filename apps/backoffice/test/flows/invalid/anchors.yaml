@@ -1,0 +1,11 @@
+format: 1
+name: anchors
+target: distribution
+params:
+  base: &base {type: string, default: x}
+  copy: *base
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with: {url: &url "${distribution.accessURL}"}

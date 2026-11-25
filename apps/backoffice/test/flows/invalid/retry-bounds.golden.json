@@ -1,0 +1,20 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[0].retry.maxAttempts",
+      "line": 9,
+      "column": 26,
+      "message": "maxAttempts must be between 1 and 10, found 2147483647"
+    },
+    {
+      "path": "steps[0].retry.backoffSeconds",
+      "line": 9,
+      "column": 54,
+      "message": "backoffSeconds must be between 0 and 86400, found 2147483647"
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

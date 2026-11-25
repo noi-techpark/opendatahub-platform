@@ -1,0 +1,14 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "name",
+      "line": 2,
+      "column": 7,
+      "message": "name \"another-name\" must match the flow's name \"name-mismatch\""
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

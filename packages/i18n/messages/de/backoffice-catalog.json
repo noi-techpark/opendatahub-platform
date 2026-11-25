@@ -1,0 +1,258 @@
+{
+  "navigationLabel": "Katalogbereiche",
+  "openPublicPage": "Öffentliche Seite öffnen",
+  "sections": {
+    "datasets": "Datensätze",
+    "distributions": "Distributionen",
+    "dataServices": "Datendienste",
+    "tools": "Werkzeuge",
+    "timeseries": "Zeitreihenindex"
+  },
+  "standards": {
+    "opendatahub-content": "OpenDataHub content",
+    "opendatahub-timeseries": "OpenDataHub timeseries",
+    "gtfs": "GTFS",
+    "gtfs-rt": "GTFS-RT",
+    "siri": "SIRI",
+    "netex": "NeTEx",
+    "gbfs": "GBFS"
+  },
+  "natures": {
+    "static": "Statisch",
+    "realtime": "Echtzeit",
+    "archive": "Archiv"
+  },
+  "lifecycles": {
+    "beta": "Beta",
+    "supported": "Unterstützt",
+    "deprecated": "Veraltet",
+    "retired": "Eingestellt"
+  },
+  "health": {
+    "reachable": "Erreichbar",
+    "unreachable": "Nicht erreichbar",
+    "unknown": "Noch nicht geprüft"
+  },
+  "enhancement": {
+    "ok": "OK",
+    "partial": "Teilweise",
+    "failed": "Fehlgeschlagen"
+  },
+  "categories": {
+    "mobility": "Mobilität",
+    "tourism": "Tourismus",
+    "environment": "Umwelt",
+    "agriculture": "Landwirtschaft",
+    "municipality": "Gemeinde"
+  },
+  "validation": {
+    "required": "Erforderlich.",
+    "httpUrl": "Geben Sie eine http- oder https-URL ein.",
+    "englishTitle": "Ein englischer Titel ist erforderlich.",
+    "descriptionNeedsTitle": "Eine Beschreibung braucht einen Titel.",
+    "maxLength": "Höchstens {max} Zeichen.",
+    "slug": "Verwenden Sie einen Slug in Kebab-Case, zum Beispiel {example}.",
+    "reservedId": "Die ID {id} ist reserviert.",
+    "categoriesRequired": "Wählen Sie mindestens eine Kategorie.",
+    "tagsNotSlugs": "Tags müssen Slugs sein: {tags}",
+    "datasetRequired": "Wählen Sie den Datensatz, zu dem diese Distribution gehört.",
+    "distributionId": "Verwenden Sie die Datensatz-ID, einen Punkt und einen Slug, zum Beispiel {example}.",
+    "idPrefix": "Die ID muss mit {prefix} beginnen",
+    "providersRequired": "Fügen Sie mindestens einen Anbieter hinzu.",
+    "providerDuplicate": "Ein anderer Anbieter hat diesen Namen.",
+    "accessRequest": "Geben Sie eine https-URL oder eine mailto:-Adresse ein.",
+    "notDatasetIds": "Keine Datensatz-ID: {ids}",
+    "templateNeeds": "Fügen Sie {placeholder} ein oder lassen Sie das Feld leer.",
+    "templatePlaceholders": "Nur {placeholders} sind Platzhalter.",
+    "templateUrl": "Die Vorlage muss eine http- oder https-URL sein."
+  },
+  "datasets": {
+    "title": "Datensätze",
+    "newTitle": "Neuer Datensatz",
+    "editTitle": "Datensatz bearbeiten",
+    "description": "Datensätze registrieren und ihre Texte und Tags bearbeiten.",
+    "new": "Neuer Datensatz",
+    "filter": "Datensätze filtern",
+    "searchPlaceholder": "Datensätze suchen",
+    "searchLabel": "Datensätze suchen",
+    "empty": "Kein Datensatz passt.",
+    "columns": {
+      "dataset": "Datensatz",
+      "standards": "Standards",
+      "natures": "Arten",
+      "providers": "Anbieter"
+    },
+    "sections": {
+      "identity": "Identität",
+      "texts": "Texte",
+      "classification": "Klassifizierung",
+      "distributions": "Distributionen"
+    },
+    "intro": "Nur eigene Felder. Anbieter, Lizenzen, Abdeckung und Zeitraum stammen über die Projektion aus den Distributionen und können hier nicht bearbeitet werden.",
+    "fields": {
+      "id": "ID",
+      "aliases": "Aliase",
+      "categories": "Kategorien",
+      "tags": "Tags"
+    },
+    "hints": {
+      "id": "Slug in Kebab-Case, nach dem Anlegen dauerhaft.",
+      "aliases": "Frühere Kennungen, die weiterhin aufgelöst werden, etwa UUIDs aus /v1/MetaData. Eine pro Zeile.",
+      "texts": "Titel und Beschreibung in jeder Sprache, in der der Datensatz dokumentiert ist.",
+      "categories": "Die obersten Bereiche des Datensatzes, mindestens einer; die öffentliche Suche filtert danach.",
+      "tags": "Sprachneutrale Slugs, die den Datensatz klassifizieren, etwa transport oder tourism. Einer pro Zeile."
+    },
+    "noDistribution": "Noch keine Distribution.",
+    "addDistribution": "Distribution hinzufügen"
+  },
+  "distributions": {
+    "title": "Distributionen",
+    "newTitle": "Neue Distribution",
+    "editTitle": "Distribution bearbeiten",
+    "description": "Jeder Feed mit Format, Lebenszyklus und Erreichbarkeit.",
+    "new": "Neue Distribution",
+    "datasetFilter": "Datensatz-ID",
+    "allDatasets": "Alle Datensätze",
+    "filter": "Filtern",
+    "empty": "Keine Distribution passt.",
+    "closed": "Geschlossen",
+    "columns": {
+      "distribution": "Distribution",
+      "format": "Format",
+      "state": "Status",
+      "health": "Zustand"
+    },
+    "sections": {
+      "identity": "Identität",
+      "texts": "Texte",
+      "providers": "Anbieter",
+      "format": "Format",
+      "access": "Zugang"
+    },
+    "intro": "Fakten, Abdeckung, Schema, Prüfungen und Archivdateien werden von den Pipelines geschrieben. Eine Distribution wird über ihren Lebenszyklus eingestellt, nie gelöscht.",
+    "fields": {
+      "dataset": "Datensatz",
+      "id": "ID",
+      "standard": "Standard",
+      "version": "Version",
+      "entity": "Entität",
+      "mediaType": "Medientyp",
+      "nature": "Art",
+      "lifecycle": "Lebenszyklus",
+      "accessURL": "Zugriffs-URL",
+      "servedBy": "Bereitgestellt von"
+    },
+    "hints": {
+      "id": "Die Datensatz-ID, ein Punkt und ein Slug, zum Beispiel parking-stations.inventory.",
+      "providers": "Jede Organisation, deren Daten dieser Endpunkt liefert, in der Reihenfolge, in der die öffentliche Seite sie aufführt. Namen sind eindeutig.",
+      "entity": "Stationstyp, Inhaltstyp oder GTFS-RT-Entität.",
+      "accessURL": "Die eine URL, mit der Nutzer die Daten abrufen: der Endpunkt selbst oder die Datei, etwa das GTFS-Zip. Die Distribution eines kuratierten Datensatzes kann ihren Filter tragen."
+    },
+    "noService": "Keiner"
+  },
+  "providers": {
+    "caption": "Anbieter, in der Reihenfolge der öffentlichen Seite",
+    "orderAndRemoval": "Reihenfolge und Entfernen",
+    "unnamed": "Anbieter {number}",
+    "moveUp": "{name} nach oben verschieben",
+    "moveDown": "{name} nach unten verschieben",
+    "remove": "{name} entfernen",
+    "add": "Anbieter hinzufügen",
+    "columns": {
+      "name": {
+        "label": "Name",
+        "cell": "Name von Anbieter {number}",
+        "hint": "die Organisation, der die Daten gehören und die sie veröffentlicht; eindeutig."
+      },
+      "technicalProvider": {
+        "label": "Technischer Anbieter",
+        "cell": "Technischer Anbieter von Anbieter {number}",
+        "hint": "wer die ausliefernde Infrastruktur betreibt, falls abweichend."
+      },
+      "license": {
+        "label": "Lizenz",
+        "cell": "Lizenz von Anbieter {number}",
+        "hint": "eine SPDX-ID wie CC0-1.0 oder eine Lizenz-URI; leer, wenn es keine gibt."
+      },
+      "closed": {
+        "label": "Geschlossen",
+        "cell": "Geschlossene Daten von Anbieter {number}",
+        "hint": "der Zugang ist beschränkt; die Daten werden nur mit Zugangsdaten geliefert."
+      },
+      "accessRequest": {
+        "label": "Zugang anfragen",
+        "cell": "Zugang anfragen bei Anbieter {number}",
+        "hint": "eine https-Seite oder eine mailto:-Adresse, bei der der Zugang angefragt werden kann."
+      }
+    }
+  },
+  "dataServices": {
+    "title": "Datendienste",
+    "newTitle": "Neuer Datendienst",
+    "editTitle": "Datendienst bearbeiten",
+    "description": "APIs, die Datensätze bereitstellen.",
+    "new": "Neuer Datendienst",
+    "empty": "Noch kein Datendienst.",
+    "serves": "Bereitgestellte Datensätze: {count}",
+    "sections": {
+      "identity": "Identität",
+      "texts": "Texte",
+      "endpoint": "Endpunkt"
+    },
+    "fields": {
+      "id": "ID",
+      "endpointURL": "Endpunkt-URL",
+      "endpointDescription": "Endpunktbeschreibung",
+      "servesDatasets": "Stellt Datensätze bereit"
+    },
+    "hints": {
+      "endpointURL": "Stamm-URL der API.",
+      "endpointDescription": "URL des OpenAPI-Dokuments der API.",
+      "servesDatasets": "Datensatz-IDs, eine pro Zeile."
+    }
+  },
+  "tools": {
+    "title": "Verbundene Werkzeuge",
+    "newTitle": "Neues verbundenes Werkzeug",
+    "editTitle": "Werkzeug bearbeiten",
+    "description": "Aktionsschaltflächen, die bei jeder Distribution erscheinen, für die ein Werkzeug gilt.",
+    "new": "Neues Werkzeug",
+    "empty": "Noch kein Werkzeug.",
+    "anyStandard": "Beliebiger Standard",
+    "anyNature": "Beliebige Art",
+    "notFound": {
+      "title": "Werkzeug nicht gefunden",
+      "body": "Kein verbundenes Werkzeug hat diese ID."
+    },
+    "sections": {
+      "identity": "Identität",
+      "texts": "Schaltflächentext",
+      "link": "Link",
+      "applies": "Gilt für"
+    },
+    "fields": {
+      "id": "ID",
+      "label": "Beschriftung",
+      "tooltip": "Kurzinfo",
+      "icon": "Icon-URL",
+      "urlTemplate": "URL-Vorlage",
+      "recordUrlTemplate": "URL-Vorlage für Datensätze",
+      "areaUrlTemplate": "URL-Vorlage für Bereiche",
+      "standards": "Standards",
+      "natures": "Arten"
+    },
+    "hints": {
+      "texts": "Der Titel ist die Beschriftung der Schaltfläche, die Beschreibung ihre Kurzinfo.",
+      "icon": "SVG bevorzugt.",
+      "urlTemplate": "{encoded} werden URL-kodiert ersetzt; {path} ist Pfad und Query der Zugriffs-URL, unkodiert.",
+      "recordUrlTemplate": "Öffnet einen einzelnen Eintrag aus einer Karte. {placeholders} werden URL-kodiert ersetzt; {record} ist die ID in den Feature-Daten.",
+      "areaUrlTemplate": "Öffnet die Einträge innerhalb eines Kartenclusters. {placeholders} werden URL-kodiert ersetzt; {bbox} ist West,Süd,Ost,Nord.",
+      "applies": "Eine Distribution erhält die Schaltfläche, wenn Standard und Art passen; ohne Auswahl passt jeder Wert."
+    },
+    "example": "Beispiel:"
+  },
+  "groups": {
+    "catalog": "Katalog",
+    "pipelines": "Pipelines"
+  }
+}

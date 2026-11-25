@@ -1,0 +1,14 @@
+{
+  "valid": true,
+  "order": [
+    "observe",
+    "index"
+  ],
+  "edges": [
+    {
+      "from": "observe",
+      "to": "index",
+      "via": "series"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Production values for the backoffice, on the opendatahub-frontend chart.
+#
+# Everything here is public configuration; there are no secrets. The workflow overwrites
+# image.repository and image.tag at deploy time.
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/noi-techpark/opendatahub-backoffice
+  tag: latest
+
+imagePullSecrets:
+  - name: container-registry-r
+
+ingress:
+  host: backoffice.opendatahub.com
+
+env:
+  OPENDATAHUB_ENVIRONMENT: prod
+  OPENDATAHUB_CATALOG_API_URL: https://catalog.opendatahub.com
+  OPENDATAHUB_IAM_URL: https://account.opendatahub.com
+  OPENDATAHUB_KEYCLOAK_URL: https://auth.opendatahub.com/auth
+  OPENDATAHUB_KEYCLOAK_REALM: noi
+  OPENDATAHUB_KEYCLOAK_CLIENT_ID: opendatahub-backoffice
+  OPENDATAHUB_DISCOVERY_URL: https://discovery.opendatahub.com
+  OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.com
+  OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.com
+  # Tool icons are served from the tools' own hosts.
+  OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
+  # The backoffice is never indexed, in any environment.
+  OPENDATAHUB_INDEXABLE: 'false'

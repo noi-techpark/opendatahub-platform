@@ -1,0 +1,132 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[1].forEach",
+      "line": 13,
+      "column": 14,
+      "message": "missing required field \"as\""
+    },
+    {
+      "path": "steps[2].forEach.as",
+      "line": 18,
+      "column": 61,
+      "message": "as \"steps\" is a reference root; choose another name"
+    },
+    {
+      "path": "steps[3].forEach.items",
+      "line": 23,
+      "column": 22,
+      "message": "forEach items must be exactly one reference to a list, such as ${steps.discover.outputs.feeds}; found \"${steps.discover.outputs.feeds}-x\""
+    },
+    {
+      "path": "steps[4].forEach.items",
+      "line": 28,
+      "column": 22,
+      "message": "forEach items must be a list, but ${distribution.id} is a string"
+    },
+    {
+      "path": "steps[5].forEach.maxParallel",
+      "line": 33,
+      "column": 80,
+      "message": "maxParallel must be between 1 and 64, found 0"
+    },
+    {
+      "path": "steps[5].forEach.maxItems",
+      "line": 33,
+      "column": 93,
+      "message": "maxItems must be between 1 and 500, found 501"
+    },
+    {
+      "path": "steps[5].forEach.extra",
+      "line": 33,
+      "column": 98,
+      "message": "unknown field \"extra\""
+    },
+    {
+      "path": "steps[6].with.url",
+      "line": 38,
+      "column": 17,
+      "message": "unknown reference ${feed.url}; start with distribution, dataset, params, run or steps"
+    },
+    {
+      "path": "steps[7].stopIf[0].field",
+      "line": 45,
+      "column": 17,
+      "message": "unknown reference ${feed.name}; start with distribution, dataset, params, run or steps"
+    },
+    {
+      "path": "steps[8].with.feeds",
+      "line": 50,
+      "column": 14,
+      "message": "${steps.feed.outputs.snapshot.name}: output snapshot of step feed is a list and has no fields"
+    },
+    {
+      "path": "steps[9].with.features",
+      "line": 55,
+      "column": 22,
+      "message": "input \"features\" takes a file, but ${steps.feed.outputs.snapshot} is a list"
+    },
+    {
+      "path": "steps[10].forEach",
+      "line": 60,
+      "column": 5,
+      "message": "a finally step runs once, after the run has ended, and cannot have forEach"
+    }
+  ],
+  "order": [
+    "discover",
+    "no-as",
+    "reserved",
+    "not-a-list",
+    "wrong-type",
+    "bounds",
+    "outside",
+    "feed",
+    "read",
+    "needs-file",
+    "write"
+  ],
+  "edges": [
+    {
+      "from": "discover",
+      "to": "no-as",
+      "via": "feeds"
+    },
+    {
+      "from": "discover",
+      "to": "reserved",
+      "via": "feeds"
+    },
+    {
+      "from": "discover",
+      "to": "not-a-list",
+      "via": "feeds"
+    },
+    {
+      "from": "discover",
+      "to": "bounds",
+      "via": "feeds"
+    },
+    {
+      "from": "discover",
+      "to": "feed",
+      "via": "feeds"
+    },
+    {
+      "from": "feed",
+      "to": "read",
+      "via": "snapshot"
+    },
+    {
+      "from": "feed",
+      "to": "needs-file",
+      "via": "snapshot"
+    },
+    {
+      "from": "discover",
+      "to": "write",
+      "via": "feeds"
+    }
+  ]
+}

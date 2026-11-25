@@ -15,6 +15,7 @@ export interface RawConfig {
   docsUrl?: unknown
   helpEmail?: unknown
   mapStyleUrl?: unknown
+  traceUrlTemplate?: unknown
 }
 
 export interface AppConfig {
@@ -43,4 +44,9 @@ export interface AppConfig {
   helpEmail: string
   /** Style JSON of the base map in apps that show one; absent means the design system's default. */
   mapStyleUrl?: string
+  /**
+   * Where the backoffice sends a person to look at a run's trace: an https URL with `{traceId}`
+   * and, optionally, `{spanId}`. Absent when the environment has no trace viewer.
+   */
+  traceUrlTemplate?: string
 }

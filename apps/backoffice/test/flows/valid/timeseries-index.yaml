@@ -1,0 +1,15 @@
+format: 1
+name: timeseries-index
+description: Rebuild the catalog-wide timeseries index after a timeseries run.
+target: catalog
+on:
+  - afterRun: {flows: [timeseries]}
+steps:
+  - id: observe
+    kind: builtin
+    uses: timeseries.observe
+    with: {mode: "${run.mode}"}
+  - id: index
+    kind: builtin
+    uses: catalog.timeseries-index
+    with: {series: "${steps.observe.outputs.series}"}

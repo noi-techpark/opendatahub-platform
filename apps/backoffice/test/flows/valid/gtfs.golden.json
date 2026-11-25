@@ -1,0 +1,58 @@
+{
+  "valid": true,
+  "order": [
+    "fetch",
+    "shapes",
+    "features",
+    "summary",
+    "tiles",
+    "write"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "shapes",
+      "via": "snapshot"
+    },
+    {
+      "from": "shapes",
+      "to": "features",
+      "via": "shapes"
+    },
+    {
+      "from": "features",
+      "to": "summary",
+      "via": "features"
+    },
+    {
+      "from": "features",
+      "to": "tiles",
+      "via": "features"
+    },
+    {
+      "from": "fetch",
+      "to": "write",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "shapes",
+      "to": "write",
+      "via": "shapeCount"
+    },
+    {
+      "from": "summary",
+      "to": "write",
+      "via": "geometry"
+    },
+    {
+      "from": "tiles",
+      "to": "write",
+      "via": "preview"
+    },
+    {
+      "from": "tiles",
+      "to": "write",
+      "via": "warnings"
+    }
+  ]
+}

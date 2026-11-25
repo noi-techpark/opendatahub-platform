@@ -1,0 +1,23 @@
+format: 1
+name: targets
+description: A dataset flow that reaches for a distribution, and triggers that do not belong.
+target: dataset
+on:
+  - afterRun: {flows: [targets, content]}
+  - afterRun: {flows: []}
+  - afterRun: {}
+  - other: 1
+params:
+  Bad-Name: {type: string}
+  weird: {type: file}
+  unknown: {type: dictionary}
+  count: {type: integer, default: 1.5}
+  mode: {type: string, default: fast, enum: [slow, steady]}
+  flag: {type: boolean, enum: [true, 1]}
+steps:
+  - id: inputs
+    kind: builtin
+    uses: catalog.projection-inputs
+    when:
+      - {field: distribution.nature, equals: static}
+    with: {dataset: "${distribution.id}"}

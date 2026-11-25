@@ -1,0 +1,228 @@
+{
+  "scriptEditor": {
+    "editTitle": "Modifica {name}",
+    "descriptionNew": "Gli script calcolano all'interno dei flussi; i passi builtin si occupano di scrivere.",
+    "descriptionExisting": "Salva una nuova revisione dello script.",
+    "viewScript": "Mostra lo script",
+    "readOnly": "Puoi leggere questo script. Per salvare e attivare revisioni serve il ruolo {role}.",
+    "tabs": {
+      "label": "Sezioni dello script",
+      "source": "Sorgente",
+      "revisions": "Revisioni"
+    },
+    "stale": {
+      "title": "Qualcuno ha salvato una revisione più recente",
+      "body": "La revisione {revision} è stata salvata da {author} mentre modificavi la revisione {base}. Le tue modifiche non sono andate perse.",
+      "reapply": "Ricarica e riapplica le mie modifiche",
+      "takeNewer": "Scarta le mie modifiche e carica la revisione {revision}"
+    },
+    "failure": {
+      "title": "Lo script non è stato salvato",
+      "marked": "Le righe sono evidenziate nell'editor."
+    },
+    "name": {
+      "label": "Nome",
+      "hint": "Segmenti minuscoli separati da punti, ad esempio content.geometry. Non può essere cambiato in seguito.",
+      "invalid": "Usa segmenti minuscoli separati da punti, ad esempio content.geometry (lettere, cifre e trattini)."
+    },
+    "source": {
+      "heading": "Sorgente",
+      "fromRevision": "Dalla revisione {revision}",
+      "notStored": "Non ancora salvato",
+      "unsaved": "Modifiche non salvate",
+      "find": "Cerca",
+      "showChanges": "Mostra le modifiche",
+      "hideChanges": "Nascondi le modifiche",
+      "discard": "Scarta le modifiche",
+      "label": "Sorgente Python di {name}",
+      "labelNew": "Sorgente Python del nuovo script",
+      "helpFind": "Ctrl+F cerca e Ctrl+Spazio completa i membri di ctx.",
+      "helpSave": "Ctrl+S porta al messaggio della revisione.",
+      "helpLeave": "Premi Esc, poi Tab, per uscire dall'editor con la tastiera.",
+      "changesHeading": "Le tue modifiche",
+      "template": "Modello",
+      "yourEdit": "La tua modifica",
+      "revision": "Revisione {revision}"
+    },
+    "store": {
+      "label": "Salva una revisione",
+      "message": "Cosa è cambiato",
+      "messageHint": "Viene conservato con la revisione.",
+      "messageRequired": "Indica perché è cambiato.",
+      "submit": "Salva la revisione",
+      "storing": "Salvataggio…",
+      "activate": "Attiva la revisione {revision}…",
+      "pending": "La revisione {revision} è salvata ma non attiva; le esecuzioni usano ancora la revisione {active}.",
+      "noneActive": "nessuna"
+    },
+    "leave": "Lasciare questa pagina perdendo le modifiche non salvate?",
+    "notice": {
+      "restored": "Il sorgente della revisione {revision} è nell'editor. Salvalo come nuova revisione per usarlo di nuovo.",
+      "stored": "Revisione {revision} salvata. Non è ancora attiva.",
+      "unchanged": "Nulla da salvare: il sorgente è uguale alla revisione {revision}.",
+      "reapplied": "Le tue modifiche sono state riapplicate sulla revisione {revision}. Controlla le differenze, poi salva.",
+      "overlap": "Le tue modifiche toccano le stesse righe della revisione {revision}. Il tuo testo la sostituisce così com'è; controlla le differenze prima di salvare.",
+      "noRevision": "Lo script {name} non ha revisioni."
+    },
+    "activate": {
+      "message": "Attiva la revisione {revision}",
+      "titleActivate": "Attivare la revisione {revision} di {script}?",
+      "titleRollback": "Riportare {script} alla revisione {revision}?",
+      "doneTitle": "La revisione {revision} di {script} è attiva",
+      "doneBody": "Ogni esecuzione che parte da ora la usa, a meno che il suo passo o il suo binding indichi un'altra revisione.",
+      "effectReplace": "Le esecuzioni che partono da ora usano la revisione {revision} invece della revisione {active}.",
+      "effectFirst": "Le esecuzioni che partono da ora usano la revisione {revision}.",
+      "effectKept": "Le esecuzioni già avviate mantengono la revisione registrata. Un passo che indica {pinned} e un binding che fissa lo script mantengono la propria.",
+      "why": "Motivo",
+      "whyHint": "Viene conservato nella cronologia delle attivazioni.",
+      "confirmActivate": "Attiva",
+      "confirmRollback": "Ripristina",
+      "working": "In corso…",
+      "cancel": "Annulla",
+      "close": "Chiudi"
+    },
+    "revisions": {
+      "caption": "Revisioni di {name}, dalla più recente",
+      "empty": "Nessuna revisione salvata finora.",
+      "revision": "Revisione",
+      "message": "Perché è cambiata",
+      "author": "Salvata da",
+      "created": "Salvata il",
+      "actions": "Azioni",
+      "active": "Attiva",
+      "compare": "Confronta",
+      "compareLabel": "Confronta la revisione {revision} con la precedente",
+      "load": "Carica nell'editor",
+      "loadLabel": "Carica nell'editor, revisione {revision}",
+      "activate": "Attiva",
+      "activateLabel": "Attiva la revisione {revision}",
+      "older": "Mostra le revisioni precedenti",
+      "compareHeading": "Confronta due revisioni",
+      "from": "Meno recente",
+      "to": "Più recente",
+      "choose": "Scegli una revisione",
+      "option": "Revisione {revision}: {message}",
+      "chooseTwo": "Scegli due revisioni diverse, oppure usa Confronta in una riga."
+    }
+  },
+  "scriptCode": {
+    "name": {
+      "shape": "Usa parole minuscole unite da trattini, con punti tra le parti, ad esempio content.geometry.",
+      "taken": "Esiste già uno script chiamato {name}."
+    },
+    "problem": {
+      "line": "Riga {line}",
+      "lineColumn": "Riga {line}, colonna {column}",
+      "described": "{where}: {message}"
+    },
+    "diff": {
+      "unified": "{modified} a confronto con {original}. Le righe rimosse sono in rosso, quelle aggiunte in verde.",
+      "unifiedLabel": "{modified}, con le differenze rispetto a {original}"
+    },
+    "phrases": {
+      "find": "Cerca",
+      "replace": "Sostituisci",
+      "next": "successivo",
+      "previous": "precedente",
+      "all": "tutti",
+      "matchCase": "maiuscole/minuscole",
+      "regexp": "regexp",
+      "byWord": "parola intera",
+      "replaceOne": "sostituisci",
+      "replaceAll": "sostituisci tutti",
+      "close": "chiudi",
+      "goToLine": "Vai alla riga",
+      "go": "vai",
+      "currentMatch": "corrispondenza attuale",
+      "onLine": "alla riga",
+      "replacedMatches": "sostituite $ corrispondenze",
+      "replacedMatch": "sostituita la corrispondenza alla riga $",
+      "diagnostics": "Diagnostica",
+      "noDiagnostics": "Nessuna diagnostica",
+      "completions": "Completamenti",
+      "controlCharacter": "Carattere di controllo",
+      "unchangedLines": "$ righe invariate",
+      "foldedCode": "codice compresso",
+      "to": "a",
+      "unfold": "espandi",
+      "selectionDeleted": "Selezione eliminata"
+    },
+    "sdk": {
+      "skeleton": {
+        "detail": "scheletro di script",
+        "info": "Uno script con il punto di ingresso del passo."
+      },
+      "decorator": "Contrassegna il punto di ingresso di uno script: {entry}.",
+      "imports": {
+        "step": "Decoratore del punto di ingresso: {entry}.",
+        "Context": "Il tipo dell'argomento ctx.",
+        "InputFile": "Un input file scaricato.",
+        "OutputFile": "Il riferimento a un output file.",
+        "OutputError": "Sollevata quando un output non è valido.",
+        "Run": "Il tipo di ctx.run.",
+        "Target": "Il tipo di ctx.target."
+      },
+      "context": {
+        "inputs": "Accesso tipizzato agli input del passo.",
+        "params": "I parametri del flusso così come associati a questa esecuzione, in sola lettura.",
+        "outputs": "Imposta gli output dichiarati.",
+        "target": "La distribuzione e il dataset dell'esecuzione.",
+        "run": "Esecuzione, passo, tentativo e modalità.",
+        "log": "Log strutturato, con i segreti mascherati prima dell'uscita.",
+        "metrics": "Contatori e indicatori.",
+        "span": "Apre uno span OpenTelemetry: {usage}.",
+        "progress": "Segnala l'avanzamento, al massimo un messaggio al secondo.",
+        "traced": "Decoratore: esegue la funzione in uno span che prende il suo nome.",
+        "ndjson": "Legge e scrive righe JSON: itera per leggere, .write(obj) per scrivere.",
+        "geojsonseq": "Legge e scrive una sequenza di testo GeoJSON: itera per leggere, .write(obj) per scrivere."
+      },
+      "inputs": {
+        "get": "L'input così com'è. Un KeyError indica un input mancante senza valore predefinito.",
+        "str": "Un input di testo; un tipo errato solleva TypeError.",
+        "int": "Un input numero intero.",
+        "float": "Un input numerico.",
+        "bool": "Un input sì/no.",
+        "list": "Un input lista.",
+        "dict": "Un input oggetto.",
+        "file": "Un input file: path, size, sha256, lines, media_type e open().",
+        "files": "I file di un input lista; un elemento mancante è None.",
+        "open": "Apre un input file in lettura, in streaming; gli input sono in sola lettura.",
+        "names": "I nomi degli input forniti."
+      },
+      "outputs": {
+        "set": "Imposta un output valore dichiarato. Un nome non dichiarato solleva subito un errore.",
+        "file": "Dichiara un output file e restituisce un riferimento con .path e .open(). Il file viene caricato al termine dello script.",
+        "isSet": "Indica se l'output ha già un valore o un file."
+      },
+      "log": {
+        "debug": "Una riga di debug, con esecuzione, passo e span.",
+        "info": "Una riga informativa, con esecuzione, passo e span.",
+        "warn": "Una riga di avviso, con esecuzione, passo e span.",
+        "error": "Una riga di errore, con esecuzione, passo e span."
+      },
+      "metrics": {
+        "count": "Incrementa un contatore; compare nell'esecuzione del passo.",
+        "gauge": "Imposta un indicatore; compare nell'esecuzione del passo.",
+        "asOutput": "Rende i contatori un output oggetto, così un passo di scrittura può metterli nei fatti."
+      },
+      "target": {
+        "distributionId": "La distribuzione dell'esecuzione.",
+        "datasetId": "Il dataset dell'esecuzione.",
+        "accessUrl": "accessURL della distribuzione.",
+        "standard": "Standard della distribuzione.",
+        "nature": "static, realtime o archive."
+      },
+      "run": {
+        "id": "L'id dell'esecuzione (UUIDv7).",
+        "stepId": "L'id di questo passo nel flusso.",
+        "flow": "Il nome del flusso.",
+        "revision": "La revisione del flusso con cui è partita l'esecuzione.",
+        "attempt": "Numero del tentativo, da 1.",
+        "item": "Posizione dell'elemento in un passo forEach, da 0; None in ogni altro passo.",
+        "mode": "normal, dry-run o la modalità di un'esecuzione di prova.",
+        "traceId": "L'id di traccia OpenTelemetry.",
+        "dryRun": "True in una prova a secco, dove non si scrive nulla."
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+format: 1
+name: gtfs-rt
+description: Sample a GTFS-RT feed, read its entities and vehicle positions, write the gtfs-rt slice. Realtime data is never tiled.
+target: distribution
+concurrency: {runs: 4, steps: 3}
+params:
+  sampleCount: {type: integer, default: 3, description: "Readings of the feed in all, the first one included."}
+  sampleIntervalSeconds: {type: integer, default: 20, description: Seconds between two readings.}
+steps:
+  # Stores the first reading as the snapshot, writes the fetch slice (sourceVersion, modified) on every
+  # attempt and stops the run when nothing changed; the further readings are taken only otherwise.
+  - id: fetch
+    kind: builtin
+    uses: fetch.sample
+    with:
+      sampleCount: ${params.sampleCount}
+      sampleIntervalSeconds: ${params.sampleIntervalSeconds}
+      compareWith: gtfs-rt
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 1800
+
+  # Reads every sample into entity files, whatever the profile: vehicles with their positions,
+  # trip updates, alerts and one line per reading. No rule is applied here.
+  - id: decode
+    kind: go
+    uses: gtfsrt.decode
+    with:
+      snapshot: ${steps.fetch.outputs.snapshot}
+      samples: ${steps.fetch.outputs.samples}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 1024}
+
+  # A position counts when it is on Earth, is not 0/0 (the feed's "unknown") and belongs to a live entity.
+  - id: positions
+    kind: go
+    uses: query.sql
+    with:
+      inputs: {vehicles: "${steps.decode.outputs.vehicles}"}
+      columns:
+        vehicles: {sample: INTEGER, index: INTEGER, id: VARCHAR, deleted: BOOLEAN, lon: DOUBLE, lat: DOUBLE}
+      sql: |
+        SELECT CAST(sample AS VARCHAR) || '/' || id AS id, lon, lat
+        FROM vehicles
+        WHERE NOT coalesce(deleted, false)
+          AND lon BETWEEN -180 AND 180
+          AND lat BETWEEN -90 AND 90
+          AND NOT (lon = 0 AND lat = 0)
+        ORDER BY sample, index
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 768}
+
+  # What only a GTFS-RT feed knows: its facts, when a slice is partial, the layer of the preview.
+  - id: rules
+    kind: script
+    uses: gtfsrt.rules
+    with:
+      samples: ${steps.decode.outputs.samples}
+      failures: ${steps.fetch.outputs.failures}
+      positions: ${steps.positions.outputs.rowCount}
+    outputs:
+      facts: {type: list, description: "Entity types, entities per sample, version and incrementality."}
+      warnings: {type: list, description: "Why readings are missing, as a reason for a partial slice; empty otherwise."}
+      recordCount: {type: integer, description: Entities of the first reading.}
+      layers: {type: list, description: The layers geo.features builds.}
+      stats: {type: object, description: "Readings, failed readings, live vehicles and positions."}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 256, cpuSeconds: 120}
+
+  # The preview of the coverage only: realtime features are measured and never sent to geo-api.
+  - id: features
+    kind: go
+    uses: geo.features
+    with:
+      entities: {vehicles: "${steps.positions.outputs.result}"}
+      layers: ${steps.rules.outputs.layers}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.features.outputs.features}"}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 1024}
+
+  # Records the run in the gtfs-rt slice: ok or partial on success, failed with the error otherwise,
+  # nothing when fetch stopped the run. GTFS-RT has a spec, so no schema is written (ADR 0005).
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    with:
+      slice: gtfs-rt
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      recordCount: ${steps.rules.outputs.recordCount}
+      facts: ${steps.rules.outputs.facts}
+      geometry: ${steps.summary.outputs.geometry}
+      warnings:
+        - ${steps.rules.outputs.warnings}
+    retry: {maxAttempts: 3, backoffSeconds: 30}

@@ -1,0 +1,258 @@
+{
+  "navigationLabel": "Catalog sections",
+  "openPublicPage": "Open the public page",
+  "sections": {
+    "datasets": "Datasets",
+    "distributions": "Distributions",
+    "dataServices": "Data services",
+    "tools": "Tools",
+    "timeseries": "Timeseries index"
+  },
+  "standards": {
+    "opendatahub-content": "OpenDataHub content",
+    "opendatahub-timeseries": "OpenDataHub timeseries",
+    "gtfs": "GTFS",
+    "gtfs-rt": "GTFS-RT",
+    "siri": "SIRI",
+    "netex": "NeTEx",
+    "gbfs": "GBFS"
+  },
+  "natures": {
+    "static": "Static",
+    "realtime": "Realtime",
+    "archive": "Archive"
+  },
+  "lifecycles": {
+    "beta": "Beta",
+    "supported": "Supported",
+    "deprecated": "Deprecated",
+    "retired": "Retired"
+  },
+  "health": {
+    "reachable": "Reachable",
+    "unreachable": "Unreachable",
+    "unknown": "Not probed yet"
+  },
+  "enhancement": {
+    "ok": "OK",
+    "partial": "Partial",
+    "failed": "Failed"
+  },
+  "categories": {
+    "mobility": "Mobility",
+    "tourism": "Tourism",
+    "environment": "Environment",
+    "agriculture": "Agriculture",
+    "municipality": "Municipality"
+  },
+  "validation": {
+    "required": "Required.",
+    "httpUrl": "Enter an http or https URL.",
+    "englishTitle": "An English title is required.",
+    "descriptionNeedsTitle": "A description needs a title.",
+    "maxLength": "At most {max} characters.",
+    "slug": "Use a kebab-case slug such as {example}.",
+    "reservedId": "The id {id} is reserved.",
+    "categoriesRequired": "Choose at least one category.",
+    "tagsNotSlugs": "Tags must be slugs: {tags}",
+    "datasetRequired": "Choose the dataset this distribution belongs to.",
+    "distributionId": "Use the dataset id, a dot and a slug, for example {example}.",
+    "idPrefix": "The id must start with {prefix}",
+    "providersRequired": "Add at least one provider.",
+    "providerDuplicate": "Another provider has this name.",
+    "accessRequest": "Enter an https URL or a mailto: address.",
+    "notDatasetIds": "Not a dataset id: {ids}",
+    "templateNeeds": "Include {placeholder}, or leave this empty.",
+    "templatePlaceholders": "Only {placeholders} are placeholders.",
+    "templateUrl": "The template must be an http or https URL."
+  },
+  "datasets": {
+    "title": "Datasets",
+    "newTitle": "New dataset",
+    "editTitle": "Edit dataset",
+    "description": "Register datasets and edit their texts and tags.",
+    "new": "New dataset",
+    "filter": "Filter datasets",
+    "searchPlaceholder": "Search datasets",
+    "searchLabel": "Search datasets",
+    "empty": "No dataset matches.",
+    "columns": {
+      "dataset": "Dataset",
+      "standards": "Standards",
+      "natures": "Natures",
+      "providers": "Providers"
+    },
+    "sections": {
+      "identity": "Identity",
+      "texts": "Texts",
+      "classification": "Classification",
+      "distributions": "Distributions"
+    },
+    "intro": "Owned fields only. Providers, licenses, coverage and time range come from the distributions through the projection and cannot be edited here.",
+    "fields": {
+      "id": "Id",
+      "aliases": "Aliases",
+      "categories": "Categories",
+      "tags": "Tags"
+    },
+    "hints": {
+      "id": "Kebab-case slug, permanent once created.",
+      "aliases": "Earlier identifiers that keep resolving, such as /v1/MetaData UUIDs. One per line.",
+      "texts": "Title and description in each language the dataset is documented in.",
+      "categories": "The top-level domains of the dataset, at least one; the public search filters on them.",
+      "tags": "Language-neutral slugs that classify the dataset, such as transport or tourism. One per line."
+    },
+    "noDistribution": "No distribution yet.",
+    "addDistribution": "Add a distribution"
+  },
+  "distributions": {
+    "title": "Distributions",
+    "newTitle": "New distribution",
+    "editTitle": "Edit distribution",
+    "description": "Every feed with its format, lifecycle and reachability.",
+    "new": "New distribution",
+    "datasetFilter": "Dataset id",
+    "allDatasets": "All datasets",
+    "filter": "Filter",
+    "empty": "No distribution matches.",
+    "closed": "Closed",
+    "columns": {
+      "distribution": "Distribution",
+      "format": "Format",
+      "state": "State",
+      "health": "Health"
+    },
+    "sections": {
+      "identity": "Identity",
+      "texts": "Texts",
+      "providers": "Providers",
+      "format": "Format",
+      "access": "Access"
+    },
+    "intro": "Facts, coverage, schema, probes and archive files are written by the pipelines. A distribution is retired through its lifecycle, never deleted.",
+    "fields": {
+      "dataset": "Dataset",
+      "id": "Id",
+      "standard": "Standard",
+      "version": "Version",
+      "entity": "Entity",
+      "mediaType": "Media type",
+      "nature": "Nature",
+      "lifecycle": "Lifecycle",
+      "accessURL": "Access URL",
+      "servedBy": "Served by"
+    },
+    "hints": {
+      "id": "The dataset id, a dot and a slug, for example parking-stations.inventory.",
+      "providers": "Every organisation whose data this endpoint returns, in the order the public page lists them. Names are unique.",
+      "entity": "Station type, content type or GTFS-RT entity.",
+      "accessURL": "The one URL a consumer uses to get the data: the endpoint as is, or the file such as the GTFS zip. A curated dataset's distribution may carry its filter."
+    },
+    "noService": "None"
+  },
+  "providers": {
+    "caption": "Providers, in the order the public page lists them",
+    "orderAndRemoval": "Order and removal",
+    "unnamed": "provider {number}",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "remove": "Remove {name}",
+    "add": "Add provider",
+    "columns": {
+      "name": {
+        "label": "Name",
+        "cell": "Name of provider {number}",
+        "hint": "the organisation that owns and publishes the data; unique."
+      },
+      "technicalProvider": {
+        "label": "Technical provider",
+        "cell": "Technical provider of provider {number}",
+        "hint": "who runs the serving infrastructure, when different."
+      },
+      "license": {
+        "label": "License",
+        "cell": "License of provider {number}",
+        "hint": "an SPDX id such as CC0-1.0, or a license URI; empty when there is none."
+      },
+      "closed": {
+        "label": "Closed",
+        "cell": "Closed data of provider {number}",
+        "hint": "access is restricted; the data is returned only with credentials."
+      },
+      "accessRequest": {
+        "label": "Request access",
+        "cell": "Request access of provider {number}",
+        "hint": "an https page or a mailto: address where access can be requested."
+      }
+    }
+  },
+  "dataServices": {
+    "title": "Data services",
+    "newTitle": "New data service",
+    "editTitle": "Edit data service",
+    "description": "APIs that serve datasets.",
+    "new": "New data service",
+    "empty": "No data service yet.",
+    "serves": "Datasets served: {count}",
+    "sections": {
+      "identity": "Identity",
+      "texts": "Texts",
+      "endpoint": "Endpoint"
+    },
+    "fields": {
+      "id": "Id",
+      "endpointURL": "Endpoint URL",
+      "endpointDescription": "Endpoint description",
+      "servesDatasets": "Serves datasets"
+    },
+    "hints": {
+      "endpointURL": "Root URL of the API.",
+      "endpointDescription": "URL of the API's OpenAPI document.",
+      "servesDatasets": "Dataset ids, one per line."
+    }
+  },
+  "tools": {
+    "title": "Connected tools",
+    "newTitle": "New connected tool",
+    "editTitle": "Edit tool",
+    "description": "Action buttons shown on every distribution a tool applies to.",
+    "new": "New tool",
+    "empty": "No tool yet.",
+    "anyStandard": "Any standard",
+    "anyNature": "Any nature",
+    "notFound": {
+      "title": "Tool not found",
+      "body": "No connected tool has this id."
+    },
+    "sections": {
+      "identity": "Identity",
+      "texts": "Button text",
+      "link": "Link",
+      "applies": "Applies to"
+    },
+    "fields": {
+      "id": "Id",
+      "label": "Label",
+      "tooltip": "Tooltip",
+      "icon": "Icon URL",
+      "urlTemplate": "URL template",
+      "recordUrlTemplate": "Record URL template",
+      "areaUrlTemplate": "Area URL template",
+      "standards": "Standards",
+      "natures": "Natures"
+    },
+    "hints": {
+      "texts": "The title is the button label, the description its tooltip.",
+      "icon": "SVG preferred.",
+      "urlTemplate": "{encoded} are replaced URL-encoded; {path} is the path and query of the access URL, unencoded.",
+      "recordUrlTemplate": "Opens one record from a map. {placeholders} are replaced URL-encoded; {record} is the id in the feature data.",
+      "areaUrlTemplate": "Opens the records inside a map cluster. {placeholders} are replaced URL-encoded; {bbox} is west,south,east,north.",
+      "applies": "A distribution gets the button when its standard and nature match; nothing selected matches any."
+    },
+    "example": "Example:"
+  },
+  "groups": {
+    "catalog": "Catalog",
+    "pipelines": "Pipelines"
+  }
+}

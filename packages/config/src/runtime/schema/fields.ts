@@ -165,3 +165,49 @@ export function optionalEmailField(
   }
   return given
 }
+
+/** An optional link template with `{traceId}`; the placeholders are replaced by the app. */
+export function traceTemplateField(
+  value: unknown,
+  issues: ConfigIssue[],
+  rules: Pick<UrlRules, 'requireHttps'>,
+): string | undefined {
+  const given = text(value)
+  if (given === undefined) return undefined
+  const problem = traceTemplateProblem(given, rules)
+  if (problem) {
+    issues.push({ key: 'traceUrlTemplate', problem })
+    return undefined
+  }
+  return given
+}
+
+function traceTemplateProblem(
+  given: string,
+  rules: Pick<UrlRules, 'requireHttps'>,
+): string | undefined {
+  if (!given.includes('{traceId}')) {
+    return `"${given}" must contain {traceId}`
+  }
+  if (backslashOrSpace.test(given) || hasControlCharacter(given)) {
+    return `"${given}" must not contain a backslash, whitespace or control characters`
+  }
+  const filled = given.replaceAll('{traceId}', 'x').replaceAll('{spanId}', 'y')
+  if (/[{}]/.test(filled)) {
+    return `"${given}" may only use the placeholders {traceId} and {spanId}`
+  }
+  let url: URL
+  try {
+    url = new URL(filled)
+  } catch {
+    return `"${given}" is not a valid URL`
+  }
+  const scheme = rules.requireHttps ? 'https:' : null
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    return `"${given}" must be an http(s) URL`
+  }
+  if (scheme && url.protocol !== scheme) {
+    return `"${given}" must be an https URL`
+  }
+  return undefined
+}

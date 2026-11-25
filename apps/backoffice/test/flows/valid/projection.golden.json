@@ -1,0 +1,20 @@
+{
+  "valid": true,
+  "order": [
+    "inputs",
+    "project",
+    "write"
+  ],
+  "edges": [
+    {
+      "from": "inputs",
+      "to": "project",
+      "via": "inputs"
+    },
+    {
+      "from": "project",
+      "to": "write",
+      "via": "projection"
+    }
+  ]
+}

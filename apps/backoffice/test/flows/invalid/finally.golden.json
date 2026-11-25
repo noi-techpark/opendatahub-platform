@@ -1,0 +1,109 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "steps[1].uses",
+      "line": 12,
+      "column": 11,
+      "message": "catalog.enhancement writes the flow's own \"content\" slice and must be a finally step (finally: true), so a failed run is recorded in it"
+    },
+    {
+      "path": "steps[2].stopIf",
+      "line": 20,
+      "column": 5,
+      "message": "a finally step runs after the run has ended and cannot have stopIf"
+    },
+    {
+      "path": "steps[2].when[0].equals",
+      "line": 23,
+      "column": 38,
+      "message": "\"success\" is not a run outcome; use succeeded, failed, stopped"
+    },
+    {
+      "path": "steps[2].when[1].in[2]",
+      "line": 24,
+      "column": 52,
+      "message": "\"done\" is not a run outcome; use succeeded, failed, stopped"
+    },
+    {
+      "path": "steps[2].with.modified",
+      "line": 28,
+      "column": 17,
+      "message": "${run.outcome} is only available in the when of a finally step"
+    },
+    {
+      "path": "steps[4].after[0]",
+      "line": 38,
+      "column": 13,
+      "message": "step after-a-finally depends on finally step writer; only finally steps may"
+    },
+    {
+      "path": "steps[5].when[0].field",
+      "line": 44,
+      "column": 17,
+      "message": "step reads-a-finally depends on finally step writer; only finally steps may"
+    },
+    {
+      "path": "steps[5].with.recordCount",
+      "line": 48,
+      "column": 20,
+      "message": "step reads-a-finally depends on finally step late-count; only finally steps may"
+    },
+    {
+      "path": "steps[6].when[0].field",
+      "line": 53,
+      "column": 17,
+      "message": "${run.outcome} is only available in the when of a finally step"
+    },
+    {
+      "path": "steps[6].stopIf[0].field",
+      "line": 56,
+      "column": 17,
+      "message": "${run.outcome} is only available in the when of a finally step"
+    }
+  ],
+  "order": [
+    "fetch",
+    "plain-write",
+    "writer",
+    "late-count",
+    "after-a-finally",
+    "reads-a-finally",
+    "outcome-too-early"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "plain-write",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "fetch",
+      "to": "writer",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "fetch",
+      "to": "after-a-finally",
+      "via": "records"
+    },
+    {
+      "from": "writer",
+      "to": "after-a-finally"
+    },
+    {
+      "from": "writer",
+      "to": "reads-a-finally"
+    },
+    {
+      "from": "late-count",
+      "to": "reads-a-finally",
+      "via": "count"
+    },
+    {
+      "from": "fetch",
+      "to": "outcome-too-early",
+      "via": "records"
+    }
+  ]
+}

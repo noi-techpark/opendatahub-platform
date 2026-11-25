@@ -6,7 +6,7 @@ The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run 
 | ---------------------------- | -------------------------------------------------------------------- | ---------------------------------- |
 | `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | here (iteration 1)                 |
 | `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (overview, settings & tokens) |
-| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | planned, step 6                    |
+| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | here (catalog module)              |
 | `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | here                               |
 | `packages/config`            | runtime `config.js`, its validation, environment badge               | here                               |
 | `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                               |
@@ -53,7 +53,7 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 | http://catalog.localhost:8800    | the catalog API through the edge (answers 502 until the catalog is wired) |
 | http://discovery.localhost:8800  | the public catalog (image built from `apps/discovery`)                    |
 | http://console.localhost:8800    | the console app (image built from `apps/console`)                         |
-| http://backoffice.localhost:8800 | the backoffice (placeholder)                                              |
+| http://backoffice.localhost:8800 | the backoffice app (image built from `apps/backoffice`)                   |
 
 ### Personas
 
@@ -79,6 +79,24 @@ for the Playwright specs come with `pnpm --filter @opendatahub/console exec play
 `make e2e` runs the specs against the image at `console.localhost:8800`; against the dev server run
 `CONSOLE_URL=http://localhost:5182 pnpm --filter @opendatahub/console exec playwright test --project=app`
 (the `image` project checks what only the nginx image does: CSP, 404s, `robots.txt`).
+
+### The backoffice
+
+`apps/backoffice` is the operators' app, on port 5183 in the dev server (`pnpm --filter
+@opendatahub/backoffice dev`). It has one module, Catalog, under `/catalog`: Datasets, Distributions,
+Data services, Tools, the Timeseries index and Pipelines (flows with the canvas editor, runs with trace
+links, bindings, distributions, scripts under `/catalog/pipelines/`). Every call goes through the
+edge at `OPENDATAHUB_CATALOG_API_URL` with the Keycloak bearer. What a person sees comes from
+`/v1/me/access` of IAM: `catalog-editor` opens the catalog pages, `pipeline-viewer`, `-operator` and
+`-author` (cumulative) the Pipelines area, and a person with none of them gets a no-access page.
+`OPENDATAHUB_IMG_URLS` (optional, comma-separated, `https://*.example.com` allowed) lets the image load tool icons from other hosts. `OPENDATAHUB_TRACE_URL_TEMPLATE` (optional, an https URL with `{traceId}` and optionally `{spanId}`)
+turns the trace ids of runs into links.
+
+Its Playwright specs run against a build served by `vite preview` on 5183 (`pnpm --filter
+@opendatahub/backoffice test:e2e`; the build, not the dev server, so edits during a run do not
+reload the page, and a lock serialises runs because the realm allows only that origin). They need
+the local ecosystem and the catalog stack up and seeded. The catalog specs register nothing (the
+catalog cannot delete datasets): they edit a seeded entity and save the original back.
 
 ### App images
 
@@ -254,7 +272,8 @@ system has no dark tokens yet, so the shell is light only, as the rules ask.
 ```
 
 **`@opendatahub/i18n`.** A leaf: messages in `en` (default and fallback), `it` and `de`, as JSON per
-area in `messages/<locale>/<area>.json` (`common`, `auth`, `shell`, `console`, `login`). The English files are
+area in `messages/<locale>/<area>.json` (`common`, `auth`, `shell`, `console`, `backoffice`, `login`; the
+`backoffice` area is composed of several files, `backoffice*.json`). The English files are
 the schema: `MessageKey` is every path of them, `useMessages().t` accepts only those, and a test
 fails when `it` or `de` miss or add a key or change a placeholder. `@opendatahub/i18n` is
 framework-free: `createLocale()` picks the locale and sets `<html lang>`, in this order:

@@ -6,6 +6,7 @@ import {
   nameField,
   optionalEmailField,
   optionalUrlField,
+  traceTemplateField,
   urlField,
 } from './fields.ts'
 import type { AppConfig, Badge, Environment, RawConfig } from './types.ts'
@@ -88,6 +89,12 @@ export function parseConfig(raw: unknown): AppConfig {
         })
       : undefined
 
+  const traceUrlTemplate = traceTemplateField(
+    input.traceUrlTemplate,
+    issues,
+    origin,
+  )
+
   if (issues.length > 0) {
     throw new ConfigError(issues)
   }
@@ -102,5 +109,6 @@ export function parseConfig(raw: unknown): AppConfig {
     docsUrl,
     helpEmail,
     ...(mapStyleUrl ? { mapStyleUrl } : {}),
+    ...(traceUrlTemplate ? { traceUrlTemplate } : {}),
   }
 }

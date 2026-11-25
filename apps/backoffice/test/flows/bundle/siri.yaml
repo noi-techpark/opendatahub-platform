@@ -1,0 +1,130 @@
+format: 1
+name: siri
+description: Sample a SIRI endpoint, read its deliveries and vehicle locations, write the siri slice. Realtime data is never tiled.
+target: distribution
+concurrency: {runs: 4, steps: 3}
+params:
+  sampleCount: {type: integer, default: 3, description: "Readings of the endpoint in all, the first one included."}
+  sampleIntervalSeconds: {type: integer, default: 20, description: Seconds between two readings.}
+steps:
+  # Stores the first reading as the snapshot, writes the fetch slice (sourceVersion, modified) on every
+  # attempt and stops the run when nothing changed; the further readings are taken only otherwise.
+  - id: fetch
+    kind: builtin
+    uses: fetch.sample
+    with:
+      sampleCount: ${params.sampleCount}
+      sampleIntervalSeconds: ${params.sampleIntervalSeconds}
+      compareWith: siri
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 1800
+
+  # Reads the deliveries of the distribution's service into entity files, streaming the XML:
+  # vehicle activities with their locations, journeys, situations and one line per reading.
+  # No rule is applied here.
+  - id: decode
+    kind: go
+    uses: siri.decode
+    with:
+      snapshot: ${steps.fetch.outputs.snapshot}
+      samples: ${steps.fetch.outputs.samples}
+      services: ${distribution.entity}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 1024}
+
+  - id: counts
+    kind: go
+    uses: query.sql
+    with:
+      inputs:
+        vehicle_activities: ${steps.decode.outputs.vehicle_activities}
+        journeys: ${steps.decode.outputs.journeys}
+        situations: ${steps.decode.outputs.situations}
+      columns:
+        vehicle_activities: {sample: INTEGER}
+        journeys: {sample: INTEGER}
+        situations: {sample: INTEGER}
+      sql: |
+        SELECT
+          (SELECT count(*) FROM vehicle_activities) AS vehicle_activities,
+          (SELECT count(*) FROM journeys) AS journeys,
+          (SELECT count(*) FROM situations) AS situations,
+          (SELECT count(*) FROM vehicle_activities WHERE sample = 1)
+            + (SELECT count(*) FROM journeys WHERE sample = 1)
+            + (SELECT count(*) FROM situations WHERE sample = 1) AS first
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 768}
+  - id: positions
+    kind: go
+    uses: query.sql
+    with:
+      inputs: {vehicle_activities: "${steps.decode.outputs.vehicle_activities}"}
+      columns:
+        vehicle_activities: {sample: INTEGER, index: INTEGER, lon: DOUBLE, lat: DOUBLE}
+      sql: |
+        SELECT CAST(sample AS VARCHAR) || '/'
+                 || CAST(row_number() OVER (PARTITION BY sample ORDER BY index) - 1 AS VARCHAR) AS id,
+               lon, lat
+        FROM vehicle_activities
+        WHERE lon IS NOT NULL AND lat IS NOT NULL
+        ORDER BY sample, index
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 768}
+
+  # What only a SIRI feed knows: its facts, what makes a slice partial, the layer of the preview.
+  - id: rules
+    kind: script
+    uses: siri.rules
+    with:
+      samples: ${steps.decode.outputs.samples}
+      counts: ${steps.counts.outputs.row}
+      failures: ${steps.fetch.outputs.failures}
+      positions: ${steps.positions.outputs.rowCount}
+    outputs:
+      facts: {type: list, description: "Services, producers, vehicles and situations per sample, and the version."}
+      warnings: {type: list, description: "What was missing or reported, as a reason for a partial slice; empty otherwise."}
+      recordCount: {type: integer, description: "Vehicle activities, journeys and situations of the first reading."}
+      layers: {type: list, description: The layers geo.features builds.}
+      stats: {type: object, description: "Readings, failed readings and positions."}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 256, cpuSeconds: 120}
+
+  # The preview of the coverage only: realtime features are measured and never sent to geo-api.
+  - id: features
+    kind: go
+    uses: geo.features
+    with:
+      entities: {vehicles: "${steps.positions.outputs.result}"}
+      layers: ${steps.rules.outputs.layers}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.features.outputs.features}"}
+    retry: {maxAttempts: 2, backoffSeconds: 60}
+    timeoutSeconds: 600
+    resources: {memoryMB: 1024}
+
+  # Records the run in the siri slice: ok or partial on success, failed with the error otherwise,
+  # nothing when fetch stopped the run. SIRI has a spec, so no schema is written (ADR 0005).
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    with:
+      slice: siri
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      recordCount: ${steps.rules.outputs.recordCount}
+      facts: ${steps.rules.outputs.facts}
+      geometry: ${steps.summary.outputs.geometry}
+      warnings:
+        - ${steps.rules.outputs.warnings}
+    retry: {maxAttempts: 3, backoffSeconds: 30}

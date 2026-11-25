@@ -1,0 +1,228 @@
+{
+  "scriptEditor": {
+    "editTitle": "{name} bearbeiten",
+    "descriptionNew": "Skripte rechnen innerhalb von Flows; die Builtin-Schritte übernehmen das Schreiben.",
+    "descriptionExisting": "Speichern Sie eine neue Revision des Skripts.",
+    "viewScript": "Skript ansehen",
+    "readOnly": "Sie können dieses Skript lesen. Zum Speichern und Aktivieren von Revisionen ist die Rolle {role} nötig.",
+    "tabs": {
+      "label": "Bereiche des Skripts",
+      "source": "Quelltext",
+      "revisions": "Revisionen"
+    },
+    "stale": {
+      "title": "Jemand hat eine neuere Revision gespeichert",
+      "body": "Revision {revision} wurde von {author} gespeichert, während Sie Revision {base} bearbeitet haben. Ihre Änderungen sind nicht verloren.",
+      "reapply": "Neu laden und meine Änderungen erneut anwenden",
+      "takeNewer": "Meine Änderungen verwerfen und Revision {revision} laden"
+    },
+    "failure": {
+      "title": "Das Skript wurde nicht gespeichert",
+      "marked": "Die Zeilen sind im Editor markiert."
+    },
+    "name": {
+      "label": "Name",
+      "hint": "Kleingeschriebene Abschnitte, durch Punkte getrennt, zum Beispiel content.geometry. Der Name kann später nicht geändert werden.",
+      "invalid": "Verwenden Sie kleingeschriebene Abschnitte, durch Punkte getrennt, zum Beispiel content.geometry (Buchstaben, Ziffern und Bindestriche)."
+    },
+    "source": {
+      "heading": "Quelltext",
+      "fromRevision": "Von Revision {revision}",
+      "notStored": "Noch nicht gespeichert",
+      "unsaved": "Nicht gespeicherte Änderungen",
+      "find": "Suchen",
+      "showChanges": "Änderungen anzeigen",
+      "hideChanges": "Änderungen ausblenden",
+      "discard": "Änderungen verwerfen",
+      "label": "Python-Quelltext von {name}",
+      "labelNew": "Python-Quelltext des neuen Skripts",
+      "helpFind": "Strg+F sucht, Strg+Leertaste vervollständigt Mitglieder von ctx.",
+      "helpSave": "Strg+S springt zur Nachricht für die Revision.",
+      "helpLeave": "Drücken Sie Esc und dann Tab, um den Editor mit der Tastatur zu verlassen.",
+      "changesHeading": "Ihre Änderungen",
+      "template": "Vorlage",
+      "yourEdit": "Ihre Bearbeitung",
+      "revision": "Revision {revision}"
+    },
+    "store": {
+      "label": "Revision speichern",
+      "message": "Was sich geändert hat",
+      "messageHint": "Wird mit der Revision aufbewahrt.",
+      "messageRequired": "Geben Sie an, warum es sich geändert hat.",
+      "submit": "Revision speichern",
+      "storing": "Speichern…",
+      "activate": "Revision {revision} aktivieren…",
+      "pending": "Revision {revision} ist gespeichert, aber nicht aktiv; Läufe verwenden weiterhin Revision {active}.",
+      "noneActive": "keine"
+    },
+    "leave": "Diese Seite verlassen und die nicht gespeicherten Änderungen verlieren?",
+    "notice": {
+      "restored": "Der Quelltext von Revision {revision} ist im Editor. Speichern Sie ihn als neue Revision, um ihn wieder zu verwenden.",
+      "stored": "Revision {revision} gespeichert. Sie ist noch nicht aktiv.",
+      "unchanged": "Nichts gespeichert: Der Quelltext entspricht Revision {revision}.",
+      "reapplied": "Ihre Änderungen wurden auf Revision {revision} erneut angewendet. Prüfen Sie die Unterschiede und speichern Sie dann.",
+      "overlap": "Ihre Änderungen betreffen dieselben Zeilen wie Revision {revision}. Ihr Text ersetzt sie unverändert; prüfen Sie die Unterschiede vor dem Speichern.",
+      "noRevision": "Das Skript {name} hat keine Revision."
+    },
+    "activate": {
+      "message": "Revision {revision} aktivieren",
+      "titleActivate": "Revision {revision} von {script} aktivieren?",
+      "titleRollback": "{script} auf Revision {revision} zurücksetzen?",
+      "doneTitle": "Revision {revision} von {script} ist aktiv",
+      "doneBody": "Jeder Lauf, der ab jetzt startet, verwendet sie, sofern nicht sein Schritt oder seine Bindung eine andere Revision nennt.",
+      "effectReplace": "Läufe, die ab jetzt starten, verwenden Revision {revision} statt Revision {active}.",
+      "effectFirst": "Läufe, die ab jetzt starten, verwenden Revision {revision}.",
+      "effectKept": "Bereits gestartete Läufe behalten die aufgezeichnete Revision. Ein Schritt, der {pinned} nennt, und eine Bindung, die das Skript festlegt, behalten ihre eigene.",
+      "why": "Grund",
+      "whyHint": "Wird im Aktivierungsverlauf aufbewahrt.",
+      "confirmActivate": "Aktivieren",
+      "confirmRollback": "Zurücksetzen",
+      "working": "Wird ausgeführt…",
+      "cancel": "Abbrechen",
+      "close": "Schließen"
+    },
+    "revisions": {
+      "caption": "Revisionen von {name}, neueste zuerst",
+      "empty": "Noch keine Revision gespeichert.",
+      "revision": "Revision",
+      "message": "Warum sie sich geändert hat",
+      "author": "Gespeichert von",
+      "created": "Gespeichert",
+      "actions": "Aktionen",
+      "active": "Aktiv",
+      "compare": "Vergleichen",
+      "compareLabel": "Revision {revision} mit der vorherigen vergleichen",
+      "load": "In den Editor laden",
+      "loadLabel": "In den Editor laden, Revision {revision}",
+      "activate": "Aktivieren",
+      "activateLabel": "Revision {revision} aktivieren",
+      "older": "Ältere Revisionen anzeigen",
+      "compareHeading": "Zwei Revisionen vergleichen",
+      "from": "Älter",
+      "to": "Neuer",
+      "choose": "Revision wählen",
+      "option": "Revision {revision}: {message}",
+      "chooseTwo": "Wählen Sie zwei verschiedene Revisionen oder verwenden Sie Vergleichen in einer Zeile."
+    }
+  },
+  "scriptCode": {
+    "name": {
+      "shape": "Verwenden Sie kleingeschriebene Wörter, durch Bindestriche verbunden, mit Punkten zwischen den Teilen, zum Beispiel content.geometry.",
+      "taken": "Ein Skript namens {name} existiert bereits."
+    },
+    "problem": {
+      "line": "Zeile {line}",
+      "lineColumn": "Zeile {line}, Spalte {column}",
+      "described": "{where}: {message}"
+    },
+    "diff": {
+      "unified": "{modified} im Vergleich zu {original}. Entfernte Zeilen erscheinen rot, hinzugefügte grün.",
+      "unifiedLabel": "{modified}, mit den Änderungen gegenüber {original}"
+    },
+    "phrases": {
+      "find": "Suchen",
+      "replace": "Ersetzen",
+      "next": "weiter",
+      "previous": "zurück",
+      "all": "alle",
+      "matchCase": "Groß-/Kleinschreibung",
+      "regexp": "regexp",
+      "byWord": "ganzes Wort",
+      "replaceOne": "ersetzen",
+      "replaceAll": "alle ersetzen",
+      "close": "schließen",
+      "goToLine": "Gehe zu Zeile",
+      "go": "los",
+      "currentMatch": "aktueller Treffer",
+      "onLine": "in Zeile",
+      "replacedMatches": "$ Treffer ersetzt",
+      "replacedMatch": "Treffer in Zeile $ ersetzt",
+      "diagnostics": "Diagnose",
+      "noDiagnostics": "Keine Diagnose",
+      "completions": "Vervollständigungen",
+      "controlCharacter": "Steuerzeichen",
+      "unchangedLines": "$ unveränderte Zeilen",
+      "foldedCode": "eingeklappter Code",
+      "to": "bis",
+      "unfold": "ausklappen",
+      "selectionDeleted": "Auswahl gelöscht"
+    },
+    "sdk": {
+      "skeleton": {
+        "detail": "Skriptgerüst",
+        "info": "Ein Skript mit dem Einstiegspunkt des Schritts."
+      },
+      "decorator": "Markiert den Einstiegspunkt eines Skripts: {entry}.",
+      "imports": {
+        "step": "Dekorator des Einstiegspunkts: {entry}.",
+        "Context": "Der Typ des Arguments ctx.",
+        "InputFile": "Eine heruntergeladene Dateieingabe.",
+        "OutputFile": "Das Handle einer Dateiausgabe.",
+        "OutputError": "Wird ausgelöst, wenn eine Ausgabe ungültig ist.",
+        "Run": "Der Typ von ctx.run.",
+        "Target": "Der Typ von ctx.target."
+      },
+      "context": {
+        "inputs": "Typisierter Zugriff auf die Eingaben des Schritts.",
+        "params": "Die Flow-Parameter, wie sie für diesen Lauf gebunden sind, schreibgeschützt.",
+        "outputs": "Setzt die deklarierten Ausgaben.",
+        "target": "Die Distribution und das Dataset des Laufs.",
+        "run": "Lauf, Schritt, Versuch und Modus.",
+        "log": "Strukturiertes Logging, vor der Ausgabe maskiert.",
+        "metrics": "Zähler und Messwerte.",
+        "span": "Öffnet einen OpenTelemetry-Span: {usage}.",
+        "progress": "Meldet den Fortschritt, höchstens eine Meldung pro Sekunde.",
+        "traced": "Dekorator: führt die Funktion in einem nach ihr benannten Span aus.",
+        "ndjson": "Liest und schreibt JSON-Zeilen: Iterieren zum Lesen, .write(obj) zum Schreiben.",
+        "geojsonseq": "Liest und schreibt eine GeoJSON-Textfolge: Iterieren zum Lesen, .write(obj) zum Schreiben."
+      },
+      "inputs": {
+        "get": "Die Eingabe unverändert. Ein KeyError nennt eine fehlende Eingabe ohne Standardwert.",
+        "str": "Eine Texteingabe; ein falscher Typ löst TypeError aus.",
+        "int": "Eine Ganzzahleingabe.",
+        "float": "Eine Zahleneingabe.",
+        "bool": "Eine Ja/Nein-Eingabe.",
+        "list": "Eine Listeneingabe.",
+        "dict": "Eine Objekteingabe.",
+        "file": "Eine Dateieingabe: path, size, sha256, lines, media_type und open().",
+        "files": "Die Dateien einer Listeneingabe; ein fehlendes Element ist None.",
+        "open": "Öffnet eine Dateieingabe zum Lesen als Stream; Eingaben sind schreibgeschützt.",
+        "names": "Die Namen der übergebenen Eingaben."
+      },
+      "outputs": {
+        "set": "Setzt eine deklarierte Wertausgabe. Ein nicht deklarierter Name löst sofort einen Fehler aus.",
+        "file": "Deklariert eine Dateiausgabe und gibt ein Handle mit .path und .open() zurück. Die Datei wird hochgeladen, wenn das Skript endet.",
+        "isSet": "Ob die Ausgabe schon einen Wert oder eine Datei hat."
+      },
+      "log": {
+        "debug": "Eine Debug-Zeile, mit Lauf, Schritt und Span versehen.",
+        "info": "Eine Info-Zeile, mit Lauf, Schritt und Span versehen.",
+        "warn": "Eine Warnzeile, mit Lauf, Schritt und Span versehen.",
+        "error": "Eine Fehlerzeile, mit Lauf, Schritt und Span versehen."
+      },
+      "metrics": {
+        "count": "Erhöht einen Zähler; er erscheint im Schrittlauf.",
+        "gauge": "Setzt einen Messwert; er erscheint im Schrittlauf.",
+        "asOutput": "Macht die Zähler zu einer Objektausgabe, damit ein Schreibschritt sie in die Fakten übernehmen kann."
+      },
+      "target": {
+        "distributionId": "Die Distribution des Laufs.",
+        "datasetId": "Das Dataset des Laufs.",
+        "accessUrl": "accessURL der Distribution.",
+        "standard": "Standard der Distribution.",
+        "nature": "static, realtime oder archive."
+      },
+      "run": {
+        "id": "Die Lauf-ID (UUIDv7).",
+        "stepId": "Die ID dieses Schritts im Flow.",
+        "flow": "Der Name des Flows.",
+        "revision": "Die Flow-Revision, mit der der Lauf gestartet ist.",
+        "attempt": "Nummer des Versuchs, ab 1.",
+        "item": "Position des Eintrags in einem forEach-Schritt, ab 0; None in jedem anderen Schritt.",
+        "mode": "normal, dry-run oder der Modus eines Testlaufs.",
+        "traceId": "Die OpenTelemetry-Trace-ID.",
+        "dryRun": "True im Probelauf, in dem nichts geschrieben wird."
+      }
+    }
+  }
+}

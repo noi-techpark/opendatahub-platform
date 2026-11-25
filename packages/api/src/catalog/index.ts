@@ -13,3 +13,4 @@ export {
   searchSortValues,
   standardNameValues,
 } from '../generated/catalog.ts'
+export * as catalogValues from '../generated/catalog.ts'

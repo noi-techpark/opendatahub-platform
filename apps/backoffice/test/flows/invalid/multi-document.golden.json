@@ -1,0 +1,14 @@
+{
+  "valid": false,
+  "problems": [
+    {
+      "path": "document[1]",
+      "line": 9,
+      "column": 1,
+      "message": "only one YAML document is allowed"
+    }
+  ],
+  "order": [
+    "fetch"
+  ]
+}

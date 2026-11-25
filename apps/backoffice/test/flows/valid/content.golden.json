@@ -1,0 +1,109 @@
+{
+  "valid": true,
+  "order": [
+    "fetch",
+    "descriptions",
+    "schema",
+    "write-schema",
+    "shapes",
+    "geometry",
+    "summary",
+    "tiles",
+    "write"
+  ],
+  "edges": [
+    {
+      "from": "fetch",
+      "to": "descriptions"
+    },
+    {
+      "from": "fetch",
+      "to": "schema",
+      "via": "records"
+    },
+    {
+      "from": "descriptions",
+      "to": "schema",
+      "via": "descriptions"
+    },
+    {
+      "from": "fetch",
+      "to": "write-schema",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "schema",
+      "to": "write-schema",
+      "via": "fields"
+    },
+    {
+      "from": "schema",
+      "to": "write-schema",
+      "via": "recordCount"
+    },
+    {
+      "from": "fetch",
+      "to": "shapes",
+      "via": "records"
+    },
+    {
+      "from": "fetch",
+      "to": "geometry",
+      "via": "records"
+    },
+    {
+      "from": "shapes",
+      "to": "geometry",
+      "via": "shapes"
+    },
+    {
+      "from": "geometry",
+      "to": "summary",
+      "via": "features"
+    },
+    {
+      "from": "geometry",
+      "to": "tiles",
+      "via": "features"
+    },
+    {
+      "from": "fetch",
+      "to": "write",
+      "via": "sourceVersion"
+    },
+    {
+      "from": "descriptions",
+      "to": "write",
+      "via": "warnings"
+    },
+    {
+      "from": "schema",
+      "to": "write",
+      "via": "facts"
+    },
+    {
+      "from": "schema",
+      "to": "write",
+      "via": "recordCount"
+    },
+    {
+      "from": "write-schema",
+      "to": "write"
+    },
+    {
+      "from": "summary",
+      "to": "write",
+      "via": "geometry"
+    },
+    {
+      "from": "tiles",
+      "to": "write",
+      "via": "preview"
+    },
+    {
+      "from": "tiles",
+      "to": "write",
+      "via": "warnings"
+    }
+  ]
+}

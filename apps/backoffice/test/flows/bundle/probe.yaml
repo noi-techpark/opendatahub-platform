@@ -1,0 +1,19 @@
+format: 1
+name: probe
+description: Send one request to a distribution's access URL and record reachability, latency, authentication and announced rate limits.
+target: distribution
+concurrency: {runs: 8, steps: 2}
+steps:
+  # An unreachable source is a result, not a failure: the step succeeds and the probe carries the error.
+  - id: probe
+    kind: builtin
+    uses: probe.http
+    timeoutSeconds: 120
+
+  # Writes nothing after a failed run: a probe that could not run says nothing about the source.
+  - id: write
+    kind: builtin
+    uses: catalog.probe
+    finally: true
+    with: {result: "${steps.probe.outputs.result}"}
+    retry: {maxAttempts: 2, backoffSeconds: 30}

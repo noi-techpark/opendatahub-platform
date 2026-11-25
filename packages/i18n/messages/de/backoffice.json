@@ -1,0 +1,55 @@
+{
+  "modules": {
+    "catalog": "Katalog"
+  },
+  "noAccess": {
+    "title": "Kein Zugriff",
+    "none": {
+      "title": "Sie haben keine Rolle im Katalog",
+      "body": "Sie sind angemeldet, aber Ihr Konto hat keine der Katalogrollen, die das Backoffice öffnen.",
+      "how": "Bitten Sie eine Administratorin oder einen Administrator des Katalogs, Ihnen eine Rolle zu geben, und melden Sie sich danach erneut an."
+    },
+    "role": {
+      "title": "Diese Seite erfordert eine Rolle, die Sie nicht haben",
+      "body": "Sie benötigt {role}. Ihr Konto hat: {held}. Bitten Sie eine Administratorin oder einen Administrator, die Rolle zu vergeben, und melden Sie sich danach erneut an.",
+      "open": "Eine Seite öffnen, die Sie nutzen dürfen"
+    },
+    "unavailable": {
+      "title": "Ihr Zugriff konnte nicht geprüft werden",
+      "body": "Der Kontodienst hat nicht geantwortet. Versuchen Sie es gleich noch einmal."
+    },
+    "console": "Zur Konsole"
+  },
+  "queryState": {
+    "failed": "Die Daten konnten nicht geladen werden"
+  },
+  "list": {
+    "showMore": "Mehr anzeigen",
+    "search": "Suchen"
+  },
+  "editor": {
+    "optional": "optional",
+    "breadcrumb": "Pfad",
+    "sections": "Abschnitte",
+    "saved": "Gespeichert.",
+    "saving": "Wird gespeichert…",
+    "discard": "Änderungen verwerfen",
+    "fixFields": "Einige Felder brauchen vor dem Speichern Ihre Aufmerksamkeit.",
+    "textLanguage": "Sprache des Textes",
+    "filled": "ausgefüllt",
+    "empty": "leer",
+    "invalid": "zu korrigieren",
+    "title": "Titel",
+    "description": "Beschreibung",
+    "englishRequired": "Englisch ist erforderlich.",
+    "leaveEmpty": "Leer lassen, wenn es in dieser Sprache keinen Text gibt.",
+    "delete": {
+      "title": "Löschen",
+      "description": "Entfernt {name} aus dem Katalog. Dies kann nicht rückgängig gemacht werden.",
+      "open": "Löschen…",
+      "question": "{name} löschen?",
+      "irreversible": "Dies kann nicht rückgängig gemacht werden.",
+      "confirm": "Löschen"
+    }
+  }
+}

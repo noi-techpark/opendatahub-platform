@@ -1,0 +1,219 @@
+format: 1
+name: gtfs
+description: Download a GTFS feed, read its tables and shapes into entity files, count them and look up the routes of shapes in SQL, let the gtfs.rules script decide validity, facts and layers, tile the stops and shapes, write the gtfs slice.
+target: distribution
+concurrency: {runs: 1, steps: 3}
+steps:
+  # Writes the fetch slice (sourceVersion, modified) on every attempt; stops the run when nothing changed.
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with:
+      compareWith: gtfs
+    stopIf:
+      - {field: steps.fetch.outputs.changed, equals: false}
+    retry: {maxAttempts: 3, backoffSeconds: 60}
+    timeoutSeconds: 1800
+
+  # The feed's tables as entity files. stop_times is left out: nothing in this flow needs the table that is most of the zip.
+  - id: read
+    kind: go
+    uses: gtfs.read
+    with:
+      snapshot: ${steps.fetch.outputs.snapshot}
+      columns:
+        trips: [trip_id, route_id, service_id, shape_id]
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+  # One line per shape, ordered by shape_id; streamed when shapes.txt is ordered, grouped in memory (24 bytes a point) when not.
+  - id: shapes
+    kind: go
+    uses: gtfs.shapes
+    with: {snapshot: "${steps.fetch.outputs.snapshot}", gzip: true}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 900
+    resources: {memoryMB: 1024}
+
+  - id: counts
+    kind: go
+    uses: query.sql
+    with:
+      inputs:
+        routes: ${steps.read.outputs.routes}
+        stops: ${steps.read.outputs.stops}
+        trips: ${steps.read.outputs.trips}
+      columns:
+        routes: {route_id: VARCHAR}
+        stops: {stop_id: VARCHAR}
+        trips: {trip_id: VARCHAR}
+      sql: |
+        SELECT
+          (SELECT count(*) FROM routes) AS routes,
+          (SELECT count(*) FROM stops) AS stops,
+          (SELECT count(*) FROM trips) AS trips
+      memoryMB: 256
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 300
+    resources: {memoryMB: 512}
+  - id: route-types
+    kind: go
+    uses: query.sql
+    with:
+      inputs: {routes: "${steps.read.outputs.routes}"}
+      columns:
+        routes: {route_type: INTEGER}
+      sql: |
+        SELECT route_type, count(*) AS routes
+        FROM routes
+        GROUP BY route_type
+        ORDER BY route_type
+      memoryMB: 256
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 300
+    resources: {memoryMB: 512}
+
+  # What only a GTFS feed knows: the period it serves, its facts, the names of route and stop types, the layers.
+  - id: rules
+    kind: script
+    uses: gtfs.rules
+    with:
+      agency: ${steps.read.outputs.agency}
+      calendar: ${steps.read.outputs.calendar}
+      calendar_dates: ${steps.read.outputs.calendar_dates}
+      feed_info: ${steps.read.outputs.feed_info}
+      counts: ${steps.counts.outputs.row}
+      route_types: ${steps.route-types.outputs.result}
+      shapes: ${steps.shapes.outputs.shapeCount}
+    outputs:
+      facts: {type: list, description: "Agencies, routes, route types, stops, trips and the service validity."}
+      temporal: {type: object, description: "Service period as start and end; empty when the feed names none."}
+      warnings: {type: list, description: Reasons the slice is incomplete.}
+      layers: {type: list, description: "The layers geo.features builds: stops, and shapes when the feed has any."}
+      route_kinds: {type: file, description: "One {route_type, name} per route type of the feed."}
+      stop_kinds: {type: file, description: "One {location_type, name} per location type."}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 300
+    resources: {memoryMB: 512, cpuSeconds: 600}
+
+  # The layers' properties are the names geo-api documents (id, title, kind, href, at most four attributes).
+  - id: stop-features
+    kind: go
+    uses: query.sql
+    with:
+      inputs:
+        stops: ${steps.read.outputs.stops}
+        stop_kinds: ${steps.rules.outputs.stop_kinds}
+      columns:
+        stops:
+          stop_id: VARCHAR
+          stop_name: VARCHAR
+          stop_url: VARCHAR
+          stop_code: VARCHAR
+          platform_code: VARCHAR
+          parent_station: VARCHAR
+          location_type: INTEGER
+          wheelchair_boarding: INTEGER
+          lon: DOUBLE
+          lat: DOUBLE
+        stop_kinds: {location_type: INTEGER, name: VARCHAR}
+      sql: |
+        SELECT
+          s.stop_id AS id, s.stop_name AS title, k.name AS kind, s.stop_url AS href,
+          s.stop_code, s.platform_code, s.parent_station, s.wheelchair_boarding, s.lon, s.lat
+        FROM (SELECT *, row_number() OVER () AS n FROM stops) s
+        LEFT JOIN stop_kinds k ON k.location_type = coalesce(s.location_type, 0)
+        ORDER BY s.n
+      memoryMB: 256
+      threadsMax: 1
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 300
+    resources: {memoryMB: 512}
+  # A shape is described by the route of the first trip that follows it. One small row per shape: the geometry stays out of the join and geo.features lookup adds these rows to it while it streams the shapes.
+  - id: shape-routes
+    kind: go
+    uses: query.sql
+    with:
+      inputs:
+        trips: ${steps.read.outputs.trips}
+        routes: ${steps.read.outputs.routes}
+        route_kinds: ${steps.rules.outputs.route_kinds}
+      columns:
+        trips: {route_id: VARCHAR, shape_id: VARCHAR}
+        routes:
+          route_id: VARCHAR
+          route_type: INTEGER
+          route_short_name: VARCHAR
+          route_long_name: VARCHAR
+          route_url: VARCHAR
+          route_color: VARCHAR
+          route_text_color: VARCHAR
+        route_kinds: {route_type: INTEGER, name: VARCHAR}
+      sql: |
+        WITH first_trip AS (
+          SELECT shape_id, arg_min(route_id, n) AS route_id
+          FROM (SELECT shape_id, route_id, row_number() OVER () AS n FROM trips WHERE shape_id IS NOT NULL)
+          GROUP BY shape_id
+        )
+        SELECT
+          f.shape_id, coalesce(r.route_long_name, r.route_short_name) AS title, k.name AS kind, r.route_url AS href,
+          r.route_id, r.route_short_name, r.route_color, r.route_text_color
+        FROM first_trip f
+        LEFT JOIN routes r ON r.route_id = f.route_id
+        LEFT JOIN route_kinds k ON k.route_type = r.route_type
+        ORDER BY f.shape_id
+      memoryMB: 256
+      threadsMax: 1
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 300
+    resources: {memoryMB: 512}
+
+  - id: features
+    kind: go
+    uses: geo.features
+    with:
+      entities:
+        stops: ${steps.stop-features.outputs.result}
+        shapes: ${steps.shapes.outputs.shapes}
+        shape_routes: ${steps.shape-routes.outputs.result}
+      layers: ${steps.rules.outputs.layers}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+  - id: summary
+    kind: go
+    uses: geo.summarize
+    with: {features: "${steps.features.outputs.features}"}
+    retry: {maxAttempts: 3, backoffSeconds: 120}
+    timeoutSeconds: 600
+    resources: {memoryMB: 512}
+  - id: tiles
+    kind: builtin
+    uses: geo.ingest
+    when:
+      - {field: distribution.nature, notIn: [realtime]}
+      - {field: steps.features.outputs.featureCount, greaterThan: 0}
+    with:
+      version: ${run.id}
+      features: ${steps.features.outputs.features}
+    retry: {maxAttempts: 2, backoffSeconds: 30}
+    timeoutSeconds: 3600
+
+  # Records the run in the gtfs slice: ok or partial on success, failed with the error otherwise, nothing
+  # when fetch stopped the run. GTFS has a spec and validators, so no schema is written (ADR 0005).
+  - id: write
+    kind: builtin
+    uses: catalog.enhancement
+    finally: true
+    with:
+      slice: gtfs
+      sourceVersion: ${steps.fetch.outputs.sourceVersion}
+      recordCount: ${steps.counts.outputs.row.trips}
+      temporal: ${steps.rules.outputs.temporal}
+      facts: ${steps.rules.outputs.facts}
+      geometry: ${steps.summary.outputs.geometry}
+      preview: ${steps.tiles.outputs.preview}
+      warnings:
+        - ${steps.rules.outputs.warnings}
+        - ${steps.tiles.outputs.warnings}
+    retry: {maxAttempts: 3, backoffSeconds: 30}

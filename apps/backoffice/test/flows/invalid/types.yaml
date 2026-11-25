@@ -1,0 +1,73 @@
+format: 1
+name: types
+target: distribution
+params:
+  sources: {type: list, default: [Geo]}
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.crawl
+    with:
+      url: ${distribution.accessURL}
+      pageSize: ${distribution.id}
+      compareWith: 12
+  - id: records
+    kind: go
+    uses: fetch.crawl
+    with: {url: "${distribution.accessURL}"}
+  - id: schema
+    kind: go
+    uses: records.schema
+    with:
+      records: not a file
+      descriptions: ${steps.fetch.outputs.changed}
+      extra: 1
+  - id: shapes
+    kind: builtin
+    uses: content.shapes
+    outputs:
+      shapes: {type: file}
+  - id: ingest
+    kind: builtin
+    uses: geo.ingest
+    with:
+      key: "page ${params.sources}"
+      features: ${steps.fetch.outputs.records}
+  - id: unknown-type
+    kind: builtin
+    uses: made.up
+  - id: bad-name
+    kind: builtin
+    uses: NotAType
+  - id: geometry
+    kind: script
+    uses: content.geometry@0
+    with: {records: "${steps.fetch.outputs.records}"}
+  - id: geometry-old
+    kind: script
+    uses: content.geometry@9
+    outputs:
+      features: {type: file}
+      stats: {type: dictionary}
+  - id: nameless-script
+    kind: script
+    uses: no.such-script
+    outputs:
+      value: {type: integer}
+  - id: counts
+    kind: go
+    uses: records.schema
+    with:
+      records: ${steps.geometry-old.outputs.features}
+      descriptions: ${steps.geometry-old.outputs.stats.keys}
+      required: ${steps.geometry-old.outputs.missing}
+  - id: use-outputs
+    kind: builtin
+    uses: catalog.enhancement
+    with:
+      slice: content
+      sourceVersion: ${steps.nameless-script.outputs.value}
+      recordCount: "${steps.nameless-script.outputs.value}"
+      facts: [1, 2]
+      warnings: {a: 1}
+      preview: null

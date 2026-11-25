@@ -1,0 +1,378 @@
+{
+  "forms": {
+    "required": "{label} (required)",
+    "error": "Error",
+    "remove": "Remove",
+    "yamlError": "the YAML has an error: {message}",
+    "locked": "The form is read-only until this is fixed in the YAML: {reason}.",
+    "itemOf": "{name} (the item)",
+    "defaultFrom": "from {source} · {name}",
+    "source": {
+      "distribution": "distribution",
+      "dataset": "dataset",
+      "params": "settings",
+      "run": "run",
+      "item": "item"
+    },
+    "refGroup": {
+      "item": "Item of the list",
+      "upstream": "Steps before this one",
+      "other": "Other steps (this step then waits for them)",
+      "distribution": "Distribution",
+      "dataset": "Dataset",
+      "params": "Flow settings",
+      "run": "This run"
+    },
+    "category": {
+      "fetch": "Fetch",
+      "read": "Read and convert",
+      "query": "Query",
+      "script": "Script",
+      "layers": "Map layers",
+      "write": "Write"
+    },
+    "literal": {
+      "wholeNumber": "Enter a whole number.",
+      "number": "Enter a number.",
+      "boolean": "Choose true or false.",
+      "list": "Enter a list, such as {example}.",
+      "object": "Enter an object, such as {example}.",
+      "file": "A file is passed by reference only.",
+      "jsonText": "Enter text as JSON.",
+      "jsonList": "Enter a list as JSON.",
+      "jsonObject": "Enter an object as JSON.",
+      "jsonListOrObject": "Enter a list or an object as JSON.",
+      "hintList": "A JSON list, such as {example}.",
+      "hintObject": "A JSON object, such as {example}.",
+      "hintAny": "Numbers and true or false keep their type; wrap text in quotes to keep it as text.",
+      "hintFile": "A file is passed by reference: pick a step output instead.",
+      "notSet": "Not set"
+    },
+    "number": {
+      "required": "A value is required.",
+      "between": "Enter a number between {min} and {max}.",
+      "range": "{min} to {max}",
+      "withUnit": "{label} ({unit})"
+    },
+    "reference": {
+      "choose": "Choose a value",
+      "notOffered": "{path} (not offered here)"
+    },
+    "picker": {
+      "use": "Use a value from elsewhere for {label}",
+      "fit": "Values that fit {label}",
+      "none": "Nothing before this step fits. Type a value instead."
+    },
+    "step": {
+      "label": "Step {id}",
+      "missing": "The flow has no step \"{id}\".",
+      "waitsFor": "Waits for",
+      "advanced": "Advanced",
+      "advancedHint": "conditions, repeating, retries and limits"
+    },
+    "identity": {
+      "name": "Name",
+      "nameHint": "Shown on the canvas. Leave it empty to use the name of the step type or script.",
+      "script": "Script",
+      "scriptHint": "The name of the script, optionally pinned to a revision as {example}.",
+      "uses": "What this step does",
+      "unknown": "{uses} (unknown)"
+    },
+    "input": {
+      "yes": "Yes",
+      "no": "No",
+      "automatic": "automatic",
+      "change": "Change {label}",
+      "changeButton": "Change",
+      "stopUsing": "Stop using {value} for {label}",
+      "fileHint": "A file comes from a step: drag one here from the Input column or use the button."
+    },
+    "inputs": {
+      "title": "Inputs",
+      "none": "This step takes no inputs.",
+      "optional": "Optional ({count})",
+      "addLabel": "Add an input",
+      "addHint": "The name the script reads it by.",
+      "addButton": "Add input",
+      "badName": "An input name starts with a letter and uses letters, digits and underscores.",
+      "duplicate": "The step already has an input \"{name}\".",
+      "wrongType": "That is of type {actual}, but {label} takes {expected}."
+    },
+    "conditions": {
+      "whenTitle": "Run only when",
+      "whenHint": "Every condition must hold, otherwise the step is skipped.",
+      "stopTitle": "Stop the run when",
+      "stopHint": "Checked after the step succeeds. When it holds, the steps that have not started are skipped.",
+      "rowWhen": "Condition {number}",
+      "rowStop": "Stop condition {number}",
+      "add": "Add condition"
+    },
+    "condition": {
+      "field": "{label} field",
+      "operator": "{label} operator",
+      "value": "{label} value",
+      "values": "{label} values",
+      "problems": "{label} problems",
+      "remove": "Remove {label}",
+      "isSet": "Yes, it is set",
+      "isNotSet": "No, it is not set",
+      "choose": "Choose a value",
+      "hintList": "Separate values with commas.",
+      "hintNumber": "A number.",
+      "chooseOne": "Choose one of {choices}."
+    },
+    "operator": {
+      "equals": "equals",
+      "notEquals": "does not equal",
+      "in": "is one of",
+      "notIn": "is none of",
+      "exists": "is set",
+      "greaterThan": "is greater than",
+      "lessThan": "is less than"
+    },
+    "forEach": {
+      "title": "Repeat for each item",
+      "label": "Run this step once for every entry of a list",
+      "hint": "Every entry has its own attempts and retries, and a retry of the run runs only the entries that failed. In the step's inputs and conditions, the entry is available under the name chosen below. The step's outputs become lists in entry order.",
+      "noList": "No earlier step has a list output to repeat over. Add the step that produces the list first.",
+      "list": "List",
+      "listHint": "A list output of an earlier step, or a list param.",
+      "name": "Name of the item",
+      "nameHint": "Used as {plain} or {field} in inputs and conditions.",
+      "parallel": "Items at the same time",
+      "parallelHint": "Empty uses {default}. The flow's step limit still applies. {min} to {max}.",
+      "longest": "Longest list",
+      "longestHint": "A longer list fails the step before any item runs. Empty uses {default}. {min} to {max}."
+    },
+    "finally": {
+      "title": "When it runs",
+      "label": "Finally step: run after every other step has ended",
+      "hint": "It runs after a success, after a failure and after a stop, but not after a cancel. Inputs from steps that did not succeed are empty, and the run's outcome is available in its conditions. Other steps cannot wait for it, and it cannot have a stop condition. The step that saves the flow's result is a finally step, so a failed run is recorded too."
+    },
+    "limits": {
+      "seconds": "seconds",
+      "timeoutTitle": "Timeout",
+      "timeout": "Step timeout",
+      "timeoutHint": "Counted from publishing the job. Empty uses {default}. {min} to {max}.",
+      "retryTitle": "Retry",
+      "retryLabel": "Try again when the step fails",
+      "attempts": "Attempts",
+      "attemptsHint": "The first attempt included. {min} to {max}.",
+      "backoff": "Wait before the second attempt",
+      "backoffHint": "Doubled for every further attempt. {min} to {max}.",
+      "resourcesTitle": "Resource limits",
+      "resourcesHint": "Empty fields use the worker's defaults; the worker's maximum caps each limit.",
+      "memory": "Memory",
+      "cpu": "CPU time",
+      "processes": "Processes and threads",
+      "output": "Output files"
+    },
+    "params": {
+      "title": "Params",
+      "hint": "Values a binding or a manual run can change. A param without a default is required.",
+      "none": "This flow declares no params.",
+      "legend": "Param {name}",
+      "nameOf": "{name} name",
+      "typeOf": "{name} type",
+      "defaultOf": "{name} default",
+      "enumOf": "{name} allowed values",
+      "enumHint": "One per line. Empty allows any value of the type.",
+      "descriptionOf": "{name} description",
+      "descriptionHint": "Shown in the binding form.",
+      "remove": "Remove param {name}",
+      "newName": "New param name",
+      "newType": "New param type",
+      "add": "Add param",
+      "badName": "A param name starts with a letter and uses letters, digits and underscores.",
+      "badChoice": "Choice \"{choice}\": {reason}"
+    },
+    "settings": {
+      "label": "Flow settings",
+      "description": "Description",
+      "descriptionHint": "What the flow does, shown in the flow list.",
+      "slice": "Kind of data",
+      "sliceHint": "Which part of a distribution's record the flow writes, such as content or timeseries. A copy of a flow says which part it takes over.",
+      "ownName": "The flow's own name",
+      "concurrency": "Concurrency",
+      "runs": "Runs at once",
+      "runsHint": "Active runs of this flow across all targets; more wait queued. {min} to {max}.",
+      "steps": "Steps at once",
+      "stepsHint": "Active step runs within one run, loop items included. Empty uses {default}. {min} to {max}."
+    },
+    "problems": {
+      "title": "Problems",
+      "unavailable": "Validation is unavailable: {reason}",
+      "checking": "Checking the flow",
+      "none": "No problems",
+      "one": "1 problem",
+      "many": "{count} problems",
+      "again": "{status}, checking again",
+      "flow": "flow",
+      "atLine": "{path}, line {line}",
+      "atColumn": "{path}, line {line}, column {column}"
+    }
+  },
+  "ndv": {
+    "fallbackTitle": "Step {id}",
+    "loadingOutputs": "Loading the outputs…",
+    "rewired": "{step} now runs {script}.",
+    "blocked": {
+      "syntax": "The YAML has a syntax error. Fix it before testing.",
+      "dataset": "Select a run of a dataset first.",
+      "distribution": "No distribution to test against: test the flow once and pick one."
+    },
+    "target": {
+      "label": "Test against",
+      "placeholder": "a distribution id",
+      "hint": "Dry run: writes nothing. Steps before this one reuse the selected run."
+    },
+    "resize": {
+      "input": "Resize the input column",
+      "output": "Resize the output column"
+    },
+    "header": {
+      "name": "Step name",
+      "id": "id {id}",
+      "test": "Test step",
+      "starting": "Starting…",
+      "previous": "Previous step",
+      "next": "Next step",
+      "close": "Close",
+      "closeHint": "the step details"
+    },
+    "map": {
+      "short": "Map",
+      "button": "Map {path} to a parameter",
+      "group": "Parameters to map {path} to",
+      "to": "Map {path} to {target}",
+      "noTargets": "This step has no parameter to map to.",
+      "newInput": "a new input named after the field",
+      "badName": "\"{name}\" cannot be an input name.",
+      "mapped": "Mapped {path} to {name}."
+    },
+    "view": {
+      "schema": "Schema",
+      "table": "Table",
+      "json": "JSON"
+    },
+    "schema": {
+      "undeclared": "not declared by the step",
+      "required": "required"
+    },
+    "shape": {
+      "inputs": "Inputs",
+      "outputs": "Outputs",
+      "noInputs": "None given.",
+      "noOutputs": "None declared."
+    },
+    "input": {
+      "title": "Input",
+      "view": "View of the input",
+      "previous": "previous",
+      "fromRun": "Values from run {id}.",
+      "noRunSelected": "No run is selected, so this shows what each step gives.",
+      "drag": "Drag a value onto an input in the middle column, or use Map.",
+      "startsFromFlow": "Nothing runs before this step: it starts from the flow.",
+      "noOutputs": "The run recorded no outputs for this step.",
+      "notRun": "This step did not run in the selected run.",
+      "declaredFollow": "Its declared outputs:",
+      "noRun": "No run data yet. The declared outputs:",
+      "declaredOf": "Declared outputs of {id}",
+      "noDeclared": "The step declares no outputs."
+    },
+    "params": {
+      "title": "Parameters",
+      "tabs": "Step parameters",
+      "parameters": "Parameters",
+      "script": "Script",
+      "readOnly": "The settings are read-only without the pipeline-author role.",
+      "shapeHint": "What the script takes and gives, as this step declares it.",
+      "showShape": "Show declared inputs and outputs"
+    },
+    "output": {
+      "title": "Output",
+      "view": "View of the output",
+      "tabs": "Step output",
+      "tabOutput": "Output",
+      "tabLogs": "Logs",
+      "tabFiles": "Files",
+      "attempt": "Attempt {number}",
+      "reused": "Not run again: this step took the recorded outputs of run",
+      "noOutputs": "The step recorded no outputs.",
+      "noDataIn": "This step has no data in run {id}.",
+      "noDataInStatus": "This step has no data in run {id} ({status}).",
+      "noRunData": "No run data for this step yet.",
+      "testToSee": "Test the step to see its output.",
+      "declared": "Declared outputs",
+      "filesAfterRun": "Files appear once the step ran in a run.",
+      "noFiles": "The step has no files in this run.",
+      "inputFiles": "Input files",
+      "outputFiles": "Output files"
+    },
+    "card": {
+      "lines": "{count} lines",
+      "expired": "The file was released after the run's outputs expired.",
+      "needsOperator": "Samples need the operator role.",
+      "loading": "Loading the first lines…",
+      "truncated": "Truncated: the value is larger than 64 KiB.",
+      "fieldsOf": "Fields of {name}",
+      "noFields": "No fields to list.",
+      "asTable": "{name} as a table",
+      "asJson": "{name} as JSON"
+    }
+  },
+  "testRun": {
+    "title": "Test run",
+    "whatToRun": "What to run",
+    "sourceDraft": "The YAML in this editor, as it is now",
+    "sourceStored": "A stored revision",
+    "revision": "Revision",
+    "activeRevision": "The active revision",
+    "revisionOption": "Revision {revision}: {message}",
+    "distribution": "Distribution",
+    "distributionHint": "Suggestions are the distributions the bindings of this flow match.",
+    "dataset": "Dataset",
+    "bindingApplies": "The bindings run this flow here at revision {revision} with its merged params.",
+    "bindingNone": "No binding applies this flow to this distribution; the run uses the flow's param defaults.",
+    "wholeCatalog": "This flow runs for the whole catalog.",
+    "until": "Stop after step",
+    "untilAll": "Run every step",
+    "untilHint": "The chosen step and everything it needs run; the rest are skipped.",
+    "writes": "Writes",
+    "dry": "Dry run: validate what would be written and write nothing",
+    "dryCompact": "Dry run: validates what would be written and writes nothing.",
+    "forcedDry": "A draft flow or a draft script can only run dry.",
+    "writesLikeReal": "This run writes to the catalog like a real run.",
+    "reuse": {
+      "title": "Edit loop on one step",
+      "label": "Reuse the outputs of an earlier run",
+      "none": "Run every step",
+      "hint": "A step whose definition, script and inputs did not change takes the outputs it recorded in that run instead of running. Change a script or an input and only that step and the ones that depend on it run. A run that writes may reuse only from the latest run of this flow and target.",
+      "rerun": "Run again even if nothing changed",
+      "option": "{id}, {trigger}, {target}, {status}, {date}",
+      "optionLast": "{id}, {trigger} (the test run just made), {target}, {status}, {date}"
+    },
+    "scripts": "Scripts",
+    "script": {
+      "usedBy": "Used by {steps}",
+      "mixed": "The steps do not all pin the same revision; each runs as it names it",
+      "pinned": "Pinned by the steps to revision {revision}",
+      "default": "The revision a run uses: the binding pin, else the active one",
+      "draft": "Unsaved draft from the script editor (edited from revision {revision})",
+      "revision": "Revision {revision}: {message}"
+    },
+    "changeSettings": "Change settings for this run",
+    "settingsJson": "Settings as JSON",
+    "settingsHint": "Laid over the params of the target's binding, for example {example}.",
+    "jsonObject": "Enter a JSON object such as {example}.",
+    "jsonInvalid": "This is not valid JSON: {reason}",
+    "missing": {
+      "distribution": "Choose the distribution to run against.",
+      "dataset": "Enter the dataset to run against.",
+      "syntax": "The YAML has a syntax error. Fix it before running the draft."
+    },
+    "starting": "Starting…",
+    "startDry": "Start dry run",
+    "start": "Start test run"
+  }
+}

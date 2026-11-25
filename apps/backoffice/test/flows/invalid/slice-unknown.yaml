@@ -1,0 +1,9 @@
+format: 1
+name: slice-unknown
+target: distribution
+slice: projection
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with: {url: "${distribution.accessURL}"}

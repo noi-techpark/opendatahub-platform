@@ -24,6 +24,7 @@ export function renderConfigJs(raw: RawConfig): string {
 export const indexableName = 'OPENDATAHUB_INDEXABLE'
 export const mapUrlsName = 'OPENDATAHUB_MAP_URLS'
 export const connectUrlsName = 'OPENDATAHUB_CONNECT_URLS'
+export const imgUrlsName = 'OPENDATAHUB_IMG_URLS'
 
 function list(value: string | undefined) {
   return (value ?? '')
@@ -52,16 +53,17 @@ export function renderConfigFromEnv(env: Env): string {
 }
 
 /**
- * The nginx include with the Content-Security-Policy of an app image. Two optional,
- * comma-separated lists widen it for apps that need more than the APIs: the origin of
- * `OPENDATAHUB_MAP_STYLE_URL` is always allowed for a map, `OPENDATAHUB_MAP_URLS` names further
- * map servers (tiles, glyphs and sprites on other hosts), `OPENDATAHUB_CONNECT_URLS` other origins it
- * fetches from, such as the live feeds of the catalog.
+ * The nginx include with the Content-Security-Policy of an app image. Optional, comma-separated
+ * lists widen it for apps that need more than the APIs: the origin of `OPENDATAHUB_MAP_STYLE_URL`
+ * is always allowed for a map, `OPENDATAHUB_MAP_URLS` names further map servers (tiles, glyphs and
+ * sprites on other hosts), `OPENDATAHUB_CONNECT_URLS` other origins it fetches from, such as the
+ * live feeds of the catalog, and `OPENDATAHUB_IMG_URLS` hosts it loads images from, such as tool icons.
  */
 export function renderCspFromEnv(env: Env): string {
   return cspInclude(parseEnv(env).config, {
     mapUrls: list(env[mapUrlsName]),
     connectUrls: list(env[connectUrlsName]),
+    imgUrls: list(env[imgUrlsName]),
   })
 }
 

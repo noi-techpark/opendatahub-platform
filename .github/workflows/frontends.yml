@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [console, discovery]
+        app: [console, discovery, backoffice]
     # The called workflow cannot hold more than this: its image job pushes to ghcr.io.
     permissions:
       contents: read

@@ -22,7 +22,7 @@ function originOf(url: string): string {
 
 // `https://*.opendatahub.com` names every subdomain; the wildcard is taken out for the parsing and
 // put back, so what is left is validated like any origin.
-function connectOriginOf(url: string): string {
+function originOrWildcard(url: string): string {
   const wildcard = /^(https?:\/\/)\*\./.exec(url)
   if (!wildcard) return originOf(url)
   const origin = originOf(url.replace('*.', ''))
@@ -41,13 +41,17 @@ export interface CspOptions {
   connectUrls?: string[]
   /** URLs of the map style and tile servers an app with a map reads from, such as `https://tiles.example`. */
   mapUrls?: string[]
+  /** Origins the page may load images from, such as `https://*.opendatahub.com` for tool icons. */
+  imgUrls?: string[]
 }
 
 /**
  * The Content-Security-Policy of an app: its own files only, and the APIs, Keycloak and IAM it
  * talks to. The values come from the validated config, so one image serves every environment.
  * An app with a map also names its map servers (the origin of `mapStyleUrl` and any in
- * `mapUrls`), for data and images, and may start map workers from blobs.
+ * `mapUrls`), for data and images, and may start map workers from blobs. `imgUrls` and
+ * `connectUrls` add hosts for images and fetches. Every list is validated the same way: an
+ * origin, or a wildcard under a domain of its own.
  */
 export function contentSecurityPolicy(
   config: Pick<
@@ -60,8 +64,9 @@ export function contentSecurityPolicy(
     ...(config.mapStyleUrl ? [config.mapStyleUrl] : []),
     ...(options.mapUrls ?? []),
   ]
-  const mapOrigins = [...new Set(mapUrls.map(originOf))]
-  const connectOrigins = (options.connectUrls ?? []).map(connectOriginOf)
+  const mapOrigins = [...new Set(mapUrls.map(originOrWildcard))]
+  const connectOrigins = (options.connectUrls ?? []).map(originOrWildcard)
+  const imgOrigins = [...new Set((options.imgUrls ?? []).map(originOrWildcard))]
   const keycloak = originOf(config.keycloak.url)
   const connect = [
     ...new Set([
@@ -74,12 +79,18 @@ export function contentSecurityPolicy(
     ]),
   ]
   const map = mapOrigins.length > 0
+  const img = [
+    "'self'",
+    'data:',
+    ...(map ? ['blob:'] : []),
+    ...new Set([...mapOrigins, ...imgOrigins]),
+  ]
   return [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
     `connect-src ${connect.join(' ')}`,
-    `img-src 'self' data:${map ? ` blob: ${mapOrigins.join(' ')}` : ''}`,
+    `img-src ${img.join(' ')}`,
     ...(map ? ["worker-src 'self' blob:"] : []),
     "font-src 'self'",
     "object-src 'none'",
