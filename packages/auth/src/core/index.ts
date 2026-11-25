@@ -8,6 +8,7 @@ export { createAuthFetch, type AuthFetchDeps } from './fetch/index.ts'
 export {
   createSession,
   renewBackoff,
+  NothingToComplete,
   safePath,
   sessionOptions,
   SignInRequired,

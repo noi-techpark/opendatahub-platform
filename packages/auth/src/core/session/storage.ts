@@ -58,3 +58,41 @@ export function dropFlow(): void {
     // Nothing stored, nothing to drop.
   }
 }
+
+const answeredKey = 'opendatahub-oidc-answered'
+const answeredKept = 5
+
+interface Answered {
+  state: string
+  next: string
+}
+
+function readAnswered(): Answered[] {
+  try {
+    const parsed: unknown = JSON.parse(
+      sessionStorage.getItem(answeredKey) ?? '[]',
+    )
+    return Array.isArray(parsed) ? (parsed as Answered[]) : []
+  } catch {
+    return []
+  }
+}
+
+/** Remembers a callback answer that was used, so the browser's Back button to it is recognised. */
+export function rememberAnswered(state: string, next: string): void {
+  try {
+    const kept = readAnswered().slice(-(answeredKept - 1))
+    sessionStorage.setItem(
+      answeredKey,
+      JSON.stringify([...kept, { state, next }]),
+    )
+  } catch {
+    // Without storage the Back button shows the failure page, which offers a retry.
+  }
+}
+
+/** Where the sign-in whose answer carried `state` was going, when this tab already used it. */
+export function answeredNext(state: string | null): string | null {
+  if (!state) return null
+  return readAnswered().find((entry) => entry.state === state)?.next ?? null
+}

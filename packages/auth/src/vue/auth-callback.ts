@@ -1,5 +1,10 @@
 import { onMounted, readonly, shallowRef } from 'vue'
-import { failureOf, SignInRequired, type AuthFailure } from '../core/index.ts'
+import {
+  failureOf,
+  NothingToComplete,
+  SignInRequired,
+  type AuthFailure,
+} from '../core/index.ts'
 import { useSession } from './plugin.ts'
 
 export type CallbackOutcome =
@@ -10,6 +15,8 @@ export type CallbackOutcome =
   | { status: 'signed-in'; next: string }
   /** A silent sign-in found no Keycloak session; show the page signed out or start a sign-in. */
   | { status: 'sign-in-required'; next: string }
+  /** Nothing to complete, as when Back left Keycloak's login; replace the page with `next`. */
+  | { status: 'left'; next: string }
   /** `failure.code` is stable; the app chooses the text; `failure.next` is where a retry returns to. */
   | { status: 'failed'; failure: AuthFailure }
 
@@ -33,10 +40,13 @@ export function useAuthCallback(
       const next = await session.completeLogin(new URLSearchParams(query))
       outcome.value = { status: 'signed-in', next }
     } catch (error) {
-      outcome.value =
-        error instanceof SignInRequired
-          ? { status: 'sign-in-required', next: error.next }
-          : { status: 'failed', failure: failureOf(error) }
+      if (error instanceof SignInRequired) {
+        outcome.value = { status: 'sign-in-required', next: error.next }
+      } else if (error instanceof NothingToComplete) {
+        outcome.value = { status: 'left', next: error.next }
+      } else {
+        outcome.value = { status: 'failed', failure: failureOf(error) }
+      }
     }
   }
 

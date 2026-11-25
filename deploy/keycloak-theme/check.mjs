@@ -211,6 +211,17 @@ for (const app of apps) {
     }
     await backHome(page, app, `${app.name} ${width} from register or login`)
   }
+  const back = await loginOf(app, 1280)
+  await back.goBack()
+  await back.waitForTimeout(4000)
+  if (!back.url().startsWith(app.origin)) {
+    throw new Error(`${app.name} Back button: ended on ${back.url()}`)
+  }
+  if (await back.getByText('Sign-in failed').count()) {
+    throw new Error(`${app.name} Back button: shows a sign-in failure`)
+  }
+  await app.anonymous(back).waitFor({ state: 'attached', timeout: 5000 })
+  console.log(`ok: ${app.name} Back button from the login -> ${back.url()}`)
   const forgot = await loginOf(app, 1280)
   await forgot.getByRole('link', { name: 'Forgot password?' }).click()
   await forgot.getByRole('heading', { name: 'Forgot your password?' }).waitFor()

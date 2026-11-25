@@ -108,3 +108,26 @@ describe('AuthCallbackPage', () => {
     expect(wrapper.emitted('signedIn')).toBeUndefined()
   })
 })
+
+describe('AuthCallbackPage and the Back button from the login', () => {
+  it('hands the page over to where the sign-in was going, without showing a failure', async () => {
+    const context = harness()
+    await context.session.signIn('/profile')
+    const { state } = JSON.parse(
+      sessionStorage.getItem('opendatahub-oidc-flow')!,
+    )
+    window.history.replaceState(
+      null,
+      '',
+      `/auth/callback?error=login_required&state=${state}`,
+    )
+    context.mountShell(AuthCallbackPage)
+    await flushPromises()
+    await context.session.signIn('/profile')
+
+    const wrapper = context.mountShell(AuthCallbackPage)
+    await flushPromises()
+    expect(wrapper.emitted('left')).toEqual([['/profile']])
+    expect(wrapper.find('[role="alert"], button').exists()).toBe(false)
+  })
+})

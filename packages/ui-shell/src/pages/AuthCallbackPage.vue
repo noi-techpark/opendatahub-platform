@@ -8,6 +8,8 @@ import { failureMessage } from '../auth/failure-message.ts'
 const emit = defineEmits<{
   /** The session is open; go to `next` inside the app. */
   signedIn: [next: string]
+  /** Nothing to complete, as when Back left Keycloak's login: replace the page with `next`. */
+  left: [next: string]
   /** Keycloak held no session; start a sign-in that returns to `next`. */
   signInRequired: [next: string]
 }>()
@@ -22,6 +24,7 @@ watch(outcome, (current) => {
     controller.release()
   }
   if (current.status === 'signed-in') emit('signedIn', current.next)
+  if (current.status === 'left') emit('left', current.next)
   if (current.status === 'sign-in-required')
     emit('signInRequired', current.next)
 })

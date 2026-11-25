@@ -30,6 +30,12 @@ function mountCallback(context: ReturnType<typeof harness>) {
   return { wrapper, callback }
 }
 
+async function mountCallbackAndSettle(context: ReturnType<typeof harness>) {
+  const mounted = mountCallback(context)
+  await flushPromises()
+  return mounted
+}
+
 async function stateOf(context: ReturnType<typeof harness>, next: string) {
   await context.session.signIn(next)
   return new URL(context.navigate.mock.calls.at(-1)![0]).searchParams.get(
@@ -83,6 +89,44 @@ describe('useAuthCallback', () => {
     expect(context.navigate).toHaveBeenCalledTimes(2)
     const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
     expect(flow.next).toBe('/datasets?q=bus')
+  })
+
+  it('leaves quietly for where the sign-in was going when Back returns to an answer already used', async () => {
+    const context = harness()
+    const state = await stateOf(context, '/profile')
+    arrive(`?state=${state}&error=login_required`)
+    await mountCallbackAndSettle(context)
+    await context.session.signIn('/profile')
+    const again = mountCallback(context)
+    await flushPromises()
+    expect(again.callback.outcome.value).toEqual({
+      status: 'left',
+      next: '/profile',
+    })
+    expect(context.session.signedIn.get()).toBe(false)
+  })
+
+  it('leaves quietly for the start page when the page has no answer and no request behind it', async () => {
+    const context = harness()
+    arrive('')
+    const { callback } = mountCallback(context)
+    await flushPromises()
+    expect(callback.outcome.value).toEqual({ status: 'left', next: '/' })
+  })
+
+  it("still fails for an error or a code that is not this tab's, even with a request pending", async () => {
+    const context = harness()
+    await stateOf(context, '/profile')
+    for (const query of [
+      '?error=access_denied&state=forged',
+      '?code=c&state=forged',
+      '?error=server_error',
+    ]) {
+      arrive(query)
+      const { callback } = mountCallback(context)
+      await flushPromises()
+      expect(callback.outcome.value.status).toBe('failed')
+    }
   })
 
   it('retries to the start page when the answer belongs to no request of this tab', async () => {

@@ -3,7 +3,13 @@ import { exchangeCode } from '../pkce/index.ts'
 import { AuthError } from '../errors.ts'
 import { signInMessage, signInWindow } from './constants.ts'
 import { safePath } from './safe-path.ts'
-import { dropFlow, peekFlow, remember } from './storage.ts'
+import {
+  answeredNext,
+  dropFlow,
+  peekFlow,
+  remember,
+  rememberAnswered,
+} from './storage.ts'
 
 const loginRequired = ['login_required', 'interaction_required']
 
@@ -14,6 +20,20 @@ export class SignInRequired extends Error {
   constructor(next: string) {
     super('Your sign-in ended. Sign in again to continue.')
     this.name = 'SignInRequired'
+    this.next = next
+  }
+}
+
+/**
+ * The callback page was reached with nothing to complete: its answer was already used, as when
+ * the Back button leaves Keycloak's login, or it carries no answer at all. Nothing went wrong.
+ */
+export class NothingToComplete extends Error {
+  readonly next: string
+
+  constructor(next: string) {
+    super('There is no sign-in to complete.')
+    this.name = 'NothingToComplete'
     this.next = next
   }
 }
@@ -42,9 +62,10 @@ export function createCallback(
   async function completeLogin(query: URLSearchParams): Promise<string> {
     const flow = peekFlow()
     if (!flow || query.get('state') !== flow.state) {
-      throw new AuthError('answer-mismatch')
+      throw refused(flow, query)
     }
     dropFlow()
+    rememberAnswered(flow.state, flow.next)
     const next = safePath(flow.next)
     try {
       return await answer(flow, query, next)
@@ -55,6 +76,19 @@ export function createCallback(
         ? new AuthError(error.code, error.detail, next)
         : new AuthError('unexpected', String(error), next)
     }
+  }
+
+  // An answer this tab used, or an empty visit with no flow to answer, is no failure; anything
+  // else that does not belong to the stored flow may come from another tab and is refused.
+  function refused(
+    flow: ReturnType<typeof peekFlow>,
+    query: URLSearchParams,
+  ): Error {
+    const used = answeredNext(query.get('state'))
+    if (used !== null) return new NothingToComplete(safePath(used))
+    const empty = !query.has('code') && !query.has('error')
+    if (!flow && empty) return new NothingToComplete('/')
+    return new AuthError('answer-mismatch')
   }
 
   async function answer(

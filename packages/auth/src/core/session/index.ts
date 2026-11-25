@@ -1,4 +1,4 @@
-export { SignInRequired } from './callback.ts'
+export { NothingToComplete, SignInRequired } from './callback.ts'
 export { createSession, type Session } from './create.ts'
 export { sessionOptions, type SessionOptions } from './options.ts'
 export { renewBackoff } from './renewal.ts'

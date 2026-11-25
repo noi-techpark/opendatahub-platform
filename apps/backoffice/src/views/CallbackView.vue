@@ -10,6 +10,7 @@ const router = useRouter()
 <template>
   <AuthCallbackPage
     @signed-in="(next) => router.replace(next)"
+    @left="(next) => router.replace(next)"
     @sign-in-required="(next) => session.signIn(next)"
   />
 </template>
