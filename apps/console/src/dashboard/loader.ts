@@ -3,10 +3,11 @@ import type { WebcomponentManifest } from './types.ts'
 const loading = new Map<string, Promise<void>>()
 
 /**
- * The tag the console injects for a catalogue entry: the immutable module on the console's own
- * origin, fetched without credentials and refused by the browser when its SHA-384 differs from
- * the catalogue's. Subresource Integrity covers this file and nothing it imports, which is why
- * every widget is one file without imports.
+ * The tag the console injects for a catalogue entry: the immutable module, on the console's own
+ * origin or, for a widget of the webcomponent store, at the address its environment names,
+ * fetched without credentials and refused by the browser when its SHA-384 differs from the
+ * pinned one. Subresource Integrity covers this file and nothing it imports, which is why every
+ * widget is one file without imports.
  */
 export function scriptFor(manifest: WebcomponentManifest): HTMLScriptElement {
   const script = document.createElement('script')

@@ -62,7 +62,10 @@ watch(
       :aria-label="text.search.results"
       class="divide-line max-h-40 divide-y overflow-auto"
     >
-      <li v-for="place in matches" :key="place.key ?? place.title">
+      <li
+        v-for="place in matches"
+        :key="place.key ?? `${place.layerId}:${place.title}`"
+      >
         <Button size="sm" variant="ghost" block @click="emit('choose', place)">
           <span>{{ place.title }}</span>
           <span

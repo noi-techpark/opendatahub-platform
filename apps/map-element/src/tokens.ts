@@ -1,34 +1,25 @@
 import tokens from '@odh/design-system/tokens.css?raw'
 
-/**
- * The design tokens as registered custom properties with their values as the initial value. A
- * token the page sets on an ancestor still reaches the map through the shadow root; one it does
- * not set falls back to the design system's value, which a `:host` rule could not do without
- * hiding the page's own.
- */
-export function tokenSheet(css: string = tokens): string {
-  return [...css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+);/g)]
-    .map(
-      ([, name, value]) =>
-        `@property ${name} { syntax: '*'; inherits: true; initial-value: ${value!.trim()}; }`,
-    )
-    .join('\n')
+/** Every custom property of the design system's `tokens.css` with its value. */
+export function tokenDefaults(css: string = tokens): Array<[string, string]> {
+  return [...css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+);/g)].map(
+    ([, name, value]) => [name!, value!.trim()],
+  )
 }
 
-let registered = false
-
-/** Registers the tokens once for the document the element lives in; a browser without constructable style sheets keeps the tokens the page defines. */
-export function registerTokens(
-  target: Document = document,
-  css: string = tokenSheet(),
-) {
-  if (registered) return
-  registered = true
-  try {
-    const sheet = new CSSStyleSheet()
-    sheet.replaceSync(css)
-    target.adoptedStyleSheets = [...target.adoptedStyleSheets, sheet]
-  } catch {
-    // Without constructable style sheets the page's own tokens apply, as in every console.
-  }
+/**
+ * A `:host` rule with the tokens the page has not set where the element sits, and only those: a
+ * token the page sets, on any ancestor, reaches the shadow root by inheritance, and a rule on the
+ * host would hide it. Empty when the page sets them all.
+ */
+export function missingTokens(
+  host: Element,
+  css: string = tokens,
+  computed: CSSStyleDeclaration = getComputedStyle(host),
+): string {
+  const unset = tokenDefaults(css).filter(
+    ([name]) => computed.getPropertyValue(name).trim() === '',
+  )
+  if (unset.length === 0) return ''
+  return `:host { ${unset.map(([name, value]) => `${name}: ${value};`).join(' ')} }`
 }

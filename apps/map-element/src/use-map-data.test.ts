@@ -67,11 +67,23 @@ const vehicles = {
   enhancement: { facts: [] },
 }
 
+const gtfs = {
+  id: 'transit.gtfs',
+  datasetId: 'transit',
+  detail: { en: { title: 'GTFS' } },
+  standard: { name: 'gtfs' },
+  mediaType: 'application/zip',
+  nature: 'static',
+  accessURL: 'https://files.example/gtfs.zip',
+  enhancement: { facts: [], preview: transit.preview },
+}
+
 function routes(over: Record<string, () => Response> = {}) {
   return {
     '/v1/datasets': () => json({ items: [transit, parking], total: 2 }),
     '/v1/datasets/transit': () => json(transit),
     '/v1/distributions/transit.rt': () => json(vehicles),
+    '/v1/distributions/transit.gtfs': () => json(gtfs),
     '/v1/tools': () => json({ items: [] }),
     ...over,
   }
@@ -238,5 +250,79 @@ describe('useMapData', () => {
       asked.filter((url) => url === '/v1/distributions/transit.rt'),
     ).toHaveLength(1)
     expect(await data.distribution('missing.x')).toBeUndefined()
+  })
+
+  describe('a static distribution named beside a live one', () => {
+    it('is drawn: its dataset is on for the map with only the named distribution shown', async () => {
+      const { data } = await start({ layers: ['transit.gtfs', 'transit.rt'] })
+      expect(data.visible.value).toEqual([
+        'transit',
+        'transit.gtfs',
+        'transit.rt',
+      ])
+      expect(data.liveFeeds.value.map((feed) => feed.layerId)).toEqual([
+        'transit.rt',
+      ])
+    })
+
+    it('stands in the rail under its dataset, on, and the dataset is off', async () => {
+      const { data } = await start({ layers: ['transit.gtfs', 'transit.rt'] })
+      const [row] = data.rows.value
+      expect(row).toMatchObject({ id: 'transit', on: false })
+      expect(row!.children.map((child) => [child.id, child.on])).toEqual([
+        ['transit.rt', true],
+        ['transit.gtfs', true],
+      ])
+    })
+
+    it('is drawn by itself when its dataset has no map of its own', async () => {
+      const bare = { ...transit, preview: undefined }
+      const { data } = await start(
+        { layers: ['transit.gtfs'] },
+        routes({
+          '/v1/datasets': () => json({ items: [parking], total: 1 }),
+          '/v1/datasets/transit': () => json(bare),
+        }),
+      )
+      expect(data.visible.value).toEqual(['transit.gtfs'])
+      expect(data.rows.value.map((row) => row.id)).toEqual([
+        'parking',
+        'transit.gtfs',
+      ])
+    })
+
+    it('draws every distribution once the dataset itself is switched on', async () => {
+      const { data } = await start({ layers: ['transit.gtfs'] })
+      data.toggle('transit')
+      expect(data.visible.value).toEqual(['transit', 'transit.gtfs'])
+      data.toggle('transit.gtfs')
+      expect(data.visible.value).toEqual(['transit', 'transit.gtfs'])
+      data.toggle('transit')
+      expect(data.visible.value).toEqual([])
+    })
+  })
+
+  it('reads nothing again when an option that is not about the catalog is edited', async () => {
+    const { data, asked, options } = await start({ layers: ['transit'] })
+    await flushPromises()
+    const before = asked.length
+    options.value = { ...options.value, title: 'Another', zoom: 9 }
+    await flushPromises()
+    expect(asked).toHaveLength(before)
+    expect(data.railState.value).toBe('ready')
+  })
+
+  it('reads the rail again when the category changes', async () => {
+    const { asked, options } = await start({})
+    const before = asked.length
+    options.value = { ...options.value, category: 'tourism' }
+    await flushPromises()
+    expect(asked.length).toBeGreaterThan(before)
+  })
+
+  it('asks for no distribution by a dataset id', async () => {
+    const { data, asked } = await start({})
+    expect(await data.distribution('transit')).toBeUndefined()
+    expect(asked.some((url) => url === '/v1/distributions/transit')).toBe(false)
   })
 })

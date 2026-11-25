@@ -24,9 +24,14 @@ INTEGRITY="sha384-$(openssl dgst -sha384 -binary "$FILE" | openssl base64 -A)"
 VERSION=$(node -p "require('$APP/package.json').version")
 TAG="$VERSION-$(openssl dgst -sha256 -hex "$FILE" | sed 's/.*= //' | cut -c1-8)"
 
-docker image inspect odh-wcstore-cli:local > /dev/null 2>&1 ||
-  docker build -t odh-wcstore-cli:local -f "$STORE_SRC/webcompstore-cli/docker/Dockerfile" "$STORE_SRC/webcompstore-cli"
+# The CLI image is rebuilt when the CLI's sources changed, which the label of the image records.
+CLI_SRC=$(find "$STORE_SRC/webcompstore-cli" -type f -not -path '*/py-env/*' -not -name '*.pyc' | sort |
+  xargs sha256sum | sha256sum | cut -c1-16)
+[ "$(docker image inspect -f '{{index .Config.Labels "odh.src"}}' odh-wcstore-cli:local 2>/dev/null)" = "$CLI_SRC" ] ||
+  docker build -t odh-wcstore-cli:local --label "odh.src=$CLI_SRC" \
+    -f "$STORE_SRC/webcompstore-cli/docker/Dockerfile" "$STORE_SRC/webcompstore-cli"
 
+# The client secret is a throwaway dev value, the same as in realm-noi-local.json.
 OUT=$(mktemp)
 trap 'rm -f "$OUT"' EXIT
 set +e

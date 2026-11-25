@@ -24,6 +24,8 @@ on:
 env:
   NODE_VERSION: 22.x
   DESIGN_REPOSITORY: noi-techpark/opendatahub-design
+  # The design system the element is built with, by commit: a pushed version must be reproducible.
+  DESIGN_REF: 8dafe5d43da679b29dcaab17a608a41febea9b9f
 
 jobs:
   test:
@@ -37,6 +39,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ${{ env.DESIGN_REPOSITORY }}
+          ref: ${{ env.DESIGN_REF }}
           path: opendatahub-design
       - name: Build the design system next to the repository
         run: |
@@ -50,6 +53,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @opendatahub/map-element run build
       - run: pnpm --filter @opendatahub/map-element run manifest:check
+      - run: pnpm --filter @opendatahub/map-element run size:check
       - uses: noi-techpark/github-actions/webcomp-test@v2
         with:
           origin-test-directory: apps/map-element/dist
@@ -89,9 +93,12 @@ jobs:
         with:
           name: map-element
           path: apps/map-element
+      - name: Version of the tag
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME#map-element-v}" >> "$GITHUB_OUTPUT"
       - uses: noi-techpark/github-actions/webcomp-push@v2
         with:
           working-directory: apps/map-element
           keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_PROD }}
-          version-tag: ${{ github.ref_name }}
+          version-tag: ${{ steps.version.outputs.tag }}
           production: 'true'

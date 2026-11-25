@@ -3,7 +3,7 @@ import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
 import { defineCustomElement } from 'vue'
 import styles from './element.css?inline'
 import MapElement from './MapElement.vue'
-import { registerTokens } from './tokens.ts'
+import { missingTokens } from './tokens.ts'
 
 export const tagName = 'odh-map-view'
 
@@ -41,10 +41,50 @@ function adopt(root: ShadowRoot, css: string) {
 
 const Base = defineCustomElement(MapElement)
 
+const tokenSheets = new WeakMap<Element, CSSStyleSheet | HTMLStyleElement>()
+
+/** Sets, in the shadow root, the design tokens the page left unset where this element sits. */
+function adoptTokens(element: HTMLElement) {
+  const root = element.shadowRoot
+  if (!root) return
+  const css = missingTokens(element)
+  const known = tokenSheets.get(element)
+  if (known instanceof CSSStyleSheet) {
+    known.replaceSync(css)
+    return
+  }
+  if (known) {
+    known.textContent = css
+    return
+  }
+  if ('adoptedStyleSheets' in root && typeof CSSStyleSheet !== 'undefined') {
+    try {
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync(css)
+      root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
+      tokenSheets.set(element, sheet)
+      return
+    } catch {
+      // Falls through to the <style> element.
+    }
+  }
+  const style = document.createElement('style')
+  const nonce = cspNonce()
+  if (nonce) style.setAttribute('nonce', nonce)
+  style.textContent = css
+  root.prepend(style)
+  tokenSheets.set(element, style)
+}
+
 export class OdhMapView extends Base {
   constructor() {
     super()
     if (this.shadowRoot) adopt(this.shadowRoot, styles)
+  }
+
+  override connectedCallback() {
+    super.connectedCallback()
+    adoptTokens(this)
   }
 }
 
@@ -56,7 +96,6 @@ function startWorker() {
 }
 
 if (!customElements.get(tagName)) {
-  registerTokens()
   startWorker()
   customElements.define(tagName, OdhMapView)
 }

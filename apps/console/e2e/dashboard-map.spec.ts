@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { placed, stubMapStyle, stubTimeseriesApi } from './dashboard-support.ts'
+import {
+  placed,
+  stubBaseMap,
+  stubMapStyle,
+  stubTimeseriesApi,
+} from './dashboard-support.ts'
 import {
   captureBearer,
   putDashboard,
@@ -152,5 +157,58 @@ test.describe('the map widget of the dashboard', () => {
       .click()
     await expect(map.getByText(/3 vehicles on /)).toBeVisible()
     expect(feeds).toHaveLength(1)
+  })
+
+  test('still draws the live vehicles when the base map cannot be loaded, and says so', async ({
+    page,
+  }) => {
+    await stubTimeseriesApi(page)
+    await stubBaseMap(page)
+    await stubFeeds(page)
+    await page.addInitScript(() => {
+      document.addEventListener('odh-widget-error', (event) => {
+        ;(window as { __errors?: unknown[] }).__errors ??= []
+        ;(window as { __errors?: unknown[] }).__errors!.push(
+          (event as CustomEvent).detail,
+        )
+      })
+    })
+    const bearer = captureBearer(page)
+    await signInAs(page, persona)
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Welcome back/ }),
+    ).toBeVisible()
+    await putDashboard(page, await bearer, [
+      placed(
+        'map',
+        'odh-map-view',
+        {
+          title: 'Public transport',
+          layers: ['sta-public-transport.gtfs-rt-vehicle-positions-json'],
+        },
+        { x: 0, y: 0, w: 12, h: 8 },
+      ),
+    ])
+    await page.reload()
+
+    const map = page.locator('odh-map-view')
+    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      map.getByText('The base map could not be loaded'),
+    ).toBeVisible()
+    await expect(map.getByText('The map could not be loaded.')).toHaveCount(0)
+    await map.getByRole('button', { name: 'Places' }).click()
+    await map
+      .getByRole('searchbox', { name: 'Search places in view' })
+      .fill('213')
+    await expect(
+      map
+        .getByRole('list', { name: 'Matching places' })
+        .getByRole('button', { name: /^213 .*vehicle positions/i }),
+    ).toBeVisible()
+    const errors = await page.evaluate(
+      () => (window as { __errors?: { code?: string }[] }).__errors ?? [],
+    )
+    expect(errors.map((error) => error.code)).toContain('base-map')
   })
 })

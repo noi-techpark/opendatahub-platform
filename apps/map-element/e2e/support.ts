@@ -149,7 +149,7 @@ export interface Seen {
 /** The catalog, its tiles, the base map and the two feeds, answered by the page: no spec reads the network. */
 export async function stubWorld(
   page: Page,
-  options: { feedStatus?: number } = {},
+  options: { feedStatus?: number; baseMapFails?: boolean } = {},
 ) {
   const seen: Seen = { tiles: [], feeds: [] }
   await page.route('http://catalog.localhost:8800/v1/**', (route) => {
@@ -172,17 +172,19 @@ export async function stubWorld(
     return route.fulfill({ status: 204, headers: cors })
   })
   await page.route('https://tiles.openfreemap.org/**', (route) =>
-    json(route, {
-      version: 8,
-      sources: {},
-      layers: [
-        {
-          id: 'background',
-          type: 'background',
-          paint: { 'background-color': '#eef0f3' },
-        },
-      ],
-    }),
+    options.baseMapFails
+      ? route.abort()
+      : json(route, {
+          version: 8,
+          sources: {},
+          layers: [
+            {
+              id: 'background',
+              type: 'background',
+              paint: { 'background-color': '#eef0f3' },
+            },
+          ],
+        }),
   )
   await page.route('https://gtfs.example/**', (route) => {
     seen.feeds.push(route.request().url())

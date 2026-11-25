@@ -127,14 +127,15 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
     }
   }
 
+  // Primitives, one source each: an edit of another option leaves the reads alone.
   watch(
-    () => [options.value.apiBase, options.value.category, lang.value],
+    [() => options.value.apiBase, () => options.value.category, lang],
     () => void loadRail(),
     { immediate: true },
   )
 
   watch(
-    () => [options.value.apiBase, fetcher.value],
+    [() => options.value.apiBase, fetcher],
     async () => {
       tools.value = await loadTools(client.value, lifetime.signal)
     },
@@ -232,6 +233,9 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
             .map((entry) => ({ id: entry.id, title: entry.title })),
         ]
         const seen = new Set<string>()
+        const named = (layer.children ?? [])
+          .filter((child) => active.value.includes(child.id))
+          .map((child) => row(child, []))
         const children = candidates
           .filter((item) => !seen.has(item.id) && seen.add(item.id))
           .map((item) => {
@@ -249,17 +253,26 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
                   children: [],
                 }
           })
-        return row(layer, children)
+        return row(layer, [
+          ...children,
+          ...(active.value.includes(layer.id) ? [] : named),
+        ])
       })
   })
 
+  /**
+   * A dataset that is on draws all its distributions. One that is off draws only those the options
+   * or the person named, which is the dataset's map with the others hidden: the map needs the
+   * dataset's own id on for its tiles to be drawn at all.
+   */
   const visible = computed(() => {
     const on = new Set(active.value)
-    return built.value.layers.flatMap((layer) =>
-      on.has(layer.id)
-        ? [layer.id, ...(layer.children ?? []).map((child) => child.id)]
-        : [],
-    )
+    return built.value.layers.flatMap((layer) => {
+      const children = layer.children ?? []
+      if (on.has(layer.id)) return [layer.id, ...children.map((c) => c.id)]
+      const named = children.filter((child) => on.has(child.id))
+      return named.length ? [layer.id, ...named.map((c) => c.id)] : []
+    })
   })
 
   const liveFeeds = computed<LiveFeedSpec[]>(() =>
@@ -287,6 +300,7 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
   const distributionFor = (id: string) => distributions.value.get(id)
 
   async function distribution(id: string): Promise<Distribution | undefined> {
+    if (!isDistributionId(id)) return undefined
     const known = distributions.value.get(id)
     if (known) return known
     try {

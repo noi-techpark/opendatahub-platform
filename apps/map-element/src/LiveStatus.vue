@@ -10,7 +10,7 @@ export interface LiveLine {
   state: 'waiting' | 'ok' | 'error'
   count: number
   updatedAt: number | undefined
-  reason: 'status' | 'size' | 'format' | 'url' | undefined
+  reason: 'status' | 'size' | 'format' | 'url' | 'timeout' | undefined
   address: string
 }
 

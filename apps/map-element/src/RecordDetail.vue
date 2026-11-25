@@ -12,7 +12,7 @@ const props = defineProps<{
   record: MapLayerFeature
   layer: MapLayerSpec | undefined
   datasetTitle: string | undefined
-  /** The distribution's own page title, when the layer is a child of a merged map. */
+  /** What can be done with the record, in the order they are shown. */
   actions: DetailAction[]
   text: MapText
 }>()

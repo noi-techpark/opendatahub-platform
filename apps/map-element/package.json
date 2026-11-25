@@ -9,13 +9,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --build && vite build && node scripts/manifest.mjs",
+    "build": "vue-tsc --build && vite build && node scripts/manifest.mjs && node scripts/size.mjs",
     "manifest:check": "node scripts/manifest.mjs --check",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "vue-tsc --build",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "size:check": "node scripts/size.mjs"
   },
   "dependencies": {
     "@odh/design-system": "file:../../../opendatahub-design/packages/ui",

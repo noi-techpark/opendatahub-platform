@@ -350,16 +350,20 @@ design system's `MapView`, built to one ES module with no imports (`pnpm --filte
 then `dist/odh-map-view.js` and `dist/demo.html`). It is published to the webcomponent store as a hidden
 widget (`wcs-manifest.json`, written from `src/schema.json` by the build) and the console loads it by the exact
 address and SHA-384 hash its environment names (`OPENDATAHUB_MAP_ELEMENT_URL` and `OPENDATAHUB_MAP_ELEMENT_INTEGRITY`,
-which also let the console's Content-Security-Policy allow that script origin). Options, all attributes, a JSON
+which also let the console's Content-Security-Policy allow that one file, by its whole address, as a script). Options, all attributes, a JSON
 `config` attribute or the `config` property: `title`, `lng`, `lat`, `zoom`, `layers` (up to ten dataset or
 distribution ids), `rail` (`open`, `collapsed`, `hidden`), `category`, `detail` (`panel`, `none`), `tools` (allow-list),
 `cluster`, `marker`, `attribution`, and for hosts `apiBase`, `catalogSite`, `styleUrl`, `area` (WKT). `lang` sets the
 language. The rail lists the catalog's geographic datasets with a search; a dataset that has readable vehicle feeds
-(GTFS-RT VehiclePosition JSON, SIRI VM XML) offers them under it, and a distribution id in `layers` shows its own map or
-its live positions, so a GTFS network and GTFS-RT vehicles can share one map. Live feeds are read in the browser every
-20 s, not while the tab is hidden, with a backoff after a failure and a 3 MB cap (catalog ADR 0019); the helper is
+(GTFS-RT VehiclePosition JSON, SIRI VM XML) offers them under it, and a distribution id in `layers` shows its own
+live positions or, for a static one, its own map: the map of its dataset with only that distribution drawn, standing
+under the dataset in the rail. So a GTFS network and GTFS-RT vehicles can share one map by naming
+`["<dataset>.gtfs", "<dataset>.gtfs-rt-vehicle-positions-json"]`. Live feeds are read in the browser every 20 s, not
+while the tab is hidden, with a backoff after a failure (20, 40, 80 s, at most 5 min), a read that lasts longer than an
+interval counted as a failure and a 3 MB cap (catalog ADR 0019); a base map that cannot be loaded is replaced by an
+empty one, so the layers are still drawn, and the page is told with an `odh-widget-error` (`code: 'base-map'`). The helper is
 `createLivePoller` in `@opendatahub/catalog-ui`. Events (composed): `odh-widget-ready`, `-error`, `-change`, `-navigate`
-(cancelable, for the links of the details), `odh-map-select` and `odh-map-state`. CSP of a host: `script-src` the store,
+(cancelable, for the links of the details), `odh-map-select` and `odh-map-state`. CSP of a host: `script-src` the file's whole address,
 `worker-src blob:`, `connect-src` the catalog, its tile origin and the live feed hosts, `img-src` `blob:` and the hosts of
 the tool icons.
 

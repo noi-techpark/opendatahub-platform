@@ -198,4 +198,57 @@ test.describe('the odh-map-view element on its demo page', () => {
       .click()
     await expect(map.getByRole('dialog')).toBeHidden()
   })
+
+  test('draws a distribution the page names even when its dataset is not switched on', async ({
+    page,
+  }) => {
+    const seen = await stubWorld(page)
+    await page.goto('/demo.html')
+    await page.evaluate(() => {
+      const element = document.getElementById('local') as HTMLElement & {
+        config: unknown
+      }
+      element.config = { layers: ['sta-public-transport.gtfs-static'] }
+    })
+    await expect
+      .poll(() =>
+        seen.tiles.some((url) =>
+          url.includes('keys=sta-public-transport.gtfs-static'),
+        ),
+      )
+      .toBe(true)
+    const rail = page
+      .locator('#local')
+      .getByRole('complementary', { name: 'Datasets' })
+    await expect(
+      rail.getByRole('checkbox', { name: /GTFS timetable/ }),
+    ).toBeChecked()
+  })
+
+  test('draws the live vehicles on an empty base map when the base map cannot be had, and tells the page', async ({
+    page,
+  }) => {
+    await stubWorld(page, { baseMapFails: true })
+    await page.addInitScript(() => {
+      document.addEventListener('odh-widget-error', (event) => {
+        ;(window as { __errors?: unknown[] }).__errors ??= []
+        ;(window as { __errors?: unknown[] }).__errors!.push(
+          (event as CustomEvent).detail,
+        )
+      })
+    })
+    await page.goto('/demo.html')
+    const map = page.locator('#local')
+    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      map.getByText('The base map could not be loaded'),
+    ).toBeVisible()
+    await expect(map.getByText('The map could not be loaded.')).toHaveCount(0)
+    await map.getByRole('button', { name: 'Places' }).click()
+    await expect(map.getByText('3 of 3 places in view')).toBeVisible()
+    const errors = await page.evaluate(
+      () => (window as { __errors?: { code?: string }[] }).__errors ?? [],
+    )
+    expect(errors.map((error) => error.code)).toContain('base-map')
+  })
 })
