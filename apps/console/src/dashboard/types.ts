@@ -103,10 +103,14 @@ export interface WebcomponentManifest extends ManifestBase {
   source: 'webcomponent'
   tag: string
   version: string
-  /** Immutable path of the single-file ES module on the console's own origin. */
+  /** Immutable path of the single-file ES module on the console's own origin, or the store's address once `configureStoreWidgets` has set it. */
   url: string
   /** `sha384-…` of the file at `url`. */
   integrity: string
+  /** Loaded from the webcomponent store at the address the environment names, not served by the console. */
+  store?: boolean
+  /** A store widget the environment names no file for: not offered, and where a dashboard holds one it says so and keeps it. */
+  unavailable?: boolean
 }
 
 /** What a dashboard depends on besides its widgets: how many tools the person has, and where the Databrowser is. */

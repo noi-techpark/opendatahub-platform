@@ -2,6 +2,10 @@
 // `src/dashboard/catalogue.generated.json`, the list the console reads, and `public/widgets/`, the
 // built files it serves under immutable paths `/widgets/<tag>@<version>.js` on its own origin.
 //
+// A widget of the webcomponent store (the map) is not served from here: its entry carries the
+// options schema of its own app (apps/map-element) and no file, and the console loads it from the
+// address and with the hash its environment names (`mapElement` of the runtime configuration).
+//
 // The generated JSON is committed. `--check` regenerates it in memory, recomputes the SHA-384 of
 // every built file and fails on any difference, so a widget file or a catalogue entry cannot change
 // without a reviewed change here. A published file is never replaced: the same `tag@version` with a
@@ -37,8 +41,37 @@ const sha384 = (file) =>
 
 const pathOf = (entry) => `/widgets/${entry.tag}@${entry.version}.js`
 
+const stored = {
+  'odh-map-view': {
+    app: '../map-element',
+    category: 'Maps',
+    defaultSize: { w: 8, h: 6 },
+    minSize: { w: 4, h: 4 },
+  },
+}
+
+const storeEntries = Object.entries(stored).map(([tag, entry]) => {
+  const app = join(root, entry.app)
+  const schema = JSON.parse(readFileSync(join(app, 'src/schema.json'), 'utf8'))
+  const { version } = JSON.parse(
+    readFileSync(join(app, 'package.json'), 'utf8'),
+  )
+  return {
+    source: 'webcomponent',
+    tag,
+    version,
+    store: true,
+    title: schema.title,
+    description: schema.description,
+    category: entry.category,
+    defaultSize: entry.defaultSize,
+    minSize: entry.minSize,
+    options: schema,
+  }
+})
+
 const entries = source.widgets
-  .filter((entry) => entry.source === 'webcomponent')
+  .filter((entry) => entry.source === 'webcomponent' && !(entry.tag in stored))
   .map((entry) => {
     const built = join(widgetsRoot, 'dist', `${entry.tag}.js`)
     if (!existsSync(built)) {
@@ -57,7 +90,10 @@ const entries = source.widgets
 
 const catalogue = {
   schemaVersion: source.schemaVersion,
-  widgets: entries.map((entry) => ({ ...entry, built: undefined })),
+  widgets: [
+    ...storeEntries,
+    ...entries.map((entry) => ({ ...entry, built: undefined })),
+  ],
 }
 const text = `${JSON.stringify(catalogue, null, 2)}\n`
 
@@ -82,7 +118,7 @@ if (check) {
     )
     process.exit(1)
   }
-  console.log(`catalogue: ${entries.length} widgets, hashes match`)
+  console.log(`catalogue: ${catalogue.widgets.length} widgets, hashes match`)
 } else {
   writeFileSync(generated, text)
   rmSync(served, { recursive: true, force: true })
@@ -90,5 +126,5 @@ if (check) {
   for (const entry of entries) {
     copyFileSync(entry.built, join(served, `${entry.tag}@${entry.version}.js`))
   }
-  console.log(`catalogue: ${entries.length} widgets written`)
+  console.log(`catalogue: ${catalogue.widgets.length} widgets written`)
 }

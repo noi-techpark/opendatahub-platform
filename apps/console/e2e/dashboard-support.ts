@@ -65,6 +65,28 @@ export async function stubBaseMap(page: Page) {
   await page.route('https://tiles.openfreemap.org/**', (route) => route.abort())
 }
 
+/** A style the base map's host would answer: enough for the map to load and ask for the layers' tiles. */
+export async function stubMapStyle(page: Page) {
+  await page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({
+        version: 8,
+        sources: {},
+        layers: [
+          {
+            id: 'background',
+            type: 'background',
+            paint: { 'background-color': '#eef0f3' },
+          },
+        ],
+      }),
+    }),
+  )
+}
+
 export const links = {
   chart: pinLink(consoleUrl, 'analytics', 'chart', {
     title: 'Free places, Bolzano',

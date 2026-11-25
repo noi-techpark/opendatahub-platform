@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
+  configureStoreWidgets,
   hasAccess,
   hasOptions,
   manifestById,
@@ -7,6 +8,7 @@ import {
   offeredTo,
   webcomponentManifests,
 } from './manifests.ts'
+import { mapElementLocation } from '../../test/store-widgets.ts'
 import { holderOf } from './roles.ts'
 import { storedOptions } from './options.ts'
 import { categories } from './types.ts'
@@ -176,5 +178,64 @@ describe('storedOptions', () => {
     expect(options.period).toBe('3d')
     expect(options.stations).toHaveLength(4)
     expect(errors.length).toBeGreaterThan(0)
+  })
+})
+
+describe('the widgets of the webcomponent store', () => {
+  const location = {
+    url: 'https://cdn.example/dist/u/2.0.0/odh-map-view.js',
+    integrity: `sha384-${'B'.repeat(64)}`,
+  }
+
+  afterEach(() => {
+    configureStoreWidgets({ mapElement: mapElementLocation })
+  })
+
+  it('take the address and the hash the environment names', () => {
+    configureStoreWidgets({ mapElement: location })
+    expect(manifestById('odh-map-view')).toMatchObject({
+      ...location,
+      store: true,
+      unavailable: false,
+    })
+  })
+
+  it('are not offered where the environment names no file, but stay known so a dashboard keeps them', () => {
+    configureStoreWidgets({})
+    expect(offeredTo(nobody).map((m) => m.id)).not.toContain('odh-map-view')
+    expect(manifestById('odh-map-view')).toMatchObject({
+      unavailable: true,
+      url: '',
+    })
+    expect(offeredTo(nobody).map((m) => m.id)).toContain('odh-timeseries-chart')
+  })
+
+  it('carry the options of the map element, and keep every option of the console widget they replace', () => {
+    const map = manifestById('odh-map-view')!
+    const options = Object.keys(map.options.properties)
+    for (const name of [
+      'title',
+      'lng',
+      'lat',
+      'zoom',
+      'layers',
+      'rail',
+      'category',
+      'apiBase',
+      'styleUrl',
+    ]) {
+      expect(options).toContain(name)
+    }
+    expect(options).toEqual(
+      expect.arrayContaining([
+        'detail',
+        'tools',
+        'cluster',
+        'marker',
+        'attribution',
+      ]),
+    )
+    expect(map.options.properties.apiBase!['x-hidden']).toBe(true)
+    expect(map.options.properties.styleUrl!['x-hidden']).toBe(true)
   })
 })

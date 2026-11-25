@@ -1,0 +1,156 @@
+import { readFileSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
+import { placed, stubMapStyle, stubTimeseriesApi } from './dashboard-support.ts'
+import {
+  captureBearer,
+  putDashboard,
+  resetDashboard,
+  signInAs,
+  withLanguages,
+} from './support.ts'
+
+// The map widget is the map element of the webcomponent store: a static network and live vehicles
+// on one map, details with the catalog's tools. The catalog and the store are the local stack's;
+// the two feeds, which are the Open Data Hub's, are answered from recorded samples.
+const persona = 'user'
+
+const sample = (name: string) =>
+  readFileSync(
+    new URL(
+      `../../../packages/catalog-ui/test/samples/${name}`,
+      import.meta.url,
+    ),
+    'utf8',
+  )
+
+const cors = { 'access-control-allow-origin': '*' }
+
+async function stubFeeds(page: Page) {
+  const asked: string[] = []
+  await page.route(
+    'https://gtfs.api.opendatahub.com/v1/realtime/**',
+    (route) => {
+      asked.push(route.request().url())
+      return route.fulfill({
+        status: 200,
+        headers: cors,
+        contentType: 'application/json',
+        body: sample('gtfs-rt-vehicle-positions.json'),
+      })
+    },
+  )
+  await page.route('https://siri.api.opendatahub.com/**', (route) => {
+    asked.push(route.request().url())
+    return route.fulfill({
+      status: 200,
+      headers: cors,
+      contentType: 'application/xml',
+      body: sample('siri-vm.xml'),
+    })
+  })
+  return asked
+}
+
+test.describe('the map widget of the dashboard', () => {
+  withLanguages(test, [persona])
+
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(120_000)
+    await resetDashboard(browser, persona)
+  })
+  test.afterAll(async ({ browser }) => {
+    test.setTimeout(120_000)
+    await resetDashboard(browser, persona)
+  })
+
+  test('shows a static network and its live vehicles on one map, and the details of a vehicle', async ({
+    page,
+  }) => {
+    await stubTimeseriesApi(page)
+    await stubMapStyle(page)
+    const feeds = await stubFeeds(page)
+    const bearer = captureBearer(page)
+    await signInAs(page, persona)
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Welcome back/ }),
+    ).toBeVisible()
+    await putDashboard(page, await bearer, [
+      placed(
+        'map',
+        'odh-map-view',
+        {
+          title: 'STA public transport',
+          layers: [
+            'sta-public-transport',
+            'sta-public-transport.gtfs-rt-vehicle-positions-json',
+          ],
+        },
+        { x: 0, y: 0, w: 12, h: 8 },
+      ),
+    ])
+    await page.reload()
+
+    const map = page.locator('odh-map-view')
+    await expect(map.locator('.maplibregl-canvas')).toBeVisible()
+    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    expect(feeds).toEqual([
+      'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/vehicle-positions',
+    ])
+    const rail = map.getByRole('complementary', { name: 'Datasets' })
+    await expect(rail.getByText('Public transport').first()).toBeVisible()
+
+    await map.getByRole('button', { name: 'Places' }).click()
+    await map
+      .getByRole('searchbox', { name: 'Search places in view' })
+      .fill('213')
+    await map
+      .getByRole('list', { name: 'Matching places' })
+      .getByRole('button', { name: /^213 .*vehicle positions/i })
+      .click()
+    const details = map.getByRole('dialog')
+    await expect(details.getByRole('heading', { name: '213' })).toBeVisible()
+    await expect(details.getByText('Belongs to ')).toBeVisible()
+    await expect(
+      details.getByRole('link', {
+        name: 'Open this distribution in the catalog',
+      }),
+    ).toHaveAttribute(
+      'href',
+      'http://discovery.localhost:8800/distributions/sta-public-transport.gtfs-rt-vehicle-positions-json',
+    )
+  })
+
+  test('offers the live feeds of a dataset in its rail and reads one when it is switched on', async ({
+    page,
+  }) => {
+    await stubTimeseriesApi(page)
+    await stubMapStyle(page)
+    const feeds = await stubFeeds(page)
+    const bearer = captureBearer(page)
+    await signInAs(page, persona)
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Welcome back/ }),
+    ).toBeVisible()
+    await putDashboard(page, await bearer, [
+      placed(
+        'map',
+        'odh-map-view',
+        { title: 'STA public transport', layers: ['sta-public-transport'] },
+        { x: 0, y: 0, w: 12, h: 8 },
+      ),
+    ])
+    await page.reload()
+    const map = page.locator('odh-map-view')
+    const live = map.getByRole('list', {
+      name: 'Live feeds of STA public transport',
+    })
+    await expect(live.getByRole('listitem')).toHaveCount(2)
+    expect(feeds).toEqual([])
+    await live
+      .getByText(/vehicle positions/i)
+      .first()
+      .click()
+    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    expect(feeds).toHaveLength(1)
+  })
+})

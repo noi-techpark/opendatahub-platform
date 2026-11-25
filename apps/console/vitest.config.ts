@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     include: ['src/**/*.test.ts'],
-    setupFiles: ['./test/touch-screen.ts'],
+    setupFiles: ['./test/touch-screen.ts', './test/store-widgets.ts'],
   },
 })

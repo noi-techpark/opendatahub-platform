@@ -4,10 +4,10 @@
     {
       "source": "webcomponent",
       "tag": "odh-map-view",
-      "version": "0.2.0",
-      "url": "/widgets/odh-map-view@0.2.0.js",
+      "version": "1.0.0",
+      "store": true,
       "title": "Map with dataset rail",
-      "description": "A map with a left rail to switch the catalogue's geographic datasets on and off.",
+      "description": "A map with a left rail to switch the catalogue's geographic datasets and live vehicle feeds on and off.",
       "category": "Maps",
       "defaultSize": {
         "w": 8,
@@ -17,11 +17,10 @@
         "w": 4,
         "h": 4
       },
-      "integrity": "sha384-0iwoTtDDeceOxFaYYp9h+qmMt48Hw76crgfaJHENtWDxtUrIj9Rg3dOwqGl23jVa",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Map with dataset rail",
-        "description": "A map with a left rail listing the geographic datasets of the catalogue; switch layers on and off from the rail.",
+        "description": "A map with a left rail to switch the catalogue's geographic datasets and live vehicle feeds on and off.",
         "type": "object",
         "properties": {
           "title": {
@@ -55,12 +54,12 @@
           "layers": {
             "type": "array",
             "title": "Datasets shown at first",
-            "description": "Up to ten datasets.",
+            "description": "Up to ten datasets or distributions. A dataset shows its merged map; a distribution shows its own map, or its vehicles live when it is a readable feed.",
             "maxItems": 10,
             "default": [],
             "items": {
               "type": "string",
-              "maxLength": 80
+              "maxLength": 120
             },
             "x-control": "datasets"
           },
@@ -100,6 +99,95 @@
             ],
             "default": ""
           },
+          "detail": {
+            "type": "string",
+            "title": "Details of a place",
+            "description": "Panel opens the place's details over the map; None leaves them to the page, which receives the place in an event.",
+            "enum": [
+              "panel",
+              "none"
+            ],
+            "x-enum-labels": [
+              "Panel",
+              "None"
+            ],
+            "default": "panel"
+          },
+          "tools": {
+            "type": "array",
+            "title": "Tools offered in the details",
+            "description": "Tool identifiers separated by commas; empty offers every tool that applies.",
+            "maxItems": 10,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "cluster": {
+            "type": "string",
+            "title": "Clusters of several datasets",
+            "enum": [
+              "",
+              "merged",
+              "per-layer",
+              "per-layer-hide"
+            ],
+            "x-enum-labels": [
+              "Automatic",
+              "One banded pin",
+              "One per dataset",
+              "One per dataset, smaller hidden"
+            ],
+            "default": ""
+          },
+          "marker": {
+            "type": "string",
+            "title": "Marker",
+            "enum": [
+              "pin",
+              "compact",
+              "dot"
+            ],
+            "x-enum-labels": [
+              "Pin",
+              "Compact",
+              "Dot"
+            ],
+            "default": "pin"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Map credit",
+            "description": "The OpenStreetMap credit and its licence link are always shown.",
+            "enum": [
+              "auto",
+              "full",
+              "compact"
+            ],
+            "x-enum-labels": [
+              "Open at first, then folded",
+              "Always open",
+              "Folded"
+            ],
+            "default": "auto"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area",
+            "description": "An area to show, as WKT: a POLYGON or MULTIPOLYGON, longitude then latitude.",
+            "default": "",
+            "maxLength": 5000,
+            "x-hidden": true
+          },
+          "catalogSite": {
+            "type": "string",
+            "title": "Catalogue site",
+            "description": "Where the catalogue's own pages are, for the links in the details.",
+            "default": "",
+            "maxLength": 200,
+            "x-hidden": true
+          },
           "apiBase": {
             "type": "string",
             "title": "Catalogue API",
@@ -115,8 +203,7 @@
             "x-hidden": true
           }
         }
-      },
-      "bytes": 2008384
+      }
     },
     {
       "source": "webcomponent",

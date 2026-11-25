@@ -13,6 +13,8 @@ import type { WebcomponentManifest } from '../dashboard/types.ts'
 import { MAX_WIDGETS } from '../dashboard/types.ts'
 import { serialize } from '../dashboard/document.ts'
 import { defaultWidgets } from '../dashboard/defaults.ts'
+import { configureStoreWidgets } from '../dashboard/manifests.ts'
+import { mapElementLocation } from '../../test/store-widgets.ts'
 import OverviewView from './OverviewView.vue'
 
 // The widget scripts are the browser's business; the page is tested around them.
@@ -488,6 +490,36 @@ describe('OverviewView with a pin link', () => {
       false,
     )
     second.unmount()
+  })
+
+  it('keeps a stored map in its place and says so where the environment names no map element', async () => {
+    const map = {
+      id: 'm',
+      type: 'odh-map-view',
+      options: { title: 'Parking', layers: ['parking-stations'] },
+      layout: {
+        lg: { x: 0, y: 9, w: 8, h: 6 },
+        md: { x: 0, y: 9, w: 6, h: 6 },
+        xs: { x: 0, y: 9, w: 2, h: 6 },
+      },
+    }
+    configureStoreWidgets({})
+    try {
+      const wrapper = await view({
+        signedIn: true,
+        iam: fakeIam({
+          getData: vi.fn(async () =>
+            stored([...defaultWidgets({ newcomer: false, tools: 3 }), map]),
+          ),
+        }),
+      })
+      expect(
+        wrapper.get('[data-testid="widget-unavailable"]').text(),
+      ).toContain('This map is not available in this environment.')
+      expect(wrapper.find('odh-map-view').exists()).toBe(false)
+    } finally {
+      configureStoreWidgets({ mapElement: mapElementLocation })
+    }
   })
 
   it('does not let a full dashboard take another widget', async () => {
