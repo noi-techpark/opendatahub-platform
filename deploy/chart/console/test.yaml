@@ -31,5 +31,5 @@ env:
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   OPENDATAHUB_CONNECT_URLS: https://mobility.api.opendatahub.com
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
-  OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com
-  OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com
+  OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.testingmachine.eu
+  OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.testingmachine.eu
