@@ -1,0 +1,21 @@
+@import '@odh/design-system/map.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  color: rgb(var(--color-ink));
+  font-family: var(--font-sans, 'Inter', system-ui, sans-serif);
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+:host([data-detail='none']) aside[role='dialog'] {
+  display: none;
+}

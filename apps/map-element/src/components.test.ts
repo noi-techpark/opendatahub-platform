@@ -1,0 +1,320 @@
+import { mapElementMessages } from '@opendatahub/i18n'
+import type { DetailAction } from '@opendatahub/catalog-ui'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import ClusterDetail from './ClusterDetail.vue'
+import LayerRail from './LayerRail.vue'
+import PlaceSearch from './PlaceSearch.vue'
+import LiveStatus from './LiveStatus.vue'
+import RecordDetail from './RecordDetail.vue'
+import type { RailRow } from './use-map-data.ts'
+
+const text = mapElementMessages.en
+
+const row = (id: string, over: Partial<RailRow> = {}): RailRow => ({
+  id,
+  title: id,
+  category: 'mobility',
+  color: 'map-kind-1',
+  initial: undefined,
+  live: false,
+  on: false,
+  children: [],
+  ...over,
+})
+
+const rail = (
+  rows: RailRow[],
+  state: 'loading' | 'ready' | 'error' = 'ready',
+) =>
+  mount(LayerRail, {
+    props: {
+      rows,
+      state,
+      text,
+      active: rows.filter((r) => r.on).length,
+      note: '',
+    },
+  })
+
+describe('LayerRail', () => {
+  const rows = [
+    row('Parking', { on: true }),
+    row('Weather', { category: 'environment' }),
+    row('Transit', {
+      children: [row('Vehicles', { live: true, color: undefined })],
+    }),
+  ]
+
+  it('lists the datasets with their category and how many are on', () => {
+    const view = rail(rows)
+    expect(
+      view.findAll('[data-row]').map((li) => li.attributes('data-row')),
+    ).toEqual(['Parking', 'Weather', 'Transit'])
+    expect(view.text()).toContain('Mobility')
+    expect(view.text()).toContain('Environment')
+    expect(view.text()).toContain('1 of 3 shown on the map')
+  })
+
+  it('searches by title and by category, and keeps a dataset whose feed matches', async () => {
+    const view = rail(rows)
+    await view.get('input[type=search]').setValue('environ')
+    expect(
+      view.findAll('[data-row]').map((li) => li.attributes('data-row')),
+    ).toEqual(['Weather'])
+    await view.get('input[type=search]').setValue('vehic')
+    expect(
+      view.findAll('[data-row]').map((li) => li.attributes('data-row')),
+    ).toEqual(['Transit'])
+    await view.get('input[type=search]').setValue('nothing')
+    expect(view.text()).toContain('No dataset matches.')
+  })
+
+  it('shows the live feeds of a dataset only while the dataset or the feed is on', () => {
+    expect(rail(rows).find('[data-row=Vehicles]').exists()).toBe(false)
+    const on = [
+      row('Transit', { on: true, children: [row('Vehicles', { live: true })] }),
+    ]
+    expect(rail(on).find('[data-row=Vehicles]').exists()).toBe(true)
+    const feedOn = [
+      row('Transit', { children: [row('Vehicles', { live: true, on: true })] }),
+    ]
+    expect(rail(feedOn).find('[data-row=Vehicles]').exists()).toBe(true)
+  })
+
+  it('tells the page which row was switched, and offers to try again after a failure', async () => {
+    const view = rail(rows)
+    await view.findAll('input[type=checkbox]')[1]!.setValue(true)
+    expect(view.emitted('toggle')).toEqual([['Weather']])
+    const failed = rail([], 'error')
+    expect(failed.text()).toContain('The datasets could not be loaded.')
+    const retry = failed.findAll('button').find((b) => b.text() === 'Try again')
+    await retry!.trigger('click')
+    expect(failed.emitted('retry')).toHaveLength(1)
+  })
+})
+
+describe('RecordDetail', () => {
+  const record = {
+    layerId: 'transit.rt',
+    id: '490',
+    title: '213',
+    kind: 'stop',
+    properties: { id: '490', route_id: '1-213', bearing: 40, empty: '' },
+    geometry: {
+      type: 'Point' as const,
+      coordinates: [11, 46] as [number, number],
+    },
+  }
+  const layer = { id: 'transit.rt', title: 'Vehicles', color: 'map-kind-2' }
+  const action: DetailAction = {
+    kind: 'tool',
+    toolId: 'databrowser',
+    label: 'Open in the Databrowser',
+    href: 'https://databrowser.example/r/490',
+  }
+
+  it('shows the layer, the dataset it belongs to, the record and its attributes', () => {
+    const view = mount(RecordDetail, {
+      props: {
+        record,
+        layer,
+        datasetTitle: 'Public transport',
+        actions: [],
+        text,
+      },
+    })
+    expect(view.get('h3').text()).toBe('213')
+    expect(view.text()).toContain('Belongs to Public transport, Vehicles')
+    expect(view.text()).toContain('Identifier')
+    expect(view.text()).toContain('490')
+    expect(view.text()).toContain('Route id')
+    expect(view.text()).toContain('Bearing')
+    expect(view.text()).not.toContain('Empty')
+  })
+
+  it('names the kind of a place only when it says more than its layer does', () => {
+    const named = mount(RecordDetail, {
+      props: { record, layer, datasetTitle: undefined, actions: [], text },
+    })
+    expect(named.findAll('span').some((tag) => tag.text() === 'stop')).toBe(
+      true,
+    )
+    const same = mount(RecordDetail, {
+      props: {
+        record: { ...record, kind: 'transit.rt' },
+        layer,
+        datasetTitle: undefined,
+        actions: [],
+        text,
+      },
+    })
+    expect(
+      same.findAll('span').some((tag) => tag.text() === 'transit.rt'),
+    ).toBe(false)
+  })
+
+  it('opens each action in a new tab without handing over the opener, and tells the page first', async () => {
+    const view = mount(RecordDetail, {
+      props: {
+        record,
+        layer,
+        datasetTitle: undefined,
+        actions: [action],
+        text,
+      },
+    })
+    const link = view.get('a')
+    expect(link.attributes()).toMatchObject({
+      href: 'https://databrowser.example/r/490',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    })
+    link.element.addEventListener('click', (event) => event.preventDefault())
+    await link.trigger('click')
+    expect(view.emitted('navigate')?.[0]?.[0]).toEqual(action)
+  })
+
+  it('writes titles and values as text, never as markup', () => {
+    const view = mount(RecordDetail, {
+      props: {
+        record: {
+          ...record,
+          title: '<img src=x onerror=alert(1)>',
+          properties: { note: '<b>bold</b>' },
+        },
+        layer,
+        datasetTitle: undefined,
+        actions: [],
+        text,
+      },
+    })
+    expect(view.find('img').exists()).toBe(false)
+    expect(view.find('b').exists()).toBe(false)
+    expect(view.text()).toContain('<b>bold</b>')
+  })
+})
+
+describe('ClusterDetail', () => {
+  it('counts the places, names each layer with its area actions and lists the known places', async () => {
+    const action: DetailAction = {
+      kind: 'area',
+      label: 'Open these 3 places in the Databrowser',
+      href: 'https://databrowser.example/d?bbox=1',
+    }
+    const view = mount(ClusterDetail, {
+      props: {
+        event: {
+          count: 3,
+          bbox: [1, 2, 3, 4],
+          members: [{ id: 'a', title: 'Place A', layerId: 'p' }],
+        } as never,
+        groups: [
+          { layerId: 'p', title: 'Parking', count: 3, actions: [action] },
+        ],
+        text,
+      },
+    })
+    expect(view.text()).toContain('3 places')
+    expect(view.text()).toContain('Parking: 3')
+    expect(view.get('a').attributes('href')).toBe(
+      'https://databrowser.example/d?bbox=1',
+    )
+    await view.get('ul button').trigger('click')
+    expect(view.emitted('choose')).toEqual([['p', 'a']])
+  })
+})
+
+describe('LiveStatus', () => {
+  const line = (over: object) => ({
+    layerId: 'a',
+    title: 'Vehicles',
+    state: 'ok' as const,
+    count: 12,
+    updatedAt: 1_000_000,
+    reason: undefined,
+    address: 'https://feed.example/vp',
+    ...over,
+  })
+  const show = (lines: object[], now = 1_012_000) =>
+    mount(LiveStatus, { props: { lines: lines as never, now, text } })
+
+  it('says how many vehicles and how long ago', () => {
+    expect(show([line({})]).text()).toContain(
+      '12 vehicles on Vehicles, updated 12 s ago',
+    )
+    expect(show([line({ count: 1 })]).text()).toContain('1 vehicle on Vehicles')
+    expect(show([line({})], 1_000_500).text()).toContain('updated just now')
+    expect(show([line({})], 1_000_000 + 5 * 60_000).text()).toContain(
+      'updated 5 min ago',
+    )
+  })
+
+  it('names the address of a feed that cannot be read, and what went wrong', () => {
+    const failed = show([line({ state: 'error', reason: 'status' })])
+    expect(failed.text()).toContain(
+      'could not be read, the last ones are kept: https://feed.example/vp',
+    )
+    expect(show([line({ state: 'error', reason: 'size' })]).text()).toContain(
+      'too big',
+    )
+    expect(show([line({ state: 'error', reason: 'format' })]).text()).toContain(
+      'not a vehicle feed',
+    )
+  })
+
+  it('reads again on request', async () => {
+    const view = show([line({})])
+    await view.get('button').trigger('click')
+    expect(view.emitted('refresh')).toEqual([['a']])
+  })
+})
+
+describe('PlaceSearch', () => {
+  const place = (title: string, layerId: string, key: string) => ({
+    key,
+    layerId,
+    id: key,
+    title,
+    type: 'point' as const,
+    count: 1,
+    position: [11, 46] as [number, number],
+    screen: { x: 0, y: 0 },
+    box: { x: 0, y: 0, width: 1, height: 1 },
+  })
+  const places = [
+    place('213', 'vehicles', 'vehicles:1'),
+    place('Stop 213', 'stops', 'stops:9'),
+    { ...place('Cluster', 'stops', ''), type: 'cluster' as const },
+  ]
+
+  it('finds the places in view by title, names the layer of each and leaves clusters out', async () => {
+    const view = mount(PlaceSearch, {
+      props: {
+        places,
+        text,
+        layerTitles: { vehicles: 'Vehicles', stops: 'Stops' },
+      },
+    })
+    await view.get('input').setValue('213')
+    const rows = view.findAll('ul button').map((button) => button.text())
+    expect(rows).toEqual(['213 Vehicles', 'Stop 213 Stops'])
+    expect(view.text()).toContain('2 in view')
+    expect(view.emitted('highlight')?.at(-1)).toEqual([
+      ['vehicles:1', 'stops:9'],
+    ])
+  })
+
+  it('says when nothing matches, and hands the chosen place to the map', async () => {
+    const view = mount(PlaceSearch, {
+      props: { places, text, layerTitles: {} },
+    })
+    await view.get('input').setValue('zzz')
+    expect(view.text()).toContain('No place in view matches.')
+    await view.get('input').setValue('213')
+    await view.get('ul button').trigger('click')
+    expect(view.emitted('choose')?.[0]?.[0]).toMatchObject({
+      key: 'vehicles:1',
+    })
+  })
+})

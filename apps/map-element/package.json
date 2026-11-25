@@ -1,0 +1,46 @@
+{
+  "name": "@opendatahub/map-element",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Open Data Hub map as a webcomponent, odh-map-view: a client of the design system's map, published to the webcomponent store as a hidden widget.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --build && vite build && node scripts/manifest.mjs",
+    "manifest:check": "node scripts/manifest.mjs --check",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --build",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
+    "@odh/widgets": "file:../../../opendatahub-design/packages/widgets",
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/catalog-ui": "workspace:*",
+    "@opendatahub/i18n": "workspace:*",
+    "maplibre-gl": "^6.19.0",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "autoprefixer": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}
