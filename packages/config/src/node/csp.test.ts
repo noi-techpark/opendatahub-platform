@@ -164,9 +164,9 @@ describe('the map element of the webcomponent store', () => {
     },
   }
 
-  it('lets scripts come from the store as well, and from nowhere else', () => {
+  it('lets the one file come from the store, by its whole address, and nothing else', () => {
     expect(directive(contentSecurityPolicy(store), 'script-src')).toBe(
-      "'self' https://cdn.webcomponents.example",
+      "'self' https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js",
     )
     expect(directive(contentSecurityPolicy(config), 'script-src')).toBe(
       "'self'",
@@ -182,7 +182,7 @@ describe('the map element of the webcomponent store', () => {
       },
     })
     expect(directive(local, 'script-src')).toBe(
-      "'self' http://webcomponents.localhost:8800",
+      "'self' http://webcomponents.localhost:8800/dist/u/1.0.0/odh-map-view.js",
     )
     expect(local).not.toContain('unsafe')
   })
@@ -194,7 +194,7 @@ describe('the map element of the webcomponent store', () => {
       OPENDATAHUB_MAP_ELEMENT_INTEGRITY: store.mapElement.integrity,
     })
     expect(include).toContain(
-      "script-src 'self' https://cdn.webcomponents.example;",
+      "script-src 'self' https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js;",
     )
   })
 })

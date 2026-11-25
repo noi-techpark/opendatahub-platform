@@ -31,8 +31,9 @@ env:
   # of the chart, the live GTFS-RT and SIRI feeds of the map) and the hosts of the tools' icons.
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com,https://*.opendatahub.testingmachine.eu
-  OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
-  # The map is a hidden widget of the webcomponent store, loaded by exact version and hash. Set both
+  OPENDATAHUB_IMG_URLS: https://*.opendatahub.com,https://*.opendatahub.testingmachine.eu
+  # The map is a hidden widget of the webcomponent store, loaded by exact version and hash (the
+  # policy names that one file, not the store). Set both
   # to the dist path and the SHA-384 `webcompstore-cli --push` prints and `openssl dgst -sha384 -binary
   # dist/odh-map-view.js | openssl base64 -A` gives, e.g. https://cdn.webcomponents.opendatahub.testingmachine.eu/dist/<id>/<version>/odh-map-view.js
   # and `sha384-…`; the Content-Security-Policy then allows scripts from that origin. While they are

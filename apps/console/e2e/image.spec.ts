@@ -116,8 +116,9 @@ test.describe('the console image', () => {
     const policy = (await request.get('/some/route')).headers()[
       'content-security-policy'
     ]!
+    // The one pinned file, not the store: a source with a path matches that file only.
     expect(policy).toMatch(
-      /script-src 'self' http:\/\/webcomponents\.localhost:8800;/,
+      /script-src 'self' http:\/\/webcomponents\.localhost:8800\/dist\/[^/\s;]+\/[^/\s;]+\/odh-map-view\.js;/,
     )
     expect(policy).toContain("worker-src 'self' blob:")
     expect(policy).toContain('https://*.opendatahub.com')

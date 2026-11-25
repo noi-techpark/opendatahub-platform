@@ -20,6 +20,22 @@ function originOf(url: string): string {
   return value
 }
 
+// A script is named by its whole address: a source with a path matches that file and no other, so
+// the store's other files, and other widgets in it, stay refused. Characters that could end the
+// value, a directive or the policy are refused.
+const filePath = /^(\/[A-Za-z0-9._~%@:+-]+)+$/
+
+function fileSource(url: string): string {
+  const parsed = new URL(url)
+  const origin = originOf(url)
+  if (parsed.search || parsed.hash || !filePath.test(parsed.pathname)) {
+    throw new Error(
+      `Cannot put ${JSON.stringify(url)} into a Content-Security-Policy: it is not the address of one file.`,
+    )
+  }
+  return `${origin}${parsed.pathname}`
+}
+
 // `https://*.opendatahub.com` names every subdomain; the wildcard is taken out for the parsing and
 // put back, so what is left is validated like any origin.
 function originOrWildcard(url: string): string {
@@ -90,12 +106,12 @@ export function contentSecurityPolicy(
     ...(map ? ['blob:'] : []),
     ...new Set([...mapOrigins, ...imgOrigins]),
   ]
-  const scriptOrigin = config.mapElement
-    ? ` ${originOf(config.mapElement.url)}`
+  const scriptFile = config.mapElement
+    ? ` ${fileSource(config.mapElement.url)}`
     : ''
   return [
     "default-src 'self'",
-    `script-src 'self'${scriptOrigin}`,
+    `script-src 'self'${scriptFile}`,
     `style-src 'self'${options.styleNonce ? " 'nonce-$request_id'" : ''}`,
     `connect-src ${connect.join(' ')}`,
     `img-src ${img.join(' ')}`,

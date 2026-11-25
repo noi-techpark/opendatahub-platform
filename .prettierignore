@@ -18,3 +18,6 @@ apps/backoffice/test/flows/invalid/
 apps/backoffice/test/flows/bundle/
 apps/console/src/dashboard/catalogue.generated.json
 apps/console/public/widgets
+
+# Written by the element's build from its options schema; its own check compares the text.
+apps/map-element/wcs-manifest.json
