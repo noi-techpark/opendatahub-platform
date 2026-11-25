@@ -363,3 +363,90 @@ describe('migrateEntries of a link that was to a table', () => {
     )
   })
 })
+
+describe('migrateEntries of buttons without an address to build', () => {
+  const list = (buttons: Record<string, unknown>[]) =>
+    old({ options: { buttons } })
+  const valid = { label: 'Parking', dataset: 'mobility/ParkingStation' }
+  const empty = { label: 'Soon', dataset: '' }
+  const bad = {
+    label: 'Odd',
+    dataset: '../etc',
+    filters: [{ field: 'A', operator: 'eq', value: '1' }],
+    sort: '-A',
+  }
+
+  it('turns a button with no table into a link that asks for its address', () => {
+    const [out] = migrateEntries([list([empty])], context) as {
+      type: string
+      options: Record<string, unknown>
+    }[]
+    expect(out!.type).toBe('console.link')
+    expect(out!.options).toMatchObject({ title: 'Soon', url: '' })
+    const alone = {
+      id: 'x',
+      type: 'console.databrowser-link',
+      options: { label: 'Soon', dataset: '' },
+      layout: {},
+    }
+    expect(
+      (migrateEntries([alone], context) as { type: string }[])[0]!.type,
+    ).toBe('console.link')
+  })
+
+  it('migrates the working buttons of a list beside one with no table', () => {
+    const out = migrateEntries([list([valid, empty])], context) as {
+      id: string
+      type: string
+    }[]
+    expect(out.map((entry) => [entry.id, entry.type])).toEqual([
+      ['links', 'console.link'],
+      ['links-2', 'console.link'],
+    ])
+  })
+
+  it('keeps the buttons that cannot be converted in a smaller list below the links, and hides no working one', () => {
+    const out = migrateEntries([list([bad, valid, empty])], context) as {
+      id: string
+      type: string
+      options: Record<string, unknown>
+      layout: Record<string, ReturnType<typeof cell>>
+    }[]
+    expect(out.map((entry) => [entry.id, entry.type])).toEqual([
+      ['links', 'console.link'],
+      ['links-2', 'console.link'],
+      ['links-rest', 'odh-databrowser-links'],
+    ])
+    expect(out[2]!.options.buttons).toEqual([bad])
+    expect(out[2]!.layout.lg).toEqual(cell(4, 6, 8, 3))
+    const again = migrateEntries(out, context) as { id: string }[]
+    expect(again.map((entry) => entry.id)).toEqual(out.map((e) => e.id))
+  })
+
+  it('is read by parseDocument with the smaller list kept intact', () => {
+    const result = parseDocument(
+      {
+        schema: 1,
+        updatedAt: '2026-11-20T09:12:00.000Z',
+        custom: [],
+        widgets: [list([bad, valid])],
+      },
+      undefined,
+      { tools: 3, databrowserOrigin },
+    )
+    if (!result.ok) throw new Error(result.reason)
+    const { widgets } = result.doc
+    expect(widgets.map((widget) => widget.type)).toEqual([
+      'console.link',
+      'odh-databrowser-links',
+    ])
+    expect(widgets[1]!.options.buttons).toEqual([bad])
+  })
+
+  it('leaves a whole list as it was where nothing can be converted', () => {
+    const entry = list([bad])
+    expect(migrateEntries([entry], context)).toEqual([entry])
+    const named = list([valid])
+    expect(migrateEntries([named])).toEqual([named])
+  })
+})

@@ -33,9 +33,10 @@ const text = (value: unknown): string =>
 /**
  * A table button as a link: the address of the table's view. What the button said becomes the
  * title of the tile, unless the person gave it one, and the button then says what a link says by
- * default. Null where no address can be built (the environment does not say where the Databrowser
- * is, or the table is not one): the caller leaves the entry as it was, so the filters, columns and
- * sort are not lost and a later read with an origin migrates it.
+ * default. A button with no table has nothing to lose and gets an empty address, which the widget
+ * asks for. Null where a table is named and no address can be built (the environment does not say
+ * where the Databrowser is, or the table is not one): that button is left as it was, so its
+ * filters, columns and sort are not lost and a later read with an origin migrates it.
  */
 function linkOptions(
   button: Record<string, unknown>,
@@ -53,13 +54,13 @@ function linkOptions(
         sort: text(button.sort),
       })
     : null
-  if (!url) return null
+  if (!url && dataset !== '') return null
   const name = text(button.label)
   return {
     title: title || name,
     description: '',
     label: title ? name : '',
-    url,
+    url: url ?? '',
   }
 }
 
@@ -95,6 +96,28 @@ function headingLayout(layout: Record<string, unknown>) {
   )
 }
 
+/** The place of the buttons that cannot be converted yet: the old widget's cell, moved below the links. */
+function restLayout(
+  layout: Record<string, unknown>,
+  count: number,
+  rowsAbove: number,
+) {
+  return Object.fromEntries(
+    breakpointOrder.flatMap((breakpoint) => {
+      const parent = layout[breakpoint]
+      if (!isObject(parent)) return []
+      const { x, y, w, h } = parent
+      if (![x, y, w, h].every((value) => typeof value === 'number')) return []
+      const size = tile[breakpoint]
+      const perRow = Math.max(1, Math.floor((w as number) / size.w))
+      const rows = Math.ceil(count / perRow)
+      return [
+        [breakpoint, { x, y: (y as number) + rowsAbove + rows * size.h, w, h }],
+      ]
+    }),
+  )
+}
+
 /**
  * The old widget's title is kept when the person changed it: on the link when there is one, and
  * as a section title over the links when there are several.
@@ -111,15 +134,20 @@ function split(
   const id = typeof entry.id === 'string' ? entry.id.slice(0, 56) : 'links'
   const title = text(options.title).trim().slice(0, 80)
   const named = title !== '' && title !== DEFAULT_TITLE
-  const heading = named && buttons.length > 1
-  const converted = buttons.map((button) =>
-    linkOptions(button, context, named && !heading ? title.slice(0, 60) : ''),
+  const convertible = buttons.filter(
+    (button) => linkOptions(button, context) !== null,
   )
-  if (converted.some((options) => options === null)) return [entry]
-  const links = converted.map((options, index) => ({
+  const kept = buttons.filter((button) => !convertible.includes(button))
+  if (convertible.length === 0) return buttons.length === 0 ? [] : [entry]
+  const heading = named && convertible.length > 1
+  const links = convertible.map((button, index) => ({
     id: index === 0 ? entry.id : `${id}-${index + 1}`,
     type: LINK,
-    options,
+    options: linkOptions(
+      button,
+      context,
+      named && !heading ? title.slice(0, 60) : '',
+    ),
     layout: Object.fromEntries(
       breakpointOrder.flatMap((breakpoint) => {
         const cell = cellOf(
@@ -135,7 +163,18 @@ function split(
       ? { pinned: entry.pinned }
       : {}),
   }))
-  if (!heading) return links
+  const leftover = kept.length
+    ? [
+        {
+          ...entry,
+          id: `${id}-rest`,
+          options: { ...options, buttons: kept },
+          layout: restLayout(layout, convertible.length, heading ? 1 : 0),
+          pinned: undefined,
+        },
+      ]
+    : []
+  if (!heading) return [...links, ...leftover]
   return [
     {
       id: `${id}-title`,
@@ -144,6 +183,7 @@ function split(
       layout: headingLayout(layout),
     },
     ...links,
+    ...leftover,
   ]
 }
 
@@ -165,7 +205,8 @@ function relink(
  * Brings what an older console stored up to what this one reads. A Databrowser links widget held
  * a list of buttons; each button becomes a link widget in the place the old one had, the first
  * with its id; a title the person gave it is kept (see `split`). A link to a table becomes a link
- * to the table's address; what cannot be given one is left as it was. Nothing is written back until the person saves.
+ * to the table's address. What names a table and cannot be given an address is left as it was
+ * (buttons of a list stay together in a smaller list below the links), so nothing is lost. Nothing is written back until the person saves.
  */
 export function migrateEntries(
   entries: unknown[],

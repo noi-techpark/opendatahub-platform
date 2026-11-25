@@ -112,7 +112,7 @@ export interface WebcomponentManifest extends ManifestBase {
 /** What a dashboard depends on besides its widgets: how many tools the person has, and where the Databrowser is. */
 export interface LayoutContext {
   tools: number
-  /** Where the Databrowser is, when the environment says. The standard shortcuts and the table links of older dashboards open it; without it the shortcuts are left out and a table link keeps only the name of its table. */
+  /** Where the Databrowser is, when the environment says. The standard shortcuts and the table links of older dashboards open it. Without it the shortcuts are left out, and a stored table link stays as it was until a read that has the origin, so its filters, columns and sort are not lost. */
   databrowserOrigin?: string
 }
 
