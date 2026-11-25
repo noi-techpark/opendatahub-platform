@@ -12,6 +12,8 @@ export interface SummaryContext {
   /** Message lookup by name below `dashboard.pin.facts`. */
   fact: (name: string, values?: Record<string, string | number>) => string
   databrowserOrigin: string
+  /** The label of one value of an enumerated option, as the options form shows it. */
+  optionValue: (name: string, value: string) => string
   /** Station names by code and dataset titles by id, where they are known; the code or id stands in otherwise. */
   stationNames: ReadonlyMap<string, string>
   datasetTitles: ReadonlyMap<string, string>
@@ -55,7 +57,7 @@ export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
     const grouped =
       options.aggregation === 'none'
         ? ctx.fact('notGrouped')
-        : `${String(options.aggregation)}, ${String(options.statistic)}`
+        : `${ctx.optionValue('aggregation', String(options.aggregation))}, ${ctx.optionValue('statistic', String(options.statistic)).toLowerCase()}`
     return [
       {
         label: ctx.fact('stations'),
@@ -64,8 +66,14 @@ export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
           none,
         ),
       },
-      { label: ctx.fact('measurement'), value: String(options.dataType) },
-      { label: ctx.fact('period'), value: String(options.period) },
+      {
+        label: ctx.fact('measurement'),
+        value: ctx.optionValue('dataType', String(options.dataType)),
+      },
+      {
+        label: ctx.fact('period'),
+        value: ctx.optionValue('period', String(options.period)),
+      },
       { label: ctx.fact('groupedBy'), value: grouped },
     ]
   }

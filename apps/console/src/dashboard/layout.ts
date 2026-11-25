@@ -80,11 +80,21 @@ export function scaledWidth(
   )
 }
 
+/** What a widget needs on a narrower grid than the wide one, which its width and height on `lg` cannot say. */
+export interface Hint {
+  /** The least width on the six-column grid. */
+  minW?: number
+  md?: { h?: number }
+  xs?: { w?: 1 | 2; h?: number }
+}
+
+export type Hints = Record<string, Hint>
+
 /** The `md` and `xs` layouts for the same widgets in the order `lg` shows them. */
 export function deriveLayout(
   lg: CellMap,
   target: Exclude<Breakpoint, 'lg'>,
-  minWidths: Record<string, number> = {},
+  hints: Hints = {},
 ): CellMap {
   const cols = breakpoints[target].cols
   const ids = readingOrder(lg)
@@ -92,13 +102,12 @@ export function deriveLayout(
   for (const id of ids) {
     const cell = lg[id]!
     // On two columns only widgets of at least half the wide grid take the full width.
+    const hint = hints[id]
     const w =
       target === 'xs'
-        ? cell.w >= 6
-          ? 2
-          : 1
-        : scaledWidth(cell.w, breakpoints.lg.cols, cols, minWidths[id])
-    sizes[id] = { w, h: cell.h }
+        ? (hint?.xs?.w ?? (cell.w >= 6 ? 2 : 1))
+        : scaledWidth(cell.w, breakpoints.lg.cols, cols, hint?.minW)
+    sizes[id] = { w, h: hint?.[target]?.h ?? cell.h }
   }
   return flow(ids, sizes, cols)
 }
@@ -131,13 +140,13 @@ export function withCells(
 export function refreshDerived(
   widgets: PlacedWidget[],
   custom: Breakpoint[],
-  minWidths: Record<string, number> = {},
+  hints: Hints = {},
 ): PlacedWidget[] {
   const lg = cellsOf(widgets, 'lg')
   let out = widgets
   for (const target of ['md', 'xs'] as const) {
     if (!custom.includes(target)) {
-      out = withCells(out, target, deriveLayout(lg, target, minWidths))
+      out = withCells(out, target, deriveLayout(lg, target, hints))
     }
   }
   return out

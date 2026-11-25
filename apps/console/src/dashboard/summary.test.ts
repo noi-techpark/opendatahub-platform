@@ -9,6 +9,7 @@ const ctx: SummaryContext = {
   databrowserOrigin: 'https://databrowser.opendatahub.com',
   stationNames: new Map([['105', 'P05 - Laurin']]),
   datasetTitles: new Map([['museums', 'Museums']]),
+  optionValue: (name, value) => `${name}=${value}`,
 }
 const origins = {
   databrowser: 'https://databrowser.opendatahub.com',
@@ -62,6 +63,8 @@ describe('pinFacts', () => {
     })
     expect(list[0]!.value).toBe('P05 - Laurin, 999')
     expect(list.map((fact) => fact.label)).toContain('groupedBy')
+    expect(list.map((fact) => fact.value)).toContain('period=3d')
+    expect(list.map((fact) => fact.value)).toContain('dataType=free')
   })
 
   it('names the datasets of a map and its centre', () => {

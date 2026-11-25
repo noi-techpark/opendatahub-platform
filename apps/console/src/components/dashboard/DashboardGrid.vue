@@ -49,11 +49,14 @@ const text = useManifestText()
 
 const wrapper = ref<HTMLElement>()
 const breakpoint = ref<Breakpoint>('lg')
+// The grid is drawn once its container has been measured, so a phone never sees the wide layout first.
+const measured = ref(false)
 let observer: ResizeObserver | undefined
 
 onMounted(() => {
   if (!wrapper.value) return
   breakpoint.value = breakpointFor(wrapper.value.clientWidth)
+  measured.value = true
   emit('breakpoint', breakpoint.value)
   observer = new ResizeObserver((entries) => {
     const next = breakpointFor(entries[0]?.contentRect.width ?? 0)
@@ -192,7 +195,7 @@ const listItems = computed(() =>
     </template>
 
     <GridLayout
-      v-else
+      v-else-if="measured"
       :layout="layout"
       :col-num="cols"
       :row-height="rowHeight"

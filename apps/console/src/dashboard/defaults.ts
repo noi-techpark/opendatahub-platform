@@ -1,5 +1,5 @@
 import { flow, refreshDerived, withCells } from './layout.ts'
-import { manifestById } from './manifests.ts'
+import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { starterOptions } from './starters.ts'
 import type { PlacedWidget } from './types.ts'
@@ -39,5 +39,6 @@ export function defaultWidgets({ newcomer }: DefaultContext): PlacedWidget[] {
       layout: { lg: placed[type]!, md: placed[type]!, xs: placed[type]! },
     }
   })
-  return refreshDerived(withCells(widgets, 'lg', placed), [])
+  const placedWidgets = withCells(widgets, 'lg', placed)
+  return refreshDerived(placedWidgets, [], hintsOf(placedWidgets))
 }

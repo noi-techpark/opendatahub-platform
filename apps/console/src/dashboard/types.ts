@@ -79,6 +79,11 @@ interface ManifestBase {
   defaultSize: Size
   minSize: Size
   maxSize?: Size
+  /**
+   * What the widget needs where the grid is narrow, applied to a layout derived from the wide one:
+   * a taller frame for content that stacks, or the full width of a phone.
+   */
+  narrow?: { md?: { h: number }; xs?: { w?: 1 | 2; h?: number } }
   /** `<client id>:<role>` in the person's access (`/v1/me/access`); neither offered nor drawn without it. */
   requiredRole?: string
   /** Removed from the catalogue for new additions; widgets already placed keep working. */

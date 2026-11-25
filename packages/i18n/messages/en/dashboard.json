@@ -68,7 +68,7 @@
     "all": "All",
     "defaultSize": "Default size {size}",
     "previewAdd": "Preview and add",
-    "previewOf": "Preview {title}",
+    "previewOf": "Preview and add {title}",
     "back": "← All widgets",
     "preview": "Preview",
     "add": "Add to dashboard",

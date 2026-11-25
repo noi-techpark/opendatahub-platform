@@ -21,7 +21,7 @@ import {
   withCells,
 } from '../dashboard/layout.ts'
 import type { CellMap } from '../dashboard/layout.ts'
-import { manifestById } from '../dashboard/manifests.ts'
+import { hintsOf, manifestById } from '../dashboard/manifests.ts'
 import { MAX_WIDGETS, breakpoints } from '../dashboard/types.ts'
 import type {
   Breakpoint,
@@ -138,14 +138,6 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
     change(draft.value)
   }
 
-  const minWidths = (list: PlacedWidget[]) =>
-    Object.fromEntries(
-      list.map((widget) => [
-        widget.id,
-        manifestById(widget.type)?.minSize.w ?? 1,
-      ]),
-    )
-
   function undo() {
     const previous = history.value.pop()
     if (previous) draft.value = previous
@@ -162,7 +154,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
     }
     const id = newId()
     mutate((current) => {
-      current.widgets = [
+      const next = [
         ...current.widgets,
         {
           id,
@@ -172,6 +164,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
           ...(pinned ? { pinned } : {}),
         },
       ]
+      current.widgets = refreshDerived(next, current.custom, hintsOf(next))
     })
     return id
   }
@@ -182,7 +175,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
       for (const breakpoint of ['lg', ...current.custom] as Breakpoint[]) {
         rest = withCells(rest, breakpoint, compact(cellsOf(rest, breakpoint)))
       }
-      current.widgets = refreshDerived(rest, current.custom, minWidths(rest))
+      current.widgets = refreshDerived(rest, current.custom, hintsOf(rest))
     })
   }
 
@@ -204,7 +197,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
       current.widgets = refreshDerived(
         current.widgets,
         current.custom,
-        minWidths(current.widgets),
+        hintsOf(current.widgets),
       )
     })
   }
@@ -270,6 +263,17 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
       current.widgets = defaults()
       current.custom = []
     })
+  }
+
+  /**
+   * Edits the standard dashboard in place of what is stored, which may be empty or unreadable. A
+   * save then replaces the stored document, over the version that was read.
+   */
+  function startFromDefault() {
+    if (!saved.value) return
+    status.value = 'ready'
+    startEdit()
+    resetToDefault()
   }
 
   async function save(): Promise<boolean> {
@@ -358,6 +362,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
     reorderWidget,
     setWidth,
     resetToDefault,
+    startFromDefault,
     save,
     undo,
     keepMine,

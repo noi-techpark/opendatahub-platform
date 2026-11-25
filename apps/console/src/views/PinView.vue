@@ -2,6 +2,7 @@
 import {
   Alert,
   Button,
+  container,
   FactList,
   FormField,
   InlineNotice,
@@ -19,6 +20,7 @@ import { useRoute, useRouter } from 'vue-router'
 import WidgetHost from '../components/dashboard/WidgetHost.vue'
 import { useDashboard } from '../composables/use-dashboard.ts'
 import { useManifestText } from '../composables/use-manifest-text.ts'
+import { useOptionText } from '../composables/use-option-text.ts'
 import { useOverview } from '../composables/use-overview.ts'
 import { usePinNames } from '../composables/use-pin-context.ts'
 import { useWidgetEnvironment } from '../composables/use-widget-environment.ts'
@@ -38,6 +40,7 @@ const session = useSession()
 const overview = useOverview()
 const environment = useWidgetEnvironment()
 const text = useManifestText()
+const option = useOptionText()
 const names = usePinNames(config.catalogApiUrl)
 const dash = useDashboard({
   iam,
@@ -106,6 +109,12 @@ const facts = computed(() =>
         fact: (name, values) =>
           t(`dashboard.pin.facts.${name}` as MessageKey, values),
         databrowserOrigin: environment.toolOrigins.value.databrowser,
+        optionValue: (name, value) =>
+          option.value(
+            name,
+            manifest.value?.options.properties[name] ?? {},
+            value,
+          ),
         stationNames: names.stationNames.value,
         datasetTitles: names.datasetTitles.value,
       })
@@ -235,7 +244,7 @@ const requestHref = computed(() => `mailto:${config.helpEmail}`)
 </script>
 
 <template>
-  <div class="flex max-w-[860px] flex-col gap-6">
+  <div :class="[container, 'flex max-w-[920px] flex-col gap-6 py-6 sm:py-8']">
     <template v-if="!overview.signedIn.value">
       <PageHeader :title="t('dashboard.pin.signedOutTitle')" />
       <section

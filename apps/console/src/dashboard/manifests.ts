@@ -1,5 +1,6 @@
 import type { WidgetSchema } from '@odh/widgets/core'
 import catalogue from './catalogue.generated.json'
+import type { Hints } from './layout.ts'
 import type {
   ConsoleManifest,
   Holder,
@@ -20,6 +21,7 @@ export const consoleManifests: ConsoleManifest[] = [
     category: 'account',
     defaultSize: { w: 12, h: 3 },
     minSize: { w: 4, h: 3 },
+    narrow: { md: { h: 5 }, xs: { h: 7 } },
     options: noOptions,
   },
   {
@@ -65,6 +67,13 @@ const categoryOf = (name: string): WidgetCategory => {
   return id === 'maps' || id === 'charts' || id === 'shortcuts' ? id : 'account'
 }
 
+/** What the console knows about the curated widgets on a narrow grid; the catalogue carries sizes for the wide one only. */
+const narrowOf: Record<string, WebcomponentManifest['narrow']> = {
+  'odh-databrowser-links': { xs: { w: 2 } },
+  'odh-timeseries-chart': { xs: { w: 2 } },
+  'odh-map-view': { xs: { w: 2 } },
+}
+
 export function webcomponentManifests(
   entries: CatalogueEntry[],
 ): WebcomponentManifest[] {
@@ -73,6 +82,7 @@ export function webcomponentManifests(
     source: 'webcomponent',
     id: entry.tag,
     category: categoryOf(entry.category),
+    ...(narrowOf[entry.tag] ? { narrow: narrowOf[entry.tag] } : {}),
   }))
 }
 
@@ -95,6 +105,26 @@ export const offeredTo = (
   list: WidgetManifest[] = manifests,
 ): WidgetManifest[] =>
   list.filter((manifest) => !manifest.hidden && hasAccess(manifest, person))
+
+/** The narrow-grid hints of the widgets on a dashboard, by widget id. */
+export function hintsOf(
+  widgets: { id: string; type: string }[],
+  lookup: (id: string) => WidgetManifest | undefined = manifestById,
+): Hints {
+  return Object.fromEntries(
+    widgets.map(({ id, type }) => {
+      const manifest = lookup(type)
+      return [
+        id,
+        {
+          minW: manifest?.minSize.w ?? 1,
+          md: manifest?.narrow?.md,
+          xs: manifest?.narrow?.xs,
+        },
+      ]
+    }),
+  )
+}
 
 export const hasOptions = (manifest: WidgetManifest): boolean =>
   Object.values(manifest.options.properties).some((child) => !child['x-hidden'])

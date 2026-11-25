@@ -1,4 +1,4 @@
-import { manifestById } from './manifests.ts'
+import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { flow, refreshDerived, sanitize, withCells } from './layout.ts'
 import type { CellMap } from './layout.ts'
@@ -121,9 +121,6 @@ export function parseDocument(
     ...sanitize(stored, breakpoints.lg.cols),
     ...flow(missing, sizes, breakpoints.lg.cols),
   }
-  const minWidths = Object.fromEntries(
-    drafts.map((draft) => [draft.id, lookup(draft.type)?.minSize.w ?? 1]),
-  )
   const placeholder = { x: 0, y: 0, w: 1, h: 1 }
   let widgets: PlacedWidget[] = drafts.map((draft) => ({
     id: draft.id,
@@ -156,7 +153,7 @@ export function parseDocument(
           ? raw.updatedAt
           : new Date(0).toISOString(),
       custom: arranged,
-      widgets: refreshDerived(widgets, arranged, minWidths),
+      widgets: refreshDerived(widgets, arranged, hintsOf(widgets, lookup)),
     },
   }
 }

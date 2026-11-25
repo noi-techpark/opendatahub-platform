@@ -90,6 +90,16 @@ describe('derived layouts', () => {
     expect(noOverlap(xs)).toBe(true)
   })
 
+  it('applies what a widget needs where the grid is narrow, on the derived layouts only', () => {
+    const hints = {
+      usage: { minW: 2, md: { h: 5 }, xs: { w: 2 as const, h: 7 } },
+    }
+    expect(deriveLayout(lg, 'md', hints).usage).toMatchObject({ w: 2, h: 5 })
+    expect(deriveLayout(lg, 'xs', hints).usage).toMatchObject({ w: 2, h: 7 })
+    expect(deriveLayout(lg, 'xs', hints).map).toMatchObject({ w: 2, h: 6 })
+    expect(noOverlap(deriveLayout(lg, 'xs', hints))).toBe(true)
+  })
+
   it('respects the minimum width of a widget', () => {
     expect(scaledWidth(2, 12, 6, 2)).toBe(2)
     expect(scaledWidth(1, 12, 6)).toBe(1)

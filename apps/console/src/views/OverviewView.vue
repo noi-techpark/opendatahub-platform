@@ -110,11 +110,6 @@ function addFromEmpty() {
   catalogueOpen.value = true
 }
 
-function startFromStandard() {
-  dash.startEdit()
-  dash.resetToDefault()
-}
-
 onBeforeRouteLeave((to) => {
   if (!dash.dirty) return true
   leaveTarget.value = to.fullPath
@@ -257,7 +252,7 @@ watch(
         :title="t('dashboard.page.unreadable')"
       >
         <p>{{ t('dashboard.page.unreadableBody') }}</p>
-        <Button size="sm" class="mt-3" @click="startFromStandard">{{
+        <Button size="sm" class="mt-3" @click="dash.startFromDefault()">{{
           t('dashboard.page.startAgain')
         }}</Button>
       </Alert>
@@ -270,7 +265,7 @@ watch(
             <Button @click="addFromEmpty">{{
               t('dashboard.page.addWidget')
             }}</Button>
-            <Button variant="secondary" @click="startFromStandard">{{
+            <Button variant="secondary" @click="dash.startFromDefault()">{{
               t('dashboard.page.fromStandard')
             }}</Button>
           </span>

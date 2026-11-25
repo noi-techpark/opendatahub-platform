@@ -68,6 +68,22 @@ describe('loading', () => {
     expect(iam.putData).not.toHaveBeenCalled()
   })
 
+  it('replaces what it cannot read only when the person starts again, over the version that was read', async () => {
+    const { dash, iam } = setup({
+      data: { schema: 9, widgets: [] },
+      version: '"7"',
+    })
+    await dash.load()
+    expect(dash.status).toBe('unreadable')
+    dash.startFromDefault()
+    expect(dash.status).toBe('ready')
+    expect(dash.widgets).toHaveLength(defaults().length)
+    await dash.save()
+    expect(iam.putData).toHaveBeenCalledWith(NAMESPACE, expect.anything(), {
+      ifMatch: '"7"',
+    })
+  })
+
   it('reports a failed read', async () => {
     const { dash, iam } = setup()
     iam.getData.mockRejectedValueOnce(new Error('offline'))
