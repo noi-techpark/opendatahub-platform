@@ -1,7 +1,6 @@
 export { ApiError, isNotFound, result, retryRead } from './errors.ts'
 export {
   accessOf,
-  hasTimeSeries,
   isArchived,
   mediaLabel,
   sortDistributions,
@@ -17,6 +16,12 @@ export {
   formatNumber,
   shortHash,
 } from './format.ts'
+export {
+  contentSampleOf,
+  contentSampleSize,
+  contentSampleUrl,
+  type ContentSample,
+} from './content-sample.ts'
 export { factListLimit, factRows, type FactRow } from './facts.ts'
 export { validBbox, type BBox } from './geo.ts'
 export {

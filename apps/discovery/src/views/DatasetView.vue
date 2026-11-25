@@ -293,13 +293,6 @@ function scrollToTable() {
           <Tag v-if="item.lifecycle" :tone="lifecycleTones[item.lifecycle]">
             {{ labels.lifecycle(item.lifecycle) }}
           </Tag>
-          <Tag
-            v-if="item.standards.includes('opendatahub-timeseries')"
-            tone="plain"
-            class="!text-ink"
-          >
-            {{ t('discovery.timeSeries') }}
-          </Tag>
           <span
             v-if="categories.length"
             class="text-eyebrow text-ink-muted inline-flex items-center gap-1.5 font-bold uppercase tracking-widest"

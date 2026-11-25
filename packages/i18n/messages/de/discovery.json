@@ -32,7 +32,6 @@
     "partly": "Teilweise auf Anfrage",
     "closed": "Auf Anfrage"
   },
-  "timeSeries": "Zeitreihen",
   "notFound": {
     "back": "Alle Datensätze"
   },
@@ -391,6 +390,17 @@
       "label": "Beispiel-Nutzdaten",
       "copy": "Kopieren",
       "waiting": "Der Feed wird gelesen …"
+    },
+    "contentSample": {
+      "note": "Beim Öffnen dieses Tabs aus der Quelle gelesen · der Katalog speichert keine Datensätze",
+      "first": "Erste {shown} Datensätze",
+      "firstOf": "Erste {shown} von {total} Datensätzen",
+      "empty": "Die Quelle hat keine Datensätze geliefert.",
+      "errorTitle": "Die Quelle hat nicht geantwortet",
+      "fallback": "Quelle direkt öffnen.",
+      "open": "Vollständige Antwort öffnen",
+      "request": "Anfrage: GET {url}",
+      "refresh": "Erneut lesen"
     },
     "aboutTitle": "Über diese Distribution",
     "sections": {

@@ -172,8 +172,7 @@ const others = computed(() =>
 <template>
   <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
     <div class="min-w-0">
-      <h2 class="text-kpi">{{ t('discovery.distribution.aboutTitle') }}</h2>
-      <div class="mt-3">
+      <div>
         <ReachabilityLine
           :health="distribution.health"
           :probe="distribution.latestProbe"

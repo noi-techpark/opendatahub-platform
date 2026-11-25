@@ -32,7 +32,6 @@
     "partly": "Partly upon request",
     "closed": "Upon request"
   },
-  "timeSeries": "Time series",
   "notFound": {
     "back": "All datasets"
   },
@@ -391,6 +390,17 @@
       "label": "Sample payload",
       "copy": "Copy",
       "waiting": "Reading the feed…"
+    },
+    "contentSample": {
+      "note": "Read from the source when you opened this tab · the catalog stores no records",
+      "first": "First {shown} records",
+      "firstOf": "First {shown} of {total} records",
+      "empty": "The source returned no records.",
+      "errorTitle": "The source did not answer",
+      "fallback": "Open the source directly.",
+      "open": "Open full response",
+      "request": "Request: GET {url}",
+      "refresh": "Read again"
     },
     "aboutTitle": "About this distribution",
     "sections": {

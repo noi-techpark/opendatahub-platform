@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
@@ -361,7 +361,7 @@ describe('DistributionView about block', () => {
     expect(headings).not.toContain('Facts')
     expect(
       headings.filter((h) => h === 'About this distribution'),
-    ).toHaveLength(2)
+    ).toHaveLength(1)
   })
 
   it('expands a list of values in place and puts it back', async () => {
@@ -428,5 +428,96 @@ describe('DistributionView other distributions', () => {
     expect(title?.text()).toBe('Parking feed')
     expect(format?.text()).toBe('GTFS-RT')
     expect(links[0]!.attributes('href')).toBe('/distributions/parking.feed')
+  })
+})
+
+describe('DistributionView content sample', () => {
+  const content = {
+    standard: { name: 'opendatahub-content', entity: 'Accommodation' },
+    accessURL: 'https://tourism.api.opendatahub.com/v1/Accommodation?lang=en',
+  }
+  const page = '/distributions/parking.inventory/sample'
+
+  function stubFetch(answer: () => Promise<Response>) {
+    const fetcher = vi.fn<(url: string) => Promise<Response>>(answer)
+    vi.stubGlobal('fetch', fetcher)
+    return fetcher
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('offers the Sample tab for content, and reads nothing until it is opened', async () => {
+    const fetcher = stubFetch(async () => new Response('{}'))
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toEqual(['Overview', 'Sample'])
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('reads the first three records once and shows them as JSON with a copy button', async () => {
+    const fetcher = stubFetch(
+      async () =>
+        new Response(
+          JSON.stringify({
+            TotalResults: 120,
+            Items: [{ Id: 'a' }, { Id: 'b' }],
+          }),
+        ),
+    )
+    const { wrapper } = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() => expect(wrapper.text()).toContain('"Id": "a"'))
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher.mock.calls[0]![0]).toBe(
+      'https://tourism.api.opendatahub.com/v1/Accommodation?lang=en&pagesize=3',
+    )
+    expect(wrapper.text()).toContain('First 2 of 120 records')
+    expect(wrapper.text()).toContain('GET https://tourism.api.opendatahub.com')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Copy')).toBe(
+      true,
+    )
+  })
+
+  it('says so while it reads, when the source does not answer, and when it has no records', async () => {
+    stubFetch(() => new Promise(() => undefined))
+    const waiting = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    expect(waiting.wrapper.text()).toContain('Loading')
+
+    stubFetch(async () => new Response('no', { status: 503 }))
+    const failed = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() =>
+      expect(failed.wrapper.text()).toContain('The source did not answer'),
+    )
+    expect(failed.wrapper.text()).toContain('The feed answered 503.')
+
+    stubFetch(async () => new Response('{"TotalResults":0,"Items":[]}'))
+    const empty = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() =>
+      expect(empty.wrapper.text()).toContain('The source returned no records.'),
+    )
+  })
+
+  it('has no sample for a distribution that is upon request', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        ...content,
+        providers: [{ name: 'A22', closed: true }],
+      },
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toEqual(['Overview'])
   })
 })

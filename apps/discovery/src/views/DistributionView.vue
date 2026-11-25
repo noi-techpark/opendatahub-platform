@@ -13,6 +13,7 @@ import {
 import {
   httpUrl,
   isArchived,
+  contentSampleUrl,
   isNotFound,
   labelIn,
   liveFeed,
@@ -33,6 +34,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
+import ContentSampleTab from '../components/distribution/ContentSampleTab.vue'
 import LiveTab from '../components/distribution/LiveTab.vue'
 import OverviewTab from '../components/distribution/OverviewTab.vue'
 import SchemaTab from '../components/distribution/SchemaTab.vue'
@@ -73,6 +75,9 @@ const text = computed(() =>
 usePageTitle(() => text.value?.title)
 
 const live = computed(() => (item.value ? liveFeed(item.value) : undefined))
+const contentSample = computed(() =>
+  item.value ? contentSampleUrl(item.value) : undefined,
+)
 const requested = computed(() => (route.meta.tab as TabName) ?? 'overview')
 // The schema is known to be missing when the API said 404. A failed request is not that: the
 // schema tab then stays and says it could not load.
@@ -83,7 +88,7 @@ const available = computed<TabName[]>(() => [
   'overview',
   ...(item.value?.enhancement.preview ? (['map'] as const) : []),
   ...(schema.data.value || schema.isError.value ? (['schema'] as const) : []),
-  ...(live.value ? (['sample'] as const) : []),
+  ...(live.value || contentSample.value ? (['sample'] as const) : []),
 ])
 const settled = computed(
   () => item.value !== undefined && !schema.isPending.value,
@@ -273,6 +278,11 @@ const partItems = computed(
           v-else-if="active === 'sample' && live"
           :key="item.id"
           :feed="live"
+        />
+        <ContentSampleTab
+          v-else-if="active === 'sample' && contentSample"
+          :key="item.id"
+          :url="contentSample"
         />
       </div>
     </template>

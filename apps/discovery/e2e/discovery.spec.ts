@@ -200,7 +200,6 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Parking stations' }),
     ).toBeVisible()
-    await expect(page.getByText('Time series').first()).toBeVisible()
     await expect(
       page.getByRole('heading', { name: 'Distributions' }),
     ).toBeVisible()
@@ -280,6 +279,38 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page.getByRole('heading', { name: 'Sample' })).toBeVisible()
     await expect(page.getByText('"id": "bus-1"')).toBeVisible()
     await expect(page.getByTestId('live-updated')).toBeVisible()
+  })
+
+  test('the sample of a content distribution reads three records only when the tab is opened', async ({
+    page,
+  }) => {
+    const requested: string[] = []
+    await page.route('https://tourism.api.opendatahub.com/**', (route) => {
+      requested.push(route.request().url())
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          TotalResults: 40,
+          Items: [{ Id: 'hotel-1' }, { Id: 'hotel-2' }, { Id: 'hotel-3' }],
+        }),
+      })
+    })
+    await page.goto('/distributions/accommodation.accommodations')
+    await expect(
+      page.getByRole('heading', { name: 'Accommodations', level: 1 }),
+    ).toBeVisible()
+    expect(requested).toHaveLength(0)
+    await page
+      .getByRole('navigation', { name: 'Distribution sections' })
+      .getByRole('link', { name: 'Sample' })
+      .click()
+    await expect(page.getByText('"Id": "hotel-1"')).toBeVisible()
+    await expect(page.getByText('First 3 of 40 records')).toBeVisible()
+    expect(requested).toHaveLength(1)
+    expect(requested[0]).toContain('pagesize=3')
+    await expect(page.getByRole('button', { name: 'Copy' })).toBeVisible()
   })
 
   test('a tab that does not apply falls back to the overview', async ({

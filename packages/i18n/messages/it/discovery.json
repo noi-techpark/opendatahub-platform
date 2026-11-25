@@ -32,7 +32,6 @@
     "partly": "In parte su richiesta",
     "closed": "Su richiesta"
   },
-  "timeSeries": "Serie temporali",
   "notFound": {
     "back": "Tutti i dataset"
   },
@@ -391,6 +390,17 @@
       "label": "Contenuto di esempio",
       "copy": "Copia",
       "waiting": "Lettura del feed in corso…"
+    },
+    "contentSample": {
+      "note": "Letto dalla fonte all'apertura di questa scheda · il catalogo non conserva record",
+      "first": "Primi {shown} record",
+      "firstOf": "Primi {shown} di {total} record",
+      "empty": "La fonte non ha restituito record.",
+      "errorTitle": "La fonte non ha risposto",
+      "fallback": "Apri direttamente la fonte.",
+      "open": "Apri la risposta completa",
+      "request": "Richiesta: GET {url}",
+      "refresh": "Leggi di nuovo"
     },
     "aboutTitle": "Informazioni su questa distribuzione",
     "sections": {
