@@ -1,8 +1,11 @@
 import {
   bboxOf,
   parseShape,
+  polygonsOf,
   simplifyShape,
+  vertexCount,
   type AreaFilterValue,
+  type Shape,
 } from '@odh/design-system/map'
 
 /** The map's value for a WKT area the search holds, or undefined when it is not one the map can show. */
@@ -15,26 +18,46 @@ export function valueOfWkt(
   return { geometry: shape, bbox: bboxOf(shape), wkt }
 }
 
-export type AreaWkt =
-  { wkt: string; simplified?: AreaFilterValue['simplified'] } | { error: true }
+export interface AreaWkt {
+  wkt: string
+  /** Corners before and after, as the map announces them; set when the area was simplified. */
+  simplified?: { from: number; to: number }
+}
+
+// The map counts the closing position of each ring; a person counts corners.
+function corners(shape: Shape, positions: { from: number; to: number }) {
+  const rings = polygonsOf(shape).reduce(
+    (sum, polygon) => sum + polygon.length,
+    0,
+  )
+  return { from: positions.from - rings, to: positions.to - rings }
+}
 
 /**
- * The text to send as `shape` for what the map holds. The map brings its value within the API's
- * limits itself; a value built without `wkt` is simplified here.
+ * The text to send as `shape` for what the map holds, or undefined when the area cannot be brought
+ * within the API's limits. The map does that itself and sets `wkt`; a value built without it is
+ * simplified here, so both ways report what they simplified.
  */
-export function wktOfValue(value: AreaFilterValue): AreaWkt {
+export function wktOfValue(value: AreaFilterValue): AreaWkt | undefined {
   if (value.wkt) {
     return {
       wkt: value.wkt,
-      ...(value.simplified ? { simplified: value.simplified } : {}),
+      ...(value.simplified
+        ? { simplified: corners(value.geometry, value.simplified) }
+        : {}),
     }
   }
   const result = simplifyShape(value.geometry)
-  if (!result.wkt) return { error: true }
+  if (!result.wkt || !result.shape) return undefined
   return {
     wkt: result.wkt,
     ...(result.simplified
-      ? { simplified: { from: result.from, to: result.to } }
+      ? {
+          simplified: corners(result.shape, {
+            from: vertexCount(value.geometry),
+            to: result.to,
+          }),
+        }
       : {}),
   }
 }

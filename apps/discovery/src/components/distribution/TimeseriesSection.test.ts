@@ -77,6 +77,25 @@ describe('TimeseriesSection', () => {
     expect(wrapper.text()).toContain('Show all 12')
   })
 
+  it('lists a name measured at two periods once, and counts names', () => {
+    const wrapper = section([
+      ...series(1),
+      { ...series(1)[0]!, period: 60, url: undefined as never },
+    ])
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+    expect(wrapper.text()).toContain('1 min, 5 min')
+    expect(wrapper.get('h2').text()).toContain('1')
+    expect(wrapper.findAll('a[aria-label="Open series-0"]')).toHaveLength(1)
+  })
+
+  it('counts names, not observations, in Show all', () => {
+    const many = series(12).flatMap((entry) => [
+      entry,
+      { ...entry, period: 60 },
+    ])
+    expect(section(many).text()).toContain('Show all 12')
+  })
+
   it('has no Show all for a short list', () => {
     expect(section(series(3)).text()).not.toContain('Show all')
   })

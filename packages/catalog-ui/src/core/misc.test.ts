@@ -55,6 +55,10 @@ describe('format', () => {
     expect(formatPeriod(300)).toBe('5 min')
     expect(formatPeriod(3600)).toBe('1 h')
     expect(formatPeriod(5400)).toBe('1 h 30 min')
+    expect(formatPeriod(90)).toBe('1 min 30 s')
+    expect(formatPeriod(3599)).toBe('59 min 59 s')
+    expect(formatPeriod(7199)).toBe('1 h 59 min 59 s')
+    expect(formatPeriod(3601)).toBe('1 h 1 s')
   })
 
   it('writes dates and numbers in the language of the page', () => {

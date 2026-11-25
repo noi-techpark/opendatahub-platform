@@ -26,19 +26,29 @@ describe('valueOfWkt', () => {
 })
 
 describe('wktOfValue', () => {
-  it('sends the text the map made, with what it simplified', () => {
-    const simplified = { from: 400, to: 90 }
-    expect(wktOfValue({ ...valueOfWkt(square)!, simplified })).toEqual({
+  it('sends the text the map made, with the corners it simplified from and to', () => {
+    const value = { ...valueOfWkt(square)!, simplified: { from: 401, to: 91 } }
+    expect(wktOfValue(value)).toEqual({
       wkt: square,
-      simplified,
+      simplified: { from: 400, to: 90 },
     })
     expect(wktOfValue(valueOfWkt(square)!)).toEqual({ wkt: square })
   })
 
-  it('simplifies a value built without wkt to the API limits', () => {
+  it('simplifies a value built without wkt and says so, counting corners', () => {
     const geometry = circle(400)
-    const result = wktOfValue({ geometry, bbox: [10, 45, 12, 47] })
-    expect('wkt' in result && result.wkt.length).toBeLessThanOrEqual(5000)
-    expect('simplified' in result && result.simplified?.from).toBe(401)
+    const result = wktOfValue({ geometry, bbox: [10, 45, 12, 47] })!
+    expect(result.wkt.length).toBeLessThanOrEqual(5000)
+    expect(result.simplified?.from).toBe(400)
+    expect(result.simplified!.to).toBeLessThan(250)
+  })
+
+  it('has nothing for a value that cannot be brought within the limits', () => {
+    const polygon = circle(5).coordinates
+    const geometry = {
+      type: 'MultiPolygon' as const,
+      coordinates: Array.from({ length: 11 }, () => polygon),
+    }
+    expect(wktOfValue({ geometry, bbox: [10, 45, 12, 47] })).toBeUndefined()
   })
 })

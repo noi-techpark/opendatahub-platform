@@ -7,9 +7,13 @@ type Query = { params: { query: Record<string, unknown> } }
 
 const pageSize = 20
 
-function datasets(total: number, asked: Query['params']['query'][] = []) {
+function datasets(
+  totalOf: number | ((query: Query['params']['query']) => number),
+  asked: Query['params']['query'][] = [],
+) {
   return (init: unknown) => {
     const query = (init as Query).params.query
+    const total = typeof totalOf === 'number' ? totalOf : totalOf(query)
     // The overview behind "N of M datasets" asks for one dataset; it is not a search.
     if (query.pagesize !== 1) asked.push(query)
     const pagenumber = Number(query.pagenumber ?? 1)
@@ -28,7 +32,7 @@ function datasets(total: number, asked: Query['params']['query'][] = []) {
 }
 
 async function open(
-  total: number,
+  total: number | ((query: Query['params']['query']) => number),
   path = '/datasets',
   asked: Query['params']['query'][] = [],
   facets: Query['params']['query'][] = [],
@@ -126,6 +130,18 @@ describe('SearchView paging through the API', () => {
     await flushPromises()
     expect(router.currentRoute.value.query.page).toBe('3')
     expect(wrapper.text()).toContain('Showing 41–45 of 45')
+  })
+
+  it('keeps the page of a link to a larger search that replaces a one-page search', async () => {
+    const { wrapper, router } = await open((query) =>
+      query.q === 'big' ? 45 : 5,
+    )
+    expect(navs(wrapper)).toHaveLength(0)
+    await router.push('/datasets?q=big&page=2')
+    await flushPromises()
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('2')
+    expect(wrapper.text()).toContain('Showing 21–40 of 45')
   })
 
   it('sends a drawn area as WKT in the query of the list and of the facets', async () => {

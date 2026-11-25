@@ -62,6 +62,7 @@
     "accessRequest": "Inserisci un URL https o un indirizzo mailto:.",
     "notDatasetIds": "Non è un id di dataset: {ids}",
     "templateNeeds": "Includi {placeholder}, oppure lascia vuoto.",
+    "templateNeedsEither": "Includi {first} oppure {second}, oppure lascia vuoto.",
     "templatePlaceholders": "Solo {placeholders} sono segnaposto.",
     "templateUrl": "Il modello deve essere un URL http o https."
   },

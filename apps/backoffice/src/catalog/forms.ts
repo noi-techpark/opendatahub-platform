@@ -418,9 +418,13 @@ function checkTemplate(
     options.required &&
     !options.required.some((name) => template.includes(name))
   )
-    errors[key] = problem('templateNeeds', {
-      placeholder: options.required.join(' or '),
-    })
+    errors[key] =
+      options.required.length > 1
+        ? problem('templateNeedsEither', {
+            first: options.required[0]!,
+            second: options.required[1]!,
+          })
+        : problem('templateNeeds', { placeholder: options.required[0]! })
   else if (/[{}]/.test(filled))
     errors[key] = problem('templatePlaceholders', {
       placeholders: options.placeholders,

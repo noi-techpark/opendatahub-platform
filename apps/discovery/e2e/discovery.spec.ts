@@ -240,14 +240,15 @@ test.describe('discovery on the local ecosystem', () => {
     page,
   }) => {
     await page.goto('/distributions/parking-stations.latest')
-    const heading = page.getByRole('heading', { level: 2, name: /^Timeseries/ })
-    await expect(heading).toBeVisible()
-    const open = page
-      .getByRole('link', { name: /^Open /, exact: false })
-      .first()
-    await expect(open).toHaveAttribute('href', /^https?:\/\/.+\/v2\//)
+    const section = page.getByRole('region', { name: /^Timeseries/ })
+    await expect(section).toBeVisible()
+    const open = section.getByRole('link', { name: /^Open / }).first()
+    await expect(open).toHaveAttribute(
+      'href',
+      /\/v2\/flat\/ParkingStation\/[^*/]+\/latest/,
+    )
     await expect(
-      page.getByRole('button', { name: /^Copy URL of / }).first(),
+      section.getByRole('button', { name: /^Copy URL of / }).first(),
     ).toBeVisible()
     await page.goto('/datasets/parking-stations')
     await expect(

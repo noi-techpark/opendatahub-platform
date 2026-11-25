@@ -79,10 +79,19 @@ watch(
   },
 )
 
-// A link to a page past the last one lands on the last.
-watch([() => results.pageCount.value, requestedPage], ([pageCount, page]) => {
-  if (pageCount > 0 && page > pageCount) void search.correctPage(pageCount)
-})
+// A link to a page past the last one lands on the last. The page count of the search shown while
+// another loads belongs to the old search, so only a settled answer decides.
+watch(
+  [
+    () => results.pageCount.value,
+    requestedPage,
+    () => results.query.isPlaceholderData.value,
+  ],
+  ([pageCount, page, placeholder]) => {
+    if (placeholder) return
+    if (pageCount > 0 && page > pageCount) void search.correctPage(pageCount)
+  },
+)
 
 const range = computed(() => {
   const from = (results.page.value - 1) * pageSize + 1

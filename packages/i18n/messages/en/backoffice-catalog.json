@@ -62,6 +62,7 @@
     "accessRequest": "Enter an https URL or a mailto: address.",
     "notDatasetIds": "Not a dataset id: {ids}",
     "templateNeeds": "Include {placeholder}, or leave this empty.",
+    "templateNeedsEither": "Include {first} or {second}, or leave this empty.",
     "templatePlaceholders": "Only {placeholders} are placeholders.",
     "templateUrl": "The template must be an http or https URL."
   },

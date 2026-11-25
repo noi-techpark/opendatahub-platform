@@ -21,7 +21,7 @@ export function useSearchState() {
   const request = computed(() => toRequest(state.value, lang.value))
   const activeCount = computed(() => activeFilterCount(state.value))
 
-  // Any change of the search starts again at the first page; only `setPage` keeps it.
+  // Any change of the search starts again at the first page; only `setPage` and `correctPage` keep it.
   function update(
     change: (draft: SearchState) => void,
     paging?: 'push' | 'replace',

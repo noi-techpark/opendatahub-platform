@@ -28,7 +28,7 @@ export const MapAreaFilter = defineComponent({
               },
               bbox: [1, 2, 3, 4],
               wkt: 'POLYGON ((1 2, 3 2, 3 4, 1 2))',
-              simplified: { from: 400, to: 90 },
+              simplified: { from: 401, to: 91 },
             }),
         },
         'draw',

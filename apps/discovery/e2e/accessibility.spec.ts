@@ -34,11 +34,15 @@ test.describe('accessibility of the public catalog', () => {
     await expect(
       dialog.getByRole('button', { name: 'Draw polygon' }),
     ).toBeEnabled()
+    await expect(dialog.getByLabel('West')).toBeVisible()
     await scan(page, 'area-dialog')
 
-    await dialog.getByText('Enter coordinates').click()
-    await expect(dialog.getByLabel('West')).toBeVisible()
-    await scan(page, 'area-coordinates')
+    await dialog.getByLabel('Polygon as WKT').fill('POLYGON ((1 2, 3 4))')
+    await dialog
+      .getByRole('button', { name: 'Set area from WKT', exact: true })
+      .click()
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    await scan(page, 'area-wkt-error')
   })
 
   test('a dataset and its distribution', async ({ page }) => {

@@ -7,7 +7,7 @@ import {
   type DataTableColumn,
 } from '@odh/design-system'
 import {
-  formatPeriod,
+  groupTimeseries,
   type TimeseriesObservation,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -26,24 +26,18 @@ const query = ref('')
 const all = ref(false)
 const filtering = computed(() => query.value.trim() !== '')
 
+const groups = computed(() => groupTimeseries(props.series))
 const matching = computed(() => {
   const text = query.value.trim().toLowerCase()
-  if (!text) return props.series
-  return props.series.filter((entry) =>
-    `${entry.name} ${entry.description ?? ''}`.toLowerCase().includes(text),
+  if (!text) return groups.value
+  return groups.value.filter((entry) =>
+    `${entry.name} ${entry.description}`.toLowerCase().includes(text),
   )
 })
 const shown = computed(() =>
   all.value || filtering.value
     ? matching.value
     : matching.value.slice(0, preview),
-)
-const rows = computed(() =>
-  shown.value.map((entry) => ({
-    ...entry,
-    description: entry.description ?? '',
-    every: formatPeriod(entry.period),
-  })),
 )
 
 const columns = computed<DataTableColumn[]>(() => [
@@ -78,13 +72,13 @@ const columns = computed<DataTableColumn[]>(() => [
     <h2 id="timeseries" class="text-kpi mb-1">
       {{ t('discovery.distribution.timeseries.title') }}
       <span class="text-heading text-ink-muted font-normal">{{
-        number(series.length)
+        number(groups.length)
       }}</span>
     </h2>
     <p class="text-body text-ink-muted mb-4">
       {{ t('discovery.distribution.timeseries.note') }}
     </p>
-    <div v-if="series.length > preview" class="mb-3 max-w-sm">
+    <div v-if="groups.length > preview" class="mb-3 max-w-sm">
       <TextInput
         v-model="query"
         hide-label
@@ -100,7 +94,7 @@ const columns = computed<DataTableColumn[]>(() => [
       :caption="t('discovery.distribution.timeseries.caption')"
       row-key="name"
       :columns="columns"
-      :rows="rows"
+      :rows="shown"
       dense
       :actions-label="t('discovery.distribution.timeseries.actions')"
       actions-class="w-20"
@@ -131,13 +125,13 @@ const columns = computed<DataTableColumn[]>(() => [
         {{ t('discovery.distribution.timeseries.none', { query }) }}
       </template>
     </DataTable>
-    <div v-if="!filtering && series.length > preview" class="mt-3">
+    <div v-if="!filtering && groups.length > preview" class="mt-3">
       <Button size="sm" @click="all = !all">
         {{
           all
             ? t('discovery.distribution.timeseries.showLess')
             : t('discovery.distribution.timeseries.showAll', {
-                count: number(series.length),
+                count: number(groups.length),
               })
         }}
       </Button>

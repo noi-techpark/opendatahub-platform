@@ -51,7 +51,7 @@ export {
   usesWildcards,
   type SchemaRow,
 } from './schema.ts'
-export { maxShapeCharacters, parseShape, shapeBounds } from './search/shape.ts'
+export { parseShape, shapeBounds } from './search/shape.ts'
 export {
   activeFilterCount,
   effectiveSort,
@@ -74,6 +74,7 @@ export {
   localized,
   type LocalizedText,
 } from './text.ts'
+export { groupTimeseries, type TimeseriesRow } from './timeseries.ts'
 export { topicQueries, type TopicKey } from './topics.ts'
 export { accessRequestUrl, httpUrl } from './url.ts'
 export { accessPath, toolApplies, toolsFor, toolUrl } from './tools.ts'

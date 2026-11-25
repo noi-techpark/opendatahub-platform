@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Alert, Button, Modal } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue'
 import type { AreaFilterValue } from './area-map.ts'
 import { loadAreaMap } from './area-loader.ts'
 
@@ -16,30 +16,35 @@ const MapAreaFilter = defineAsyncComponent(
 const { t } = useMessages()
 const draft = ref<AreaFilterValue>()
 const unusable = ref(false)
+const area = shallowRef<typeof import('./area-value.ts')>()
+
+// What Apply would send; a value built without `wkt` is simplified here.
+const outcome = computed(() =>
+  draft.value && area.value ? area.value.wktOfValue(draft.value) : undefined,
+)
+const simplified = computed(() => outcome.value?.simplified)
 
 watch(open, async (isOpen) => {
   if (!isOpen) return
   draft.value = undefined
   unusable.value = false
-  const { valueOfWkt } = await loadAreaMap()
-  draft.value = valueOfWkt(props.shape)
+  const loaded = await loadAreaMap()
+  area.value = loaded
+  draft.value = loaded.valueOfWkt(props.shape)
 })
 
-async function apply() {
+function apply() {
   unusable.value = false
-  const value = draft.value
-  if (!value) {
+  if (!draft.value) {
     emit('apply', undefined)
     open.value = false
     return
   }
-  const { wktOfValue } = await loadAreaMap()
-  const outcome = wktOfValue(value)
-  if ('error' in outcome) {
+  if (!outcome.value) {
     unusable.value = true
     return
   }
-  emit('apply', outcome.wkt)
+  emit('apply', outcome.value.wkt)
   open.value = false
 }
 
@@ -114,8 +119,8 @@ const controlLabels = computed(() => ({
       :labels="labels"
       :control-labels="controlLabels"
     />
-    <Alert v-if="draft?.simplified" tone="info" class="mt-3">
-      {{ t('discovery.search.area.simplified', draft.simplified) }}
+    <Alert v-if="simplified" tone="info" class="mt-3">
+      {{ t('discovery.search.area.simplified', simplified) }}
     </Alert>
     <Alert v-if="unusable" tone="danger" class="mt-3">
       {{ t('discovery.search.area.tooComplex') }}
