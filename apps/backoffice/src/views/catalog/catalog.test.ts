@@ -109,10 +109,11 @@ describe('the dataset page', () => {
     ).toBe('https://discovery.example/datasets/parking-stations')
   })
 
-  it('shows the standard of a distribution with its version and entity', async () => {
+  it('shows the plain format label of a distribution, without version or entity', async () => {
     const { wrapper } = await open('/catalog/datasets/parking-stations')
     const section = wrapper.find('#distributions')
-    expect(section.text()).toContain('Open Data Hub timeseries · v2 · ')
+    expect(section.text()).toContain('Open Data Hub timeseries')
+    expect(section.text()).not.toContain('Open Data Hub timeseries ·')
   })
 })
 

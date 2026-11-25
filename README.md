@@ -328,7 +328,7 @@ what differs here is listed below.
 
 **Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: home, search with its filters, sort
 and pagination (`/datasets?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=`),
-dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/live`) pages. Texts
+dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/sample`, with `/live` redirecting) pages. Texts
 are the `discovery` area of `@opendatahub/i18n`. The area filter loads the map only when its dialog
 opens.
 

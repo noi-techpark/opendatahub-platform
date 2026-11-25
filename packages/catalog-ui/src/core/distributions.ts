@@ -1,9 +1,4 @@
-import type {
-  DatasetSummary,
-  DistributionSummary,
-  Language,
-  Nature,
-} from './types.ts'
+import type { DistributionSummary, Language, Nature } from './types.ts'
 import { labelIn } from './text.ts'
 
 // Inventories (static) come before their latest values (realtime); archives close the list.
@@ -25,11 +20,6 @@ export function sortDistributions(
       ) ||
       a.id.localeCompare(b.id),
   )
-}
-
-/** The mockup's "Real-time" meant a time series distribution, so it is not taken from `nature`. */
-export function hasTimeSeries(dataset: Pick<DatasetSummary, 'standards'>) {
-  return dataset.standards.includes('opendatahub-timeseries')
 }
 
 /**

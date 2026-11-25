@@ -32,7 +32,6 @@
     "partly": "Partly upon request",
     "closed": "Upon request"
   },
-  "timeSeries": "Time series",
   "notFound": {
     "back": "All datasets"
   },
@@ -284,7 +283,7 @@
     "tabs": {
       "overview": "Overview",
       "schema": "Schema",
-      "live": "Live sample",
+      "sample": "Sample",
       "map": "Map"
     },
     "siblings": "{count} distributions in this dataset",
@@ -328,10 +327,7 @@
       "ask": "Ask for access ({target})"
     },
     "facts": {
-      "title": "Facts",
-      "none": "No facts yet: the pipelines have not analysed this distribution.",
       "records": "Records",
-      "notAnalysed": "Not analysed yet",
       "coverage": "Time covered",
       "modified": "Last changed",
       "unknown": "Unknown",
@@ -339,12 +335,16 @@
       "availability": "Availability",
       "license": "Licence",
       "format": "Format",
+      "version": "Version",
+      "entity": "Type",
       "producer": "Producer",
       "producerMore": "{count} providers, e.g. {name}",
       "dataset": "Dataset",
-      "fields": "Fields"
+      "fields": "Fields",
+      "more": "Show {count} more values of {label}",
+      "showLess": "Show less",
+      "showLessOf": "Show less of {label}"
     },
-    "summary": "Summary",
     "others": "Other distributions of this dataset",
     "parts": {
       "title": "Files",
@@ -376,7 +376,7 @@
       "notation": "A field with * is a wildcard key. [*] marks the elements of an array."
     },
     "live": {
-      "title": "Live sample",
+      "title": "Sample",
       "note": "Read from the source every 20 seconds while this tab is visible.",
       "updated": "Updated {ago}",
       "refresh": "Read now",
@@ -391,6 +391,22 @@
       "label": "Sample payload",
       "copy": "Copy",
       "waiting": "Reading the feed…"
+    },
+    "contentSample": {
+      "note": "Read from the source when you opened this tab · the catalog stores no records",
+      "first": "Records shown: {shown}",
+      "firstOf": "Records shown: {shown} of {total}",
+      "empty": "The source returned no records.",
+      "errorTitle": "The source did not answer",
+      "fallback": "Open the source directly.",
+      "open": "Open full response",
+      "request": "Request: GET {url}",
+      "refresh": "Read again",
+      "status": "The source answered {status}.",
+      "size": "The answer is too large to read in the browser.",
+      "format": "The source did not return JSON.",
+      "failed": "The request failed.",
+      "truncated": "Only the beginning is shown; Copy takes the whole answer."
     },
     "aboutTitle": "About this distribution",
     "sections": {

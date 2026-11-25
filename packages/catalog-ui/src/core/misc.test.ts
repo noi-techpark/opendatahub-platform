@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   accessOf,
-  hasTimeSeries,
   isArchived,
   mediaLabel,
   sortDistributions,
@@ -107,13 +106,6 @@ describe('distributions', () => {
       'en',
     )
     expect(sorted.map((item) => item.id)).toEqual(['a', 'b', 'c'])
-  })
-
-  it('names a dataset with a time series distribution', () => {
-    expect(
-      hasTimeSeries({ standards: ['gtfs', 'opendatahub-timeseries'] }),
-    ).toBe(true)
-    expect(hasTimeSeries({ standards: ['opendatahub-content'] })).toBe(false)
   })
 
   it('tells all, some or no closed distributions, leaving the retired ones out', () => {

@@ -18,7 +18,7 @@ export class FeedError extends Error {
 }
 
 /** The body as text, read in pieces and given up on as soon as it passes the cap, whatever the headers said. */
-async function readCapped(response: Response, cap: number) {
+export async function readCapped(response: Response, cap: number) {
   if (!response.body) {
     const text = await response.text()
     if (new TextEncoder().encode(text).length > cap) throw new FeedError('size')

@@ -22,7 +22,7 @@ import {
   lifecycleTones,
   natureKeys,
   natureTones,
-  standardText,
+  standardKeys,
 } from '../../../catalog/labels.ts'
 import { labelIn } from '../../../catalog/text.ts'
 import ChangeFlowDialog from '../bindings/ChangeFlowDialog.vue'
@@ -153,7 +153,7 @@ const errored = computed(() => flows.value.filter((item) => item.error))
           {{ summary.id }}
         </p>
         <div class="flex flex-wrap gap-1">
-          <Tag tone="dark">{{ standardText(summary.standard, t) }}</Tag>
+          <Tag tone="dark">{{ t(standardKeys[summary.standard.name]) }}</Tag>
           <Tag :tone="natureTones[summary.nature]">
             {{ t(natureKeys[summary.nature]) }}
           </Tag>

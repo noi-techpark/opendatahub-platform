@@ -21,7 +21,13 @@ describe('the discovery router', () => {
     const schema = await resolve('/distributions/a.b/schema')
     expect(schema.params.id).toBe('a.b')
     expect(schema.meta.tab).toBe('schema')
-    expect((await resolve('/distributions/a.b/live')).meta.tab).toBe('live')
+    expect((await resolve('/distributions/a.b/sample')).meta.tab).toBe('sample')
+  })
+
+  it('sends the old live path to the sample', async () => {
+    const route = await resolve('/distributions/a.b/live')
+    expect(route.path).toBe('/distributions/a.b/sample')
+    expect(route.meta.tab).toBe('sample')
   })
 
   it('keeps the deep links of the search box', async () => {

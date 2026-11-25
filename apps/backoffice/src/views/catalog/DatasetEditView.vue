@@ -17,7 +17,7 @@ import {
   lifecycleTones,
   natureKeys,
   natureTones,
-  standardText,
+  standardKeys,
 } from '../../catalog/labels.ts'
 import { labelIn, localized } from '../../catalog/text.ts'
 import CheckboxGroup from '../../components/form/CheckboxGroup.vue'
@@ -196,7 +196,7 @@ const trail = computed(() => [
             <p class="text-caption text-ink-muted font-mono">{{ item.id }}</p>
           </div>
           <div class="flex flex-wrap gap-1">
-            <Tag tone="dark">{{ standardText(item.standard, t) }}</Tag>
+            <Tag tone="dark">{{ t(standardKeys[item.standard.name]) }}</Tag>
             <Tag :tone="natureTones[item.nature]">{{
               t(natureKeys[item.nature])
             }}</Tag>

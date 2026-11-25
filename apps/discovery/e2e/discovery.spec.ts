@@ -200,7 +200,6 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Parking stations' }),
     ).toBeVisible()
-    await expect(page.getByText('Time series').first()).toBeVisible()
     await expect(
       page.getByRole('heading', { name: 'Distributions' }),
     ).toBeVisible()
@@ -239,12 +238,15 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       page.getByText(/Reachable|Not checked yet|Unreachable/),
     ).toBeVisible()
-    await expect(page.getByText('Records')).toBeVisible()
+    await expect(page.getByText('Last changed')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Summary' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Overview' })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    await expect(page.getByRole('link', { name: 'Live sample' })).toHaveCount(0)
+    await expect(
+      page.getByRole('link', { name: 'Sample', exact: true }),
+    ).toHaveCount(0)
 
     await page
       .getByRole('navigation', { name: 'Distribution sections' })
@@ -260,7 +262,7 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page.getByText(/No field matches/)).toBeVisible()
   })
 
-  test('the live sample reads the feed from the browser', async ({ page }) => {
+  test('the sample reads the live feed from the browser', async ({ page }) => {
     const id = 'sta-public-transport.gtfs-rt-vehicle-positions-json'
     await page.route('https://gtfs.api.opendatahub.com/**', (route) =>
       route.fulfill({
@@ -273,18 +275,50 @@ test.describe('discovery on the local ecosystem', () => {
         }),
       }),
     )
-    await page.goto(`/distributions/${id}/live`)
-    await expect(
-      page.getByRole('heading', { name: 'Live sample' }),
-    ).toBeVisible()
+    await page.goto(`/distributions/${id}/sample`)
+    await expect(page.getByRole('heading', { name: 'Sample' })).toBeVisible()
     await expect(page.getByText('"id": "bus-1"')).toBeVisible()
     await expect(page.getByTestId('live-updated')).toBeVisible()
+  })
+
+  test('the sample of a content distribution reads three records only when the tab is opened', async ({
+    page,
+  }) => {
+    const requested: string[] = []
+    await page.route('https://tourism.api.opendatahub.com/**', (route) => {
+      requested.push(route.request().url())
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          TotalResults: 40,
+          Items: [{ Id: 'hotel-1' }, { Id: 'hotel-2' }, { Id: 'hotel-3' }],
+        }),
+      })
+    })
+    await page.goto('/distributions/accommodation.accommodations')
+    await expect(
+      page.getByRole('heading', { name: 'Accommodations', level: 1 }),
+    ).toBeVisible()
+    expect(requested).toHaveLength(0)
+    await page
+      .getByRole('navigation', { name: 'Distribution sections' })
+      .getByRole('link', { name: 'Sample' })
+      .click()
+    await expect(page.getByText('"Id": "hotel-1"')).toBeVisible()
+    await expect(page.getByText('Records shown: 3 of 40')).toBeVisible()
+    expect(requested).toHaveLength(1)
+    expect(requested[0]).toContain('pagesize=3')
+    await expect(
+      page.getByRole('button', { name: 'Copy', exact: true }),
+    ).toBeVisible()
   })
 
   test('a tab that does not apply falls back to the overview', async ({
     page,
   }) => {
-    await page.goto(`/distributions/${dottedId}/live`)
+    await page.goto(`/distributions/${dottedId}/sample`)
     await expect(page).toHaveURL(new RegExp(`${dottedId}$`))
   })
 

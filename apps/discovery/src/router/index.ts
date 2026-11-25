@@ -47,9 +47,14 @@ export function createAppRouter(history = createWebHistory()) {
         meta: { tab: 'schema' },
       },
       {
-        path: '/distributions/:id/live',
+        path: '/distributions/:id/sample',
         component: () => import('../views/DistributionView.vue'),
-        meta: { tab: 'live' },
+        meta: { tab: 'sample' },
+      },
+      {
+        path: '/distributions/:id/live',
+        redirect: (to) =>
+          `/distributions/${encodeURIComponent(String(to.params.id))}/sample`,
       },
       { path: '/auth/callback', component: CallbackView },
       { path: '/:path(.*)*', component: NotFoundPage },

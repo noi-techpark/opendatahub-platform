@@ -22,7 +22,8 @@ describe('DatasetResultCard', () => {
     expect(text).toContain('Mobility')
     expect(text).toContain('Open')
     expect(text).not.toContain('Core')
-    expect(text).toContain('Time series')
+    expect(text).toContain('Realtime')
+    expect(text).not.toContain('Static')
     expect(text).toContain('4 distributions')
     expect(text).toContain('GTFS')
     expect(text).toContain('Updated 24 Nov 2026')
@@ -45,23 +46,38 @@ describe('DatasetResultCard', () => {
       closed: true,
       lifecycle: undefined,
       standards: ['gtfs'],
+      natures: ['static'],
       distributionCount: 1,
       modified: undefined,
       temporal: undefined,
     })
     const text = wrapper.text()
     expect(text).toContain('Upon request')
-    expect(text).not.toContain('Time series')
+    expect(text).not.toContain('Realtime')
+    expect(text).not.toContain('Archive')
     expect(text).not.toContain('Core')
     expect(text).toContain('1 distribution')
     expect(text).not.toContain('Updated')
     expect(text).not.toContain('Data from')
   })
 
-  it('does not call a realtime dataset a time series', () => {
-    expect(
-      card({ standards: ['gtfs-rt'], natures: ['realtime'] }).text(),
-    ).not.toContain('Time series')
+  it('tags the natures that are special and leaves out static, the default', () => {
+    const both = card({ natures: ['static', 'archive', 'realtime'] }).text()
+    expect(both).toContain('Realtime')
+    expect(both).toContain('Archive')
+    expect(both).not.toContain('Static')
+    const archive = card({ natures: ['archive'] }).text()
+    expect(archive).toContain('Archive')
+    expect(archive).not.toContain('Realtime')
+  })
+
+  it('does not call a time series dataset realtime', () => {
+    const text = card({
+      standards: ['opendatahub-timeseries'],
+      natures: ['static'],
+    }).text()
+    expect(text).not.toContain('Realtime')
+    expect(text).not.toContain('Time series')
   })
 
   it('reads the catalog text in the language of the page', () => {
@@ -70,6 +86,6 @@ describe('DatasetResultCard', () => {
     expect(wrapper.get('h3').attributes('lang')).toBe('it')
     expect(wrapper.get('article').attributes('lang')).toBeUndefined()
     expect(wrapper.text()).toContain('Mobilità')
-    expect(wrapper.text()).toContain('Serie temporali')
+    expect(wrapper.text()).toContain('Tempo reale')
   })
 })

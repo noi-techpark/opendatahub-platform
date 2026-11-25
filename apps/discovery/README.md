@@ -17,7 +17,8 @@ links only (Platform, Tools, Support).
 ## Dataset cards
 
 A card shows the lifecycle badge only when the dataset is not supported (R&D or deprecated), so the
-common case stays quiet; access and "Time series" are always shown.
+common case stays quiet. Access is always shown, and so are the natures that are special, Realtime
+and Archive; Static is the default and gets no tag.
 
 ## Maps
 

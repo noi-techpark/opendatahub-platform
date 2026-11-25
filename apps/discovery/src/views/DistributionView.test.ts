@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
@@ -76,11 +76,15 @@ function problem(status: number) {
 
 async function open(
   path: string,
-  options: { distribution?: object; schema?: () => unknown } = {},
+  options: {
+    distribution?: object
+    dataset?: object
+    schema?: () => unknown
+  } = {},
 ) {
   const client = fakeCatalog({
     '/v1/distributions/{id}': () => ok({ ...base, ...options.distribution }),
-    '/v1/datasets/{id}': () => ok(dataset),
+    '/v1/datasets/{id}': () => ok({ ...dataset, ...options.dataset }),
     '/v1/distributions/{id}/schema': options.schema ?? (() => ok(schema)),
     '/v1/tools': () => ok({ items: [] }),
   })
@@ -88,7 +92,7 @@ async function open(
   const empty = defineComponent({ render: () => h('div') })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['', '/map', '/schema', '/live']
+    routes: ['', '/map', '/schema', '/sample']
       .map((suffix) => ({
         path: `/distributions/:id${suffix}`,
         component: DistributionView,
@@ -127,7 +131,7 @@ describe('DistributionView tabs', () => {
     expect(tabNames(wrapper)).toEqual(['Overview'])
   })
 
-  it('offers the live sample for a JSON GTFS-RT feed, and only for one', async () => {
+  it('offers the sample for a JSON GTFS-RT feed, and only for one', async () => {
     const feed = {
       nature: 'realtime',
       standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
@@ -136,7 +140,7 @@ describe('DistributionView tabs', () => {
       distribution: feed,
       schema: () => problem(404),
     })
-    expect(tabNames(live.wrapper)).toEqual(['Overview', 'Live sample'])
+    expect(tabNames(live.wrapper)).toEqual(['Overview', 'Sample'])
     const refused = await open('/distributions/parking.inventory', {
       distribution: { ...feed, accessURL: 'javascript:alert(1)' },
       schema: () => problem(404),
@@ -155,8 +159,8 @@ describe('DistributionView redirect', () => {
     )
   })
 
-  it('sends the live path to the overview for a distribution that has no live sample', async () => {
-    const { router } = await open('/distributions/parking.inventory/live')
+  it('sends the sample path to the overview for a distribution that has no sample', async () => {
+    const { router } = await open('/distributions/parking.inventory/sample')
     expect(router.currentRoute.value.path).toBe(
       '/distributions/parking.inventory',
     )
@@ -323,5 +327,226 @@ describe('DistributionView links', () => {
     const { wrapper } = await open('/distributions/parking.inventory')
     const link = wrapper.findAll('a').find((a) => a.text() === 'Open the data')
     expect(link?.attributes('href')).toBe('https://api.example/v2/parking')
+  })
+})
+
+describe('DistributionView about block', () => {
+  const frames = ['CompositeFrame', 'ResourceFrame', 'SiteFrame', 'A', 'B', 'C']
+  const withFacts = {
+    distribution: {
+      standard: { name: 'netex', version: '1.2', entity: 'accommodation' },
+      enhancement: {
+        facts: [
+          { key: 'lines', label: { en: 'Lines' }, value: 42 },
+          { key: 'frames', label: { en: 'Frames' }, value: frames },
+          { key: 'stops', label: { en: 'Stops' }, value: 0 },
+        ],
+        recordCount: 12,
+      },
+    },
+  }
+
+  it('holds the facts, with no Summary and no separate Facts section', async () => {
+    const { wrapper } = await open(
+      '/distributions/parking.inventory',
+      withFacts,
+    )
+    const about = wrapper.get('aside dl')
+    expect(about.text()).toContain('Lines')
+    expect(about.text()).toContain('42')
+    expect(about.text()).toContain('Records')
+    expect(about.text()).not.toContain('Stops')
+    const headings = wrapper.findAll('h2').map((h) => h.text())
+    expect(headings).not.toContain('Summary')
+    expect(headings).not.toContain('Facts')
+    expect(
+      headings.filter((h) => h === 'About this distribution'),
+    ).toHaveLength(1)
+  })
+
+  it('expands a list of values in place and puts it back', async () => {
+    const { wrapper } = await open(
+      '/distributions/parking.inventory',
+      withFacts,
+    )
+    const more = wrapper.get('aside dl button')
+    expect(more.text()).toBe('+3')
+    expect(more.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.get('aside dl').text()).not.toContain('SiteFrame, A')
+    expect(wrapper.get('aside dl').text()).toContain(
+      'CompositeFrame, ResourceFrame, SiteFrame',
+    )
+    await more.trigger('click')
+    expect(more.text()).toBe('Show less')
+    expect(more.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.get('aside dl').text()).toContain('SiteFrame, A, B, C')
+    await more.trigger('click')
+    expect(more.text()).toBe('+3')
+  })
+
+  it('names the list a button shortens, and keeps two lists apart', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        enhancement: {
+          facts: [
+            { key: 'frames', label: { en: 'Frames' }, value: frames },
+            { key: 'kinds', label: { en: 'Kinds' }, value: frames },
+            { key: 'clash', label: { en: 'Dataset' }, value: 5 },
+          ],
+        },
+      },
+    })
+    const buttons = wrapper.findAll('aside dl button')
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0]!.attributes('aria-label')).toBe(
+      'Show 3 more values of Frames',
+    )
+    await buttons[0]!.trigger('click')
+    expect(buttons[0]!.attributes('aria-label')).toBe('Show less of Frames')
+    expect(buttons[0]!.text()).toBe('Show less')
+    expect(buttons[1]!.text()).toBe('+3')
+    expect(wrapper.findAll('aside dt').map((dt) => dt.text())).toEqual(
+      expect.arrayContaining(['Dataset']),
+    )
+    expect(
+      wrapper.findAll('aside dt').filter((dt) => dt.text() === 'Dataset'),
+    ).toHaveLength(1)
+  })
+
+  it('names the format plainly in the header and gives the version and type to the facts', async () => {
+    const { wrapper } = await open(
+      '/distributions/parking.inventory',
+      withFacts,
+    )
+    const tags = wrapper.findAll('header span').map((tag) => tag.text())
+    expect(tags).toContain('NeTEx')
+    expect(tags.some((tag) => tag.includes('·') && tag.includes('1.2'))).toBe(
+      false,
+    )
+    const about = wrapper.get('aside dl').text()
+    expect(about).toContain('Version')
+    expect(about).toContain('1.2')
+    expect(about).toContain('Type')
+    expect(about).toContain('accommodation')
+  })
+})
+
+describe('DistributionView other distributions', () => {
+  it('lists each one as its title over its format', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      dataset: {
+        distributions: [
+          {
+            id: 'parking.inventory',
+            title: { en: 'Parking inventory' },
+            standard: { name: 'opendatahub-timeseries' },
+            nature: 'static',
+          },
+          {
+            id: 'parking.feed',
+            title: { en: 'Parking feed' },
+            standard: { name: 'gtfs-rt' },
+            nature: 'realtime',
+          },
+        ],
+      },
+    })
+    const links = wrapper.findAll('aside ul a')
+    expect(links).toHaveLength(1)
+    const [title, format] = links[0]!.findAll('span')
+    expect(title?.text()).toBe('Parking feed')
+    expect(format?.text()).toBe('GTFS-RT')
+    expect(links[0]!.attributes('href')).toBe('/distributions/parking.feed')
+  })
+})
+
+describe('DistributionView content sample', () => {
+  const content = {
+    standard: { name: 'opendatahub-content', entity: 'Accommodation' },
+    accessURL: 'https://tourism.api.opendatahub.com/v1/Accommodation?lang=en',
+  }
+  const page = '/distributions/parking.inventory/sample'
+
+  function stubFetch(answer: () => Promise<Response>) {
+    const fetcher = vi.fn<(url: string) => Promise<Response>>(answer)
+    vi.stubGlobal('fetch', fetcher)
+    return fetcher
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('offers the Sample tab for content, and reads nothing until it is opened', async () => {
+    const fetcher = stubFetch(async () => new Response('{}'))
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toEqual(['Overview', 'Sample'])
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('reads the first three records once and shows them as JSON with a copy button', async () => {
+    const fetcher = stubFetch(
+      async () =>
+        new Response(
+          JSON.stringify({
+            TotalResults: 120,
+            Items: [{ Id: 'a' }, { Id: 'b' }],
+          }),
+        ),
+    )
+    const { wrapper } = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() => expect(wrapper.text()).toContain('"Id": "a"'))
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher.mock.calls[0]![0]).toBe(
+      'https://tourism.api.opendatahub.com/v1/Accommodation?lang=en&pagesize=3',
+    )
+    expect(wrapper.text()).toContain('Records shown: 2 of 120')
+    expect(wrapper.text()).toContain('GET https://tourism.api.opendatahub.com')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Copy')).toBe(
+      true,
+    )
+  })
+
+  it('says so while it reads, when the source does not answer, and when it has no records', async () => {
+    stubFetch(() => new Promise(() => undefined))
+    const waiting = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    expect(waiting.wrapper.text()).toContain('Loading')
+
+    stubFetch(async () => new Response('no', { status: 503 }))
+    const failed = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() =>
+      expect(failed.wrapper.text()).toContain('The source did not answer'),
+    )
+    expect(failed.wrapper.text()).toContain('The source answered 503.')
+
+    stubFetch(async () => new Response('{"TotalResults":0,"Items":[]}'))
+    const empty = await open(page, {
+      distribution: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() =>
+      expect(empty.wrapper.text()).toContain('The source returned no records.'),
+    )
+  })
+
+  it('has no sample for a distribution that is upon request', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        ...content,
+        providers: [{ name: 'A22', closed: true }],
+      },
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toEqual(['Overview'])
   })
 })

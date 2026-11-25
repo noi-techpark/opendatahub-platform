@@ -32,7 +32,6 @@
     "partly": "Teilweise auf Anfrage",
     "closed": "Auf Anfrage"
   },
-  "timeSeries": "Zeitreihen",
   "notFound": {
     "back": "Alle Datensätze"
   },
@@ -284,7 +283,7 @@
     "tabs": {
       "overview": "Überblick",
       "schema": "Schema",
-      "live": "Live-Beispiel",
+      "sample": "Beispiel",
       "map": "Karte"
     },
     "siblings": "{count} Distributionen in diesem Datensatz",
@@ -328,10 +327,7 @@
       "ask": "Zugang anfragen ({target})"
     },
     "facts": {
-      "title": "Fakten",
-      "none": "Noch keine Fakten: Die Pipelines haben diese Distribution noch nicht analysiert.",
       "records": "Datensätze",
-      "notAnalysed": "Noch nicht analysiert",
       "coverage": "Abgedeckter Zeitraum",
       "modified": "Zuletzt geändert",
       "unknown": "Unbekannt",
@@ -339,12 +335,16 @@
       "availability": "Verfügbarkeit",
       "license": "Lizenz",
       "format": "Format",
+      "version": "Version",
+      "entity": "Typ",
       "producer": "Produzent",
       "producerMore": "{count} Anbieter, z. B. {name}",
       "dataset": "Datensatz",
-      "fields": "Felder"
+      "fields": "Felder",
+      "more": "{count} weitere Werte von {label} anzeigen",
+      "showLess": "Weniger anzeigen",
+      "showLessOf": "Weniger von {label} anzeigen"
     },
-    "summary": "Zusammenfassung",
     "others": "Weitere Distributionen dieses Datensatzes",
     "parts": {
       "title": "Dateien",
@@ -376,7 +376,7 @@
       "notation": "Ein Feld mit * ist ein Wildcard-Schlüssel. [*] steht für die Elemente eines Arrays."
     },
     "live": {
-      "title": "Live-Beispiel",
+      "title": "Beispiel",
       "note": "Wird alle 20 Sekunden von der Quelle gelesen, solange dieser Tab sichtbar ist.",
       "updated": "Aktualisiert {ago}",
       "refresh": "Jetzt lesen",
@@ -391,6 +391,22 @@
       "label": "Beispiel-Nutzdaten",
       "copy": "Kopieren",
       "waiting": "Der Feed wird gelesen …"
+    },
+    "contentSample": {
+      "note": "Beim Öffnen dieses Tabs aus der Quelle gelesen · der Katalog speichert keine Datensätze",
+      "first": "Angezeigte Datensätze: {shown}",
+      "firstOf": "Angezeigte Datensätze: {shown} von {total}",
+      "empty": "Die Quelle hat keine Datensätze geliefert.",
+      "errorTitle": "Die Quelle hat nicht geantwortet",
+      "fallback": "Quelle direkt öffnen.",
+      "open": "Vollständige Antwort öffnen",
+      "request": "Anfrage: GET {url}",
+      "refresh": "Erneut lesen",
+      "status": "Die Quelle hat mit {status} geantwortet.",
+      "size": "Die Antwort ist zu groß, um sie im Browser zu lesen.",
+      "format": "Die Quelle hat kein JSON geliefert.",
+      "failed": "Die Anfrage ist fehlgeschlagen.",
+      "truncated": "Es wird nur der Anfang gezeigt; Kopieren übernimmt die ganze Antwort."
     },
     "aboutTitle": "Über diese Distribution",
     "sections": {
