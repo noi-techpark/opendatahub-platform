@@ -1,0 +1,415 @@
+{
+  "page": {
+    "customise": "Personalizza la dashboard",
+    "standardNotice": "Questa è la dashboard standard. Personalizzala per aggiungere mappe, grafici e collegamenti ai dati che usi.",
+    "standardNoticeAction": "Personalizza",
+    "lostAccessOne": "1 widget richiede un accesso che non hai più. Resta al suo posto finché non lo rimuovi.",
+    "lostAccessMany": "{count} widget richiedono un accesso che non hai più. Restano al loro posto finché non li rimuovi.",
+    "saved": "Dashboard salvata.",
+    "pinned": "Aggiunto alla dashboard. Usa Personalizza per spostarlo o ridimensionarlo.",
+    "loading": "Caricamento della dashboard…",
+    "loadFailed": "Impossibile caricare la dashboard",
+    "retry": "Riprova",
+    "unreadable": "La dashboard salvata non può essere letta",
+    "unreadableBody": "È stata salvata da una versione diversa della console. Nulla è stato modificato. Puoi ripartire dalla dashboard standard; salvando, quella memorizzata verrà sostituita.",
+    "startAgain": "Riparti dalla dashboard standard",
+    "emptyText": "La dashboard è vuota. Aggiungi una mappa, un grafico o collegamenti alle tabelle che apri più spesso.",
+    "addWidget": "Aggiungi widget",
+    "fromStandard": "Parti dalla dashboard standard"
+  },
+  "toolbar": {
+    "label": "Modifica dashboard",
+    "undo": "Annulla",
+    "reset": "Ripristina predefinita",
+    "cancel": "Annulla modifiche",
+    "save": "Salva",
+    "status": "Modifica del layout {layout}. {state}",
+    "unsaved": "Ci sono modifiche non salvate.",
+    "unchanged": "Nessuna modifica finora.",
+    "desktopKept": "Il layout desktop non viene modificato.",
+    "desktop": "desktop",
+    "tablet": "tablet",
+    "phone": "smartphone"
+  },
+  "failure": {
+    "conflictTitle": "Questa dashboard è stata modificata altrove",
+    "conflictBody": "Non è stato salvato nulla, perché hai modificato una versione precedente. Ricarica per vedere quella più recente, oppure tieni le tue modifiche e salvale sopra.",
+    "reload": "Ricarica la dashboard salvata",
+    "keepMine": "Tieni le mie modifiche",
+    "saveFailed": "Impossibile salvare la dashboard. Le modifiche sono ancora qui.",
+    "tooLarge": "La dashboard è troppo grande per essere salvata. Rimuovi un widget o accorcia le opzioni di uno, poi riprova."
+  },
+  "phone": {
+    "note": "Layout smartphone: i widget sono su due colonne. Spostali su o giù e scegli metà o piena larghezza.",
+    "list": "Widget della dashboard",
+    "half": "Metà",
+    "full": "Intera",
+    "widthOf": "Larghezza di {title}",
+    "moveUp": "Sposta {label} in alto",
+    "moveDown": "Sposta {label} in basso",
+    "moved": "{label} spostato alla posizione {position} di {total}.",
+    "halfWidth": "Metà larghezza",
+    "fullWidth": "Larghezza intera"
+  },
+  "frame": {
+    "handle": "Sposta o ridimensiona {title}",
+    "configure": "Configura {title}",
+    "remove": "Rimuovi {title}",
+    "pickedUp": "Afferrato. Le frecce spostano, Maiusc e frecce ridimensionano, Invio o Esc lo rilasciano.",
+    "dropped": "Rilasciato.",
+    "position": "Colonna {column} di {columns}, riga {row}, larghezza {w}, altezza {h}.",
+    "unavailable": "Widget non disponibile"
+  },
+  "catalogue": {
+    "title": "Aggiungi un widget",
+    "search": "Cerca widget",
+    "searchSubmit": "Cerca",
+    "category": "Categoria",
+    "all": "Tutte",
+    "defaultSize": "Dimensione predefinita {size}",
+    "previewAdd": "Anteprima e aggiungi",
+    "previewOf": "Anteprima di {title}",
+    "back": "← Tutti i widget",
+    "preview": "Anteprima",
+    "add": "Aggiungi alla dashboard",
+    "cancel": "Annulla",
+    "size": "Dimensione",
+    "sizeValue": "{size} celle; puoi ridimensionarlo dopo",
+    "options": "Opzioni",
+    "optionsAfter": "Da impostare dopo l'aggiunta",
+    "optionsNone": "Nessuna",
+    "full": "La dashboard contiene già il numero massimo di widget. Rimuovine uno prima.",
+    "noMatch": "Nessun widget corrisponde a “{query}”.",
+    "clear": "Cancella la ricerca",
+    "roleNote": "Alcuni widget sono offerti solo a chi ha un ruolo. Te ne manca uno che ti serve?",
+    "roleLink": "Invia una richiesta",
+    "roleTag": "Richiede il ruolo {role}"
+  },
+  "categories": {
+    "account": "Account",
+    "shortcuts": "Collegamenti",
+    "maps": "Mappe",
+    "charts": "Grafici"
+  },
+  "configure": {
+    "title": "Configura {title}",
+    "titleFallback": "Configura",
+    "preview": "Anteprima in tempo reale",
+    "apply": "Applica",
+    "cancel": "Annulla",
+    "noOptions": "Questo widget non ha opzioni. Spostalo e ridimensionalo nella dashboard."
+  },
+  "reset": {
+    "title": "Ripristinare la dashboard standard?",
+    "description": "I tuoi widget e le loro opzioni vengono sostituiti da quelli standard. Puoi annullare fino al salvataggio.",
+    "confirm": "Ripristina",
+    "cancel": "Annulla"
+  },
+  "leave": {
+    "title": "Uscire senza salvare?",
+    "description": "Le modifiche alla dashboard non sono state salvate.",
+    "keep": "Continua a modificare",
+    "leave": "Esci"
+  },
+  "host": {
+    "loading": "Caricamento di {title}…",
+    "failedTitle": "Impossibile caricare questo widget",
+    "failedBody": "Il file non è raggiungibile o non corrisponde al suo hash di integrità, quindi non è stato eseguito. Il resto della dashboard non è interessato.",
+    "retry": "Riprova",
+    "gone": "Questo widget non è più disponibile. Resta nella dashboard finché non lo rimuovi.",
+    "revokedTitle": "Non hai più accesso a questo widget",
+    "revokedBody": "{title} richiede il ruolo {role}. Il tuo accesso è cambiato dopo l'aggiunta; il widget mantiene il suo posto ma non mostra dati.",
+    "requestAccess": "Richiedi accesso",
+    "requestSubject": "Accesso al widget {title}"
+  },
+  "widgets": {
+    "tools": {
+      "title": "I miei strumenti",
+      "description": "Collegamenti agli strumenti che puoi aprire."
+    },
+    "access": {
+      "title": "Il tuo accesso",
+      "description": "Le API in cui hai un ruolo e un modo per vedere i ruoli."
+    },
+    "tokens": {
+      "title": "Token",
+      "description": "I tuoi token API e quando scadono."
+    },
+    "map": {
+      "title": "Mappa con elenco dei dataset",
+      "description": "Una mappa con un elenco per attivare e disattivare i dataset geografici del catalogo."
+    },
+    "chart": {
+      "title": "Grafico di serie temporali",
+      "description": "Una misura per un massimo di quattro stazioni in un periodo, dall'API delle serie temporali."
+    },
+    "links": {
+      "title": "Collegamenti alle tabelle del Databrowser",
+      "description": "Pulsanti che aprono le tabelle del Databrowser, semplici o filtrate."
+    },
+    "tokensEmpty": "Non hai ancora token."
+  },
+  "options": {
+    "optional": "facoltativo",
+    "separate": "Separa con virgole.",
+    "selected": "{count} di {max} selezionati.",
+    "itemNumber": "{item} {number}",
+    "add": "Aggiungi {item}",
+    "remove": "Rimuovi {item} {number}",
+    "removeShort": "Rimuovi",
+    "upTo": "Al massimo {max}.",
+    "datasetsLoading": "Caricamento dei dataset…",
+    "datasetsFailed": "Impossibile caricare i dataset.",
+    "datasetsEmpty": "Il catalogo non ha dataset geografici.",
+    "stationsSearch": "Cerca stazioni",
+    "stationsHint": "Digita parte di un nome per trovare stazioni di questo tipo.",
+    "stationsLoading": "Ricerca in corso…",
+    "stationsFailed": "Impossibile caricare le stazioni.",
+    "stationsEmpty": "Nessuna stazione corrisponde.",
+    "stationsChosen": "Stazioni scelte",
+    "stationsNone": "Nessuna stazione scelta.",
+    "stationsRemove": "Rimuovi {name}",
+    "stationsAdd": "Aggiungi {name}",
+    "fields": {
+      "title": {
+        "label": "Titolo"
+      },
+      "lng": {
+        "label": "Longitudine del centro"
+      },
+      "lat": {
+        "label": "Latitudine del centro"
+      },
+      "zoom": {
+        "label": "Zoom",
+        "hint": "0 mostra il mondo, 18 una strada."
+      },
+      "layers": {
+        "label": "Dataset mostrati all'inizio",
+        "hint": "Fino a dieci dataset."
+      },
+      "rail": {
+        "label": "Elenco dei dataset"
+      },
+      "category": {
+        "label": "Dataset elencati nella lista"
+      },
+      "stationType": {
+        "label": "Tipo di stazione"
+      },
+      "stations": {
+        "label": "Stazioni",
+        "hint": "Fino a quattro."
+      },
+      "dataType": {
+        "label": "Misura"
+      },
+      "period": {
+        "label": "Periodo",
+        "hint": "L'API pubblica delle serie temporali consente fino a cinque giorni alla volta."
+      },
+      "aggregation": {
+        "label": "Raggruppa i valori per",
+        "hint": "I valori grezzi sono mostrati solo per le ultime 24 ore."
+      },
+      "statistic": {
+        "label": "Valore per gruppo"
+      },
+      "layout": {
+        "label": "Disposizione"
+      },
+      "buttons": {
+        "label": "Pulsanti"
+      },
+      "label": {
+        "label": "Etichetta"
+      },
+      "dataset": {
+        "label": "Dataset",
+        "hint": "Un percorso del Databrowser come tourism/Accommodation, oppure l'id di una distribuzione come parking-stations.bolzano.inventory."
+      },
+      "filters": {
+        "label": "Filtri"
+      },
+      "field": {
+        "label": "Campo"
+      },
+      "operator": {
+        "label": "Operatore"
+      },
+      "value": {
+        "label": "Valore",
+        "hint": "Per «è uno tra», separa i valori con virgole."
+      },
+      "rawFilter": {
+        "label": "Espressione di filtro",
+        "hint": "Un rawfilter del Databrowser copiato così com'è. Usato solo se non ci sono filtri sopra."
+      },
+      "columns": {
+        "label": "Colonne",
+        "hint": "Nomi dei campi mostrati nella tabella, in ordine. Vuoto mostra le colonne predefinite."
+      },
+      "sort": {
+        "label": "Ordina per",
+        "hint": "Il nome di un campo; inizia con - per l'ordine decrescente."
+      }
+    },
+    "items": {
+      "buttons": "pulsante",
+      "filters": "filtro"
+    },
+    "values": {
+      "rail": {
+        "open": "Aperto",
+        "collapsed": "Chiuso",
+        "hidden": "Nascosto"
+      },
+      "category": {
+        "none": "Tutte le categorie",
+        "mobility": "Mobilità",
+        "tourism": "Turismo",
+        "environment": "Ambiente",
+        "agriculture": "Agricoltura",
+        "municipality": "Comuni"
+      },
+      "stationType": {
+        "ParkingStation": "Parcheggi",
+        "EChargingStation": "Ricarica elettrica",
+        "MeteoStation": "Meteo",
+        "TrafficSensor": "Traffico"
+      },
+      "dataType": {
+        "free": "Posti liberi",
+        "occupied": "Posti occupati",
+        "number-available": "Punti di ricarica disponibili",
+        "air-temperature": "Temperatura dell'aria",
+        "vehicle-count": "Numero di veicoli"
+      },
+      "period": {
+        "24h": "Ultime 24 ore",
+        "3d": "Ultimi 3 giorni",
+        "5d": "Ultimi 5 giorni"
+      },
+      "aggregation": {
+        "none": "Nessun raggruppamento",
+        "hour": "Ora",
+        "day": "Giorno",
+        "week": "Settimana"
+      },
+      "statistic": {
+        "mean": "Media",
+        "min": "Minimo",
+        "max": "Massimo",
+        "sum": "Somma"
+      },
+      "layout": {
+        "grid": "Griglia",
+        "list": "Elenco"
+      },
+      "operator": {
+        "eq": "è",
+        "ne": "non è",
+        "gt": "maggiore di",
+        "ge": "almeno",
+        "lt": "minore di",
+        "le": "al massimo",
+        "in": "è uno tra",
+        "like": "contiene"
+      }
+    }
+  },
+  "pin": {
+    "title": "Aggiungi alla dashboard",
+    "description": "Un altro strumento chiede di aggiungere questo alla tua dashboard. Nulla viene aggiunto finché non confermi.",
+    "signedOutTitle": "Accedi per aggiungere alla dashboard",
+    "wantsToAdd": "{tool} vuole aggiungere",
+    "afterSignIn": "{kind} · dopo l'accesso potrai controllare i dettagli e un'anteprima.",
+    "signIn": "Accedi",
+    "cancelTo": "Annulla e torna a {tool}",
+    "cancel": "Annulla",
+    "goToDashboard": "Vai alla dashboard",
+    "backTo": "Torna a {tool}",
+    "noRoleTitle": "Non hai accesso a questo",
+    "noRoleBody": "{title} richiede il ruolo {role}. {tool} te l'ha mostrato, ma il tuo account non ha ancora il ruolo, quindi non può essere aggiunto alla dashboard.",
+    "fromTool": "Da {tool}. Diventa il widget «{widget}».",
+    "preview": "Anteprima",
+    "whereTitle": "Dove viene messo",
+    "whereBody": "In fondo alla dashboard, {size} celle. Dopo potrai spostarlo, ridimensionarlo, configurarlo o rimuoverlo con Personalizza.",
+    "titleField": "Titolo nella dashboard",
+    "duplicate": "Un widget come questo è già nella dashboard. Puoi comunque aggiungerne un'altra copia.",
+    "adjusted": "Alcuni valori nel link non erano supportati dal widget e sono stati corretti: {fields}.",
+    "full": "La dashboard contiene già il numero massimo di widget. Rimuovine uno e riprova.",
+    "unverified": "I link di aggiunta non sono verificati: chiunque può scriverne uno. Aggiungi solo ciò che riconosci da {tool}.",
+    "saveFailed": "Impossibile salvare la dashboard, quindi non è stato aggiunto nulla.",
+    "tooLarge": "La dashboard è troppo grande per essere salvata, quindi non è stato aggiunto nulla. Rimuovi prima un widget.",
+    "confirm": "Aggiungi alla dashboard",
+    "loadFailed": "Impossibile caricare la dashboard, quindi non si può ancora aggiungere.",
+    "unreadable": "La dashboard salvata non può essere letta, quindi non si può aggiungere nulla. Apri la dashboard per ripartire da quella standard.",
+    "tools": {
+      "databrowser": "Databrowser",
+      "analytics": "Analytics",
+      "catalog": "Catalogo"
+    },
+    "kinds": {
+      "table-view": "Vista tabella",
+      "custom-view": "Vista tabella filtrata",
+      "chart": "Grafico",
+      "map": "Mappa"
+    },
+    "problems": {
+      "unknownTool": {
+        "title": "Questo link proviene da uno strumento che la console non conosce",
+        "text": "Lo strumento «{tool}» non può aggiungere alla dashboard. L'aggiunta funziona da Databrowser, Analytics e dal Catalogo."
+      },
+      "unknownKind": {
+        "title": "Questo strumento non può aggiungere questo tipo di elemento",
+        "text": "{tool} offre: {kinds}."
+      },
+      "version": {
+        "title": "Questo link proviene da una versione più recente o più vecchia",
+        "text": "La console capisce i link di versione 1; questo è di versione {version}. Aggiorna lo strumento o copia di nuovo il link."
+      },
+      "tooLarge": {
+        "title": "Questo elemento è troppo grande",
+        "text": "Il link contiene {chars} caratteri di dati; il limite è {max}. Aggiungi qualcosa di più piccolo, ad esempio meno stazioni o colonne."
+      },
+      "invalid": {
+        "title": "I dettagli in questo link non sono validi",
+        "text": "{detail}. Non è stato modificato nulla."
+      },
+      "missing": {
+        "title": "Questo link è incompleto",
+        "text": "Manca il parametro «{parameter}»."
+      },
+      "malformed": {
+        "title": "Impossibile leggere questo link",
+        "text": "I dati contenuti sono danneggiati, forse perché il link è stato tagliato durante la copia. Non è stato modificato nulla."
+      },
+      "details": {
+        "url": "Manca l'indirizzo",
+        "notAddress": "L'indirizzo non è valido",
+        "origin": "L'indirizzo non è sul sito dello strumento",
+        "notTable": "L'indirizzo non è una vista tabella",
+        "notObject": "I dati non sono un oggetto",
+        "unavailable": "Il widget non è disponibile"
+      }
+    },
+    "facts": {
+      "opens": "Apre",
+      "filter": "Filtro",
+      "columns": "Colonne",
+      "sortedBy": "Ordinato per",
+      "address": "Indirizzo",
+      "stations": "Stazioni",
+      "measurement": "Misura",
+      "period": "Periodo",
+      "groupedBy": "Raggruppato per",
+      "datasets": "Dataset",
+      "centre": "Centro",
+      "none": "Nessuno",
+      "defaultOrder": "Ordine predefinito",
+      "notGrouped": "Non raggruppato",
+      "zoom": "zoom {zoom}"
+    }
+  }
+}

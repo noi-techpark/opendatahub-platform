@@ -22,8 +22,10 @@ type Named = Record<string, unknown> | unknown[]
 
 /** `t` that only accepts keys of the messages; use it in place of `useI18n().t`. */
 export function useMessages() {
-  const { t } = useI18n()
+  const { t, te } = useI18n()
   return {
+    /** Whether a message exists, for text that falls back to a default when it has no translation. */
+    has: (key: string): boolean => te(key),
     t: (key: MessageKey, values?: Named): string =>
       values ? t(key, values as Record<string, unknown>) : t(key),
   }
