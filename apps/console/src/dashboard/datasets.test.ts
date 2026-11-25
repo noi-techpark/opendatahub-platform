@@ -56,6 +56,9 @@ describe('loadMapDatasets', () => {
     )
     expect(url.searchParams.get('geospatial')).toBe('true')
     expect(url.searchParams.get('category')).toBe('mobility')
+    expect(url.searchParams.get('pagenumber')).toBe('1')
+    expect(url.searchParams.get('pagesize')).toBe('50')
+    expect(url.searchParams.has('limit')).toBe(false)
   })
 
   it('fails on an error answer', async () => {

@@ -35,27 +35,39 @@ function value<T>(result: { data?: T; response: Response }): T {
   return result.data
 }
 
-/** The geographic datasets the rail lists: those with a map of their own. */
+const railPageSize = 50
+/** Pages of the rail read at most: a map is not the place to browse a catalog of thousands. */
+const railPages = 4
+
+/** The geographic datasets the rail lists, by title: those with a map of their own, a page at a time. */
 export async function loadRailDatasets(
   client: CatalogClient,
   query: { category: string; lang: Language },
   signal?: AbortSignal,
 ): Promise<DatasetSummary[]> {
-  const page = value(
-    await client.GET('/v1/datasets', {
-      params: {
-        query: {
-          geospatial: true,
-          limit: 50,
-          sort: 'title',
-          lang: query.lang,
-          ...(query.category ? { category: [query.category as Category] } : {}),
+  const items: DatasetSummary[] = []
+  for (let pagenumber = 1; pagenumber <= railPages; pagenumber++) {
+    const page = value(
+      await client.GET('/v1/datasets', {
+        params: {
+          query: {
+            geospatial: true,
+            pagenumber,
+            pagesize: railPageSize,
+            sort: 'title',
+            lang: query.lang,
+            ...(query.category
+              ? { category: [query.category as Category] }
+              : {}),
+          },
         },
-      },
-      signal,
-    }),
-  )
-  return page.items.filter((item) => item.preview)
+        signal,
+      }),
+    )
+    items.push(...page.items)
+    if (pagenumber >= (page.totalPages ?? 0)) break
+  }
+  return items.filter((item) => item.preview)
 }
 
 export async function loadDataset(

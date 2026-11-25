@@ -855,9 +855,6 @@ importers:
         specifier: 'catalog:'
         version: 5.108.4(vue@3.5.46(typescript@5.9.3))
     devDependencies:
-      '@odh/design-system':
-        specifier: file:../../../opendatahub-design/packages/ui
-        version: file:../opendatahub-design/packages/ui(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       '@opendatahub/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config

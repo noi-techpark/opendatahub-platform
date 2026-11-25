@@ -126,6 +126,10 @@ describe('useMapData', () => {
     const list = asked.find((url) => url.startsWith('/v1/datasets?'))!
     const query = new URLSearchParams(list.split('?')[1])
     expect(query.get('geospatial')).toBe('true')
+    expect(query.get('pagenumber')).toBe('1')
+    expect(query.get('pagesize')).toBe('50')
+    expect(query.has('limit')).toBe(false)
+    expect(query.has('cursor')).toBe(false)
     expect(query.get('sort')).toBe('title')
     expect(query.get('lang')).toBe('en')
     expect(query.get('category')).toBe('tourism')
@@ -324,5 +328,66 @@ describe('useMapData', () => {
     const { data, asked } = await start({})
     expect(await data.distribution('transit')).toBeUndefined()
     expect(asked.some((url) => url === '/v1/distributions/transit')).toBe(false)
+  })
+
+  it('reads the next pages of the rail by number, up to four, and never sends a limit', async () => {
+    const asked: string[] = []
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const url = new URL(input instanceof Request ? input.url : String(input))
+      asked.push(`${url.pathname}${url.search}`)
+      if (url.pathname !== '/v1/datasets') return json({ items: [] })
+      const pagenumber = Number(url.searchParams.get('pagenumber'))
+      const item = {
+        ...parking,
+        id: `p${pagenumber}`,
+        preview: { ...parking.preview, tiles: tiles(`p${pagenumber}.x`) },
+      }
+      return json({ items: [item], total: 9, totalPages: 9, pagenumber })
+    }) as typeof fetch
+    const options = ref(resolveOptions({}, {}).options)
+    const { value: data } = await withSetup(() =>
+      useMapData({
+        options,
+        lang: ref('en'),
+        fetcher: ref(fetcher),
+        onError: () => {},
+      }),
+    )
+    const lists = asked.filter((url) => url.startsWith('/v1/datasets?'))
+    expect(
+      lists.map((url) =>
+        new URLSearchParams(url.split('?')[1]).get('pagenumber'),
+      ),
+    ).toEqual(['1', '2', '3', '4'])
+    expect(
+      asked.some((url) => url.includes('limit') || url.includes('cursor')),
+    ).toBe(false)
+    expect(data.rows.value.map((row) => row.id)).toEqual([
+      'p1',
+      'p2',
+      'p3',
+      'p4',
+    ])
+  })
+
+  it('stops at the last page', async () => {
+    const asked: string[] = []
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const url = new URL(input instanceof Request ? input.url : String(input))
+      asked.push(url.search)
+      return json({ items: [parking], total: 1, totalPages: 1, pagenumber: 1 })
+    }) as typeof fetch
+    const options = ref(resolveOptions({}, {}).options)
+    await withSetup(() =>
+      useMapData({
+        options,
+        lang: ref('en'),
+        fetcher: ref(fetcher),
+        onError: () => {},
+      }),
+    )
+    expect(
+      asked.filter((search) => search.includes('geospatial')),
+    ).toHaveLength(1)
   })
 })

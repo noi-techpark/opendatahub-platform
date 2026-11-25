@@ -21,14 +21,10 @@
     "@tanstack/vue-query": "catalog:"
   },
   "peerDependencies": {
-    "@odh/design-system": "*",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"
   },
   "peerDependenciesMeta": {
-    "@odh/design-system": {
-      "optional": true
-    },
     "vue": {
       "optional": true
     },
@@ -37,7 +33,6 @@
     }
   },
   "devDependencies": {
-    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
     "@opendatahub/eslint-config": "workspace:*",
     "@opendatahub/typescript-config": "workspace:*",
     "@vue/test-utils": "catalog:",
