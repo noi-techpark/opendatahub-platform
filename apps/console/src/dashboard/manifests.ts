@@ -50,16 +50,15 @@ export const consoleManifests: ConsoleManifest[] = [
   },
   {
     source: 'console',
-    id: 'console.databrowser-link',
-    title: 'Databrowser table link',
+    id: 'console.link',
+    title: 'Link',
     description:
-      'One button that opens a table, or a filtered view of one, in the Databrowser.',
+      'A title, an optional description and one button that opens any address.',
     category: 'shortcuts',
-    frame: 'plain',
-    defaultSize: { w: 4, h: 2 },
-    minSize: { w: 2, h: 1 },
-    maxSize: { w: 12, h: 3 },
-    options: nativeSchemas['console.databrowser-link']!,
+    defaultSize: { w: 4, h: 3 },
+    minSize: { w: 2, h: 2 },
+    maxSize: { w: 12, h: 4 },
+    options: nativeSchemas['console.link']!,
   },
   {
     source: 'console',

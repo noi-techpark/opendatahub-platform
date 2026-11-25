@@ -77,7 +77,7 @@ describe('the catalogue', () => {
   it('knows no widget for data that does not exist', () => {
     expect(manifests.map((m) => m.id).sort()).toEqual([
       'console.access',
-      'console.databrowser-link',
+      'console.link',
       'console.section-title',
       'console.text',
       'console.tokens',
@@ -136,16 +136,19 @@ describe('the catalogue', () => {
     expect(categories[0]).toBe('layout')
   })
 
-  it('frames the layout widgets and the link without a title bar, and the rest as tiles', () => {
+  it('frames the layout widgets without a title bar, and the rest, the link included, as tiles', () => {
     const plain = manifests
       .filter((manifest) => manifest.frame === 'plain')
       .map((manifest) => manifest.id)
       .sort()
-    expect(plain).toEqual([
-      'console.databrowser-link',
-      'console.section-title',
-      'console.text',
-    ])
+    expect(plain).toEqual(['console.section-title', 'console.text'])
+  })
+
+  it('offers the link as a plain Link, with no tool in its name', () => {
+    const link = manifestById('console.link')!
+    expect(link.title).toBe('Link')
+    expect(link.category).toBe('shortcuts')
+    expect(`${link.title} ${link.description}`).not.toMatch(/databrowser/i)
   })
 
   it('sizes a section title full width and one to two rows high', () => {

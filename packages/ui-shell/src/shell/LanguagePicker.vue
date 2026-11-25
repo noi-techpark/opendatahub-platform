@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { LanguageSwitch as LanguageSelect } from '@odh/design-system'
+import { LanguagePicker as LanguageSelect } from '@odh/design-system'
 import { isLocale, languageNames } from '@opendatahub/i18n'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
+
+defineProps<{ block?: boolean }>()
 
 const { t } = useMessages()
 const locale = useLocale()
@@ -22,6 +24,7 @@ function choose(value: string | undefined): void {
   <LanguageSelect
     :label="t('shell.language.label')"
     :options="options"
+    :block="block"
     :model-value="locale.current.value"
     @update:model-value="choose"
   />

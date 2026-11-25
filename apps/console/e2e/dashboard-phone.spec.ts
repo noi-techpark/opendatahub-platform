@@ -105,7 +105,7 @@ test.describe('the dashboard on a phone', () => {
     await page.getByRole('button', { name: 'Full' }).first().click()
     await page
       .getByRole('button', {
-        name: 'Remove Databrowser table link: Parking stations',
+        name: 'Remove Parking stations',
       })
       .click()
     await page.getByRole('button', { name: 'Configure Tokens' }).count()
@@ -121,11 +121,13 @@ test.describe('the dashboard on a phone', () => {
       'only the phone layout was arranged by hand',
     ).toEqual(['xs'])
     expect(
-      stored.doc.widgets.filter((w) => w.type === 'console.databrowser-link'),
+      stored.doc.widgets.filter((w) => w.type === 'console.link'),
     ).toHaveLength(1)
     await page.reload()
     await expect(
-      page.getByRole('main').getByRole('link', { name: /Parking stations/ }),
+      page
+        .getByRole('main')
+        .getByRole('region', { name: 'Parking stations', exact: true }),
     ).toHaveCount(0)
     await noSideScroll(page)
   })
@@ -140,13 +142,11 @@ test.describe('the dashboard on a phone', () => {
     await expect(sheet).toBeVisible()
     await noSideScroll(page)
     await shot(page, 'catalogue-375', false)
-    await sheet
-      .getByRole('button', { name: 'Preview and add Databrowser table link' })
-      .click()
+    await sheet.getByRole('button', { name: 'Preview and add Link' }).click()
     await shot(page, 'preview-375', false)
     await sheet.getByRole('button', { name: 'Add to dashboard' }).click()
     const configure = page.getByRole('dialog', {
-      name: 'Configure Databrowser table link',
+      name: 'Configure Link',
     })
     await expect(configure).toBeVisible()
     await configure.getByLabel('Title').fill('Tables')
@@ -210,10 +210,13 @@ test.describe('the dashboard on a phone', () => {
       main.getByRole('heading', { level: 2, name: 'Mobility in Bolzano' }),
     ).toBeVisible()
     await noSideScroll(page)
-    const width = async (name: RegExp) =>
-      Math.round((await main.getByRole('link', { name }).boundingBox())!.width)
+    const width = async (name: string) =>
+      Math.round(
+        (await main.getByRole('region', { name, exact: true }).boundingBox())!
+          .width,
+      )
     expect(
-      await width(/Accommodation/),
+      await width('Stays'),
       'a link is half the width of a phone',
     ).toBeLessThan(200)
     await shot(page, 'laid-out-375')

@@ -1,6 +1,6 @@
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { MessageKey } from '@opendatahub/i18n'
-import { detailOf } from '../dashboard/labels.ts'
+import { detailOf, titleOf } from '../dashboard/labels.ts'
 import type {
   PlacedWidget,
   WidgetCategory,
@@ -16,7 +16,7 @@ const messageId: Record<string, string> = {
   'odh-timeseries-chart': 'chart',
   'console.section-title': 'sectionTitle',
   'console.text': 'text',
-  'console.databrowser-link': 'link',
+  'console.link': 'link',
 }
 
 export function useManifestText() {
@@ -31,12 +31,14 @@ export function useManifestText() {
       lookup(manifest.id, 'title') ?? manifest.title,
     description: (manifest: WidgetManifest) =>
       lookup(manifest.id, 'description') ?? manifest.description,
-    /** The name of a placed widget: its title, and for a layout widget the words that tell it from the others. */
+    /** The name of a placed widget: the title its owner gave it, else the widget's, and for a layout widget the words that tell it from the others. */
     label: (
       manifest: WidgetManifest,
       widget: Pick<PlacedWidget, 'type' | 'options'>,
     ) => {
-      const title = lookup(manifest.id, 'title') ?? manifest.title
+      const title =
+        titleOf(widget.type, widget.options) ||
+        (lookup(manifest.id, 'title') ?? manifest.title)
       const detail =
         manifest.frame === 'plain' ? detailOf(widget.type, widget.options) : ''
       return detail ? `${title}: ${detail}` : title

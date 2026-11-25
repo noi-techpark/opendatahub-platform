@@ -5,16 +5,18 @@ import {
   pinKinds,
 } from '@opendatahub/pin'
 import type { PinTool } from '@opendatahub/pin'
+import { tableUrl } from '@odh/widgets/core'
 import type { Options } from '@odh/widgets/core'
 import { manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
+import { strings, tableFilters, tableOfUrl } from './table.ts'
 import type { WidgetManifest } from './types.ts'
 
 /** The widget each allowlisted kind becomes. */
 const widgetOf: Record<PinTool, Record<string, string>> = {
   databrowser: {
-    'table-view': 'console.databrowser-link',
-    'custom-view': 'console.databrowser-link',
+    'table-view': 'console.link',
+    'custom-view': 'console.link',
   },
   analytics: { chart: 'odh-timeseries-chart' },
   catalog: { map: 'odh-map-view' },
@@ -64,7 +66,15 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 type Mapped = Record<string, unknown> | PinDetail
 
-/** A Databrowser table address becomes the options of the link that opens it again. Only the tool's own origin and table routes are accepted. */
+/** The name a tool gave the view is the title of the tile; the button says what the widget says by default. */
+const linkTo = (name: unknown, url: string) => ({
+  title: name,
+  description: '',
+  label: '',
+  url,
+})
+
+/** A table address from the Databrowser becomes a link that opens it again. Only the tool's own origin and table routes are accepted. */
 function tableLink(
   origin: string | undefined,
   payload: Record<string, unknown>,
@@ -80,24 +90,25 @@ function tableLink(
   if (url.origin !== new URL(origin).origin) {
     return 'url-origin'
   }
-  const table = /^\/dataset\/table\/(.+)$/.exec(url.pathname)
-  const catalog = /^\/catalog\/distributions\/([^/]+)$/.exec(url.pathname)
-  const raw = table?.[1] ?? catalog?.[1]
-  if (!raw) return 'url-not-table'
-  let dataset: string
-  try {
-    dataset = decodeURIComponent(raw)
-  } catch {
-    return 'url-not-table'
-  }
-  const fields = url.searchParams.get('fields')
-  return {
-    label: payload.label,
-    dataset,
-    rawFilter: url.searchParams.get('rawfilter') ?? '',
-    columns: fields ? fields.split(',') : [],
-    sort: url.searchParams.get('rawsort') ?? '',
-  }
+  if (!tableOfUrl(payload.url)) return 'url-not-table'
+  return linkTo(payload.label, payload.url)
+}
+
+/** A table and a view of it, as the Databrowser's address of that view. */
+function viewLink(
+  origin: string | undefined,
+  payload: Record<string, unknown>,
+): Record<string, unknown> | PinDetail {
+  if (!origin) return 'origin-unknown'
+  if (typeof payload.dataset !== 'string') return 'url-not-table'
+  const url = tableUrl(origin, {
+    label: typeof payload.label === 'string' ? payload.label : '',
+    dataset: payload.dataset,
+    filters: tableFilters(payload.filters),
+    columns: strings(payload.columns),
+    sort: typeof payload.sort === 'string' ? payload.sort : '',
+  })
+  return url ? linkTo(payload.label, url) : 'url-not-table'
 }
 
 function optionsFor(
@@ -109,15 +120,7 @@ function optionsFor(
   if (tool === 'databrowser' && kind === 'table-view') {
     return tableLink(origins.databrowser, payload)
   }
-  if (tool === 'databrowser') {
-    return {
-      label: payload.label,
-      dataset: payload.dataset,
-      filters: payload.filters,
-      columns: payload.columns,
-      sort: payload.sort,
-    }
-  }
+  if (tool === 'databrowser') return viewLink(origins.databrowser, payload)
   return payload
 }
 

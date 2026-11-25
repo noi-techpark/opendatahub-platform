@@ -162,12 +162,11 @@
       "description": "Una misura per un massimo di quattro stazioni in un periodo, dall'API delle serie temporali."
     },
     "link": {
-      "title": "Collegamento a una tabella del Databrowser",
-      "description": "Un pulsante che apre una tabella, o una sua vista filtrata, nel Databrowser.",
-      "defaultLabel": "Apri la tabella",
-      "notSet": "Scegli la tabella nelle opzioni del widget.",
-      "noDatabrowser": "Questo ambiente non indica dove si trova il Databrowser.",
-      "invalid": "L'indirizzo della tabella non è valido."
+      "title": "Collegamento",
+      "description": "Un titolo, una descrizione facoltativa e un pulsante che apre qualsiasi indirizzo.",
+      "defaultLabel": "Apri",
+      "notSet": "Imposta l'indirizzo nelle opzioni del widget.",
+      "invalid": "L'indirizzo non è valido. Usa uno che inizia con https:// o mailto:."
     },
     "tokensEmpty": "Non hai ancora token."
   },
@@ -240,34 +239,9 @@
       "label": {
         "label": "Etichetta del pulsante"
       },
-      "dataset": {
-        "label": "Tabella",
-        "hint": "Un percorso del Databrowser come tourism/Accommodation, oppure l'id di una distribuzione come parking-stations.bolzano.inventory."
-      },
-      "filters": {
-        "label": "Filtri"
-      },
-      "field": {
-        "label": "Campo"
-      },
-      "operator": {
-        "label": "Operatore"
-      },
-      "value": {
-        "label": "Valore",
-        "hint": "Per «è uno tra», separa i valori con virgole."
-      },
-      "rawFilter": {
-        "label": "Espressione di filtro",
-        "hint": "Un rawfilter del Databrowser copiato così com'è. Usato solo se non ci sono filtri sopra."
-      },
-      "columns": {
-        "label": "Colonne",
-        "hint": "Nomi dei campi mostrati nella tabella, in ordine. Vuoto mostra le colonne predefinite."
-      },
-      "sort": {
-        "label": "Ordina per",
-        "hint": "Il nome di un campo; inizia con - per l'ordine decrescente."
+      "url": {
+        "label": "Indirizzo",
+        "hint": "Dove porta il pulsante: un indirizzo web che inizia con https://, oppure un indirizzo email che inizia con mailto:."
       },
       "description": {
         "label": "Descrizione",
@@ -277,9 +251,6 @@
         "label": "Testo",
         "hint": "Testo semplice, mostrato come scritto; niente formattazione né link. Fino a 600 caratteri."
       }
-    },
-    "items": {
-      "filters": "filtro"
     },
     "values": {
       "rail": {
@@ -324,16 +295,6 @@
         "min": "Minimo",
         "max": "Massimo",
         "sum": "Somma"
-      },
-      "operator": {
-        "eq": "è",
-        "ne": "non è",
-        "gt": "maggiore di",
-        "ge": "almeno",
-        "lt": "minore di",
-        "le": "al massimo",
-        "in": "è uno tra",
-        "like": "contiene"
       }
     }
   },

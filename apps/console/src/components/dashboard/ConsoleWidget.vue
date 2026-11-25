@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Options } from '@odh/widgets/core'
 import AccessWidget from './AccessWidget.vue'
-import DatabrowserLinkWidget from './DatabrowserLinkWidget.vue'
+import LinkWidget from './LinkWidget.vue'
 import SectionTitleWidget from './SectionTitleWidget.vue'
 import TextWidget from './TextWidget.vue'
 import TokensWidget from './TokensWidget.vue'
@@ -16,10 +16,7 @@ defineProps<{ type: string; options: Options }>()
     :options="options"
   />
   <TextWidget v-else-if="type === 'console.text'" :options="options" />
-  <DatabrowserLinkWidget
-    v-else-if="type === 'console.databrowser-link'"
-    :options="options"
-  />
+  <LinkWidget v-else-if="type === 'console.link'" :options="options" />
   <ToolsWidget v-else-if="type === 'console.tools'" />
   <AccessWidget v-else-if="type === 'console.access'" />
   <TokensWidget v-else-if="type === 'console.tokens'" />

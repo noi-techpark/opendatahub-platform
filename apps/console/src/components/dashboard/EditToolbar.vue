@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@odh/design-system'
+import { Button, StickyToolbar } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { Breakpoint } from '../../dashboard/types.ts'
@@ -41,11 +41,7 @@ const status = computed(() =>
 </script>
 
 <template>
-  <div
-    class="border-line bg-surface sticky top-[var(--odh-header-height,65px)] z-20 -mx-1 flex flex-wrap items-center gap-x-2 gap-y-2 border-b px-1 py-3"
-    role="toolbar"
-    :aria-label="t('dashboard.toolbar.label')"
-  >
+  <StickyToolbar :label="t('dashboard.toolbar.label')">
     <Button size="sm" @click="emit('add')">{{
       t('dashboard.page.addWidget')
     }}</Button>
@@ -59,19 +55,19 @@ const status = computed(() =>
     <Button variant="ghost" size="sm" @click="emit('reset')">{{
       t('dashboard.toolbar.reset')
     }}</Button>
-    <span class="ml-auto flex items-center gap-2">
+    <template #actions>
       <Button variant="ghost" size="sm" @click="emit('cancel')">{{
         t('dashboard.toolbar.cancel')
       }}</Button>
       <Button size="sm" :loading="saving" @click="emit('save')">{{
         t('dashboard.toolbar.save')
       }}</Button>
-    </span>
-    <p class="text-body-sm text-ink-muted basis-full">
+    </template>
+    <template #status>
       {{ status }}
       <template v-if="breakpoint !== 'lg'">
         {{ t('dashboard.toolbar.desktopKept') }}</template
       >
-    </p>
-  </div>
+    </template>
+  </StickyToolbar>
 </template>

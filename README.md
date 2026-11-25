@@ -264,7 +264,9 @@ what differs here is listed below.
   buttons) is read as one link widget per button in the place it had (`migrate.ts`; a title the person
   gave it is kept, on the link or as a section title over several; nothing is written until Save;
   up to 8 links per old widget can take a dashboard past 24 widgets, which is then read in full and
-  cannot be saved until trimmed). A document of another schema is shown as read-only and
+  cannot be saved until trimmed). The same goes for a `console.databrowser-link`, the link this widget
+  was before it could lead anywhere: it becomes a `console.link` to the address of its table, built
+  with the environment's Databrowser address. A document of another schema is shown as read-only and
   never offered for replacement; a damaged one offers to start again; one over 24 widgets is read in
   full and cannot be saved until it is trimmed.
 - _Layout._ `lg` 12 columns from 900 px of the grid's own width, `md` 6 from 560, `xs` 2; row height
@@ -286,14 +288,19 @@ what differs here is listed below.
   (`OPENDATAHUB_CONNECT_URLS=https://mobility.api.opendatahub.com`, anonymous callers get at most five
   days at a time); the console sets their addresses and the map style as embedder options, which no
   document or link can set.
-- _Layout widgets and the link._ `console.section-title` (a level 2 heading with an optional line),
-  `console.text` (a short paragraph) and `console.databrowser-link` (one button to a Databrowser table
-  or filtered view, with an optional title) are native console widgets, framed `plain` (no border, no
-  title bar) and listed in the catalogue's Layout category, first. Their options and limits are
+- _Layout widgets and the link._ `console.section-title` (a level 2 heading with an optional line) and
+  `console.text` (a short paragraph) are native console widgets, framed `plain` (no border, no title bar)
+  and listed in the catalogue's Layout category, first. `console.link` (a title, an optional description
+  and one button to any `http:`, `https:` or `mailto:` address) is native too, but framed as a tile like
+  the other widgets, with its title in the title bar and no placeholder when the description is empty. It
+  is offered as a plain Link, not as a Databrowser widget: a pin from the Databrowser adds it preset
+  through the same Add widget rail, with the table's address as its `url`. Their options and limits are
   `nativeSchemas` of `@odh/widgets/core`. What a person types is stored as written, in one language,
   cut at its limit and rendered as text only; the starter words are the one thing translated. The
-  Databrowser's address is the environment's `OPENDATAHUB_DATABROWSER_URL`, never the document's. The
-  catalogue's cards are one button each (`CardButton`): the whole card is the target.
+  standard dashboard's Databrowser shortcuts and the migration of older links use the environment's
+  `OPENDATAHUB_DATABROWSER_URL`; without it the shortcuts are left out. The edit toolbar is the design
+  system's `StickyToolbar`: pinned under the app header, never over it. The catalogue's cards are one
+  button each (`CardButton`): the whole card is the target.
 - _Delivery._ The image serves the files under `/widgets/` with a one-year `immutable` cache, on the
   console's own origin, so `script-src 'self'` holds. The loader adds
   `<script type="module" src integrity crossorigin="anonymous" referrerpolicy="no-referrer">` once per
@@ -337,7 +344,7 @@ changes, and a suggestion link goes through the same event as the search.
 
 **`@opendatahub/ui-shell`.** The connector between the design system's app shell and the platform.
 Everything you see lives in `@odh/design-system` (`SiteShell`, `AccountShell`, `EnvironmentTag`,
-`LanguageSwitch`, `SessionExpired`, `SaveFailedNotice`, `NotFoundPage`, `ErrorPage`), which holds no
+`LanguagePicker`, `SessionExpired`, `SaveFailedNotice`, `NotFoundPage`, `ErrorPage`), which holds no
 text, no session and no i18n: it takes strings as props, the person as data, and emits events.
 `AppShell` has a `layout`: `site` (the default, the public frame of the mockup: navigation,
 "opendatahub.com", Log in and Register, or the avatar as the link to the console's profile; the page

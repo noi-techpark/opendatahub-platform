@@ -38,8 +38,12 @@ const dash = useDashboard({
     defaultWidgets({
       newcomer: overview.isNewcomer.value,
       tools: overview.tools.value.length,
+      databrowserOrigin: environment.toolOrigins.databrowser,
     }),
-  context: () => ({ tools: overview.tools.value.length }),
+  context: () => ({
+    tools: overview.tools.value.length,
+    databrowserOrigin: environment.toolOrigins.databrowser,
+  }),
 })
 
 const pin = usePinPreset(dash)
