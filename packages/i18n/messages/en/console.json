@@ -4,9 +4,7 @@
     "tools": "My tools",
     "admin": "Account administration",
     "profile": "Profile",
-    "credentials": "Credentials & tokens",
-    "documentation": "Documentation",
-    "sendRequest": "Send a request"
+    "credentials": "Credentials & tokens"
   },
   "header": {
     "datasets": "Datasets",

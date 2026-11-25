@@ -1,6 +1,5 @@
 import type { Session } from '@opendatahub/auth'
 import type { Identity } from '@opendatahub/identity'
-import { NotFoundPage } from '@opendatahub/ui-shell'
 import {
   createRouter,
   createWebHistory,
@@ -8,8 +7,8 @@ import {
   type RouterHistory,
 } from 'vue-router'
 import { allows, catalogRoles } from '../access/roles.ts'
-import CatalogLayout from '../views/CatalogLayout.vue'
 import CallbackView from '../views/CallbackView.vue'
+import NotFoundView from '../views/NotFoundView.vue'
 import { firstSection } from '../navigation/sections.ts'
 import { catalogRoutes } from './catalog.ts'
 import './meta.ts'
@@ -39,7 +38,6 @@ export function createAppRouter(
       { path: '/', redirect: '/catalog' },
       {
         path: '/catalog',
-        component: CatalogLayout,
         children: [
           {
             path: '',
@@ -56,8 +54,12 @@ export function createAppRouter(
         component: () => import('../views/NoAccessView.vue'),
         meta: { requiresSignIn: true, titleKey: 'backoffice.noAccess.title' },
       },
-      { path: '/auth/callback', component: CallbackView },
-      { path: '/:path(.*)*', component: NotFoundPage },
+      {
+        path: '/auth/callback',
+        component: CallbackView,
+        meta: { frame: 'site' },
+      },
+      { path: '/:path(.*)*', component: NotFoundView },
     ],
   })
 

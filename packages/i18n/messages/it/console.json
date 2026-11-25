@@ -4,9 +4,7 @@
     "tools": "I miei strumenti",
     "admin": "Amministrazione dell'account",
     "profile": "Profilo",
-    "credentials": "Credenziali e token",
-    "documentation": "Documentazione",
-    "sendRequest": "Invia una richiesta"
+    "credentials": "Credenziali e token"
   },
   "header": {
     "datasets": "Dataset",

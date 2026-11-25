@@ -4,9 +4,7 @@
     "tools": "Meine Werkzeuge",
     "admin": "Kontoverwaltung",
     "profile": "Profil",
-    "credentials": "Zugangsdaten und Token",
-    "documentation": "Dokumentation",
-    "sendRequest": "Anfrage senden"
+    "credentials": "Zugangsdaten und Token"
   },
   "header": {
     "datasets": "Datensätze",

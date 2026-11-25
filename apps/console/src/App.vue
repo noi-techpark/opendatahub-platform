@@ -2,7 +2,7 @@
 import { provideLinkComponent } from '@odh/design-system'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { AppShell, mailtoHref } from '@opendatahub/ui-shell'
+import { AppShell, HelpLinks } from '@opendatahub/ui-shell'
 import { computed, watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useAccountNav } from './nav/use-account-nav.ts'
@@ -20,9 +20,6 @@ const navItems = computed(() => [
   { label: t('console.header.about'), href: 'https://opendatahub.com' },
   { label: t('console.header.apiDocs'), href: props.config.docsUrl },
 ])
-const requestHref = computed(() =>
-  mailtoHref(props.config.helpEmail, t('shell.header.requestSubject')),
-)
 
 watchEffect(() => {
   document.title = `${t('shell.brand')} ${appName()}`
@@ -42,21 +39,7 @@ watchEffect(() => {
   >
     <RouterView />
     <template #nav-footer>
-      <a
-        :href="config.docsUrl"
-        class="text-body text-ink-muted block hover:underline"
-        >{{ t('console.nav.documentation') }}</a
-      >
-      <a
-        :href="requestHref"
-        class="text-body mt-2 block font-bold hover:underline"
-        >{{ t('console.nav.sendRequest') }}</a
-      >
-      <a
-        :href="`mailto:${config.helpEmail}`"
-        class="text-body text-ink-muted mt-2 block hover:underline"
-        >{{ config.helpEmail }}</a
-      >
+      <HelpLinks :docs-url="config.docsUrl" :help-email="config.helpEmail" />
     </template>
   </AppShell>
 </template>

@@ -3,16 +3,9 @@
   "environment": {
     "label": "Environment"
   },
-  "userMenu": {
-    "label": "User menu",
-    "signedInAs": "Signed in as {name}",
-    "account": "Account",
-    "tools": "Your tools"
-  },
   "navigation": {
     "label": "Main navigation",
     "skipToContent": "Skip to content",
-    "backoffice": "Backoffice",
     "console": "Console",
     "menu": "Menu"
   },
@@ -37,5 +30,8 @@
     "sendRequest": "Send a request",
     "requestSubject": "OpenDataHub request",
     "profile": "Profile"
+  },
+  "help": {
+    "documentation": "Documentation"
   }
 }

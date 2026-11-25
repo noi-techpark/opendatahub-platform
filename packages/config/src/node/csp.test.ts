@@ -270,6 +270,19 @@ describe('image origins', () => {
     expect(() => contentSecurityPolicy(config, { imgUrls: [url] })).toThrow()
   })
 
+  it('keeps map servers and image hosts together, each origin once, with the same validation', () => {
+    const policy = contentSecurityPolicy(config, {
+      mapUrls: ['https://tiles.example'],
+      imgUrls: ['https://tiles.example', 'https://*.opendatahub.com'],
+    })
+    expect(directive(policy, 'img-src')).toBe(
+      "'self' data: blob: https://tiles.example https://*.opendatahub.com",
+    )
+    expect(() =>
+      contentSecurityPolicy(config, { mapUrls: ['https://*.com'] }),
+    ).toThrow(/wildcard/)
+  })
+
   it('is read from OPENDATAHUB_IMG_URLS of the image', () => {
     const include = renderCspFromEnv({
       ...localEnv,

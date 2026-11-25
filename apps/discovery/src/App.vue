@@ -33,6 +33,7 @@ watchEffect(() => {
 
 <template>
   <AppShell
+    layout="site"
     :app-name="appName()"
     :config="config"
     :nav-items="navItems"

@@ -1,3 +1,4 @@
+import type { AppConfig } from '@opendatahub/config'
 import type { Session } from '@opendatahub/auth'
 import { createState } from '@opendatahub/auth'
 import { sessionPlugin } from '@opendatahub/auth/vue'
@@ -29,7 +30,9 @@ export const config = {
     console: 'https://console.example',
     backoffice: 'https://backoffice.example',
   },
-} as const
+  docsUrl: 'https://docs.example',
+  helpEmail: 'help@example.org',
+} as const satisfies AppConfig
 
 export interface Stubs {
   signedIn?: boolean

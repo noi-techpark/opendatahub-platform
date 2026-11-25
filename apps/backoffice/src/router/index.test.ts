@@ -21,7 +21,7 @@ async function open(path: string, roles?: string[], accessFails = false) {
 
 function navLinks(wrapper: Awaited<ReturnType<typeof open>>['wrapper']) {
   return wrapper
-    .findAll('nav[aria-label="Catalog sections"] a')
+    .findAll('aside nav a[href^="/"]')
     .map((link) => link.attributes('href'))
 }
 
@@ -45,11 +45,9 @@ describe('the backoffice router', () => {
       '/catalog/pipelines/runs',
       '/catalog/pipelines/scripts',
     ])
-    expect(
-      wrapper
-        .find('nav[aria-label="Catalog sections"] a[aria-current="page"]')
-        .text(),
-    ).toBe('Datasets')
+    expect(wrapper.find('aside nav a[aria-current="page"]').text()).toBe(
+      'Datasets',
+    )
   })
 
   it('shows an editor no pipeline section and a viewer no catalog section', async () => {

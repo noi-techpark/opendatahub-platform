@@ -15,7 +15,7 @@ const Probe = defineComponent({
         h(
           'p',
           { id: 'named' },
-          t('shell.userMenu.signedInAs', { name: 'Ada' }),
+          t('auth.errors.refusedDetail', { detail: 'Ada' }),
         ),
         h('p', { id: 'current' }, locale.current.value),
         h('button', { onClick: () => locale.set('de') }, 'de'),
@@ -34,7 +34,9 @@ describe('createI18nPlugin', () => {
       global: { plugins: [createI18nPlugin(controller(['it']))] },
     })
     expect(wrapper.get('#text').text()).toBe('Accedi')
-    expect(wrapper.get('#named').text()).toBe('Accesso come Ada')
+    expect(wrapper.get('#named').text()).toBe(
+      "L'accesso è stato rifiutato: Ada",
+    )
 
     await wrapper.get('button').trigger('click')
     await nextTick()

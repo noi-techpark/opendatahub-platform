@@ -89,7 +89,8 @@ links, bindings, distributions, scripts under `/catalog/pipelines/`). Every call
 edge at `OPENDATAHUB_CATALOG_API_URL` with the Keycloak bearer. What a person sees comes from
 `/v1/me/access` of IAM: `catalog-editor` opens the catalog pages, `pipeline-viewer`, `-operator` and
 `-author` (cumulative) the Pipelines area, and a person with none of them gets a no-access page.
-`OPENDATAHUB_IMG_URLS` (optional, comma-separated, `https://*.example.com` allowed) lets the image load tool icons from other hosts. `OPENDATAHUB_TRACE_URL_TEMPLATE` (optional, an https URL with `{traceId}` and optionally `{spanId}`)
+The pages sit in the `account` frame of the shell, the sections (`navigation/sections.ts`, shown by
+role) as its sidebar groups. `OPENDATAHUB_IMG_URLS` (optional, comma-separated, `https://*.example.com` allowed) lets the image load tool icons from other hosts. `OPENDATAHUB_TRACE_URL_TEMPLATE` (optional, an https URL with `{traceId}` and optionally `{spanId}`)
 turns the trace ids of runs into links.
 
 Its Playwright specs run against a build served by `vite preview` on 5183 (`pnpm --filter
@@ -136,9 +137,10 @@ built search element (`odh-search.js` and its demo) as the artefact `odh-search`
 reaches the app as `mapStyleUrl` of `getConfig()`, which hands it to `configureMap` of the design
 system, and its origin is allowed in the app's Content-Security-Policy (`connect-src` and `img-src`,
 and blob workers). Two more optional variables, each a comma-separated list of origins, widen the
-policy beyond that: `OPENDATAHUB_MAP_URLS` for map tiles, glyphs or sprites on other hosts, and
-`OPENDATAHUB_CONNECT_URLS` for other origins an app fetches from, which may start with `*.` (discovery
-reads live feeds of `https://*.opendatahub.com`). `OPENDATAHUB_INDEXABLE=true` in the values of
+policy beyond that: `OPENDATAHUB_MAP_URLS` for map tiles, glyphs or sprites on other hosts,
+`OPENDATAHUB_CONNECT_URLS` for other origins an app fetches from (discovery reads live feeds of
+`https://*.opendatahub.com`) and `OPENDATAHUB_IMG_URLS` for hosts it loads images from (the backoffice's
+tool icons). All three are validated alike: an origin, or `*.` in front of a domain of its own. `OPENDATAHUB_INDEXABLE=true` in the values of
 production lets discovery, the only app that is indexed, say so in its `robots.txt`.
 
 Per-environment values (API URLs, Keycloak URL, realm, client, badge, robots) come from
@@ -245,7 +247,7 @@ text, no session and no i18n: it takes strings as props, the person as data, and
 "opendatahub.com", Log in and Register, or the avatar as the link to the console's profile; the page
 is full width and picks its own container) and `account` (the signed-in frame: full-height account
 sidebar flush left, passed as `groups`, `currentLabel`, `userSummary`, `laterLabel` and the
-`nav-footer` slot). An anonymous visitor always gets the site frame. An app keeps a page that must
+`nav-footer` slot; `HelpLinks` fills it with the documentation, the request and the help address from `docsUrl` and `helpEmail`). An anonymous visitor always gets the site frame. An app keeps a page that must
 mount once, such as the callback, on `site` for as long as the session may appear under it. In both
 frames the header carries the language switch and Sign out, so they stay reachable at every width
 (they are in the menu drawer below `lg`). Register opens Keycloak's registration page

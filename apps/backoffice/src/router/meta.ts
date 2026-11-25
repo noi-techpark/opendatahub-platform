@@ -8,5 +8,10 @@ declare module 'vue-router' {
     requiresSignIn?: boolean
     /** The role the page needs; a person without it is sent to the explanation page. */
     role?: Role
+    /**
+     * The callback page completes a sign-in once; a frame that changes when the session appears
+     * would mount it twice, so it keeps the site frame.
+     */
+    frame?: 'site'
   }
 }
