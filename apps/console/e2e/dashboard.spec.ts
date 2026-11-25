@@ -211,24 +211,31 @@ test.describe('the customisable dashboard', () => {
     page,
   }) => {
     await stubTimeseriesApi(page)
-    const bearer = await open(page)
-    await putDashboard(page, await bearer, laidOut)
-    await page.reload()
-    await customise(page)
-    const header = page.getByRole('banner')
-    await expect(toolbar(page)).toBeVisible()
-    for (const y of [200, 600, 100_000]) {
-      await page.evaluate((top) => window.scrollTo(0, top), y)
-      await page.waitForTimeout(150)
-      const bar = (await toolbar(page).boundingBox())!
-      const head = (await header.boundingBox())!
-      expect(
-        bar.y,
-        `scrolled to ${y}: the toolbar is not over the header`,
-      ).toBeGreaterThanOrEqual(head.y + head.height - 1)
-      expect(bar.y, 'and it stays in view').toBeLessThan(head.height + 2)
+    const token = await open(page)
+    // The specs after this one go on from the dashboard the first one saved.
+    const kept = await storedDashboard(page, await token)
+    await putDashboard(page, await token, laidOut)
+    try {
+      await page.reload()
+      await customise(page)
+      const header = page.getByRole('banner')
+      await expect(toolbar(page)).toBeVisible()
+      for (const y of [200, 600, 100_000]) {
+        await page.evaluate((top) => window.scrollTo(0, top), y)
+        await page.waitForTimeout(150)
+        const bar = (await toolbar(page).boundingBox())!
+        const head = (await header.boundingBox())!
+        expect(
+          bar.y,
+          `scrolled to ${y}: the toolbar is not over the header`,
+        ).toBeGreaterThanOrEqual(head.y + head.height - 1)
+        expect(bar.y, 'and it stays in view').toBeLessThan(head.height + 2)
+      }
+      await toolbar(page).getByRole('button', { name: 'Cancel' }).click()
+    } finally {
+      if (kept) await putDashboard(page, await token, kept.doc.widgets)
+      else await forgetDashboard(page, await token)
     }
-    await toolbar(page).getByRole('button', { name: 'Cancel' }).click()
   })
 
   test('moves a widget from the keyboard, says where it is, and undoes it', async ({
