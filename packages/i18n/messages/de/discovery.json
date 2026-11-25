@@ -409,7 +409,7 @@
     }
   },
   "searchElement": {
-    "label": "Im Open-Data-Hub-Katalog suchen",
+    "label": "Im Katalog von Open Data Hub suchen",
     "placeholder": "Datensätze suchen, z. B. Parkplätze, Wanderwege, Luftqualität …",
     "submit": "Suchen",
     "categories": "Nach Kategorie durchsuchen",
