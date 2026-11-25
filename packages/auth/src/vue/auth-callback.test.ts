@@ -75,6 +75,37 @@ describe('useAuthCallback', () => {
     })
   })
 
+  it('runs again when the page comes back from the back-forward cache, and only then', async () => {
+    await harness().signInWith(tokenResponse(jwt()))
+    const context = harness()
+    context.network.mockResolvedValue(new Response(null))
+    await context.session.restore('/back')
+    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
+      'state',
+    )
+    arrive(`?state=${state}&error=login_required`)
+    const { wrapper, callback } = mountCallback(context)
+    await flushPromises()
+    expect(callback.outcome.value.status).toBe('sign-in-required')
+
+    const pageshow = (persisted: boolean) =>
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }))
+
+    pageshow(false)
+    await flushPromises()
+    expect(callback.outcome.value.status).toBe('sign-in-required')
+
+    pageshow(true)
+    await flushPromises()
+    expect(callback.outcome.value).toEqual({ status: 'left', next: '/back' })
+
+    wrapper.unmount()
+    const before = context.network.mock.calls.length
+    pageshow(true)
+    await flushPromises()
+    expect(context.network.mock.calls.length).toBe(before)
+  })
+
   it('reports why a sign-in failed and starts another on request', async () => {
     const context = harness()
     const state = await stateOf(context, '/datasets?q=bus')
