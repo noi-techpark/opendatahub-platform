@@ -1,10 +1,13 @@
+import { nativeSchemas } from '@odh/widgets/core'
 import type { WidgetSchema } from '@odh/widgets/core'
 import catalogue from './catalogue.generated.json'
 import type { Hints } from './layout.ts'
+import { categories } from './types.ts'
 import type {
   ConsoleManifest,
   LayoutContext,
   Holder,
+  Size,
   WebcomponentManifest,
   WidgetCategory,
   WidgetManifest,
@@ -20,11 +23,56 @@ const cellsFor = (rows: number) =>
 export const consoleManifests: ConsoleManifest[] = [
   {
     source: 'console',
+    id: 'console.section-title',
+    title: 'Section title',
+    description:
+      'A heading, with an optional line under it, to name a part of the dashboard.',
+    category: 'layout',
+    frame: 'plain',
+    defaultSize: { w: 12, h: 1 },
+    minSize: { w: 2, h: 1 },
+    maxSize: { w: 12, h: 2 },
+    narrow: { xs: { w: 2 } },
+    options: nativeSchemas['console.section-title']!,
+  },
+  {
+    source: 'console',
+    id: 'console.text',
+    title: 'Text',
+    description: 'A short paragraph of plain text.',
+    category: 'layout',
+    frame: 'plain',
+    defaultSize: { w: 6, h: 2 },
+    minSize: { w: 2, h: 1 },
+    maxSize: { w: 12, h: 6 },
+    narrow: { xs: { w: 2 } },
+    options: nativeSchemas['console.text']!,
+  },
+  {
+    source: 'console',
+    id: 'console.databrowser-link',
+    title: 'Databrowser table link',
+    description:
+      'One button that opens a table, or a filtered view of one, in the Databrowser.',
+    category: 'shortcuts',
+    frame: 'plain',
+    defaultSize: { w: 4, h: 2 },
+    minSize: { w: 2, h: 1 },
+    maxSize: { w: 12, h: 3 },
+    options: nativeSchemas['console.databrowser-link']!,
+  },
+  {
+    source: 'console',
     id: 'console.tools',
     title: 'My tools',
     description: 'Links to the tools you may open.',
     category: 'account',
     defaultSize: { w: 8, h: 3 },
+    // Two cards fit a row of the wide grid, so the frame is as tall as its rows of cards.
+    defaultSizeFor: ({ tools }) => ({
+      w: 8,
+      h: cellsFor(Math.ceil(tools / 2)),
+    }),
     minSize: { w: 4, h: 3 },
     // Its cards stack where the grid is narrow, so the frame is as tall as they are.
     narrowFor: ({ tools }) => ({
@@ -73,12 +121,13 @@ interface CatalogueEntry {
 
 const categoryOf = (name: string): WidgetCategory => {
   const id = name.toLowerCase()
-  return id === 'maps' || id === 'charts' || id === 'shortcuts' ? id : 'account'
+  return categories.includes(id as WidgetCategory)
+    ? (id as WidgetCategory)
+    : 'account'
 }
 
 /** What the console knows about the curated widgets on a narrow grid; the catalogue carries sizes for the wide one only. */
 const narrowOf: Record<string, WebcomponentManifest['narrow']> = {
-  'odh-databrowser-links': { xs: { w: 2 } },
   'odh-timeseries-chart': { xs: { w: 2 } },
   'odh-map-view': { xs: { w: 2 } },
 }
@@ -104,6 +153,16 @@ export const manifests: WidgetManifest[] = [
 
 export const manifestById = (id: string): WidgetManifest | undefined =>
   manifests.find((manifest) => manifest.id === id)
+
+/** The size a new widget starts with: the manifest's, or what its content asks for. */
+export function sizeFor(
+  manifest: WidgetManifest,
+  context: LayoutContext = { tools: 3 },
+): Size {
+  return manifest.source === 'console' && manifest.defaultSizeFor
+    ? manifest.defaultSizeFor(context)
+    : manifest.defaultSize
+}
 
 export const hasAccess = (manifest: WidgetManifest, person: Holder): boolean =>
   !manifest.requiredRole || person.roles.has(manifest.requiredRole)

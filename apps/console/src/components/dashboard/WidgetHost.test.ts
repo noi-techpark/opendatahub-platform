@@ -87,7 +87,7 @@ describe('WidgetHost', () => {
 
   it('shows a failed load in its own frame and loads again on Try again', async () => {
     loadWidget.mockRejectedValueOnce(new Error('integrity'))
-    const wrapper = await host('odh-databrowser-links', true)
+    const wrapper = await host('odh-timeseries-chart', true)
     expect(wrapper.get('[role="alert"]').text()).toContain(
       'This widget could not be loaded',
     )
@@ -97,9 +97,9 @@ describe('WidgetHost', () => {
 
   it('says a reload is needed when the file ran without defining its element, and offers no retry', async () => {
     loadWidget.mockRejectedValueOnce(
-      new WidgetLoadError('odh-databrowser-links', false),
+      new WidgetLoadError('odh-timeseries-chart', false),
     )
-    const wrapper = await host('odh-databrowser-links', true)
+    const wrapper = await host('odh-timeseries-chart', true)
     const alert = wrapper.get('[role="alert"]')
     expect(alert.text()).toContain('Reload the page')
     expect(alert.text()).not.toContain('Try again')

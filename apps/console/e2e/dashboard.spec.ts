@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { scan } from './axe.ts'
-import { stubBaseMap, stubTimeseriesApi } from './dashboard-support.ts'
+import { placed, stubBaseMap, stubTimeseriesApi } from './dashboard-support.ts'
 import {
   captureBearer,
   forgetDashboard,
+  putDashboard,
   resetDashboard,
   shot,
   signInAs,
@@ -53,21 +54,22 @@ test.describe('the customisable dashboard', () => {
     page,
   }) => {
     const bearer = await open(page)
-    for (const name of [
-      'My tools',
-      'Your access',
-      'Tokens',
-      'Databrowser table links',
-    ]) {
+    for (const name of ['My tools', 'Your access', 'Tokens']) {
       await expect(frame(page, name)).toBeVisible()
     }
+    // Each shortcut is one widget with one button.
+    const main = page.getByRole('main')
     await expect(
-      frame(page, 'Databrowser table links').getByRole('link', {
-        name: /Parking stations/,
-      }),
+      main.getByRole('link', { name: /Parking stations/ }),
     ).toHaveAttribute(
       'href',
       /^https:\/\/databrowser\.opendatahub\.com\/dataset\/table\/mobility\/ParkingStation/,
+    )
+    await expect(
+      main.getByRole('link', { name: /Accommodation/ }),
+    ).toHaveAttribute(
+      'href',
+      /^https:\/\/databrowser\.opendatahub\.com\/dataset\/table\/tourism\/Accommodation/,
     )
     await expect(
       page.getByText('This is the standard dashboard.'),
@@ -123,8 +125,16 @@ test.describe('the customisable dashboard', () => {
 
     await page.getByRole('button', { name: 'Add widget' }).click()
     const drawer = page.getByRole('dialog', { name: 'Add a widget' })
-    await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(6)
+    await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(8)
+    await expect(drawer.getByRole('heading', { level: 3 }).first()).toHaveText(
+      'Section title',
+    )
     await shot(page, 'catalogue-1280', false)
+    await drawer.getByRole('radio', { name: 'Layout' }).click()
+    await expect(drawer.getByRole('heading', { level: 3 })).toHaveText([
+      'Section title',
+      'Text',
+    ])
     await drawer.getByRole('radio', { name: 'Maps' }).click()
     await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(1)
     await drawer.getByRole('radio', { name: 'All' }).click()
@@ -356,7 +366,8 @@ test.describe('the customisable dashboard', () => {
       'My tools',
       'Your access',
       'Tokens',
-      'Databrowser table links',
+      'Databrowser table link: Parking stations',
+      'Databrowser table link: Accommodation',
       'Time series chart',
     ]) {
       await page.getByRole('button', { name: `Remove ${name}` }).click()
@@ -421,7 +432,9 @@ test.describe('the customisable dashboard', () => {
     const bearer = await open(page)
     await customise(page)
     await page
-      .getByRole('button', { name: 'Remove Databrowser table links' })
+      .getByRole('button', {
+        name: 'Remove Databrowser table link: Parking stations',
+      })
       .click()
     let fail = true
     await page.route('**/v1/me/data/console.dashboard', (route) => {
@@ -442,37 +455,49 @@ test.describe('the customisable dashboard', () => {
     await page.getByRole('button', { name: 'Try again' }).click()
     await expect(page.getByText('Dashboard saved.')).toBeVisible()
     expect(
-      (await storedDashboard(page, await bearer))!.doc.widgets.map(
-        (w) => w.type,
+      (await storedDashboard(page, await bearer))!.doc.widgets.filter(
+        (w) => w.type === 'console.databrowser-link',
       ),
-    ).not.toContain('odh-databrowser-links')
+    ).toHaveLength(1)
   })
 
   test('shows one failed widget in its own frame and keeps the rest of the dashboard', async ({
     page,
   }) => {
     await stubTimeseriesApi(page)
-    await resetDashboard(page.context().browser()!, persona)
-    await page.route('**/widgets/odh-databrowser-links@*.js', (route) =>
+    const bearer = captureBearer(page)
+    await signInAs(page, persona)
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Welcome back/ }),
+    ).toBeVisible()
+    await putDashboard(page, await bearer, [
+      placed('tools', 'console.tools', {}, { x: 0, y: 0, w: 8, h: 3 }),
+      placed(
+        'chart',
+        'odh-timeseries-chart',
+        { stationType: 'ParkingStation', stations: ['105'], dataType: 'free' },
+        { x: 0, y: 3, w: 6, h: 4 },
+      ),
+    ])
+    await stubBaseMap(page)
+    await page.route('**/widgets/odh-timeseries-chart@*.js', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'text/javascript',
         body: 'console.log("not the file the catalogue pins")',
       }),
     )
-    await open(page)
-    const failed = frame(page, 'Databrowser table links')
+    await page.reload()
+    const failed = frame(page, 'Time series chart')
     await expect(failed.getByRole('alert')).toContainText(
       'This widget could not be loaded',
     )
     await shot(page, 'widget-failure-1280')
     await expect(frame(page, 'My tools')).toBeVisible()
-    await expect(frame(page, 'Tokens')).toBeVisible()
-    await page.unroute('**/widgets/odh-databrowser-links@*.js')
+    await page.unroute('**/widgets/odh-timeseries-chart@*.js')
     await failed.getByRole('button', { name: 'Try again' }).click()
-    await expect(
-      failed.getByRole('link', { name: /Parking stations/ }),
-    ).toBeVisible()
+    await expect(failed.locator('odh-timeseries-chart')).toBeVisible()
+    await forgetDashboard(page, await bearer)
   })
 
   test('keeps a widget the catalogue no longer lists, and says so', async ({

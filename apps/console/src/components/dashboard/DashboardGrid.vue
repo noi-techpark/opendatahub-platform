@@ -72,17 +72,36 @@ onBeforeUnmount(() => observer?.disconnect())
 const cols = computed(() => breakpoints[breakpoint.value].cols)
 const cells = computed(() => cellsOf(props.widgets, breakpoint.value))
 const layout = ref<Item[]>([])
+// Moving the element that has focus in the DOM drops its focus, and with it a widget picked up
+// from the keyboard. So while focus is in the grid the items keep their order in the DOM, and are
+// put in reading order again when focus leaves. Where focus is is read when the order is decided:
+// a widget removed with the focus on it must not leave the order stale.
+const focusInside = () =>
+  !!wrapper.value &&
+  document.activeElement !== document.body &&
+  wrapper.value.contains(document.activeElement)
 
-watch(
-  [() => props.widgets, breakpoint],
-  () => {
-    layout.value = readingOrder(cells.value).map((id) => ({
-      i: id,
-      ...cells.value[id]!,
-    }))
-  },
-  { immediate: true, deep: true },
-)
+function arrange(keepOrder: boolean = focusInside()) {
+  const reading = readingOrder(cells.value)
+  const kept = layout.value
+    .map((item) => item.i)
+    .filter((id) => cells.value[id])
+  const order = keepOrder
+    ? [...kept, ...reading.filter((id) => !kept.includes(id))]
+    : reading
+  layout.value = order.map((id) => ({ i: id, ...cells.value[id]! }))
+}
+
+watch([() => props.widgets, breakpoint], () => arrange(), {
+  immediate: true,
+  deep: true,
+})
+
+function onFocusout(event: FocusEvent) {
+  if (!wrapper.value?.contains(event.relatedTarget as Node | null)) {
+    arrange(false)
+  }
+}
 
 const byId = computed(
   () => new Map(props.widgets.map((widget) => [widget.id, widget])),
@@ -90,7 +109,10 @@ const byId = computed(
 const manifestOf = (id: string) => manifestById(byId.value.get(id)?.type ?? '')
 const titleOf = (id: string) => {
   const manifest = manifestOf(id)
-  return manifest ? text.title(manifest) : t('dashboard.frame.unavailable')
+  const widget = byId.value.get(id)
+  return manifest && widget
+    ? text.label(manifest, widget)
+    : t('dashboard.frame.unavailable')
 }
 const configurable = (id: string) => {
   const manifest = manifestOf(id)
@@ -145,6 +167,7 @@ const listItems = computed(() =>
       'relative -m-4',
       editing && !stacked ? 'rounded-control bg-surface-sunken' : '',
     ]"
+    @focusout="onFocusout"
   >
     <div v-if="editing && stacked" class="p-4">
       <p class="text-body-sm text-ink-muted mb-3">
@@ -227,6 +250,7 @@ const listItems = computed(() =>
       >
         <WidgetFrame
           :title="titleOf(item.i)"
+          :variant="manifestOf(item.i)?.frame ?? 'card'"
           :editing="editing"
           :configurable="configurable(item.i)"
           :handle-label="t('dashboard.frame.handle', { title: '{title}' })"

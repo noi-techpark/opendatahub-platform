@@ -1,9 +1,13 @@
 import { createState } from '@opendatahub/auth'
 import { isNavigationFailure } from 'vue-router'
+import type { RouteRecordNormalized } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAppRouter } from './index.ts'
 
-afterEach(() => window.history.replaceState(null, '', '/'))
+afterEach(() => {
+  window.history.replaceState(null, '', '/')
+  sessionStorage.clear()
+})
 
 function setup(signedIn: boolean, resumed: boolean) {
   const resume = vi.fn(async () => resumed)
@@ -60,6 +64,45 @@ describe('the console router', () => {
     const { router, resume } = setup(true, false)
     await router.push('/')
     expect(resume).not.toHaveBeenCalled()
+  })
+
+  it('opens a pin link on the dashboard page after one silent try at a session, so a visitor sees what is pinned first', async () => {
+    const link = '/pin?v=1&tool=catalog&kind=map&payload=e30'
+    const { router, resume } = setup(false, false)
+    await router.push(link)
+    expect(resume).toHaveBeenCalledExactlyOnceWith(link)
+    expect(router.currentRoute.value.path).toBe('/pin')
+    expect(router.currentRoute.value.matched[0]!.aliasOf?.path).toBe('/')
+    expect(router.currentRoute.value.meta.section).toBe('overview')
+  })
+
+  it('leaves for Keycloak to answer a pin link silently, and asks only once when it comes back signed out', async () => {
+    const link = '/pin?v=1&tool=catalog&kind=map&payload=e30'
+    const first = setup(false, true)
+    expect(isNavigationFailure(await first.router.push(link))).toBe(true)
+    expect(first.resume).toHaveBeenCalledOnce()
+    // The silent answer was "no session": the page is opened again at the same link.
+    const second = setup(false, true)
+    await second.router.push(link)
+    expect(second.resume).not.toHaveBeenCalled()
+    expect(second.router.currentRoute.value.path).toBe('/pin')
+  })
+
+  it('does not ask for a session for a pin link when one is held', async () => {
+    const { router, resume } = setup(true, false)
+    await router.push('/pin?v=1&tool=catalog&kind=map&payload=e30')
+    expect(resume).not.toHaveBeenCalled()
+  })
+
+  it('keeps the same route record when the pin address is cleaned, so the page stays mounted', async () => {
+    const { router } = setup(true, false)
+    await router.push('/pin?v=1')
+    const original = (record: RouteRecordNormalized) => record.aliasOf ?? record
+    const pinRecord = router.currentRoute.value.matched[0]!
+    await router.replace('/')
+    expect(original(router.currentRoute.value.matched[0]!)).toBe(
+      original(pinRecord),
+    )
   })
 
   it('does not ask on the callback page, which completes the sign-in', async () => {

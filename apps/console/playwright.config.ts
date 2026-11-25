@@ -4,6 +4,9 @@ import { defineConfig, devices } from '@playwright/test'
 // (`make up`); CONSOLE_URL points it at another origin, such as the dev server
 // (`CONSOLE_URL=http://localhost:5182 pnpm test:e2e --project=app`). The `image` project holds the
 // checks of the nginx image, which the dev server does not serve.
+const dashboardSpecs = /e2e\/dashboard[^/]*\.spec\.ts$/
+const dashboardPhoneSpec = /e2e\/dashboard-phone\.spec\.ts$/
+
 export default defineConfig({
   testDir: 'e2e',
   // One test at a time: the specs share personas whose dashboard, tokens and language they write,
@@ -25,6 +28,18 @@ export default defineConfig({
       name: 'app',
       testIgnore: /image\.spec\.ts|dashboard-phone\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'firefox',
+      testMatch: dashboardSpecs,
+      testIgnore: dashboardPhoneSpec,
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testMatch: dashboardSpecs,
+      testIgnore: dashboardPhoneSpec,
+      use: { ...devices['Desktop Safari'] },
     },
     {
       name: 'phone',

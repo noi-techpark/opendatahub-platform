@@ -26,9 +26,8 @@ const list = (values: unknown, none: string) =>
 export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
   const options = pin.options
   const none = ctx.fact('none')
-  if (pin.widget === 'odh-databrowser-links') {
-    const button = (options.buttons as TableButton[] | undefined)?.[0]
-    if (!button) return []
+  if (pin.widget === 'console.databrowser-link') {
+    const button = options as unknown as TableButton
     const filters = (button.filters ?? [])
       .map(filterExpression)
       .filter((expression) => expression !== null)

@@ -246,7 +246,7 @@ payload)` builds it, typed by tool and kind (`databrowser`: `table-view`, `custo
 dataset page uses it for "Pin map to my dashboard"; a tool adds the dependency and calls
 `pinLink(config.appUrls.console, ...)`.
 
-**The dashboard** (`apps/console`, `src/dashboard`, `views/OverviewView.vue`, `views/PinView.vue`). The
+**The dashboard** (`apps/console`, `src/dashboard`, `views/OverviewView.vue`, `composables/use-pin-preset.ts`). The
 console's overview is a grid of widgets that a person arranges, configures and fills from other
 tools. The journey and every decision are in `opendatahub-design/apps/dashboard/JOURNEY.md`;
 what differs here is listed below.
@@ -260,7 +260,11 @@ what differs here is listed below.
   options are corrected against the widget's schema (hidden options never stored), cells are
   clamped to the grid and the widget's limits (a cell that is not believable, such as a row of 10^12, is
   placed again), the layouts not arranged by hand are derived again from `lg`, a widget the catalogue no
-  longer lists is kept and shown as unavailable. A document of another schema is shown as read-only and
+  longer lists is kept and shown as unavailable, and the old Databrowser links widget (a list of
+  buttons) is read as one link widget per button in the place it had (`migrate.ts`; a title the person
+  gave it is kept, on the link or as a section title over several; nothing is written until Save;
+  up to 8 links per old widget can take a dashboard past 24 widgets, which is then read in full and
+  cannot be saved until trimmed). A document of another schema is shown as read-only and
   never offered for replacement; a damaged one offers to start again; one over 24 widgets is read in
   full and cannot be saved until it is trimmed.
 - _Layout._ `lg` 12 columns from 900 px of the grid's own width, `md` 6 from 560, `xs` 2; row height
@@ -274,14 +278,22 @@ what differs here is listed below.
   `public/widgets/<tag>@<version>.js` (not committed). `catalogue:check` (in `make check`) recomputes
   the SHA-384 of every built file and fails if the generated list or a served file differs, or if a
   published `tag@version` changed. A widget with `source: console` is a Vue component of the console
-  (`console.tools`, `console.access`, `console.tokens`: the old overview); there is no widget whose data
-  does not exist. A manifest's `requiredRole` is `<client id>:<role>` from `/v1/me/access`; a widget
+  (`console.tools`, `console.access`, `console.tokens`: the old overview; and the layout widgets below);
+  there is no widget whose data does not exist. A manifest's `requiredRole` is `<client id>:<role>` from `/v1/me/access`; a widget
   behind a role is neither offered nor loaded for someone without it, and a placed one shows
   "You no longer have access" with a request link. The widgets read the catalog API
   (`<catalog>/v1`, tiles through the edge) and the public timeseries API
   (`OPENDATAHUB_CONNECT_URLS=https://mobility.api.opendatahub.com`, anonymous callers get at most five
   days at a time); the console sets their addresses and the map style as embedder options, which no
   document or link can set.
+- _Layout widgets and the link._ `console.section-title` (a level 2 heading with an optional line),
+  `console.text` (a short paragraph) and `console.databrowser-link` (one button to a Databrowser table
+  or filtered view, with an optional title) are native console widgets, framed `plain` (no border, no
+  title bar) and listed in the catalogue's Layout category, first. Their options and limits are
+  `nativeSchemas` of `@odh/widgets/core`. What a person types is stored as written, in one language,
+  cut at its limit and rendered as text only; the starter words are the one thing translated. The
+  Databrowser's address is the environment's `OPENDATAHUB_DATABROWSER_URL`, never the document's. The
+  catalogue's cards are one button each (`CardButton`): the whole card is the target.
 - _Delivery._ The image serves the files under `/widgets/` with a one-year `immutable` cache, on the
   console's own origin, so `script-src 'self'` holds. The loader adds
   `<script type="module" src integrity crossorigin="anonymous" referrerpolicy="no-referrer">` once per
@@ -292,12 +304,17 @@ what differs here is listed below.
   with `Access-Control-Allow-Origin` for the console origins and the same immutable paths, put the
   host in `script-src` of the console's policy, and set `url` in the generated catalogue to the
   host's address (the hash is unchanged); nothing else in the console changes.
-- _Pins._ `/pin` is open to a signed-out visitor, who sees what is pinned and a Sign in that returns
-  to the same link. Signed in, the page shows the facts, a live preview, where it goes, a title
-  field and Pin to dashboard; nothing is written before the confirmation. A pin is validated
-  against an allowlist (tools, kinds), refused over 2048 characters before it is decoded, stripped of
-  hidden options, corrected by the widget's schema (what changed is named), and a Databrowser address
-  must be on the Databrowser's origin and a table route. The link is not signed: the page says so.
+- _Pins._ A pin is a preset of Add widget. `/pin` is the dashboard's own route: a new tab asks Keycloak
+  once for a session without a page (back at the link signed out when there is none), then is open to
+  a signed-out visitor, who sees what is pinned and a Sign in that returns to the same link; signed in, the link is
+  read once, the address is cleaned, and the dashboard opens in edit mode with the Add widget drawer at
+  the widget's preview and options, filled in from the link and naming the tool (`PinPreset.vue`).
+  Add puts the widget in the draft; nothing is saved before Save, and Cancel leaves the dashboard
+  alone. Problems (unknown tool or kind, damaged or too large link, a role the person lacks, a full
+  or unreadable dashboard) are shown in the drawer. A pin is validated against an allowlist (tools,
+  kinds), refused over 2048 characters before it is decoded, stripped of hidden options, corrected by
+  the widget's schema (what changed is named), and a Databrowser address must be on the Databrowser's
+  origin and a table route. The link is not signed: the drawer says so.
 - _Text._ Every console text is in the `dashboard` area of `@opendatahub/i18n` (en, it, de). Option
   labels come from `dashboard.options.*` and fall back to the schema's English for a widget the
   console has no translation for. The widgets take the language from their `lang` attribute.

@@ -6,7 +6,7 @@
     "lostAccessOne": "1 Widget benötigt einen Zugriff, den Sie nicht mehr haben. Es bleibt an seinem Platz, bis Sie es entfernen.",
     "lostAccessMany": "{count} Widgets benötigen einen Zugriff, den Sie nicht mehr haben. Sie bleiben an ihrem Platz, bis Sie sie entfernen.",
     "saved": "Dashboard gespeichert.",
-    "pinned": "An Ihr Dashboard angeheftet. Mit Anpassen können Sie es verschieben oder skalieren.",
+    "pinAdded": "Zu Ihrem Dashboard hinzugefügt. Verschieben oder skalieren Sie es und speichern Sie dann.",
     "loading": "Ihr Dashboard wird geladen …",
     "loadFailed": "Ihr Dashboard konnte nicht geladen werden",
     "retry": "Erneut versuchen",
@@ -89,10 +89,15 @@
     "roleTag": "Benötigt die Rolle {role}"
   },
   "categories": {
+    "layout": "Layout",
     "account": "Konto",
     "shortcuts": "Verknüpfungen",
     "maps": "Karten",
     "charts": "Diagramme"
+  },
+  "starters": {
+    "sectionTitle": "Neuer Abschnitt",
+    "text": "Eine kurze Notiz zu diesem Teil des Dashboards."
   },
   "configure": {
     "title": "{title} konfigurieren",
@@ -140,6 +145,14 @@
       "title": "Token",
       "description": "Ihre API-Token und wann sie ablaufen."
     },
+    "sectionTitle": {
+      "title": "Abschnittstitel",
+      "description": "Eine Überschrift mit optionaler Zeile darunter, um einen Teil des Dashboards zu benennen."
+    },
+    "text": {
+      "title": "Text",
+      "description": "Ein kurzer Absatz aus reinem Text."
+    },
     "map": {
       "title": "Karte mit Datensatzleiste",
       "description": "Eine Karte mit einer Leiste, um die geografischen Datensätze des Katalogs ein- und auszuschalten."
@@ -148,9 +161,13 @@
       "title": "Zeitreihendiagramm",
       "description": "Eine Messgröße für bis zu vier Stationen über einen Zeitraum, aus der Zeitreihen-API."
     },
-    "links": {
-      "title": "Databrowser-Tabellenlinks",
-      "description": "Schaltflächen, die Databrowser-Tabellenansichten öffnen, ungefiltert oder gefiltert."
+    "link": {
+      "title": "Databrowser-Tabellenlink",
+      "description": "Eine Schaltfläche, die eine Tabelle oder eine gefilterte Ansicht davon im Databrowser öffnet.",
+      "defaultLabel": "Tabelle öffnen",
+      "notSet": "Wählen Sie die Tabelle in den Widget-Optionen.",
+      "noDatabrowser": "Diese Umgebung gibt nicht an, wo der Databrowser liegt.",
+      "invalid": "Die Adresse der Tabelle ist ungültig."
     },
     "tokensEmpty": "Sie haben noch keine Token."
   },
@@ -220,17 +237,11 @@
       "statistic": {
         "label": "Wert pro Gruppe"
       },
-      "layout": {
-        "label": "Anordnung"
-      },
-      "buttons": {
-        "label": "Schaltflächen"
-      },
       "label": {
-        "label": "Beschriftung"
+        "label": "Beschriftung der Schaltfläche"
       },
       "dataset": {
-        "label": "Datensatz",
+        "label": "Tabelle",
         "hint": "Ein Databrowser-Pfad wie tourism/Accommodation oder eine Distributions-ID wie parking-stations.bolzano.inventory."
       },
       "filters": {
@@ -257,10 +268,17 @@
       "sort": {
         "label": "Sortieren nach",
         "hint": "Ein Feldname; mit - beginnen für absteigend."
+      },
+      "description": {
+        "label": "Beschreibung",
+        "hint": "Optional. Ein oder zwei Sätze unter dem Titel. Bis zu 240 Zeichen."
+      },
+      "text": {
+        "label": "Text",
+        "hint": "Reiner Text, so angezeigt wie geschrieben; keine Formatierung und keine Links. Bis zu 600 Zeichen."
       }
     },
     "items": {
-      "buttons": "Schaltfläche",
       "filters": "Filter"
     },
     "values": {
@@ -307,10 +325,6 @@
         "max": "Maximum",
         "sum": "Summe"
       },
-      "layout": {
-        "grid": "Raster",
-        "list": "Liste"
-      },
       "operator": {
         "eq": "ist",
         "ne": "ist nicht",
@@ -324,32 +338,21 @@
     }
   },
   "pin": {
-    "title": "An Ihr Dashboard anheften",
-    "description": "Ein anderes Werkzeug möchte dies zu Ihrem Dashboard hinzufügen. Es wird nichts hinzugefügt, bevor Sie bestätigen.",
     "signedOutTitle": "Melden Sie sich an, um an Ihr Dashboard anzuheften",
     "wantsToAdd": "{tool} möchte hinzufügen",
     "afterSignIn": "{kind} · nach der Anmeldung können Sie die Details und eine Vorschau prüfen.",
     "signIn": "Anmelden",
     "cancelTo": "Abbrechen und zurück zu {tool}",
-    "cancel": "Abbrechen",
-    "goToDashboard": "Zum Dashboard",
-    "backTo": "Zurück zu {tool}",
     "noRoleTitle": "Sie haben darauf keinen Zugriff",
     "noRoleBody": "{title} benötigt die Rolle {role}. {tool} hat es Ihnen gezeigt, aber Ihr Konto hat die Rolle noch nicht, deshalb kann es nicht zu Ihrem Dashboard hinzugefügt werden.",
-    "fromTool": "Von {tool}. Es wird zum Widget „{widget}“.",
-    "preview": "Vorschau",
-    "whereTitle": "Wohin es kommt",
-    "whereBody": "Am Ende Ihres Dashboards, {size} Zellen. Danach können Sie es mit Anpassen verschieben, skalieren, konfigurieren oder entfernen.",
-    "titleField": "Titel auf dem Dashboard",
+    "fromTool": "Von {tool}.",
+    "whereBody": "Es kommt ans Ende Ihres Dashboards, {size} Zellen. Nach dem Hinzufügen können Sie es verschieben, skalieren oder entfernen.",
     "duplicate": "Ein solches Widget befindet sich bereits auf Ihrem Dashboard. Sie können trotzdem eine weitere Kopie anheften.",
     "adjusted": "Einige Werte im Link lagen außerhalb dessen, was das Widget unterstützt, und wurden angepasst: {fields}.",
     "full": "Ihr Dashboard enthält bereits die maximale Anzahl an Widgets. Entfernen Sie zuerst eines und heften Sie dann erneut an.",
     "unverified": "Anheft-Links werden nicht überprüft: Jeder kann einen schreiben. Heften Sie nur an, was Sie aus {tool} wiedererkennen.",
-    "saveFailed": "Das Dashboard konnte nicht gespeichert werden, deshalb wurde nichts angeheftet.",
-    "tooLarge": "Das Dashboard ist zu groß zum Speichern, deshalb wurde nichts angeheftet. Entfernen Sie zuerst ein Widget.",
-    "confirm": "An Dashboard anheften",
     "loadFailed": "Ihr Dashboard konnte nicht geladen werden, deshalb kann noch nicht angeheftet werden.",
-    "unreadable": "Ihr gespeichertes Dashboard kann nicht gelesen werden, deshalb kann nichts angeheftet werden. Öffnen Sie das Dashboard, um mit dem Standard-Dashboard neu zu beginnen.",
+    "unreadable": "Ihr gespeichertes Dashboard kann nicht gelesen werden, deshalb lässt sich nichts hinzufügen. Schließen Sie dies und beginnen Sie mit den Optionen auf der Seite neu.",
     "tools": {
       "databrowser": "Databrowser",
       "analytics": "Analytics",
@@ -416,6 +419,8 @@
       "defaultOrder": "Standardreihenfolge",
       "notGrouped": "Nicht gruppiert",
       "zoom": "Zoom {zoom}"
-    }
+    },
+    "browse": "Alle Widgets ansehen",
+    "loading": "Ihr Dashboard wird geprüft …"
   }
 }

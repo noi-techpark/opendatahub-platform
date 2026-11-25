@@ -1,57 +1,90 @@
 import { flow, refreshDerived, withCells } from './layout.ts'
-import { hintsOf, manifestById } from './manifests.ts'
+import { hintsOf, manifestById, sizeFor } from './manifests.ts'
 import { storedOptions } from './options.ts'
-import { starterOptions } from './starters.ts'
-import type { LayoutContext, PlacedWidget } from './types.ts'
+import { linkExamples, starterOptions } from './starters.ts'
+import type { LayoutContext, PlacedWidget, Size } from './types.ts'
+
+interface Entry {
+  id: string
+  type: string
+  /** Replaces the starter options of the type. */
+  options?: Record<string, unknown>
+  /** Replaces the manifest's default size. */
+  size?: Size
+}
+
+const tools: Entry = { id: 'w-tools', type: 'console.tools' }
+const access: Entry = { id: 'w-access', type: 'console.access' }
+const tokens: Entry = { id: 'w-tokens', type: 'console.tokens' }
+// The shortcuts fill the row the tokens or the access leave, as tall as the tiles beside them.
+const shortcuts: Entry[] = [
+  {
+    id: 'w-link-parking',
+    type: 'console.databrowser-link',
+    options: linkExamples.parking,
+    size: { w: 4, h: 3 },
+  },
+  {
+    id: 'w-link-accommodation',
+    type: 'console.databrowser-link',
+    options: linkExamples.accommodation,
+    size: { w: 4, h: 3 },
+  },
+]
 
 /** What the old overview showed, as widgets: the tools, the access and the tokens, then Databrowser shortcuts. */
-const standard = [
-  'console.tools',
-  'console.access',
-  'console.tokens',
-  'odh-databrowser-links',
-]
+const standard = [tools, access, tokens, ...shortcuts]
 // A person who holds no role yet sees how to get access before the tokens that need it.
-const withRoles = [
-  'console.tools',
-  'console.tokens',
-  'console.access',
-  'odh-databrowser-links',
-]
+const withRoles = [tools, tokens, access, ...shortcuts]
 
 export interface DefaultContext extends LayoutContext {
   /** Holds no role anywhere: the person who just arrived. */
   newcomer: boolean
 }
 
-// The shortcuts fill the row the tokens or the access leave, as the journey's standard dashboard does.
-const wider: Record<string, number> = { 'odh-databrowser-links': 8 }
-
 export function defaultWidgets({
   newcomer,
-  tools,
+  tools: toolCount,
 }: DefaultContext): PlacedWidget[] {
-  const types = (newcomer ? standard : withRoles).filter(manifestById)
-  const sizes = Object.fromEntries(
-    types.map((type) => {
-      const size = manifestById(type)!.defaultSize
-      return [type, { ...size, w: wider[type] ?? size.w }]
-    }),
+  const entries = (newcomer ? standard : withRoles).filter((entry) =>
+    manifestById(entry.type),
   )
-  const placed = flow(types, sizes, 12)
-  const widgets: PlacedWidget[] = types.map((type) => {
-    const manifest = manifestById(type)!
+  const sizes = Object.fromEntries(
+    entries.map((entry) => [
+      entry.id,
+      entry.size ?? sizeFor(manifestById(entry.type)!, { tools: toolCount }),
+    ]),
+  )
+  // The tile beside the tools is as tall as the tools, so no gap is left under it.
+  const beside = entries[entries.findIndex((e) => e === tools) + 1]
+  if (beside && sizes[beside.id]!.w + sizes[tools.id]!.w <= 12) {
+    sizes[beside.id] = { ...sizes[beside.id]!, h: sizes[tools.id]!.h }
+  }
+  const placed = flow(
+    entries.map((entry) => entry.id),
+    sizes,
+    12,
+  )
+  const widgets: PlacedWidget[] = entries.map((entry) => {
+    const manifest = manifestById(entry.type)!
     return {
-      id: `w-${type.replace(/^console\.|^odh-/, '')}`,
-      type,
-      options: storedOptions(manifest, starterOptions(manifest)).options,
-      layout: { lg: placed[type]!, md: placed[type]!, xs: placed[type]! },
+      id: entry.id,
+      type: entry.type,
+      options: storedOptions(
+        manifest,
+        entry.options ?? starterOptions(manifest),
+      ).options,
+      layout: {
+        lg: placed[entry.id]!,
+        md: placed[entry.id]!,
+        xs: placed[entry.id]!,
+      },
     }
   })
   const placedWidgets = withCells(widgets, 'lg', placed)
   return refreshDerived(
     placedWidgets,
     [],
-    hintsOf(placedWidgets, undefined, { tools }),
+    hintsOf(placedWidgets, undefined, { tools: toolCount }),
   )
 }

@@ -141,7 +141,8 @@ test.describe('the console image', () => {
     await page.goto(links.map)
     await expect(
       page
-        .getByRole('region', { name: 'Preview' })
+        .getByRole('dialog', { name: 'Add a widget' })
+        .getByRole('group', { name: 'Live preview' })
         .locator('odh-map-view canvas'),
     ).toBeVisible()
     await page.waitForTimeout(1500)

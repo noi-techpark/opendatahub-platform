@@ -1,6 +1,11 @@
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { MessageKey } from '@opendatahub/i18n'
-import type { WidgetCategory, WidgetManifest } from '../dashboard/types.ts'
+import { detailOf } from '../dashboard/labels.ts'
+import type {
+  PlacedWidget,
+  WidgetCategory,
+  WidgetManifest,
+} from '../dashboard/types.ts'
 
 /** The message name of each widget; a widget the console has no translation for shows the catalogue's English. */
 const messageId: Record<string, string> = {
@@ -9,7 +14,9 @@ const messageId: Record<string, string> = {
   'console.tokens': 'tokens',
   'odh-map-view': 'map',
   'odh-timeseries-chart': 'chart',
-  'odh-databrowser-links': 'links',
+  'console.section-title': 'sectionTitle',
+  'console.text': 'text',
+  'console.databrowser-link': 'link',
 }
 
 export function useManifestText() {
@@ -24,6 +31,16 @@ export function useManifestText() {
       lookup(manifest.id, 'title') ?? manifest.title,
     description: (manifest: WidgetManifest) =>
       lookup(manifest.id, 'description') ?? manifest.description,
+    /** The name of a placed widget: its title, and for a layout widget the words that tell it from the others. */
+    label: (
+      manifest: WidgetManifest,
+      widget: Pick<PlacedWidget, 'type' | 'options'>,
+    ) => {
+      const title = lookup(manifest.id, 'title') ?? manifest.title
+      const detail =
+        manifest.frame === 'plain' ? detailOf(widget.type, widget.options) : ''
+      return detail ? `${title}: ${detail}` : title
+    },
     category: (category: WidgetCategory) =>
       t(`dashboard.categories.${category}` as MessageKey),
   }

@@ -34,9 +34,6 @@ export function useWidgetEnvironment() {
         ...(config.mapStyleUrl ? { styleUrl: config.mapStyleUrl } : {}),
       }
     }
-    if (type === 'odh-databrowser-links') {
-      return { baseUrl: toolOrigins.databrowser ?? '' }
-    }
     return {}
   }
 

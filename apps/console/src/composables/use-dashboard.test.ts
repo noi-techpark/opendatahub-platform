@@ -274,13 +274,18 @@ describe('saving', () => {
     await dash.load()
     dash.startEdit()
     for (let i = 0; i < MAX_WIDGETS; i++) {
-      dash.add('odh-databrowser-links', {
-        buttons: Array.from({ length: 8 }, () => ({
-          label: 'x'.repeat(40),
-          dataset: 'd'.repeat(120),
-          rawFilter: 'f'.repeat(400),
-          columns: Array.from({ length: 12 }, () => 'c'.repeat(60)),
+      dash.add('console.databrowser-link', {
+        title: 't'.repeat(60),
+        label: 'x'.repeat(40),
+        dataset: 'd'.repeat(120),
+        filters: Array.from({ length: 6 }, () => ({
+          field: 'f'.repeat(60),
+          operator: 'in',
+          value: 'v'.repeat(120),
         })),
+        rawFilter: 'f'.repeat(400),
+        columns: Array.from({ length: 12 }, () => 'c'.repeat(60)),
+        sort: 's'.repeat(60),
       })
     }
     expect(await dash.save()).toBe(false)
@@ -364,5 +369,26 @@ describe('pinning', () => {
     )
     await dash.load()
     expect(await dash.addAndSave('odh-map-view', {})).toBe(false)
+  })
+})
+
+describe('the size a new widget starts with', () => {
+  it('fits the tools to how many the person has', async () => {
+    const iam = {
+      getData: vi.fn(async () => undefined),
+      putData: vi.fn(),
+    }
+    const dash = useDashboard({
+      iam,
+      defaults,
+      context: () => ({ tools: 5 }),
+    })
+    await dash.load()
+    dash.startEdit()
+    dash.add('console.tools', {})
+    dash.add('console.tokens', {})
+    const [tools, tokens] = dash.widgets.slice(-2)
+    expect(tools!.layout.lg).toMatchObject({ w: 8, h: 7 })
+    expect(tokens!.layout.lg.h).toBe(3)
   })
 })

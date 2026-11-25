@@ -1,8 +1,15 @@
 import { expect, test, type Page } from '@playwright/test'
-import { links, stubBaseMap, stubTimeseriesApi } from './dashboard-support.ts'
+import {
+  laidOut,
+  links,
+  placed,
+  stubBaseMap,
+  stubTimeseriesApi,
+} from './dashboard-support.ts'
 import {
   captureBearer,
   forgetDashboard,
+  putDashboard,
   resetDashboard,
   shot,
   signInAs,
@@ -97,7 +104,9 @@ test.describe('the dashboard on a phone', () => {
 
     await page.getByRole('button', { name: 'Full' }).first().click()
     await page
-      .getByRole('button', { name: 'Remove Databrowser table links' })
+      .getByRole('button', {
+        name: 'Remove Databrowser table link: Parking stations',
+      })
       .click()
     await page.getByRole('button', { name: 'Configure Tokens' }).count()
     await page
@@ -111,11 +120,13 @@ test.describe('the dashboard on a phone', () => {
       stored.doc.custom,
       'only the phone layout was arranged by hand',
     ).toEqual(['xs'])
-    expect(stored.doc.widgets.map((w) => w.type)).not.toContain(
-      'odh-databrowser-links',
-    )
+    expect(
+      stored.doc.widgets.filter((w) => w.type === 'console.databrowser-link'),
+    ).toHaveLength(1)
     await page.reload()
-    await expect(frame(page, 'Databrowser table links')).toHaveCount(0)
+    await expect(
+      page.getByRole('main').getByRole('link', { name: /Parking stations/ }),
+    ).toHaveCount(0)
     await noSideScroll(page)
   })
 
@@ -130,15 +141,16 @@ test.describe('the dashboard on a phone', () => {
     await noSideScroll(page)
     await shot(page, 'catalogue-375', false)
     await sheet
-      .getByRole('button', { name: 'Preview and add Databrowser table links' })
+      .getByRole('button', { name: 'Preview and add Databrowser table link' })
       .click()
     await shot(page, 'preview-375', false)
     await sheet.getByRole('button', { name: 'Add to dashboard' }).click()
     const configure = page.getByRole('dialog', {
-      name: 'Configure Databrowser table links',
+      name: 'Configure Databrowser table link',
     })
     await expect(configure).toBeVisible()
     await configure.getByLabel('Title').fill('Tables')
+    await configure.getByLabel('Button label').fill('Open the tables')
     await noSideScroll(page)
     await shot(page, 'configure-375', false)
     await configure.getByRole('button', { name: 'Apply' }).click()
@@ -151,7 +163,7 @@ test.describe('the dashboard on a phone', () => {
       .click()
   })
 
-  test('shows the pin page and its problems without sideways scrolling', async ({
+  test('shows the pin sign-in, the pin drawer and its problems without sideways scrolling', async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -172,20 +184,40 @@ test.describe('the dashboard on a phone', () => {
       await shot(page, 'pin-signed-out-375')
       await page.getByRole('button', { name: 'Sign in' }).click()
       await signInAtKeycloak(page, persona)
-      await expect(
-        page.getByRole('heading', { level: 1, name: 'Pin to your dashboard' }),
-      ).toBeVisible()
+      const sheet = page.getByRole('dialog', { name: 'Add a widget' })
+      await expect(sheet).toContainText('From Analytics.')
       await noSideScroll(page)
-      await shot(page, 'pin-confirm-375')
+      await shot(page, 'pin-drawer-375', false)
       await page.goto('/pin?v=2&tool=analytics&kind=chart&payload=e30')
-      await expect(page.getByRole('alert')).toContainText(
+      await expect(sheet.getByRole('alert')).toContainText(
         'newer or older version',
       )
       await noSideScroll(page)
-      await shot(page, 'pin-invalid-375')
+      await shot(page, 'pin-invalid-375', false)
     } finally {
       await context.close()
     }
+  })
+
+  test('lays out the dashboard in two columns on a phone: sections full width, link buttons side by side', async ({
+    page,
+  }) => {
+    const bearer = await open(page)
+    await putDashboard(page, await bearer, laidOut)
+    await page.reload()
+    const main = page.getByRole('main')
+    await expect(
+      main.getByRole('heading', { level: 2, name: 'Mobility in Bolzano' }),
+    ).toBeVisible()
+    await noSideScroll(page)
+    const width = async (name: RegExp) =>
+      Math.round((await main.getByRole('link', { name }).boundingBox())!.width)
+    expect(
+      await width(/Accommodation/),
+      'a link is half the width of a phone',
+    ).toBeLessThan(200)
+    await shot(page, 'laid-out-375')
+    await forgetDashboard(page, await bearer)
   })
 
   test('shows the empty, failed, conflicting and unreadable states on a phone without sideways scrolling', async ({
@@ -199,7 +231,16 @@ test.describe('the dashboard on a phone', () => {
     await forgetDashboard(page, token)
 
     // A widget that fails to load keeps the rest of the page.
-    await page.route('**/widgets/odh-databrowser-links@*.js', (route) =>
+    await putDashboard(page, token, [
+      placed('tools', 'console.tools', {}, { x: 0, y: 0, w: 8, h: 3 }),
+      placed(
+        'chart',
+        'odh-timeseries-chart',
+        { stationType: 'ParkingStation', stations: ['105'], dataType: 'free' },
+        { x: 0, y: 3, w: 6, h: 4 },
+      ),
+    ])
+    await page.route('**/widgets/odh-timeseries-chart@*.js', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'text/javascript',
@@ -208,11 +249,12 @@ test.describe('the dashboard on a phone', () => {
     )
     await page.reload()
     await expect(
-      frame(page, 'Databrowser table links').getByRole('alert'),
+      frame(page, 'Time series chart').getByRole('alert'),
     ).toContainText('This widget could not be loaded')
     await noSideScroll(page)
     await shot(page, 'widget-failure-375')
-    await page.unroute('**/widgets/odh-databrowser-links@*.js')
+    await page.unroute('**/widgets/odh-timeseries-chart@*.js')
+    await forgetDashboard(page, token)
 
     // A failed save keeps the draft.
     await page.reload()

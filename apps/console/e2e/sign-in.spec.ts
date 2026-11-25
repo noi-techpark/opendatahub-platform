@@ -25,8 +25,8 @@ test.describe('the console on the local ecosystem', () => {
     await expect(
       page
         .getByRole('main')
-        .getByRole('link', { name: 'Open Catalog backoffice' }),
-    ).toHaveAttribute('href', /backoffice\.localhost:8800\/catalog/)
+        .getByRole('link', { name: 'Open Backoffice' }),
+    ).toHaveAttribute('href', /backoffice\.localhost:8800/)
   })
 
   test('signs out of Keycloak as well', async ({ page }) => {

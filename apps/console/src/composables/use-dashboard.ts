@@ -21,7 +21,7 @@ import {
   withCells,
 } from '../dashboard/layout.ts'
 import type { CellMap } from '../dashboard/layout.ts'
-import { hintsOf, manifestById } from '../dashboard/manifests.ts'
+import { hintsOf, manifestById, sizeFor } from '../dashboard/manifests.ts'
 import { MAX_WIDGETS, breakpoints } from '../dashboard/types.ts'
 import type {
   Breakpoint,
@@ -171,7 +171,7 @@ export function useDashboard({
           id,
           type,
           options: clone(options),
-          layout: appendLayout(current.widgets, manifest.defaultSize),
+          layout: appendLayout(current.widgets, sizeFor(manifest, context())),
           ...(pinned ? { pinned } : {}),
         },
       ]

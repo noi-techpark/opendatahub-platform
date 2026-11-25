@@ -60,9 +60,12 @@ export interface DashboardDoc {
   widgets: PlacedWidget[]
 }
 
-export type WidgetCategory = 'maps' | 'charts' | 'shortcuts' | 'account'
+export type WidgetCategory =
+  'layout' | 'maps' | 'charts' | 'shortcuts' | 'account'
 
+/** The order the catalogue lists them in: what lays the dashboard out comes first. */
 export const categories: WidgetCategory[] = [
+  'layout',
   'account',
   'shortcuts',
   'maps',
@@ -76,6 +79,11 @@ interface ManifestBase {
   title: string
   description: string
   category: WidgetCategory
+  /**
+   * How the grid frames the widget: `card` is a bordered tile with a title bar, `plain` shows the
+   * content alone, for headings, text and links that lay the dashboard out.
+   */
+  frame?: 'card' | 'plain'
   defaultSize: Size
   minSize: Size
   maxSize?: Size
@@ -110,6 +118,8 @@ export interface ConsoleManifest extends ManifestBase {
   source: 'console'
   /** `narrow` computed from the context, for a widget whose content decides its height. */
   narrowFor?: (context: LayoutContext) => NonNullable<ManifestBase['narrow']>
+  /** The size a new widget starts with, for one whose content decides its height. */
+  defaultSizeFor?: (context: LayoutContext) => Size
 }
 
 export type WidgetManifest = WebcomponentManifest | ConsoleManifest

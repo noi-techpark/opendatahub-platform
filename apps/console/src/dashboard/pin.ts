@@ -13,8 +13,8 @@ import type { WidgetManifest } from './types.ts'
 /** The widget each allowlisted kind becomes. */
 const widgetOf: Record<PinTool, Record<string, string>> = {
   databrowser: {
-    'table-view': 'odh-databrowser-links',
-    'custom-view': 'odh-databrowser-links',
+    'table-view': 'console.databrowser-link',
+    'custom-view': 'console.databrowser-link',
   },
   analytics: { chart: 'odh-timeseries-chart' },
   catalog: { map: 'odh-map-view' },
@@ -51,7 +51,6 @@ export interface ResolvedPin {
   kind: string
   /** Manifest id of the widget the pin becomes. */
   widget: string
-  title: string
   options: Options
   /** Names of the options that had to be corrected; shown to the person before they confirm. */
   adjusted: string[]
@@ -63,10 +62,10 @@ export type PinResult =
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-type Mapped = { options: unknown; title: unknown } | PinDetail
+type Mapped = Record<string, unknown> | PinDetail
 
-/** A Databrowser table address becomes the button that opens it again. Only the tool's own origin and table routes are accepted. */
-function tableButton(
+/** A Databrowser table address becomes the options of the link that opens it again. Only the tool's own origin and table routes are accepted. */
+function tableLink(
   origin: string | undefined,
   payload: Record<string, unknown>,
 ): Record<string, unknown> | PinDetail {
@@ -108,21 +107,18 @@ function optionsFor(
   origins: ToolOrigins,
 ): Mapped {
   if (tool === 'databrowser' && kind === 'table-view') {
-    const button = tableButton(origins.databrowser, payload)
-    if (typeof button === 'string') return button
-    return { title: payload.label, options: { title: '', buttons: [button] } }
+    return tableLink(origins.databrowser, payload)
   }
   if (tool === 'databrowser') {
-    const button = {
+    return {
       label: payload.label,
       dataset: payload.dataset,
       filters: payload.filters,
       columns: payload.columns,
       sort: payload.sort,
     }
-    return { title: payload.label, options: { title: '', buttons: [button] } }
   }
-  return { title: payload.title, options: payload }
+  return payload
 }
 
 const own = (record: object, key: string): boolean => Object.hasOwn(record, key)
@@ -185,18 +181,13 @@ export function parsePin(
   if (typeof mapped === 'string') {
     return fail({ reason: 'invalid-payload', detail: mapped })
   }
-  const { options, errors } = storedOptions(manifest, mapped.options)
-  const title =
-    typeof mapped.title === 'string' && mapped.title.trim()
-      ? mapped.title.trim().slice(0, 80)
-      : ''
+  const { options, errors } = storedOptions(manifest, mapped)
   return {
     ok: true,
     pin: {
       tool: known,
       kind,
       widget: manifest.id,
-      title,
       options,
       adjusted: [...new Set(errors.map(optionName))],
     },

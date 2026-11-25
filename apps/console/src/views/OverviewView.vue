@@ -12,16 +12,18 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import DashboardDialogs from '../components/dashboard/DashboardDialogs.vue'
+import PinSignedOut from '../components/dashboard/PinSignedOut.vue'
 import DashboardGrid from '../components/dashboard/DashboardGrid.vue'
 import EditToolbar from '../components/dashboard/EditToolbar.vue'
 import SaveNotices from '../components/dashboard/SaveNotices.vue'
 import { useDashboard } from '../composables/use-dashboard.ts'
+import { usePinPreset } from '../composables/use-pin-preset.ts'
 import { useOverview } from '../composables/use-overview.ts'
+import { useStarterOptions } from '../composables/use-starter-options.ts'
 import { useWidgetEnvironment } from '../composables/use-widget-environment.ts'
 import { useAppContext } from '../context.ts'
 import { defaultWidgets } from '../dashboard/defaults.ts'
 import { hasAccess, hasOptions, manifestById } from '../dashboard/manifests.ts'
-import { starterOptions } from '../dashboard/starters.ts'
 import type { Breakpoint } from '../dashboard/types.ts'
 
 const { t } = useMessages()
@@ -39,6 +41,9 @@ const dash = useDashboard({
     }),
   context: () => ({ tools: overview.tools.value.length }),
 })
+
+const pin = usePinPreset(dash)
+const starterOptions = useStarterOptions()
 
 const catalogueOpen = ref(false)
 const resetOpen = ref(false)
@@ -78,12 +83,55 @@ watch(
   (ready) => {
     if (!ready || started) return
     started = true
-    void dash.load().then(() => {
-      if (route.query.pinned) say(t('dashboard.page.pinned'))
-    })
+    void dash.load()
   },
   { immediate: true },
 )
+
+// The pin link is answered once the dashboard has been read: it may be full, or damaged.
+watch(
+  [() => pin.captured, () => dash.status],
+  ([captured, status]) => {
+    if (!captured || pin.open || status === 'loading') return
+    pin.begin()
+    catalogueOpen.value = true
+    if (status === 'ready' && pin.pin && pin.allowed && !dash.editing) {
+      dash.startEdit()
+    }
+  },
+  { immediate: true },
+)
+
+function addPin() {
+  if (!pin.pin || !pin.manifest) return
+  const placed = dash.add(pin.manifest.id, pin.options, {
+    tool: pin.pin.tool,
+    kind: pin.pin.kind,
+    at: new Date().toISOString(),
+  })
+  if (placed) say(t('dashboard.page.pinAdded'))
+  closePin()
+}
+
+function closePin() {
+  pin.finish()
+  catalogueOpen.value = false
+}
+
+function cancelPin() {
+  closePin()
+  if (!dash.dirty) dash.cancel()
+}
+
+function browsePin() {
+  pin.finish()
+  if (!dash.editing && dash.status === 'ready') dash.startEdit()
+}
+
+// Closing the drawer on a pin answers it with "no".
+watch(catalogueOpen, (open) => {
+  if (!open && pin.open) cancelPin()
+})
 
 function addWidget(id: string) {
   const manifest = manifestById(id)
@@ -304,10 +352,15 @@ watch(
       <DashboardDialogs
         v-model:catalogue="catalogueOpen"
         v-model:reset="resetOpen"
+        :dash="dash"
+        :pin="pin"
         :full="dash.full"
         :configuring="configuring"
         :leaving="leaveTarget !== undefined"
         @add="addWidget"
+        @add-pin="addPin"
+        @browse-pin="browsePin"
+        @cancel-pin="cancelPin"
         @apply="applyOptions"
         @reset="reset"
         @keep-editing="leaveTarget = undefined"
@@ -315,6 +368,7 @@ watch(
         @close-configure="configureId = undefined"
       />
     </template>
+    <PinSignedOut v-else-if="route.path === '/pin'" :pin="pin" />
     <PageHeader
       v-else
       :title="t('console.overview.title')"
