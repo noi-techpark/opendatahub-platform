@@ -48,10 +48,16 @@ export function createIamClient(
   }
 
   async function stored(response: Response): Promise<StoredData> {
-    return {
-      data: (await response.json()) as UserData,
-      version: response.headers.get('ETag') ?? '',
+    // A proxy may weaken the validator; IAM reads W/"n" as "n", so the version is kept strong.
+    const version = (response.headers.get('ETag') ?? '').replace(/^W\//, '')
+    if (!version) {
+      throw new IamError(
+        response.status,
+        'no_version',
+        'IAM sent no version (ETag) for the namespace; a write could not be made safely.',
+      )
     }
+    return { data: (await response.json()) as UserData, version }
   }
 
   const namespace = (name: string) => `/v1/me/data/${encodeURIComponent(name)}`
@@ -101,7 +107,12 @@ export function createIamClient(
     async putData(name, data, condition) {
       const headers: Record<string, string> = {}
       if (condition && 'ifMatch' in condition) {
-        headers['If-Match'] = condition.ifMatch
+        if (!condition.ifMatch.trim()) {
+          throw new Error(
+            'A write over a version needs the version that was read.',
+          )
+        }
+        headers['If-Match'] = condition.ifMatch.replace(/^W\//, '')
       } else if (condition) {
         headers['If-None-Match'] = '*'
       }
