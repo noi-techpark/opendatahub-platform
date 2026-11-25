@@ -4,9 +4,7 @@ import {
   FactList,
   InlineNotice,
   MetadataBlock,
-  Panel,
   SmartLink,
-  StatGrid,
   Tag,
   focusRing,
   type DataTableColumn,
@@ -14,16 +12,12 @@ import {
   type MetadataSection,
 } from '@odh/design-system'
 import {
-  formatFactValue,
   httpUrl,
   humanize,
   labelIn,
   langOf,
   liveFeed,
-  localized,
-  providerLicenses,
   schemaRows,
-  summarize,
   validBbox,
   type Dataset,
   type DataServiceSummary,
@@ -36,7 +30,8 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
-import { lifecycleTones } from '../presentation.ts'
+import AboutPanel from './AboutPanel.vue'
+import OtherDistributions from './OtherDistributions.vue'
 import PartsTable from './PartsTable.vue'
 import CoveragePanel from '../extent/CoveragePanel.vue'
 import ProviderList from './ProviderList.vue'
@@ -59,7 +54,7 @@ defineEmits<{ moreParts: [] }>()
 const dictionaryRows = 6
 
 const { t } = useMessages()
-const { lang, date, coverage, number } = useContentLanguage()
+const { lang } = useContentLanguage()
 const labels = useLabels()
 
 const enhancement = computed(() => props.distribution.enhancement)
@@ -137,109 +132,8 @@ const endpoint = computed<FactItem[]>(() => [
     : []),
 ])
 
-const stats = computed(() => [
-  {
-    value:
-      enhancement.value.recordCount === undefined
-        ? '—'
-        : number(enhancement.value.recordCount),
-    label: t('discovery.distribution.facts.records'),
-  },
-  ...(props.schema
-    ? [
-        {
-          value: number(schemaRows(props.schema.fields).length),
-          label: t('discovery.distribution.facts.fields'),
-        },
-      ]
-    : []),
-])
-
-const closed = computed(() =>
-  props.distribution.providers.some((p) => p.closed),
-)
-const producers = computed(() =>
-  summarize(
-    props.distribution.providers.map((provider) => provider.name),
-    1,
-  ),
-)
-
-const lifecycleLabel = computed(() =>
-  t('discovery.distribution.facts.lifecycle'),
-)
 const bbox = computed(() =>
   validBbox(enhancement.value.bbox) ? enhancement.value.bbox : undefined,
-)
-
-const details = computed<FactItem[]>(() => {
-  const timeCoverage = coverage(enhancement.value.temporal)
-  const licenses = providerLicenses(props.distribution.providers)
-  const count = props.distribution.providers.length
-  return [
-    ...(timeCoverage
-      ? [
-          {
-            label: t('discovery.distribution.facts.coverage'),
-            value: timeCoverage,
-          },
-        ]
-      : []),
-    { label: lifecycleLabel.value, value: '' },
-    {
-      label: t('discovery.distribution.facts.availability'),
-      value: closed.value
-        ? t('discovery.access.closed')
-        : t('discovery.access.open'),
-      strong: true,
-    },
-    ...(licenses.length
-      ? [
-          {
-            label: t('discovery.distribution.facts.license'),
-            value: licenses.join(', '),
-          },
-        ]
-      : []),
-    {
-      label: t('discovery.distribution.facts.format'),
-      value: `${labels.standard(props.distribution.standard.name)} · ${props.distribution.mediaType}`,
-    },
-    {
-      label: t('discovery.distribution.facts.producer'),
-      value:
-        count > 1
-          ? t('discovery.distribution.facts.producerMore', {
-              count,
-              name: producers.value.shown[0] ?? '',
-            })
-          : (producers.value.shown[0] ?? ''),
-    },
-    {
-      label: t('discovery.distribution.facts.modified'),
-      value:
-        date(enhancement.value.modified) ||
-        t('discovery.distribution.facts.unknown'),
-    },
-    { label: t('discovery.distribution.facts.dataset'), value: '' },
-  ]
-})
-
-const datasetTitle = computed(() =>
-  props.dataset
-    ? localized(props.dataset.detail, lang.value).title
-    : props.distribution.datasetId,
-)
-const datasetHref = computed(
-  () => `/datasets/${encodeURIComponent(props.distribution.datasetId)}`,
-)
-const datasetLabel = computed(() => t('discovery.distribution.facts.dataset'))
-
-const facts = computed<FactItem[]>(() =>
-  enhancement.value.facts.map((fact) => ({
-    label: labelIn(fact.label, lang.value) ?? fact.key,
-    value: formatFactValue(fact.value, fact.unit, lang.value),
-  })),
 )
 
 const dictionaryColumns = computed<DataTableColumn[]>(() => [
@@ -273,7 +167,6 @@ const dictionary = computed(() =>
 const others = computed(() =>
   props.siblings.filter((sibling) => sibling.id !== props.distribution.id),
 )
-const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
 </script>
 
 <template>
@@ -402,68 +295,20 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
           </template>
         </DataTable>
       </section>
-
-      <section v-if="facts.length" class="mt-10" aria-labelledby="facts">
-        <h2 id="facts" class="text-kpi mb-3">
-          {{ t('discovery.distribution.facts.title') }}
-        </h2>
-        <FactList variant="wide" :items="facts" />
-      </section>
     </div>
 
     <aside class="flex min-w-0 flex-col gap-5">
-      <Panel :title="t('discovery.distribution.summary')">
-        <StatGrid :items="stats" />
-      </Panel>
-      <Panel :title="t('discovery.distribution.aboutTitle')">
-        <FactList :items="details">
-          <template #value="{ item }">
-            <Tag
-              v-if="item.label === lifecycleLabel"
-              :tone="lifecycleTones[distribution.lifecycle]"
-            >
-              {{ labels.lifecycle(distribution.lifecycle) }}
-            </Tag>
-            <SmartLink
-              v-else-if="item.label === datasetLabel"
-              :href="datasetHref"
-              :class="['font-bold underline underline-offset-2', focusRing]"
-            >
-              {{ datasetTitle }}
-            </SmartLink>
-            <span v-else :class="item.mono ? 'text-body-sm font-mono' : ''">{{
-              item.value
-            }}</span>
-          </template>
-        </FactList>
-      </Panel>
+      <AboutPanel
+        :distribution="distribution"
+        :dataset="dataset"
+        :schema="schema"
+      />
       <CoveragePanel
         v-if="bbox"
         :bbox="bbox"
         :map-href="distribution.enhancement.preview ? `${base}/map` : undefined"
       />
-      <Panel v-if="others.length" :title="t('discovery.distribution.others')">
-        <ul>
-          <li
-            v-for="other in others"
-            :key="other.id"
-            class="border-line border-t first:border-t-0 first:pt-0"
-          >
-            <SmartLink
-              :href="href(other.id)"
-              :class="[
-                'hover:text-ink-muted flex items-baseline justify-between gap-4 py-3.5',
-                focusRing,
-              ]"
-            >
-              <span class="font-bold">{{ labelIn(other.title, lang) }}</span>
-              <span class="text-ink-muted shrink-0">{{
-                labels.standard(other.standard.name)
-              }}</span>
-            </SmartLink>
-          </li>
-        </ul>
-      </Panel>
+      <OtherDistributions v-if="others.length" :distributions="others" />
     </aside>
   </div>
 </template>

@@ -41,7 +41,7 @@ import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
 
-type TabName = 'overview' | 'map' | 'schema' | 'live'
+type TabName = 'overview' | 'map' | 'schema' | 'sample'
 
 const DistributionMap = defineAsyncComponent(
   () => import('../components/distribution/DistributionMap.vue'),
@@ -83,7 +83,7 @@ const available = computed<TabName[]>(() => [
   'overview',
   ...(item.value?.enhancement.preview ? (['map'] as const) : []),
   ...(schema.data.value || schema.isError.value ? (['schema'] as const) : []),
-  ...(live.value ? (['live'] as const) : []),
+  ...(live.value ? (['sample'] as const) : []),
 ])
 const settled = computed(
   () => item.value !== undefined && !schema.isPending.value,
@@ -135,13 +135,6 @@ const service = computed(() =>
   ),
 )
 
-const standardText = computed(() => {
-  const standard = item.value?.standard
-  if (!standard) return ''
-  return [labels.standard(standard.name), standard.version, standard.entity]
-    .filter(Boolean)
-    .join(' · ')
-})
 const closed = computed(
   () => item.value?.providers.some((provider) => provider.closed) ?? false,
 )
@@ -200,7 +193,7 @@ const partItems = computed(
         </template>
         <template #badges>
           <Tag tone="dark">{{ t('discovery.distribution.badge') }}</Tag>
-          <Tag tone="muted">{{ standardText }}</Tag>
+          <Tag tone="muted">{{ labels.standard(item.standard.name) }}</Tag>
           <Tag tone="plain">{{ labels.nature(item.nature) }}</Tag>
           <Tag :tone="lifecycleTones[item.lifecycle]">
             {{
@@ -277,7 +270,7 @@ const partItems = computed(
           <SchemaTab v-if="schema.data.value" :schema="schema.data.value" />
         </QueryState>
         <LiveTab
-          v-else-if="active === 'live' && live"
+          v-else-if="active === 'sample' && live"
           :key="item.id"
           :feed="live"
         />

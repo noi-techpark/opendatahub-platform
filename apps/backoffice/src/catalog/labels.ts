@@ -96,19 +96,3 @@ export function probeReachable(probe: Probe) {
   const status = probe.statusCode
   return status !== undefined && status >= 200 && status < 400
 }
-
-interface StandardLike {
-  name: StandardName
-  version?: string
-  entity?: string
-}
-
-/** The standard with its version and entity, as one line: `GTFS-RT · 2.0 · VehiclePosition`. */
-export function standardText(
-  standard: StandardLike,
-  t: (key: MessageKey) => string,
-) {
-  return [t(standardKeys[standard.name]), standard.version, standard.entity]
-    .filter(Boolean)
-    .join(' · ')
-}

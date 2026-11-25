@@ -284,7 +284,7 @@
     "tabs": {
       "overview": "Overview",
       "schema": "Schema",
-      "live": "Live sample",
+      "sample": "Sample",
       "map": "Map"
     },
     "siblings": "{count} distributions in this dataset",
@@ -328,10 +328,7 @@
       "ask": "Ask for access ({target})"
     },
     "facts": {
-      "title": "Facts",
-      "none": "No facts yet: the pipelines have not analysed this distribution.",
       "records": "Records",
-      "notAnalysed": "Not analysed yet",
       "coverage": "Time covered",
       "modified": "Last changed",
       "unknown": "Unknown",
@@ -339,12 +336,15 @@
       "availability": "Availability",
       "license": "Licence",
       "format": "Format",
+      "version": "Version",
+      "entity": "Type",
       "producer": "Producer",
       "producerMore": "{count} providers, e.g. {name}",
       "dataset": "Dataset",
-      "fields": "Fields"
+      "fields": "Fields",
+      "more": "Show {count} more values of {label}",
+      "showLess": "Show less"
     },
-    "summary": "Summary",
     "others": "Other distributions of this dataset",
     "parts": {
       "title": "Files",
@@ -376,7 +376,7 @@
       "notation": "A field with * is a wildcard key. [*] marks the elements of an array."
     },
     "live": {
-      "title": "Live sample",
+      "title": "Sample",
       "note": "Read from the source every 20 seconds while this tab is visible.",
       "updated": "Updated {ago}",
       "refresh": "Read now",

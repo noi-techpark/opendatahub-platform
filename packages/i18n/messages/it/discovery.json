@@ -284,7 +284,7 @@
     "tabs": {
       "overview": "Panoramica",
       "schema": "Schema",
-      "live": "Esempio dal vivo",
+      "sample": "Esempio",
       "map": "Mappa"
     },
     "siblings": "{count} distribuzioni in questo dataset",
@@ -328,10 +328,7 @@
       "ask": "Richiedi l'accesso ({target})"
     },
     "facts": {
-      "title": "Fatti",
-      "none": "Ancora nessun fatto: le pipeline non hanno ancora analizzato questa distribuzione.",
       "records": "Record",
-      "notAnalysed": "Non ancora analizzata",
       "coverage": "Periodo coperto",
       "modified": "Ultima modifica",
       "unknown": "Sconosciuta",
@@ -339,12 +336,15 @@
       "availability": "Disponibilità",
       "license": "Licenza",
       "format": "Formato",
+      "version": "Versione",
+      "entity": "Tipo",
       "producer": "Produttore",
       "producerMore": "{count} fornitori, ad es. {name}",
       "dataset": "Dataset",
-      "fields": "Campi"
+      "fields": "Campi",
+      "more": "Mostra altri {count} valori di {label}",
+      "showLess": "Mostra meno"
     },
-    "summary": "Riepilogo",
     "others": "Altre distribuzioni di questo dataset",
     "parts": {
       "title": "File",
@@ -376,7 +376,7 @@
       "notation": "Un campo con * è una chiave jolly. [*] indica gli elementi di un array."
     },
     "live": {
-      "title": "Esempio dal vivo",
+      "title": "Esempio",
       "note": "Letto dalla fonte ogni 20 secondi finché questa scheda è visibile.",
       "updated": "Aggiornato {ago}",
       "refresh": "Leggi ora",

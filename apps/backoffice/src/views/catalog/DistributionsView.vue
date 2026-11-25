@@ -18,7 +18,7 @@ import {
   lifecycleTones,
   natureKeys,
   natureTones,
-  standardText,
+  standardKeys,
 } from '../../catalog/labels.ts'
 import { labelIn } from '../../catalog/text.ts'
 import ListPage from '../../components/ListPage.vue'
@@ -104,7 +104,7 @@ const createTarget = computed(() =>
             >
           </template>
           <template #cell-format="{ row }">
-            <Tag tone="dark">{{ standardText(row.standard, t) }}</Tag>
+            <Tag tone="dark">{{ t(standardKeys[row.standard.name]) }}</Tag>
             <span class="text-caption text-ink-muted mt-1 block font-mono">{{
               row.mediaType
             }}</span>

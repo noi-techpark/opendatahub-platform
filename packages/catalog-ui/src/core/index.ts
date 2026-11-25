@@ -17,6 +17,7 @@ export {
   formatNumber,
   shortHash,
 } from './format.ts'
+export { factListLimit, factRows, type FactRow } from './facts.ts'
 export { validBbox, type BBox } from './geo.ts'
 export {
   previewCandidates,

@@ -2,7 +2,6 @@
 import { DatasetCard, type DatasetTag } from '@odh/design-system'
 import {
   coverageYears,
-  hasTimeSeries,
   localized,
   type DatasetSummary,
 } from '@opendatahub/catalog-ui'
@@ -17,6 +16,9 @@ const props = defineProps<{ dataset: DatasetSummary }>()
 const { t } = useMessages()
 const { lang, date } = useContentLanguage()
 const labels = useLabels()
+
+// Static is the default and gets no tag.
+const specialNatures = ['realtime', 'archive'] as const
 
 const text = computed(() => localized(props.dataset.detail, lang.value))
 
@@ -35,9 +37,12 @@ const tags = computed<DatasetTag[]>(() => [
         },
       ]
     : []),
-  ...(hasTimeSeries(props.dataset)
-    ? [{ label: t('discovery.timeSeries'), tone: 'outline' as const }]
-    : []),
+  ...specialNatures
+    .filter((nature) => props.dataset.natures.includes(nature))
+    .map((nature) => ({
+      label: labels.nature(nature),
+      tone: 'outline' as const,
+    })),
 ])
 
 const meta = computed(() => {

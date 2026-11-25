@@ -284,7 +284,7 @@
     "tabs": {
       "overview": "Überblick",
       "schema": "Schema",
-      "live": "Live-Beispiel",
+      "sample": "Beispiel",
       "map": "Karte"
     },
     "siblings": "{count} Distributionen in diesem Datensatz",
@@ -328,10 +328,7 @@
       "ask": "Zugang anfragen ({target})"
     },
     "facts": {
-      "title": "Fakten",
-      "none": "Noch keine Fakten: Die Pipelines haben diese Distribution noch nicht analysiert.",
       "records": "Datensätze",
-      "notAnalysed": "Noch nicht analysiert",
       "coverage": "Abgedeckter Zeitraum",
       "modified": "Zuletzt geändert",
       "unknown": "Unbekannt",
@@ -339,12 +336,15 @@
       "availability": "Verfügbarkeit",
       "license": "Lizenz",
       "format": "Format",
+      "version": "Version",
+      "entity": "Typ",
       "producer": "Produzent",
       "producerMore": "{count} Anbieter, z. B. {name}",
       "dataset": "Datensatz",
-      "fields": "Felder"
+      "fields": "Felder",
+      "more": "{count} weitere Werte von {label} anzeigen",
+      "showLess": "Weniger anzeigen"
     },
-    "summary": "Zusammenfassung",
     "others": "Weitere Distributionen dieses Datensatzes",
     "parts": {
       "title": "Dateien",
@@ -376,7 +376,7 @@
       "notation": "Ein Feld mit * ist ein Wildcard-Schlüssel. [*] steht für die Elemente eines Arrays."
     },
     "live": {
-      "title": "Live-Beispiel",
+      "title": "Beispiel",
       "note": "Wird alle 20 Sekunden von der Quelle gelesen, solange dieser Tab sichtbar ist.",
       "updated": "Aktualisiert {ago}",
       "refresh": "Jetzt lesen",

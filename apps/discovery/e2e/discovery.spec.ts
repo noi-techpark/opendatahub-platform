@@ -239,12 +239,15 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       page.getByText(/Reachable|Not checked yet|Unreachable/),
     ).toBeVisible()
-    await expect(page.getByText('Records')).toBeVisible()
+    await expect(page.getByText('Last changed')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Summary' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Overview' })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    await expect(page.getByRole('link', { name: 'Live sample' })).toHaveCount(0)
+    await expect(
+      page.getByRole('link', { name: 'Sample', exact: true }),
+    ).toHaveCount(0)
 
     await page
       .getByRole('navigation', { name: 'Distribution sections' })
@@ -260,7 +263,7 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page.getByText(/No field matches/)).toBeVisible()
   })
 
-  test('the live sample reads the feed from the browser', async ({ page }) => {
+  test('the sample reads the live feed from the browser', async ({ page }) => {
     const id = 'sta-public-transport.gtfs-rt-vehicle-positions-json'
     await page.route('https://gtfs.api.opendatahub.com/**', (route) =>
       route.fulfill({
@@ -273,10 +276,8 @@ test.describe('discovery on the local ecosystem', () => {
         }),
       }),
     )
-    await page.goto(`/distributions/${id}/live`)
-    await expect(
-      page.getByRole('heading', { name: 'Live sample' }),
-    ).toBeVisible()
+    await page.goto(`/distributions/${id}/sample`)
+    await expect(page.getByRole('heading', { name: 'Sample' })).toBeVisible()
     await expect(page.getByText('"id": "bus-1"')).toBeVisible()
     await expect(page.getByTestId('live-updated')).toBeVisible()
   })
@@ -284,7 +285,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('a tab that does not apply falls back to the overview', async ({
     page,
   }) => {
-    await page.goto(`/distributions/${dottedId}/live`)
+    await page.goto(`/distributions/${dottedId}/sample`)
     await expect(page).toHaveURL(new RegExp(`${dottedId}$`))
   })
 
