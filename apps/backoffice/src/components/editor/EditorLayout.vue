@@ -44,7 +44,9 @@ const links = computed(() =>
       </template>
     </PageHeader>
     <div class="md:flex md:gap-8">
-      <div class="bg-surface top-4 self-start md:sticky md:w-52 md:shrink-0">
+      <div
+        class="bg-surface top-[calc(var(--odh-header-height,65px)+1rem)] self-start md:sticky md:w-52 md:shrink-0"
+      >
         <SectionNav :items="links" :label="t('backoffice.editor.sections')" />
       </div>
       <div class="min-w-0 flex-1 pb-6 pt-4 md:pt-0">

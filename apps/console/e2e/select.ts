@@ -20,7 +20,7 @@ export async function pick(
   const page = select.page()
   const entry =
     typeof option === 'string'
-      ? page.locator(`[role="option"][data-value="${option}"]`)
+      ? page.locator(`[role="option"][data-value=${JSON.stringify(option)}]`)
       : page.getByRole('option', { name: option.label, exact: true })
   await entry.click()
 }

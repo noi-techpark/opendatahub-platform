@@ -42,7 +42,7 @@ const status = computed(() =>
 
 <template>
   <div
-    class="border-line bg-surface sticky top-0 z-30 -mx-1 flex flex-wrap items-center gap-x-2 gap-y-2 border-b px-1 py-3"
+    class="border-line bg-surface sticky top-[var(--odh-header-height,65px)] z-20 -mx-1 flex flex-wrap items-center gap-x-2 gap-y-2 border-b px-1 py-3"
     role="toolbar"
     :aria-label="t('dashboard.toolbar.label')"
   >
