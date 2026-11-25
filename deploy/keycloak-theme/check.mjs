@@ -1,12 +1,17 @@
 // Browser check of the login theme against the running local ecosystem (`make up`).
-// Takes screenshots of the login, register and forgot-password pages and signs in as a local
-// user and through the "NOI Techpark" identity provider.
+// Takes screenshots of the login, register and forgot-password pages, follows "Back to home" from
+// them to the discovery and console apps (which must not send the person straight back to the
+// login), and signs in as a local user and through the "NOI Techpark" identity provider.
 //
 //   PLAYWRIGHT_MODULE=/path/to/node_modules/@playwright/test/index.mjs \
 //     SHOTS=/tmp/theme node deploy/keycloak-theme/check.mjs
 //
+// CONSOLE_DIST=<dir of a built console> serves that build at console.localhost:8800 for the run,
+// for a console whose image has not been rebuilt yet.
+//
 // The platform has no Playwright dependency of its own yet; point PLAYWRIGHT_MODULE at any install.
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { extname, join } from 'node:path'
 
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ?? '@playwright/test'
@@ -21,7 +26,11 @@ const authUrl =
 const landing = /^http:\/\/console\.localhost:8800\/(\?|$)/
 
 mkdirSync(shots, { recursive: true })
-const browser = await chromium.launch()
+// A page the harness serves has no address space, which Chromium's local network checks refuse to
+// let reach the Keycloak on localhost.
+const browser = await chromium.launch({
+  args: ['--disable-features=LocalNetworkAccessChecks'],
+})
 
 async function newPage(width, height = 900) {
   const context = await browser.newContext({
@@ -87,5 +96,127 @@ if (await review.isVisible({ timeout: 5000 }).catch(() => false)) {
   await brokered.getByRole('button', { name: 'Submit' }).click()
 }
 await landsOnConsole(brokered, 'noi.user through NOI Techpark')
+
+const apps = [
+  {
+    name: 'discovery',
+    origin: 'http://discovery.localhost:8800',
+    openLogin: async (page) => {
+      const logIn = page.getByRole('button', { name: 'Log in' }).first()
+      if (!(await logIn.isVisible())) {
+        await page.getByRole('button', { name: /menu/i }).first().click()
+      }
+      await logIn.click()
+    },
+    anonymous: (page) =>
+      page
+        .getByRole('button', { name: 'Log in' })
+        .or(page.getByRole('button', { name: /menu/i }))
+        .first(),
+  },
+  {
+    name: 'console',
+    origin: 'http://console.localhost:8800',
+    openLogin: async () => {},
+    anonymous: (page) => page.getByRole('button', { name: 'Sign in' }),
+  },
+]
+
+const mime = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+}
+
+// The build alone has no widgets, which the image adds with assets of its own, so a path the
+// build lacks is left to the server.
+async function serveBuild(context, origin, dist) {
+  await context.route(`${origin}/**`, async (route) => {
+    const { pathname } = new URL(route.request().url())
+    const asset = join(dist, pathname)
+    const isAsset = pathname.startsWith('/assets/')
+    if (isAsset && !existsSync(asset)) return route.continue()
+    if (!isAsset && pathname !== '/' && !pathname.startsWith('/auth/')) {
+      return route.continue()
+    }
+    await route.fulfill({
+      body: readFileSync(isAsset ? asset : join(dist, 'index.html')),
+      contentType: isAsset
+        ? (mime[extname(asset)] ?? 'text/plain')
+        : 'text/html',
+    })
+  })
+}
+
+async function loginOf(app, width, height = 800) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    locale: 'en',
+  })
+  if (app.name === 'console' && process.env.CONSOLE_DIST) {
+    await serveBuild(context, app.origin, process.env.CONSOLE_DIST)
+  }
+  const page = await context.newPage()
+  await page.goto(`${app.origin}/`)
+  await app.openLogin(page)
+  await page.waitForURL(/realms\/noi\/protocol\/openid-connect\/auth/, {
+    timeout: 20000,
+  })
+  await page.getByRole('heading', { name: 'Sign in to your account' }).waitFor()
+  return page
+}
+
+async function backHome(page, app, label) {
+  const link = page.getByRole('link', { name: 'Back to home' })
+  const href = await link.getAttribute('href')
+  if (href !== `${app.origin}/`)
+    throw new Error(`${label}: back link is ${href}`)
+  const logo = await page
+    .getByRole('link', { name: 'OpenDataHub' })
+    .getAttribute('href')
+  if (logo !== href) throw new Error(`${label}: logo links to ${logo}`)
+  const visited = []
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) visited.push(frame.url())
+  })
+  await link.click()
+  await page.waitForURL(new RegExp(`^${app.origin}/`), { timeout: 15000 })
+  await page.waitForTimeout(2500)
+  if (!page.url().startsWith(app.origin)) {
+    throw new Error(`${label}: bounced back to ${page.url()}`)
+  }
+  if (visited.some((url) => url.includes('/realms/'))) {
+    throw new Error(
+      `${label}: went through Keycloak again: ${visited.join(' ')}`,
+    )
+  }
+  await app.anonymous(page).waitFor({ state: 'attached', timeout: 5000 })
+  console.log(`ok: ${label} -> ${page.url()}`)
+}
+
+for (const app of apps) {
+  for (const width of [1280, 375]) {
+    const page = await loginOf(app, width)
+    if (app.name === 'console') {
+      await shoot(page, `login-${width}`)
+      await page.getByRole('link', { name: 'Forgot password?' }).click()
+      await page
+        .getByRole('heading', { name: 'Forgot your password?' })
+        .waitFor()
+      await shoot(page, `forgot-password-${width}`)
+      await page.getByRole('link', { name: 'Back to sign in' }).click()
+      await page.getByRole('link', { name: 'Register' }).click()
+      await page.getByRole('heading', { name: 'Create your account' }).waitFor()
+      await shoot(page, `register-${width}`)
+    }
+    await backHome(page, app, `${app.name} ${width} from register or login`)
+  }
+  const forgot = await loginOf(app, 1280)
+  await forgot.getByRole('link', { name: 'Forgot password?' }).click()
+  await forgot.getByRole('heading', { name: 'Forgot your password?' }).waitFor()
+  await backHome(forgot, app, `${app.name} from forgot password`)
+  const login = await loginOf(app, 1280)
+  await backHome(login, app, `${app.name} from login`)
+}
 
 await browser.close()

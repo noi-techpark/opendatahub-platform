@@ -70,6 +70,30 @@ for (const clientId of [
   })
 }
 
+test('every client with a browser sign-in has a name and an absolute base URL for the theme to link back to', () => {
+  const apps = clientsOf(noi).filter(
+    (c) => c.publicClient === true && (c.redirectUris ?? []).length > 0,
+  )
+  for (const clientId of [
+    'opendatahub-discovery',
+    'opendatahub-console',
+    'opendatahub-backoffice',
+  ]) {
+    assert.ok(
+      apps.some((c) => c.clientId === clientId),
+      `${clientId} is not a public client with redirect URIs`,
+    )
+  }
+  for (const client of apps) {
+    assert.ok(client.name, `${client.clientId} has no name`)
+    assert.match(
+      client.baseUrl ?? '',
+      /^https?:\/\/[^/\s]+\//,
+      `${client.clientId} has no absolute baseUrl`,
+    )
+  }
+})
+
 test('realm noi brokers the three identity providers', () => {
   const aliases = (noi.realm.identityProviders ?? []).map((idp) => idp.alias)
   for (const alias of ['noi-techpark', 'eurac-unibz', 'yanovis']) {

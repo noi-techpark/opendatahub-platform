@@ -127,3 +127,34 @@ describe('a reload that must not start another sign-in', () => {
     expect(context.navigate).toHaveBeenCalledOnce()
   })
 })
+
+describe('coming back from a sign-in that was not completed', () => {
+  it('does not send the person to Keycloak again, and forgets the unanswered sign-in', async () => {
+    const context = harness()
+    await context.session.signIn('/here')
+    context.navigate.mockClear()
+    expect(context.session.signInPending()).toBe(true)
+    expect(await context.session.resume('/here')).toBe(false)
+    expect(context.navigate).not.toHaveBeenCalled()
+    expect(context.network).not.toHaveBeenCalled()
+    expect(context.session.signInPending()).toBe(false)
+    expect(context.session.signedIn.get()).toBe(false)
+  })
+
+  it('does not restore a session over it either', async () => {
+    const first = await reloaded()
+    await first.session.signIn('/here')
+    first.navigate.mockClear()
+    expect(await first.session.restore('/here')).toBe(false)
+    expect(first.navigate).not.toHaveBeenCalled()
+    expect(sessionStorage.getItem('opendatahub-oidc-session')).toBeNull()
+  })
+
+  it('still resumes when only a silent request was left unanswered', async () => {
+    const context = harness()
+    context.network.mockResolvedValue(new Response(null))
+    expect(await context.session.resume('/here')).toBe(true)
+    expect(await context.session.resume('/here')).toBe(true)
+    expect(context.navigate).toHaveBeenCalledTimes(2)
+  })
+})

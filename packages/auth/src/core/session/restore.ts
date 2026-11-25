@@ -1,6 +1,6 @@
 import type { SessionContext } from './context.ts'
 import { currentPath, safePath } from './safe-path.ts'
-import { remember, remembered } from './storage.ts'
+import { dropFlow, peekFlow, remember, remembered } from './storage.ts'
 
 // How long a reload waits for Keycloak to answer before the tab goes on without it.
 const reachWindow = 4_000
@@ -47,10 +47,18 @@ export function createRestore(
   /**
    * Asks Keycloak for a code without showing its login page. A Keycloak that does not answer
    * leaves the tab signed out, with a notice. Resolves true when the page is being left, and
-   * false at once when a session is held or the page is the callback.
+   * false at once when a session is held or the page is the callback. A sign-in shown to the
+   * person and never answered, which is what a link from Keycloak back to the app leaves behind,
+   * is dropped and not repeated: the page renders signed out and the person chooses to sign in.
    */
   async function resume(next: string = currentPath()): Promise<boolean> {
     if (store.held.get() !== null || onCallbackPath()) return false
+    const shown = peekFlow()
+    if (shown && !shown.silent) {
+      dropFlow()
+      remember(false)
+      return false
+    }
     if (!(await reachable())) {
       remember(false)
       store.notice.set({ code: 'unreachable' })

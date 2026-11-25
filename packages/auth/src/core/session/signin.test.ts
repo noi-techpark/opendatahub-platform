@@ -77,9 +77,9 @@ describe('signing in', () => {
       }),
     })
     network.mockResolvedValue(new Response(null))
-    await session.signIn('/')
     await session.resume('/')
-    const [interactive, silent] = navigate.mock.calls.map(
+    await session.signIn('/')
+    const [silent, interactive] = navigate.mock.calls.map(
       ([url]) => new URL(url).searchParams,
     )
     expect(interactive!.get('ui_locales')).toBe('de')

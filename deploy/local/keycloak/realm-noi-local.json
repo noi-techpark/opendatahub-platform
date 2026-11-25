@@ -4619,6 +4619,7 @@
     {
       "clientId": "odh-iam-ui",
       "name": "OpenDataHub identity console",
+      "baseUrl": "http://account.localhost:8800/",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,
@@ -4650,6 +4651,7 @@
     {
       "clientId": "opendatahub-catalog",
       "name": "OpenDataHub catalog backoffice",
+      "baseUrl": "http://localhost:8000/admin/",
       "description": "The backoffice SPA (authorization code with PKCE, no client secret); also the audience and the role holder of every engine token.",
       "enabled": true,
       "publicClient": true,
@@ -4742,6 +4744,7 @@
     {
       "clientId": "opendatahub-discovery",
       "name": "OpenDataHub discovery",
+      "baseUrl": "http://discovery.localhost:8800/",
       "description": "Public catalog SPA (authorization code with PKCE, no client secret); its access token carries the odh-iam audience.",
       "enabled": true,
       "publicClient": true,
@@ -4779,6 +4782,7 @@
     {
       "clientId": "opendatahub-console",
       "name": "OpenDataHub console",
+      "baseUrl": "http://console.localhost:8800/",
       "description": "User console SPA (authorization code with PKCE, no client secret); its access token carries the odh-iam audience.",
       "enabled": true,
       "publicClient": true,
@@ -4816,6 +4820,7 @@
     {
       "clientId": "opendatahub-backoffice",
       "name": "OpenDataHub backoffice",
+      "baseUrl": "http://backoffice.localhost:8800/",
       "description": "Backoffice SPA (authorization code with PKCE, no client secret); its access token carries the odh-iam audience.",
       "enabled": true,
       "publicClient": true,
@@ -4853,6 +4858,7 @@
     {
       "clientId": "it.bz.opendatahub.databrowser",
       "name": "OpenDataHub databrowser",
+      "baseUrl": "http://localhost:3000/",
       "description": "Databrowser SPA (authorization code with PKCE, silent check-sso). Local vite dev server is on port 3000; 8080 is the catalog API here.",
       "enabled": true,
       "publicClient": true,

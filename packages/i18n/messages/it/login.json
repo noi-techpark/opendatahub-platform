@@ -8,5 +8,6 @@
   "odhLogIn": "Accedi",
   "odhOptional": "facoltativo",
   "identity-provider-login-label": "oppure accedi con",
-  "backToLogin": "Torna all'accesso"
+  "backToLogin": "Torna all'accesso",
+  "odhBackToHome": "Torna alla home"
 }

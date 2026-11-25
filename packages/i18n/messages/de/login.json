@@ -8,5 +8,6 @@
   "odhLogIn": "Anmelden",
   "odhOptional": "optional",
   "identity-provider-login-label": "oder anmelden mit",
-  "backToLogin": "Zurück zur Anmeldung"
+  "backToLogin": "Zurück zur Anmeldung",
+  "odhBackToHome": "Zurück zur Startseite"
 }

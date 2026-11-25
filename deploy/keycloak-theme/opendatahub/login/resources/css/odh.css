@@ -50,7 +50,42 @@ a {
 
 .odh-logo {
   display: block;
+}
+
+.odh-logo-link {
+  display: block;
+  width: fit-content;
   margin-bottom: 20px;
+}
+
+.odh-back {
+  width: 100%;
+  max-width: 460px;
+  padding: 12px 20px 0;
+}
+
+.odh-back__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: rgb(var(--color-ink-muted));
+  text-decoration: none;
+}
+
+.odh-back__link .odh-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.odh-back__link:hover {
+  color: rgb(var(--color-ink));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.odh-back + .odh-card {
+  padding-top: 16px;
 }
 
 .odh-title {
@@ -517,7 +552,12 @@ ul.odh-error-text {
     padding: 40px 16px 0;
   }
 
-  .odh-card {
+  .odh-back {
+    padding: 0 0 8px;
+  }
+
+  .odh-card,
+  .odh-back + .odh-card {
     padding: 36px;
     border: 1px solid rgb(var(--color-line));
     border-radius: 4px;

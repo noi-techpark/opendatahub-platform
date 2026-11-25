@@ -70,6 +70,21 @@ A first login through a button creates a role-less user in `noi`.
 | `odh-tourism-api` | confidential, service account, authorization services | the tourism API's resources and `uma_protection` |
 | `opendatahub-parking-control-tower` | public, PKCE S256 | the parking control tower: roles `operator`, `admin`, `origin:*` |
 
+Each app client carries a display `name` and a `baseUrl`, which the login theme shows as the "Back to
+home" link and the logo's target on every page (it falls back to `https://opendatahub.com` for a client
+without one). Pressing it leaves the sign-in unfinished and lands on the app, which renders signed out.
+The local values are the app origins at `*.localhost:8800`; the real realms set the same attribute on the
+same clients:
+
+| Client id | local | test | prod |
+|---|---|---|---|
+| `opendatahub-discovery` | `http://discovery.localhost:8800/` | `https://discovery.opendatahub.testingmachine.eu/` | `https://discovery.opendatahub.com/` |
+| `opendatahub-console` | `http://console.localhost:8800/` | `https://console.opendatahub.testingmachine.eu/` | `https://console.opendatahub.com/` |
+| `opendatahub-backoffice` | `http://backoffice.localhost:8800/` | `https://backoffice.opendatahub.testingmachine.eu/` | `https://backoffice.opendatahub.com/` |
+
+On a running Keycloak the realm file is not re-imported; set the attribute with
+`kcadm.sh update clients/<id> -r noi -s baseUrl=<url>` (log in as in `../README.md`, "Login theme").
+
 Public clients are also reachable from their dev server origins listed above; their post-logout
 redirect URIs are `+` (same as the redirect URIs).
 

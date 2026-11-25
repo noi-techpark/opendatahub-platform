@@ -91,10 +91,16 @@
     </#if>
 </head>
 
+<#-- Leaving the sign-in is always possible: pages reached without a client (an expired link) fall back to the site. -->
+<#assign homeUrl = ((client.baseUrl)!'')?trim>
+<#if !homeUrl?has_content><#assign homeUrl = "https://opendatahub.com"></#if>
 <body class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">
 <main class="odh-main">
+  <div class="odh-back">
+    <a class="odh-back__link" id="odh-back-home" href="${homeUrl}"><@icons.svg "arrow-left"/>${msg("odhBackToHome")}</a>
+  </div>
   <div class="odh-card">
-    <img class="odh-logo" src="${url.resourcesPath}/design/odh-logo.svg" alt="OpenDataHub" width="35" height="35">
+    <a class="odh-logo-link" href="${homeUrl}"><img class="odh-logo" src="${url.resourcesPath}/design/odh-logo.svg" alt="OpenDataHub" width="35" height="35"></a>
     <h1 id="kc-page-title" class="odh-title"><#nested "header"></h1>
 
     <div class="odh-stack">

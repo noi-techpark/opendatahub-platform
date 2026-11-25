@@ -66,7 +66,7 @@ and YANOVIS. `node --test keycloak/realm.test.mjs` (part of `make check`) checks
 realm file). It reproduces the mockup's sign-in and register pages (`AuthLayout` of the design
 system) for every Keycloak page: login with the form above "or sign in with" and the identity-provider buttons, register,
 forgot and update password, verify email, profile review after a first login through a provider,
-info and error. Messages are in English, Italian and German. Pages with no override (one-time
+info and error. Every page links back to the client's `baseUrl` ("Back to home", and the logo). Messages are in English, Italian and German. Pages with no override (one-time
 codes, the authenticator setup with its QR code, passkey registration and sign-in, authenticator
 choice) use the parent theme's templates inside the same layout. They render through the theme's
 `field.ftl` macros (all the parent's, `errorIcon` included), its `odh-*` classes and the parent's
@@ -89,7 +89,9 @@ passkey sign-in is on.
   followed by `... update realms/noi -s loginTheme=opendatahub`; a fresh import has it.
 - **Check:** `deploy/keycloak-theme/check.mjs` drives the running stack with Playwright: screenshots
   of login (1280 and 390 wide), register and forgot password, then sign-in as `editor` and through
-  "NOI Techpark" as `noi.user`, both ending on `console.localhost:8800`. The platform has no
+  "NOI Techpark" as `noi.user`, both ending on `console.localhost:8800`, and follows "Back to home" from
+  login, register and forgot password to discovery and the console (375 and 1280 wide), failing when
+  the app sends the person back to Keycloak. The platform has no
   Playwright dependency yet; run it as described at the top of the script, for example
   `PLAYWRIGHT_MODULE=<path to @playwright/test/index.mjs> SHOTS=/tmp/theme node deploy/keycloak-theme/check.mjs`.
 
