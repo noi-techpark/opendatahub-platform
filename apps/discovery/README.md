@@ -18,3 +18,12 @@ links only (Platform, Tools, Support).
 
 A card shows the lifecycle badge only when the dataset is not supported (R&D or deprecated), so the
 common case stays quiet; access and "Time series" are always shown.
+
+## Maps
+
+A dataset and a distribution get a Map tab (`/datasets/:id/map`, `/distributions/:id/map`) when the
+catalog gives them tiles (`preview`); realtime distributions have none. The dataset's map draws
+the tiles of each of its distributions with geometry, listed in a rail whose checkboxes turn them on
+and off and whose swatches are the key. The tiles come from the catalog API's origin, which the
+Content-Security-Policy already allows. The coverage panel of both pages draws the extent and keeps
+the coordinates behind "Show coordinates"; it is left out when there is no extent.
