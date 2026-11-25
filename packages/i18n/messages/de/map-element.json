@@ -1,0 +1,93 @@
+{
+  "rail": {
+    "title": "Datensätze",
+    "hide": "Ausblenden",
+    "search": "Datensätze suchen",
+    "loading": "Datensätze werden geladen …",
+    "failed": "Die Datensätze konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "noMatch": "Kein Datensatz passt.",
+    "shown": "{active} von {total} auf der Karte angezeigt",
+    "tooMany": "Es können höchstens {max} Ebenen gleichzeitig angezeigt werden. Schalten Sie zuerst eine aus.",
+    "live": "Live",
+    "liveFeeds": "Live-Feeds von {dataset}",
+    "opener": "Datensätze ({count})",
+    "toggleLive": "{title}, Live-Positionen"
+  },
+  "categories": {
+    "mobility": "Mobilität",
+    "tourism": "Tourismus",
+    "environment": "Umwelt",
+    "agriculture": "Landwirtschaft",
+    "municipality": "Gemeinden"
+  },
+  "notes": {
+    "noWebgl": "Die Karte benötigt WebGL. Die Datensätze sind weiterhin in der Leiste aufgeführt.",
+    "noBaseMap": "Die Basiskarte konnte nicht geladen werden; die Datensätze werden ohne sie gezeichnet.",
+    "zoomNote": "Zoomen Sie hinein, um {layer} zu sehen.",
+    "nothingOn": "Schalten Sie einen Datensatz ein, um ihn auf der Karte zu sehen.",
+    "layerFailed": "{layer} konnte nicht geladen werden."
+  },
+  "view": {
+    "map": "Karte",
+    "list": "Orte",
+    "cluster": "{count} Orte",
+    "close": "Details schließen",
+    "loading": "Karte wird geladen",
+    "loadError": "Die Karte konnte nicht geladen werden.",
+    "keyboard": "Orte auf der Karte. Mit den Pfeiltasten wechseln Sie zwischen ihnen, mit der Eingabetaste wählen Sie einen aus, mit Escape heben Sie die Auswahl auf.",
+    "search": "Orte suchen",
+    "inView": "{shown} von {total} Orten sichtbar",
+    "matches": "{shown} von {total} Orten passen",
+    "noneInView": "Keine Orte sichtbar. Zoomen Sie heraus oder suchen Sie.",
+    "noMatches": "Kein Ort passt.",
+    "zoomIn": "Hineinzoomen",
+    "back": "Zurück zur Liste",
+    "showMore": "Mehr anzeigen",
+    "clusterPartial": "Diese Liste zeigt nur einige der Orte. Zoomen Sie hinein, um alle zu sehen.",
+    "chosen": "{label} ausgewählt",
+    "inClusters": "und {count} weitere in Gruppen: Zoomen Sie hinein",
+    "nothingOn": "Nichts ist eingeschaltet.",
+    "noneInArea": "Keine Orte in diesem Bereich.",
+    "noLongerReported": "Nicht mehr gemeldet",
+    "groupHere": "{count} Orte hier",
+    "zoomed": "Auf {count} Orte gezoomt",
+    "zoomTo": "Zoomen Sie hinein, um {layer} zu sehen",
+    "perLayer": "Orte pro Ebene",
+    "showPlaces": "{count} Orte anzeigen"
+  },
+  "controls": {
+    "zoomIn": "Hineinzoomen",
+    "zoomOut": "Herauszoomen",
+    "attribution": "Quellenangaben ein- oder ausblenden"
+  },
+  "detail": {
+    "belongsTo": "Gehört zu {dataset}, {distribution}",
+    "kind": "Art",
+    "id": "Kennung",
+    "actions": "Diesen Ort öffnen",
+    "api": "Datensatz in der API öffnen",
+    "catalog": "Diese Distribution im Katalog öffnen",
+    "dataset": "Den Datensatz im Katalog öffnen",
+    "area": "Diese {count} Orte in {tool} öffnen"
+  },
+  "search": {
+    "label": "Orte in der Ansicht suchen",
+    "placeholder": "Orte in der Ansicht suchen",
+    "none": "Kein Ort in der Ansicht passt.",
+    "count": "{count} in der Ansicht",
+    "results": "Passende Orte"
+  },
+  "live": {
+    "status": "{count} Fahrzeuge auf {layer}, aktualisiert {time}",
+    "statusOne": "1 Fahrzeug auf {layer}, aktualisiert {time}",
+    "waiting": "Positionen von {layer} werden gelesen …",
+    "failed": "Die Positionen von {layer} konnten nicht gelesen werden, die letzten bleiben erhalten: {address}",
+    "tooBig": "Der Feed von {layer} ist zu groß, um im Browser gelesen zu werden: {address}",
+    "unreadable": "Der Feed von {layer} ist kein Fahrzeug-Feed, den diese Karte liest: {address}",
+    "readNow": "Jetzt lesen",
+    "justNow": "gerade eben",
+    "secondsAgo": "vor {seconds} s",
+    "minutesAgo": "vor {minutes} min"
+  }
+}

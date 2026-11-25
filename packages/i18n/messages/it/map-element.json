@@ -1,0 +1,93 @@
+{
+  "rail": {
+    "title": "Dataset",
+    "hide": "Nascondi",
+    "search": "Cerca dataset",
+    "loading": "Caricamento dei dataset…",
+    "failed": "Non è stato possibile caricare i dataset.",
+    "retry": "Riprova",
+    "noMatch": "Nessun dataset corrisponde.",
+    "shown": "{active} di {total} mostrati sulla mappa",
+    "tooMany": "Si possono mostrare al massimo {max} livelli alla volta. Disattivane prima uno.",
+    "live": "In diretta",
+    "liveFeeds": "Flussi in diretta di {dataset}",
+    "opener": "Dataset ({count})",
+    "toggleLive": "{title}, posizioni in diretta"
+  },
+  "categories": {
+    "mobility": "Mobilità",
+    "tourism": "Turismo",
+    "environment": "Ambiente",
+    "agriculture": "Agricoltura",
+    "municipality": "Comuni"
+  },
+  "notes": {
+    "noWebgl": "La mappa richiede WebGL. I dataset restano elencati nel pannello.",
+    "noBaseMap": "Non è stato possibile caricare la mappa di base; i dataset sono disegnati senza.",
+    "zoomNote": "Ingrandisci per vedere {layer}.",
+    "nothingOn": "Attiva un dataset per vederlo sulla mappa.",
+    "layerFailed": "Non è stato possibile caricare {layer}."
+  },
+  "view": {
+    "map": "Mappa",
+    "list": "Luoghi",
+    "cluster": "{count} luoghi",
+    "close": "Chiudi i dettagli",
+    "loading": "Caricamento della mappa",
+    "loadError": "Non è stato possibile caricare la mappa.",
+    "keyboard": "Luoghi sulla mappa. Usa le frecce per spostarti tra di essi, Invio per sceglierne uno, Esc per deselezionare.",
+    "search": "Cerca luoghi",
+    "inView": "{shown} di {total} luoghi in vista",
+    "matches": "{shown} di {total} luoghi corrispondono",
+    "noneInView": "Nessun luogo in vista. Riduci lo zoom o cerca.",
+    "noMatches": "Nessun luogo corrisponde.",
+    "zoomIn": "Ingrandisci",
+    "back": "Torna all’elenco",
+    "showMore": "Mostra altri",
+    "clusterPartial": "Questo elenco mostra solo alcuni luoghi. Ingrandisci per vederli tutti.",
+    "chosen": "{label} selezionato",
+    "inClusters": "e altri {count} in gruppi: ingrandisci",
+    "nothingOn": "Nessun livello è attivo.",
+    "noneInArea": "Nessun luogo in quest’area.",
+    "noLongerReported": "Non più segnalato",
+    "groupHere": "{count} luoghi qui",
+    "zoomed": "Ingrandito su {count} luoghi",
+    "zoomTo": "Ingrandisci per vedere {layer}",
+    "perLayer": "Luoghi per livello",
+    "showPlaces": "Mostra {count} luoghi"
+  },
+  "controls": {
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "attribution": "Mostra o nascondi le attribuzioni"
+  },
+  "detail": {
+    "belongsTo": "Appartiene a {dataset}, {distribution}",
+    "kind": "Tipo",
+    "id": "Identificativo",
+    "actions": "Apri questo luogo",
+    "api": "Apri il record nell’API",
+    "catalog": "Apri questa distribuzione nel catalogo",
+    "dataset": "Apri il dataset nel catalogo",
+    "area": "Apri questi {count} luoghi in {tool}"
+  },
+  "search": {
+    "label": "Cerca luoghi in vista",
+    "placeholder": "Cerca luoghi in vista",
+    "none": "Nessun luogo in vista corrisponde.",
+    "count": "{count} in vista",
+    "results": "Luoghi corrispondenti"
+  },
+  "live": {
+    "status": "{count} veicoli su {layer}, aggiornati {time}",
+    "statusOne": "1 veicolo su {layer}, aggiornato {time}",
+    "waiting": "Lettura delle posizioni di {layer}…",
+    "failed": "Non è stato possibile leggere le posizioni di {layer}; restano le ultime: {address}",
+    "tooBig": "Il flusso di {layer} è troppo grande per essere letto in un browser: {address}",
+    "unreadable": "Il flusso di {layer} non è un flusso di veicoli che questa mappa legge: {address}",
+    "readNow": "Leggi ora",
+    "justNow": "proprio ora",
+    "secondsAgo": "{seconds} s fa",
+    "minutesAgo": "{minutes} min fa"
+  }
+}

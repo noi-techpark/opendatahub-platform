@@ -211,3 +211,26 @@ function traceTemplateProblem(
   }
   return undefined
 }
+
+const sha384 = /^sha384-[A-Za-z0-9+/]{64}$/
+
+/** A Subresource Integrity hash of one file: SHA-384 in base64, which is what the console pins. */
+export function integrityField(
+  value: unknown,
+  key: string,
+  issues: ConfigIssue[],
+): string {
+  const given = text(value)
+  if (given === undefined) {
+    issues.push({ key, problem: 'missing' })
+    return ''
+  }
+  if (!sha384.test(given)) {
+    issues.push({
+      key,
+      problem: `"${given}" is not a SHA-384 integrity hash (sha384- and 64 base64 characters)`,
+    })
+    return ''
+  }
+  return given
+}

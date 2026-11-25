@@ -61,7 +61,7 @@ export interface CspOptions {
 export function contentSecurityPolicy(
   config: Pick<
     AppConfig,
-    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl'
+    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl' | 'mapElement'
   >,
   options: CspOptions = {},
 ): string {
@@ -90,9 +90,12 @@ export function contentSecurityPolicy(
     ...(map ? ['blob:'] : []),
     ...new Set([...mapOrigins, ...imgOrigins]),
   ]
+  const scriptOrigin = config.mapElement
+    ? ` ${originOf(config.mapElement.url)}`
+    : ''
   return [
     "default-src 'self'",
-    "script-src 'self'",
+    `script-src 'self'${scriptOrigin}`,
     `style-src 'self'${options.styleNonce ? " 'nonce-$request_id'" : ''}`,
     `connect-src ${connect.join(' ')}`,
     `img-src ${img.join(' ')}`,
@@ -109,7 +112,7 @@ export function contentSecurityPolicy(
 export function cspInclude(
   config: Pick<
     AppConfig,
-    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl'
+    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl' | 'mapElement'
   >,
   options: CspOptions = {},
 ): string {

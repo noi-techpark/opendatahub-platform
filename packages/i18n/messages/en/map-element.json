@@ -1,0 +1,93 @@
+{
+  "rail": {
+    "title": "Datasets",
+    "hide": "Hide",
+    "search": "Search datasets",
+    "loading": "Loading datasets…",
+    "failed": "The datasets could not be loaded.",
+    "retry": "Try again",
+    "noMatch": "No dataset matches.",
+    "shown": "{active} of {total} shown on the map",
+    "tooMany": "Up to {max} layers can be shown at once. Switch one off first.",
+    "live": "Live",
+    "liveFeeds": "Live feeds of {dataset}",
+    "opener": "Datasets ({count})",
+    "toggleLive": "{title}, live positions"
+  },
+  "categories": {
+    "mobility": "Mobility",
+    "tourism": "Tourism",
+    "environment": "Environment",
+    "agriculture": "Agriculture",
+    "municipality": "Municipality"
+  },
+  "notes": {
+    "noWebgl": "The map needs WebGL. The datasets are still listed in the rail.",
+    "noBaseMap": "The base map could not be loaded; datasets are drawn without it.",
+    "zoomNote": "Zoom in to see {layer}.",
+    "nothingOn": "Switch a dataset on to see it on the map.",
+    "layerFailed": "{layer} could not be loaded."
+  },
+  "view": {
+    "map": "Map",
+    "list": "Places",
+    "cluster": "{count} places",
+    "close": "Close details",
+    "loading": "Loading map",
+    "loadError": "The map could not be loaded.",
+    "keyboard": "Places on the map. Use the arrow keys to move between them, Enter to choose, Escape to clear.",
+    "search": "Search places",
+    "inView": "{shown} of {total} places in view",
+    "matches": "{shown} of {total} places match",
+    "noneInView": "No places in view. Zoom out or search.",
+    "noMatches": "No place matches.",
+    "zoomIn": "Zoom in",
+    "back": "Back to the list",
+    "showMore": "Show more",
+    "clusterPartial": "This list shows only some of the places. Zoom in to see them all.",
+    "chosen": "{label} selected",
+    "inClusters": "and {count} more in clusters: zoom in",
+    "nothingOn": "Nothing is switched on.",
+    "noneInArea": "No places in this area.",
+    "noLongerReported": "No longer reported",
+    "groupHere": "{count} places here",
+    "zoomed": "Zoomed to {count} places",
+    "zoomTo": "Zoom in to see {layer}",
+    "perLayer": "Places per layer",
+    "showPlaces": "Show {count} places"
+  },
+  "controls": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "attribution": "Toggle attribution"
+  },
+  "detail": {
+    "belongsTo": "Belongs to {dataset}, {distribution}",
+    "kind": "Kind",
+    "id": "Identifier",
+    "actions": "Open this place",
+    "api": "Open the record in the API",
+    "catalog": "Open this distribution in the catalog",
+    "dataset": "Open the dataset in the catalog",
+    "area": "Open these {count} places in {tool}"
+  },
+  "search": {
+    "label": "Search places in view",
+    "placeholder": "Search places in view",
+    "none": "No place in view matches.",
+    "count": "{count} in view",
+    "results": "Matching places"
+  },
+  "live": {
+    "status": "{count} vehicles on {layer}, updated {time}",
+    "statusOne": "1 vehicle on {layer}, updated {time}",
+    "waiting": "Reading the positions of {layer}…",
+    "failed": "The positions of {layer} could not be read, the last ones are kept: {address}",
+    "tooBig": "The feed of {layer} is too big to read in a browser: {address}",
+    "unreadable": "The feed of {layer} is not a vehicle feed this map reads: {address}",
+    "readNow": "Read now",
+    "justNow": "just now",
+    "secondsAgo": "{seconds} s ago",
+    "minutesAgo": "{minutes} min ago"
+  }
+}

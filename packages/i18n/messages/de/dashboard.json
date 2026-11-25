@@ -130,7 +130,8 @@
     "revokedTitle": "Sie haben keinen Zugriff mehr auf dieses Widget",
     "revokedBody": "{title} benötigt die Rolle {role}. Ihr Zugriff wurde nach dem Hinzufügen geändert; das Widget behält seinen Platz, zeigt aber keine Daten.",
     "requestAccess": "Zugriff anfordern",
-    "requestSubject": "Zugriff auf das Widget {title}"
+    "requestSubject": "Zugriff auf das Widget {title}",
+    "unavailable": "Diese Karte ist in dieser Umgebung nicht verfügbar. Sie bleibt mit ihren Optionen auf Ihrem Dashboard, bis Sie sie entfernen."
   },
   "widgets": {
     "tools": {
@@ -155,7 +156,7 @@
     },
     "map": {
       "title": "Karte mit Datensatzleiste",
-      "description": "Eine Karte mit einer Leiste, um die geografischen Datensätze des Katalogs ein- und auszuschalten."
+      "description": "Eine Karte mit einer Leiste, um die geografischen Datensätze des Katalogs und Live-Fahrzeugdaten ein- und auszuschalten."
     },
     "chart": {
       "title": "Zeitreihendiagramm",
@@ -250,6 +251,24 @@
       "text": {
         "label": "Text",
         "hint": "Reiner Text, so angezeigt wie geschrieben; keine Formatierung und keine Links. Bis zu 600 Zeichen."
+      },
+      "detail": {
+        "label": "Details eines Ortes",
+        "hint": "Bereich öffnet die Details über der Karte; Keine überlässt sie der Seite."
+      },
+      "tools": {
+        "label": "In den Details angebotene Werkzeuge",
+        "hint": "Kennungen der Werkzeuge; leer bietet jedes passende an."
+      },
+      "cluster": {
+        "label": "Gruppen mehrerer Datensätze"
+      },
+      "marker": {
+        "label": "Markierung"
+      },
+      "attribution": {
+        "label": "Kartennachweis",
+        "hint": "Der Nachweis von OpenStreetMap wird immer angezeigt."
       }
     },
     "values": {
@@ -295,6 +314,26 @@
         "min": "Minimum",
         "max": "Maximum",
         "sum": "Summe"
+      },
+      "detail": {
+        "panel": "Bereich",
+        "none": "Keine"
+      },
+      "cluster": {
+        "none": "Automatisch",
+        "merged": "Eine Stecknadel mit Bändern",
+        "per-layer": "Eine je Datensatz",
+        "per-layer-hide": "Eine je Datensatz, die kleinere verborgen"
+      },
+      "marker": {
+        "pin": "Stecknadel",
+        "compact": "Kompakt",
+        "dot": "Punkt"
+      },
+      "attribution": {
+        "auto": "Zuerst offen, dann eingeklappt",
+        "full": "Immer offen",
+        "compact": "Eingeklappt"
       }
     }
   },

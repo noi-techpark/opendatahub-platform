@@ -15,6 +15,8 @@ export const envNames = {
   mapStyleUrl: 'OPENDATAHUB_MAP_STYLE_URL',
   databrowserUrl: 'OPENDATAHUB_DATABROWSER_URL',
   analyticsUrl: 'OPENDATAHUB_ANALYTICS_URL',
+  mapElementUrl: 'OPENDATAHUB_MAP_ELEMENT_URL',
+  mapElementIntegrity: 'OPENDATAHUB_MAP_ELEMENT_INTEGRITY',
   traceUrlTemplate: 'OPENDATAHUB_TRACE_URL_TEMPLATE',
 } as const
 
@@ -41,6 +43,8 @@ export function rawConfigFromEnv(env: Env): RawConfig {
     mapStyleUrl: value('mapStyleUrl'),
     databrowserUrl: value('databrowserUrl'),
     analyticsUrl: value('analyticsUrl'),
+    mapElementUrl: value('mapElementUrl'),
+    mapElementIntegrity: value('mapElementIntegrity'),
     traceUrlTemplate: value('traceUrlTemplate'),
   }
 }
