@@ -66,6 +66,7 @@ describe('loadWidget', () => {
     const first = loadWidget(widget)
     expect(loadWidget(widget)).toBe(first)
     expect(scripts).toHaveLength(1)
+    customElements.define(widget.tag, class extends HTMLElement {})
     scripts[0]!.dispatchEvent(new Event('load'))
     await expect(first).resolves.toBeUndefined()
   })
@@ -84,8 +85,26 @@ describe('loadWidget', () => {
     await failed.catch(() => undefined)
     const retried = loadWidget(widget)
     expect(scripts).toHaveLength(2)
+    customElements.define(widget.tag, class extends HTMLElement {})
     scripts[1]!.dispatchEvent(new Event('load'))
     await expect(retried).resolves.toBeUndefined()
+  })
+
+  it('rejects a file that loaded but defined no element, and says a retry cannot help', async () => {
+    const widget = entry()
+    const loading = loadWidget(widget)
+    scripts[0]!.dispatchEvent(new Event('load'))
+    const error = await loading.catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(WidgetLoadError)
+    expect((error as WidgetLoadError).retryable).toBe(false)
+    expect(scripts[0]!.isConnected).toBe(false)
+  })
+
+  it('marks a failure of the network or the hash as retryable', async () => {
+    const loading = loadWidget(entry())
+    scripts[0]!.dispatchEvent(new Event('error'))
+    const error = await loading.catch((e: unknown) => e)
+    expect((error as WidgetLoadError).retryable).toBe(true)
   })
 
   it('adds no script for an element that is already defined', async () => {

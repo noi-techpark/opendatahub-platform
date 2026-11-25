@@ -20,13 +20,21 @@ export function scriptFor(manifest: WebcomponentManifest): HTMLScriptElement {
 
 export class WidgetLoadError extends Error {
   readonly tag: string
+  /**
+   * False when the file ran but defined no element: a module that has been evaluated is not
+   * evaluated again by the same document, so only a reload can help.
+   */
+  readonly retryable: boolean
 
-  constructor(tag: string) {
+  constructor(tag: string, retryable = true) {
     super(
-      `${tag} could not be loaded: the file is unreachable or does not match its integrity hash.`,
+      retryable
+        ? `${tag} could not be loaded: the file is unreachable or does not match its integrity hash.`
+        : `${tag} was loaded but did not define its element.`,
     )
     this.name = 'WidgetLoadError'
     this.tag = tag
+    this.retryable = retryable
   }
 }
 
@@ -37,7 +45,10 @@ export function loadWidget(manifest: WebcomponentManifest): Promise<void> {
   if (pending) return pending
   const promise = new Promise<void>((resolve, reject) => {
     const script = scriptFor(manifest)
-    script.addEventListener('load', () => resolve())
+    script.addEventListener('load', () => {
+      if (customElements.get(manifest.tag)) resolve()
+      else reject(new WidgetLoadError(manifest.tag, false))
+    })
     script.addEventListener('error', () => {
       script.remove()
       reject(new WidgetLoadError(manifest.tag))

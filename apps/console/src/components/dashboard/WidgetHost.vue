@@ -7,7 +7,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
 import { useAppContext } from '../../context.ts'
-import { loadWidget } from '../../dashboard/loader.ts'
+import { loadWidget, WidgetLoadError } from '../../dashboard/loader.ts'
 import { hasAccess, manifestById } from '../../dashboard/manifests.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
 import { linkClass } from '../../ui/classes.ts'
@@ -37,6 +37,8 @@ const access = computed<'pending' | 'granted' | 'denied'>(() => {
 const allowed = computed(() => !!manifest.value && access.value === 'granted')
 const host = ref<HTMLElement>()
 const state = ref<'loading' | 'ready' | 'error'>('loading')
+// A file that ran without defining its element is not run again by this document.
+const retryable = ref(true)
 let element: Element | undefined
 
 const configFor = () => ({
@@ -51,7 +53,8 @@ async function mountElement() {
   state.value = 'loading'
   try {
     await loadWidget(current)
-  } catch {
+  } catch (error) {
+    retryable.value = !(error instanceof WidgetLoadError) || error.retryable
     state.value = 'error'
     return
   }
@@ -79,6 +82,8 @@ watch(
 )
 
 watch(environment.lang, (lang) => element?.setAttribute('lang', lang))
+
+const reloadPage = () => window.location.reload()
 
 onBeforeUnmount(() => element?.remove())
 
@@ -146,10 +151,17 @@ const requestHref = computed(() =>
     >
       <p class="text-body font-bold">{{ t('dashboard.host.failedTitle') }}</p>
       <p class="text-body-sm text-ink-muted">
-        {{ t('dashboard.host.failedBody') }}
+        {{
+          retryable
+            ? t('dashboard.host.failedBody')
+            : t('dashboard.host.undefinedBody')
+        }}
       </p>
-      <Button size="sm" @click="mountElement">{{
+      <Button v-if="retryable" size="sm" @click="mountElement">{{
         t('dashboard.host.retry')
+      }}</Button>
+      <Button v-else size="sm" @click="reloadPage">{{
+        t('dashboard.host.reload')
       }}</Button>
     </div>
   </div>

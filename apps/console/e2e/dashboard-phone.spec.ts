@@ -260,7 +260,7 @@ test.describe('the dashboard on a phone', () => {
     // A document of another schema is not overwritten by accident.
     await page.request.put(dashboard, {
       headers: { Authorization: token },
-      data: { schema: 9, widgets: [] },
+      data: { schema: 1, widgets: 'damaged' },
     })
     await page.reload()
     await expect(

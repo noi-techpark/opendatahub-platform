@@ -32,7 +32,12 @@ const overview = useOverview()
 const environment = useWidgetEnvironment()
 const dash = useDashboard({
   iam,
-  defaults: () => defaultWidgets({ newcomer: overview.isNewcomer.value }),
+  defaults: () =>
+    defaultWidgets({
+      newcomer: overview.isNewcomer.value,
+      tools: overview.tools.value.length,
+    }),
+  context: () => ({ tools: overview.tools.value.length }),
 })
 
 const catalogueOpen = ref(false)
@@ -64,7 +69,8 @@ function say(text: string) {
 const settled = computed(
   () =>
     overview.signedIn.value &&
-    (overview.accessReady.value || overview.failed.value),
+    (overview.accessReady.value || overview.failed.value) &&
+    (overview.toolsReady.value || overview.failed.value),
 )
 let started = false
 watch(
@@ -225,6 +231,7 @@ watch(
 
       <SaveNotices
         :failure="dash.failure"
+        :over="dash.over"
         @reload="reload"
         @keep-mine="dash.keepMine()"
         @retry="save"
@@ -255,6 +262,14 @@ watch(
         <Button size="sm" class="mt-3" @click="dash.startFromDefault()">{{
           t('dashboard.page.startAgain')
         }}</Button>
+      </Alert>
+
+      <Alert
+        v-else-if="dash.status === 'unsupported'"
+        tone="warning"
+        :title="t('dashboard.page.unsupported')"
+      >
+        {{ t('dashboard.page.unsupportedBody') }}
       </Alert>
 
       <EmptyState v-else-if="dash.isEmpty">

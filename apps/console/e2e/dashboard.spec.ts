@@ -82,19 +82,29 @@ test.describe('the customisable dashboard', () => {
     browser,
   }) => {
     await open(page)
-    const left = async (p: Page, name: string) =>
-      (await frame(p, name).boundingBox())!.x
-    expect(await left(page, 'Your access')).toBeLessThan(
-      await left(page, 'Tokens'),
-    )
+    // Reading order: higher first, then further left.
+    const place = async (p: Page, name: string) => {
+      const box = (await frame(p, name).boundingBox())!
+      return Math.round(box.y / 10) * 1000 + box.x
+    }
+    await expect
+      .poll(
+        async () =>
+          (await place(page, 'Your access')) < (await place(page, 'Tokens')),
+      )
+      .toBe(true)
     const other = await browser.newContext()
     try {
       const editor = await other.newPage()
       await signInAs(editor, 'editor')
       await expect(frame(editor, 'Tokens')).toBeVisible()
-      expect(await left(editor, 'Tokens')).toBeLessThan(
-        await left(editor, 'Your access'),
-      )
+      await expect
+        .poll(
+          async () =>
+            (await place(editor, 'Tokens')) <
+            (await place(editor, 'Your access')),
+        )
+        .toBe(true)
     } finally {
       await other.close()
     }
@@ -235,6 +245,58 @@ test.describe('the customisable dashboard', () => {
       .poll(async () => (await target.boundingBox())!.x)
       .toBeGreaterThan(before.x + 150)
     await expect(toolbar(page)).toContainText('You have unsaved changes.')
+  })
+
+  test('keeps the layout and never overlaps widgets when the width changes or editing starts at a breakpoint edge', async ({
+    page,
+  }) => {
+    await stubTimeseriesApi(page)
+    const frames = () =>
+      page.getByRole('main').locator('.vgl-item:has(section)')
+    const intersecting = async () => {
+      const boxes = await frames().evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect()),
+      )
+      const pairs: number[][] = []
+      boxes.forEach((a, i) =>
+        boxes.slice(i + 1).forEach((b, j) => {
+          const apart =
+            a.right <= b.left + 1 ||
+            b.right <= a.left + 1 ||
+            a.bottom <= b.top + 1 ||
+            b.bottom <= a.top + 1
+          if (!apart) pairs.push([i, i + 1 + j])
+        }),
+      )
+      return pairs
+    }
+    const breakpoint = () =>
+      page.locator('[data-breakpoint]').first().getAttribute('data-breakpoint')
+
+    // 1244 px leaves the grid 900 px wide in view mode, the edge of the wide layout.
+    await page.setViewportSize({ width: 1244, height: 900 })
+    await open(page)
+    await expect(frame(page, 'Tokens')).toBeVisible()
+    const before = await breakpoint()
+    await customise(page)
+    await expect(toolbar(page)).toBeVisible()
+    await expect
+      .poll(breakpoint, 'editing does not change the layout')
+      .toBe(before)
+    await expect.poll(intersecting).toEqual([])
+
+    for (const width of [1100, 900, 1280, 1244]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expect.poll(intersecting, `width ${width}`).toEqual([])
+      await expect(frames().first()).toBeVisible()
+      const widths = await frames().evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().width),
+      )
+      expect(
+        Math.min(...widths),
+        `no frame collapsed at ${width}`,
+      ).toBeGreaterThan(100)
+    }
   })
 
   test('asks before leaving with unsaved changes', async ({ page }) => {
@@ -462,14 +524,30 @@ test.describe('the customisable dashboard', () => {
     await forgetDashboard(page, token)
   })
 
-  test('does not overwrite a dashboard it cannot read', async ({ page }) => {
+  test('shows a dashboard of another schema read-only, and offers to start again from one that is damaged', async ({
+    page,
+  }) => {
     const bearer = await open(page)
     const token = await bearer
-    const put = await page.request.put(
-      'http://account.localhost:8800/v1/me/data/console.dashboard',
-      { headers: { Authorization: token }, data: { schema: 9, widgets: [] } },
-    )
-    expect(put.ok()).toBe(true)
+    const dashboard =
+      'http://account.localhost:8800/v1/me/data/console.dashboard'
+    const put = (data: unknown) =>
+      page.request.put(dashboard, { headers: { Authorization: token }, data })
+
+    expect((await put({ schema: 9, widgets: [] })).ok()).toBe(true)
+    await page.reload()
+    await expect(
+      page.getByText('made by a newer version of the console'),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Start from the standard dashboard' }),
+    ).toHaveCount(0)
+    await shot(page, 'unsupported-1280')
+    expect((await storedDashboard(page, token))!.doc).toMatchObject({
+      schema: 9,
+    })
+
+    expect((await put({ schema: 1, widgets: 'damaged' })).ok()).toBe(true)
     await page.reload()
     await expect(
       page.getByText('Your saved dashboard cannot be read'),

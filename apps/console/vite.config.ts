@@ -9,9 +9,19 @@ import { defineConfig, type Plugin } from 'vite'
 function withoutInjectedGridStyle(): Plugin {
   const injection =
     /^\(function\(\)\{"use strict";try\{if\(typeof document<"u"\)\{var e=document\.createElement\("style"\);.*?document\.head\.appendChild\(e\)\}\}catch\(r\)\{console\.error\("vite-plugin-css-injected-by-js",r\)\}\}\)\(\);/s
+  let stripped = false
   return {
     name: 'without-injected-grid-style',
+    apply: 'build',
     enforce: 'pre',
+    buildEnd() {
+      // A library that moved its entry file would pass every check above by never being seen.
+      if (!stripped) {
+        throw new Error(
+          'The grid-layout-plus entry was never transformed: update vite.config.ts, or its injected stylesheet is back.',
+        )
+      }
+    },
     transform(code, id) {
       if (!/grid-layout-plus\/es\/index\.mjs$/.test(id)) return
       if (!injection.test(code)) {
@@ -19,6 +29,7 @@ function withoutInjectedGridStyle(): Plugin {
           'grid-layout-plus no longer starts with its injected stylesheet: update vite.config.ts and src/assets/grid-layout.css.',
         )
       }
+      stripped = true
       return { code: code.replace(injection, ''), map: null }
     },
   }

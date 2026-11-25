@@ -3,6 +3,7 @@ import catalogue from './catalogue.generated.json'
 import type { Hints } from './layout.ts'
 import type {
   ConsoleManifest,
+  LayoutContext,
   Holder,
   WebcomponentManifest,
   WidgetCategory,
@@ -10,6 +11,10 @@ import type {
 } from './types.ts'
 
 const noOptions: WidgetSchema = { type: 'object', properties: {} }
+
+/** Grid rows that hold `rows` stacked tool cards under the frame's header, at 72 px a row and 16 px between rows. */
+const cellsFor = (rows: number) =>
+  Math.max(3, Math.ceil((36 + 24 + rows * 162 + 16) / 88))
 
 /** Widgets the console draws itself: they need the session or the console's own data, so they are Vue components. */
 export const consoleManifests: ConsoleManifest[] = [
@@ -19,9 +24,13 @@ export const consoleManifests: ConsoleManifest[] = [
     title: 'My tools',
     description: 'Links to the tools you may open.',
     category: 'account',
-    defaultSize: { w: 12, h: 3 },
+    defaultSize: { w: 8, h: 3 },
     minSize: { w: 4, h: 3 },
-    narrow: { md: { h: 5 }, xs: { h: 7 } },
+    // Its cards stack where the grid is narrow, so the frame is as tall as they are.
+    narrowFor: ({ tools }) => ({
+      md: { h: cellsFor(Math.ceil(tools / 2)) },
+      xs: { h: cellsFor(tools) },
+    }),
     options: noOptions,
   },
   {
@@ -110,17 +119,17 @@ export const offeredTo = (
 export function hintsOf(
   widgets: { id: string; type: string }[],
   lookup: (id: string) => WidgetManifest | undefined = manifestById,
+  context: LayoutContext = { tools: 3 },
 ): Hints {
   return Object.fromEntries(
     widgets.map(({ id, type }) => {
       const manifest = lookup(type)
+      const narrow =
+        (manifest?.source === 'console' && manifest.narrowFor?.(context)) ||
+        manifest?.narrow
       return [
         id,
-        {
-          minW: manifest?.minSize.w ?? 1,
-          md: manifest?.narrow?.md,
-          xs: manifest?.narrow?.xs,
-        },
+        { minW: manifest?.minSize.w ?? 1, md: narrow?.md, xs: narrow?.xs },
       ]
     }),
   )

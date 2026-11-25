@@ -101,8 +101,15 @@ export interface WebcomponentManifest extends ManifestBase {
   integrity: string
 }
 
+/** What the layout of some widgets depends on besides the widget: here, how many tools the person has. */
+export interface LayoutContext {
+  tools: number
+}
+
 export interface ConsoleManifest extends ManifestBase {
   source: 'console'
+  /** `narrow` computed from the context, for a widget whose content decides its height. */
+  narrowFor?: (context: LayoutContext) => NonNullable<ManifestBase['narrow']>
 }
 
 export type WidgetManifest = WebcomponentManifest | ConsoleManifest

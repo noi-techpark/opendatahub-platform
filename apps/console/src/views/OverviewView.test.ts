@@ -39,7 +39,7 @@ async function view(options: PluginOptions) {
   return wrapper
 }
 
-const stored = (widgets = defaultWidgets({ newcomer: false })) => ({
+const stored = (widgets = defaultWidgets({ newcomer: false, tools: 3 })) => ({
   data: JSON.parse(JSON.stringify(serialize(widgets, []))),
   version: '"3"',
 })
@@ -150,7 +150,7 @@ describe('OverviewView as the dashboard', () => {
 
 describe('OverviewView with a saved dashboard', () => {
   it('shows what was saved and not the standard notice', async () => {
-    const widgets = defaultWidgets({ newcomer: false }).slice(0, 2)
+    const widgets = defaultWidgets({ newcomer: false, tools: 3 }).slice(0, 2)
     const wrapper = await view({
       signedIn: true,
       iam: fakeIam({ getData: vi.fn(async () => stored(widgets)) }),
@@ -176,8 +176,23 @@ describe('OverviewView with a saved dashboard', () => {
       })),
     })
     const wrapper = await view({ signedIn: true, iam })
-    expect(wrapper.text()).toContain('Your saved dashboard cannot be read')
+    expect(wrapper.text()).toContain('made by a newer version of the console')
+    expect(wrapper.text()).not.toContain('Start from the standard dashboard')
     expect(iam.putData).not.toHaveBeenCalled()
+  })
+
+  it('offers to start again from a document that is damaged, not from one of another schema', async () => {
+    const wrapper = await view({
+      signedIn: true,
+      iam: fakeIam({
+        getData: vi.fn(async () => ({
+          data: { widgets: 'x' },
+          version: '"1"',
+        })),
+      }),
+    })
+    expect(wrapper.text()).toContain('Your saved dashboard cannot be read')
+    expect(wrapper.text()).toContain('Start from the standard dashboard')
   })
 
   it('reports a failed read with a way to try again', async () => {

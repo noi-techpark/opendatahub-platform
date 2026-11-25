@@ -126,11 +126,11 @@ describe('parseDocument', () => {
     expect(new Set(out.widgets.map((entry) => entry.id)).size).toBe(2)
   })
 
-  it('stops at the widget limit', () => {
+  it('keeps every widget of a document over the limit, so nothing is lost silently', () => {
     const many = Array.from({ length: MAX_WIDGETS + 5 }, (_, i) =>
       widget(`w${i}`),
     )
-    expect(parsed(doc(many)).widgets).toHaveLength(MAX_WIDGETS)
+    expect(parsed(doc(many)).widgets).toHaveLength(MAX_WIDGETS + 5)
   })
 
   it('places a widget that has no cells by its default size and clamps wild ones', () => {
@@ -196,6 +196,72 @@ describe('parseDocument', () => {
       at: 'x',
     })
     expect(out.widgets[1]!.pinned).toBeUndefined()
+  })
+})
+
+describe('cells nobody here computed', () => {
+  it('reads a document with absurd cells without hanging, placing those widgets again', () => {
+    const started = Date.now()
+    const out = parsed(
+      doc([
+        widget('far', { layout: { lg: cell(0, 1e12, 4, 3) } }),
+        widget('tall', { layout: { lg: cell(0, 0, 4, 1e7) } }),
+        widget('nan', { layout: { lg: { x: 0, y: 0, w: NaN, h: 3 } } }),
+        widget('ok', { layout: { lg: cell(0, 0, 6, 3) } }),
+      ]),
+    )
+    expect(Date.now() - started).toBeLessThan(1000)
+    const ok = out.widgets.find((entry) => entry.id === 'ok')!
+    expect(ok.layout.lg).toMatchObject({ x: 0, y: 0, w: 6, h: 3 })
+    for (const entry of out.widgets) {
+      expect(entry.layout.lg.y).toBeLessThan(100)
+      expect(entry.layout.lg.h).toBeLessThanOrEqual(24)
+    }
+    const others = out.widgets.filter((entry) => entry.id !== 'ok')
+    expect(others.every((entry) => entry.layout.lg.y >= 3)).toBe(true)
+  })
+
+  it('keeps a stored size inside the widget limits', () => {
+    const limited: WidgetManifest = {
+      ...links,
+      id: 'odh-limited',
+      maxSize: { w: 8, h: 5 },
+    }
+    const both = (id: string) => (id === 'odh-limited' ? limited : lookup(id))
+    const result = parseDocument(
+      doc([
+        widget('a', { type: 'odh-limited', layout: { lg: cell(0, 0, 12, 9) } }),
+        widget('b', { layout: { lg: cell(0, 10, 1, 1) } }),
+      ]),
+      both,
+    )
+    expect(result.ok && result.doc.widgets[0]!.layout.lg).toMatchObject({
+      w: 8,
+      h: 5,
+    })
+    expect(result.ok && result.doc.widgets[1]!.layout.lg).toMatchObject({
+      w: 3,
+      h: 2,
+    })
+  })
+
+  it('derives a custom layout again when one of its cells is not believable', () => {
+    const out = parsed(
+      doc(
+        [
+          widget('a', {
+            layout: {
+              lg: cell(0, 0, 6, 3),
+              md: cell(0, 1e9, 3, 3),
+              xs: cell(0, 0, 2, 3),
+            },
+          }),
+        ],
+        { custom: ['md', 'xs'] },
+      ),
+    )
+    expect(out.custom).toEqual(['xs'])
+    expect(out.widgets[0]!.layout.md.y).toBeLessThan(100)
   })
 })
 

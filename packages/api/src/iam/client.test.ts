@@ -151,7 +151,9 @@ describe('the IAM client', () => {
   })
 
   it('writes only over the version it read, or only to create', async () => {
-    const { iam, send } = client(() => Response.json({}, { headers: { ETag: '"3"' } }))
+    const { iam, send } = client(() =>
+      Response.json({}, { headers: { ETag: '"3"' } }),
+    )
     await iam.putData('console.dashboard', {}, { ifMatch: '"3"' })
     await iam.putData('console.dashboard', {}, { create: true })
     await iam.putData('console.dashboard', {})

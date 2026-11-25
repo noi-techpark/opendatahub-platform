@@ -4,7 +4,7 @@ import { breakpoints } from './types.ts'
 
 describe('defaultWidgets', () => {
   it('is the old overview first: tools, then access and tokens, then Databrowser shortcuts', () => {
-    const widgets = defaultWidgets({ newcomer: true })
+    const widgets = defaultWidgets({ newcomer: true, tools: 3 })
     expect(widgets.map((widget) => widget.type)).toEqual([
       'console.tools',
       'console.access',
@@ -15,7 +15,7 @@ describe('defaultWidgets', () => {
 
   it('puts access before the tokens for a newcomer and after them for everyone else', () => {
     const order = (newcomer: boolean) =>
-      defaultWidgets({ newcomer })
+      defaultWidgets({ newcomer, tools: 3 })
         .sort((a, b) => a.layout.lg.x - b.layout.lg.x)
         .filter((widget) => widget.layout.lg.y > 0)
         .map((widget) => widget.type)
@@ -28,19 +28,22 @@ describe('defaultWidgets', () => {
   })
 
   it('fills the wide grid without gaps or overlaps on every breakpoint', () => {
-    for (const widget of defaultWidgets({ newcomer: false })) {
+    const widgets = defaultWidgets({ newcomer: false, tools: 3 })
+    for (const widget of widgets) {
       for (const name of ['lg', 'md', 'xs'] as const) {
         const cell = widget.layout[name]
         expect(cell.x + cell.w).toBeLessThanOrEqual(breakpoints[name].cols)
       }
     }
-    const [tools, ...rest] = defaultWidgets({ newcomer: false })
-    expect(tools!.layout.lg).toMatchObject({ x: 0, y: 0, w: 12 })
-    expect(rest.every((widget) => widget.layout.lg.y === 3)).toBe(true)
+    const at = (type: string) => widgets.find((w) => w.type === type)!.layout.lg
+    expect(at('console.tools')).toMatchObject({ x: 0, y: 0, w: 8 })
+    expect(at('console.tokens')).toMatchObject({ x: 8, y: 0, w: 4 })
+    expect(at('console.access')).toMatchObject({ x: 0, y: 3, w: 4 })
+    expect(at('odh-databrowser-links')).toMatchObject({ x: 4, y: 3, w: 8 })
   })
 
   it('gives the shortcuts real tables to open and no address of its own', () => {
-    const links = defaultWidgets({ newcomer: true }).find(
+    const links = defaultWidgets({ newcomer: true, tools: 3 }).find(
       (widget) => widget.type === 'odh-databrowser-links',
     )!
     expect(links.options.buttons).toHaveLength(2)
@@ -48,7 +51,7 @@ describe('defaultWidgets', () => {
   })
 
   it('gives the tools room to stack on a phone and keeps the shortcuts readable', () => {
-    const widgets = defaultWidgets({ newcomer: false })
+    const widgets = defaultWidgets({ newcomer: false, tools: 3 })
     const tools = widgets.find((widget) => widget.type === 'console.tools')!
     const links = widgets.find(
       (widget) => widget.type === 'odh-databrowser-links',
@@ -56,6 +59,14 @@ describe('defaultWidgets', () => {
     const tokens = widgets.find((widget) => widget.type === 'console.tokens')!
     expect(tools.layout.lg.h).toBe(3)
     expect(tools.layout.xs).toMatchObject({ w: 2, h: 7 })
+    const few = defaultWidgets({ newcomer: false, tools: 1 }).find(
+      (widget) => widget.type === 'console.tools',
+    )!
+    const many = defaultWidgets({ newcomer: false, tools: 6 }).find(
+      (widget) => widget.type === 'console.tools',
+    )!
+    expect(few.layout.xs.h).toBeLessThan(tools.layout.xs.h)
+    expect(many.layout.xs.h).toBeGreaterThan(tools.layout.xs.h)
     expect(links.layout.xs.w).toBe(2)
     expect(tokens.layout.xs.w).toBe(1)
   })

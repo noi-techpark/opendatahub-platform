@@ -220,6 +220,23 @@ describe('breakpointFor', () => {
   })
 })
 
+describe('sanitize, with limits and absurd cells', () => {
+  it('leaves out a cell that is not believable and never loops over its rows', () => {
+    const out = sanitize(
+      cells({ a: [0, 1e12, 4, 3], b: [0, 0, 4, 1e7], c: [0, 0, 4, 3] }),
+      12,
+    )
+    expect(Object.keys(out)).toEqual(['c'])
+  })
+
+  it("clamps to a widget's limits", () => {
+    const out = sanitize(cells({ a: [0, 0, 1, 1] }), 12, {
+      a: { min: { w: 3, h: 2 }, max: { w: 6, h: 4 } },
+    })
+    expect(out.a).toMatchObject({ w: 3, h: 2 })
+  })
+})
+
 describe('sanitize', () => {
   it('clamps cells into the grid and resolves overlaps of a layout nobody here computed', () => {
     const out = sanitize(

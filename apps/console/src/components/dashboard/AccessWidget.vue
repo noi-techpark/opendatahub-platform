@@ -30,17 +30,11 @@ const summary = computed(() => {
 <template>
   <div class="flex h-full flex-col justify-between gap-2 p-4">
     <div>
-      <p class="text-body-sm text-ink-muted">
-        {{ t('console.overview.access.label') }}
-      </p>
-      <p
-        v-if="overview.accessReady.value"
-        class="text-body-lg text-ink-muted mt-1.5"
-      >
+      <p v-if="overview.accessReady.value" class="text-body-lg text-ink-muted">
         <strong class="text-kpi text-ink">{{ summary.kpi }}</strong>
         <template v-if="summary.count > 0"> · {{ summary.roles }}</template>
       </p>
-      <p v-else class="text-ink-muted mt-1.5" role="status">
+      <p v-else class="text-ink-muted" role="status">
         {{ t('common.loading') }}
       </p>
       <SmartLink

@@ -7,7 +7,7 @@ import { MAX_WIDGETS } from '../dashboard/types.ts'
 import type { PlacedWidget } from '../dashboard/types.ts'
 import { NAMESPACE, useDashboard } from './use-dashboard.ts'
 
-const defaults = () => defaultWidgets({ newcomer: false })
+const defaults = () => defaultWidgets({ newcomer: false, tools: 3 })
 
 const stored = (widgets: PlacedWidget[], version = '"3"'): StoredData => ({
   data: JSON.parse(JSON.stringify(serialize(widgets, []))),
@@ -60,7 +60,7 @@ describe('loading', () => {
 
   it('reports a document it cannot read instead of replacing it', async () => {
     const { dash, iam } = setup({
-      data: { schema: 9, widgets: [] },
+      data: { schema: 1, widgets: 'x' },
       version: '"1"',
     })
     await dash.load()
@@ -70,7 +70,7 @@ describe('loading', () => {
 
   it('replaces what it cannot read only when the person starts again, over the version that was read', async () => {
     const { dash, iam } = setup({
-      data: { schema: 9, widgets: [] },
+      data: { schema: 1, widgets: 'x' },
       version: '"7"',
     })
     await dash.load()
@@ -82,6 +82,19 @@ describe('loading', () => {
     expect(iam.putData).toHaveBeenCalledWith(NAMESPACE, expect.anything(), {
       ifMatch: '"7"',
     })
+  })
+
+  it('shows a document of another schema as read-only and offers no replacement', async () => {
+    const { dash, iam } = setup({
+      data: { schema: 2, widgets: [] },
+      version: '"7"',
+    })
+    await dash.load()
+    expect(dash.status).toBe('unsupported')
+    dash.startFromDefault()
+    expect(dash.status).toBe('unsupported')
+    expect(dash.editing).toBe(false)
+    expect(iam.putData).not.toHaveBeenCalled()
   })
 
   it('reports a failed read', async () => {
@@ -273,6 +286,28 @@ describe('saving', () => {
     expect(await dash.save()).toBe(false)
     expect(dash.failure).toBe('too-large')
     expect(iam.putData).not.toHaveBeenCalled()
+  })
+})
+
+describe('a document over the widget limit', () => {
+  const over = Array.from({ length: MAX_WIDGETS + 2 }, (_, i) => ({
+    ...defaults()[0]!,
+    id: `w${i}`,
+  }))
+
+  it('is read in full, and cannot be saved until it is trimmed', async () => {
+    const { dash, iam } = setup(stored(over))
+    await dash.load()
+    expect(dash.widgets).toHaveLength(MAX_WIDGETS + 2)
+    dash.startEdit()
+    dash.moveWidget('lg', 'w0', 1, 0)
+    expect(await dash.save()).toBe(false)
+    expect(dash.failure).toBe('too-many')
+    expect(dash.over).toBe(2)
+    expect(iam.putData).not.toHaveBeenCalled()
+    dash.remove('w0')
+    dash.remove('w1')
+    expect(await dash.save()).toBe(true)
   })
 })
 

@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { appPlugins, catalogAccess } from '../../../test/support.ts'
 import type { WebcomponentManifest } from '../../dashboard/types.ts'
+import { WidgetLoadError } from '../../dashboard/loader.ts'
 import WidgetHost from './WidgetHost.vue'
 
 const gated: WebcomponentManifest = {
@@ -22,7 +23,10 @@ const gated: WebcomponentManifest = {
 
 const loadWidget = vi.hoisted(() => vi.fn())
 
-vi.mock('../../dashboard/loader.ts', () => ({ loadWidget }))
+vi.mock('../../dashboard/loader.ts', async (original) => ({
+  ...(await original<typeof import('../../dashboard/loader.ts')>()),
+  loadWidget,
+}))
 vi.mock('../../dashboard/manifests.ts', async (original) => {
   const real = await original<typeof import('../../dashboard/manifests.ts')>()
   return {
@@ -89,6 +93,17 @@ describe('WidgetHost', () => {
     )
     await wrapper.get('[role="alert"] button').trigger('click')
     expect(loadWidget).toHaveBeenCalledTimes(2)
+  })
+
+  it('says a reload is needed when the file ran without defining its element, and offers no retry', async () => {
+    loadWidget.mockRejectedValueOnce(
+      new WidgetLoadError('odh-databrowser-links', false),
+    )
+    const wrapper = await host('odh-databrowser-links', true)
+    const alert = wrapper.get('[role="alert"]')
+    expect(alert.text()).toContain('Reload the page')
+    expect(alert.text()).not.toContain('Try again')
+    expect(alert.text()).toContain('cannot run it again')
   })
 
   it('draws a console widget without loading a script', async () => {

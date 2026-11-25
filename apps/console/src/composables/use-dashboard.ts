@@ -26,6 +26,7 @@ import { MAX_WIDGETS, breakpoints } from '../dashboard/types.ts'
 import type {
   Breakpoint,
   DashboardDoc,
+  LayoutContext,
   PlacedWidget,
   Pinned,
 } from '../dashboard/types.ts'
@@ -37,8 +38,9 @@ interface Snapshot {
   custom: Breakpoint[]
 }
 
-type Status = 'loading' | 'ready' | 'error' | 'unreadable'
-export type SaveFailure = 'conflict' | 'error' | 'too-large' | null
+/** `unsupported` is a document of another schema: shown as read-only, never offered for replacement. */
+type Status = 'loading' | 'ready' | 'error' | 'unreadable' | 'unsupported'
+export type SaveFailure = 'conflict' | 'error' | 'too-large' | 'too-many' | null
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
@@ -50,6 +52,8 @@ export interface DashboardDeps {
   iam: Pick<IamClient, 'getData' | 'putData'>
   /** The standard dashboard of this person, for when nothing was ever saved. */
   defaults: () => PlacedWidget[]
+  /** What the layout of some widgets depends on besides the widget. */
+  context?: () => LayoutContext
 }
 
 /**
@@ -57,7 +61,12 @@ export interface DashboardDeps {
  * and while editing a draft with an undo history. Nothing is written until `save`, and a write
  * carries the version it read, so another tab's change is a conflict, not a lost update.
  */
-export function useDashboard({ iam, defaults }: DashboardDeps) {
+export function useDashboard({
+  iam,
+  defaults,
+  context = () => ({ tools: 3 }),
+}: DashboardDeps) {
+  const hints = (list: PlacedWidget[]) => hintsOf(list, undefined, context())
   const status = ref<Status>('loading')
   const saved = ref<DashboardDoc | null>(null)
   // IAM's ETag of the namespace as last read or written; absent while nothing is stored.
@@ -87,6 +96,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
   )
   const isEmpty = computed(() => widgets.value.length === 0)
   const full = computed(() => widgets.value.length >= MAX_WIDGETS)
+  const over = computed(() => widgets.value.length - MAX_WIDGETS)
 
   async function load() {
     status.value = 'loading'
@@ -102,10 +112,11 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
         status.value = 'ready'
         return
       }
-      const parsed = parseDocument(stored.data)
+      const parsed = parseDocument(stored.data, undefined, context())
       if (!parsed.ok) {
         saved.value = emptyDocument()
-        status.value = 'unreadable'
+        status.value =
+          parsed.reason === 'unsupported' ? 'unsupported' : 'unreadable'
         return
       }
       usingDefault.value = false
@@ -164,7 +175,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
           ...(pinned ? { pinned } : {}),
         },
       ]
-      current.widgets = refreshDerived(next, current.custom, hintsOf(next))
+      current.widgets = refreshDerived(next, current.custom, hints(next))
     })
     return id
   }
@@ -175,7 +186,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
       for (const breakpoint of ['lg', ...current.custom] as Breakpoint[]) {
         rest = withCells(rest, breakpoint, compact(cellsOf(rest, breakpoint)))
       }
-      current.widgets = refreshDerived(rest, current.custom, hintsOf(rest))
+      current.widgets = refreshDerived(rest, current.custom, hints(rest))
     })
   }
 
@@ -197,7 +208,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
       current.widgets = refreshDerived(
         current.widgets,
         current.custom,
-        hintsOf(current.widgets),
+        hints(current.widgets),
       )
     })
   }
@@ -270,7 +281,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
    * save then replaces the stored document, over the version that was read.
    */
   function startFromDefault() {
-    if (!saved.value) return
+    if (!saved.value || status.value === 'unsupported') return
     status.value = 'ready'
     startEdit()
     resetToDefault()
@@ -278,6 +289,10 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
 
   async function save(): Promise<boolean> {
     if (!draft.value || !saved.value) return false
+    if (draft.value.widgets.length > MAX_WIDGETS) {
+      failure.value = 'too-many'
+      return false
+    }
     const next = serialize(draft.value.widgets, draft.value.custom)
     if (documentBytes(next) > MAX_DOCUMENT_BYTES) {
       failure.value = 'too-large'
@@ -350,6 +365,7 @@ export function useDashboard({ iam, defaults }: DashboardDeps) {
     dirty,
     isEmpty,
     full,
+    over,
     load,
     startEdit,
     cancel,

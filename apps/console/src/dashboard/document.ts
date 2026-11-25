@@ -2,10 +2,11 @@ import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { flow, refreshDerived, sanitize, withCells } from './layout.ts'
 import type { CellMap } from './layout.ts'
-import { breakpointOrder, breakpoints, MAX_WIDGETS } from './types.ts'
+import { breakpointOrder, breakpoints } from './types.ts'
 import type {
   Breakpoint,
   Cell,
+  LayoutContext,
   DashboardDoc,
   PlacedWidget,
   Pinned,
@@ -93,6 +94,7 @@ const defaultSize = (type: string, lookup: Lookup): Size =>
 export function parseDocument(
   raw: unknown,
   lookup: Lookup = manifestById,
+  context?: LayoutContext,
 ): ParsedDocument {
   if (!isObject(raw) || !Array.isArray(raw.widgets)) {
     return { ok: false, reason: 'malformed' }
@@ -100,7 +102,6 @@ export function parseDocument(
   if (raw.schema !== 1) return { ok: false, reason: 'unsupported' }
   const seen = new Set<string>()
   const drafts = raw.widgets
-    .slice(0, MAX_WIDGETS)
     .map((entry, index) => draftOf(entry, index, seen, lookup))
     .filter((draft): draft is Draft => draft !== undefined)
   const custom = (Array.isArray(raw.custom) ? raw.custom : []).filter(
@@ -111,15 +112,33 @@ export function parseDocument(
   const sizes = Object.fromEntries(
     drafts.map((draft) => [draft.id, defaultSize(draft.type, lookup)]),
   )
+  const limits = Object.fromEntries(
+    drafts.map((draft) => {
+      const manifest = lookup(draft.type)
+      return [
+        draft.id,
+        { min: manifest?.minSize ?? { w: 1, h: 1 }, max: manifest?.maxSize },
+      ]
+    }),
+  )
   const stored: CellMap = Object.fromEntries(
     drafts.flatMap((draft) =>
       draft.cells.lg ? [[draft.id, draft.cells.lg]] : [],
     ),
   )
-  const missing = drafts.filter((draft) => !draft.cells.lg).map((d) => d.id)
-  const lg = {
-    ...sanitize(stored, breakpoints.lg.cols),
-    ...flow(missing, sizes, breakpoints.lg.cols),
+  const placed = sanitize(stored, breakpoints.lg.cols, limits)
+  // A widget without a believable cell is placed again, below what was kept.
+  const missing = drafts.filter((draft) => !placed[draft.id]).map((d) => d.id)
+  const bottom = Math.max(0, ...Object.values(placed).map((c) => c.y + c.h))
+  const flowed = flow(missing, sizes, breakpoints.lg.cols)
+  const lg: CellMap = {
+    ...placed,
+    ...Object.fromEntries(
+      Object.entries(flowed).map(([id, cell]) => [
+        id,
+        { ...cell, y: cell.y + bottom },
+      ]),
+    ),
   }
   const placeholder = { x: 0, y: 0, w: 1, h: 1 }
   let widgets: PlacedWidget[] = drafts.map((draft) => ({
@@ -129,20 +148,20 @@ export function parseDocument(
     layout: { lg: lg[draft.id]!, md: placeholder, xs: placeholder },
     ...(draft.pinned ? { pinned: draft.pinned } : {}),
   }))
-  // A hand-arranged layout that does not cover every widget cannot be trusted: derive it again.
-  const arranged = custom.filter(
-    (target) =>
-      drafts.length > 0 && drafts.every((draft) => draft.cells[target]),
-  )
-  for (const target of arranged) {
+  // A hand-arranged layout that does not cover every widget with believable cells cannot be
+  // trusted: it is derived again.
+  const arranged: Exclude<Breakpoint, 'lg'>[] = []
+  for (const target of custom) {
+    if (drafts.length === 0 || !drafts.every((draft) => draft.cells[target])) {
+      continue
+    }
     const own: CellMap = Object.fromEntries(
       drafts.map((draft) => [draft.id, draft.cells[target]!]),
     )
-    widgets = withCells(
-      widgets,
-      target,
-      sanitize(own, breakpoints[target].cols),
-    )
+    const clean = sanitize(own, breakpoints[target].cols)
+    if (Object.keys(clean).length !== drafts.length) continue
+    widgets = withCells(widgets, target, clean)
+    arranged.push(target)
   }
   return {
     ok: true,
@@ -153,7 +172,11 @@ export function parseDocument(
           ? raw.updatedAt
           : new Date(0).toISOString(),
       custom: arranged,
-      widgets: refreshDerived(widgets, arranged, hintsOf(widgets, lookup)),
+      widgets: refreshDerived(
+        widgets,
+        arranged,
+        hintsOf(widgets, lookup, context),
+      ),
     },
   }
 }

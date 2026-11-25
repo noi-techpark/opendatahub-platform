@@ -140,11 +140,13 @@ const listItems = computed(() =>
     ref="wrapper"
     :data-breakpoint="breakpoint"
     :class="[
-      'relative',
-      editing ? (stacked ? '' : 'rounded-control bg-surface-sunken') : '-m-4',
+      // The same width in view and edit mode: the breakpoint is read from it, and a width that
+      // changed on Customise would change the layout under the person's hands.
+      'relative -m-4',
+      editing && !stacked ? 'rounded-control bg-surface-sunken' : '',
     ]"
   >
-    <template v-if="editing && stacked">
+    <div v-if="editing && stacked" class="p-4">
       <p class="text-body-sm text-ink-muted mb-3">
         {{ t('dashboard.phone.note') }}
       </p>
@@ -192,7 +194,7 @@ const listItems = computed(() =>
           </IconButton>
         </template>
       </ReorderList>
-    </template>
+    </div>
 
     <GridLayout
       v-else-if="measured"

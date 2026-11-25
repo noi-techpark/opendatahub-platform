@@ -2,7 +2,7 @@ import { flow, refreshDerived, withCells } from './layout.ts'
 import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { starterOptions } from './starters.ts'
-import type { PlacedWidget } from './types.ts'
+import type { LayoutContext, PlacedWidget } from './types.ts'
 
 /** What the old overview showed, as widgets: the tools, the access and the tokens, then Databrowser shortcuts. */
 const standard = [
@@ -19,15 +19,24 @@ const withRoles = [
   'odh-databrowser-links',
 ]
 
-export interface DefaultContext {
+export interface DefaultContext extends LayoutContext {
   /** Holds no role anywhere: the person who just arrived. */
   newcomer: boolean
 }
 
-export function defaultWidgets({ newcomer }: DefaultContext): PlacedWidget[] {
+// The shortcuts fill the row the tokens or the access leave, as the journey's standard dashboard does.
+const wider: Record<string, number> = { 'odh-databrowser-links': 8 }
+
+export function defaultWidgets({
+  newcomer,
+  tools,
+}: DefaultContext): PlacedWidget[] {
   const types = (newcomer ? standard : withRoles).filter(manifestById)
   const sizes = Object.fromEntries(
-    types.map((type) => [type, manifestById(type)!.defaultSize]),
+    types.map((type) => {
+      const size = manifestById(type)!.defaultSize
+      return [type, { ...size, w: wider[type] ?? size.w }]
+    }),
   )
   const placed = flow(types, sizes, 12)
   const widgets: PlacedWidget[] = types.map((type) => {
@@ -40,5 +49,9 @@ export function defaultWidgets({ newcomer }: DefaultContext): PlacedWidget[] {
     }
   })
   const placedWidgets = withCells(widgets, 'lg', placed)
-  return refreshDerived(placedWidgets, [], hintsOf(placedWidgets))
+  return refreshDerived(
+    placedWidgets,
+    [],
+    hintsOf(placedWidgets, undefined, { tools }),
+  )
 }

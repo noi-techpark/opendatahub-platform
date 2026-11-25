@@ -194,17 +194,42 @@ function compactAround(cells: CellMap, anchor: string): CellMap {
   return out
 }
 
-/** Clamps every cell into the grid and pushes overlaps down, for a layout nobody here computed. */
-export function sanitize(cells: CellMap, cols: number): CellMap {
+/** Rows a cell may start at and be high: far beyond any real dashboard, and a bound on every loop that walks the rows. */
+export const MAX_ROW = 400
+export const MAX_ROWS = 24
+
+/**
+ * Clamps the cells of a layout nobody here computed into the grid and the widgets' limits, and
+ * resolves overlaps. A cell that is not a believable cell (not a number, or starting or growing
+ * past `MAX_ROW` and `MAX_ROWS`) is left out of the result, so the caller places it again.
+ */
+export function sanitize(
+  cells: CellMap,
+  cols: number,
+  limits: Record<string, Limits> = {},
+): CellMap {
   const out: CellMap = {}
   for (const id of readingOrder(cells)) {
     const raw = cells[id]!
-    const w = Math.max(1, Math.min(cols, Math.round(raw.w)))
+    const believable = [raw.x, raw.y, raw.w, raw.h].every(Number.isFinite)
+    if (!believable || raw.y > MAX_ROW || raw.h > MAX_ROWS) continue
+    const limit = limits[id]
+    const maxW = Math.min(cols, limit?.max?.w ?? cols)
+    const w = Math.max(
+      Math.min(limit?.min.w ?? 1, cols),
+      1,
+      Math.min(maxW, Math.round(raw.w)),
+    )
+    const h = Math.max(
+      limit?.min.h ?? 1,
+      1,
+      Math.min(limit?.max?.h ?? MAX_ROWS, Math.round(raw.h)),
+    )
     const cell = {
       x: Math.max(0, Math.min(cols - w, Math.round(raw.x))),
       y: Math.max(0, Math.round(raw.y)),
       w,
-      h: Math.max(1, Math.round(raw.h)),
+      h,
     }
     for (const other of Object.values(out)) {
       if (overlaps(other, cell)) cell.y = other.y + other.h

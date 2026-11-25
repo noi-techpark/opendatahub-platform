@@ -3,7 +3,7 @@ import { Alert, Button, SaveFailedNotice } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { SaveFailure } from '../../composables/use-dashboard.ts'
 
-defineProps<{ failure: SaveFailure }>()
+defineProps<{ failure: SaveFailure; over?: number }>()
 
 const emit = defineEmits<{
   reload: []
@@ -29,6 +29,9 @@ const { t } = useMessages()
         t('dashboard.failure.keepMine')
       }}</Button>
     </div>
+  </Alert>
+  <Alert v-else-if="failure === 'too-many'" tone="danger">
+    {{ t('dashboard.failure.tooMany', { count: over ?? 0 }) }}
   </Alert>
   <Alert v-else-if="failure === 'too-large'" tone="danger">
     {{ t('dashboard.failure.tooLarge') }}
