@@ -30,7 +30,7 @@ import {
   useTools,
 } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, watch } from 'vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import LiveTab from '../components/distribution/LiveTab.vue'
@@ -41,7 +41,11 @@ import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
 
-type TabName = 'overview' | 'schema' | 'live'
+type TabName = 'overview' | 'map' | 'schema' | 'live'
+
+const DistributionMap = defineAsyncComponent(
+  () => import('../components/distribution/DistributionMap.vue'),
+)
 
 const { t } = useMessages()
 const { lang, date } = useContentLanguage()
@@ -77,6 +81,7 @@ const noSchema = computed(
 )
 const available = computed<TabName[]>(() => [
   'overview',
+  ...(item.value?.enhancement.preview ? (['map'] as const) : []),
   ...(schema.data.value || schema.isError.value ? (['schema'] as const) : []),
   ...(live.value ? (['live'] as const) : []),
 ])
@@ -181,7 +186,7 @@ const partItems = computed(
         "
         :tabs="tabs"
         :tabs-label="t('discovery.distribution.tabsLabel')"
-        :actions-note="t('discovery.distribution.actionsNote')"
+        actions-note=""
       >
         <template #breadcrumb>
           <Breadcrumb
@@ -263,6 +268,7 @@ const partItems = computed(
           :loading-parts="parts.isFetchingNextPage.value"
           @more-parts="parts.fetchNextPage()"
         />
+        <DistributionMap v-else-if="active === 'map'" :distribution="item" />
         <QueryState
           v-else-if="active === 'schema'"
           :loading="schema.isPending.value"

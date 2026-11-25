@@ -24,11 +24,22 @@ export function createAppRouter(history = createWebHistory()) {
       {
         path: '/datasets/:id',
         component: () => import('../views/DatasetView.vue'),
+        meta: { tab: 'overview' },
+      },
+      {
+        path: '/datasets/:id/map',
+        component: () => import('../views/DatasetView.vue'),
+        meta: { tab: 'map' },
       },
       {
         path: '/distributions/:id',
         component: () => import('../views/DistributionView.vue'),
         meta: { tab: 'overview' },
+      },
+      {
+        path: '/distributions/:id/map',
+        component: () => import('../views/DistributionView.vue'),
+        meta: { tab: 'map' },
       },
       {
         path: '/distributions/:id/schema',

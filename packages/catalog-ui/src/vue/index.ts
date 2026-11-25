@@ -5,6 +5,7 @@ export {
   useDataset,
   useDatasetOverview,
   useDistribution,
+  useDistributions,
   useParts,
   useSchema,
   useTools,

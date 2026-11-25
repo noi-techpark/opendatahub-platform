@@ -1,5 +1,6 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/vue-query'
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
+import type { CatalogClient } from '@opendatahub/api'
 import { isNotFound, result, retryRead } from '../core/index.ts'
 import type { PartPage } from '../core/index.ts'
 import { useCatalogClient } from './client.ts'
@@ -47,18 +48,32 @@ export function useDataset(id: Ref<string>, enabled?: Ref<boolean>) {
   })
 }
 
-export function useDistribution(id: Ref<string>) {
-  const client = useCatalogClient()
-  return useQuery({
-    queryKey: computed(() => keys.distribution(id.value)),
-    queryFn: async ({ signal }) =>
+function distributionQuery(client: CatalogClient, id: string) {
+  return {
+    queryKey: keys.distribution(id),
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
       result(
         await client.GET('/v1/distributions/{id}', {
-          params: { path: { id: id.value } },
+          params: { path: { id } },
           signal,
         }),
       ),
     retry: retryRead,
+  }
+}
+
+export function useDistribution(id: Ref<string>) {
+  const client = useCatalogClient()
+  return useQuery(computed(() => distributionQuery(client, id.value)))
+}
+
+/** Several distributions at once, sharing the cache of `useDistribution`. */
+export function useDistributions(ids: Ref<string[]>) {
+  const client = useCatalogClient()
+  return useQueries({
+    queries: computed(() =>
+      ids.value.map((id) => distributionQuery(client, id)),
+    ),
   })
 }
 

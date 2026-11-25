@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BBox } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
+import type { Map as MapLibreMap } from 'maplibre-gl'
 import { computed, defineAsyncComponent } from 'vue'
 
 const props = defineProps<{ bbox: BBox }>()
@@ -16,7 +17,7 @@ const features = computed(() => {
   return [
     {
       id: 'extent',
-      label: t('discovery.dataset.extent.label'),
+      label: t('discovery.extent.label'),
       geometry: {
         type: 'Polygon' as const,
         coordinates: [
@@ -33,23 +34,30 @@ const features = computed(() => {
   ]
 })
 
-const text = computed(
-  () =>
-    `${props.bbox[0].toFixed(2)}, ${props.bbox[1].toFixed(2)} – ${props.bbox[2].toFixed(2)}, ${props.bbox[3].toFixed(2)}`,
-)
+// The map's own fit keeps room for a toolbar this small map does not have.
+function fit(map: MapLibreMap) {
+  map.resize()
+  const [west, south, east, north] = props.bbox
+  map.fitBounds(
+    [
+      [west, south],
+      [east, north],
+    ],
+    { padding: 16, maxZoom: 15, duration: 0 },
+  )
+}
 </script>
 
 <template>
   <div class="bg-surface-muted rounded-control aspect-[16/10] overflow-hidden">
     <MapView
+      class="!min-h-0"
       :features="features"
       :selectable="false"
       :show-list="false"
-      :labels="{ map: t('discovery.dataset.extent.label') }"
+      :fit-to-data="false"
+      :labels="{ map: t('discovery.extent.label') }"
+      @ready="fit"
     />
   </div>
-  <p class="text-body-sm mt-3 font-mono">{{ text }}</p>
-  <p class="text-body text-ink-muted mt-2">
-    {{ t('discovery.dataset.extent.caption') }}
-  </p>
 </template>

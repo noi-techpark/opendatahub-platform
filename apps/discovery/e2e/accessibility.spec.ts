@@ -54,6 +54,53 @@ test.describe('accessibility of the public catalog', () => {
     await scan(page, 'schema')
   })
 
+  test('the coverage panel with its coordinates, and the schema with its help open', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/bike-sharing')
+    await page.getByRole('button', { name: 'Show coordinates' }).click()
+    await expect(page.getByText(/^West 11\.1484/)).toBeVisible()
+    await scan(page, 'dataset-coordinates')
+
+    await page.goto(`/distributions/${dottedId}/schema`)
+    await page.getByRole('button', { name: 'About the field notation' }).click()
+    await expect(page.getByText(/A field with \* is a wildcard/)).toBeVisible()
+    await scan(page, 'schema-help')
+  })
+
+  test('the maps of a dataset and of a distribution', async ({ page }) => {
+    await page.goto('/datasets/parking-stations/map')
+    await expect(
+      page.getByRole('group', { name: 'Distributions on the map' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('region', {
+        name: 'Map of the distributions of this dataset',
+      }),
+    ).toBeVisible()
+    await scan(page, 'dataset-map')
+
+    await page.goto('/distributions/bike-sharing.merano/map')
+    await expect(
+      page.getByRole('region', { name: 'Map of this distribution' }),
+    ).toBeVisible()
+    await scan(page, 'distribution-map')
+  })
+
+  test('the maps on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto('/datasets/parking-stations/map')
+    await expect(
+      page.getByRole('group', { name: 'Distributions on the map' }),
+    ).toBeVisible()
+    await scan(page, 'dataset-map-narrow')
+    await page.goto('/distributions/bike-sharing.merano')
+    await expect(
+      page.getByRole('heading', { name: 'Geographic coverage' }),
+    ).toBeVisible()
+    await scan(page, 'distribution-narrow')
+  })
+
   test('the not-found page', async ({ page }) => {
     await page.goto('/no/such/page')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

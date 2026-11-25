@@ -7,6 +7,12 @@ const results = (page: Page) => page.locator('p[aria-live="polite"]')
 const tick = (page: Page, name: RegExp | string) =>
   page.locator('label', { hasText: name }).click()
 
+// The two paginations of the results, named apart.
+const pagesTop = (page: Page) =>
+  page.getByRole('navigation', { name: 'Pages of results, top' })
+const pagesBottom = (page: Page) =>
+  page.getByRole('navigation', { name: 'Pages of results', exact: true })
+
 const dottedId = 'parking-stations.inventory'
 
 test.describe('discovery on the local ecosystem', () => {
@@ -92,15 +98,29 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(results(page)).toBeVisible()
   })
 
-  test('paginates through the results', async ({ page }) => {
+  test('paginates through the results, from the bottom or the top', async ({
+    page,
+  }) => {
     await page.goto('/datasets')
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
-    await page.getByRole('button', { name: 'Next page' }).click()
+    await pagesBottom(page).getByRole('button', { name: 'Next page' }).click()
     await expect(page).toHaveURL(/page=2/)
     await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
     await expect(results(page)).toBeFocused()
-    await page.getByRole('button', { name: 'Previous page' }).click()
+    await pagesTop(page).getByRole('button', { name: 'Previous page' }).click()
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
+    await expect(page).not.toHaveURL(/page=/)
+  })
+
+  test('the top pagination sits above the first result', async ({ page }) => {
+    await page.goto('/datasets')
+    await expect(pagesTop(page)).toBeVisible()
+    const top = await pagesTop(page).boundingBox()
+    const first = await page.locator('article').first().boundingBox()
+    expect(top!.y).toBeLessThan(first!.y)
+    await expect(
+      pagesTop(page).getByRole('button', { name: 'Page 2' }),
+    ).toBeVisible()
   })
 
   test('the geospatial filter works with a typed area, without a pointer', async ({
@@ -133,7 +153,9 @@ test.describe('discovery on the local ecosystem', () => {
   }) => {
     await page.goto('/datasets?page=2')
     await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
-    await page.getByRole('button', { name: 'Previous page' }).click()
+    await pagesBottom(page)
+      .getByRole('button', { name: 'Previous page' })
+      .click()
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
     await expect(page).not.toHaveURL(/page=/)
   })

@@ -19,6 +19,11 @@ export {
 } from './format.ts'
 export { validBbox, type BBox } from './geo.ts'
 export {
+  previewCandidates,
+  previewLayers,
+  type PreviewLayer,
+} from './preview.ts'
+export {
   liveFeed,
   maxFeedBytes,
   pollInterval,
@@ -33,7 +38,12 @@ export {
   type AccessRequest,
 } from './providers.ts'
 export { elapsed, reachability, type Reachability } from './reachability.ts'
-export { filterRows, schemaRows, type SchemaRow } from './schema.ts'
+export {
+  filterRows,
+  schemaRows,
+  usesWildcards,
+  type SchemaRow,
+} from './schema.ts'
 export {
   compactShape,
   maxShapeVertices,

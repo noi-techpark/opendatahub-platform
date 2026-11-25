@@ -12,10 +12,12 @@ import {
   Panel,
   SmartLink,
   Tag,
+  TabNav,
   container,
   focusRing,
   type FactItem,
   type MetadataSection,
+  type TabNavItem,
 } from '@odh/design-system'
 import { natureValues } from '@opendatahub/api'
 import {
@@ -34,11 +36,11 @@ import {
 import { useDataset, useTools } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { pinLink } from '@opendatahub/pin'
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import DistributionsTable from '../components/dataset/DistributionsTable.vue'
-import ExtentMap from '../components/dataset/ExtentMap.vue'
+import CoveragePanel from '../components/extent/CoveragePanel.vue'
 import { lifecycleTones } from '../components/presentation.ts'
 import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
@@ -49,10 +51,15 @@ const { t } = useMessages()
 const { lang, date, coverage } = useContentLanguage()
 const labels = useLabels()
 const route = useRoute()
+const router = useRouter()
 const id = computed(() => String(route.params.id))
 const dataset = useDataset(id)
 const tools = useTools()
 const config = useAppConfig()
+
+const DatasetMap = defineAsyncComponent(
+  () => import('../components/dataset/DatasetMap.vue'),
+)
 
 const item = computed(() => dataset.data.value)
 const missing = computed(() => isNotFound(dataset.error.value))
@@ -126,13 +133,11 @@ const lifecycleLabel = computed(() => t('discovery.dataset.facts.lifecycle'))
 
 const facts = computed<FactItem[]>(() => {
   if (!item.value) return []
+  const timeCoverage = coverage(item.value.temporal)
   return [
-    {
-      label: t('discovery.dataset.facts.coverage'),
-      value:
-        coverage(item.value.temporal) || t('discovery.dataset.facts.unknown'),
-      note: t('discovery.dataset.facts.coverageNote'),
-    },
+    ...(timeCoverage
+      ? [{ label: t('discovery.dataset.facts.coverage'), value: timeCoverage }]
+      : []),
     ...(item.value.lifecycle
       ? [{ label: lifecycleLabel.value, value: '' }]
       : []),
@@ -204,6 +209,25 @@ const sections = computed<MetadataSection[]>(() => [
     : []),
 ])
 
+const base = computed(() => `/datasets/${encodeURIComponent(id.value)}`)
+const hasMap = computed(() => Boolean(item.value?.preview))
+const active = computed(() =>
+  route.meta.tab === 'map' && hasMap.value ? 'map' : 'overview',
+)
+// The map tab of a dataset without tiles sends the person to its overview.
+watch([item, () => route.meta.tab], () => {
+  if (item.value && route.meta.tab === 'map' && !hasMap.value) {
+    void router.replace({ path: base.value })
+  }
+})
+const tabs = computed<TabNavItem[]>(() =>
+  (['overview', 'map'] as const).map((name) => ({
+    label: t(`discovery.dataset.tabs.${name}`),
+    href: name === 'overview' ? base.value : `${base.value}/map`,
+    current: name === active.value,
+  })),
+)
+
 const linkClass = ['font-bold underline underline-offset-2', focusRing]
 
 function scrollToTable() {
@@ -235,7 +259,11 @@ function scrollToTable() {
         {{ t('discovery.dataset.banner', { target: accessRequest.target }) }}
       </Banner>
 
-      <DatasetHeader :title="text.title" :description="text.description">
+      <DatasetHeader
+        :title="text.title"
+        :description="text.description"
+        :class="hasMap ? '!border-b-0 !pb-0' : ''"
+      >
         <template #breadcrumb>
           <Breadcrumb
             size="sm"
@@ -316,7 +344,21 @@ function scrollToTable() {
         </template>
       </DatasetHeader>
 
-      <div class="grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+      <TabNav
+        v-if="hasMap"
+        class="mt-6"
+        :items="tabs"
+        :label="t('discovery.dataset.tabsLabel')"
+      />
+
+      <div v-if="active === 'map'" class="py-6 sm:py-8">
+        <DatasetMap :dataset="item" :title="text.title" />
+      </div>
+
+      <div
+        v-else
+        class="grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10"
+      >
         <div class="min-w-0">
           <section id="distributions" class="scroll-mt-6">
             <div
@@ -429,21 +471,12 @@ function scrollToTable() {
               </template>
             </FactList>
           </Panel>
-          <Panel :title="t('discovery.dataset.extent.title')">
-            <ExtentMap v-if="bbox" :bbox="bbox" />
-            <p v-else class="text-body text-ink-muted">
-              {{ t('discovery.dataset.extent.none') }}
-            </p>
-            <Button
-              v-if="pinMapHref"
-              variant="secondary"
-              size="sm"
-              class="mt-4"
-              :href="pinMapHref"
-            >
-              {{ t('discovery.dataset.extent.pin') }}
-            </Button>
-          </Panel>
+          <CoveragePanel
+            v-if="bbox"
+            :bbox="bbox"
+            :map-href="hasMap ? `${base}/map` : undefined"
+            :pin-href="pinMapHref"
+          />
         </aside>
       </div>
     </template>

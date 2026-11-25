@@ -96,7 +96,8 @@
       "previous": "Vorherige Seite",
       "next": "Nächste Seite",
       "page": "Seite {page}",
-      "range": "{from}–{to} von {total}"
+      "range": "{from}–{to} von {total}",
+      "labelTop": "Seiten der Ergebnisse, oben"
     },
     "groups": {
       "category": "Kategorie",
@@ -165,6 +166,51 @@
     "updated": "Aktualisiert am {date}",
     "dataFrom": "Daten ab {year}"
   },
+  "extent": {
+    "title": "Geografische Abdeckung",
+    "label": "Geografische Abdeckung auf einer Karte",
+    "showCoordinates": "Koordinaten anzeigen",
+    "hideCoordinates": "Koordinaten ausblenden",
+    "coordinates": "West {west}, Süd {south}, Ost {east}, Nord {north}",
+    "openMap": "Karte öffnen",
+    "pin": "Karte an mein Dashboard anheften"
+  },
+  "map": {
+    "title": "Karte",
+    "datasetLabel": "Karte der Distributionen dieses Datensatzes",
+    "distributionLabel": "Karte dieser Distribution",
+    "railTitle": "Distributionen auf der Karte",
+    "showAll": "Alle anzeigen",
+    "hideAll": "Alle ausblenden",
+    "zoomNote": "Zoomen Sie hinein, um die Daten zu sehen.",
+    "nothingOn": "Schalten Sie eine Distribution ein, um sie auf der Karte zu sehen.",
+    "loading": "Die Karten der Distributionen werden geladen…",
+    "someFailed": "Die Karte einiger Distributionen konnte nicht geladen werden.",
+    "open": "Diese Distribution öffnen",
+    "view": {
+      "list": "Orte",
+      "cluster": "{count} Orte",
+      "close": "Details schließen",
+      "loading": "Karte wird geladen",
+      "loadError": "Die Karte konnte nicht geladen werden.",
+      "keyboard": "Orte auf der Karte. Mit den Pfeiltasten wechseln Sie zwischen ihnen, mit der Eingabetaste wählen Sie einen aus, mit Escape heben Sie die Auswahl auf.",
+      "search": "Orte suchen",
+      "inView": "{shown} von {total} Orten sichtbar",
+      "matches": "{shown} von {total} Orten passen",
+      "noneInView": "Keine Orte sichtbar. Zoomen Sie heraus oder suchen Sie.",
+      "noMatches": "Kein Ort passt.",
+      "zoomIn": "Hineinzoomen",
+      "back": "Zurück zur Liste",
+      "showMore": "Mehr anzeigen",
+      "clusterPartial": "Diese Liste zeigt nur einige der Orte. Zoomen Sie hinein, um alle zu sehen.",
+      "chosen": "{label} ausgewählt"
+    },
+    "controls": {
+      "zoomIn": "Hineinzoomen",
+      "zoomOut": "Herauszoomen",
+      "attribution": "Quellenangaben ein- oder ausblenden"
+    }
+  },
   "dataset": {
     "title": "Datensatz",
     "notFoundTitle": "Datensatz nicht gefunden",
@@ -209,19 +255,7 @@
       "lifecycle": "Lebenszyklus",
       "availability": "Verfügbarkeit",
       "category": "Kategorie",
-      "keywords": "Schlagwörter",
-      "coverageNote": "Über alle Distributionen. Jede Distribution zeigt ihren eigenen Zeitraum."
-    },
-    "extent": {
-      "title": "Geografische Abdeckung",
-      "none": "Noch keine Distribution hat Geometrie.",
-      "west": "West",
-      "south": "Süd",
-      "east": "Ost",
-      "north": "Nord",
-      "label": "Umgebende Box des Datensatzes",
-      "caption": "Berechnet aus der Geometrie der Distributionen des Datensatzes.",
-      "pin": "Karte an mein Dashboard anheften"
+      "keywords": "Schlagwörter"
     },
     "keywords": "Schlagwörter",
     "categories": "Kategorien",
@@ -233,7 +267,12 @@
       "services": "Datendienste",
       "tools": "In einem Werkzeug öffnen"
     },
-    "banner": "Dieser Datensatz ist auf Anfrage verfügbar. Nutzen Sie „Zugang anfragen“: Der Anbieter antwortet unter {target}."
+    "banner": "Dieser Datensatz ist auf Anfrage verfügbar. Nutzen Sie „Zugang anfragen“: Der Anbieter antwortet unter {target}.",
+    "tabsLabel": "Abschnitte des Datensatzes",
+    "tabs": {
+      "overview": "Überblick",
+      "map": "Karte"
+    }
   },
   "distribution": {
     "badge": "Distribution",
@@ -244,10 +283,10 @@
     "tabs": {
       "overview": "Überblick",
       "schema": "Schema",
-      "live": "Live-Beispiel"
+      "live": "Live-Beispiel",
+      "map": "Karte"
     },
     "siblings": "{count} Distributionen in diesem Datensatz",
-    "actionsNote": "Die Aktionen gelten nur für diese Distribution",
     "updated": "Aktualisiert am {date}",
     "providers": "Anbieter",
     "download": "Daten öffnen",
@@ -293,10 +332,8 @@
       "records": "Datensätze",
       "notAnalysed": "Noch nicht analysiert",
       "coverage": "Abgedeckter Zeitraum",
-      "extent": "Umgebende Box",
       "modified": "Zuletzt geändert",
       "unknown": "Unbekannt",
-      "notApplicable": "Nicht zutreffend",
       "lifecycle": "Lebenszyklus",
       "availability": "Verfügbarkeit",
       "license": "Lizenz",
@@ -321,7 +358,7 @@
     },
     "schema": {
       "title": "Schema",
-      "intro": "Basierend auf {count} Datensätzen.",
+      "intro": "Basierend auf {count} Einträgen.",
       "search": "Felder suchen",
       "searchPlaceholder": "Nach Name oder Beschreibung suchen",
       "none": "Kein Feld entspricht „{query}“.",
@@ -333,8 +370,9 @@
       "null": "Null",
       "showAll": "Alle {count} Felder anzeigen",
       "showFewer": "Weniger Felder anzeigen",
-      "hint": "Felder mit * sind Wildcard-Schlüssel. [*] sind Array-Elemente. Basierend auf {count} Zeilen.",
-      "loadFailed": "Das Schema konnte nicht geladen werden."
+      "loadFailed": "Das Schema konnte nicht geladen werden.",
+      "help": "Zur Schreibweise der Felder",
+      "notation": "Ein Feld mit * ist ein Wildcard-Schlüssel. [*] steht für die Elemente eines Arrays."
     },
     "live": {
       "title": "Live-Beispiel",

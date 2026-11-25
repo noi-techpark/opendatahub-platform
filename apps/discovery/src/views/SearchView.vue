@@ -4,7 +4,6 @@ import {
   Button,
   EmptyState,
   FilterLayout,
-  Pagination,
   SearchBar,
   containerPadding,
   type SelectOption,
@@ -22,6 +21,7 @@ import AreaFilterDialog from '../components/search/AreaFilterDialog.vue'
 import DatasetResultCard from '../components/search/DatasetResultCard.vue'
 import FilterSidebar from '../components/search/FilterSidebar.vue'
 import QueryState from '../components/QueryState.vue'
+import ResultsPagination from '../components/search/ResultsPagination.vue'
 import { useActiveFilters } from '../composables/use-active-filters.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
@@ -147,31 +147,43 @@ const settled = computed(() => !results.query.isPending.value)
         :error="results.query.error.value"
         @retry="results.query.refetch()"
       >
-        <p
-          ref="summary"
-          tabindex="-1"
-          class="text-ui text-ink-muted outline-none"
-          aria-live="polite"
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
         >
-          <I18nT
-            v-if="
-              catalogTotal !== undefined &&
-              catalogTotal >= results.total.value &&
-              results.total.value !== 1
-            "
-            keypath="discovery.search.countOf"
-            tag="span"
-            scope="global"
+          <p
+            ref="summary"
+            tabindex="-1"
+            class="text-ui text-ink-muted outline-none"
+            aria-live="polite"
           >
-            <template #count>
-              <strong class="text-ink">{{
-                number(results.total.value)
-              }}</strong>
-            </template>
-            <template #total>{{ number(catalogTotal) }}</template>
-          </I18nT>
-          <strong v-else class="text-ink">{{ count }}</strong>
-        </p>
+            <I18nT
+              v-if="
+                catalogTotal !== undefined &&
+                catalogTotal >= results.total.value &&
+                results.total.value !== 1
+              "
+              keypath="discovery.search.countOf"
+              tag="span"
+              scope="global"
+            >
+              <template #count>
+                <strong class="text-ink">{{
+                  number(results.total.value)
+                }}</strong>
+              </template>
+              <template #total>{{ number(catalogTotal) }}</template>
+            </I18nT>
+            <strong v-else class="text-ink">{{ count }}</strong>
+          </p>
+          <ResultsPagination
+            v-if="results.pageCount.value > 1"
+            position="top"
+            class="shrink-0"
+            :page="results.page.value"
+            :page-count="results.pageCount.value"
+            @update:page="(page: number) => search.setPage(page)"
+          />
+        </div>
 
         <EmptyState v-if="results.items.value.length === 0">
           {{ t('discovery.search.empty') }}
@@ -192,20 +204,15 @@ const settled = computed(() => !results.query.isPending.value)
           </li>
         </ul>
 
-        <Pagination
+        <ResultsPagination
           v-if="results.pageCount.value > 1"
+          position="bottom"
           :page="results.page.value"
           :page-count="results.pageCount.value"
-          :label="t('discovery.search.pagination.label')"
-          :previous-label="t('discovery.search.pagination.previous')"
-          :next-label="t('discovery.search.pagination.next')"
-          :page-label="
-            (page: number) => t('discovery.search.pagination.page', { page })
-          "
           @update:page="(page: number) => search.setPage(page)"
         >
           {{ range }}
-        </Pagination>
+        </ResultsPagination>
       </QueryState>
     </div>
   </FilterLayout>

@@ -96,7 +96,8 @@
       "previous": "Previous page",
       "next": "Next page",
       "page": "Page {page}",
-      "range": "Showing {from}–{to} of {total}"
+      "range": "Showing {from}–{to} of {total}",
+      "labelTop": "Pages of results, top"
     },
     "groups": {
       "category": "Category",
@@ -165,6 +166,51 @@
     "updated": "Updated {date}",
     "dataFrom": "Data from {year}"
   },
+  "extent": {
+    "title": "Geographic coverage",
+    "label": "Geographic coverage on a map",
+    "showCoordinates": "Show coordinates",
+    "hideCoordinates": "Hide coordinates",
+    "coordinates": "West {west}, south {south}, east {east}, north {north}",
+    "openMap": "Open the map",
+    "pin": "Pin map to my dashboard"
+  },
+  "map": {
+    "title": "Map",
+    "datasetLabel": "Map of the distributions of this dataset",
+    "distributionLabel": "Map of this distribution",
+    "railTitle": "Distributions on the map",
+    "showAll": "Show all",
+    "hideAll": "Hide all",
+    "zoomNote": "Zoom in to see the data.",
+    "nothingOn": "Turn on a distribution to see it on the map.",
+    "loading": "Loading the maps of the distributions…",
+    "someFailed": "The map of some distributions could not be loaded.",
+    "open": "Open this distribution",
+    "view": {
+      "list": "Places",
+      "cluster": "{count} places",
+      "close": "Close details",
+      "loading": "Loading map",
+      "loadError": "The map could not be loaded.",
+      "keyboard": "Places on the map. Use the arrow keys to move between them, Enter to choose, Escape to clear.",
+      "search": "Search places",
+      "inView": "{shown} of {total} places in view",
+      "matches": "{shown} of {total} places match",
+      "noneInView": "No places in view. Zoom out or search.",
+      "noMatches": "No place matches.",
+      "zoomIn": "Zoom in",
+      "back": "Back to the list",
+      "showMore": "Show more",
+      "clusterPartial": "This list shows only some of the places. Zoom in to see them all.",
+      "chosen": "{label} selected"
+    },
+    "controls": {
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "attribution": "Toggle attribution"
+    }
+  },
   "dataset": {
     "title": "Dataset",
     "notFoundTitle": "Dataset not found",
@@ -209,19 +255,7 @@
       "lifecycle": "Lifecycle",
       "availability": "Availability",
       "category": "Category",
-      "keywords": "Keywords",
-      "coverageNote": "Across all distributions. Each distribution shows its own period."
-    },
-    "extent": {
-      "title": "Geographic coverage",
-      "none": "No distribution has geometry yet.",
-      "west": "West",
-      "south": "South",
-      "east": "East",
-      "north": "North",
-      "label": "Bounding box of the dataset",
-      "caption": "Calculated from the geometry of the dataset's distributions.",
-      "pin": "Pin map to my dashboard"
+      "keywords": "Keywords"
     },
     "keywords": "Keywords",
     "categories": "Categories",
@@ -233,7 +267,12 @@
       "services": "Data services",
       "tools": "Open in a tool"
     },
-    "banner": "This dataset is available on request. Use “Request access”: the provider replies at {target}."
+    "banner": "This dataset is available on request. Use “Request access”: the provider replies at {target}.",
+    "tabsLabel": "Dataset sections",
+    "tabs": {
+      "overview": "Overview",
+      "map": "Map"
+    }
   },
   "distribution": {
     "badge": "Distribution",
@@ -244,10 +283,10 @@
     "tabs": {
       "overview": "Overview",
       "schema": "Schema",
-      "live": "Live sample"
+      "live": "Live sample",
+      "map": "Map"
     },
     "siblings": "{count} distributions in this dataset",
-    "actionsNote": "Actions apply to this distribution only",
     "updated": "Updated {date}",
     "providers": "Providers",
     "download": "Open the data",
@@ -293,10 +332,8 @@
       "records": "Records",
       "notAnalysed": "Not analysed yet",
       "coverage": "Time covered",
-      "extent": "Bounding box",
       "modified": "Last changed",
       "unknown": "Unknown",
-      "notApplicable": "Not applicable",
       "lifecycle": "Lifecycle",
       "availability": "Availability",
       "license": "Licence",
@@ -333,8 +370,9 @@
       "null": "null",
       "showAll": "Show all {count} fields",
       "showFewer": "Show fewer fields",
-      "hint": "Fields with * are wildcard keys. [*] are array elements. Based on {count} rows.",
-      "loadFailed": "The schema could not be loaded."
+      "loadFailed": "The schema could not be loaded.",
+      "help": "About the field notation",
+      "notation": "A field with * is a wildcard key. [*] marks the elements of an array."
     },
     "live": {
       "title": "Live sample",

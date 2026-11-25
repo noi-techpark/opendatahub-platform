@@ -75,3 +75,8 @@ export function filterRows(rows: SchemaRow[], query: string) {
   }
   return rows.filter((row) => keep.has(row.id))
 }
+
+/** Whether a path uses the notation that needs explaining: `*` for a wildcard key, `[*]` for array elements. */
+export function usesWildcards(rows: SchemaRow[]) {
+  return rows.some((row) => row.id.includes('*'))
+}

@@ -1,0 +1,256 @@
+import { expect, test, type Page, type Route } from '@playwright/test'
+
+// Datasets and distributions of the local catalog that have geometry and tiles.
+const bike = '/datasets/bike-sharing'
+const parking = '/datasets/parking-stations'
+const merano = '/distributions/bike-sharing.merano'
+const inventory = 'parking-stations.inventory'
+
+const tileRequests = (page: Page, key: string) =>
+  page.waitForRequest(
+    (request) =>
+      request.url().includes('/tiles/') && request.url().includes(key),
+  )
+
+/** Serves a catalog answer with some of its fields removed. */
+async function without(page: Page, path: string, fields: string[]) {
+  await page.route(`**${path}`, async (route: Route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    for (const field of fields) delete body[field]
+    await route.fulfill({ response, json: body })
+  })
+}
+
+test.describe('geographic coverage', () => {
+  test('a dataset draws its extent, with the coordinates behind a toggle', async ({
+    page,
+  }) => {
+    await page.goto(bike)
+    const panel = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Geographic coverage' }),
+    })
+    await expect(
+      panel.getByRole('region', { name: 'Geographic coverage on a map' }),
+    ).toBeVisible()
+    await expect(panel.getByText(/West \d/)).toHaveCount(0)
+    const toggle = panel.getByRole('button', { name: 'Show coordinates' })
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await toggle.click()
+    await expect(
+      panel.getByText(/^West 11\.1484, south 46\.6564/),
+    ).toBeVisible()
+    await panel.getByRole('button', { name: 'Hide coordinates' }).click()
+    await expect(panel.getByText(/West \d/)).toHaveCount(0)
+  })
+
+  test('the pin and the link to the map sit in the panel', async ({ page }) => {
+    await page.goto(bike)
+    const panel = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Geographic coverage' }),
+    })
+    await expect(
+      panel.getByRole('link', { name: 'Pin map to my dashboard' }),
+    ).toBeVisible()
+    await panel.getByRole('link', { name: 'Open the map' }).click()
+    await expect(page).toHaveURL(/\/datasets\/bike-sharing\/map$/)
+  })
+
+  test('a dataset without geometry has no coverage panel, nor a map tab', async ({
+    page,
+  }) => {
+    await without(page, '/v1/datasets/bike-sharing', ['bbox', 'preview'])
+    await page.goto(bike)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Bike sharing' }),
+    ).toBeVisible()
+    await expect(page.getByText('Geographic coverage')).toHaveCount(0)
+    await expect(page.getByText('No distribution has geometry')).toHaveCount(0)
+    await expect(
+      page.getByRole('navigation', { name: 'Dataset sections' }),
+    ).toHaveCount(0)
+  })
+
+  test('a distribution shows its extent as a map and no coordinates in its facts', async ({
+    page,
+  }) => {
+    await page.goto(merano)
+    await expect(
+      page.getByRole('heading', { name: 'Geographic coverage' }),
+    ).toBeVisible()
+    await expect(page.getByText('Bounding box')).toHaveCount(0)
+    await expect(page.getByText(/46\.6564/)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Show coordinates' }).click()
+    await expect(page.getByText(/46\.6564/)).toBeVisible()
+  })
+})
+
+test.describe('details without an answer are left out', () => {
+  test('no time coverage, no "Unknown", no note about the distributions', async ({
+    page,
+  }) => {
+    await page.goto(bike)
+    await expect(page.getByText('Last updated').first()).toBeVisible()
+    await expect(page.getByText('Time coverage')).toHaveCount(0)
+    await expect(page.getByText('Across all distributions')).toHaveCount(0)
+    await page.goto(merano)
+    await expect(page.getByText('Last changed')).toBeVisible()
+    await expect(page.getByText('Time covered')).toHaveCount(0)
+    await expect(page.getByText('Not applicable')).toHaveCount(0)
+  })
+
+  test('a time coverage that exists is shown', async ({ page }) => {
+    await page.goto('/datasets/sta-public-transport')
+    await expect(page.getByText('Time coverage')).toBeVisible()
+    await expect(page.getByText(/^Since 20\d\d$/)).toBeVisible()
+  })
+
+  test('the distribution actions carry no note', async ({ page }) => {
+    await page.goto(merano)
+    await expect(
+      page.getByRole('link', { name: 'Open the data' }),
+    ).toBeVisible()
+    await expect(
+      page.getByText('Actions apply to this distribution'),
+    ).toHaveCount(0)
+  })
+})
+
+test.describe('the map of a dataset', () => {
+  test('lists the distributions with geometry, all on, and draws them', async ({
+    page,
+  }) => {
+    const first = tileRequests(page, inventory)
+    await page.goto(parking)
+    await page
+      .getByRole('navigation', { name: 'Dataset sections' })
+      .getByRole('link', { name: 'Map' })
+      .click()
+    await expect(page).toHaveURL(/\/datasets\/parking-stations\/map$/)
+    const rail = page.getByRole('group', { name: 'Distributions on the map' })
+    await expect(rail.getByRole('checkbox')).toHaveCount(2)
+    for (const box of await rail.getByRole('checkbox').all()) {
+      await expect(box).toBeChecked()
+    }
+    await expect(rail.getByText('Parking stations, latest')).toHaveCount(0)
+    await expect(
+      page.getByRole('region', {
+        name: 'Map of the distributions of this dataset',
+      }),
+    ).toBeVisible()
+    await first
+  })
+
+  test('a distribution the person turns off is no longer drawn, and all can be hidden', async ({
+    page,
+  }) => {
+    await page.goto(`${parking}/map`)
+    const rail = page.getByRole('group', { name: 'Distributions on the map' })
+    await expect(rail.getByRole('checkbox')).toHaveCount(2)
+    await rail.locator('label', { hasText: 'Parking facilities' }).click()
+    await expect(
+      rail.getByRole('checkbox', { name: /Parking facilities/ }),
+    ).not.toBeChecked()
+    await expect(
+      rail.getByRole('checkbox', { name: /Parking stations/ }),
+    ).toBeChecked()
+    await rail.getByRole('button', { name: 'Hide all' }).click()
+    await expect(
+      page.getByText('Turn on a distribution to see it on the map.'),
+    ).toBeVisible()
+    await rail.getByRole('button', { name: 'Show all' }).click()
+    await expect(
+      rail.getByRole('checkbox', { name: /Parking facilities/ }),
+    ).toBeChecked()
+  })
+
+  test('requests the tiles of the distributions that are on, from the catalog origin', async ({
+    page,
+  }) => {
+    const urls: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('/tiles/')) urls.push(request.url())
+    })
+    await page.goto(`${parking}/map`)
+    await expect.poll(() => urls.length).toBeGreaterThan(0)
+    expect(
+      urls.every((url) =>
+        url.startsWith('http://catalog.localhost:8800/tiles/'),
+      ),
+    ).toBe(true)
+  })
+})
+
+test.describe('the map of a dataset in German', () => {
+  test.use({ locale: 'de-DE' })
+
+  test('shows its texts in the language of the browser', async ({ page }) => {
+    await page.goto(`${parking}/map`)
+    await expect(
+      page.getByRole('group', { name: 'Distributionen auf der Karte' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('region', {
+        name: 'Karte der Distributionen dieses Datensatzes',
+      }),
+    ).toBeVisible()
+  })
+})
+
+test.describe('the map of a distribution', () => {
+  test('is a tab of a distribution with tiles, drawn from its tiles', async ({
+    page,
+  }) => {
+    await page.goto(merano)
+    const tabs = page.getByRole('navigation', {
+      name: 'Distribution sections',
+    })
+    const tiles = tileRequests(page, 'bike-sharing.merano')
+    await tabs.getByRole('link', { name: 'Map' }).click()
+    await expect(page).toHaveURL(/bike-sharing\.merano\/map$/)
+    await expect(
+      page.getByRole('region', { name: 'Map of this distribution' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('group', { name: 'Distributions on the map' }),
+    ).toHaveCount(0)
+    await tiles
+  })
+
+  test('a realtime distribution has no map tab, and its map path leads to the overview', async ({
+    page,
+  }) => {
+    await page.goto('/distributions/parking-stations.latest/map')
+    await expect(page).toHaveURL(/parking-stations\.latest$/)
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Distribution sections' })
+        .getByRole('link', { name: 'Map' }),
+    ).toHaveCount(0)
+  })
+})
+
+test.describe('the schema tab', () => {
+  const schema = `/distributions/${inventory}/schema`
+
+  test('has no green hint, and explains the notation behind a help button', async ({
+    page,
+  }) => {
+    await page.goto(schema)
+    await expect(page.getByText(/Based on [\d,]+ records\./)).toBeVisible()
+    await expect(page.getByText('Fields with * are wildcard keys')).toHaveCount(
+      0,
+    )
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    const help = page.getByRole('button', { name: 'About the field notation' })
+    await help.click()
+    await expect(
+      page.getByText(/A field with \* is a wildcard key/),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(
+      page.getByText(/A field with \* is a wildcard key/),
+    ).toHaveCount(0)
+    await expect(help).toBeFocused()
+  })
+})

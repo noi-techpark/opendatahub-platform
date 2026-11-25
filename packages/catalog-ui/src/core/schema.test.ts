@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterRows, schemaRows } from './schema.ts'
+import { filterRows, schemaRows, usesWildcards } from './schema.ts'
 import type { SchemaField } from './types.ts'
 
 const leaf = (path: string, over: Partial<SchemaField> = {}): SchemaField => ({
@@ -78,5 +78,13 @@ describe('filterRows', () => {
 
   it('returns every row for an empty query', () => {
     expect(filterRows(rows, '  ')).toBe(rows)
+  })
+})
+
+describe('usesWildcards', () => {
+  it('is true for a wildcard key or an array element path, false otherwise', () => {
+    expect(usesWildcards(schemaRows([leaf('values.*')]))).toBe(true)
+    expect(usesWildcards(schemaRows([leaf('items[*].id')]))).toBe(true)
+    expect(usesWildcards(schemaRows(fields))).toBe(false)
   })
 })

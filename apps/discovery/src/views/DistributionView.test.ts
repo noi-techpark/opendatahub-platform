@@ -1,9 +1,33 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
 import DistributionView from './DistributionView.vue'
+
+// The map itself needs WebGL; the tests look at what the page hands to it.
+vi.mock('../components/map/map-view.ts', async () => {
+  const { defineComponent, h } = await import('vue')
+  return {
+    MapView: defineComponent({
+      props: { tiles: { type: Array, default: () => [] } },
+      render() {
+        return h(
+          'div',
+          { 'data-test': 'map', 'data-tiles': JSON.stringify(this.tiles) },
+          'map',
+        )
+      },
+    }),
+  }
+})
+
+const preview = {
+  tiles: 'https://catalog.example/tiles/{z}/{x}/{y}.pbf',
+  layers: ['stations'],
+  minzoom: 8,
+  maxzoom: 18,
+}
 
 const base = {
   id: 'parking.inventory',
@@ -64,7 +88,7 @@ async function open(
   const empty = defineComponent({ render: () => h('div') })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['', '/schema', '/live']
+    routes: ['', '/map', '/schema', '/live']
       .map((suffix) => ({
         path: `/distributions/:id${suffix}`,
         component: DistributionView,
@@ -163,7 +187,119 @@ describe('DistributionView redirect', () => {
       '/distributions/parking.inventory/schema',
     )
     expect(wrapper.text()).toContain('scode')
-    expect(wrapper.text()).toContain('Based on 12 rows.')
+    expect(wrapper.text()).toContain('Based on 12 records.')
+    expect(wrapper.text()).not.toContain('wildcard keys')
+  })
+
+  it('explains the wildcard notation behind a help button, only when the schema uses it', async () => {
+    const wildcard = {
+      ...schema,
+      fields: [{ ...schema.fields[0], path: 'values.*' }],
+    }
+    const { wrapper } = await open('/distributions/parking.inventory/schema', {
+      schema: () => ok(wildcard),
+    })
+    expect(wrapper.text()).not.toContain('wildcard key')
+    const help = wrapper.get('button[aria-label="About the field notation"]')
+    await help.trigger('click')
+    expect(wrapper.text()).toContain('A field with * is a wildcard key.')
+
+    const plain = await open('/distributions/parking.inventory/schema')
+    expect(
+      plain.wrapper
+        .find('button[aria-label="About the field notation"]')
+        .exists(),
+    ).toBe(false)
+  })
+})
+
+describe('DistributionView overview', () => {
+  const extent = [11.1, 46.4, 11.6, 46.7]
+
+  it('says nothing about a time coverage the API does not have, nor about the action buttons', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory')
+    expect(wrapper.text()).not.toContain('Time covered')
+    expect(wrapper.text()).not.toContain('Not applicable')
+    expect(wrapper.text()).not.toContain('Actions apply to this distribution')
+  })
+
+  it('shows the time covered when there is one', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        enhancement: {
+          facts: [],
+          temporal: { start: '2019-05-01T00:00:00Z' },
+        },
+      },
+    })
+    expect(wrapper.text()).toContain('Time covered')
+    expect(wrapper.text()).toContain('Since 2019')
+  })
+
+  it('draws the extent in a coverage panel, with its coordinates behind a toggle', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: { enhancement: { facts: [], bbox: extent } },
+    })
+    expect(wrapper.text()).toContain('Geographic coverage')
+    expect(wrapper.text()).not.toContain('11.1000')
+    const toggle = wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Show coordinates')!
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.text()).toContain('West 11.1000, south 46.4000')
+  })
+
+  it('has no coverage panel for a distribution without an extent', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory')
+    expect(wrapper.text()).not.toContain('Geographic coverage')
+  })
+})
+
+describe('DistributionView map', () => {
+  const tiled = { enhancement: { facts: [], bbox: [11, 46, 12, 47], preview } }
+
+  it('has a map tab, and a link to it from the coverage panel, when there are tiles', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: tiled,
+    })
+    expect(tabNames(wrapper)).toEqual(['Overview', 'Map', 'Schema'])
+    const link = wrapper.findAll('a').find((a) => a.text() === 'Open the map')
+    expect(link?.attributes('href')).toBe(
+      '/distributions/parking.inventory/map',
+    )
+  })
+
+  it('draws the tiles of the distribution on its map tab', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory/map', {
+      distribution: tiled,
+    })
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+    )
+    const tiles = JSON.parse(
+      wrapper.get('[data-test="map"]').attributes('data-tiles')!,
+    )
+    expect(tiles).toEqual([
+      {
+        url: preview.tiles,
+        layers: ['stations'],
+        minzoom: 8,
+        maxzoom: 18,
+        kind: 'parking.inventory',
+      },
+    ])
+  })
+
+  it('has no map tab without tiles, and sends its path to the overview', async () => {
+    const { wrapper, router } = await open(
+      '/distributions/parking.inventory/map',
+    )
+    expect(tabNames(wrapper)).toEqual(['Overview', 'Schema'])
+    expect(router.currentRoute.value.path).toBe(
+      '/distributions/parking.inventory',
+    )
   })
 })
 

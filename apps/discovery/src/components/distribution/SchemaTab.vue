@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
-import { Alert, SchemaTable, TextInput } from '@odh/design-system'
+import { HelpPopover, SchemaTable, TextInput } from '@odh/design-system'
 import {
   filterRows,
   schemaRows,
+  usesWildcards,
   type DistributionSchema,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -21,6 +22,7 @@ const query = ref('')
 
 const rows = computed(() => schemaRows(props.schema.fields))
 const shown = computed(() => filterRows(rows.value, query.value))
+const wildcards = computed(() => usesWildcards(rows.value))
 
 const labels = computed(() => ({
   field: t('discovery.distribution.schema.field'),
@@ -35,13 +37,6 @@ const labels = computed(() => ({
 <template>
   <div class="flex flex-col gap-5">
     <h2 class="sr-only">{{ t('discovery.distribution.schema.title') }}</h2>
-    <Alert tone="success">
-      {{
-        t('discovery.distribution.schema.hint', {
-          count: number(schema.recordCount),
-        })
-      }}
-    </Alert>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <div class="min-w-[220px] flex-1">
         <TextInput
@@ -55,6 +50,19 @@ const labels = computed(() => ({
         </TextInput>
       </div>
     </div>
+    <p class="text-body-sm text-ink-muted flex items-center gap-1">
+      {{
+        t('discovery.distribution.schema.intro', {
+          count: number(schema.recordCount),
+        })
+      }}
+      <HelpPopover
+        v-if="wildcards"
+        :label="t('discovery.distribution.schema.help')"
+      >
+        {{ t('discovery.distribution.schema.notation') }}
+      </HelpPopover>
+    </p>
     <SchemaTable
       v-if="shown.length"
       :fields="shown"

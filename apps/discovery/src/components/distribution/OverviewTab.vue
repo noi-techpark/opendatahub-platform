@@ -38,6 +38,7 @@ import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
 import { lifecycleTones } from '../presentation.ts'
 import PartsTable from './PartsTable.vue'
+import CoveragePanel from '../extent/CoveragePanel.vue'
 import ProviderList from './ProviderList.vue'
 import ReachabilityLine from './ReachabilityLine.vue'
 
@@ -167,19 +168,23 @@ const producers = computed(() =>
 const lifecycleLabel = computed(() =>
   t('discovery.distribution.facts.lifecycle'),
 )
+const bbox = computed(() =>
+  validBbox(enhancement.value.bbox) ? enhancement.value.bbox : undefined,
+)
+
 const details = computed<FactItem[]>(() => {
-  const bbox = validBbox(enhancement.value.bbox)
-    ? enhancement.value.bbox
-    : undefined
+  const timeCoverage = coverage(enhancement.value.temporal)
   const licenses = providerLicenses(props.distribution.providers)
   const count = props.distribution.providers.length
   return [
-    {
-      label: t('discovery.distribution.facts.coverage'),
-      value:
-        coverage(enhancement.value.temporal) ||
-        t('discovery.distribution.facts.notApplicable'),
-    },
+    ...(timeCoverage
+      ? [
+          {
+            label: t('discovery.distribution.facts.coverage'),
+            value: timeCoverage,
+          },
+        ]
+      : []),
     { label: lifecycleLabel.value, value: '' },
     {
       label: t('discovery.distribution.facts.availability'),
@@ -210,15 +215,6 @@ const details = computed<FactItem[]>(() => {
             })
           : (producers.value.shown[0] ?? ''),
     },
-    ...(bbox
-      ? [
-          {
-            label: t('discovery.distribution.facts.extent'),
-            value: bbox.map((edge) => edge.toFixed(4)).join(', '),
-            mono: true,
-          },
-        ]
-      : []),
     {
       label: t('discovery.distribution.facts.modified'),
       value:
@@ -441,6 +437,11 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
           </template>
         </FactList>
       </Panel>
+      <CoveragePanel
+        v-if="bbox"
+        :bbox="bbox"
+        :map-href="distribution.enhancement.preview ? `${base}/map` : undefined"
+      />
       <Panel v-if="others.length" :title="t('discovery.distribution.others')">
         <ul>
           <li
