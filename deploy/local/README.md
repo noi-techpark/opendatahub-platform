@@ -107,8 +107,13 @@ passkey sign-in is on.
   `catalog.localhost`, anonymous ones included, and its `Authorization` header replaces the client's;
   the 401 the edge answers carries the CORS header of the app origins. The catalog APIs answer CORS
   themselves for the same origins (`CORS_ORIGINS` of the catalog's compose).
+- The edge also routes, without the hook, what the catalog's browser pages read: `/tiles/` to geo-api
+  (`catalog-geo-api:8090`), `/opendatahub-served/` to MinIO's public bucket and the two presigned-URL
+  prefixes `/catalog-internal/scratch/` and `/catalog-internal/snapshots/` (read-only, the Host the
+  browser sent, no Authorization; never the bucket root). They need the aliases `catalog-geo-api` and
+  `catalog-minio` of the catalog stack on this network and answer 502 until it is up.
 - `edge/check.sh`: a curl check of the running edge (bodies above the hook's default limit reach the API,
-  an oversized body gets a 413 with the CORS header); run it after changing the edge config.
+  an oversized body gets a 413 with the CORS header, the routes above exist and refuse writes); run it after changing the edge config.
 - `front/nginx.conf`: the Host routing.
 - `console`, `discovery` and `backoffice` services: the image of `apps/<name>`, built with the design system as the named build
   context `design` (`DESIGN_SRC`, default `../opendatahub-design`; its `dist/` must be built). Its
