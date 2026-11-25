@@ -14,16 +14,26 @@
       "tool": {
         "label": "Parking control tower",
         "url": "http://localhost:3100",
-        "icon": "car"
+        "icon": "car",
+        "description": {
+          "en": "Monitor parking sites, occupancy and alarms in real time.",
+          "it": "Monitora parcheggi, occupazione e allarmi in tempo reale.",
+          "de": "Parkplätze, Belegung und Alarme in Echtzeit überwachen."
+        }
       }
     },
     {
       "clientId": "opendatahub-catalog",
       "label": "Catalog",
       "tool": {
-        "label": "Catalog backoffice",
-        "url": "http://backoffice.localhost:8800/catalog",
-        "icon": "database"
+        "label": "Backoffice",
+        "url": "http://backoffice.localhost:8800/",
+        "icon": "database",
+        "description": {
+          "en": "Manage the catalog's datasets, distributions and pipelines.",
+          "it": "Gestisci dataset, distribuzioni e pipeline del catalogo.",
+          "de": "Datensätze, Distributionen und Pipelines des Katalogs verwalten."
+        }
       }
     }
   ],
