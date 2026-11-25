@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Button,
+  CardButton,
   ChoiceChipGroup,
   EmptyState,
   SearchBar,
@@ -11,10 +12,10 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { mailtoHref } from '@opendatahub/ui-shell'
 import { computed, ref, shallowRef } from 'vue'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
+import { useStarterOptions } from '../../composables/use-starter-options.ts'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
 import { useAppContext } from '../../context.ts'
 import { hasOptions, offeredTo } from '../../dashboard/manifests.ts'
-import { starterOptions } from '../../dashboard/starters.ts'
 import { categories } from '../../dashboard/types.ts'
 import type { WidgetManifest } from '../../dashboard/types.ts'
 import { linkClass } from '../../ui/classes.ts'
@@ -33,6 +34,7 @@ const emit = defineEmits<{
 const { t } = useMessages()
 const { config } = useAppContext()
 const text = useManifestText()
+const starterOptions = useStarterOptions()
 const environment = useWidgetEnvironment()
 
 const query = ref('')
@@ -63,6 +65,9 @@ const matches = computed(() => {
 })
 const size = (manifest: WidgetManifest) =>
   `${manifest.defaultSize.w} × ${manifest.defaultSize.h}`
+/** A heading is one row high; a map needs the full preview. */
+const previewHeight = (manifest: WidgetManifest) =>
+  `${Math.min(256, Math.max(96, manifest.defaultSize.h * 88))}px`
 const roleTag = (manifest: WidgetManifest) =>
   t('dashboard.catalogue.roleTag', { role: manifest.requiredRole ?? '' })
 const requestHref = computed(() =>
@@ -95,7 +100,8 @@ function clear() {
       </p>
     </div>
     <div
-      class="rounded-control border-line h-64 overflow-hidden border"
+      class="rounded-control border-line overflow-hidden border"
+      :style="{ height: previewHeight(chosen) }"
       :aria-label="t('dashboard.catalogue.preview')"
       role="group"
     >
@@ -147,35 +153,26 @@ function clear() {
       ]"
     />
     <ul v-if="matches.length" class="flex flex-col gap-3">
-      <li
-        v-for="manifest in matches"
-        :key="manifest.id"
-        class="rounded-control border-line flex flex-col gap-2 border p-4"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <h3 class="text-body-lg font-bold">{{ text.title(manifest) }}</h3>
-          <Tag tone="muted">{{ text.category(manifest.category) }}</Tag>
-          <Tag v-if="manifest.requiredRole" tone="dark">{{
-            roleTag(manifest)
-          }}</Tag>
-        </div>
-        <p class="text-body text-ink-muted">{{ text.description(manifest) }}</p>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-body-sm text-ink-muted">{{
+      <li v-for="manifest in matches" :key="manifest.id">
+        <CardButton
+          :title="text.title(manifest)"
+          :description="text.description(manifest)"
+          :label="
+            t('dashboard.catalogue.previewOf', { title: text.title(manifest) })
+          "
+          :cue="t('dashboard.catalogue.previewAdd')"
+          @select="chosen = manifest"
+        >
+          <template #meta>
+            <Tag tone="muted">{{ text.category(manifest.category) }}</Tag>
+            <Tag v-if="manifest.requiredRole" tone="dark">{{
+              roleTag(manifest)
+            }}</Tag>
+          </template>
+          <template #footer>{{
             t('dashboard.catalogue.defaultSize', { size: size(manifest) })
-          }}</span>
-          <Button
-            size="sm"
-            :aria-label="
-              t('dashboard.catalogue.previewOf', {
-                title: text.title(manifest),
-              })
-            "
-            @click="chosen = manifest"
-          >
-            {{ t('dashboard.catalogue.previewAdd') }}
-          </Button>
-        </div>
+          }}</template>
+        </CardButton>
       </li>
     </ul>
     <EmptyState v-else>

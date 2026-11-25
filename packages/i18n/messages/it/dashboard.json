@@ -6,7 +6,7 @@
     "lostAccessOne": "1 widget richiede un accesso che non hai più. Resta al suo posto finché non lo rimuovi.",
     "lostAccessMany": "{count} widget richiedono un accesso che non hai più. Restano al loro posto finché non li rimuovi.",
     "saved": "Dashboard salvata.",
-    "pinned": "Aggiunto alla dashboard. Usa Personalizza per spostarlo o ridimensionarlo.",
+    "pinAdded": "Aggiunto alla dashboard. Spostalo o ridimensionalo, poi salva.",
     "loading": "Caricamento della dashboard…",
     "loadFailed": "Impossibile caricare la dashboard",
     "retry": "Riprova",
@@ -89,10 +89,15 @@
     "roleTag": "Richiede il ruolo {role}"
   },
   "categories": {
+    "layout": "Layout",
     "account": "Account",
     "shortcuts": "Collegamenti",
     "maps": "Mappe",
     "charts": "Grafici"
+  },
+  "starters": {
+    "sectionTitle": "Nuova sezione",
+    "text": "Una breve nota per questa parte della dashboard."
   },
   "configure": {
     "title": "Configura {title}",
@@ -140,6 +145,14 @@
       "title": "Token",
       "description": "I tuoi token API e quando scadono."
     },
+    "sectionTitle": {
+      "title": "Titolo di sezione",
+      "description": "Un titolo, con una riga facoltativa sotto, per dare un nome a una parte della dashboard."
+    },
+    "text": {
+      "title": "Testo",
+      "description": "Un breve paragrafo di testo semplice."
+    },
     "map": {
       "title": "Mappa con elenco dei dataset",
       "description": "Una mappa con un elenco per attivare e disattivare i dataset geografici del catalogo."
@@ -148,9 +161,13 @@
       "title": "Grafico di serie temporali",
       "description": "Una misura per un massimo di quattro stazioni in un periodo, dall'API delle serie temporali."
     },
-    "links": {
-      "title": "Collegamenti alle tabelle del Databrowser",
-      "description": "Pulsanti che aprono le tabelle del Databrowser, semplici o filtrate."
+    "link": {
+      "title": "Collegamento a una tabella del Databrowser",
+      "description": "Un pulsante che apre una tabella, o una sua vista filtrata, nel Databrowser.",
+      "defaultLabel": "Apri la tabella",
+      "notSet": "Scegli la tabella nelle opzioni del widget.",
+      "noDatabrowser": "Questo ambiente non indica dove si trova il Databrowser.",
+      "invalid": "L'indirizzo della tabella non è valido."
     },
     "tokensEmpty": "Non hai ancora token."
   },
@@ -220,17 +237,11 @@
       "statistic": {
         "label": "Valore per gruppo"
       },
-      "layout": {
-        "label": "Disposizione"
-      },
-      "buttons": {
-        "label": "Pulsanti"
-      },
       "label": {
-        "label": "Etichetta"
+        "label": "Etichetta del pulsante"
       },
       "dataset": {
-        "label": "Dataset",
+        "label": "Tabella",
         "hint": "Un percorso del Databrowser come tourism/Accommodation, oppure l'id di una distribuzione come parking-stations.bolzano.inventory."
       },
       "filters": {
@@ -257,10 +268,17 @@
       "sort": {
         "label": "Ordina per",
         "hint": "Il nome di un campo; inizia con - per l'ordine decrescente."
+      },
+      "description": {
+        "label": "Descrizione",
+        "hint": "Facoltativa. Una o due frasi sotto il titolo. Fino a 240 caratteri."
+      },
+      "text": {
+        "label": "Testo",
+        "hint": "Testo semplice, mostrato come scritto; niente formattazione né link. Fino a 600 caratteri."
       }
     },
     "items": {
-      "buttons": "pulsante",
       "filters": "filtro"
     },
     "values": {
@@ -307,10 +325,6 @@
         "max": "Massimo",
         "sum": "Somma"
       },
-      "layout": {
-        "grid": "Griglia",
-        "list": "Elenco"
-      },
       "operator": {
         "eq": "è",
         "ne": "non è",
@@ -324,32 +338,21 @@
     }
   },
   "pin": {
-    "title": "Aggiungi alla dashboard",
-    "description": "Un altro strumento chiede di aggiungere questo alla tua dashboard. Nulla viene aggiunto finché non confermi.",
     "signedOutTitle": "Accedi per aggiungere alla dashboard",
     "wantsToAdd": "{tool} vuole aggiungere",
     "afterSignIn": "{kind} · dopo l'accesso potrai controllare i dettagli e un'anteprima.",
     "signIn": "Accedi",
     "cancelTo": "Annulla e torna a {tool}",
-    "cancel": "Annulla",
-    "goToDashboard": "Vai alla dashboard",
-    "backTo": "Torna a {tool}",
     "noRoleTitle": "Non hai accesso a questo",
     "noRoleBody": "{title} richiede il ruolo {role}. {tool} te l'ha mostrato, ma il tuo account non ha ancora il ruolo, quindi non può essere aggiunto alla dashboard.",
-    "fromTool": "Da {tool}. Diventa il widget «{widget}».",
-    "preview": "Anteprima",
-    "whereTitle": "Dove viene messo",
-    "whereBody": "In fondo alla dashboard, {size} celle. Dopo potrai spostarlo, ridimensionarlo, configurarlo o rimuoverlo con Personalizza.",
-    "titleField": "Titolo nella dashboard",
+    "fromTool": "Da {tool}.",
+    "whereBody": "Va in fondo alla dashboard, {size} celle. Dopo l'aggiunta puoi spostarlo, ridimensionarlo o rimuoverlo.",
     "duplicate": "Un widget come questo è già nella dashboard. Puoi comunque aggiungerne un'altra copia.",
     "adjusted": "Alcuni valori nel link non erano supportati dal widget e sono stati corretti: {fields}.",
     "full": "La dashboard contiene già il numero massimo di widget. Rimuovine uno e riprova.",
     "unverified": "I link di aggiunta non sono verificati: chiunque può scriverne uno. Aggiungi solo ciò che riconosci da {tool}.",
-    "saveFailed": "Impossibile salvare la dashboard, quindi non è stato aggiunto nulla.",
-    "tooLarge": "La dashboard è troppo grande per essere salvata, quindi non è stato aggiunto nulla. Rimuovi prima un widget.",
-    "confirm": "Aggiungi alla dashboard",
     "loadFailed": "Impossibile caricare la dashboard, quindi non si può ancora aggiungere.",
-    "unreadable": "La dashboard salvata non può essere letta, quindi non si può aggiungere nulla. Apri la dashboard per ripartire da quella standard.",
+    "unreadable": "La dashboard salvata non può essere letta, quindi non si può aggiungere nulla. Chiudi e usa le opzioni nella pagina per ricominciare.",
     "tools": {
       "databrowser": "Databrowser",
       "analytics": "Analytics",
@@ -416,6 +419,8 @@
       "defaultOrder": "Ordine predefinito",
       "notGrouped": "Non raggruppato",
       "zoom": "zoom {zoom}"
-    }
+    },
+    "browse": "Sfoglia tutti i widget",
+    "loading": "Controllo della dashboard…"
   }
 }

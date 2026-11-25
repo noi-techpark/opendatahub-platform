@@ -4,6 +4,7 @@ import {
   Checkbox,
   FormField,
   Select,
+  Textarea,
   TextInput,
 } from '@odh/design-system'
 import type { OptionSchema, Options } from '@odh/widgets/core'
@@ -118,6 +119,22 @@ const csv = computed({
       :label="label"
       :options="enumOptions"
       block
+      @update:model-value="(value) => (model = value)"
+    />
+  </FormField>
+
+  <FormField
+    v-else-if="schema.type === 'string' && schema['x-control'] === 'textarea'"
+    v-slot="field"
+    :label="label"
+    :hint="hint"
+    :optional="!required"
+  >
+    <Textarea
+      v-bind="field"
+      :model-value="String(model ?? '')"
+      :maxlength="schema.maxLength"
+      :rows="4"
       @update:model-value="(value) => (model = value)"
     />
   </FormField>

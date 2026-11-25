@@ -9,7 +9,8 @@ describe('defaultWidgets', () => {
       'console.tools',
       'console.access',
       'console.tokens',
-      'odh-databrowser-links',
+      'console.databrowser-link',
+      'console.databrowser-link',
     ])
   })
 
@@ -35,27 +36,32 @@ describe('defaultWidgets', () => {
         expect(cell.x + cell.w).toBeLessThanOrEqual(breakpoints[name].cols)
       }
     }
-    const at = (type: string) => widgets.find((w) => w.type === type)!.layout.lg
-    expect(at('console.tools')).toMatchObject({ x: 0, y: 0, w: 8 })
-    expect(at('console.tokens')).toMatchObject({ x: 8, y: 0, w: 4 })
-    expect(at('console.access')).toMatchObject({ x: 0, y: 3, w: 4 })
-    expect(at('odh-databrowser-links')).toMatchObject({ x: 4, y: 3, w: 8 })
+    const at = (id: string) => widgets.find((w) => w.id === id)!.layout.lg
+    expect(at('w-tools')).toMatchObject({ x: 0, y: 0, w: 8 })
+    expect(at('w-tokens')).toMatchObject({ x: 8, y: 0, w: 4 })
+    expect(at('w-access')).toMatchObject({ x: 0, y: 3, w: 4 })
+    expect(at('w-link-parking')).toMatchObject({ x: 4, y: 3, w: 4, h: 3 })
+    expect(at('w-link-accommodation')).toMatchObject({ x: 8, y: 3, w: 4, h: 3 })
   })
 
-  it('gives the shortcuts real tables to open and no address of its own', () => {
-    const links = defaultWidgets({ newcomer: true, tools: 3 }).find(
-      (widget) => widget.type === 'odh-databrowser-links',
-    )!
-    expect(links.options.buttons).toHaveLength(2)
-    expect('baseUrl' in links.options).toBe(false)
+  it('gives each shortcut one real table to open', () => {
+    const links = defaultWidgets({ newcomer: true, tools: 3 }).filter(
+      (widget) => widget.type === 'console.databrowser-link',
+    )
+    expect(links.map((link) => link.options.dataset)).toEqual([
+      'mobility/ParkingStation',
+      'tourism/Accommodation',
+    ])
+    expect(links.map((link) => link.options.label)).toEqual([
+      'Parking stations',
+      'Accommodation',
+    ])
+    expect(links.every((link) => !('baseUrl' in link.options))).toBe(true)
   })
 
   it('gives the tools room to stack on a phone and keeps the shortcuts readable', () => {
     const widgets = defaultWidgets({ newcomer: false, tools: 3 })
     const tools = widgets.find((widget) => widget.type === 'console.tools')!
-    const links = widgets.find(
-      (widget) => widget.type === 'odh-databrowser-links',
-    )!
     const tokens = widgets.find((widget) => widget.type === 'console.tokens')!
     expect(tools.layout.lg.h).toBe(3)
     expect(tools.layout.xs).toMatchObject({ w: 2, h: 7 })
@@ -67,7 +73,9 @@ describe('defaultWidgets', () => {
     )!
     expect(few.layout.xs.h).toBeLessThan(tools.layout.xs.h)
     expect(many.layout.xs.h).toBeGreaterThan(tools.layout.xs.h)
-    expect(links.layout.xs.w).toBe(2)
     expect(tokens.layout.xs.w).toBe(1)
+    expect(
+      widgets.find((widget) => widget.id === 'w-link-parking')!.layout.xs.w,
+    ).toBe(1)
   })
 })

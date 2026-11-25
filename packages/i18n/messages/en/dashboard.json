@@ -6,7 +6,7 @@
     "lostAccessOne": "1 widget needs access you no longer have. It stays in place until you remove it.",
     "lostAccessMany": "{count} widgets need access you no longer have. They stay in place until you remove them.",
     "saved": "Dashboard saved.",
-    "pinned": "Pinned to your dashboard. Use Customise to move or resize it.",
+    "pinAdded": "Added to your dashboard. Move or resize it, then Save.",
     "loading": "Loading your dashboard…",
     "loadFailed": "Your dashboard could not be loaded",
     "retry": "Try again",
@@ -89,10 +89,15 @@
     "roleTag": "Needs the role {role}"
   },
   "categories": {
+    "layout": "Layout",
     "account": "Account",
     "shortcuts": "Shortcuts",
     "maps": "Maps",
     "charts": "Charts"
+  },
+  "starters": {
+    "sectionTitle": "New section",
+    "text": "A short note for this part of the dashboard."
   },
   "configure": {
     "title": "Configure {title}",
@@ -140,6 +145,14 @@
       "title": "Tokens",
       "description": "Your API tokens and when they expire."
     },
+    "sectionTitle": {
+      "title": "Section title",
+      "description": "A heading, with an optional line under it, to name a part of the dashboard."
+    },
+    "text": {
+      "title": "Text",
+      "description": "A short paragraph of plain text."
+    },
     "map": {
       "title": "Map with dataset rail",
       "description": "A map with a rail to switch the catalogue's geographic datasets on and off."
@@ -148,9 +161,13 @@
       "title": "Time series chart",
       "description": "One measurement for up to four stations over a period, from the timeseries API."
     },
-    "links": {
-      "title": "Databrowser table links",
-      "description": "Buttons that open Databrowser table views, plain or filtered."
+    "link": {
+      "title": "Databrowser table link",
+      "description": "One button that opens a table, or a filtered view of one, in the Databrowser.",
+      "defaultLabel": "Open table",
+      "notSet": "Choose the table in the widget options.",
+      "noDatabrowser": "This environment does not say where the Databrowser is.",
+      "invalid": "The table address is not valid."
     },
     "tokensEmpty": "You have no tokens yet."
   },
@@ -220,17 +237,11 @@
       "statistic": {
         "label": "Value per group"
       },
-      "layout": {
-        "label": "Layout"
-      },
-      "buttons": {
-        "label": "Buttons"
-      },
       "label": {
-        "label": "Label"
+        "label": "Button label"
       },
       "dataset": {
-        "label": "Dataset",
+        "label": "Table",
         "hint": "A Databrowser path such as tourism/Accommodation, or a distribution id such as parking-stations.bolzano.inventory."
       },
       "filters": {
@@ -257,10 +268,17 @@
       "sort": {
         "label": "Sort by",
         "hint": "A field name; start with - for descending."
+      },
+      "description": {
+        "label": "Description",
+        "hint": "Optional. A sentence or two under the title. Up to 240 characters."
+      },
+      "text": {
+        "label": "Text",
+        "hint": "Plain text, shown as written; no formatting or links. Up to 600 characters."
       }
     },
     "items": {
-      "buttons": "button",
       "filters": "filter"
     },
     "values": {
@@ -307,10 +325,6 @@
         "max": "Maximum",
         "sum": "Sum"
       },
-      "layout": {
-        "grid": "Grid",
-        "list": "List"
-      },
       "operator": {
         "eq": "is",
         "ne": "is not",
@@ -324,32 +338,21 @@
     }
   },
   "pin": {
-    "title": "Pin to your dashboard",
-    "description": "Another tool asked to add this to your dashboard. Nothing is added until you confirm.",
     "signedOutTitle": "Sign in to pin to your dashboard",
     "wantsToAdd": "{tool} wants to add",
     "afterSignIn": "{kind} · you can check the details and a preview after signing in.",
     "signIn": "Sign in",
     "cancelTo": "Cancel and go back to {tool}",
-    "cancel": "Cancel",
-    "goToDashboard": "Go to the dashboard",
-    "backTo": "Back to {tool}",
     "noRoleTitle": "You do not have access to this",
     "noRoleBody": "{title} needs the role {role}. {tool} showed it to you, but your account does not have the role yet, so it cannot be added to your dashboard.",
-    "fromTool": "From {tool}. It becomes the widget “{widget}”.",
-    "preview": "Preview",
-    "whereTitle": "Where it goes",
-    "whereBody": "At the bottom of your dashboard, {size} cells. You can move, resize, configure or remove it afterwards with Customise.",
-    "titleField": "Title on the dashboard",
+    "fromTool": "From {tool}.",
+    "whereBody": "It goes at the bottom of your dashboard, {size} cells. Move, resize or remove it after adding.",
     "duplicate": "A widget like this is already on your dashboard. You can still pin another copy.",
     "adjusted": "Some values in the link were outside what the widget supports and were adjusted: {fields}.",
     "full": "Your dashboard already has the most widgets it can hold. Remove one first, then pin again.",
     "unverified": "Pin links are not verified: anyone can write one. Pin only what you recognise from {tool}.",
-    "saveFailed": "The dashboard could not be saved, so nothing was pinned.",
-    "tooLarge": "The dashboard is too large to save, so nothing was pinned. Remove a widget first.",
-    "confirm": "Pin to dashboard",
     "loadFailed": "Your dashboard could not be loaded, so this cannot be pinned yet.",
-    "unreadable": "Your saved dashboard cannot be read, so nothing can be pinned to it. Open the dashboard to start again from the standard one.",
+    "unreadable": "Your saved dashboard cannot be read, so nothing can be added to it. Close this and use the options on the page to start again.",
     "tools": {
       "databrowser": "Databrowser",
       "analytics": "Analytics",
@@ -416,6 +419,8 @@
       "defaultOrder": "Default order",
       "notGrouped": "Not grouped",
       "zoom": "zoom {zoom}"
-    }
+    },
+    "browse": "Browse all widgets",
+    "loading": "Checking your dashboard…"
   }
 }

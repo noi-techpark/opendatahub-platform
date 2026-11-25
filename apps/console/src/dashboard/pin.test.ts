@@ -15,7 +15,7 @@ const search = (link: string | undefined) =>
   new URL(link!, consoleUrl).searchParams
 
 describe('parsePin', () => {
-  it('turns a Databrowser table address into a button that opens it again', () => {
+  it('turns a Databrowser table address into a link that opens it again', () => {
     const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
       label: 'Hotels in Merano',
       url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
@@ -23,23 +23,18 @@ describe('parsePin', () => {
     const result = parsePin(search(link), origins)
     expect(result).toMatchObject({
       ok: true,
-      pin: {
-        widget: 'odh-databrowser-links',
-        title: 'Hotels in Merano',
-        tool: 'databrowser',
-      },
+      pin: { widget: 'console.databrowser-link', tool: 'databrowser' },
     })
     if (!result.ok) return
-    expect(result.pin.options.buttons).toEqual([
-      {
-        label: 'Hotels in Merano',
-        dataset: 'tourism/Accommodation',
-        filters: [],
-        rawFilter: 'eq(Active,true)',
-        columns: ['Id', 'Shortname'],
-        sort: '-Shortname',
-      },
-    ])
+    expect(result.pin.options).toEqual({
+      title: '',
+      label: 'Hotels in Merano',
+      dataset: 'tourism/Accommodation',
+      filters: [],
+      rawFilter: 'eq(Active,true)',
+      columns: ['Id', 'Shortname'],
+      sort: '-Shortname',
+    })
   })
 
   it('accepts a catalogue distribution address', () => {
@@ -48,9 +43,9 @@ describe('parsePin', () => {
       url: 'https://databrowser.opendatahub.com/catalog/distributions/parking-stations.bolzano.inventory',
     })
     const result = parsePin(search(link), origins)
-    expect(result.ok && result.pin.options.buttons).toMatchObject([
-      { dataset: 'parking-stations.bolzano.inventory' },
-    ])
+    expect(result.ok && result.pin.options).toMatchObject({
+      dataset: 'parking-stations.bolzano.inventory',
+    })
   })
 
   it.each([
@@ -99,16 +94,15 @@ describe('parsePin', () => {
       sort: '',
     })
     const result = parsePin(search(link), origins)
-    expect(result.ok && result.pin.options.buttons).toEqual([
-      {
-        label: 'Big hotels',
-        dataset: 'tourism/Accommodation',
-        filters: [{ field: 'Beds', operator: 'ge', value: '100' }],
-        rawFilter: '',
-        columns: ['Id'],
-        sort: '',
-      },
-    ])
+    expect(result.ok && result.pin.options).toEqual({
+      title: '',
+      label: 'Big hotels',
+      dataset: 'tourism/Accommodation',
+      filters: [{ field: 'Beds', operator: 'ge', value: '100' }],
+      rawFilter: '',
+      columns: ['Id'],
+      sort: '',
+    })
   })
 
   it('maps an analytics chart to the timeseries widget and corrects what does not fit', () => {
@@ -171,8 +165,7 @@ describe('parsePin', () => {
       ok: true,
       pin: {
         widget: 'odh-map-view',
-        title: 'Parking',
-        options: { layers: ['parking-sensors'], zoom: 11 },
+        options: { title: 'Parking', layers: ['parking-sensors'], zoom: 11 },
       },
     })
   })
@@ -240,7 +233,9 @@ describe('parsePin', () => {
       dataType: 'free',
     })
     const result = parsePin(search(link), origins)
-    expect(result.ok && result.pin.title).toBe('Parkplätze Brixen – Süd')
+    expect(result.ok && result.pin.options.title).toBe(
+      'Parkplätze Brixen – Süd',
+    )
   })
 })
 
@@ -295,12 +290,24 @@ describe('withoutHidden', () => {
     ).toEqual({ title: 't', rows: [{ a: '1' }] })
   })
 
-  it('removes the databrowser address from a link', () => {
-    const schema = manifestById('odh-databrowser-links')!.options
+  it('removes the addresses only an embedder may set from a map', () => {
+    const schema = manifestById('odh-map-view')!.options
     expect(
-      withoutHidden(schema, { baseUrl: 'https://evil', title: 't' }),
-    ).toEqual({
-      title: 't',
-    })
+      withoutHidden(schema, {
+        apiBase: 'https://evil',
+        styleUrl: 'https://evil/style.json',
+        title: 't',
+      }),
+    ).toEqual({ title: 't' })
+  })
+
+  it('keeps nothing of a link that its widget does not list', () => {
+    const link = pinLink(consoleUrl, 'databrowser', 'custom-view', {
+      label: 'x',
+      dataset: 'a/b',
+      baseUrl: 'https://evil.example',
+    } as never)
+    const result = parsePin(search(link), origins)
+    expect(result.ok && 'baseUrl' in result.pin.options).toBe(false)
   })
 })

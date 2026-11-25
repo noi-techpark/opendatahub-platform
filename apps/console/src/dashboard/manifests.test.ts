@@ -9,6 +9,7 @@ import {
 } from './manifests.ts'
 import { holderOf } from './roles.ts'
 import { storedOptions } from './options.ts'
+import { categories } from './types.ts'
 import type { WidgetManifest } from './types.ts'
 
 const editor = holderOf([
@@ -76,9 +77,11 @@ describe('the catalogue', () => {
   it('knows no widget for data that does not exist', () => {
     expect(manifests.map((m) => m.id).sort()).toEqual([
       'console.access',
+      'console.databrowser-link',
+      'console.section-title',
+      'console.text',
       'console.tokens',
       'console.tools',
-      'odh-databrowser-links',
       'odh-map-view',
       'odh-timeseries-chart',
     ])
@@ -117,6 +120,39 @@ describe('the catalogue', () => {
         { ...entry!, category: 'Operations' } as never,
       ])[0]!.category,
     ).toBe('account')
+  })
+
+  it('lists the layout widgets first, then the account ones', () => {
+    const sorted = offeredTo(nobody)
+      .sort(
+        (a, b) =>
+          categories.indexOf(a.category) - categories.indexOf(b.category),
+      )
+      .map((manifest) => manifest.id)
+    expect(sorted.slice(0, 2)).toEqual([
+      'console.section-title',
+      'console.text',
+    ])
+    expect(categories[0]).toBe('layout')
+  })
+
+  it('frames the layout widgets and the link without a title bar, and the rest as tiles', () => {
+    const plain = manifests
+      .filter((manifest) => manifest.frame === 'plain')
+      .map((manifest) => manifest.id)
+      .sort()
+    expect(plain).toEqual([
+      'console.databrowser-link',
+      'console.section-title',
+      'console.text',
+    ])
+  })
+
+  it('sizes a section title full width and one to two rows high', () => {
+    const title = manifestById('console.section-title')!
+    expect(title.defaultSize).toEqual({ w: 12, h: 1 })
+    expect(title.minSize.h).toBe(1)
+    expect(title.maxSize).toEqual({ w: 12, h: 2 })
   })
 
   it('has options only where the person can set one', () => {

@@ -1,5 +1,6 @@
 import { createState } from '@opendatahub/auth'
 import { isNavigationFailure } from 'vue-router'
+import type { RouteRecordNormalized } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAppRouter } from './index.ts'
 
@@ -60,6 +61,26 @@ describe('the console router', () => {
     const { router, resume } = setup(true, false)
     await router.push('/')
     expect(resume).not.toHaveBeenCalled()
+  })
+
+  it('opens a pin link on the dashboard page without asking for a session, so a visitor sees what is pinned first', async () => {
+    const { router, resume } = setup(false, false)
+    await router.push('/pin?v=1&tool=catalog&kind=map&payload=e30')
+    expect(resume).not.toHaveBeenCalled()
+    expect(router.currentRoute.value.path).toBe('/pin')
+    expect(router.currentRoute.value.matched[0]!.aliasOf?.path).toBe('/')
+    expect(router.currentRoute.value.meta.section).toBe('overview')
+  })
+
+  it('keeps the same route record when the pin address is cleaned, so the page stays mounted', async () => {
+    const { router } = setup(true, false)
+    await router.push('/pin?v=1')
+    const original = (record: RouteRecordNormalized) => record.aliasOf ?? record
+    const pinRecord = router.currentRoute.value.matched[0]!
+    await router.replace('/')
+    expect(original(router.currentRoute.value.matched[0]!)).toBe(
+      original(pinRecord),
+    )
   })
 
   it('does not ask on the callback page, which completes the sign-in', async () => {

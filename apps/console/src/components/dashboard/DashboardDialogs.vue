@@ -3,13 +3,19 @@ import { Button, Drawer, Modal, useMediaQuery } from '@odh/design-system'
 import type { Options } from '@odh/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
+import type { Dashboard } from '../../composables/use-dashboard.ts'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
+import type { PinPreset } from '../../composables/use-pin-preset.ts'
 import { manifestById } from '../../dashboard/manifests.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
+import PinPresetStep from './PinPreset.vue'
 import WidgetCatalogue from './WidgetCatalogue.vue'
 import WidgetConfigure from './WidgetConfigure.vue'
 
 const props = defineProps<{
+  dash: Dashboard
+  /** The pin link being answered in the catalogue's drawer. */
+  pin: PinPreset
   full: boolean
   configuring?: PlacedWidget
   leaving: boolean
@@ -17,6 +23,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   add: [id: string]
+  addPin: []
+  browsePin: []
+  cancelPin: []
   apply: [options: Options]
   reset: []
   keepEditing: []
@@ -47,7 +56,16 @@ const configureTitle = computed(() => {
     :side="wide ? 'right' : 'bottom'"
     size="lg"
   >
+    <PinPresetStep
+      v-if="pin.open"
+      :pin="pin"
+      :dash="dash"
+      @add="emit('addPin')"
+      @browse="emit('browsePin')"
+      @cancel="emit('cancelPin')"
+    />
     <WidgetCatalogue
+      v-else
       :full="full"
       @add="(id) => emit('add', id)"
       @close="catalogueOpen = false"

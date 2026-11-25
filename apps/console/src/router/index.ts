@@ -7,7 +7,6 @@ import CredentialsView from '../views/CredentialsView.vue'
 import FirstAccessView from '../views/FirstAccessView.vue'
 import OverviewView from '../views/OverviewView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
-import PinView from '../views/PinView.vue'
 import ProfileView from '../views/ProfileView.vue'
 
 declare module 'vue-router' {
@@ -29,7 +28,14 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
   const router = createRouter({
     history: createWebHistory(),
     routes: [
-      { path: '/', component: OverviewView, meta: meta('overview') },
+      // A pin link is "Add widget" with a widget already chosen, so it is the dashboard under another
+      // address (one route, so the page is not mounted again when the address is cleaned).
+      {
+        path: '/',
+        alias: '/pin',
+        component: OverviewView,
+        meta: meta('overview'),
+      },
       { path: '/profile', component: ProfileView, meta: meta('profile') },
       {
         path: '/credentials',
@@ -46,8 +52,6 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
         component: FirstAccessView,
         meta: meta('overview'),
       },
-      // Open to a signed-out visitor, who sees what is being pinned before signing in.
-      { path: '/pin', component: PinView, meta: { frame: 'site' } },
       { path: '/settings', redirect: '/profile' },
       { path: '/tokens', redirect: '/credentials' },
       { path: '/tokens/new', redirect: '/credentials/new' },
@@ -63,6 +67,8 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
   // A person Keycloak already knows arrives signed in; otherwise the callback page starts the
   // sign-in. When Keycloak cannot be asked the page renders signed out, with the session's notice.
   router.beforeEach(async (to) => {
+    // A pin link is open to a signed-out visitor, who sees what is being pinned before signing in.
+    if (to.path === '/pin') return true
     if (!to.meta.requiresSignIn || session.signedIn.get()) return true
     return !(await session.resume(to.fullPath))
   })

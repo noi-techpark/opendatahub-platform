@@ -63,15 +63,42 @@ describe('WidgetCatalogue', () => {
     const wrapper = await catalogue(false)
     expect(titles(wrapper)).toEqual(
       expect.arrayContaining([
+        'Section title',
+        'Text',
         'My tools',
         'Your access',
         'Tokens',
-        'Databrowser table links',
+        'Databrowser table link',
         'Map with dataset rail',
         'Time series chart',
       ]),
     )
     expect(wrapper.text()).not.toMatch(/usage|notifications|requests/i)
+  })
+
+  it('lists the layout widgets first', async () => {
+    const wrapper = await catalogue(false)
+    expect(titles(wrapper).slice(0, 2)).toEqual(['Section title', 'Text'])
+  })
+
+  it('makes the whole card the target: one button per card, named for the widget', async () => {
+    const wrapper = await catalogue(false)
+    const cards = wrapper.findAll('li article')
+    expect(cards.length).toBeGreaterThan(5)
+    for (const card of cards) {
+      const buttons = card.findAll('button')
+      expect(buttons).toHaveLength(1)
+      expect(buttons[0]!.attributes('aria-label')).toMatch(/^Preview and add /)
+      expect(buttons[0]!.element.closest('h3')).not.toBeNull()
+    }
+  })
+
+  it('opens the preview from any layout widget, with a placeholder the person edits', async () => {
+    const wrapper = await catalogue(false)
+    await wrapper
+      .get('button[aria-label="Preview and add Section title"]')
+      .trigger('click')
+    expect(wrapper.text()).toContain('12 × 1 cells; resize it later')
   })
 
   it('does not offer a widget behind a role to a person without it, and does not name it', async () => {

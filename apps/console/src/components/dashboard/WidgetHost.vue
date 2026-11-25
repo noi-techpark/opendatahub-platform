@@ -133,6 +133,7 @@ const requestHref = computed(() =>
   <ConsoleWidget
     v-else-if="manifest.source === 'console'"
     :type="manifest.id"
+    :options="widget.options"
   />
 
   <div v-else class="relative h-full">

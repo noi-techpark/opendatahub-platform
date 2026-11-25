@@ -9,7 +9,7 @@ import {
   SignInRequiredPage,
   useSiteNav,
 } from '@opendatahub/ui-shell'
-import { watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useAccountNav } from './nav/use-account-nav.ts'
 
@@ -23,6 +23,12 @@ provideLinkComponent(RouterLink)
 const appName = () => t('shell.navigation.console')
 
 const navItems = useSiteNav(props.config)
+// A visitor who is not signed in has no account area to be in: the pin link's sign-in page is a site page.
+const layout = computed(() =>
+  route.path === '/pin' && !signedIn.value
+    ? 'site'
+    : (route.meta.frame ?? 'account'),
+)
 
 watchEffect(() => {
   document.title = `${t('shell.brand')} ${appName()}`
@@ -31,7 +37,7 @@ watchEffect(() => {
 
 <template>
   <AppShell
-    :layout="route.meta.frame ?? 'account'"
+    :layout="layout"
     :app-name="appName()"
     account-href="/profile"
     :config="config"
@@ -40,7 +46,9 @@ watchEffect(() => {
     :current-label="nav.currentLabel.value"
     :reset-key="route.fullPath"
   >
-    <SignInRequiredPage v-if="route.meta.requiresSignIn && !signedIn" />
+    <SignInRequiredPage
+      v-if="route.meta.requiresSignIn && route.path !== '/pin' && !signedIn"
+    />
     <RouterView v-else />
     <template #nav-footer>
       <HelpLinks :docs-url="config.docsUrl" :help-email="config.helpEmail" />

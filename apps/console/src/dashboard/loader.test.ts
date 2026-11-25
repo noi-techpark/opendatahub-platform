@@ -7,7 +7,7 @@ const webcomponents = manifests.filter(
   (manifest): manifest is WebcomponentManifest =>
     manifest.source === 'webcomponent',
 )
-const manifest = manifestById('odh-databrowser-links') as WebcomponentManifest
+const manifest = manifestById('odh-timeseries-chart') as WebcomponentManifest
 
 // The environment would try to fetch a module script on append; the tests hold it and fire its events.
 let scripts: HTMLScriptElement[] = []
@@ -44,9 +44,8 @@ describe('the catalogue the console serves', () => {
     },
   )
 
-  it('lists the curated three and nothing else', () => {
+  it('lists the curated two and nothing else: a link to a table is not a webcomponent', () => {
     expect(webcomponents.map((entry) => entry.tag).sort()).toEqual([
-      'odh-databrowser-links',
       'odh-map-view',
       'odh-timeseries-chart',
     ])

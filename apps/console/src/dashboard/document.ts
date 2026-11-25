@@ -1,3 +1,4 @@
+import { migrateEntries } from './migrate.ts'
 import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { flow, refreshDerived, sanitize, withCells } from './layout.ts'
@@ -101,7 +102,7 @@ export function parseDocument(
   }
   if (raw.schema !== 1) return { ok: false, reason: 'unsupported' }
   const seen = new Set<string>()
-  const drafts = raw.widgets
+  const drafts = migrateEntries(raw.widgets)
     .map((entry, index) => draftOf(entry, index, seen, lookup))
     .filter((draft): draft is Draft => draft !== undefined)
   const custom = (Array.isArray(raw.custom) ? raw.custom : []).filter(
