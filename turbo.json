@@ -30,6 +30,7 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
-    }
+    },
+    "catalogue:check": {}
   }
 }

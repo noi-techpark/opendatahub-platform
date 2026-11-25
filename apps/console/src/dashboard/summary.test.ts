@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { parsePin } from './pin.ts'
+import { pinFacts } from './summary.ts'
+import type { SummaryContext } from './summary.ts'
+import { encodePayload } from '@opendatahub/pin'
+
+const ctx: SummaryContext = {
+  fact: (name, values) => (values ? `${name}:${JSON.stringify(values)}` : name),
+  databrowserOrigin: 'https://databrowser.opendatahub.com',
+  stationNames: new Map([['105', 'P05 - Laurin']]),
+  datasetTitles: new Map([['museums', 'Museums']]),
+}
+const origins = {
+  databrowser: 'https://databrowser.opendatahub.com',
+  analytics: 'https://a.example',
+  catalog: 'https://d.example',
+}
+
+function facts(tool: string, kind: string, payload: unknown) {
+  const result = parsePin(
+    new URLSearchParams({
+      v: '1',
+      tool,
+      kind,
+      payload: encodePayload(payload),
+    }),
+    origins,
+  )
+  if (!result.ok) throw new Error(result.failure.reason)
+  return pinFacts(result.pin, ctx)
+}
+
+describe('pinFacts', () => {
+  it('says what a Databrowser pin opens, with the address it builds', () => {
+    const list = facts('databrowser', 'custom-view', {
+      label: 'Big hotels',
+      dataset: 'tourism/Accommodation',
+      filters: [{ field: 'Beds', operator: 'ge', value: '100' }],
+      columns: ['Id'],
+    })
+    expect(list.map((fact) => fact.label)).toEqual([
+      'opens',
+      'filter',
+      'columns',
+      'sortedBy',
+      'address',
+    ])
+    expect(list[0]!.value).toBe('tourism/Accommodation')
+    expect(list[1]!.value).toBe('ge(Beds,100)')
+    expect(list[4]).toMatchObject({
+      mono: true,
+      value:
+        'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=ge(Beds,100)&fields=Id',
+    })
+  })
+
+  it('names the stations it knows and falls back to their code', () => {
+    const list = facts('analytics', 'chart', {
+      stationType: 'ParkingStation',
+      stations: ['105', '999'],
+      dataType: 'free',
+    })
+    expect(list[0]!.value).toBe('P05 - Laurin, 999')
+    expect(list.map((fact) => fact.label)).toContain('groupedBy')
+  })
+
+  it('names the datasets of a map and its centre', () => {
+    const list = facts('catalog', 'map', {
+      layers: ['museums', 'other'],
+      zoom: 9,
+    })
+    expect(list[0]!.value).toBe('Museums, other')
+    expect(list[1]!.value).toContain('zoom')
+  })
+
+  it('says none instead of an empty value', () => {
+    const list = facts('databrowser', 'custom-view', {
+      label: 'x',
+      dataset: 'tourism/Accommodation',
+    })
+    expect(list[1]!.value).toBe('none')
+    expect(list[2]!.value).toBe('none')
+  })
+})

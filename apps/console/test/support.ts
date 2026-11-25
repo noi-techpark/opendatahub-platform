@@ -15,6 +15,9 @@ import { createI18nPlugin } from '@opendatahub/i18n/vue'
 import { createResource, type Identity } from '@opendatahub/identity'
 import { identityPlugin } from '@opendatahub/identity/vue'
 import { vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import type { Component } from 'vue'
 import { appContextPlugin } from '../src/context.ts'
 
 export const tool: App = {
@@ -89,7 +92,7 @@ export function fakeIam(overrides: Partial<IamClient> = {}): IamClient {
     })),
     revokeToken: vi.fn(async () => undefined),
     getData: vi.fn(async () => undefined),
-    putData: vi.fn(async (_namespace, data) => data),
+    putData: vi.fn(async (_namespace, data) => ({ data, version: '"2"' })),
     deleteData: vi.fn(async () => undefined),
     ...overrides,
   }
@@ -113,10 +116,12 @@ export interface PluginOptions {
   me?: Me
   iam?: IamClient
   controller?: LocaleController
+  /** Where the router starts, for a page that reads its query. */
+  location?: string
 }
 
 /** The plugins an app needs, over a session and an identity that answer without a network. */
-export function appPlugins(options: PluginOptions) {
+export function appPlugins(options: PluginOptions, page?: Component) {
   const session = {
     signedIn: createState(options.signedIn),
     user: createState(options.signedIn ? 'editor' : ''),
@@ -127,6 +132,7 @@ export function appPlugins(options: PluginOptions) {
     notice: createState(null),
     canResume: () => false,
     signInPending: () => false,
+    signIn: vi.fn(),
     fetch: fetch,
   } as unknown as Session
   const identity = {
@@ -136,10 +142,25 @@ export function appPlugins(options: PluginOptions) {
   } as unknown as Identity
   const controller =
     options.controller ?? createLocale({ languages: ['en'], document: null })
+  const router = page
+    ? createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/:path(.*)*', component: page }],
+      })
+    : undefined
   return [
+    ...(router ? [router] : []),
     sessionPlugin(session),
     identityPlugin(identity),
     createI18nPlugin(controller),
     appContextPlugin({ config, iam: options.iam ?? fakeIam() }),
   ]
+}
+
+/** Mounts a page as the router would, so route guards and the route's query are real. */
+export async function mountPage(page: Component, options: PluginOptions) {
+  const plugins = appPlugins(options, page)
+  const router = plugins[0] as ReturnType<typeof createRouter>
+  await router.push(options.location ?? '/')
+  return mount(RouterView, { global: { plugins }, attachTo: document.body })
 }

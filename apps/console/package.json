@@ -9,7 +9,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --build && vite build",
+    "catalogue": "node scripts/catalogue.mjs",
+    "catalogue:check": "node scripts/catalogue.mjs --check",
+    "build": "node scripts/catalogue.mjs && vue-tsc --build && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "vue-tsc --build",
@@ -19,12 +21,15 @@
   "dependencies": {
     "@lucide/vue": "^1.77.0",
     "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
+    "@odh/widgets": "file:../../../opendatahub-design/packages/widgets",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/auth": "workspace:*",
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
     "@opendatahub/identity": "workspace:*",
+    "@opendatahub/pin": "workspace:*",
     "@opendatahub/ui-shell": "workspace:*",
+    "grid-layout-plus": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },

@@ -1,0 +1,284 @@
+import { MAX_PAYLOAD_CHARS, encodePayload, pinLink } from '@opendatahub/pin'
+import { describe, expect, it } from 'vitest'
+import { parsePin } from './pin.ts'
+import type { ToolOrigins } from './pin.ts'
+import { withoutHidden } from './options.ts'
+import { manifestById } from './manifests.ts'
+
+const origins: ToolOrigins = {
+  databrowser: 'https://databrowser.opendatahub.com',
+  analytics: 'https://analytics.opendatahub.com',
+  catalog: 'https://discovery.opendatahub.com',
+}
+const consoleUrl = 'https://console.opendatahub.com'
+const search = (link: string | undefined) =>
+  new URL(link!, consoleUrl).searchParams
+
+describe('parsePin', () => {
+  it('turns a Databrowser table address into a button that opens it again', () => {
+    const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
+      label: 'Hotels in Merano',
+      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
+    })
+    const result = parsePin(search(link), origins)
+    expect(result).toMatchObject({
+      ok: true,
+      pin: {
+        widget: 'odh-databrowser-links',
+        title: 'Hotels in Merano',
+        tool: 'databrowser',
+      },
+    })
+    if (!result.ok) return
+    expect(result.pin.options.buttons).toEqual([
+      {
+        label: 'Hotels in Merano',
+        dataset: 'tourism/Accommodation',
+        filters: [],
+        rawFilter: 'eq(Active,true)',
+        columns: ['Id', 'Shortname'],
+        sort: '-Shortname',
+      },
+    ])
+  })
+
+  it('accepts a catalogue distribution address', () => {
+    const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
+      label: 'Sensors',
+      url: 'https://databrowser.opendatahub.com/catalog/distributions/parking-stations.bolzano.inventory',
+    })
+    const result = parsePin(search(link), origins)
+    expect(result.ok && result.pin.options.buttons).toMatchObject([
+      { dataset: 'parking-stations.bolzano.inventory' },
+    ])
+  })
+
+  it.each([
+    [
+      'another origin',
+      'https://evil.example/dataset/table/tourism/Accommodation',
+    ],
+    [
+      'a look-alike origin',
+      'https://databrowser.opendatahub.com.evil.example/dataset/table/a/b',
+    ],
+    [
+      'a route that is not a table',
+      'https://databrowser.opendatahub.com/settings',
+    ],
+    ['no address', 'not an address'],
+    [
+      'a broken escape',
+      'https://databrowser.opendatahub.com/dataset/table/%E0%A4%A',
+    ],
+  ])('refuses a table view with %s', (_name, url) => {
+    const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
+      label: 'x',
+      url,
+    })
+    expect(parsePin(search(link), origins)).toMatchObject({
+      ok: false,
+      failure: { reason: 'invalid-payload' },
+    })
+  })
+
+  it('refuses a table view that has no address at all', () => {
+    const link = `/pin?${new URLSearchParams({ v: '1', tool: 'databrowser', kind: 'table-view', payload: encodePayload({ label: 'x' }) })}`
+    expect(parsePin(search(link), origins)).toMatchObject({
+      ok: false,
+      failure: { reason: 'invalid-payload', detail: 'url-required' },
+    })
+  })
+
+  it('maps a custom view with structured filters', () => {
+    const link = pinLink(consoleUrl, 'databrowser', 'custom-view', {
+      label: 'Big hotels',
+      dataset: 'tourism/Accommodation',
+      filters: [{ field: 'Beds', operator: 'ge', value: '100' }],
+      columns: ['Id'],
+      sort: '',
+    })
+    const result = parsePin(search(link), origins)
+    expect(result.ok && result.pin.options.buttons).toEqual([
+      {
+        label: 'Big hotels',
+        dataset: 'tourism/Accommodation',
+        filters: [{ field: 'Beds', operator: 'ge', value: '100' }],
+        rawFilter: '',
+        columns: ['Id'],
+        sort: '',
+      },
+    ])
+  })
+
+  it('maps an analytics chart to the timeseries widget and corrects what does not fit', () => {
+    const link = pinLink(consoleUrl, 'analytics', 'chart', {
+      title: 'Free places',
+      stationType: 'ParkingStation',
+      stations: ['a', 'b', 'c', 'd', 'e'],
+      dataType: 'free',
+      period: 'forever',
+    })
+    const result = parsePin(search(link), origins)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.pin.widget).toBe('odh-timeseries-chart')
+    expect(result.pin.options.stations).toHaveLength(4)
+    expect(result.pin.options.period).toBe('3d')
+    expect(result.pin.adjusted.sort()).toEqual(['period', 'stations'])
+  })
+
+  it('never lets a link set an option only an embedder may set', () => {
+    const chart = parsePin(
+      search(
+        pinLink(consoleUrl, 'analytics', 'chart', {
+          title: 't',
+          stationType: 'ParkingStation',
+          stations: ['a'],
+          dataType: 'free',
+          apiBase: 'https://evil.example',
+        } as never),
+      ),
+      origins,
+    )
+    expect(chart.ok && 'apiBase' in chart.pin.options).toBe(false)
+    const map = parsePin(
+      search(
+        pinLink(consoleUrl, 'catalog', 'map', {
+          layers: ['a'],
+          styleUrl: 'https://evil.example/style.json',
+          apiBase: 'https://evil.example',
+        } as never),
+      ),
+      origins,
+    )
+    expect(map.ok && 'styleUrl' in map.pin.options).toBe(false)
+    expect(map.ok && 'apiBase' in map.pin.options).toBe(false)
+  })
+
+  it('maps a catalogue map to the map widget', () => {
+    const result = parsePin(
+      search(
+        pinLink(consoleUrl, 'catalog', 'map', {
+          title: 'Parking',
+          layers: ['parking-sensors'],
+          zoom: 11,
+        }),
+      ),
+      origins,
+    )
+    expect(result).toMatchObject({
+      ok: true,
+      pin: {
+        widget: 'odh-map-view',
+        title: 'Parking',
+        options: { layers: ['parking-sensors'], zoom: 11 },
+      },
+    })
+  })
+
+  it.each([
+    ['an unknown tool', 'v=1&tool=evil&kind=chart&payload=e30', 'unknown-tool'],
+    [
+      'an unknown kind',
+      'v=1&tool=analytics&kind=nope&payload=e30',
+      'unknown-kind',
+    ],
+    [
+      'an inherited property name as tool',
+      'v=1&tool=constructor&kind=x&payload=e30',
+      'unknown-tool',
+    ],
+    [
+      'an inherited property name as kind',
+      'v=1&tool=analytics&kind=constructor&payload=e30',
+      'unknown-kind',
+    ],
+    [
+      'another version',
+      'v=2&tool=analytics&kind=chart&payload=e30',
+      'unsupported-version',
+    ],
+    ['no version', 'tool=analytics&kind=chart&payload=e30', 'missing'],
+    ['no tool', 'v=1&kind=chart&payload=e30', 'missing'],
+    ['no payload', 'v=1&tool=analytics&kind=chart', 'missing'],
+    [
+      'a payload that is not base64',
+      'v=1&tool=analytics&kind=chart&payload=%25%25',
+      'malformed',
+    ],
+    [
+      'a payload that is not JSON',
+      `v=1&tool=analytics&kind=chart&payload=${btoa('nope')}`,
+      'malformed',
+    ],
+    [
+      'a payload that is not an object',
+      `v=1&tool=analytics&kind=chart&payload=${encodePayload([1])}`,
+      'invalid-payload',
+    ],
+  ])('rejects %s', (_name, query, reason) => {
+    expect(parsePin(query, origins)).toMatchObject({
+      ok: false,
+      failure: { reason },
+    })
+  })
+
+  it('rejects a payload over the size limit before decoding it', () => {
+    const big = `v=1&tool=analytics&kind=chart&payload=${'A'.repeat(MAX_PAYLOAD_CHARS + 1)}`
+    expect(parsePin(big, origins)).toMatchObject({
+      ok: false,
+      failure: { reason: 'too-large' },
+    })
+  })
+
+  it('keeps non-ASCII text intact through the encoding', () => {
+    const link = pinLink(consoleUrl, 'analytics', 'chart', {
+      title: 'Parkplätze Brixen – Süd',
+      stationType: 'ParkingStation',
+      stations: ['a'],
+      dataType: 'free',
+    })
+    const result = parsePin(search(link), origins)
+    expect(result.ok && result.pin.title).toBe('Parkplätze Brixen – Süd')
+  })
+})
+
+describe('withoutHidden', () => {
+  it('drops hidden options at every depth and keeps the rest', () => {
+    const schema = {
+      type: 'object' as const,
+      properties: {
+        title: { type: 'string' as const },
+        secret: { type: 'string' as const, 'x-hidden': true },
+        rows: {
+          type: 'array' as const,
+          items: {
+            type: 'object' as const,
+            properties: {
+              a: { type: 'string' as const },
+              b: { type: 'string' as const, 'x-hidden': true },
+            },
+          },
+        },
+      },
+    }
+    expect(
+      withoutHidden(schema, {
+        title: 't',
+        secret: 's',
+        extra: 1,
+        rows: [{ a: '1', b: '2' }],
+      }),
+    ).toEqual({ title: 't', rows: [{ a: '1' }] })
+  })
+
+  it('removes the databrowser address from a link', () => {
+    const schema = manifestById('odh-databrowser-links')!.options
+    expect(
+      withoutHidden(schema, { baseUrl: 'https://evil', title: 't' }),
+    ).toEqual({
+      title: 't',
+    })
+  })
+})

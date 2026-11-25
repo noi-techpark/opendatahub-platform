@@ -3,6 +3,8 @@ import { appBoundaries } from '@opendatahub/eslint-config/boundaries'
 
 export default [
   ...vue,
-  { ignores: ['playwright-report/**', 'test-results/**'] },
+  {
+    ignores: ['playwright-report/**', 'test-results/**', 'public/widgets/**'],
+  },
   ...appBoundaries(),
 ]

@@ -8,5 +8,11 @@
     "outDir": "./node_modules/.tmp/app",
     "paths": {}
   },
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "test/**/*"]
+  "include": [
+    "env.d.ts",
+    "src/**/*",
+    "src/**/*.vue",
+    "src/**/*.json",
+    "test/**/*"
+  ]
 }

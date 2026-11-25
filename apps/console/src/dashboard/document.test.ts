@@ -1,0 +1,212 @@
+import { describe, expect, it } from 'vitest'
+import {
+  MAX_DOCUMENT_BYTES,
+  documentBytes,
+  parseDocument,
+  serialize,
+} from './document.ts'
+import { MAX_WIDGETS } from './types.ts'
+import type { DashboardDoc, PlacedWidget, WidgetManifest } from './types.ts'
+
+const links: WidgetManifest = {
+  source: 'webcomponent',
+  id: 'odh-links',
+  tag: 'odh-links',
+  version: '1.0.0',
+  url: '/widgets/odh-links@1.0.0.js',
+  integrity: 'sha384-x',
+  title: 'Links',
+  description: '',
+  category: 'shortcuts',
+  defaultSize: { w: 6, h: 3 },
+  minSize: { w: 3, h: 2 },
+  options: {
+    type: 'object',
+    properties: {
+      title: { type: 'string', default: '', maxLength: 10 },
+      rows: { type: 'number', minimum: 1, maximum: 5, default: 2 },
+      apiBase: { type: 'string', default: 'https://safe', 'x-hidden': true },
+    },
+  },
+}
+const lookup = (id: string) => (id === links.id ? links : undefined)
+
+const cell = (x: number, y: number, w: number, h: number) => ({ x, y, w, h })
+const widget = (id: string, over: Record<string, unknown> = {}) => ({
+  id,
+  type: 'odh-links',
+  options: {},
+  layout: {
+    lg: cell(0, 0, 6, 3),
+    md: cell(0, 0, 3, 3),
+    xs: cell(0, 0, 2, 3),
+  },
+  ...over,
+})
+const doc = (widgets: unknown[], over: Record<string, unknown> = {}) => ({
+  schema: 1,
+  updatedAt: '2026-11-20T09:12:00.000Z',
+  custom: [],
+  widgets,
+  ...over,
+})
+
+function parsed(raw: unknown): DashboardDoc {
+  const result = parseDocument(raw, lookup)
+  if (!result.ok) throw new Error(result.reason)
+  return result.doc
+}
+
+describe('parseDocument', () => {
+  it('reads what serialize wrote', () => {
+    const written = serialize(
+      [widget('a') as unknown as PlacedWidget],
+      [],
+      new Date('2026-11-25T08:00:00Z'),
+    )
+    const back = parsed(JSON.parse(JSON.stringify(written)))
+    expect(back.widgets[0]).toMatchObject({ id: 'a', type: 'odh-links' })
+    expect(back.updatedAt).toBe('2026-11-25T08:00:00.000Z')
+  })
+
+  it.each([
+    ['null', null],
+    ['an array', []],
+    ['no widgets list', { schema: 1 }],
+    ['widgets that are not a list', { schema: 1, widgets: {} }],
+  ])('refuses %s as malformed', (_name, raw) => {
+    expect(parseDocument(raw, lookup)).toEqual({
+      ok: false,
+      reason: 'malformed',
+    })
+  })
+
+  it('refuses a document of another schema instead of guessing', () => {
+    expect(parseDocument({ ...doc([]), schema: 2 }, lookup)).toEqual({
+      ok: false,
+      reason: 'unsupported',
+    })
+  })
+
+  it('corrects options against the schema and never stores hidden ones', () => {
+    const out = parsed(
+      doc([
+        widget('a', {
+          options: {
+            title: 'a title that is far too long',
+            rows: 99,
+            apiBase: 'https://evil.example',
+            extra: true,
+          },
+        }),
+      ]),
+    )
+    expect(out.widgets[0]!.options).toEqual({ title: 'a title th', rows: 5 })
+  })
+
+  it('keeps an unknown widget and its options so nothing is lost if it returns', () => {
+    const out = parsed(
+      doc([widget('a', { type: 'odh-gone', options: { keep: 1 } })]),
+    )
+    expect(out.widgets[0]).toMatchObject({
+      type: 'odh-gone',
+      options: { keep: 1 },
+    })
+  })
+
+  it('drops entries that are not widgets', () => {
+    const out = parsed(doc([null, 'x', { id: 'a' }, widget('ok')]))
+    expect(out.widgets.map((entry) => entry.id)).toEqual(['ok'])
+  })
+
+  it('gives a repeated id a new one', () => {
+    const out = parsed(
+      doc([widget('a'), widget('a', { layout: { lg: cell(6, 0, 6, 3) } })]),
+    )
+    expect(new Set(out.widgets.map((entry) => entry.id)).size).toBe(2)
+  })
+
+  it('stops at the widget limit', () => {
+    const many = Array.from({ length: MAX_WIDGETS + 5 }, (_, i) =>
+      widget(`w${i}`),
+    )
+    expect(parsed(doc(many)).widgets).toHaveLength(MAX_WIDGETS)
+  })
+
+  it('places a widget that has no cells by its default size and clamps wild ones', () => {
+    const out = parsed(
+      doc([
+        widget('a', { layout: {} }),
+        widget('b', { layout: { lg: cell(-3, -3, 40, 0) } }),
+      ]),
+    )
+    for (const entry of out.widgets) {
+      expect(entry.layout.lg.x).toBeGreaterThanOrEqual(0)
+      expect(entry.layout.lg.x + entry.layout.lg.w).toBeLessThanOrEqual(12)
+      expect(entry.layout.lg.h).toBeGreaterThanOrEqual(1)
+    }
+    expect(out.widgets[0]!.layout.lg.w).toBe(6)
+  })
+
+  it('keeps a hand-arranged breakpoint and derives the others from lg', () => {
+    const out = parsed(
+      doc(
+        [
+          widget('a', {
+            layout: {
+              lg: cell(0, 0, 8, 3),
+              md: cell(0, 0, 6, 3),
+              xs: cell(1, 0, 1, 5),
+            },
+          }),
+        ],
+        { custom: ['xs'] },
+      ),
+    )
+    expect(out.custom).toEqual(['xs'])
+    expect(out.widgets[0]!.layout.xs).toMatchObject({ w: 1, h: 5 })
+    expect(out.widgets[0]!.layout.md.w).toBe(4)
+  })
+
+  it('does not trust a custom breakpoint that misses a widget', () => {
+    const out = parsed(
+      doc([widget('a'), widget('b', { layout: { lg: cell(6, 0, 6, 3) } })], {
+        custom: ['xs', 'lg', 'nonsense'],
+      }),
+    )
+    expect(out.custom).toEqual([])
+  })
+
+  it('keeps an empty dashboard empty', () => {
+    expect(parsed(doc([])).widgets).toEqual([])
+  })
+
+  it('reads pins and ignores a damaged one', () => {
+    const out = parsed(
+      doc([
+        widget('a', {
+          pinned: { tool: 'databrowser', kind: 'table-view', at: 'x' },
+        }),
+        widget('b', { pinned: 7 }),
+      ]),
+    )
+    expect(out.widgets[0]!.pinned).toEqual({
+      tool: 'databrowser',
+      kind: 'table-view',
+      at: 'x',
+    })
+    expect(out.widgets[1]!.pinned).toBeUndefined()
+  })
+})
+
+describe('document size', () => {
+  it('holds 24 widgets with their three layouts far below the limit', () => {
+    const widgets = Array.from({ length: MAX_WIDGETS }, (_, i) => ({
+      ...widget(`w${i}`),
+      options: { title: 'x'.repeat(80) },
+    })) as unknown as PlacedWidget[]
+    expect(documentBytes(serialize(widgets, []))).toBeLessThan(
+      MAX_DOCUMENT_BYTES / 4,
+    )
+  })
+})

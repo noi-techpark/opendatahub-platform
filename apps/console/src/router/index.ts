@@ -7,6 +7,7 @@ import CredentialsView from '../views/CredentialsView.vue'
 import FirstAccessView from '../views/FirstAccessView.vue'
 import OverviewView from '../views/OverviewView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
+import PinView from '../views/PinView.vue'
 import ProfileView from '../views/ProfileView.vue'
 
 declare module 'vue-router' {
@@ -45,6 +46,8 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
         component: FirstAccessView,
         meta: meta('overview'),
       },
+      // Open to a signed-out visitor, who sees what is being pinned before signing in.
+      { path: '/pin', component: PinView, meta: { frame: 'site' } },
       { path: '/settings', redirect: '/profile' },
       { path: '/tokens', redirect: '/credentials' },
       { path: '/tokens/new', redirect: '/credentials/new' },
