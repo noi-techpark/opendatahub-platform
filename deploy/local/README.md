@@ -9,17 +9,47 @@ with `make up`. Every credential here is a throwaway dev value.
 The browser uses `http://<name>.localhost:8800`. The port is fixed: the realm's redirect URIs
 and the identity providers' URLs name it.
 
-| Name         | Routed to                     | Notes                                                                                   |
-| ------------ | ----------------------------- | --------------------------------------------------------------------------------------- |
-| `auth`       | `keycloak:8080`, path `/auth` | admin console login `admin` / `admin`, dev only                                         |
-| `account`    | `iam:4010`                    | IAM: `/v1/me*`, tokens, account console                                                 |
-| `catalog`    | `edge:4011`                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec` |
-| `console`    | `console:8080`                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                   |
-| `discovery`  | `discovery:8080`              | the public catalog, built from `apps/discovery`                                         |
-| `backoffice` | `backoffice:8080`             | the backoffice, built from `apps/backoffice`                                            |
+| Name            | Routed to                                                     | Notes                                                                                   |
+| --------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                         |
+| `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                 |
+| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec` |
+| `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                   |
+| `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                         |
+| `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                            |
+| `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                     |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
+
+## The webcomponent store
+
+`wcstore-api` (the store's data service), `wcstore-cdn` (its delivery service) and `wcstore-db` (their
+Postgres, volume `wcstore-db`; published files are in the volume `wcstore-workspace`) are built from
+the checkout `opendatahub-webcomponent-store` next to this repository (`WCSTORE_SRC` overrides it; use
+the branch `feat/hidden-components`, which has hidden widgets, immutable versions and the open `/dist`).
+The first `make up` builds them with Maven inside Docker, which takes a few minutes.
+`front` serves them at `http://webcomponents.localhost:8800`: `/dist/<id>/<version>/<file>` is the
+delivery service (public, `Access-Control-Allow-Origin: *`, immutable for a version), everything
+else the API, whose `/admin` routes need a bearer token of the realm `noi`.
+
+`make map-element` (also the last step of `make up`) builds `apps/map-element` and runs
+`webcomponents/publish.sh`:
+
+1. `webcomponents/ensure-client.sh` creates the Keycloak client `opendatahub-webcomponent-store-cli`
+   (client credentials, dev secret) in a Keycloak that was imported before the realm file had it;
+2. the store's CLI image (`odh-wcstore-cli:local`, built from the store checkout) pushes the element as
+   a hidden widget with the version tag `<package version>-<hash of the file>`, so the same build is
+   published once and a changed one is a new immutable version;
+3. the address of the file and its SHA-384 are written to `deploy/local/.env` as `MAP_ELEMENT_URL` and
+   `MAP_ELEMENT_INTEGRITY` (ignored by git) and the console is recreated when they changed. The
+   console's `OPENDATAHUB_MAP_ELEMENT_URL` and `_INTEGRITY` take them, and its Content-Security-Policy
+   adds the store's origin to `script-src`. While they are empty the console does not offer the map.
+
+See it: sign in at `http://console.localhost:8800`, add "Map with dataset rail"; the page loads
+`http://webcomponents.localhost:8800/dist/<id>/<tag>/odh-map-view.js`. The store lists no hidden widget,
+but `curl http://webcomponents.localhost:8800/webcomponent/odh-map-view` describes it.
+Test and prod set the same two values in `deploy/chart/console/test.yaml` and `prod.yaml`.
 
 ## Browser and containers
 
@@ -116,7 +146,8 @@ passkey sign-in is on.
   `catalog-minio` of the catalog stack on this network and answer 502 until it is up.
 - `edge/check.sh`: a curl check of the running edge (bodies above the hook's default limit reach the API,
   an oversized body gets a 413 with the CORS header, the routes above exist and refuse writes); run it after changing the edge config.
-- `front/nginx.conf`: the Host routing.
+- `front/nginx.conf`: the Host routing, the store's included.
+- `webcomponents/`: `ensure-client.sh` and `publish.sh`, see above.
 - `console`, `discovery` and `backoffice` services: the image of `apps/<name>`, built with the design system as the named build
   context `design` (`DESIGN_SRC`, default `../opendatahub-design`; its `dist/` must be built). Its
   `OPENDATAHUB_*` variables are the local `/config.js`; `make up` rebuilds it.

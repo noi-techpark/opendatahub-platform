@@ -122,9 +122,14 @@ services:
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
       OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
       OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
-      # The dashboard's map widget: its base map, and the public timeseries API of the chart widget.
+      # The dashboard's map widget: its base map, the map element's file in the webcomponent store
+      # (written to .env by `make map-element`; the widget is not offered while they are empty), the
+      # public APIs the widgets read (timeseries, the live GTFS-RT and SIRI feeds) and the tool icons.
       OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
-      OPENDATAHUB_CONNECT_URLS: https://mobility.api.opendatahub.com
+      OPENDATAHUB_MAP_ELEMENT_URL: ${MAP_ELEMENT_URL:-}
+      OPENDATAHUB_MAP_ELEMENT_INTEGRITY: ${MAP_ELEMENT_INTEGRITY:-}
+      OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
+      OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.
       OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com
       OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com
@@ -219,6 +224,83 @@ services:
       timeout: 3s
       retries: 10
 
+  # The webcomponent store (opendatahub-webcomponent-store): its API and delivery service on a
+  # database of their own. Hidden widgets such as the console's map element are published to it
+  # with `make map-element` and loaded by URL from webcomponents.localhost:8800/dist.
+  wcstore-db:
+    image: docker.io/library/postgres:17-alpine
+    environment:
+      POSTGRES_USER: wcs # dev only
+      POSTGRES_PASSWORD: wcs # dev only
+      POSTGRES_DB: wcs
+    volumes:
+      - wcstore-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U wcs -d wcs']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  wcstore-api:
+    image: odh-wcstore-api:platform-local
+    build:
+      context: ${WCSTORE_SRC:-../../../opendatahub-webcomponent-store}/backend
+      dockerfile: data-service/infrastructure/docker/Dockerfile-local-wcs
+    environment:
+      API_SERVER_PORT: '5001'
+      DB_URL: jdbc:postgresql://wcstore-db/wcs
+      DB_USR: wcs # dev only
+      DB_PWD: wcs # dev only
+      # Tokens are the realm noi's, issued for the browser-facing name that front also serves in the network.
+      KEYCLOAK_URL: http://auth.localhost:8800/auth/
+      KEYCLOAK_REALM: noi
+      CDN_DIST_URL: http://webcomponents.localhost:8800/dist
+      API_SWAGGER_BASE_URL: http://webcomponents.localhost:8800
+      API_PREVIEW_URL: http://webcomponents.localhost:8800/preview
+      WORKSPACE_PATH: /workspace
+    volumes:
+      - wcstore-workspace:/workspace
+    depends_on:
+      wcstore-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget -q -O /dev/null http://127.0.0.1:5001/swagger-ui.html || exit 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  wcstore-cdn:
+    image: odh-wcstore-cdn:platform-local
+    build:
+      context: ${WCSTORE_SRC:-../../../opendatahub-webcomponent-store}/backend
+      dockerfile: delivery-service/infrastructure/docker/Dockerfile-local-wcs
+    environment:
+      CDN_SERVER_PORT: '5002'
+      DB_URL: jdbc:postgresql://wcstore-db/wcs
+      DB_USR: wcs # dev only
+      DB_PWD: wcs # dev only
+      WORKSPACE_PATH: /workspace
+    volumes:
+      - wcstore-workspace:/workspace:ro
+    depends_on:
+      wcstore-api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget -q -O /dev/null http://127.0.0.1:5002/swagger-ui.html || exit 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
   front:
     image: docker.io/library/nginx:1.27-alpine
     ports:
@@ -236,6 +318,7 @@ services:
           - discovery.localhost
           - console.localhost
           - backoffice.localhost
+          - webcomponents.localhost
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8800/healthz']
       interval: 5s
@@ -249,3 +332,5 @@ networks:
 volumes:
   pgdata:
   iam-data:
+  wcstore-db:
+  wcstore-workspace:
