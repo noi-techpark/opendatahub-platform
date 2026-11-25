@@ -54,8 +54,8 @@ packages/identity            /v1/me, /v1/me/apps, /v1/me/access of IAM; roles pe
 packages/ui-shell            connects the design system's app shell (header, menus, pages, dialog) to session, identity and i18n
 packages/i18n                messages in en, it, de, locale negotiation shared with Keycloak, the login theme's messages; a leaf
 packages/catalog-ui          the catalog's data layer shared by the apps: search state, queries, presentation logic
-packages/widgets             (later) the dashboard widget library
-apps/console                 the user's private area (overview, profile, credentials and tokens)
+packages/pin                 the "Pin to dashboard" link contract and builder; a leaf
+apps/console                 the user's private area (the dashboard, profile, credentials and tokens)
 apps/discovery               the public catalog
 apps/search-element          the catalog search as a webcomponent for the Hugo site
 apps/backoffice              the operators' app: the catalog module with the Pipelines area (flows, runs, bindings, scripts)
@@ -95,7 +95,7 @@ deploy/chart/                the Helm chart opendatahub-frontend and the values 
 ### Dependency direction
 
 ```
-config <- api <- auth <- identity <- ui-shell <- apps        (i18n: a leaf, used by ui-shell and apps;
+config <- api <- auth <- identity <- ui-shell <- apps        (i18n and pin: leaves, i18n used by ui-shell and apps;
                                                               catalog-ui: config, api, i18n, used by apps)
 ```
 

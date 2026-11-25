@@ -2,23 +2,23 @@
 
 The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run in.
 
-| Path                         | Holds                                                                | Status                             |
-| ---------------------------- | -------------------------------------------------------------------- | ---------------------------------- |
-| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | here (iteration 1)                 |
-| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (overview, settings & tokens) |
-| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | here (catalog module)              |
-| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | here                               |
-| `packages/config`            | runtime `config.js`, its validation, environment badge               | here                               |
-| `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                               |
-| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings   | here                               |
-| `packages/identity`          | the signed-in user, their tools and roles from IAM                   | here                               |
-| `packages/typescript-config` | shared tsconfig bases                                                | here                               |
-| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages     | here                               |
-| `packages/ui-shell`          | connects the design system's app shell to session, identity and i18n | here                               |
-| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text   | here                               |
-| `packages/catalog-ui`        | the catalog's data layer for the apps                                | here                               |
-| `packages/widgets`           | the dashboard widget library                                         | planned, step 9                    |
-| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx     | here                               |
+| Path                         | Holds                                                                | Status                              |
+| ---------------------------- | -------------------------------------------------------------------- | ----------------------------------- |
+| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | here (iteration 1)                  |
+| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (dashboard, settings & tokens) |
+| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | here (catalog module)               |
+| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | here                                |
+| `packages/config`            | runtime `config.js`, its validation, environment badge               | here                                |
+| `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                                |
+| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings   | here                                |
+| `packages/identity`          | the signed-in user, their tools and roles from IAM                   | here                                |
+| `packages/typescript-config` | shared tsconfig bases                                                | here                                |
+| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages     | here                                |
+| `packages/ui-shell`          | connects the design system's app shell to session, identity and i18n | here                                |
+| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text   | here                                |
+| `packages/catalog-ui`        | the catalog's data layer for the apps                                | here                                |
+| `packages/pin`               | the "Pin to dashboard" link contract and its builder                 | here                                |
+| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx     | here                                |
 
 The work plan is in `opendatahub-catalog/docs/workpackages/frontend-integration/plan.md`.
 The UI is built on `@odh/design-system` from `opendatahub-design`, which
@@ -232,6 +232,68 @@ errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch`
 `useLiveFeed`); `app.use(catalogPlugin(createCatalogClient(config)))` installs them. The search is
 read anonymously.
 
+**`@opendatahub/pin`.** A leaf, framework-free: the contract of the link a tool puts behind its
+"Pin to dashboard" button, `<console>/pin?v=1&tool=&kind=&payload=`. `pinLink(consoleUrl, tool, kind,
+payload)` builds it, typed by tool and kind (`databrowser`: `table-view`, `custom-view`; `analytics`:
+`chart`; `catalog`: `map`), and returns `undefined` when the encoded payload would pass
+`MAX_PAYLOAD_CHARS` (2048), so the tool offers a smaller pin instead of a link the console refuses.
+`encodePayload` and `decodePayload` are the UTF-8 JSON in base64url the link carries. Discovery's
+dataset page uses it for "Pin map to my dashboard"; a tool adds the dependency and calls
+`pinLink(config.appUrls.console, ...)`.
+
+**The dashboard** (`apps/console`, `src/dashboard`, `views/OverviewView.vue`, `views/PinView.vue`). The
+console's overview is a grid of widgets that a person arranges, configures and fills from other
+tools. The journey and every decision are in `opendatahub-design/apps/dashboard/JOURNEY.md`;
+what differs here is listed below.
+
+- _Document._ One JSON value in IAM user data, `console.dashboard`, read with
+  `GET /v1/me/data/console.dashboard` and written with `PUT`. No document means the person never
+  customised: the standard dashboard is shown, role-aware, and nothing is written until the first
+  Save. An empty document stays empty. Concurrent writes are told apart by IAM's `ETag` of the
+  namespace: a read keeps it, Save sends `If-Match` (`If-None-Match: *` for the first), and a 412 is
+  the "changed somewhere else" state. `parseDocument` takes the stored value as untrusted data:
+  options are corrected against the widget's schema (hidden options never stored), cells are
+  clamped and overlaps resolved, the layouts not arranged by hand are derived again from `lg`, a
+  widget the catalogue no longer lists is kept and shown as unavailable, another schema is refused.
+- _Layout._ `lg` 12 columns from 900 px of the grid's own width, `md` 6 from 560, `xs` 2; row height
+  72 px. The layout maths (`layout.ts`) is ours and tested; `grid-layout-plus` only draws and drags.
+  The keyboard path is `WidgetFrame`'s handle (Enter picks up, arrows move, Shift and arrows resize,
+  Enter or Escape drops, the position is read out); a phone edits with `ReorderList`. A manifest's
+  `narrow` hint gives a widget a taller frame or the full width where the grid is narrow.
+- _Widgets._ `src/dashboard/catalogue.generated.json` is the list the console reads, generated from
+  the curated catalogue of `@odh/widgets` (`opendatahub-design/packages/widgets/catalogue.json`) by
+  `pnpm --filter @opendatahub/console run catalogue`, which also copies the built files to
+  `public/widgets/<tag>@<version>.js` (not committed). `catalogue:check` (in `make check`) recomputes
+  the SHA-384 of every built file and fails if the generated list or a served file differs, or if a
+  published `tag@version` changed. A widget with `source: console` is a Vue component of the console
+  (`console.tools`, `console.access`, `console.tokens`: the old overview); there is no widget whose data
+  does not exist. A manifest's `requiredRole` is `<client id>:<role>` from `/v1/me/access`; a widget
+  behind a role is neither offered nor loaded for someone without it, and a placed one shows
+  "You no longer have access" with a request link. The widgets read the catalog API
+  (`<catalog>/v1`, tiles through the edge) and the public timeseries API
+  (`OPENDATAHUB_CONNECT_URLS=https://mobility.api.opendatahub.com`, anonymous callers get at most five
+  days at a time); the console sets their addresses and the map style as embedder options, which no
+  document or link can set.
+- _Delivery._ The image serves the files under `/widgets/` with a one-year `immutable` cache, on the
+  console's own origin, so `script-src 'self'` holds. The loader adds
+  `<script type="module" src integrity crossorigin="anonymous" referrerpolicy="no-referrer">` once per
+  tag; the browser refuses a file whose hash differs and the widget shows its error with Try again,
+  alone. SRI covers the one file, which is why every widget is a single module without imports. The
+  map needs `worker-src blob:` and its style and tile origins, which `OPENDATAHUB_MAP_STYLE_URL` and
+  `OPENDATAHUB_MAP_URLS` already name. To move production to a widgets host, serve the same files
+  with `Access-Control-Allow-Origin` for the console origins and the same immutable paths, put the
+  host in `script-src` of the console's policy, and set `url` in the generated catalogue to the
+  host's address (the hash is unchanged); nothing else in the console changes.
+- _Pins._ `/pin` is open to a signed-out visitor, who sees what is pinned and a Sign in that returns
+  to the same link. Signed in, the page shows the facts, a live preview, where it goes, a title
+  field and Pin to dashboard; nothing is written before the confirmation. A pin is validated
+  against an allowlist (tools, kinds), refused over 2048 characters before it is decoded, stripped of
+  hidden options, corrected by the widget's schema (what changed is named), and a Databrowser address
+  must be on the Databrowser's origin and a table route. The link is not signed: the page says so.
+- _Text._ Every console text is in the `dashboard` area of `@opendatahub/i18n` (en, it, de). Option
+  labels come from `dashboard.options.*` and fall back to the schema's English for a widget the
+  console has no translation for. The widgets take the language from their `lang` attribute.
+
 **Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: home, search with its filters, sort
 and pagination (`/datasets?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=`),
 dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/live`) pages. Texts
@@ -283,7 +345,7 @@ system has no dark tokens yet, so the shell is light only, as the rules ask.
 ```
 
 **`@opendatahub/i18n`.** A leaf: messages in `en` (default and fallback), `it` and `de`, as JSON per
-area in `messages/<locale>/<area>.json` (`common`, `auth`, `shell`, `console`, `backoffice`, `login`; the
+area in `messages/<locale>/<area>.json` (`common`, `auth`, `shell`, `console`, `dashboard`, `discovery`, `backoffice`, `login`; the
 `backoffice` area is composed of several files, `backoffice*.json`). The English files are
 the schema: `MessageKey` is every path of them, `useMessages().t` accepts only those, and a test
 fails when `it` or `de` miss or add a key or change a placeholder. `@opendatahub/i18n` is
