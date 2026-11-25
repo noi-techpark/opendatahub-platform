@@ -6,12 +6,12 @@ import { defineConfig, devices } from '@playwright/test'
 // checks of the nginx image, which the dev server does not serve.
 export default defineConfig({
   testDir: 'e2e',
-  fullyParallel: true,
-  // Every spec signs in at the shared Keycloak, and the dev server sends its modules one by one;
-  // with more workers, or other runs on the machine, requests are dropped and pages stay blank.
+  // One test at a time: the specs share personas whose dashboard, tokens and language they write,
+  // so two at once overwrite each other's state.
+  fullyParallel: false,
+  workers: 1,
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  workers: 2,
   // A page that never finishes loading, because the machine is shared, is tried once more.
   retries: 1,
   reporter: [['list']],
