@@ -257,6 +257,9 @@ catalogs:
     happy-dom:
       specifier: ^20.14.6
       version: 20.14.6
+    maplibre-gl:
+      specifier: ^6.19.0
+      version: 6.19.0
     msw:
       specifier: ^2.15.0
       version: 2.15.0
@@ -275,6 +278,12 @@ catalogs:
     tailwindcss:
       specifier: ^3.4.19
       version: 3.4.19
+    terra-draw:
+      specifier: ^1.40.0
+      version: 1.40.0
+    terra-draw-maplibre-gl-adapter:
+      specifier: ^1.5.0
+      version: 1.5.0
     typescript:
       specifier: ^5.9.3
       version: 5.9.3
@@ -577,13 +586,13 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui-shell
       maplibre-gl:
-        specifier: ^6.19.0
+        specifier: 'catalog:'
         version: 6.19.0
       terra-draw:
-        specifier: ^1.40.0
+        specifier: 'catalog:'
         version: 1.40.0
       terra-draw-maplibre-gl-adapter:
-        specifier: ^1.5.0
+        specifier: 'catalog:'
         version: 1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0)
       vue:
         specifier: 'catalog:'
@@ -791,15 +800,6 @@ importers:
       happy-dom:
         specifier: 'catalog:'
         version: 20.14.6
-      maplibre-gl:
-        specifier: ^6.19.0
-        version: 6.19.0
-      terra-draw:
-        specifier: ^1.40.0
-        version: 1.40.0
-      terra-draw-maplibre-gl-adapter:
-        specifier: ^1.5.0
-        version: 1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

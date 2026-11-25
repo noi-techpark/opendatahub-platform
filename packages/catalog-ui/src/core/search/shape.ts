@@ -4,7 +4,7 @@ import {
   toWkt,
   validateShape,
   type Shape,
-} from '@odh/design-system/map'
+} from '@odh/design-system/shape'
 
 const decimals = 8
 

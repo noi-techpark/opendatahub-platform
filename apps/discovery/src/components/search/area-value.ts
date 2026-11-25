@@ -1,12 +1,12 @@
+import type { AreaFilterValue } from '@odh/design-system/map'
 import {
   bboxOf,
   parseShape,
   polygonsOf,
   simplifyShape,
   vertexCount,
-  type AreaFilterValue,
   type Shape,
-} from '@odh/design-system/map'
+} from '@odh/design-system/shape'
 
 /** The map's value for a WKT area the search holds, or undefined when it is not one the map can show. */
 export function valueOfWkt(

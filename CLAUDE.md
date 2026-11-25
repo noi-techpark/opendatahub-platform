@@ -99,7 +99,8 @@ deploy/chart/                the Helm chart opendatahub-frontend and the values 
 
 ```
 config <- api <- auth <- identity <- ui-shell <- apps        (i18n and pin: leaves, i18n used by ui-shell and apps;
-                                                              catalog-ui: config, api, i18n, used by apps)
+                                                              catalog-ui: config, api, i18n and the design system's Vue-free
+                                                              @odh/design-system/shape entry, used by apps)
 ```
 
 A package imports only the ones to its left, through their `exports`. `importBoundaries` in

@@ -230,7 +230,7 @@ session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 **`@opendatahub/catalog-ui`.** What the apps share of the catalog, on the generated client of
 `@opendatahub/api`. `@opendatahub/catalog-ui` is framework-free and tested: the search state and its
 URL (`parseSearch`, `toQuery`, `toRequest`: text, category, standard, nature, lifecycle, licence,
-access, time coverage, geospatial, drawn shape and sort), the area as WKT checked and simplified by the design system's shape module, text in the
+access, time coverage, geospatial, drawn shape and sort), the area as WKT, checked and simplified by the design system's Vue-free shape entry (`@odh/design-system/shape`), text in the
 chosen language, formatting, the tool links, the live-feed rule, the schema rows and the problem
 errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch` with its pages,
 `useSearchState` on the router, `useDataset`, `useDistribution`, `useSchema`, `useParts`, `useTools`,

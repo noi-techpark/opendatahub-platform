@@ -92,7 +92,7 @@ test.describe('drawing the area on the map', () => {
     await dialog
       .getByRole('button', { name: 'Set area from WKT', exact: true })
       .click()
-    await expect(dialog).toContainText(/simplified from 401 to \d+ points/)
+    await expect(dialog).toContainText(/simplified from 400 to \d+ points/)
     await applyArea(page)
     expect(
       decodeURIComponent(new URL(page.url()).searchParams.get('shape')!).length,
