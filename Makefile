@@ -38,5 +38,5 @@ e2e:
 	pnpm --filter @opendatahub/backoffice run test:e2e
 
 check:
-	pnpm exec turbo run lint lint:root format:check typecheck test gen:check check:theme catalogue:check
+	pnpm exec turbo run lint lint:root format:check typecheck test gen:check check:theme catalogue:check manifest:check
 	pnpm run test:realm
