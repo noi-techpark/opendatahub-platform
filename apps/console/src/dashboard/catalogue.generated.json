@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "widgets": [
+    {
+      "source": "webcomponent",
+      "tag": "odh-map-view",
+      "version": "0.2.0",
+      "url": "/widgets/odh-map-view@0.2.0.js",
+      "title": "Map with dataset rail",
+      "description": "A map with a left rail to switch the catalogue's geographic datasets on and off.",
+      "category": "Maps",
+      "defaultSize": {
+        "w": 8,
+        "h": 6
+      },
+      "minSize": {
+        "w": 4,
+        "h": 4
+      },
+      "integrity": "sha384-0iwoTtDDeceOxFaYYp9h+qmMt48Hw76crgfaJHENtWDxtUrIj9Rg3dOwqGl23jVa",
+      "options": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Map with dataset rail",
+        "description": "A map with a left rail listing the geographic datasets of the catalogue; switch layers on and off from the rail.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "",
+            "maxLength": 80
+          },
+          "lng": {
+            "type": "number",
+            "title": "Centre longitude",
+            "minimum": -180,
+            "maximum": 180,
+            "default": 11.35
+          },
+          "lat": {
+            "type": "number",
+            "title": "Centre latitude",
+            "minimum": -90,
+            "maximum": 90,
+            "default": 46.5
+          },
+          "zoom": {
+            "type": "number",
+            "title": "Zoom",
+            "description": "0 shows the world, 18 a street.",
+            "minimum": 0,
+            "maximum": 18,
+            "default": 8
+          },
+          "layers": {
+            "type": "array",
+            "title": "Datasets shown at first",
+            "description": "Up to ten datasets.",
+            "maxItems": 10,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "x-control": "datasets"
+          },
+          "rail": {
+            "type": "string",
+            "title": "Dataset rail",
+            "enum": [
+              "open",
+              "collapsed",
+              "hidden"
+            ],
+            "x-enum-labels": [
+              "Open",
+              "Collapsed",
+              "Hidden"
+            ],
+            "default": "open"
+          },
+          "category": {
+            "type": "string",
+            "title": "Datasets listed in the rail",
+            "enum": [
+              "",
+              "mobility",
+              "tourism",
+              "environment",
+              "agriculture",
+              "municipality"
+            ],
+            "x-enum-labels": [
+              "All categories",
+              "Mobility",
+              "Tourism",
+              "Environment",
+              "Agriculture",
+              "Municipality"
+            ],
+            "default": ""
+          },
+          "apiBase": {
+            "type": "string",
+            "title": "Catalogue API",
+            "default": "/v1",
+            "maxLength": 200,
+            "x-hidden": true
+          },
+          "styleUrl": {
+            "type": "string",
+            "title": "Base map style",
+            "default": "https://tiles.openfreemap.org/styles/positron",
+            "maxLength": 300,
+            "x-hidden": true
+          }
+        }
+      },
+      "bytes": 2008384
+    },
+    {
+      "source": "webcomponent",
+      "tag": "odh-timeseries-chart",
+      "version": "0.2.0",
+      "url": "/widgets/odh-timeseries-chart@0.2.0.js",
+      "title": "Time series chart",
+      "description": "One measurement for up to four stations over a period, from the timeseries API.",
+      "category": "Charts",
+      "defaultSize": {
+        "w": 6,
+        "h": 4
+      },
+      "minSize": {
+        "w": 3,
+        "h": 3
+      },
+      "integrity": "sha384-1ke4R/czeXLBU/AXLGdm4/YiTZ3V1lwIxHwv13+fh7jCQi/4Rsv6Hsgc4dolxJTK",
+      "options": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Time series chart",
+        "description": "A line chart of one measurement type for up to four stations over a period, from the OpenDataHub timeseries API.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "",
+            "maxLength": 80
+          },
+          "stationType": {
+            "type": "string",
+            "title": "Station type",
+            "enum": [
+              "ParkingStation",
+              "EChargingStation",
+              "MeteoStation",
+              "TrafficSensor"
+            ],
+            "x-enum-labels": [
+              "Parking",
+              "E-charging",
+              "Weather",
+              "Traffic"
+            ],
+            "default": "ParkingStation"
+          },
+          "stations": {
+            "type": "array",
+            "title": "Stations",
+            "description": "Station codes, up to four.",
+            "maxItems": 4,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "x-control": "stations"
+          },
+          "dataType": {
+            "type": "string",
+            "title": "Measurement",
+            "enum": [
+              "free",
+              "occupied",
+              "number-available",
+              "air-temperature",
+              "vehicle-count"
+            ],
+            "x-enum-labels": [
+              "Free places",
+              "Occupied places",
+              "Available charging points",
+              "Air temperature",
+              "Vehicle count"
+            ],
+            "default": "free"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period",
+            "description": "The timeseries API allows at most five days to anonymous callers.",
+            "enum": [
+              "24h",
+              "3d",
+              "5d"
+            ],
+            "x-enum-labels": [
+              "Last 24 hours",
+              "Last 3 days",
+              "Last 5 days"
+            ],
+            "default": "3d"
+          },
+          "aggregation": {
+            "type": "string",
+            "title": "Group values by",
+            "description": "Raw values, one about every five minutes, are only shown for the last 24 hours.",
+            "enum": [
+              "none",
+              "hour",
+              "day",
+              "week"
+            ],
+            "x-enum-labels": [
+              "No grouping",
+              "Hour",
+              "Day",
+              "Week"
+            ],
+            "default": "hour"
+          },
+          "statistic": {
+            "type": "string",
+            "title": "Value per group",
+            "enum": [
+              "mean",
+              "min",
+              "max",
+              "sum"
+            ],
+            "x-enum-labels": [
+              "Average",
+              "Minimum",
+              "Maximum",
+              "Sum"
+            ],
+            "default": "mean"
+          },
+          "apiBase": {
+            "type": "string",
+            "title": "Timeseries API",
+            "default": "https://mobility.api.opendatahub.com",
+            "maxLength": 200,
+            "x-hidden": true
+          }
+        }
+      },
+      "bytes": 23227
+    },
+    {
+      "source": "webcomponent",
+      "tag": "odh-databrowser-links",
+      "version": "0.2.0",
+      "url": "/widgets/odh-databrowser-links@0.2.0.js",
+      "title": "Databrowser table links",
+      "description": "Buttons that open a Databrowser table view, plain or with your own filters and columns.",
+      "category": "Shortcuts",
+      "defaultSize": {
+        "w": 4,
+        "h": 3
+      },
+      "minSize": {
+        "w": 2,
+        "h": 2
+      },
+      "maxSize": {
+        "w": 12,
+        "h": 6
+      },
+      "integrity": "sha384-XKb0ix1rhDJHBTrmYIh2NIOfdPvTZGTzaEbg/1qqVOZtiziNlJPjgS3cp4dd6lBn",
+      "options": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Databrowser table links",
+        "description": "A set of buttons, each opening a table view of a dataset in the Databrowser, optionally filtered, sorted and limited to some columns.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Shown above the buttons.",
+            "default": "Databrowser",
+            "maxLength": 60
+          },
+          "layout": {
+            "type": "string",
+            "title": "Layout",
+            "enum": [
+              "grid",
+              "list"
+            ],
+            "x-enum-labels": [
+              "Grid",
+              "List"
+            ],
+            "default": "grid"
+          },
+          "baseUrl": {
+            "type": "string",
+            "title": "Databrowser address",
+            "default": "https://databrowser.opendatahub.com",
+            "maxLength": 200,
+            "x-hidden": true
+          },
+          "buttons": {
+            "type": "array",
+            "title": "Buttons",
+            "maxItems": 8,
+            "default": [],
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "dataset"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "title": "Label",
+                  "maxLength": 40
+                },
+                "dataset": {
+                  "type": "string",
+                  "title": "Dataset",
+                  "description": "Databrowser dataset path such as tourism/Accommodation, or a catalogue distribution id such as parking-stations.bolzano.inventory.",
+                  "maxLength": 120
+                },
+                "filters": {
+                  "type": "array",
+                  "title": "Filters",
+                  "maxItems": 6,
+                  "default": [],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "title": "Field",
+                        "maxLength": 60
+                      },
+                      "operator": {
+                        "type": "string",
+                        "title": "Operator",
+                        "enum": [
+                          "eq",
+                          "ne",
+                          "gt",
+                          "ge",
+                          "lt",
+                          "le",
+                          "in",
+                          "like"
+                        ],
+                        "x-enum-labels": [
+                          "is",
+                          "is not",
+                          "greater than",
+                          "at least",
+                          "less than",
+                          "at most",
+                          "is one of",
+                          "contains"
+                        ],
+                        "default": "eq"
+                      },
+                      "value": {
+                        "type": "string",
+                        "title": "Value",
+                        "description": "For \"is one of\", separate values with commas.",
+                        "maxLength": 120
+                      }
+                    }
+                  }
+                },
+                "rawFilter": {
+                  "type": "string",
+                  "title": "Filter expression",
+                  "description": "A Databrowser rawfilter copied as is, for views pinned from the Databrowser. Used only when there are no filters above.",
+                  "maxLength": 400
+                },
+                "columns": {
+                  "type": "array",
+                  "title": "Columns",
+                  "description": "Field names shown in the table, in order. Empty shows the default columns.",
+                  "maxItems": 12,
+                  "default": [],
+                  "items": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                },
+                "sort": {
+                  "type": "string",
+                  "title": "Sort by",
+                  "description": "A field name; start with - for descending.",
+                  "maxLength": 60
+                }
+              }
+            }
+          }
+        }
+      },
+      "bytes": 14174
+    }
+  ]
+}

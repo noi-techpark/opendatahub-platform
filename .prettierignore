@@ -16,3 +16,5 @@ deploy/chart/*/templates
 apps/backoffice/test/flows/valid/
 apps/backoffice/test/flows/invalid/
 apps/backoffice/test/flows/bundle/
+apps/console/src/dashboard/catalogue.generated.json
+apps/console/public/widgets

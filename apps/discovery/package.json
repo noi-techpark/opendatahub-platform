@@ -25,6 +25,7 @@
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
     "@opendatahub/identity": "workspace:*",
+    "@opendatahub/pin": "workspace:*",
     "@opendatahub/ui-shell": "workspace:*",
     "maplibre-gl": "^6.19.0",
     "terra-draw": "^1.40.0",

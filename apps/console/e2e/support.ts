@@ -41,9 +41,20 @@ export async function setLanguage(
     const page = await context.newPage()
     await signInAs(page, persona, '/profile')
     const main = page.getByRole('main')
-    await expect(main.getByLabel('Username', { exact: true })).toHaveValue(
-      persona,
-    )
+    // The labels are in the language being changed, so the page is recognised by the username.
+    await expect
+      .poll(() =>
+        main
+          .locator('input')
+          .evaluateAll(
+            (inputs, name) =>
+              inputs.some(
+                (input) => (input as HTMLInputElement).value === name,
+              ),
+            persona,
+          ),
+      )
+      .toBe(true)
     const select = main.locator('select:not([disabled])')
     const previous = await select.inputValue()
     if (previous !== locale) {
@@ -76,4 +87,70 @@ export function withLanguages(
       await setLanguage(browser, persona, before)
     }
   })
+}
+
+export const iamUrl = process.env.IAM_URL ?? 'http://account.localhost:8800'
+
+/**
+ * Resolves with the bearer the app sends to IAM, so a spec can read and write the person's
+ * user data as the app does. Call it before the page navigates.
+ */
+export function captureBearer(page: Page): Promise<string> {
+  return new Promise((resolve) => {
+    page.on('request', (request) => {
+      const bearer = request.headers().authorization
+      if (request.url().startsWith(iamUrl) && bearer) resolve(bearer)
+    })
+  })
+}
+
+const dashboardUrl = `${iamUrl}/v1/me/data/console.dashboard`
+
+/** What IAM holds for the person under `console.dashboard`, with its version, or null. */
+export async function storedDashboard(page: Page, bearer: string) {
+  const response = await page.request.get(dashboardUrl, {
+    headers: { Authorization: bearer },
+  })
+  if (response.status() === 404) return null
+  expect(response.ok()).toBe(true)
+  return {
+    doc: (await response.json()) as {
+      widgets: {
+        id: string
+        type: string
+        options: Record<string, unknown>
+        pinned?: Record<string, unknown>
+      }[]
+      custom: string[]
+    },
+    version: response.headers().etag,
+  }
+}
+
+export async function forgetDashboard(page: Page, bearer: string) {
+  await page.request.delete(dashboardUrl, {
+    headers: { Authorization: bearer },
+  })
+}
+
+/** Deletes the persona's dashboard so the next sign-in sees the standard one. */
+export async function resetDashboard(browser: Browser, persona: string) {
+  const context = await browser.newContext()
+  try {
+    const page = await context.newPage()
+    const bearer = captureBearer(page)
+    await signInAs(page, persona)
+    await forgetDashboard(page, await bearer)
+  } finally {
+    await context.close()
+  }
+}
+
+/** Saves a screenshot when `SHOTS_DIR` is set, for the pages the journey is compared against. */
+export async function shot(page: Page, name: string, fullPage = true) {
+  const dir = process.env.SHOTS_DIR
+  if (!dir) return
+  // The grid animates into place for a moment.
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: `${dir}/${name}.png`, fullPage })
 }

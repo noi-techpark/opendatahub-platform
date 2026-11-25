@@ -1,0 +1,168 @@
+<script setup lang="ts">
+import { Lock } from '@lucide/vue'
+import { Button, InlineNotice, SmartLink } from '@odh/design-system'
+import { useMessages } from '@opendatahub/i18n/vue'
+import { mailtoHref } from '@opendatahub/ui-shell'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useManifestText } from '../../composables/use-manifest-text.ts'
+import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
+import { useAppContext } from '../../context.ts'
+import { loadWidget, WidgetLoadError } from '../../dashboard/loader.ts'
+import { hasAccess, manifestById } from '../../dashboard/manifests.ts'
+import type { PlacedWidget } from '../../dashboard/types.ts'
+import { linkClass } from '../../ui/classes.ts'
+import ConsoleWidget from './ConsoleWidget.vue'
+
+const props = defineProps<{
+  widget: Pick<PlacedWidget, 'type' | 'options'>
+}>()
+
+const { t } = useMessages()
+const { config } = useAppContext()
+const text = useManifestText()
+const environment = useWidgetEnvironment()
+
+type Element = HTMLElement & { config: unknown }
+
+const manifest = computed(() => manifestById(props.widget.type))
+const title = computed(() => (manifest.value ? text.title(manifest.value) : ''))
+// A person's roles arrive after the page; until they do, a gated widget is neither shown nor refused.
+const access = computed<'pending' | 'granted' | 'denied'>(() => {
+  if (!manifest.value || !manifest.value.requiredRole) return 'granted'
+  if (!environment.accessReady.value) return 'pending'
+  return hasAccess(manifest.value, environment.holder.value)
+    ? 'granted'
+    : 'denied'
+})
+const allowed = computed(() => !!manifest.value && access.value === 'granted')
+const host = ref<HTMLElement>()
+const state = ref<'loading' | 'ready' | 'error'>('loading')
+// A file that ran without defining its element is not run again by this document.
+const retryable = ref(true)
+let element: Element | undefined
+
+const configFor = () => ({
+  ...props.widget.options,
+  ...environment.embedderOptions(props.widget.type),
+})
+
+async function mountElement() {
+  const current = manifest.value
+  if (!current || current.source !== 'webcomponent' || !allowed.value) return
+  if (!host.value) return
+  state.value = 'loading'
+  try {
+    await loadWidget(current)
+  } catch (error) {
+    retryable.value = !(error instanceof WidgetLoadError) || error.retryable
+    state.value = 'error'
+    return
+  }
+  if (!host.value) return
+  element?.remove()
+  element = document.createElement(current.tag) as Element
+  element.setAttribute('lang', environment.lang.value)
+  element.config = configFor()
+  host.value.replaceChildren(element)
+  state.value = 'ready'
+}
+
+watch(
+  () => [host.value, manifest.value?.id, allowed.value] as const,
+  () => void mountElement(),
+  { flush: 'post' },
+)
+
+watch(
+  () => props.widget.options,
+  () => {
+    if (element) element.config = configFor()
+  },
+  { deep: true },
+)
+
+watch(environment.lang, (lang) => element?.setAttribute('lang', lang))
+
+const reloadPage = () => window.location.reload()
+
+onBeforeUnmount(() => element?.remove())
+
+const requestHref = computed(() =>
+  mailtoHref(
+    config.helpEmail,
+    t('dashboard.host.requestSubject', { title: title.value }),
+  ),
+)
+</script>
+
+<template>
+  <div v-if="!manifest" class="flex h-full flex-col justify-center gap-2 p-4">
+    <InlineNotice tone="sunken">{{ t('dashboard.host.gone') }}</InlineNotice>
+  </div>
+
+  <p
+    v-else-if="access === 'pending'"
+    class="text-body-sm text-ink-muted p-4"
+    role="status"
+  >
+    {{ t('dashboard.host.loading', { title }) }}
+  </p>
+
+  <div
+    v-else-if="access === 'denied'"
+    class="flex h-full flex-col items-start justify-center gap-3 p-4"
+    data-testid="access-revoked"
+  >
+    <span class="text-body flex items-center gap-2 font-bold">
+      <Lock class="size-4" aria-hidden="true" />
+      {{ t('dashboard.host.revokedTitle') }}
+    </span>
+    <p class="text-body-sm text-ink-muted">
+      {{
+        t('dashboard.host.revokedBody', {
+          title,
+          role: manifest.requiredRole ?? '',
+        })
+      }}
+    </p>
+    <SmartLink :href="requestHref" :class="[linkClass, 'text-body']">{{
+      t('dashboard.host.requestAccess')
+    }}</SmartLink>
+  </div>
+
+  <ConsoleWidget
+    v-else-if="manifest.source === 'console'"
+    :type="manifest.id"
+  />
+
+  <div v-else class="relative h-full">
+    <div ref="host" class="h-full" />
+    <div
+      v-if="state === 'loading'"
+      class="text-body-sm text-ink-muted absolute inset-0 flex items-center justify-center"
+      role="status"
+    >
+      {{ t('dashboard.host.loading', { title }) }}
+    </div>
+    <div
+      v-else-if="state === 'error'"
+      class="bg-surface absolute inset-0 flex flex-col items-start justify-center gap-3 p-4"
+      role="alert"
+    >
+      <p class="text-body font-bold">{{ t('dashboard.host.failedTitle') }}</p>
+      <p class="text-body-sm text-ink-muted">
+        {{
+          retryable
+            ? t('dashboard.host.failedBody')
+            : t('dashboard.host.undefinedBody')
+        }}
+      </p>
+      <Button v-if="retryable" size="sm" @click="mountElement">{{
+        t('dashboard.host.retry')
+      }}</Button>
+      <Button v-else size="sm" @click="reloadPage">{{
+        t('dashboard.host.reload')
+      }}</Button>
+    </div>
+  </div>
+</template>

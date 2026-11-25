@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest'
+import {
+  hasAccess,
+  hasOptions,
+  manifestById,
+  manifests,
+  offeredTo,
+  webcomponentManifests,
+} from './manifests.ts'
+import { holderOf } from './roles.ts'
+import { storedOptions } from './options.ts'
+import type { WidgetManifest } from './types.ts'
+
+const editor = holderOf([
+  {
+    clientId: 'opendatahub-catalog',
+    label: 'Catalog',
+    roles: [{ name: 'catalog-editor', inherited: false }],
+  },
+])
+const nobody = holderOf([])
+
+const gated = {
+  ...manifestById('console.tokens')!,
+  id: 'console.gated',
+  requiredRole: 'opendatahub-catalog:catalog-editor',
+} as WidgetManifest
+
+describe('roles', () => {
+  it('names a role as <client id>:<role>', () => {
+    expect([...editor.roles]).toEqual(['opendatahub-catalog:catalog-editor'])
+    expect(nobody.roles.size).toBe(0)
+  })
+
+  it('does not take a role of another API for the one asked', () => {
+    const other = holderOf([
+      {
+        clientId: 'odh-api-core',
+        label: 'Core',
+        roles: [{ name: 'catalog-editor', inherited: false }],
+      },
+    ])
+    expect(hasAccess(gated, other)).toBe(false)
+    expect(hasAccess(gated, editor)).toBe(true)
+  })
+})
+
+describe('the catalogue', () => {
+  it('offers a widget without a role to everyone', () => {
+    const ids = offeredTo(nobody).map((manifest) => manifest.id)
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'console.tools',
+        'odh-map-view',
+        'odh-timeseries-chart',
+      ]),
+    )
+  })
+
+  it('leaves out what needs a role the person lacks and what was hidden', () => {
+    const hidden = {
+      ...manifestById('console.tools')!,
+      id: 'console.hidden',
+      hidden: true,
+    }
+    const list = [...manifests, gated, hidden]
+    expect(offeredTo(nobody, list).map((m) => m.id)).not.toContain(
+      'console.gated',
+    )
+    expect(offeredTo(editor, list).map((m) => m.id)).toContain('console.gated')
+    expect(offeredTo(editor, list).map((m) => m.id)).not.toContain(
+      'console.hidden',
+    )
+  })
+
+  it('knows no widget for data that does not exist', () => {
+    expect(manifests.map((m) => m.id).sort()).toEqual([
+      'console.access',
+      'console.tokens',
+      'console.tools',
+      'odh-databrowser-links',
+      'odh-map-view',
+      'odh-timeseries-chart',
+    ])
+  })
+
+  it('maps catalogue categories onto the console ones and leaves an unknown one in Account', () => {
+    const [entry] = webcomponentManifests([
+      {
+        tag: 'odh-x',
+        version: '1.0.0',
+        url: '/widgets/odh-x@1.0.0.js',
+        integrity: 'sha384-x',
+        title: 'X',
+        description: '',
+        category: 'Shortcuts',
+        defaultSize: { w: 1, h: 1 },
+        minSize: { w: 1, h: 1 },
+        options: { type: 'object', properties: {} },
+      },
+      {
+        tag: 'odh-y',
+        version: '1.0.0',
+        url: '/widgets/odh-y@1.0.0.js',
+        integrity: 'sha384-y',
+        title: 'Y',
+        description: '',
+        category: 'Operations',
+        defaultSize: { w: 1, h: 1 },
+        minSize: { w: 1, h: 1 },
+        options: { type: 'object', properties: {} },
+      },
+    ])
+    expect(entry).toMatchObject({ id: 'odh-x', category: 'shortcuts' })
+    expect(
+      webcomponentManifests([
+        { ...entry!, category: 'Operations' } as never,
+      ])[0]!.category,
+    ).toBe('account')
+  })
+
+  it('has options only where the person can set one', () => {
+    expect(hasOptions(manifestById('console.tokens')!)).toBe(false)
+    expect(hasOptions(manifestById('odh-timeseries-chart')!)).toBe(true)
+  })
+})
+
+describe('storedOptions', () => {
+  it('keeps hidden options out of what is stored, and corrects the rest', () => {
+    const chart = manifestById('odh-timeseries-chart')!
+    const { options, errors } = storedOptions(chart, {
+      apiBase: 'https://evil.example',
+      period: 'forever',
+      stations: ['1', '2', '3', '4', '5'],
+    })
+    expect(options).not.toHaveProperty('apiBase')
+    expect(options.period).toBe('3d')
+    expect(options.stations).toHaveLength(4)
+    expect(errors.length).toBeGreaterThan(0)
+  })
+})

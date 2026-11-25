@@ -9,6 +9,7 @@ import enBackofficePipelinesEditor from '../../messages/en/backoffice-pipelines-
 import enBackofficePipelinesScripts from '../../messages/en/backoffice-pipelines-scripts.json'
 import enCommon from '../../messages/en/common.json'
 import enConsole from '../../messages/en/console.json'
+import enDashboard from '../../messages/en/dashboard.json'
 import enDiscovery from '../../messages/en/discovery.json'
 import enLogin from '../../messages/en/login.json'
 import enShell from '../../messages/en/shell.json'
@@ -23,6 +24,7 @@ import deBackofficePipelinesEditor from '../../messages/de/backoffice-pipelines-
 import deBackofficePipelinesScripts from '../../messages/de/backoffice-pipelines-scripts.json'
 import deCommon from '../../messages/de/common.json'
 import deConsole from '../../messages/de/console.json'
+import deDashboard from '../../messages/de/dashboard.json'
 import deDiscovery from '../../messages/de/discovery.json'
 import deLogin from '../../messages/de/login.json'
 import deShell from '../../messages/de/shell.json'
@@ -37,6 +39,7 @@ import itBackofficePipelinesEditor from '../../messages/it/backoffice-pipelines-
 import itBackofficePipelinesScripts from '../../messages/it/backoffice-pipelines-scripts.json'
 import itCommon from '../../messages/it/common.json'
 import itConsole from '../../messages/it/console.json'
+import itDashboard from '../../messages/it/dashboard.json'
 import itDiscovery from '../../messages/it/discovery.json'
 import itLogin from '../../messages/it/login.json'
 import itShell from '../../messages/it/shell.json'
@@ -45,6 +48,7 @@ import type { Locale } from './locales.ts'
 const en = {
   common: enCommon,
   console: enConsole,
+  dashboard: enDashboard,
   discovery: enDiscovery,
   backoffice: {
     ...enBackoffice,
@@ -78,6 +82,7 @@ export const messages: Record<Locale, MessageSchema> = {
   it: {
     common: itCommon,
     console: itConsole,
+    dashboard: itDashboard,
     discovery: itDiscovery,
     backoffice: {
       ...itBackoffice,
@@ -98,6 +103,7 @@ export const messages: Record<Locale, MessageSchema> = {
   de: {
     common: deCommon,
     console: deConsole,
+    dashboard: deDashboard,
     discovery: deDiscovery,
     backoffice: {
       ...deBackoffice,

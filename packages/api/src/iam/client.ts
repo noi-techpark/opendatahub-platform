@@ -10,6 +10,7 @@ import {
   type CreatedApiToken,
   type Me,
   type Preferences,
+  type StoredData,
   type UserData,
 } from './types.ts'
 
@@ -23,11 +24,13 @@ export function createIamClient(
     method: string,
     path: string,
     body?: unknown,
+    headers: Record<string, string> = {},
   ): Promise<Response> {
     const response = await send(`${config.iamUrl}${path}`, {
       method,
       headers: {
         Accept: 'application/json',
+        ...headers,
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -42,6 +45,19 @@ export function createIamClient(
       problem.error ?? 'error',
       problem.message ?? `IAM answered ${response.status}.`,
     )
+  }
+
+  async function stored(response: Response): Promise<StoredData> {
+    // A proxy may weaken the validator; IAM reads W/"n" as "n", so the version is kept strong.
+    const version = (response.headers.get('ETag') ?? '').replace(/^W\//, '')
+    if (!version) {
+      throw new IamError(
+        response.status,
+        'no_version',
+        'IAM sent no version (ETag) for the namespace; a write could not be made safely.',
+      )
+    }
+    return { data: (await response.json()) as UserData, version }
   }
 
   const namespace = (name: string) => `/v1/me/data/${encodeURIComponent(name)}`
@@ -82,15 +98,25 @@ export function createIamClient(
     },
     async getData(name) {
       try {
-        return (await (await call('GET', namespace(name))).json()) as UserData
+        return await stored(await call('GET', namespace(name)))
       } catch (error) {
         if (error instanceof IamError && error.status === 404) return undefined
         throw error
       }
     },
-    async putData(name, data) {
-      const response = await call('PUT', namespace(name), data)
-      return (await response.json()) as UserData
+    async putData(name, data, condition) {
+      const headers: Record<string, string> = {}
+      if (condition && 'ifMatch' in condition) {
+        if (!condition.ifMatch.trim()) {
+          throw new Error(
+            'A write over a version needs the version that was read.',
+          )
+        }
+        headers['If-Match'] = condition.ifMatch.replace(/^W\//, '')
+      } else if (condition) {
+        headers['If-None-Match'] = '*'
+      }
+      return stored(await call('PUT', namespace(name), data, headers))
     },
     async deleteData(name) {
       await call('DELETE', namespace(name))

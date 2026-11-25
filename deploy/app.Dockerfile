@@ -6,6 +6,8 @@
 #
 # The design system is a `file:` dependency outside this repository, so it comes in as the build
 # context `design`. Its dist/ must exist: `npm run build -w packages/ui` in opendatahub-design.
+# The same goes for the dashboard widgets: `npm run build -w packages/widgets` there builds the files
+# the console serves under /widgets/ and the catalogue that pins them by hash.
 
 ARG NODE_IMAGE=docker.io/library/node:22.23-alpine
 
@@ -18,9 +20,16 @@ WORKDIR /repo
 COPY --from=design packages/ui/package.json /opendatahub-design/packages/ui/package.json
 COPY --from=design packages/ui/dist /opendatahub-design/packages/ui/dist
 COPY --from=design packages/ui/tailwind /opendatahub-design/packages/ui/tailwind
+COPY --from=design packages/widgets/package.json /opendatahub-design/packages/widgets/package.json
+COPY --from=design packages/widgets/catalogue.json /opendatahub-design/packages/widgets/catalogue.json
+COPY --from=design packages/widgets/src /opendatahub-design/packages/widgets/src
+COPY --from=design packages/widgets/dist /opendatahub-design/packages/widgets/dist
 COPY . .
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
+# The console serves widget files by the hash its committed catalogue pins; an image whose files or
+# catalogue differ from the design repository's is not built.
+RUN if [ "$APP" = "console" ]; then pnpm --filter @opendatahub/console run catalogue:check; fi
 RUN pnpm exec turbo run build --filter="@opendatahub/${APP}"
 
 FROM ${NODE_IMAGE} AS runtime

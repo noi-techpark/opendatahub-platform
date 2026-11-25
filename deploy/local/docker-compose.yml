@@ -122,6 +122,12 @@ services:
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
       OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
       OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
+      # The dashboard's map widget: its base map, and the public timeseries API of the chart widget.
+      OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
+      OPENDATAHUB_CONNECT_URLS: https://mobility.api.opendatahub.com
+      # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.
+      OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com
+      OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com
     # As in the cluster: nothing is written outside the two tmpfs mounts.
     read_only: true
     tmpfs:

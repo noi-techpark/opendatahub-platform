@@ -23,8 +23,17 @@ export default defineConfig({
   projects: [
     {
       name: 'app',
-      testIgnore: /image\.spec\.ts/,
+      testIgnore: /image\.spec\.ts|dashboard-phone\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'phone',
+      testMatch: /dashboard-phone\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 375, height: 812 },
+        hasTouch: true,
+      },
     },
     {
       name: 'image',

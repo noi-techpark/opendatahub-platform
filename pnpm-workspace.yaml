@@ -34,6 +34,7 @@ catalog:
   eslint-config-prettier: ^10.1.8
   eslint-plugin-vue: ^9.33.0
   globals: ^17.14.0
+  grid-layout-plus: 1.1.1
   happy-dom: ^20.14.6
   maplibre-gl: ^6.16.0
   msw: ^2.15.0

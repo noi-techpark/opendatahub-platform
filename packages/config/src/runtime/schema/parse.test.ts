@@ -160,6 +160,41 @@ describe('parseConfig', () => {
   })
 })
 
+describe('databrowserUrl and analyticsUrl', () => {
+  const prod = secureConfig('prod', 'app')
+
+  it('are absent unless given, with no production address filled in', () => {
+    const config = parseConfig(prod)
+    expect(config).not.toHaveProperty('databrowserUrl')
+    expect(config).not.toHaveProperty('analyticsUrl')
+    expect(parseConfig({ ...prod, databrowserUrl: ' ' })).not.toHaveProperty(
+      'databrowserUrl',
+    )
+  })
+
+  it('keep a normalised origin', () => {
+    const config = parseConfig({
+      ...prod,
+      databrowserUrl: 'https://Databrowser.example/',
+      analyticsUrl: 'https://analytics.example',
+    })
+    expect(config.databrowserUrl).toBe('https://databrowser.example')
+    expect(config.analyticsUrl).toBe('https://analytics.example')
+  })
+
+  it('must be https outside the local environment and carry no path or credentials', () => {
+    expect(
+      issuesOf({ ...prod, databrowserUrl: 'http://databrowser.example' }),
+    ).toEqual(['databrowserUrl'])
+    expect(issuesOf({ ...prod, analyticsUrl: 'https://a.example/x' })).toEqual([
+      'analyticsUrl',
+    ])
+    expect(
+      issuesOf({ ...prod, analyticsUrl: 'https://u:p@a.example' }),
+    ).toEqual(['analyticsUrl'])
+  })
+})
+
 describe('traceUrlTemplate', () => {
   const grafana = 'https://grafana.example/explore?trace={traceId}'
 

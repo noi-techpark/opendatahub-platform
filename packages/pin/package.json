@@ -1,0 +1,22 @@
+{
+  "name": "@opendatahub/pin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The link a tool puts behind its \"Pin to dashboard\" button: the pin contract's version, its tools and kinds, the payload encoding and the size limit. A leaf: it imports no other workspace package.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

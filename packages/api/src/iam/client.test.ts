@@ -130,20 +130,68 @@ describe('the IAM client', () => {
     expect(JSON.parse(String(init.body))).toEqual({ name: 'ci', grants: {} })
   })
 
-  it('reads, writes and deletes one data namespace', async () => {
+  it('reads, writes and deletes one data namespace with its version', async () => {
     const { iam, send } = client((_input, init) =>
       init?.method === 'DELETE'
         ? new Response(null, { status: 204 })
-        : Response.json({ layout: [1] }),
+        : Response.json({ layout: [1] }, { headers: { ETag: '"3"' } }),
     )
-    expect(await iam.getData('console.dashboard')).toEqual({ layout: [1] })
+    expect(await iam.getData('console.dashboard')).toEqual({
+      data: { layout: [1] },
+      version: '"3"',
+    })
     expect(await iam.putData('console.dashboard', { layout: [1] })).toEqual({
-      layout: [1],
+      data: { layout: [1] },
+      version: '"3"',
     })
     await iam.deleteData('console.dashboard')
     expect(send.mock.calls.map((call) => call[0])).toEqual(
       Array(3).fill(`${iamUrl}/v1/me/data/console.dashboard`),
     )
+  })
+
+  it('writes only over the version it read, or only to create', async () => {
+    const { iam, send } = client(() =>
+      Response.json({}, { headers: { ETag: '"3"' } }),
+    )
+    await iam.putData('console.dashboard', {}, { ifMatch: '"3"' })
+    await iam.putData('console.dashboard', {}, { create: true })
+    await iam.putData('console.dashboard', {})
+    const sent = send.mock.calls.map((call) => new Headers(call[1]?.headers))
+    expect(sent[0]!.get('If-Match')).toBe('"3"')
+    expect(sent[1]!.get('If-None-Match')).toBe('*')
+    expect(sent[2]!.has('If-Match') || sent[2]!.has('If-None-Match')).toBe(
+      false,
+    )
+  })
+
+  it('keeps a weak validator strong, and refuses a namespace that came without a version', async () => {
+    const weak = client(() => Response.json({}, { headers: { ETag: 'W/"3"' } }))
+    expect((await weak.iam.getData('console.dashboard'))!.version).toBe('"3"')
+    await weak.iam.putData('console.dashboard', {}, { ifMatch: 'W/"3"' })
+    expect(
+      new Headers(weak.send.mock.calls[1]![1]?.headers).get('If-Match'),
+    ).toBe('"3"')
+    const bare = client(() => Response.json({}))
+    await expect(bare.iam.getData('console.dashboard')).rejects.toMatchObject({
+      code: 'no_version',
+    })
+    await expect(
+      bare.iam.putData('console.dashboard', {}, { ifMatch: '' }),
+    ).rejects.toThrow('needs the version')
+    expect(bare.send).toHaveBeenCalledTimes(1)
+  })
+
+  it('raises a stale conditional write as a 412 IamError', async () => {
+    const { iam } = client(() =>
+      Response.json(
+        { error: 'precondition_failed', message: 'Read it again.' },
+        { status: 412 },
+      ),
+    )
+    await expect(
+      iam.putData('console.dashboard', {}, { ifMatch: '"1"' }),
+    ).rejects.toMatchObject({ status: 412, code: 'precondition_failed' })
   })
 
   it('answers undefined for a namespace nothing is stored under', async () => {

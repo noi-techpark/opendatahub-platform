@@ -1,0 +1,421 @@
+{
+  "page": {
+    "customise": "Dashboard anpassen",
+    "standardNotice": "Das ist das Standard-Dashboard. Passen Sie es an, um Karten, Diagramme und Verknüpfungen zu Ihren Daten hinzuzufügen.",
+    "standardNoticeAction": "Anpassen",
+    "lostAccessOne": "1 Widget benötigt einen Zugriff, den Sie nicht mehr haben. Es bleibt an seinem Platz, bis Sie es entfernen.",
+    "lostAccessMany": "{count} Widgets benötigen einen Zugriff, den Sie nicht mehr haben. Sie bleiben an ihrem Platz, bis Sie sie entfernen.",
+    "saved": "Dashboard gespeichert.",
+    "pinned": "An Ihr Dashboard angeheftet. Mit Anpassen können Sie es verschieben oder skalieren.",
+    "loading": "Ihr Dashboard wird geladen …",
+    "loadFailed": "Ihr Dashboard konnte nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "unreadable": "Ihr gespeichertes Dashboard kann nicht gelesen werden",
+    "unreadableBody": "Es wurde von einer anderen Version der Konsole gespeichert. Es wurde nichts geändert. Sie können mit dem Standard-Dashboard neu beginnen; beim Speichern wird das gespeicherte ersetzt.",
+    "unsupported": "Ihr gespeichertes Dashboard stammt von einer neueren Version der Konsole",
+    "unsupportedBody": "Es wird nicht angezeigt und nicht verändert. Verwenden Sie die Konsolenversion, die es gespeichert hat, oder bitten Sie um Hilfe, falls das nicht möglich ist.",
+    "startAgain": "Mit dem Standard-Dashboard neu beginnen",
+    "emptyText": "Ihr Dashboard ist leer. Fügen Sie eine Karte, ein Diagramm oder Verknüpfungen zu den Tabellen hinzu, die Sie am häufigsten öffnen.",
+    "addWidget": "Widget hinzufügen",
+    "fromStandard": "Mit dem Standard-Dashboard beginnen"
+  },
+  "toolbar": {
+    "label": "Dashboard bearbeiten",
+    "undo": "Rückgängig",
+    "reset": "Auf Standard zurücksetzen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "status": "Sie bearbeiten das Layout {layout}. {state}",
+    "unsaved": "Es gibt ungespeicherte Änderungen.",
+    "unchanged": "Noch nichts geändert.",
+    "desktopKept": "Ihr Desktop-Layout wird nicht geändert.",
+    "desktop": "Desktop",
+    "tablet": "Tablet",
+    "phone": "Smartphone"
+  },
+  "failure": {
+    "conflictTitle": "Dieses Dashboard wurde an anderer Stelle geändert",
+    "conflictBody": "Es wurde nichts gespeichert, weil Sie eine ältere Version bearbeitet haben. Laden Sie neu, um die neuere zu sehen, oder behalten Sie Ihre Änderungen und speichern Sie darüber.",
+    "reload": "Gespeichertes Dashboard neu laden",
+    "keepMine": "Meine Änderungen behalten",
+    "saveFailed": "Das Dashboard konnte nicht gespeichert werden. Ihre Änderungen sind noch da.",
+    "tooMany": "Das Dashboard hat {count} Widgets mehr als die 24, die gespeichert werden können. Entfernen Sie sie und speichern Sie dann erneut.",
+    "tooLarge": "Das Dashboard ist zu groß zum Speichern. Entfernen Sie ein Widget oder kürzen Sie die Optionen eines Widgets und versuchen Sie es erneut."
+  },
+  "phone": {
+    "note": "Smartphone-Layout: Widgets stehen in zwei Spalten. Verschieben Sie sie nach oben oder unten und wählen Sie halbe oder volle Breite.",
+    "list": "Widgets auf Ihrem Dashboard",
+    "half": "Halb",
+    "full": "Voll",
+    "widthOf": "Breite von {title}",
+    "moveUp": "{label} nach oben",
+    "moveDown": "{label} nach unten",
+    "moved": "{label} an Position {position} von {total} verschoben.",
+    "halfWidth": "Halbe Breite",
+    "fullWidth": "Volle Breite"
+  },
+  "frame": {
+    "handle": "{title} verschieben oder skalieren",
+    "configure": "{title} konfigurieren",
+    "remove": "{title} entfernen",
+    "pickedUp": "Aufgenommen. Pfeiltasten verschieben, Umschalt und Pfeiltasten skalieren, Eingabe oder Escape legt ab.",
+    "dropped": "Abgelegt.",
+    "position": "Spalte {column} von {columns}, Zeile {row}, {w} breit, {h} hoch.",
+    "unavailable": "Widget nicht verfügbar"
+  },
+  "catalogue": {
+    "title": "Widget hinzufügen",
+    "search": "Widgets suchen",
+    "searchSubmit": "Suchen",
+    "category": "Kategorie",
+    "all": "Alle",
+    "defaultSize": "Standardgröße {size}",
+    "previewAdd": "Vorschau und hinzufügen",
+    "previewOf": "Vorschau und hinzufügen {title}",
+    "back": "← Alle Widgets",
+    "preview": "Vorschau",
+    "add": "Zum Dashboard hinzufügen",
+    "cancel": "Abbrechen",
+    "size": "Größe",
+    "sizeValue": "{size} Zellen; Größe später änderbar",
+    "options": "Optionen",
+    "optionsAfter": "Nach dem Hinzufügen einstellbar",
+    "optionsNone": "Keine",
+    "full": "Ihr Dashboard enthält bereits die maximale Anzahl an Widgets. Entfernen Sie zuerst eines.",
+    "noMatch": "Kein Widget passt zu „{query}“.",
+    "clear": "Suche zurücksetzen",
+    "roleNote": "Einige Widgets werden nur Personen mit einer Rolle angeboten. Fehlt Ihnen eines, das Sie brauchen?",
+    "roleLink": "Anfrage senden",
+    "roleTag": "Benötigt die Rolle {role}"
+  },
+  "categories": {
+    "account": "Konto",
+    "shortcuts": "Verknüpfungen",
+    "maps": "Karten",
+    "charts": "Diagramme"
+  },
+  "configure": {
+    "title": "{title} konfigurieren",
+    "titleFallback": "Konfigurieren",
+    "preview": "Live-Vorschau",
+    "apply": "Übernehmen",
+    "cancel": "Abbrechen",
+    "noOptions": "Dieses Widget hat keine Optionen. Verschieben und skalieren Sie es auf dem Dashboard."
+  },
+  "reset": {
+    "title": "Auf das Standard-Dashboard zurücksetzen?",
+    "description": "Ihre Widgets und deren Optionen werden durch den Standardsatz ersetzt. Bis zum Speichern können Sie das rückgängig machen.",
+    "confirm": "Zurücksetzen",
+    "cancel": "Abbrechen"
+  },
+  "leave": {
+    "title": "Ohne Speichern verlassen?",
+    "description": "Ihre Änderungen am Dashboard wurden nicht gespeichert.",
+    "keep": "Weiter bearbeiten",
+    "leave": "Verlassen"
+  },
+  "host": {
+    "loading": "{title} wird geladen …",
+    "failedTitle": "Dieses Widget konnte nicht geladen werden",
+    "failedBody": "Die Datei ist nicht erreichbar oder stimmt nicht mit ihrem Integritäts-Hash überein und wurde deshalb nicht ausgeführt. Der Rest des Dashboards ist nicht betroffen.",
+    "undefinedBody": "Die Datei wurde geladen, hat das Widget aber nicht definiert, und diese Seite kann sie nicht erneut ausführen. Laden Sie die Seite neu, um es noch einmal zu versuchen.",
+    "reload": "Seite neu laden",
+    "retry": "Erneut versuchen",
+    "gone": "Dieses Widget ist nicht mehr verfügbar. Es bleibt auf Ihrem Dashboard, bis Sie es entfernen.",
+    "revokedTitle": "Sie haben keinen Zugriff mehr auf dieses Widget",
+    "revokedBody": "{title} benötigt die Rolle {role}. Ihr Zugriff wurde nach dem Hinzufügen geändert; das Widget behält seinen Platz, zeigt aber keine Daten.",
+    "requestAccess": "Zugriff anfordern",
+    "requestSubject": "Zugriff auf das Widget {title}"
+  },
+  "widgets": {
+    "tools": {
+      "title": "Meine Werkzeuge",
+      "description": "Verknüpfungen zu den Werkzeugen, die Sie öffnen dürfen."
+    },
+    "access": {
+      "title": "Ihr Zugriff",
+      "description": "Die APIs, in denen Sie eine Rolle haben, und ein Weg, die Rollen zu sehen."
+    },
+    "tokens": {
+      "title": "Token",
+      "description": "Ihre API-Token und wann sie ablaufen."
+    },
+    "map": {
+      "title": "Karte mit Datensatzleiste",
+      "description": "Eine Karte mit einer Leiste, um die geografischen Datensätze des Katalogs ein- und auszuschalten."
+    },
+    "chart": {
+      "title": "Zeitreihendiagramm",
+      "description": "Eine Messgröße für bis zu vier Stationen über einen Zeitraum, aus der Zeitreihen-API."
+    },
+    "links": {
+      "title": "Databrowser-Tabellenlinks",
+      "description": "Schaltflächen, die Databrowser-Tabellenansichten öffnen, ungefiltert oder gefiltert."
+    },
+    "tokensEmpty": "Sie haben noch keine Token."
+  },
+  "options": {
+    "optional": "optional",
+    "separate": "Mit Kommas trennen.",
+    "selected": "{count} von {max} ausgewählt.",
+    "itemNumber": "{item} {number}",
+    "add": "{item} hinzufügen",
+    "remove": "{item} {number} entfernen",
+    "removeShort": "Entfernen",
+    "upTo": "Höchstens {max}.",
+    "datasetsLoading": "Datensätze werden geladen …",
+    "datasetsFailed": "Die Datensätze konnten nicht geladen werden.",
+    "datasetsEmpty": "Der Katalog enthält keine geografischen Datensätze.",
+    "stationsSearch": "Stationen suchen",
+    "stationsHint": "Geben Sie einen Teil des Namens ein, um Stationen dieses Typs zu finden.",
+    "stationsLoading": "Suche läuft …",
+    "stationsFailed": "Die Stationen konnten nicht geladen werden.",
+    "stationsEmpty": "Keine Station passt.",
+    "stationsChosen": "Gewählte Stationen",
+    "stationsNone": "Noch keine Station gewählt.",
+    "stationsRemove": "{name} entfernen",
+    "stationsAdd": "{name} hinzufügen",
+    "fields": {
+      "title": {
+        "label": "Titel"
+      },
+      "lng": {
+        "label": "Längengrad der Mitte"
+      },
+      "lat": {
+        "label": "Breitengrad der Mitte"
+      },
+      "zoom": {
+        "label": "Zoom",
+        "hint": "0 zeigt die Welt, 18 eine Straße."
+      },
+      "layers": {
+        "label": "Zuerst angezeigte Datensätze",
+        "hint": "Bis zu zehn Datensätze."
+      },
+      "rail": {
+        "label": "Datensatzleiste"
+      },
+      "category": {
+        "label": "In der Leiste aufgeführte Datensätze"
+      },
+      "stationType": {
+        "label": "Stationstyp"
+      },
+      "stations": {
+        "label": "Stationen",
+        "hint": "Bis zu vier."
+      },
+      "dataType": {
+        "label": "Messgröße"
+      },
+      "period": {
+        "label": "Zeitraum",
+        "hint": "Die öffentliche Zeitreihen-API erlaubt höchstens fünf Tage am Stück."
+      },
+      "aggregation": {
+        "label": "Werte gruppieren nach",
+        "hint": "Rohwerte werden nur für die letzten 24 Stunden angezeigt."
+      },
+      "statistic": {
+        "label": "Wert pro Gruppe"
+      },
+      "layout": {
+        "label": "Anordnung"
+      },
+      "buttons": {
+        "label": "Schaltflächen"
+      },
+      "label": {
+        "label": "Beschriftung"
+      },
+      "dataset": {
+        "label": "Datensatz",
+        "hint": "Ein Databrowser-Pfad wie tourism/Accommodation oder eine Distributions-ID wie parking-stations.bolzano.inventory."
+      },
+      "filters": {
+        "label": "Filter"
+      },
+      "field": {
+        "label": "Feld"
+      },
+      "operator": {
+        "label": "Operator"
+      },
+      "value": {
+        "label": "Wert",
+        "hint": "Bei „ist einer von“ die Werte mit Kommas trennen."
+      },
+      "rawFilter": {
+        "label": "Filterausdruck",
+        "hint": "Ein Databrowser-Rawfilter, unverändert übernommen. Wird nur verwendet, wenn oben keine Filter stehen."
+      },
+      "columns": {
+        "label": "Spalten",
+        "hint": "Feldnamen in der Tabelle, in Reihenfolge. Leer zeigt die Standardspalten."
+      },
+      "sort": {
+        "label": "Sortieren nach",
+        "hint": "Ein Feldname; mit - beginnen für absteigend."
+      }
+    },
+    "items": {
+      "buttons": "Schaltfläche",
+      "filters": "Filter"
+    },
+    "values": {
+      "rail": {
+        "open": "Offen",
+        "collapsed": "Eingeklappt",
+        "hidden": "Ausgeblendet"
+      },
+      "category": {
+        "none": "Alle Kategorien",
+        "mobility": "Mobilität",
+        "tourism": "Tourismus",
+        "environment": "Umwelt",
+        "agriculture": "Landwirtschaft",
+        "municipality": "Gemeinden"
+      },
+      "stationType": {
+        "ParkingStation": "Parkplätze",
+        "EChargingStation": "E-Ladestationen",
+        "MeteoStation": "Wetter",
+        "TrafficSensor": "Verkehr"
+      },
+      "dataType": {
+        "free": "Freie Plätze",
+        "occupied": "Belegte Plätze",
+        "number-available": "Verfügbare Ladepunkte",
+        "air-temperature": "Lufttemperatur",
+        "vehicle-count": "Fahrzeugzahl"
+      },
+      "period": {
+        "24h": "Letzte 24 Stunden",
+        "3d": "Letzte 3 Tage",
+        "5d": "Letzte 5 Tage"
+      },
+      "aggregation": {
+        "none": "Keine Gruppierung",
+        "hour": "Stunde",
+        "day": "Tag",
+        "week": "Woche"
+      },
+      "statistic": {
+        "mean": "Durchschnitt",
+        "min": "Minimum",
+        "max": "Maximum",
+        "sum": "Summe"
+      },
+      "layout": {
+        "grid": "Raster",
+        "list": "Liste"
+      },
+      "operator": {
+        "eq": "ist",
+        "ne": "ist nicht",
+        "gt": "größer als",
+        "ge": "mindestens",
+        "lt": "kleiner als",
+        "le": "höchstens",
+        "in": "ist einer von",
+        "like": "enthält"
+      }
+    }
+  },
+  "pin": {
+    "title": "An Ihr Dashboard anheften",
+    "description": "Ein anderes Werkzeug möchte dies zu Ihrem Dashboard hinzufügen. Es wird nichts hinzugefügt, bevor Sie bestätigen.",
+    "signedOutTitle": "Melden Sie sich an, um an Ihr Dashboard anzuheften",
+    "wantsToAdd": "{tool} möchte hinzufügen",
+    "afterSignIn": "{kind} · nach der Anmeldung können Sie die Details und eine Vorschau prüfen.",
+    "signIn": "Anmelden",
+    "cancelTo": "Abbrechen und zurück zu {tool}",
+    "cancel": "Abbrechen",
+    "goToDashboard": "Zum Dashboard",
+    "backTo": "Zurück zu {tool}",
+    "noRoleTitle": "Sie haben darauf keinen Zugriff",
+    "noRoleBody": "{title} benötigt die Rolle {role}. {tool} hat es Ihnen gezeigt, aber Ihr Konto hat die Rolle noch nicht, deshalb kann es nicht zu Ihrem Dashboard hinzugefügt werden.",
+    "fromTool": "Von {tool}. Es wird zum Widget „{widget}“.",
+    "preview": "Vorschau",
+    "whereTitle": "Wohin es kommt",
+    "whereBody": "Am Ende Ihres Dashboards, {size} Zellen. Danach können Sie es mit Anpassen verschieben, skalieren, konfigurieren oder entfernen.",
+    "titleField": "Titel auf dem Dashboard",
+    "duplicate": "Ein solches Widget befindet sich bereits auf Ihrem Dashboard. Sie können trotzdem eine weitere Kopie anheften.",
+    "adjusted": "Einige Werte im Link lagen außerhalb dessen, was das Widget unterstützt, und wurden angepasst: {fields}.",
+    "full": "Ihr Dashboard enthält bereits die maximale Anzahl an Widgets. Entfernen Sie zuerst eines und heften Sie dann erneut an.",
+    "unverified": "Anheft-Links werden nicht überprüft: Jeder kann einen schreiben. Heften Sie nur an, was Sie aus {tool} wiedererkennen.",
+    "saveFailed": "Das Dashboard konnte nicht gespeichert werden, deshalb wurde nichts angeheftet.",
+    "tooLarge": "Das Dashboard ist zu groß zum Speichern, deshalb wurde nichts angeheftet. Entfernen Sie zuerst ein Widget.",
+    "confirm": "An Dashboard anheften",
+    "loadFailed": "Ihr Dashboard konnte nicht geladen werden, deshalb kann noch nicht angeheftet werden.",
+    "unreadable": "Ihr gespeichertes Dashboard kann nicht gelesen werden, deshalb kann nichts angeheftet werden. Öffnen Sie das Dashboard, um mit dem Standard-Dashboard neu zu beginnen.",
+    "tools": {
+      "databrowser": "Databrowser",
+      "analytics": "Analytics",
+      "catalog": "Katalog"
+    },
+    "kinds": {
+      "table-view": "Tabellenansicht",
+      "custom-view": "Gefilterte Tabellenansicht",
+      "chart": "Diagramm",
+      "map": "Karte"
+    },
+    "problems": {
+      "unknownTool": {
+        "title": "Dieser Link stammt von einem Werkzeug, das die Konsole nicht kennt",
+        "text": "Das Werkzeug „{tool}“ kann nichts an das Dashboard anheften. Anheften funktioniert aus Databrowser, Analytics und dem Katalog."
+      },
+      "unknownKind": {
+        "title": "Dieses Werkzeug kann so etwas nicht anheften",
+        "text": "{tool} bietet: {kinds}."
+      },
+      "version": {
+        "title": "Dieser Link stammt aus einer neueren oder älteren Version",
+        "text": "Die Konsole versteht Anheft-Links der Version 1; dieser hat Version {version}. Aktualisieren Sie das Werkzeug oder kopieren Sie den Link erneut."
+      },
+      "tooLarge": {
+        "title": "Dieses Anheften ist zu groß",
+        "text": "Der Link enthält {chars} Zeichen an Daten; das Limit ist {max}. Heften Sie etwas Kleineres an, zum Beispiel weniger Stationen oder Spalten."
+      },
+      "invalid": {
+        "title": "Die Angaben in diesem Link sind ungültig",
+        "text": "{detail}. Es wurde nichts geändert."
+      },
+      "missing": {
+        "title": "Dieser Link ist unvollständig",
+        "text": "Der Parameter „{parameter}“ fehlt."
+      },
+      "malformed": {
+        "title": "Dieser Link konnte nicht gelesen werden",
+        "text": "Die Daten darin sind beschädigt, möglicherweise weil der Link beim Kopieren abgeschnitten wurde. Es wurde nichts geändert."
+      },
+      "details": {
+        "url": "Die Adresse fehlt",
+        "notAddress": "Die Adresse ist keine gültige Adresse",
+        "origin": "Die Adresse liegt nicht auf der Seite des Werkzeugs",
+        "originUnknown": "Diese Umgebung gibt nicht an, wo der Databrowser liegt",
+        "notTable": "Die Adresse ist keine Tabellenansicht",
+        "notObject": "Die Daten sind kein Objekt",
+        "unavailable": "Das Widget ist nicht verfügbar"
+      }
+    },
+    "facts": {
+      "opens": "Öffnet",
+      "filter": "Filter",
+      "columns": "Spalten",
+      "sortedBy": "Sortiert nach",
+      "address": "Adresse",
+      "stations": "Stationen",
+      "measurement": "Messgröße",
+      "period": "Zeitraum",
+      "groupedBy": "Gruppiert nach",
+      "datasets": "Datensätze",
+      "centre": "Mitte",
+      "none": "Keine",
+      "defaultOrder": "Standardreihenfolge",
+      "notGrouped": "Nicht gruppiert",
+      "zoom": "Zoom {zoom}"
+    }
+  }
+}

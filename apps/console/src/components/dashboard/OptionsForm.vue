@@ -1,0 +1,36 @@
+<script setup lang="ts">
+import type { Options, WidgetSchema } from '@odh/widgets/core'
+import { computed } from 'vue'
+import OptionField from './OptionField.vue'
+
+const props = defineProps<{
+  /** The widget's options schema from its manifest; the form is generated from it. */
+  schema: WidgetSchema
+}>()
+
+const model = defineModel<Options>({ required: true })
+
+const fields = computed(() =>
+  Object.entries(props.schema.properties).filter(
+    ([, child]) => !child['x-hidden'],
+  ),
+)
+
+function set(key: string, value: unknown) {
+  model.value = { ...model.value, [key]: value }
+}
+</script>
+
+<template>
+  <form class="flex flex-col gap-5" @submit.prevent>
+    <OptionField
+      v-for="[key, child] in fields"
+      :key="key"
+      :schema="child"
+      :name="key"
+      :root="model"
+      :model-value="model[key]"
+      @update:model-value="(value) => set(key, value)"
+    />
+  </form>
+</template>

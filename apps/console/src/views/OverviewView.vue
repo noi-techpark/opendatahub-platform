@@ -1,242 +1,319 @@
 <script setup lang="ts">
-import { Button, PageHeader, SmartLink, TokenRow } from '@odh/design-system'
-import { useLocale, useMessages } from '@opendatahub/i18n/vue'
-import { computed } from 'vue'
-import ErrorNotice from '../components/ErrorNotice.vue'
-import { useOverview } from '../composables/use-overview.ts'
-import { useTokens } from '../composables/use-tokens.ts'
-import { daysBetween, formatMonth } from '../format/dates.ts'
-import { descriptionOf } from '../format/description.ts'
-import { wordmarkOf } from '../format/wordmark.ts'
+import { LayoutDashboard } from '@lucide/vue'
 import {
-  eyebrowClass,
-  linkClass,
-  panelClass,
-  underlinedLinkClass,
-} from '../ui/classes.ts'
-import type { ApiToken } from '@opendatahub/api'
+  Alert,
+  Button,
+  EmptyState,
+  InlineNotice,
+  PageHeader,
+} from '@odh/design-system'
+import type { Options } from '@odh/widgets/core'
+import { useMessages } from '@opendatahub/i18n/vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import DashboardDialogs from '../components/dashboard/DashboardDialogs.vue'
+import DashboardGrid from '../components/dashboard/DashboardGrid.vue'
+import EditToolbar from '../components/dashboard/EditToolbar.vue'
+import SaveNotices from '../components/dashboard/SaveNotices.vue'
+import { useDashboard } from '../composables/use-dashboard.ts'
+import { useOverview } from '../composables/use-overview.ts'
+import { useWidgetEnvironment } from '../composables/use-widget-environment.ts'
+import { useAppContext } from '../context.ts'
+import { defaultWidgets } from '../dashboard/defaults.ts'
+import { hasAccess, hasOptions, manifestById } from '../dashboard/manifests.ts'
+import { starterOptions } from '../dashboard/starters.ts'
+import type { Breakpoint } from '../dashboard/types.ts'
 
 const { t } = useMessages()
-const locale = useLocale()
+const { iam } = useAppContext()
+const route = useRoute()
+const router = useRouter()
 const overview = useOverview()
-const tokens = useTokens({ withApis: false })
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host
-  } catch {
-    return ''
-  }
-}
-
-const accessSummary = computed(() => {
-  const apis = overview.access.value
-  const roleCount = apis.reduce((sum, api) => sum + api.roles.length, 0)
-  return {
-    count: apis.length,
-    kpi:
-      apis.length === 0
-        ? t('console.overview.access.none')
-        : apis.length === 1
-          ? t('console.overview.access.apisOne')
-          : t('console.overview.access.apis', { count: apis.length }),
-    roles:
-      roleCount === 1
-        ? t('console.overview.access.rolesOne')
-        : t('console.overview.access.roles', { count: roleCount }),
-  }
+const environment = useWidgetEnvironment()
+const dash = useDashboard({
+  iam,
+  defaults: () =>
+    defaultWidgets({
+      newcomer: overview.isNewcomer.value,
+      tools: overview.tools.value.length,
+    }),
+  context: () => ({ tools: overview.tools.value.length }),
 })
 
-const listedTokens = computed(() =>
-  tokens.tokens.value.slice(0, 5).map((token) => ({
-    id: token.id,
-    name: token.name,
-    ...expiryOf(token),
-  })),
+const catalogueOpen = ref(false)
+const resetOpen = ref(false)
+const configureId = ref<string>()
+const leaveTarget = ref<string>()
+const breakpoint = ref<Breakpoint>('lg')
+const notice = ref('')
+let noticeTimer: ReturnType<typeof setTimeout> | undefined
+
+const configuring = computed(() =>
+  dash.widgets.find((widget) => widget.id === configureId.value),
+)
+const lost = computed(() => {
+  if (!overview.accessReady.value) return 0
+  return dash.widgets.filter((widget) => {
+    const manifest = manifestById(widget.type)
+    return manifest && !hasAccess(manifest, environment.holder.value)
+  }).length
+})
+
+function say(text: string) {
+  notice.value = text
+  clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => (notice.value = ''), 6000)
+}
+
+// The standard dashboard depends on the person's roles, so the first read waits for them.
+const settled = computed(
+  () =>
+    overview.signedIn.value &&
+    (overview.accessReady.value || overview.failed.value) &&
+    (overview.toolsReady.value || overview.failed.value),
+)
+let started = false
+watch(
+  settled,
+  (ready) => {
+    if (!ready || started) return
+    started = true
+    void dash.load().then(() => {
+      if (route.query.pinned) say(t('dashboard.page.pinned'))
+    })
+  },
+  { immediate: true },
 )
 
-function expiryOf(token: ApiToken): {
-  meta: string
-  tone: 'default' | 'danger'
-} {
-  const none = {
-    meta: t('console.overview.tokens.expires.noExpiry'),
-    tone: 'default' as const,
-  }
-  if (token.expired) {
-    return {
-      meta: t('console.overview.tokens.expires.expired'),
-      tone: 'danger',
-    }
-  }
-  if (!token.expiresAt) return none
-  const end = new Date(token.expiresAt)
-  const days = daysBetween(new Date(), end)
-  if (days <= 1) {
-    return {
-      meta: t('console.overview.tokens.expires.tomorrow'),
-      tone: 'danger',
-    }
-  }
-  if (days <= 14) {
-    return {
-      meta: t('console.overview.tokens.expires.inDays', { days }),
-      tone: 'danger',
-    }
-  }
-  return {
-    meta: t('console.overview.tokens.expires.on', { date: formatMonth(end) }),
-    tone: 'default',
+function addWidget(id: string) {
+  const manifest = manifestById(id)
+  if (!manifest) return
+  const placed = dash.add(id, starterOptions(manifest))
+  catalogueOpen.value = false
+  configureId.value = placed && hasOptions(manifest) ? placed : undefined
+}
+
+function applyOptions(options: Options) {
+  if (configureId.value) dash.setOptions(configureId.value, options)
+  configureId.value = undefined
+}
+
+async function save() {
+  if (await dash.save()) say(t('dashboard.page.saved'))
+}
+
+async function reload() {
+  await dash.load()
+}
+
+function reset() {
+  dash.resetToDefault()
+  resetOpen.value = false
+}
+
+function addFromEmpty() {
+  if (!dash.editing) dash.startEdit()
+  catalogueOpen.value = true
+}
+
+onBeforeRouteLeave((to) => {
+  if (!dash.dirty) return true
+  leaveTarget.value = to.fullPath
+  return false
+})
+
+function leave() {
+  const target = leaveTarget.value
+  dash.cancel()
+  leaveTarget.value = undefined
+  if (target) void router.push(target)
+}
+
+function onKeydown(event: KeyboardEvent) {
+  const field =
+    event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLTextAreaElement
+  if (
+    dash.editing &&
+    !field &&
+    (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === 'z'
+  ) {
+    event.preventDefault()
+    dash.undo()
   }
 }
+
+function onBeforeUnload(event: BeforeUnloadEvent) {
+  if (dash.dirty) event.preventDefault()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('beforeunload', onBeforeUnload)
+})
+onBeforeUnmount(() => {
+  clearTimeout(noticeTimer)
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('beforeunload', onBeforeUnload)
+})
+
+watch(
+  () => dash.editing,
+  (editing) => {
+    if (!editing) {
+      catalogueOpen.value = false
+      configureId.value = undefined
+    }
+  },
+)
 </script>
 
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex flex-col gap-6">
     <template v-if="overview.signedIn.value">
       <PageHeader
         :title="
           t('console.overview.welcome', { name: overview.firstName.value })
         "
+      >
+        <template #actions>
+          <Button
+            v-if="!dash.editing && dash.status === 'ready'"
+            variant="secondary"
+            @click="dash.startEdit()"
+          >
+            {{ t('dashboard.page.customise') }}
+          </Button>
+        </template>
+      </PageHeader>
+
+      <Alert v-if="notice" tone="success">{{ notice }}</Alert>
+
+      <InlineNotice
+        v-if="
+          dash.status === 'ready' &&
+          dash.usingDefault &&
+          !dash.editing &&
+          !dash.isEmpty
+        "
+        :action-label="t('dashboard.page.standardNoticeAction')"
+        @action="dash.startEdit()"
+      >
+        {{ t('dashboard.page.standardNotice') }}
+      </InlineNotice>
+
+      <InlineNotice
+        v-if="dash.status === 'ready' && lost > 0 && !dash.editing"
+        :action-label="t('dashboard.page.standardNoticeAction')"
+        tone="sunken"
+        @action="dash.startEdit()"
+      >
+        {{
+          lost === 1
+            ? t('dashboard.page.lostAccessOne')
+            : t('dashboard.page.lostAccessMany', { count: lost })
+        }}
+      </InlineNotice>
+
+      <EditToolbar
+        v-if="dash.editing"
+        :can-undo="dash.canUndo"
+        :dirty="dash.dirty"
+        :saving="dash.saving"
+        :breakpoint="breakpoint"
+        @add="catalogueOpen = true"
+        @undo="dash.undo()"
+        @reset="resetOpen = true"
+        @cancel="dash.cancel()"
+        @save="save"
       />
 
-      <ErrorNotice
-        v-if="overview.failed.value"
-        :message="t('console.overview.loadFailed')"
-        @retry="overview.reload"
+      <SaveNotices
+        :failure="dash.failure"
+        :over="dash.over"
+        @reload="reload"
+        @keep-mine="dash.keepMine()"
+        @retry="save"
       />
-      <section aria-labelledby="my-tools">
-        <h2 id="my-tools" :class="eyebrowClass">
-          {{ t('console.overview.tools.heading') }}
-        </h2>
-        <ul
-          v-if="overview.tools.value.length > 0"
-          class="mt-3 grid gap-5 sm:grid-cols-2"
-        >
-          <li
-            v-for="tool in overview.tools.value"
-            :key="tool.id"
-            :class="[panelClass, 'flex flex-col gap-3.5 p-[23px]']"
-          >
-            <span
-              class="border-primary text-eyebrow-lg inline-block w-fit border-2 px-2 py-1 uppercase leading-none"
-            >
-              <span
-                v-for="line in wordmarkOf(tool.label)"
-                :key="line"
-                class="block"
-                >{{ line }}</span
-              >
-            </span>
-            <p class="text-ui text-ink-muted">
-              {{
-                descriptionOf(tool.description, locale.current.value) ??
-                hostOf(tool.url)
-              }}
-            </p>
-            <div
-              class="mt-auto flex flex-wrap items-center justify-end gap-3 pt-1"
-            >
-              <Button
-                variant="primary"
-                :href="tool.url"
-                :aria-label="`${t('console.overview.tools.open')} ${tool.label}`"
-              >
-                {{ t('console.overview.tools.open') }} ↗
-              </Button>
-            </div>
-          </li>
-        </ul>
-        <p
-          v-else-if="overview.toolsReady.value"
-          class="text-body-lg text-ink-muted mt-3"
-        >
-          {{ t('console.overview.tools.empty') }}
-        </p>
-        <p
-          v-else-if="!overview.failed.value"
-          class="text-ink-muted mt-3"
-          role="status"
-        >
-          {{ t('common.loading') }}
-        </p>
-      </section>
 
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div class="flex min-w-0 flex-col gap-4">
-          <section
-            :class="[
-              panelClass,
-              'flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-[21px]',
-            ]"
-          >
-            <div>
-              <p class="text-body-sm text-ink-muted">
-                {{ t('console.overview.access.label') }}
-              </p>
-              <p class="text-body-lg text-ink-muted mt-1.5">
-                <strong class="text-kpi text-ink">{{
-                  accessSummary.kpi
-                }}</strong>
-                <template v-if="accessSummary.count > 0">
-                  · {{ accessSummary.roles }}</template
-                >
-              </p>
-              <SmartLink
-                v-if="overview.isNewcomer.value"
-                href="/first-access"
-                :class="[underlinedLinkClass, 'text-body mt-2 inline-block']"
-                >{{ t('console.overview.access.firstAccess') }}</SmartLink
-              >
-            </div>
-            <SmartLink href="/credentials" :class="[linkClass, 'text-body']"
-              >{{ t('console.overview.access.view') }} →</SmartLink
-            >
-          </section>
-        </div>
+      <p
+        v-if="dash.status === 'loading'"
+        role="status"
+        class="text-body text-ink-muted py-10 text-center"
+      >
+        {{ t('dashboard.page.loading') }}
+      </p>
+      <Alert
+        v-else-if="dash.status === 'error'"
+        tone="danger"
+        :title="t('dashboard.page.loadFailed')"
+      >
+        <Button size="sm" class="mt-3" @click="dash.load()">{{
+          t('dashboard.page.retry')
+        }}</Button>
+      </Alert>
+      <Alert
+        v-else-if="dash.status === 'unreadable'"
+        tone="warning"
+        :title="t('dashboard.page.unreadable')"
+      >
+        <p>{{ t('dashboard.page.unreadableBody') }}</p>
+        <Button size="sm" class="mt-3" @click="dash.startFromDefault()">{{
+          t('dashboard.page.startAgain')
+        }}</Button>
+      </Alert>
 
-        <section :class="[panelClass, 'self-start p-[21px]']">
-          <h2 class="text-heading">
-            {{ t('console.overview.tokens.title') }}
-          </h2>
-          <ErrorNotice
-            v-if="tokens.status.value === 'error'"
-            class="mt-3"
-            :message="t('console.overview.tokens.loadFailed')"
-            @retry="tokens.load"
-          />
-          <p
-            v-else-if="tokens.status.value === 'loading'"
-            class="text-ink-muted mt-3"
-            role="status"
-          >
-            {{ t('common.loading') }}
-          </p>
-          <p
-            v-else-if="listedTokens.length === 0"
-            class="text-body text-ink-muted mt-3.5"
-          >
-            {{ t('console.overview.tokens.empty') }}
-          </p>
-          <ul v-else class="divide-line border-line mt-3.5 divide-y border-y">
-            <li v-for="token in listedTokens" :key="token.id" class="py-2.5">
-              <TokenRow
-                :name="token.name"
-                :meta="token.meta"
-                :meta-tone="token.tone"
-              />
-            </li>
-          </ul>
-          <p class="text-body-sm text-ink-muted mt-3">
-            {{ t('console.overview.tokens.notStored') }}
-          </p>
-          <SmartLink
-            href="/credentials"
-            :class="[linkClass, 'text-body mt-3.5 inline-block']"
-            >{{ t('console.overview.tokens.viewAll') }} →</SmartLink
-          >
-        </section>
-      </div>
+      <Alert
+        v-else-if="dash.status === 'unsupported'"
+        tone="warning"
+        :title="t('dashboard.page.unsupported')"
+      >
+        {{ t('dashboard.page.unsupportedBody') }}
+      </Alert>
+
+      <EmptyState v-else-if="dash.isEmpty">
+        <template #icon><LayoutDashboard /></template>
+        {{ t('dashboard.page.emptyText') }}
+        <template #action>
+          <span class="flex flex-wrap justify-center gap-3">
+            <Button @click="addFromEmpty">{{
+              t('dashboard.page.addWidget')
+            }}</Button>
+            <Button variant="secondary" @click="dash.startFromDefault()">{{
+              t('dashboard.page.fromStandard')
+            }}</Button>
+          </span>
+        </template>
+      </EmptyState>
+
+      <DashboardGrid
+        v-else
+        :widgets="dash.widgets"
+        :editing="dash.editing"
+        @breakpoint="(value) => (breakpoint = value)"
+        @commit="dash.commitCells"
+        @move="dash.moveWidget"
+        @resize="dash.resizeWidget"
+        @reorder="dash.reorderWidget"
+        @set-width="dash.setWidth"
+        @configure="(id) => (configureId = id)"
+        @remove="dash.remove"
+      />
+
+      <DashboardDialogs
+        v-model:catalogue="catalogueOpen"
+        v-model:reset="resetOpen"
+        :full="dash.full"
+        :configuring="configuring"
+        :leaving="leaveTarget !== undefined"
+        @add="addWidget"
+        @apply="applyOptions"
+        @reset="reset"
+        @keep-editing="leaveTarget = undefined"
+        @leave="leave"
+        @close-configure="configureId = undefined"
+      />
     </template>
     <PageHeader
       v-else

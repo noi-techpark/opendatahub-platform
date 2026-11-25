@@ -11,6 +11,7 @@ export const allowedImports = {
   identity: ['config', 'api', 'auth'],
   i18n: [],
   'catalog-ui': ['config', 'api', 'i18n'],
+  pin: [],
   'ui-shell': ['config', 'api', 'auth', 'identity', 'i18n'],
 }
 

@@ -1,0 +1,421 @@
+{
+  "page": {
+    "customise": "Customise dashboard",
+    "standardNotice": "This is the standard dashboard. Customise it to add maps, charts and shortcuts to the data you use.",
+    "standardNoticeAction": "Customise",
+    "lostAccessOne": "1 widget needs access you no longer have. It stays in place until you remove it.",
+    "lostAccessMany": "{count} widgets need access you no longer have. They stay in place until you remove them.",
+    "saved": "Dashboard saved.",
+    "pinned": "Pinned to your dashboard. Use Customise to move or resize it.",
+    "loading": "Loading your dashboard…",
+    "loadFailed": "Your dashboard could not be loaded",
+    "retry": "Try again",
+    "unreadable": "Your saved dashboard cannot be read",
+    "unreadableBody": "It was saved by a different version of the console. Nothing was changed. You can start again from the standard dashboard; saving then replaces the stored one.",
+    "unsupported": "Your saved dashboard was made by a newer version of the console",
+    "unsupportedBody": "It is not shown and it is not changed. Use the console version that saved it, or ask for help if that is not possible.",
+    "startAgain": "Start from the standard dashboard",
+    "emptyText": "Your dashboard is empty. Add a map, a chart or shortcuts to the tables you open most.",
+    "addWidget": "Add widget",
+    "fromStandard": "Start from the standard dashboard"
+  },
+  "toolbar": {
+    "label": "Edit dashboard",
+    "undo": "Undo",
+    "reset": "Reset to default",
+    "cancel": "Cancel",
+    "save": "Save",
+    "status": "Editing the {layout} layout. {state}",
+    "unsaved": "You have unsaved changes.",
+    "unchanged": "Nothing changed yet.",
+    "desktopKept": "Your desktop layout is not changed.",
+    "desktop": "desktop",
+    "tablet": "tablet",
+    "phone": "phone"
+  },
+  "failure": {
+    "conflictTitle": "This dashboard changed somewhere else",
+    "conflictBody": "Nothing was saved, because you edited an older version. Reload to see the newer one, or keep your changes and save over it.",
+    "reload": "Reload saved dashboard",
+    "keepMine": "Keep my changes",
+    "saveFailed": "The dashboard could not be saved. Your changes are still here.",
+    "tooMany": "The dashboard has {count} widgets more than the 24 that can be saved. Remove them, then save again.",
+    "tooLarge": "The dashboard is too large to save. Remove a widget or shorten the options of one, then try again."
+  },
+  "phone": {
+    "note": "Phone layout: widgets stack in two columns. Move them up or down and choose half or full width.",
+    "list": "Widgets on your dashboard",
+    "half": "Half",
+    "full": "Full",
+    "widthOf": "Width of {title}",
+    "moveUp": "Move {label} up",
+    "moveDown": "Move {label} down",
+    "moved": "{label} moved to position {position} of {total}.",
+    "halfWidth": "Half width",
+    "fullWidth": "Full width"
+  },
+  "frame": {
+    "handle": "Move or resize {title}",
+    "configure": "Configure {title}",
+    "remove": "Remove {title}",
+    "pickedUp": "Picked up. Arrow keys move, Shift and arrow keys resize, Enter or Escape drops.",
+    "dropped": "Dropped.",
+    "position": "Column {column} of {columns}, row {row}, {w} wide, {h} high.",
+    "unavailable": "Unavailable widget"
+  },
+  "catalogue": {
+    "title": "Add a widget",
+    "search": "Search widgets",
+    "searchSubmit": "Search",
+    "category": "Category",
+    "all": "All",
+    "defaultSize": "Default size {size}",
+    "previewAdd": "Preview and add",
+    "previewOf": "Preview and add {title}",
+    "back": "← All widgets",
+    "preview": "Preview",
+    "add": "Add to dashboard",
+    "cancel": "Cancel",
+    "size": "Size",
+    "sizeValue": "{size} cells; resize it later",
+    "options": "Options",
+    "optionsAfter": "Set after adding",
+    "optionsNone": "None",
+    "full": "Your dashboard has the most widgets it can hold. Remove one first.",
+    "noMatch": "No widget matches “{query}”.",
+    "clear": "Clear search",
+    "roleNote": "Some widgets are only offered to people with a role. Missing one you need?",
+    "roleLink": "Send a request",
+    "roleTag": "Needs the role {role}"
+  },
+  "categories": {
+    "account": "Account",
+    "shortcuts": "Shortcuts",
+    "maps": "Maps",
+    "charts": "Charts"
+  },
+  "configure": {
+    "title": "Configure {title}",
+    "titleFallback": "Configure",
+    "preview": "Live preview",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "noOptions": "This widget has no options. Move and resize it on the dashboard."
+  },
+  "reset": {
+    "title": "Reset to the standard dashboard?",
+    "description": "Your widgets and their options are replaced by the standard set. You can undo this until you save.",
+    "confirm": "Reset",
+    "cancel": "Cancel"
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "description": "Your changes to the dashboard have not been saved.",
+    "keep": "Keep editing",
+    "leave": "Leave"
+  },
+  "host": {
+    "loading": "Loading {title}…",
+    "failedTitle": "This widget could not be loaded",
+    "failedBody": "The file is unreachable or does not match its integrity hash, so it was not run. The rest of the dashboard is not affected.",
+    "undefinedBody": "The file loaded but did not define the widget, and this page cannot run it again. Reload the page to try once more.",
+    "reload": "Reload the page",
+    "retry": "Try again",
+    "gone": "This widget is no longer available. It stays on your dashboard until you remove it.",
+    "revokedTitle": "You no longer have access to this widget",
+    "revokedBody": "{title} needs the role {role}. Your access changed after you added it; the widget keeps its place but shows no data.",
+    "requestAccess": "Request access",
+    "requestSubject": "Access to the widget {title}"
+  },
+  "widgets": {
+    "tools": {
+      "title": "My tools",
+      "description": "Links to the tools you may open."
+    },
+    "access": {
+      "title": "Your access",
+      "description": "The APIs you hold a role in, and a way to see the roles."
+    },
+    "tokens": {
+      "title": "Tokens",
+      "description": "Your API tokens and when they expire."
+    },
+    "map": {
+      "title": "Map with dataset rail",
+      "description": "A map with a rail to switch the catalogue's geographic datasets on and off."
+    },
+    "chart": {
+      "title": "Time series chart",
+      "description": "One measurement for up to four stations over a period, from the timeseries API."
+    },
+    "links": {
+      "title": "Databrowser table links",
+      "description": "Buttons that open Databrowser table views, plain or filtered."
+    },
+    "tokensEmpty": "You have no tokens yet."
+  },
+  "options": {
+    "optional": "optional",
+    "separate": "Separate with commas.",
+    "selected": "{count} of {max} selected.",
+    "itemNumber": "{item} {number}",
+    "add": "Add {item}",
+    "remove": "Remove {item} {number}",
+    "removeShort": "Remove",
+    "upTo": "Up to {max}.",
+    "datasetsLoading": "Loading the datasets…",
+    "datasetsFailed": "The datasets could not be loaded.",
+    "datasetsEmpty": "The catalogue has no geographic datasets.",
+    "stationsSearch": "Search stations",
+    "stationsHint": "Type part of a name to find stations of this type.",
+    "stationsLoading": "Searching…",
+    "stationsFailed": "The stations could not be loaded.",
+    "stationsEmpty": "No station matches.",
+    "stationsChosen": "Chosen stations",
+    "stationsNone": "No station chosen yet.",
+    "stationsRemove": "Remove {name}",
+    "stationsAdd": "Add {name}",
+    "fields": {
+      "title": {
+        "label": "Title"
+      },
+      "lng": {
+        "label": "Centre longitude"
+      },
+      "lat": {
+        "label": "Centre latitude"
+      },
+      "zoom": {
+        "label": "Zoom",
+        "hint": "0 shows the world, 18 a street."
+      },
+      "layers": {
+        "label": "Datasets shown at first",
+        "hint": "Up to ten datasets."
+      },
+      "rail": {
+        "label": "Dataset rail"
+      },
+      "category": {
+        "label": "Datasets listed in the rail"
+      },
+      "stationType": {
+        "label": "Station type"
+      },
+      "stations": {
+        "label": "Stations",
+        "hint": "Up to four."
+      },
+      "dataType": {
+        "label": "Measurement"
+      },
+      "period": {
+        "label": "Period",
+        "hint": "The public timeseries API allows up to five days at a time."
+      },
+      "aggregation": {
+        "label": "Group values by",
+        "hint": "Raw values are only shown for the last 24 hours."
+      },
+      "statistic": {
+        "label": "Value per group"
+      },
+      "layout": {
+        "label": "Layout"
+      },
+      "buttons": {
+        "label": "Buttons"
+      },
+      "label": {
+        "label": "Label"
+      },
+      "dataset": {
+        "label": "Dataset",
+        "hint": "A Databrowser path such as tourism/Accommodation, or a distribution id such as parking-stations.bolzano.inventory."
+      },
+      "filters": {
+        "label": "Filters"
+      },
+      "field": {
+        "label": "Field"
+      },
+      "operator": {
+        "label": "Operator"
+      },
+      "value": {
+        "label": "Value",
+        "hint": "For “is one of”, separate values with commas."
+      },
+      "rawFilter": {
+        "label": "Filter expression",
+        "hint": "A Databrowser rawfilter copied as is. Used only when there are no filters above."
+      },
+      "columns": {
+        "label": "Columns",
+        "hint": "Field names shown in the table, in order. Empty shows the default columns."
+      },
+      "sort": {
+        "label": "Sort by",
+        "hint": "A field name; start with - for descending."
+      }
+    },
+    "items": {
+      "buttons": "button",
+      "filters": "filter"
+    },
+    "values": {
+      "rail": {
+        "open": "Open",
+        "collapsed": "Collapsed",
+        "hidden": "Hidden"
+      },
+      "category": {
+        "none": "All categories",
+        "mobility": "Mobility",
+        "tourism": "Tourism",
+        "environment": "Environment",
+        "agriculture": "Agriculture",
+        "municipality": "Municipality"
+      },
+      "stationType": {
+        "ParkingStation": "Parking",
+        "EChargingStation": "E-charging",
+        "MeteoStation": "Weather",
+        "TrafficSensor": "Traffic"
+      },
+      "dataType": {
+        "free": "Free places",
+        "occupied": "Occupied places",
+        "number-available": "Available charging points",
+        "air-temperature": "Air temperature",
+        "vehicle-count": "Vehicle count"
+      },
+      "period": {
+        "24h": "Last 24 hours",
+        "3d": "Last 3 days",
+        "5d": "Last 5 days"
+      },
+      "aggregation": {
+        "none": "No grouping",
+        "hour": "Hour",
+        "day": "Day",
+        "week": "Week"
+      },
+      "statistic": {
+        "mean": "Average",
+        "min": "Minimum",
+        "max": "Maximum",
+        "sum": "Sum"
+      },
+      "layout": {
+        "grid": "Grid",
+        "list": "List"
+      },
+      "operator": {
+        "eq": "is",
+        "ne": "is not",
+        "gt": "greater than",
+        "ge": "at least",
+        "lt": "less than",
+        "le": "at most",
+        "in": "is one of",
+        "like": "contains"
+      }
+    }
+  },
+  "pin": {
+    "title": "Pin to your dashboard",
+    "description": "Another tool asked to add this to your dashboard. Nothing is added until you confirm.",
+    "signedOutTitle": "Sign in to pin to your dashboard",
+    "wantsToAdd": "{tool} wants to add",
+    "afterSignIn": "{kind} · you can check the details and a preview after signing in.",
+    "signIn": "Sign in",
+    "cancelTo": "Cancel and go back to {tool}",
+    "cancel": "Cancel",
+    "goToDashboard": "Go to the dashboard",
+    "backTo": "Back to {tool}",
+    "noRoleTitle": "You do not have access to this",
+    "noRoleBody": "{title} needs the role {role}. {tool} showed it to you, but your account does not have the role yet, so it cannot be added to your dashboard.",
+    "fromTool": "From {tool}. It becomes the widget “{widget}”.",
+    "preview": "Preview",
+    "whereTitle": "Where it goes",
+    "whereBody": "At the bottom of your dashboard, {size} cells. You can move, resize, configure or remove it afterwards with Customise.",
+    "titleField": "Title on the dashboard",
+    "duplicate": "A widget like this is already on your dashboard. You can still pin another copy.",
+    "adjusted": "Some values in the link were outside what the widget supports and were adjusted: {fields}.",
+    "full": "Your dashboard already has the most widgets it can hold. Remove one first, then pin again.",
+    "unverified": "Pin links are not verified: anyone can write one. Pin only what you recognise from {tool}.",
+    "saveFailed": "The dashboard could not be saved, so nothing was pinned.",
+    "tooLarge": "The dashboard is too large to save, so nothing was pinned. Remove a widget first.",
+    "confirm": "Pin to dashboard",
+    "loadFailed": "Your dashboard could not be loaded, so this cannot be pinned yet.",
+    "unreadable": "Your saved dashboard cannot be read, so nothing can be pinned to it. Open the dashboard to start again from the standard one.",
+    "tools": {
+      "databrowser": "Databrowser",
+      "analytics": "Analytics",
+      "catalog": "Catalogue"
+    },
+    "kinds": {
+      "table-view": "Table view",
+      "custom-view": "Filtered table view",
+      "chart": "Chart",
+      "map": "Map"
+    },
+    "problems": {
+      "unknownTool": {
+        "title": "This link comes from a tool the console does not know",
+        "text": "The tool “{tool}” cannot pin to the dashboard. Pins work from Databrowser, Analytics and the Catalogue."
+      },
+      "unknownKind": {
+        "title": "This tool cannot pin that kind of thing",
+        "text": "{tool} offers: {kinds}."
+      },
+      "version": {
+        "title": "This link is from a newer or older version",
+        "text": "The console understands pin links of version 1; this one is version {version}. Update the tool or copy the link again."
+      },
+      "tooLarge": {
+        "title": "This pin is too large",
+        "text": "The link carries {chars} characters of data; the limit is {max}. Pin something smaller, for example fewer stations or columns."
+      },
+      "invalid": {
+        "title": "The details in this link are not valid",
+        "text": "{detail}. Nothing was changed."
+      },
+      "missing": {
+        "title": "This link is incomplete",
+        "text": "The parameter “{parameter}” is missing."
+      },
+      "malformed": {
+        "title": "This link could not be read",
+        "text": "The data in it is damaged, possibly because the link was cut when it was copied. Nothing was changed."
+      },
+      "details": {
+        "url": "The address is missing",
+        "notAddress": "The address is not an address",
+        "origin": "The address is not on the tool's own site",
+        "originUnknown": "This environment does not say where the Databrowser is",
+        "notTable": "The address is not a table view",
+        "notObject": "The data is not an object",
+        "unavailable": "The widget is not available"
+      }
+    },
+    "facts": {
+      "opens": "Opens",
+      "filter": "Filter",
+      "columns": "Columns",
+      "sortedBy": "Sorted by",
+      "address": "Address",
+      "stations": "Stations",
+      "measurement": "Measurement",
+      "period": "Period",
+      "groupedBy": "Grouped by",
+      "datasets": "Datasets",
+      "centre": "Centre",
+      "none": "None",
+      "defaultOrder": "Default order",
+      "notGrouped": "Not grouped",
+      "zoom": "zoom {zoom}"
+    }
+  }
+}
