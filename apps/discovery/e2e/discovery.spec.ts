@@ -292,7 +292,8 @@ test.describe('discovery on the local ecosystem', () => {
     page,
   }) => {
     await page.goto('/datasets')
-    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Register' })).toBeVisible()
     await expect(page).toHaveURL(/\/datasets$/)
   })
 })

@@ -46,6 +46,7 @@
     "yaml": "catalog:"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
     "@opendatahub/eslint-config": "workspace:*",
     "@opendatahub/typescript-config": "workspace:*",
     "@playwright/test": "catalog:",

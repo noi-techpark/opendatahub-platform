@@ -61,6 +61,62 @@ export class Engine {
     return response
   }
 
+  async json<T>(path: string): Promise<T> {
+    const response = await this.send('get', path)
+    expect(response.status(), `GET ${path}`).toBe(200)
+    return (await response.json()) as T
+  }
+
+  /** The active and the latest revision of a flow or a script. */
+  async pointers(kind: 'flows' | 'scripts', name: string) {
+    const list = await this.json<
+      { name: string; activeRevision: number; latestRevision: number }[]
+    >(`/orchestrator/${kind}`)
+    const item = list.find((entry) => entry.name === name)
+    if (!item) throw new Error(`${kind} ${name} is not registered`)
+    return { active: item.activeRevision, latest: item.latestRevision }
+  }
+
+  async activate(
+    kind: 'flows' | 'scripts',
+    name: string,
+    revision: number,
+    message: string,
+  ) {
+    const response = await this.send(
+      'post',
+      `/orchestrator/${kind}/${name}/activate`,
+      {
+        revision,
+        message,
+        force: false,
+      },
+    )
+    expect(response.status(), `activate ${kind} ${name} r${revision}`).toBe(200)
+  }
+
+  /** Starts a dry test run and waits until it has succeeded; returns its id. */
+  async dryRun(flow: string, distributionId: string) {
+    const response = await this.send('post', '/orchestrator/flow-runs/test', {
+      flow,
+      distributionId,
+    })
+    expect(response.status(), 'start a dry run').toBe(202)
+    const { id } = (await response.json()) as { id: string }
+    await expect
+      .poll(
+        async () =>
+          (
+            await this.json<{ run: { status: string } }>(
+              `/orchestrator/flow-runs/${id}`,
+            )
+          ).run.status,
+        { timeout: 120_000 },
+      )
+      .toBe('succeeded')
+    return id
+  }
+
   async bindings(query = '') {
     const response = await this.send('get', `/orchestrator/bindings${query}`)
     expect(response.status(), 'list bindings').toBe(200)

@@ -20,7 +20,9 @@ test.describe('the catalog module', () => {
       }),
     ).toBeVisible()
     await expect(
-      page.getByRole('navigation', { name: 'Catalog sections' }),
+      page
+        .getByRole('navigation', { name: 'Account' })
+        .getByRole('link', { name: 'Datasets' }),
     ).toHaveCount(0)
   })
 
@@ -36,7 +38,7 @@ test.describe('the catalog module', () => {
   test('shows an editor the catalog sections', async ({ page }) => {
     await openAs(page, 'editor', '/catalog')
     await expect(page).toHaveURL(/\/catalog\/datasets$/)
-    const sections = page.getByRole('navigation', { name: 'Catalog sections' })
+    const sections = page.getByRole('navigation', { name: 'Account' })
     for (const name of [
       'Datasets',
       'Distributions',
@@ -45,7 +47,7 @@ test.describe('the catalog module', () => {
     ]) {
       await expect(sections.getByRole('link', { name })).toBeVisible()
     }
-    await expect(page.getByTestId('environment-badge')).toHaveText(/^local$/i)
+    await expect(page.getByTestId('environment-badge')).toHaveText(/local$/i)
   })
 
   test('requires a category for a new dataset and registers nothing', async ({

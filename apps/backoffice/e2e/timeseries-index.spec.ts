@@ -7,7 +7,7 @@ test.describe('the timeseries index', () => {
   }) => {
     await openAs(page, writer, '/catalog')
     await page
-      .getByRole('navigation', { name: 'Catalog sections' })
+      .getByRole('navigation', { name: 'Account' })
       .getByRole('link', { name: 'Timeseries index' })
       .click()
     await expect(page).toHaveURL(/\/catalog\/timeseries$/)

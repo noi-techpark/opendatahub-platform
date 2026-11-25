@@ -191,7 +191,9 @@ test.describe('the pipelines of one distribution', () => {
     )
     try {
       await expect(
-        page.getByRole('heading', { level: 2, name: 'Pipelines', exact: true }),
+        page
+          .getByRole('main')
+          .getByRole('heading', { level: 2, name: 'Pipelines', exact: true }),
       ).toBeVisible()
       const content = page.locator('article[data-flow="content"]')
       await expect(content).toContainText('Revision 1, active')

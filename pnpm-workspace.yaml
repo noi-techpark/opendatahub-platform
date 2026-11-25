@@ -8,6 +8,7 @@ allowBuilds:
   vue-demi: false
 
 catalog:
+  '@axe-core/playwright': 4.14.0
   '@codemirror/autocomplete': 6.20.4
   '@codemirror/commands': 6.11.1
   '@codemirror/lang-python': 6.2.1

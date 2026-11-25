@@ -6,6 +6,10 @@ import { defineConfig, devices } from '@playwright/test'
 // `pnpm test:e2e` takes a lock, because only one server can hold the port.
 // BACKOFFICE_URL points it at another deployment instead.
 const baseURL = process.env.BACKOFFICE_URL ?? 'http://localhost:5183'
+// The `image` project checks what only the nginx image does (CSP, 404s, robots.txt), so it always
+// runs against the image of the local ecosystem.
+const imageURL =
+  process.env.BACKOFFICE_IMAGE_URL ?? 'http://backoffice.localhost:8800'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -32,5 +36,16 @@ export default defineConfig({
         timeout: 240_000,
         reuseExistingServer: false,
       },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      testIgnore: /image\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'image',
+      testMatch: /image\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], baseURL: imageURL },
+    },
+  ],
 })

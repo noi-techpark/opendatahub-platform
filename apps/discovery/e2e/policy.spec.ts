@@ -42,3 +42,14 @@ test('serves the shell for a dotted distribution id, even one that ends like a f
     expect(await shell.text(), path).toContain('<div id="app">')
   }
 })
+
+test('serves the module worker of the map as JavaScript, so the map starts', async ({
+  page,
+}) => {
+  const worker = page.waitForResponse(/maplibre-gl-worker-.*\.mjs$/)
+  await page.goto('/datasets')
+  await page.getByRole('button', { name: 'Filter by area' }).click()
+  const response = await worker
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toMatch(/javascript/)
+})

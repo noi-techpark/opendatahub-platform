@@ -55,10 +55,10 @@ packages/ui-shell            connects the design system's app shell (header, men
 packages/i18n                messages in en, it, de, locale negotiation shared with Keycloak, the login theme's messages; a leaf
 packages/catalog-ui          the catalog's data layer shared by the apps: search state, queries, presentation logic
 packages/widgets             (later) the dashboard widget library
-apps/console                 the user's private area (frame and a placeholder overview)
+apps/console                 the user's private area (overview, profile, credentials and tokens)
 apps/discovery               the public catalog
 apps/search-element          the catalog search as a webcomponent for the Hugo site
-apps/backoffice              (later)
+apps/backoffice              the operators' app: the catalog module with the Pipelines area (flows, runs, bindings, scripts)
 deploy/local/                the local ecosystem (compose, Keycloak realms, edge, front nginx)
 deploy/app.Dockerfile        the image of any app (nginx, /config.js written at start); deploy/app/ holds its nginx
 deploy/chart/                the Helm chart opendatahub-frontend and the values of each app

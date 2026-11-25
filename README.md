@@ -76,9 +76,14 @@ An app runs in the dev server with `pnpm --filter @opendatahub/console dev` (por
 realm's redirect URIs allow; discovery is on 5181, `pnpm --filter @opendatahub/discovery dev`). `/config.js` is served from the `OPENDATAHUB_*` values of the app's
 `.env`, which point at the local ecosystem; `.env.local` overrides them. Browsers
 for the Playwright specs come with `pnpm --filter @opendatahub/console exec playwright install chromium`.
-`make e2e` runs the specs against the image at `console.localhost:8800`; against the dev server run
-`CONSOLE_URL=http://localhost:5182 pnpm --filter @opendatahub/console exec playwright test --project=app`
-(the `image` project checks what only the nginx image does: CSP, 404s, `robots.txt`).
+`make e2e` runs the specs against the images at `console.localhost:8800`, `discovery.localhost:8800`
+and, for the backoffice, a build on 5183 (below); against the dev server run
+`CONSOLE_URL=http://localhost:5182 pnpm --filter @opendatahub/console exec playwright test --project=app`.
+In every app the `image` project checks what only the nginx image does (CSP, 404s, `robots.txt`, the
+map's worker and the editors' style nonce) and always targets the local image. Each app also has an
+accessibility spec: `@axe-core/playwright` scans its pages for WCAG 2.1 A and AA violations. The
+avatar's initials (4.49:1) and two accessible names of the design system's header are exempted in
+`e2e/axe.ts` until the design system fixes them.
 
 ### The backoffice
 
@@ -90,14 +95,18 @@ edge at `OPENDATAHUB_CATALOG_API_URL` with the Keycloak bearer. What a person se
 `/v1/me/access` of IAM: `catalog-editor` opens the catalog pages, `pipeline-viewer`, `-operator` and
 `-author` (cumulative) the Pipelines area, and a person with none of them gets a no-access page.
 The pages sit in the `account` frame of the shell, the sections (`navigation/sections.ts`, shown by
-role) as its sidebar groups. `OPENDATAHUB_IMG_URLS` (optional, comma-separated, `https://*.example.com` allowed) lets the image load tool icons from other hosts. `OPENDATAHUB_TRACE_URL_TEMPLATE` (optional, an https URL with `{traceId}` and optionally `{spanId}`)
+role) as its sidebar groups. `OPENDATAHUB_STYLE_NONCE=true` (set for the backoffice) lets the code editors' injected styles carry a per-response nonce. `OPENDATAHUB_IMG_URLS` (optional, comma-separated, `https://*.example.com` allowed) lets the image load tool icons from other hosts. `OPENDATAHUB_TRACE_URL_TEMPLATE` (optional, an https URL with `{traceId}` and optionally `{spanId}`)
 turns the trace ids of runs into links.
 
 Its Playwright specs run against a build served by `vite preview` on 5183 (`pnpm --filter
 @opendatahub/backoffice test:e2e`; the build, not the dev server, so edits during a run do not
 reload the page, and a lock serialises runs because the realm allows only that origin). They need
 the local ecosystem and the catalog stack up and seeded. The catalog specs register nothing (the
-catalog cannot delete datasets): they edit a seeded entity and save the original back.
+catalog cannot delete datasets): they edit a seeded entity and save the original back. The flow and
+script edit loops (`flow-edit-loop`, `script-edit-loop`) store revisions of `content` and
+`content.geometry` (the engine cannot delete a revision) but never leave one active: they activate
+and roll back, and `afterAll` puts the original active revisions back. `BACKOFFICE_URL=http://backoffice.localhost:8800`
+runs the specs against the image instead of the build.
 
 ### App images
 
@@ -114,7 +123,7 @@ build context `design`. At start, `entrypoint.sh` runs `opendatahub-render-confi
 `/config.js` and `/robots.txt` from the `OPENDATAHUB_*` variables and stops the container, naming
 each variable, when one is missing or invalid. It also renders a Content-Security-Policy into an
 nginx include from the same validated values: the app's own files, and the origins of IAM, Keycloak
-and the catalog API for `connect-src`, nothing inline, no framing. `robots.txt` disallows everything outside
+and the catalog API for `connect-src`, nothing inline apart from the styles of an app's code editor, which carry a nonce (`OPENDATAHUB_STYLE_NONCE`), no framing. `robots.txt` disallows everything outside
 production, and always when `OPENDATAHUB_INDEXABLE=false` (the image default, `--build-arg
 INDEXABLE=true` changes it for discovery). Node 22 is in the image only for that renderer: it is
 TypeScript run by Node's type stripping, and rendering at build time instead would lose the
