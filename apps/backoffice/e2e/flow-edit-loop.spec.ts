@@ -62,7 +62,9 @@ async function problemsClear(page: Page) {
 // The latest revision may hold the step this spec adds, from an earlier run; the first one never does.
 async function loadFirstRevision(page: Page) {
   await openRevisions(page)
-  await page.getByRole('button', { name: 'Load in editor, revision 1' }).click()
+  await page
+    .getByRole('button', { name: 'Load in editor, revision 1', exact: true })
+    .click()
   await closeModal(page)
   await expect(step(page, added)).toHaveCount(0)
 }
@@ -168,7 +170,10 @@ test.describe('the flow editor on the live engine', () => {
     const engine = await openFlowEditor(page)
     await openRevisions(page)
     await page
-      .getByRole('button', { name: `Load in editor, revision ${stored}` })
+      .getByRole('button', {
+        name: `Load in editor, revision ${stored}`,
+        exact: true,
+      })
       .click()
     await closeModal(page)
     await expect(step(page, added)).toBeVisible()
@@ -208,8 +213,10 @@ test.describe('the flow editor on the live engine', () => {
     async function activate(revision: number) {
       await openRevisions(page)
       await page
-        .getByRole('button', { name: `Activate revision ${revision}` })
-        .first()
+        .getByRole('button', {
+          name: `Activate revision ${revision}`,
+          exact: true,
+        })
         .click()
       const dialog = modal(`Activate revision ${revision} of ${flowName}?`)
       await expect(dialog).toBeVisible()
@@ -230,7 +237,7 @@ test.describe('the flow editor on the live engine', () => {
     ).toBeVisible()
 
     await page
-      .getByRole('button', { name: `Activate revision ${base}` })
+      .getByRole('button', { name: `Activate revision ${base}`, exact: true })
       .click()
     const rollback = modal(`Roll ${flowName} back to revision ${base}?`)
     await expect(rollback).toBeVisible()
