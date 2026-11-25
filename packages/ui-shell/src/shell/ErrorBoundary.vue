@@ -5,6 +5,8 @@ import ErrorPage from '../pages/ErrorPage.vue'
 const props = defineProps<{
   /** The failure is cleared when this changes, for instance on every navigation. */
   resetKey?: string | number
+  /** The page shows in the account frame, which pads it. */
+  framed?: boolean
 }>()
 
 const failed = ref(false)
@@ -24,6 +26,6 @@ onErrorCaptured((error) => {
 </script>
 
 <template>
-  <ErrorPage v-if="failed" @retry="failed = false" />
+  <ErrorPage v-if="failed" :framed="framed" @retry="failed = false" />
   <slot v-else />
 </template>

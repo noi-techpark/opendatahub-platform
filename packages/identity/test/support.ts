@@ -22,6 +22,8 @@ export const carolApps: App[] = [
     label: 'Console',
     url: 'https://console.example',
     icon: null,
+    description: {},
+    open: false,
   },
 ]
 

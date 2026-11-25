@@ -1,10 +1,177 @@
 {
+  "nav": {
+    "overview": "Übersicht",
+    "tools": "Meine Werkzeuge",
+    "admin": "Kontoverwaltung",
+    "profile": "Profil",
+    "credentials": "Zugangsdaten und Token",
+    "documentation": "Dokumentation",
+    "sendRequest": "Anfrage senden"
+  },
+  "header": {
+    "datasets": "Datensätze",
+    "about": "Über uns",
+    "apiDocs": "API-Dokumentation"
+  },
   "overview": {
     "title": "Übersicht",
-    "greeting": "Willkommen, {name}",
-    "description": "Ihr privater Bereich auf OpenDataHub.",
-    "tools": "Ihre Werkzeuge",
-    "noTools": "Für Sie sind noch keine Werkzeuge verfügbar.",
-    "signedOut": "Melden Sie sich an, um Ihre Werkzeuge zu sehen."
+    "welcome": "Willkommen zurück, {name}",
+    "signedOut": "Melden Sie sich an, um Ihre Werkzeuge zu sehen.",
+    "loadFailed": "Ihre Werkzeuge und Zugriffe konnten nicht geladen werden.",
+    "tools": {
+      "heading": "Meine Werkzeuge",
+      "empty": "Für Sie sind noch keine Werkzeuge verfügbar.",
+      "open": "Öffnen"
+    },
+    "access": {
+      "label": "Ihre Zugriffe",
+      "apis": "{count} APIs",
+      "apisOne": "1 API",
+      "none": "Noch keine Rollen",
+      "view": "Zugriffe ansehen",
+      "firstAccess": "Neu hier? Sehen Sie, was Sie tun können.",
+      "roles": "{count} Rollen",
+      "rolesOne": "1 Rolle"
+    },
+    "tokens": {
+      "title": "Token",
+      "empty": "Sie haben noch keine Token.",
+      "notStored": "Werte werden nur einmal angezeigt, wenn ein Token erstellt wird.",
+      "viewAll": "Alle Token ansehen",
+      "loadFailed": "Ihre Token konnten nicht geladen werden.",
+      "expires": {
+        "noExpiry": "kein Ablauf",
+        "on": "läuft {date} ab",
+        "inDays": "läuft in {days} Tagen ab",
+        "tomorrow": "läuft morgen ab",
+        "expired": "abgelaufen"
+      }
+    }
+  },
+  "credentials": {
+    "title": "Zugangsdaten und Token",
+    "create": "+ Token erstellen",
+    "access": {
+      "title": "Zugriffe",
+      "hint": "Die Rollen, die Sie auf jeder API haben. Eine Administratorin oder ein Administrator vergibt sie. Eine Rolle mit „immer“ ist in jedem Token enthalten, das Sie erstellen.",
+      "empty": "Sie haben noch auf keiner API eine Rolle.",
+      "inherited": "immer",
+      "included": "Enthalten",
+      "notIncluded": "Nicht enthalten",
+      "roles": "{count} Rollen",
+      "oneRole": "1 Rolle"
+    },
+    "tokens": {
+      "title": "Token",
+      "listLabel": "Ihre API-Token",
+      "notStored": "OpenDataHub speichert keine Token-Werte. Ein Wert wird {once} angezeigt, wenn das Token erstellt wird; hier sehen Sie nur Name, Berechtigungen und Ablauf. Token verloren? Widerrufen Sie es und erstellen Sie ein neues.",
+      "empty": "Sie haben noch keine Token.",
+      "loadFailed": "Ihre Token konnten nicht geladen werden.",
+      "columns": {
+        "name": "Name",
+        "created": "Erstellt",
+        "expires": "Läuft ab",
+        "lastUsed": "Zuletzt verwendet",
+        "permissions": "Berechtigungen",
+        "value": "Wert",
+        "actions": "Aktionen"
+      },
+      "valueNotStored": "Nicht gespeichert",
+      "never": "Nie",
+      "noExpiry": "Kein Ablauf",
+      "expiresOn": "Läuft ab am {date}",
+      "usedOn": "Verwendet {date}",
+      "neverUsed": "Nie verwendet",
+      "allRoles": "alle Ihre Rollen",
+      "noRoles": "Keine Rollen, es identifiziert nur Sie",
+      "expiresSoon": "Läuft bald ab",
+      "expired": "Abgelaufen am {date}",
+      "actionsFor": "Aktionen für {name}",
+      "revoke": "Widerrufen",
+      "revokeTitle": "Dieses Token widerrufen?",
+      "revokeBody": "Alles, was „{name}“ verwendet, funktioniert sofort nicht mehr. Das lässt sich nicht rückgängig machen.",
+      "revokeConfirm": "Token widerrufen",
+      "revokeFailed": "Das Token konnte nicht widerrufen werden.",
+      "notStoredOnce": "einmal"
+    }
+  },
+  "tokenForm": {
+    "title": "Token erstellen",
+    "breadcrumb": "Zugangsdaten und Token",
+    "name": "Name des Tokens",
+    "can": "Dieses Token darf:",
+    "canNone": "Noch nichts: wählen Sie Berechtigungen",
+    "canAll": "{api}: alle Ihre Rollen, auch die, die Sie später erhalten",
+    "canSome": "{api}: {roles}",
+    "canInherited": "{api}: {roles} (immer enthalten)",
+    "expiration": "Ablauf",
+    "exp30": "30 Tage · {date}",
+    "exp90": "90 Tage · {date}",
+    "exp365": "1 Jahr · {date}",
+    "expNever": "Kein Ablauf",
+    "personal": "Das Token ist persönlich: Es lässt sich weder teilen noch anderen Personen zuweisen.",
+    "scopesHint": "Ein Token kann nie mehr als Sie selbst.",
+    "scopesNone": "Ohne Rolle auf einer API identifiziert das Token nur Sie.",
+    "modes": "Zugriff auf {api}",
+    "modeNone": "Kein Zugriff",
+    "modeAll": "Alle meine Rollen",
+    "modeSome": "Gewählte Rollen",
+    "modeNoneBody": "Nichts auf dieser API.",
+    "modeAllBody": "Jede Rolle, die Sie auf dieser API haben, auch die, die Sie später erhalten.",
+    "modeSomeBody": "Wählen Sie unten die Rollen.",
+    "noRoles": "Sie haben auf dieser API keine wählbare Rolle.",
+    "inherited": "Immer enthalten: {roles}",
+    "submit": "Token erstellen",
+    "errors": {
+      "nameRequired": "Geben Sie dem Token einen Namen.",
+      "nameTaken": "Sie haben bereits ein Token mit diesem Namen.",
+      "nameInvalid": "Geben Sie dem Token einen Namen mit höchstens 64 Zeichen.",
+      "rolesRequired": "Wählen Sie mindestens eine Rolle oder eine andere Option.",
+      "invalidGrants": "Eine gewählte Rolle steht Ihnen nicht mehr zur Verfügung. Laden Sie die Seite neu und wählen Sie erneut.",
+      "tooMany": "Sie haben zu viele Token. Widerrufen Sie eines, bevor Sie ein neues erstellen.",
+      "failed": "Das Token konnte nicht erstellt werden."
+    },
+    "permissions": "Berechtigungen",
+    "modeNoneInherited": "Nur die immer enthaltenen Rollen.",
+    "breadcrumbLabel": "Brotkrumennavigation"
+  },
+  "reveal": {
+    "title": "Token speichern",
+    "warningLead": "Kopieren Sie es jetzt. Nur jetzt wird es angezeigt.",
+    "warning": "OpenDataHub speichert den Wert nicht. Wenn Sie ihn verlieren, widerrufen Sie das Token und erstellen ein neues.",
+    "name": "Name",
+    "access": "Zugriff",
+    "expires": "Läuft ab",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen, markieren Sie den Wert von Hand",
+    "done": "Ich habe es gespeichert",
+    "noAccess": "Identifiziert nur Sie",
+    "never": "Nie"
+  },
+  "profile": {
+    "title": "Profil",
+    "fullName": "Vollständiger Name",
+    "email": "E-Mail",
+    "username": "Benutzername",
+    "userId": "Benutzer-ID",
+    "language": "Sprache",
+    "languageHint": "Die Sprache von OpenDataHub für Sie, in allen Werkzeugen, die Ihrem Konto folgen.",
+    "languageNotSaved": "Ihr Konto hat noch keine Sprache, deshalb folgt OpenDataHub Ihrem Browser.",
+    "languageSave": "{language} in meinem Konto speichern",
+    "keycloak": "Ihr Konto bei Keycloak verwalten",
+    "keycloakHint": "Dort ändern Sie Name, E-Mail und Passwort.",
+    "loadFailed": "Ihr Profil konnte nicht geladen werden."
+  },
+  "firstAccess": {
+    "title": "Willkommen bei OpenDataHub",
+    "description": "Das können Sie jetzt tun.",
+    "explore": "Datensätze erkunden",
+    "exploreBody": "Offene Daten durchsuchen und herunterladen geht ohne Token.",
+    "tokens": "Die APIs aus Code aufrufen?",
+    "tokensBody": "Erstellen Sie ein Token, wenn Sie eines brauchen, unter Zugangsdaten und Token.",
+    "language": "Sprache wählen",
+    "languageBody": "Ihre Sprache wird in Ihrem Konto gespeichert.",
+    "start": "Jetzt erkunden"
   }
 }

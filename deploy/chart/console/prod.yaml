@@ -25,3 +25,5 @@ env:
   OPENDATAHUB_DISCOVERY_URL: https://discovery.opendatahub.com
   OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.com
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.com
+  OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
+  OPENDATAHUB_HELP_EMAIL: help@opendatahub.com

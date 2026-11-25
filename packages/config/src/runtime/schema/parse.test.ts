@@ -47,6 +47,55 @@ describe('parseConfig', () => {
     )
   })
 
+  it('defaults the documentation link and the help address', () => {
+    const config = parseConfig(localConfig)
+    expect(config.docsUrl).toBe('https://docs.opendatahub.com')
+    expect(config.helpEmail).toBe('help@opendatahub.com')
+  })
+
+  it.each([
+    'help@example.org',
+    'first.last+tag@sub.example.org',
+    'a_b-c@x-y.org',
+  ])('takes the help address %s', (address) => {
+    expect(parseConfig({ ...localConfig, helpEmail: address }).helpEmail).toBe(
+      address,
+    )
+  })
+
+  it('takes a documentation link and a help address that are given', () => {
+    const config = parseConfig({
+      ...localConfig,
+      docsUrl: 'http://docs.localhost:8800/guide/',
+      helpEmail: 'support@example.org',
+    })
+    expect(config.docsUrl).toBe('http://docs.localhost:8800/guide')
+    expect(config.helpEmail).toBe('support@example.org')
+  })
+
+  it.each([
+    ['docsUrl', 'javascript:alert(1)'],
+    ['docsUrl', 'https://user:pw@docs.example'],
+    ['helpEmail', 'not an address'],
+    ['helpEmail', 'a@example.org,b@example.org'],
+    ['helpEmail', 'a@example.org?bcc=b@example.org'],
+    ['helpEmail', 'a%0d%0abcc@example.org'],
+    ['helpEmail', '"a"@example.org'],
+    ['helpEmail', 'a b@example.org'],
+    ['helpEmail', 'a/b@example.org'],
+  ])('refuses %s = %s', (key, value) => {
+    expect(issuesOf({ ...localConfig, [key]: value })).toEqual([key])
+  })
+
+  it('wants an https documentation link outside the local environment', () => {
+    expect(
+      issuesOf({
+        ...secureConfig('prod', 'app'),
+        docsUrl: 'http://docs.x.org',
+      }),
+    ).toEqual(['docsUrl'])
+  })
+
   it('lists every missing key at once', () => {
     expect(issuesOf({ environment: 'test' })).toEqual([
       'catalogApiUrl',

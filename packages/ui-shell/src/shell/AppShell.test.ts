@@ -2,9 +2,11 @@ import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   anna,
-  catalogTool,
   edda,
+  appUrls,
+  consoleUrl,
   harness,
+  helpEmail,
   iamUrl,
   type Harness,
 } from '../../test/support.ts'
@@ -23,15 +25,16 @@ function shell(
 ) {
   const wrapper = context.mountShell(AppShell, {
     appName: 'Console',
-    config: { ...config, iamUrl },
+    config: { ...config, iamUrl, appUrls, helpEmail },
   })
   return { wrapper }
 }
 
-async function openMenu(wrapper: VueWrapper) {
-  await wrapper
-    .get('button[aria-label="User menu"]')
-    .trigger('keydown', { key: 'Enter' })
+const accountLink = (wrapper: VueWrapper) =>
+  wrapper.find('button[aria-label^="Account: "]')
+
+async function openAccountMenu(wrapper: VueWrapper) {
+  await accountLink(wrapper).trigger('keydown', { key: 'Enter' })
   await flushPromises()
   return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
 }
@@ -97,7 +100,10 @@ describe('the frame', () => {
   it('renders its content in the main region', () => {
     const wrapper = harness().mountShell(
       AppShell,
-      { appName: 'Console', config: { badge: null, iamUrl } },
+      {
+        appName: 'Console',
+        config: { badge: null, iamUrl, appUrls, helpEmail },
+      },
       { default: () => 'Overview' },
     )
     expect(wrapper.get('main').text()).toBe('Overview')
@@ -105,17 +111,46 @@ describe('the frame', () => {
 })
 
 describe('an anonymous visitor', () => {
-  it('gets a sign-in button that starts the sign-in', async () => {
+  it('gets Log in and Register in the header, and Log in starts the sign-in', async () => {
     const context = harness()
     const signIn = vi.spyOn(context.session, 'signIn').mockResolvedValue()
     const { wrapper } = shell(context)
-    expect(wrapper.find('[data-testid="user-name"]').exists()).toBe(false)
+    expect(accountLink(wrapper).exists()).toBe(false)
     const button = wrapper
-      .findAll('button')
-      .find((candidate) => candidate.text() === 'Sign in')!
+      .findAll('header button')
+      .find((candidate) => candidate.text() === 'Log in')!
     await button.trigger('click')
     expect(signIn).toHaveBeenCalledOnce()
     expect(context.network).not.toHaveBeenCalled()
+  })
+
+  it('registers at Keycloak with Register', async () => {
+    const context = harness()
+    const register = vi.spyOn(context.session, 'register').mockResolvedValue()
+    const { wrapper } = shell(context)
+    await wrapper
+      .findAll('header button')
+      .find((candidate) => candidate.text() === 'Register')!
+      .trigger('click')
+    expect(register).toHaveBeenCalledOnce()
+  })
+
+  it('gets Send a request, which writes to the help address with a subject', () => {
+    const { wrapper } = shell(harness())
+    expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
+      `mailto:${helpEmail}?subject=OpenDataHub%20request`,
+    )
+    expect(wrapper.get('header a[href^="mailto:"]').text()).toBe(
+      'Send a request',
+    )
+  })
+
+  it('gets the link to the organisation site and a language switch', () => {
+    const { wrapper } = shell(harness())
+    expect(wrapper.get('header a[href="https://opendatahub.com"]').text()).toBe(
+      'opendatahub.com ↗',
+    )
+    expect(wrapper.find('header select').exists()).toBe(true)
   })
 
   it('switches language in the browser only', async () => {
@@ -128,75 +163,202 @@ describe('an anonymous visitor', () => {
       context.network.mock.calls.filter(([, init]) => init?.method === 'PUT'),
     ).toHaveLength(0)
   })
+
+  it('gets the site frame even when the app asks for the account frame', () => {
+    const wrapper = harness().mountShell(AppShell, {
+      layout: 'account',
+      appName: 'Console',
+      currentLabel: 'Overview',
+      groups: [
+        { id: 'a', items: [{ id: 'o', label: 'Overview', href: '#o' }] },
+      ],
+      config: { badge: null, iamUrl, appUrls, helpEmail },
+    })
+    expect(wrapper.find('aside').exists()).toBe(false)
+    expect(
+      wrapper.findAll('header button').some((b) => b.text() === 'Log in'),
+    ).toBe(true)
+  })
 })
 
 describe('a signed-in person', () => {
-  it('sees the name IAM gives, and the sign-in button is gone', async () => {
+  it('has the avatar as the account link, with the name IAM gives, and no Log in', async () => {
     const context = harness()
     const { wrapper } = shell(context)
     await context.signInAs(edda)
     await vi.waitFor(() =>
-      expect(wrapper.get('[data-testid="user-name"]').text()).toBe(
-        'Edda Editor',
+      expect(accountLink(wrapper).attributes('aria-label')).toBe(
+        'Account: Edda Editor',
       ),
     )
+    const items = await openAccountMenu(wrapper)
+    expect(items.map((item) => item.textContent?.trim())).toEqual([
+      'Profile',
+      'Sign out',
+    ])
+    expect(items[0]!.getAttribute('href')).toBe(`${consoleUrl}/profile`)
     expect(
-      wrapper.findAll('button').some((button) => button.text() === 'Sign in'),
+      wrapper
+        .findAll('header button')
+        .some((b) => ['Log in', 'Register'].includes(b.text())),
     ).toBe(false)
+  })
+
+  it('takes the profile path the app gives, which its router can follow', async () => {
+    const context = harness()
+    const wrapper = context.mountShell(AppShell, {
+      appName: 'Console',
+      accountHref: '/profile',
+      config: { badge: null, iamUrl, helpEmail, appUrls },
+    })
+    await context.signInAs(edda)
+    expect((await openAccountMenu(wrapper))[0]!.getAttribute('href')).toBe(
+      '/profile',
+    )
   })
 
   it('falls back to the username while IAM has not answered', async () => {
     const context = harness()
     const { wrapper } = shell(context)
     await context.signInAs(edda)
-    expect(wrapper.get('[data-testid="user-name"]').text()).toBe('editor')
+    expect(accountLink(wrapper).attributes('aria-label')).toBe(
+      'Account: editor',
+    )
   })
 
-  it('opens a menu with their tools as links, the account and sign-out', async () => {
-    const context = harness()
-    const { wrapper } = shell(context)
-    await context.signInAs(edda)
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Edda Editor'))
-
-    const items = await openMenu(wrapper)
-    expect(items.map((item) => item.textContent?.trim())).toEqual([
-      catalogTool.label,
-      'Account',
-      'Sign out',
-    ])
-
-    expect(items[0]!.getAttribute('href')).toBe(catalogTool.url)
-  })
-
-  it('links to the account page of IAM from the menu', async () => {
-    const context = harness()
-    const { wrapper } = shell(context)
-    await context.signInAs(edda)
-    const items = await openMenu(wrapper)
-    expect(items[1]!.getAttribute('href')).toBe(iamUrl)
-  })
-
-  it('signs out from the menu', async () => {
+  it('signs out from the avatar menu, which is the only Sign out of the header bar', async () => {
     const context = harness()
     const signOut = vi.spyOn(context.session, 'signOut')
     const { wrapper } = shell(context)
     await context.signInAs(edda)
-    const items = await openMenu(wrapper)
+    expect(
+      wrapper.findAll('header button').some((b) => b.text() === 'Sign out'),
+    ).toBe(false)
+    const items = await openAccountMenu(wrapper)
     items.at(-1)!.click()
     expect(signOut).toHaveBeenCalledOnce()
   })
 
-  it('lists only the account when they have no tools', async () => {
-    const context = harness({ tools: [] })
+  it('draws no bell, there being no notifications', async () => {
+    const context = harness()
     const { wrapper } = shell(context)
     await context.signInAs(edda)
-    await vi.waitFor(() => expect(context.network).toHaveBeenCalled())
+    expect(wrapper.find('button[aria-label^="Notifications"]').exists()).toBe(
+      false,
+    )
+  })
+})
+
+describe('the account frame', () => {
+  const groups = [
+    {
+      id: 'admin',
+      label: 'Account administration',
+      items: [
+        { id: 'profile', label: 'Profile', href: '#profile', current: true },
+        { id: 'tokens', label: 'Credentials', href: '#tokens' },
+      ],
+    },
+  ]
+
+  function accountShell(context: Harness) {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: true,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+    return context.mountShell(
+      AppShell,
+      {
+        layout: 'account',
+        appName: 'Console',
+        currentLabel: 'Profile',
+        userSummary: 'Individual',
+        groups,
+        config: { badge: 'LOCAL', iamUrl, appUrls, helpEmail },
+      },
+      { default: () => 'Page', 'nav-footer': () => 'Docs' },
+    )
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('shows the sidebar, the person and the footer, full width, once signed in', async () => {
+    const context = harness()
+    const wrapper = accountShell(context)
+    await context.signInAs(edda)
+    await vi.waitFor(() =>
+      expect(wrapper.find('aside nav').exists()).toBe(true),
+    )
+    await vi.waitFor(() =>
+      expect(wrapper.get('aside').text()).toContain('Edda Editor'),
+    )
+    const aside = wrapper.get('aside')
+    expect(aside.get('nav').attributes('aria-label')).toBe('Account')
+    expect(aside.text()).toContain('Edda Editor')
+    expect(aside.text()).toContain('Individual')
+    expect(aside.text()).toContain('Docs')
+    expect(aside.get('a[href="#profile"]').attributes('aria-current')).toBe(
+      'page',
+    )
+    expect(wrapper.get('main#main').text()).toBe('Page')
+    expect(wrapper.get('main#main').element.className).not.toMatch(
+      /max-w-|container/,
+    )
+  })
+
+  it('has Send a request in the header, as in the mockup', async () => {
+    const context = harness()
+    const wrapper = accountShell(context)
+    await context.signInAs(edda)
+    await vi.waitFor(() => expect(wrapper.find('aside').exists()).toBe(true))
+    expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
+      `mailto:${helpEmail}?subject=OpenDataHub%20request`,
+    )
+  })
+
+  it('puts the request, the organisation link and Sign out in that order in the small-screen menu', async () => {
+    const context = harness()
+    const wrapper = accountShell(context)
+    await context.signInAs(edda)
+    await vi.waitFor(() => expect(wrapper.find('aside').exists()).toBe(true))
+    await wrapper.get('button[aria-haspopup="dialog"]').trigger('click')
     await flushPromises()
-    const items = await openMenu(wrapper)
-    expect(items.map((item) => item.textContent?.trim())).toEqual([
-      'Account',
-      'Sign out',
-    ])
+    const dialog = document.body.querySelector('[role="dialog"]')!
+    const order = [...dialog.querySelectorAll('a, button')]
+      .map((element) => element.textContent?.trim())
+      .filter((text) =>
+        ['Send a request', 'opendatahub.com ↗', 'Sign out'].includes(
+          text ?? '',
+        ),
+      )
+    expect(order).toEqual(['Send a request', 'opendatahub.com ↗', 'Sign out'])
+  })
+
+  it('keeps the environment tag beside the wordmark', async () => {
+    const context = harness()
+    const wrapper = accountShell(context)
+    await context.signInAs(edda)
+    await vi.waitFor(() => expect(wrapper.find('aside').exists()).toBe(true))
+    expect(wrapper.get('header [data-testid="environment-badge"]').text()).toBe(
+      'Environment: LOCAL',
+    )
+  })
+
+  it('keeps the language switch and sign-out in the header', async () => {
+    const context = harness()
+    const signOut = vi.spyOn(context.session, 'signOut')
+    const wrapper = accountShell(context)
+    await context.signInAs(edda)
+    await vi.waitFor(() => expect(wrapper.find('aside').exists()).toBe(true))
+    expect(wrapper.find('header select').exists()).toBe(true)
+    ;(await openAccountMenu(wrapper)).at(-1)!.click()
+    expect(signOut).toHaveBeenCalledOnce()
   })
 })
 
@@ -215,7 +377,7 @@ describe('the language of a signed-in person', () => {
     const context = harness()
     const { wrapper } = shell(context)
     await context.signInAs(edda)
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Edda Editor'))
+    await vi.waitFor(() => expect(accountLink(wrapper).exists()).toBe(true))
     await wrapper.get('select').setValue('it')
     await vi.waitFor(() =>
       expect(context.preferences).toEqual([{ locale: 'it' }]),
@@ -259,7 +421,7 @@ describe('saving the language', () => {
     const context = harness()
     const { wrapper } = shell(context)
     await context.signInAs(edda)
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Edda Editor'))
+    await vi.waitFor(() => expect(accountLink(wrapper).exists()).toBe(true))
     context.failure.saves = true
     await wrapper.get('select').setValue('it')
     await vi.waitFor(() =>
@@ -276,27 +438,6 @@ describe('saving the language', () => {
     await vi.waitFor(() =>
       expect(wrapper.text()).not.toContain('Non è stato possibile'),
     )
-  })
-})
-
-describe('tools that are not web links', () => {
-  it('are left out of the menu', async () => {
-    const context = harness({
-      tools: [
-        catalogTool,
-        { ...catalogTool, id: 'x', label: 'Bad', url: 'javascript:alert(1)' },
-      ],
-    })
-    const { wrapper } = shell(context)
-    await context.signInAs(edda)
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Edda Editor'))
-    await flushPromises()
-    const items = await openMenu(wrapper)
-    expect(items.map((item) => item.textContent?.trim())).toEqual([
-      catalogTool.label,
-      'Account',
-      'Sign out',
-    ])
   })
 })
 

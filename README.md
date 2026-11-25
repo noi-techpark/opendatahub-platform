@@ -5,7 +5,7 @@ The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run 
 | Path                         | Holds                                                                | Status                             |
 | ---------------------------- | -------------------------------------------------------------------- | ---------------------------------- |
 | `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | planned, step 6                    |
-| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (frame, overview placeholder) |
+| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (overview, settings & tokens) |
 | `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | planned, step 6                    |
 | `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | planned, step 6                    |
 | `packages/config`            | runtime `config.js`, its validation, environment badge               | here                               |
@@ -76,6 +76,9 @@ An app runs in the dev server with `pnpm --filter @opendatahub/console dev` (por
 realm's redirect URIs allow). `/config.js` is served from the `OPENDATAHUB_*` values of the app's
 `.env`, which point at the local ecosystem; `.env.local` overrides them. Browsers
 for the Playwright specs come with `pnpm --filter @opendatahub/console exec playwright install chromium`.
+`make e2e` runs the specs against the image at `console.localhost:8800`; against the dev server run
+`CONSOLE_URL=http://localhost:5182 pnpm --filter @opendatahub/console exec playwright test --project=app`
+(the `image` project checks what only the nginx image does: CSP, 404s, `robots.txt`).
 
 ### App images
 
@@ -123,7 +126,7 @@ startup; a missing or invalid key throws an error that lists every one. URLs are
 segments; realm and client are plain identifiers. The file is rendered from
 `OPENDATAHUB_ENVIRONMENT`, `OPENDATAHUB_CATALOG_API_URL`, `OPENDATAHUB_IAM_URL`,
 `OPENDATAHUB_KEYCLOAK_URL`, `OPENDATAHUB_KEYCLOAK_REALM`, `OPENDATAHUB_KEYCLOAK_CLIENT_ID`,
-`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL` and `OPENDATAHUB_BACKOFFICE_URL` by
+`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL`, `OPENDATAHUB_BACKOFFICE_URL` and, optional, `OPENDATAHUB_DOCS_URL` (default `https://docs.opendatahub.com`) and `OPENDATAHUB_HELP_EMAIL` (default `help@opendatahub.com`, where "Send a request" writes) by
 `opendatahub-render-config [config.js path [robots.txt path]]` (`@opendatahub/config/node`; an app image runs it at start and it
 refuses to start on a bad environment). In the dev server the `openDataHubConfig()` Vite plugin of
 `@opendatahub/config/vite` serves the same file from those variables in `.env.local`. `badge` and
@@ -137,7 +140,7 @@ The generator is the package's own installed binary and never fetches anything. 
 (`src/iam/`) is a hand-written stopgap until IAM has an OpenAPI contract.
 
 **`@opendatahub/auth`.** Authorization code with PKCE, tokens in memory only, silent renew,
-sign-in that returns to the page, sign-out through Keycloak. `@opendatahub/auth` is framework-free
+sign-in that returns to the page, `register()` (the same with Keycloak's registration page, `prompt=create`), sign-out through Keycloak. `@opendatahub/auth` is framework-free
 (state is `Readable` values with `get()` and `subscribe()`); `@opendatahub/auth/vue` binds it to
 Vue.
 
@@ -179,19 +182,28 @@ session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 `@opendatahub/identity/vue`.
 
 **`@opendatahub/ui-shell`.** The connector between the design system's app shell and the platform.
-Everything you see lives in `@odh/design-system` (`AppShell`, `EnvironmentTag`, `UserMenu`,
+Everything you see lives in `@odh/design-system` (`SiteShell`, `AccountShell`, `EnvironmentTag`,
 `LanguageSwitch`, `SessionExpired`, `SaveFailedNotice`, `NotFoundPage`, `ErrorPage`), which holds no
-text, no session and no i18n: it takes strings as props, tools and the person as data, and emits
-events. `ui-shell` feeds it translated text (`@opendatahub/i18n`, `shell` area), the environment tag
+text, no session and no i18n: it takes strings as props, the person as data, and emits events.
+`AppShell` has a `layout`: `site` (the default, the public frame of the mockup: navigation,
+"opendatahub.com", Log in and Register, or the avatar as the link to the console's profile; the page
+is full width and picks its own container) and `account` (the signed-in frame: full-height account
+sidebar flush left, passed as `groups`, `currentLabel`, `userSummary`, `laterLabel` and the
+`nav-footer` slot). An anonymous visitor always gets the site frame. An app keeps a page that must
+mount once, such as the callback, on `site` for as long as the session may appear under it. In both
+frames the header carries the language switch and Sign out, so they stay reachable at every width
+(they are in the menu drawer below `lg`). Register opens Keycloak's registration page
+(`session.register()`, `prompt=create`). The bell is drawn when there are notifications, which there
+are none yet, and "Send a request" is left out until it has a target.
+`ui-shell` feeds it translated text (`@opendatahub/i18n`, `shell` area), the environment tag
 (`config.badge`: LOCAL, TESTING, none in production, drawn in the header after the wordmark), the
-name from `/v1/me`, the tools of `/v1/me/apps` and the handlers for sign-in, sign-out and "Sign in
+name from `/v1/me` and the handlers for sign-in, sign-out and "Sign in
 again". It also owns the error boundary (cleared when `resetKey`, the router's path, changes), the
 session's notices, the auth failure codes mapped to messages and `AuthCallbackPage`. A dismissed
 session-expired dialog leaves a banner with "Sign in again" until the person signs in or out. A switch
 of language that IAM did not accept is announced with a "Try again" button; the page keeps the
 language chosen. Tool links that are not `http:` or `https:` are dropped by `@opendatahub/identity`
-and again by the design system. Signed in, the menu lists the tools as links, the account page and
-sign-out; anonymous visitors get a sign-in button. The connector calls `useLocaleSync`, the wiring
+and again by the design system. The avatar is a menu (Profile, Sign out); Profile leads to the console's profile (`config.appUrls.console`, or the `accountHref` an app gives, which the console passes as its own `/profile`). The connector calls `useLocaleSync`, the wiring
 described under `@opendatahub/i18n`. `NotFoundPage` and `ErrorPage` are for the router's catch-all
 route and for failures; `AuthCallbackPage` wraps `useAuthCallback()` and emits `signedIn(next)` and
 `signInRequired(next)` for the app's router to act on. The shell has no router dependency. The design

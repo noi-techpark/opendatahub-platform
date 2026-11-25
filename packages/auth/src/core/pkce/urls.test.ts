@@ -24,6 +24,19 @@ describe('authorizeUrl', () => {
     })
   })
 
+  it('asks for the registration page with prompt=create, never with a silent request', () => {
+    expect(
+      new URL(
+        authorizeUrl(config, { ...request, register: true }),
+      ).searchParams.get('prompt'),
+    ).toBe('create')
+    expect(
+      new URL(
+        authorizeUrl(config, { ...request, register: true, silent: true }),
+      ).searchParams.get('prompt'),
+    ).toBe('none')
+  })
+
   const allowedExtra = {
     ui_locales: 'it',
     login_hint: 'ada@example.org',

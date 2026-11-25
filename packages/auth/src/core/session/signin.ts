@@ -17,7 +17,11 @@ export function createSignIn({
   signedOutPath,
   authorizeParams,
 }: SessionContext) {
-  async function beginLogin(next: string, silent = false): Promise<void> {
+  async function beginLogin(
+    next: string,
+    silent = false,
+    register = false,
+  ): Promise<void> {
     const state = randomToken(16)
     const verifier = randomToken(48)
     storeFlow({ state, verifier, next, ...(silent ? { silent } : {}) })
@@ -27,6 +31,7 @@ export function createSignIn({
         state,
         challenge: await challengeFor(verifier),
         silent,
+        register,
         extra: authorizeParams(),
       }),
     )
@@ -35,6 +40,11 @@ export function createSignIn({
   /** Leaves the page for Keycloak's login; `next` is where the person returns to. */
   function signIn(next: string = currentPath()): Promise<void> {
     return beginLogin(safePath(next))
+  }
+
+  /** Leaves the page for Keycloak's registration; the person returns to `next` signed in. */
+  function register(next: string = currentPath()): Promise<void> {
+    return beginLogin(safePath(next), false, true)
   }
 
   function signOut(): void {
@@ -47,5 +57,5 @@ export function createSignIn({
     )
   }
 
-  return { beginLogin, signIn, signOut }
+  return { beginLogin, signIn, register, signOut }
 }

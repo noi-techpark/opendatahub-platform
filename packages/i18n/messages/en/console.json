@@ -1,10 +1,177 @@
 {
+  "nav": {
+    "overview": "Overview",
+    "tools": "My tools",
+    "admin": "Account administration",
+    "profile": "Profile",
+    "credentials": "Credentials & tokens",
+    "documentation": "Documentation",
+    "sendRequest": "Send a request"
+  },
+  "header": {
+    "datasets": "Datasets",
+    "about": "About",
+    "apiDocs": "API docs"
+  },
   "overview": {
     "title": "Overview",
-    "greeting": "Welcome, {name}",
-    "description": "Your private area on OpenDataHub.",
-    "tools": "Your tools",
-    "noTools": "No tools are available to you yet.",
-    "signedOut": "Sign in to see your tools."
+    "welcome": "Welcome back, {name}",
+    "signedOut": "Sign in to see your tools.",
+    "loadFailed": "Your tools and access could not be loaded.",
+    "tools": {
+      "heading": "My tools",
+      "empty": "No tools are available to you yet.",
+      "open": "Open"
+    },
+    "access": {
+      "label": "Your access",
+      "apis": "{count} APIs",
+      "apisOne": "1 API",
+      "none": "No roles yet",
+      "view": "View access",
+      "firstAccess": "New here? See what you can do.",
+      "roles": "{count} roles",
+      "rolesOne": "1 role"
+    },
+    "tokens": {
+      "title": "Tokens",
+      "empty": "You have no tokens yet.",
+      "notStored": "Values are shown only once, when a token is created.",
+      "viewAll": "View all tokens",
+      "loadFailed": "Your tokens could not be loaded.",
+      "expires": {
+        "noExpiry": "no expiry",
+        "on": "expires {date}",
+        "inDays": "expires in {days} days",
+        "tomorrow": "expires tomorrow",
+        "expired": "expired"
+      }
+    }
+  },
+  "credentials": {
+    "title": "Credentials & tokens",
+    "create": "+ Create token",
+    "access": {
+      "title": "Access",
+      "hint": "The roles you hold on each API. An administrator assigns them. A role marked “always” is included in every token you create.",
+      "empty": "You do not hold a role on any API yet.",
+      "inherited": "always",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "roles": "{count} roles",
+      "oneRole": "1 role"
+    },
+    "tokens": {
+      "title": "Tokens",
+      "listLabel": "Your API tokens",
+      "notStored": "OpenDataHub does not store token values. A value is shown {once}, when the token is created; here you see only its name, permissions and expiry. Lost a token? Revoke it and create a new one.",
+      "empty": "You have no tokens yet.",
+      "loadFailed": "Your tokens could not be loaded.",
+      "columns": {
+        "name": "Name",
+        "created": "Created",
+        "expires": "Expires",
+        "lastUsed": "Last used",
+        "permissions": "Permissions",
+        "value": "Value",
+        "actions": "Actions"
+      },
+      "valueNotStored": "Not stored",
+      "never": "Never",
+      "noExpiry": "No expiry",
+      "expiresOn": "Expires {date}",
+      "usedOn": "Used {date}",
+      "neverUsed": "Never used",
+      "allRoles": "all your roles",
+      "noRoles": "No roles, it identifies you only",
+      "expiresSoon": "Expires soon",
+      "expired": "Expired {date}",
+      "actionsFor": "Actions for {name}",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this token?",
+      "revokeBody": "Anything that uses “{name}” stops working at once. This cannot be undone.",
+      "revokeConfirm": "Revoke token",
+      "revokeFailed": "The token could not be revoked.",
+      "notStoredOnce": "once"
+    }
+  },
+  "tokenForm": {
+    "title": "Create token",
+    "breadcrumb": "Credentials & tokens",
+    "name": "Token name",
+    "can": "This token will be able to:",
+    "canNone": "Nothing yet: choose permissions",
+    "canAll": "{api}: all your roles, including the roles you are given later",
+    "canSome": "{api}: {roles}",
+    "canInherited": "{api}: {roles} (always included)",
+    "expiration": "Expiration",
+    "exp30": "30 days · {date}",
+    "exp90": "90 days · {date}",
+    "exp365": "1 year · {date}",
+    "expNever": "No expiry",
+    "personal": "The token is personal: it cannot be shared with or reassigned to other users.",
+    "scopesHint": "A token can never do more than you can.",
+    "scopesNone": "Without a role on any API, the token identifies you only.",
+    "modes": "Access to {api}",
+    "modeNone": "No access",
+    "modeAll": "All my roles",
+    "modeSome": "Selected roles",
+    "modeNoneBody": "Nothing on this API.",
+    "modeAllBody": "Every role you hold on this API, including the roles you are given later.",
+    "modeSomeBody": "Pick the roles below.",
+    "noRoles": "You hold no selectable role on this API.",
+    "inherited": "Always included: {roles}",
+    "submit": "Create token",
+    "errors": {
+      "nameRequired": "Give the token a name.",
+      "nameTaken": "You already have a token with that name.",
+      "nameInvalid": "Give the token a name of at most 64 characters.",
+      "rolesRequired": "Select at least one role, or choose another option.",
+      "invalidGrants": "A role you selected is no longer available to you. Reload the page and choose again.",
+      "tooMany": "You have too many tokens. Revoke one before creating another.",
+      "failed": "The token could not be created."
+    },
+    "permissions": "Permissions",
+    "modeNoneInherited": "Only the always-included roles.",
+    "breadcrumbLabel": "Breadcrumb"
+  },
+  "reveal": {
+    "title": "Save your token",
+    "warningLead": "Copy it now. This is the only time it is shown.",
+    "warning": "OpenDataHub does not store the value. If you lose it, revoke the token and create a new one.",
+    "name": "Name",
+    "access": "Access",
+    "expires": "Expires",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed, select the value by hand",
+    "done": "I have saved it",
+    "noAccess": "Identifies you only",
+    "never": "Never"
+  },
+  "profile": {
+    "title": "Profile",
+    "fullName": "Full name",
+    "email": "Email",
+    "username": "Username",
+    "userId": "User ID",
+    "language": "Language",
+    "languageHint": "The language of OpenDataHub for you, on every tool that follows your account.",
+    "languageNotSaved": "Your account holds no language yet, so OpenDataHub follows your browser.",
+    "languageSave": "Save {language} to my account",
+    "keycloak": "Manage your account at Keycloak",
+    "keycloakHint": "Change your name, email or password there.",
+    "loadFailed": "Your profile could not be loaded."
+  },
+  "firstAccess": {
+    "title": "Welcome to OpenDataHub",
+    "description": "Here is what you can do now.",
+    "explore": "Explore datasets",
+    "exploreBody": "Open data needs no token to browse or download.",
+    "tokens": "Calling the APIs from code?",
+    "tokensBody": "Create a token when you need one, in Credentials & tokens.",
+    "language": "Choose your language",
+    "languageBody": "Your language is kept in your account.",
+    "start": "Start exploring"
   }
 }

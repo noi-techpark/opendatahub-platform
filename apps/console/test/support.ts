@@ -1,23 +1,122 @@
+import type {
+  ApiAccess,
+  App,
+  ApiClient,
+  ApiToken,
+  IamClient,
+  Me,
+} from '@opendatahub/api'
+import type { AppConfig } from '@opendatahub/config'
 import type { Session } from '@opendatahub/auth'
 import { createState } from '@opendatahub/auth'
 import { sessionPlugin } from '@opendatahub/auth/vue'
-import { createLocale } from '@opendatahub/i18n'
+import { createLocale, type LocaleController } from '@opendatahub/i18n'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
 import { createResource, type Identity } from '@opendatahub/identity'
 import { identityPlugin } from '@opendatahub/identity/vue'
+import { vi } from 'vitest'
+import { appContextPlugin } from '../src/context.ts'
 
-export const tool = {
+export const tool: App = {
   id: 'opendatahub-catalog',
   label: 'Catalog backoffice',
   url: 'https://backoffice.example/catalog',
   icon: null,
+  description: { en: 'Edit the catalog.', it: 'Modifica il catalogo.' },
+  open: false,
+}
+
+export const config = {
+  environment: 'prod',
+  badge: null,
+  robots: 'index',
+  catalogApiUrl: 'https://catalog.example',
+  iamUrl: 'https://account.example',
+  keycloak: {
+    url: 'https://auth.example/auth',
+    realm: 'noi',
+    clientId: 'opendatahub-console',
+    issuer: 'https://auth.example/auth/realms/noi',
+  },
+  appUrls: {
+    discovery: 'https://discovery.example',
+    console: 'https://console.example',
+    backoffice: 'https://backoffice.example',
+  },
+  docsUrl: 'https://docs.example',
+  helpEmail: 'help@example.org',
+} as const satisfies AppConfig
+
+export const catalogAccess: ApiAccess = {
+  clientId: 'opendatahub-catalog',
+  label: 'Catalog',
+  roles: [
+    { name: 'catalog-editor', inherited: false },
+    { name: 'catalog-basic', inherited: true },
+  ],
+}
+
+export const apis: ApiClient[] = [
+  { clientId: 'opendatahub-catalog', label: 'Catalog' },
+  { clientId: 'odh-api-core', label: 'Content API' },
+]
+
+export function token(overrides: Partial<ApiToken> = {}): ApiToken {
+  return {
+    id: 't1',
+    name: 'ci',
+    grants: { 'opendatahub-catalog': ['catalog-editor'] },
+    effective: { 'opendatahub-catalog': ['catalog-editor', 'catalog-basic'] },
+    createdAt: '2026-11-01T10:00:00Z',
+    expiresAt: null,
+    lastUsedAt: null,
+    expired: false,
+    ...overrides,
+  }
+}
+
+export function fakeIam(overrides: Partial<IamClient> = {}): IamClient {
+  return {
+    me: vi.fn(async () => person()),
+    putPreferences: vi.fn(async (preferences) => preferences),
+    apps: vi.fn(async () => []),
+    access: vi.fn(async () => []),
+    apis: vi.fn(async () => apis),
+    listTokens: vi.fn(async () => []),
+    createToken: vi.fn(async () => ({
+      token: token(),
+      secret: 'odh_pat_s3cret',
+    })),
+    revokeToken: vi.fn(async () => undefined),
+    getData: vi.fn(async () => undefined),
+    putData: vi.fn(async (_namespace, data) => data),
+    deleteData: vi.fn(async () => undefined),
+    ...overrides,
+  }
+}
+
+export function person(overrides: Partial<Me> = {}): Me {
+  return {
+    id: 'user-1',
+    username: 'editor',
+    name: 'Edda Editor',
+    email: 'edda@example.org',
+    locale: null,
+    ...overrides,
+  }
+}
+
+export interface PluginOptions {
+  signedIn: boolean
+  tools?: (typeof tool)[]
+  access?: ApiAccess[]
+  me?: Me
+  iam?: IamClient
+  controller?: LocaleController
 }
 
 /** The plugins an app needs, over a session and an identity that answer without a network. */
-export function appPlugins(options: {
-  signedIn: boolean
-  tools: (typeof tool)[]
-}) {
+export function appPlugins(options: PluginOptions) {
   const session = {
     signedIn: createState(options.signedIn),
     user: createState(options.signedIn ? 'editor' : ''),
@@ -31,19 +130,16 @@ export function appPlugins(options: {
     fetch: fetch,
   } as unknown as Session
   const identity = {
-    me: createResource(async () => ({
-      id: 'user-1',
-      username: 'editor',
-      name: 'Edda Editor',
-      email: '',
-      locale: null,
-    })),
-    apps: createResource(async () => options.tools),
-    access: createResource(async () => []),
+    me: createResource(async () => options.me ?? person()),
+    apps: createResource(async () => options.tools ?? []),
+    access: createResource(async () => options.access ?? []),
   } as unknown as Identity
+  const controller =
+    options.controller ?? createLocale({ languages: ['en'], document: null })
   return [
     sessionPlugin(session),
     identityPlugin(identity),
-    createI18nPlugin(createLocale({ languages: ['en'], document: null })),
+    createI18nPlugin(controller),
+    appContextPlugin({ config, iam: options.iam ?? fakeIam() }),
   ]
 }

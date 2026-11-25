@@ -1,49 +1,160 @@
 <script setup lang="ts">
-import { AppShell as AppShellLayout, type NavItem } from '@odh/design-system'
+import {
+  AccountShell,
+  SiteShell,
+  type AccountNavGroup,
+  type NavItem,
+} from '@odh/design-system'
+import { useSession } from '@opendatahub/auth/vue'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
+import { computed } from 'vue'
+import { mailtoHref } from '../mailto.ts'
 import { useLocaleSync } from '../locale/use-locale-sync.ts'
 import EnvironmentBadge from './EnvironmentBadge.vue'
 import ErrorBoundary from './ErrorBoundary.vue'
-import LanguageSwitch from './LanguageSwitch.vue'
+import HeaderActions from './HeaderActions.vue'
 import SessionExpired from './SessionExpired.vue'
 import SessionNotice from './SessionNotice.vue'
-import UserControls from './UserControls.vue'
+import { useHeaderUser } from './use-header-user.ts'
 
 const props = withDefaults(
   defineProps<{
+    /**
+     * `site` is the public frame, `account` the signed-in area with the account sidebar. An
+     * anonymous visitor always gets the site frame, which has the Log in and Register buttons.
+     */
+    layout?: 'site' | 'account'
     /** Already translated; shown under the brand in the wordmark. */
     appName: string
-    config: Pick<AppConfig, 'badge' | 'iamUrl'>
+    config: Pick<AppConfig, 'badge' | 'iamUrl' | 'appUrls' | 'helpEmail'>
     navItems?: NavItem[]
     /** Clears a failure shown in the main region when it changes; the router's full path. */
     resetKey?: string | number
+    /** The `account` layout's sidebar, as the design system's `AccountNav` takes it. */
+    groups?: AccountNavGroup[]
+    /** The `account` layout's current section, the label of the button that opens the sidebar. */
+    currentLabel?: string
+    /** The link to the organisation's own site. */
+    externalHref?: string
+    /**
+     * Where the avatar menu's Profile leads; the console's profile page by default. The console
+     * itself passes its own path, which its router follows without a page load.
+     */
+    accountHref?: string
   }>(),
   {
+    layout: 'site',
     navItems: () => [],
     resetKey: undefined,
+    groups: () => [],
+    currentLabel: '',
+    externalHref: 'https://opendatahub.com',
+    accountHref: undefined,
   },
 )
 
+defineSlots<{
+  default?: () => unknown
+  /** The bottom of the `account` layout's sidebar. */
+  'nav-footer'?: () => unknown
+}>()
+
 const { t } = useMessages()
+const session = useSession()
 const language = useLocaleSync(props.config)
+const person = useHeaderUser()
+const requestHref = computed(() =>
+  mailtoHref(props.config.helpEmail, t('shell.header.requestSubject')),
+)
+const profileHref = computed(
+  () => props.accountHref ?? `${props.config.appUrls.console}/profile`,
+)
+const productName = computed(() => `${t('shell.brand')} / ${props.appName}`)
+const useAccountFrame = computed(
+  () => props.layout === 'account' && person.signedIn.value,
+)
 </script>
 
 <template>
-  <AppShellLayout
-    :product-name="`${t('shell.brand')} / ${appName}`"
+  <AccountShell
+    v-if="useAccountFrame && person.user.value"
+    :product-name="productName"
     :nav-items="navItems"
+    :user="person.user.value"
+    :groups="groups"
+    :current-label="currentLabel"
+    :account-href="profileHref"
+    :account-label="t('shell.header.account')"
+    :sign-out-label="t('common.signOut')"
+    :profile-label="t('shell.header.profile')"
+    :close-label="t('common.close')"
     :logo-alt="t('shell.brand')"
     :menu-label="t('shell.navigation.menu')"
     :nav-label="t('shell.navigation.label')"
     :skip-label="t('shell.navigation.skipToContent')"
+    :sidebar-label="t('shell.header.account')"
+    @sign-out="session.signOut()"
   >
     <template v-if="config.badge" #environment>
       <EnvironmentBadge :badge="config.badge" />
     </template>
-    <template #actions="{ placement }">
-      <LanguageSwitch />
-      <UserControls :placement="placement" :config="config" />
+    <template #header-actions="{ placement }">
+      <HeaderActions
+        :placement="placement"
+        :signed-in="true"
+        :external-href="externalHref"
+        :request-href="requestHref"
+      />
+    </template>
+    <template v-if="$slots['nav-footer']" #nav-footer>
+      <slot name="nav-footer" />
+    </template>
+    <template #notices>
+      <SessionNotice
+        :language-save-failed="language.saveFailed.value"
+        @retry-language="language.retry()"
+      />
+      <SessionExpired />
+    </template>
+    <ErrorBoundary :reset-key="resetKey" framed>
+      <slot />
+    </ErrorBoundary>
+  </AccountShell>
+
+  <SiteShell
+    v-else
+    :product-name="productName"
+    :nav-items="navItems"
+    :user="person.user.value"
+    :account-href="profileHref"
+    :account-label="t('shell.header.account')"
+    :sign-out-label="t('common.signOut')"
+    :profile-label="t('shell.header.profile')"
+    :close-label="t('common.close')"
+    :logo-alt="t('shell.brand')"
+    :menu-label="t('shell.navigation.menu')"
+    :nav-label="t('shell.navigation.label')"
+    :skip-label="t('shell.navigation.skipToContent')"
+    :external-link="{ label: t('shell.header.external'), href: externalHref }"
+    :request-link="{
+      label: t('shell.header.sendRequest'),
+      href: requestHref,
+    }"
+    :sign-in-link="{ label: t('shell.header.logIn') }"
+    :register-link="{ label: t('shell.header.register') }"
+    @sign-out="session.signOut()"
+    @sign-in="session.signIn()"
+    @register="session.register()"
+  >
+    <template v-if="config.badge" #environment>
+      <EnvironmentBadge :badge="config.badge" />
+    </template>
+    <template #header-actions="{ placement }">
+      <HeaderActions
+        :placement="placement"
+        :signed-in="person.signedIn.value"
+      />
     </template>
     <template #notices>
       <SessionNotice
@@ -55,5 +166,5 @@ const language = useLocaleSync(props.config)
     <ErrorBoundary :reset-key="resetKey">
       <slot />
     </ErrorBoundary>
-  </AppShellLayout>
+  </SiteShell>
 </template>

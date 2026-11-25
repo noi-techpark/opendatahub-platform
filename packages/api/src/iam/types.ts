@@ -25,12 +25,16 @@ export interface Preferences {
   locale: string | null
 }
 
-/** A tool the user may open: a client with at least one role and a configured URL. */
+/** A tool the user may open: an open tool, or one of a client the user holds a role on. */
 export interface App {
   id: string
   label: string
   url: string
   icon: string | null
+  /** Language tag to text; empty when IAM has none. */
+  description: Record<string, string>
+  /** True for a tool every signed-in user sees, whatever their roles. */
+  open: boolean
 }
 
 /** An API client a token can be scoped to. */

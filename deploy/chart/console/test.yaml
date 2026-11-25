@@ -25,3 +25,5 @@ env:
   OPENDATAHUB_DISCOVERY_URL: https://discovery.opendatahub.testingmachine.eu
   OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.testingmachine.eu
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.testingmachine.eu
+  OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
+  OPENDATAHUB_HELP_EMAIL: help@opendatahub.com

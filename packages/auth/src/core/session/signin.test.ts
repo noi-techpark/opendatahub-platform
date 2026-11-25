@@ -32,6 +32,14 @@ describe('signing in', () => {
     expect(session.user.get()).toBe('bob')
   })
 
+  it('sends the browser to the registration page and returns to where it left', async () => {
+    const { session, navigate } = harness()
+    await session.register('/datasets')
+    const target = new URL(navigate.mock.calls[0]![0])
+    expect(target.searchParams.get('prompt')).toBe('create')
+    expect(target.searchParams.get('code_challenge_method')).toBe('S256')
+  })
+
   it('adds the authorize parameters, read when the request is made', async () => {
     let locale = 'it'
     const { session, navigate } = harness({

@@ -19,6 +19,36 @@ describe('the console router', () => {
     expect(router.currentRoute.value.path).toBe('/')
   })
 
+  it.each(['/profile', '/credentials', '/credentials/new', '/first-access'])(
+    'asks for a session before it shows %s',
+    async (path) => {
+      const { router, resume } = setup(false, false)
+      await router.push(path)
+      expect(resume).toHaveBeenCalledExactlyOnceWith(path)
+      expect(router.currentRoute.value.path).toBe(path)
+    },
+  )
+
+  it.each([
+    ['/settings', '/profile'],
+    ['/tokens', '/credentials'],
+    ['/tokens/new', '/credentials/new'],
+  ])('sends the old path %s to %s', async (from, to) => {
+    const { router } = setup(true, false)
+    await router.push(from)
+    expect(router.currentRoute.value.path).toBe(to)
+  })
+
+  it('marks the sidebar section of every page, and keeps the callback on the site frame', async () => {
+    const { router } = setup(true, false)
+    await router.push('/credentials/new')
+    expect(router.currentRoute.value.meta.section).toBe('credentials')
+    await router.push('/auth/callback')
+    expect(router.currentRoute.value.meta.frame).toBe('site')
+    await router.push('/')
+    expect(router.currentRoute.value.meta.frame).toBeUndefined()
+  })
+
   it('stays where it is while the page is being left for Keycloak', async () => {
     const { router } = setup(false, true)
     const failure = await router.push('/')

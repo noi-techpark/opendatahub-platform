@@ -12,9 +12,6 @@
   "navigation": {
     "label": "Main navigation",
     "skipToContent": "Skip to content",
-    "home": "Home",
-    "datasets": "Datasets",
-    "tools": "Tools",
     "backoffice": "Backoffice",
     "console": "Console",
     "menu": "Menu"
@@ -31,5 +28,14 @@
   "error": {
     "title": "Something went wrong",
     "body": "The page could not be shown. Try again, or come back later."
+  },
+  "header": {
+    "external": "opendatahub.com ↗",
+    "logIn": "Log in",
+    "register": "Register",
+    "account": "Account",
+    "sendRequest": "Send a request",
+    "requestSubject": "OpenDataHub request",
+    "profile": "Profile"
   }
 }

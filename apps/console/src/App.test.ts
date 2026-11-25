@@ -3,31 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from './App.vue'
-import { appPlugins } from '../test/support.ts'
+import { appPlugins, config } from '../test/support.ts'
 
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
 })
-
-const config = {
-  environment: 'prod',
-  badge: null,
-  robots: 'index',
-  catalogApiUrl: 'https://catalog.example',
-  iamUrl: 'https://account.example',
-  keycloak: {
-    url: 'https://auth.example/auth',
-    realm: 'noi',
-    clientId: 'opendatahub-console',
-    issuer: 'https://auth.example/auth/realms/noi',
-  },
-  appUrls: {
-    discovery: 'https://discovery.example',
-    console: 'https://console.example',
-    backoffice: 'https://backoffice.example',
-  },
-} as const
 
 describe('App', () => {
   it('shows the error page for a failing route and the next route once the person navigates', async () => {
@@ -41,6 +22,7 @@ describe('App', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
+        { path: '/', component: Fine },
         { path: '/broken', component: Broken },
         { path: '/fine', component: Fine },
       ],
@@ -58,5 +40,50 @@ describe('App', () => {
     await router.push('/fine')
     await flushPromises()
     expect(wrapper.get('main').text()).toBe('fine')
+  })
+
+  it('has the documentation, the request and the help address at the bottom of the sidebar, and the request in the header', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: true,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+    const Fine = defineComponent({ setup: () => () => h('p', 'fine') })
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: Fine }],
+    })
+    await router.push('/')
+    const wrapper = mount(App, {
+      props: { config },
+      global: { plugins: [...appPlugins({ signedIn: true }), router] },
+    })
+    await flushPromises()
+    const footer = wrapper.get('aside nav').findAll('a')
+    const links = footer
+      .slice(-3)
+      .map((link) => [link.text(), link.attributes('href')])
+    expect(links).toEqual([
+      ['Documentation', config.docsUrl],
+      [
+        'Send a request',
+        `mailto:${config.helpEmail}?subject=OpenDataHub%20request`,
+      ],
+      [config.helpEmail, `mailto:${config.helpEmail}`],
+    ])
+    expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
+      `mailto:${config.helpEmail}?subject=OpenDataHub%20request`,
+    )
+    expect(
+      wrapper
+        .findAll('header a')
+        .some((a) => a.attributes('href') === config.docsUrl),
+    ).toBe(true)
+    vi.unstubAllGlobals()
   })
 })

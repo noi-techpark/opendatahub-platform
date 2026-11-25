@@ -1,5 +1,13 @@
 import { ConfigError, type ConfigIssue } from './errors.ts'
-import { environmentField, nameField, urlField } from './fields.ts'
+import {
+  defaultDocsUrl,
+  defaultHelpEmail,
+  environmentField,
+  nameField,
+  optionalEmailField,
+  optionalUrlField,
+  urlField,
+} from './fields.ts'
 import type { AppConfig, Badge, Environment, RawConfig } from './types.ts'
 
 function badgeOf(environment: Environment): Badge | null {
@@ -58,6 +66,19 @@ export function parseConfig(raw: unknown): AppConfig {
     issues,
     origin,
   )
+  const docsUrl = optionalUrlField(
+    input.docsUrl,
+    'docsUrl',
+    issues,
+    defaultDocsUrl,
+    { ...origin, allowPath: true },
+  )
+  const helpEmail = optionalEmailField(
+    input.helpEmail,
+    'helpEmail',
+    issues,
+    defaultHelpEmail,
+  )
 
   if (issues.length > 0) {
     throw new ConfigError(issues)
@@ -70,5 +91,7 @@ export function parseConfig(raw: unknown): AppConfig {
     iamUrl,
     keycloak: { url, realm, clientId, issuer: `${url}/realms/${realm}` },
     appUrls: { discovery, console: consoleUrl, backoffice },
+    docsUrl,
+    helpEmail,
   }
 }
