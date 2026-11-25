@@ -6,11 +6,9 @@ import HomeView from './HomeView.vue'
 async function home() {
   const client = fakeCatalog({
     '/v1/datasets': () =>
-      ok({
-        items: [],
-        facets: { category: [{ value: 'mobility', count: 6 }] },
-        total: 37,
-      }),
+      ok({ items: [], total: 37, totalPages: 37, pagenumber: 1, pagesize: 1 }),
+    '/v1/datasets/facets': () =>
+      ok({ category: [{ value: 'mobility', count: 6 }] }),
   })
   const { plugins, router } = appPlugins(client)
   await router.push('/')

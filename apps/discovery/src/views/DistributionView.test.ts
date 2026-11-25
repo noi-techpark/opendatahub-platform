@@ -550,3 +550,34 @@ describe('DistributionView content sample', () => {
     expect(tabNames(wrapper)).toEqual(['Overview'])
   })
 })
+
+describe('DistributionView timeseries', () => {
+  const observed = [
+    {
+      name: 'free',
+      unit: 'count',
+      type: 'Instantaneous',
+      period: 300,
+      url: 'https://api.example/v2/parking/free/latest',
+    },
+    { name: 'busy', unit: 'count', type: 'Instantaneous', period: 300 },
+  ]
+
+  it('lists the series after the access block, with buttons only where the catalog gave a url', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: { enhancement: { facts: [], timeseries: observed } },
+    })
+    const heading = wrapper.get('h2#timeseries')
+    expect(heading.text()).toContain('Timeseries')
+    expect(
+      wrapper
+        .findAll('a[aria-label^="Open "]')
+        .map((a) => a.attributes('href')),
+    ).toEqual(['https://api.example/v2/parking/free/latest'])
+  })
+
+  it('draws no section for a distribution without series', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory')
+    expect(wrapper.find('h2#timeseries').exists()).toBe(false)
+  })
+})

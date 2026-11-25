@@ -272,6 +272,8 @@ describe('tool form', () => {
     )
     draft.areaUrlTemplate = 'https://x.example/{distributionId}?bbox={bbox}'
     expect(validateTool(draft, false)).toEqual({})
+    draft.areaUrlTemplate = 'https://x.example/{distributionId}?polygon={shape}'
+    expect(validateTool(draft, false)).toEqual({})
     draft.areaUrlTemplate = ''
     expect(toolInput(draft)).not.toHaveProperty('areaUrlTemplate')
   })

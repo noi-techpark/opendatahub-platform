@@ -14,6 +14,7 @@ export {
   formatDuration,
   formatFactValue,
   formatNumber,
+  formatPeriod,
   shortHash,
 } from './format.ts'
 export {
@@ -50,14 +51,7 @@ export {
   usesWildcards,
   type SchemaRow,
 } from './schema.ts'
-export {
-  compactShape,
-  maxShapeVertices,
-  parseShape,
-  rectangle,
-  ShapeTooComplexError,
-  shapeBounds,
-} from './search/shape.ts'
+export { maxShapeCharacters, parseShape, shapeBounds } from './search/shape.ts'
 export {
   activeFilterCount,
   effectiveSort,
@@ -65,6 +59,7 @@ export {
   facetKeys,
   parseSearch,
   temporalInterval,
+  toFacetsRequest,
   toQuery,
   toRequest,
   type FacetKey,

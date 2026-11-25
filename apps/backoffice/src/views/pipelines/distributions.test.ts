@@ -189,7 +189,8 @@ describe('the distributions tab', () => {
     expect(requestsTo('GET', /\/distributions\/[^/]+\/flows$/)).toHaveLength(0)
     const asked = requestsTo('GET', '/orchestrator/distribution-flows')
     expect(asked).toHaveLength(1)
-    expect(asked[0]!.search.get('limit')).toBe('200')
+    expect(asked[0]!.search.get('pagesize')).toBe('200')
+    expect(asked[0]!.search.get('pagenumber')).toBe('1')
     expect(requestsTo('GET', '/orchestrator/bindings')).toHaveLength(1)
     expect(requestsTo('GET', '/orchestrator/schedules')).toHaveLength(0)
     expect(wrapper.find('[data-testid="summary"]').text()).toContain(
@@ -295,11 +296,17 @@ describe('a long catalog', () => {
             accessURL: 'https://example.org/feed.zip',
             health: 'unknown',
           })),
+          total: 60,
+          totalPages: 1,
+          pagenumber: 1,
+          pagesize: 200,
         }),
       ),
       http.get('*/orchestrator/distribution-flows', ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get('cursor')
-        const start = cursor ? 50 : 0
+        const pagenumber = Number(
+          new URL(request.url).searchParams.get('pagenumber') ?? 1,
+        )
+        const start = (pagenumber - 1) * 50
         const items = Array.from({ length: 60 }, (_, index) => ({
           distributionId: `bulk.item-${String(index).padStart(2, '0')}`,
           standard: 'gtfs',
@@ -309,7 +316,10 @@ describe('a long catalog', () => {
         })).slice(start, start + 50)
         return HttpResponse.json({
           items,
-          ...(cursor ? {} : { nextCursor: 'more' }),
+          total: 60,
+          totalPages: 2,
+          pagenumber,
+          pagesize: 50,
         })
       }),
     )

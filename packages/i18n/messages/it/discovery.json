@@ -96,7 +96,8 @@
       "next": "Pagina successiva",
       "page": "Pagina {page}",
       "range": "Risultati {from}–{to} di {total}",
-      "labelTop": "Pagine dei risultati, in alto"
+      "labelTop": "Pagine dei risultati, in alto",
+      "summary": "Pagina {page} di {pages}"
     },
     "groups": {
       "category": "Categoria",
@@ -139,7 +140,7 @@
       "description": "Disegna un rettangolo o un poligono, oppure inserisci i suoi bordi. Restano i dataset la cui copertura si sovrappone all'area.",
       "apply": "Mostra i dataset in quest'area",
       "clear": "Rimuovi area",
-      "tooComplex": "Quest'area è troppo complessa per stare in un link. Disegnane una più semplice.",
+      "tooComplex": "Quest'area non può essere ridotta a ciò che una ricerca accetta. Disegnane una più semplice.",
       "map": "Mappa su cui disegnare l'area",
       "drawRectangle": "Disegna rettangolo",
       "drawPolygon": "Disegna poligono",
@@ -155,7 +156,31 @@
       "hintPolygon": "Clicca per aggiungere angoli, clicca il primo angolo o premi Invio per chiudere la forma, Esc per annullare.",
       "zoomIn": "Ingrandisci",
       "zoomOut": "Riduci",
-      "attribution": "Mostra o nascondi le attribuzioni"
+      "attribution": "Mostra o nascondi le attribuzioni",
+      "simplified": "L'area è stata semplificata da {from} a {to} punti per adattarsi alla ricerca.",
+      "invalidNumber": "Inserisci un numero.",
+      "outOfRange": "Le longitudini vanno da -180 a 180, le latitudini da -90 a 90.",
+      "hintManual": "Inserisci i bordi di un rettangolo in gradi decimali, oppure un poligono come WKT. Entrambi fanno ciò che fanno gli strumenti di disegno, e il disegno li compila.",
+      "wkt": "Poligono come WKT",
+      "wktHint": "POLYGON ((11.3 46.4, 11.5 46.4, 11.5 46.6, 11.3 46.4)): prima la longitudine, poi la latitudine. MULTIPOLYGON è accettato.",
+      "applyWkt": "Imposta l'area dal WKT",
+      "currentView": "Usa la vista attuale",
+      "errorEmpty": "Inserisci un poligono.",
+      "errorSyntax": "Il testo non è un WKT valido.",
+      "errorUnsupported": "Sono accettati solo POLYGON e MULTIPOLYGON.",
+      "errorRange": "Una longitudine o una latitudine è fuori intervallo.",
+      "errorTooFewPositions": "Un anello richiede almeno quattro posizioni.",
+      "errorOpenRing": "Un anello deve finire dove comincia.",
+      "errorSrid": "Ometti il prefisso SRID=.",
+      "errorTooManyPolygons": "Sono accettati al massimo 10 poligoni.",
+      "errorTooManyVertices": "L'area è troppo complessa per essere semplificata a 250 vertici.",
+      "errorTooLong": "L'area non può essere scritta in 5.000 caratteri.",
+      "errorCollapsed": "L'area è troppo piccola per essere mantenuta.",
+      "announceRectangle": "Rettangolo impostato, 4 bordi",
+      "announcePolygon": "Poligono impostato, {count} vertici",
+      "announceSimplified": "Poligono impostato, {count} vertici, semplificato da {from}",
+      "announceCleared": "Area rimossa",
+      "announceInvalid": "L'area non è valida: {reason}"
     },
     "countOf": "{count} di {total} dataset"
   },
@@ -422,6 +447,25 @@
       "field": "Nome colonna",
       "type": "Tipo",
       "description": "Descrizione"
+    },
+    "timeseries": {
+      "title": "Serie temporali",
+      "note": "Ogni riga è una serie temporale di questa distribuzione. Il suo URL restituisce i dati di quella sola serie; i valori restano presso l'API delle serie temporali.",
+      "name": "Serie temporale",
+      "unit": "Unità",
+      "type": "Tipo",
+      "every": "Ogni",
+      "filter": "Filtra le serie temporali",
+      "filterPlaceholder": "Filtra le serie temporali, ad es. NO2",
+      "caption": "Serie temporali di questa distribuzione",
+      "actions": "URL della serie temporale",
+      "copy": "Copia l'URL di {name}",
+      "open": "Apri {name}",
+      "copied": "Copiato",
+      "failed": "Copia non riuscita",
+      "none": "Nessuna serie temporale corrisponde a “{query}”.",
+      "showAll": "Mostra tutte ({count})",
+      "showLess": "Mostra meno"
     }
   },
   "searchElement": {

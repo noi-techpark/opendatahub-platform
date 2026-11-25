@@ -7,6 +7,7 @@ import {
 } from '@tanstack/vue-query'
 import type { OrchestratorClient } from '@opendatahub/api'
 import { orchestrator } from '../api/client.ts'
+import { nextPageNumber } from '../api/paging.ts'
 import { ApiError, result, retryRead, succeeded } from '../api/result.ts'
 import { useSessionState } from '@opendatahub/auth/vue'
 import { config, session } from '../session.ts'
@@ -556,10 +557,7 @@ export function useRevisions(
   return useInfiniteQuery({
     queryKey: computed(() => engineKeys.revisions(kind, toValue(name))),
     queryFn: async ({ pageParam, signal }) => {
-      const query = {
-        limit: revisionPage,
-        ...(pageParam ? { cursor: pageParam } : {}),
-      }
+      const query = { pagenumber: pageParam, pagesize: revisionPage }
       if (kind === 'flows')
         return result(
           await engine.GET('/orchestrator/flows/{flow}/revisions', {
@@ -574,8 +572,8 @@ export function useRevisions(
         }),
       )
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => page.nextCursor,
+    initialPageParam: 1,
+    getNextPageParam: nextPageNumber,
     enabled: computed(() => Boolean(toValue(name)) && toValue(enabled)),
     retry: retryRead,
   })
@@ -1021,7 +1019,7 @@ export async function latestFlowRevision(
 ): Promise<FlowRevision | undefined> {
   const page = result(
     await engine.GET('/orchestrator/flows/{flow}/revisions', {
-      params: { path: { flow: name }, query: { limit: 1 } },
+      params: { path: { flow: name }, query: { pagesize: 1 } },
     }),
   )
   const newest = page.items[0]

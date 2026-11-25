@@ -66,6 +66,22 @@ describe('useSearchState', () => {
     expect(router.currentRoute.value.query.page).toBeUndefined()
   })
 
+  it('adds a history entry for a page, so back returns to the page before, and replaces it for a correction', async () => {
+    const { search, router } = await setup('/datasets?q=bike')
+    await search.setPage(2)
+    await search.setPage(3)
+    router.back()
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ q: 'bike', page: '2' })
+    router.forward()
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('3')
+    await search.correctPage(2)
+    router.back()
+    await flushPromises()
+    expect(router.currentRoute.value.query.page).toBe('2')
+  })
+
   it('sets and clears a flag and the coverage, and resets everything', async () => {
     const { search, router } = await setup('/datasets?q=bike')
     await search.setClosed(true)

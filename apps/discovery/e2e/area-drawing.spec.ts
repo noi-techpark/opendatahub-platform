@@ -47,16 +47,21 @@ async function drawPolygon(
   const dialog = page.getByRole('dialog')
   const canvas = dialog.locator('.maplibregl-canvas')
   await expect(async () => {
-    const cancel = dialog.getByRole('button', { name: 'Cancel drawing' })
+    const cancel = dialog.getByRole('button', {
+      name: 'Cancel drawing',
+      exact: true,
+    })
     if (await cancel.isVisible()) await cancel.click()
-    await dialog.getByRole('button', { name: 'Draw polygon' }).click()
+    await dialog
+      .getByRole('button', { name: 'Draw polygon', exact: true })
+      .click()
     const box = (await canvas.boundingBox())!
     for (const [x, y] of corners) {
       await point(box.x + box.width * x, box.y + box.height * y)
       await page.waitForTimeout(apart)
     }
     await expect(
-      dialog.getByRole('button', { name: 'Clear area' }).first(),
+      dialog.getByRole('button', { name: 'Clear area', exact: true }).first(),
     ).toBeEnabled({ timeout: 2_000 })
   }).toPass({ timeout: 30_000 })
 }
@@ -64,7 +69,7 @@ async function drawPolygon(
 async function applyArea(page: Page) {
   const dialog = page.getByRole('dialog')
   await dialog
-    .getByRole('button', { name: 'Show datasets in this area' })
+    .getByRole('button', { name: 'Show datasets in this area', exact: true })
     .click()
   await expect(dialog).toBeHidden()
   await expect(page).toHaveURL(/shape=/)
@@ -72,6 +77,27 @@ async function applyArea(page: Page) {
 
 test.describe('drawing the area on the map', () => {
   test.setTimeout(90_000)
+
+  test('simplifies a typed area with too many corners and says so', async ({
+    page,
+  }) => {
+    await openArea(page)
+    const corners = Array.from({ length: 400 }, (_, index) => {
+      const angle = (index / 400) * 2 * Math.PI
+      return `${(11.4 + 0.2 * Math.cos(angle)).toFixed(6)} ${(46.5 + 0.1 * Math.sin(angle)).toFixed(6)}`
+    })
+    const wkt = `POLYGON ((${[...corners, corners[0]].join(', ')}))`
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Polygon as WKT').fill(wkt)
+    await dialog
+      .getByRole('button', { name: 'Set area from WKT', exact: true })
+      .click()
+    await expect(dialog).toContainText(/simplified from 401 to \d+ points/)
+    await applyArea(page)
+    expect(
+      decodeURIComponent(new URL(page.url()).searchParams.get('shape')!).length,
+    ).toBeLessThanOrEqual(5000)
+  })
 
   test('draws a polygon with the mouse and filters by it', async ({ page }) => {
     await openArea(page)
@@ -102,7 +128,7 @@ test.describe('drawing the area on the map', () => {
     await page.getByRole('button', { name: 'Change area' }).click()
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: 'Clear area' })
+      .getByRole('button', { name: 'Clear area', exact: true })
       .last()
       .click()
     await drawPolygon(page, southWest)

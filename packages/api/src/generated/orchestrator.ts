@@ -1997,10 +1997,26 @@ export interface components {
              */
             items: components["schemas"]["RevisionSummary"][];
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJyZXZpc2lvbiI6N30
+             * Format: int64
+             * @description Number of items over every page.
+             * @example 8
              */
-            nextCursor?: string;
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when there are none.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
         };
         /** @description One immutable revision of a flow. */
         FlowRevision: {
@@ -2805,10 +2821,26 @@ export interface components {
              */
             items: components["schemas"]["DistributionFlows"][];
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJpZCI6Im11c2V1bXMucG9pcyJ9
+             * Format: int64
+             * @description Number of items over every page.
+             * @example 8
              */
-            nextCursor?: string;
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when there are none.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
         };
         /**
          * @description `global` or `binding:<binding id>`.
@@ -5341,6 +5373,16 @@ export interface components {
          */
         Limit: number;
         /**
+         * @description Number of the page to return, counted from 1. A page past the last one is empty.
+         * @example 2
+         */
+        PageNumber: number;
+        /**
+         * @description Number of items in one page, at most 200; there is no unbounded page.
+         * @example 20
+         */
+        PageSize: number;
+        /**
          * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
          * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
          */
@@ -5560,15 +5602,15 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Maximum number of items in one page.
-                 * @example 50
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
                  */
-                limit?: components["parameters"]["Limit"];
+                pagenumber?: components["parameters"]["PageNumber"];
                 /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
+                 * @example 20
                  */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path: {
@@ -5601,7 +5643,11 @@ export interface operations {
                      *           "active": false,
                      *           "parentRevision": 7
                      *         }
-                     *       ]
+                     *       ],
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["RevisionPage"];
@@ -6016,15 +6062,15 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Maximum number of items in one page.
-                 * @example 50
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
                  */
-                limit?: components["parameters"]["Limit"];
+                pagenumber?: components["parameters"]["PageNumber"];
                 /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
+                 * @example 20
                  */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path: {
@@ -6057,7 +6103,11 @@ export interface operations {
                      *           "active": true,
                      *           "parentRevision": 3
                      *         }
-                     *       ]
+                     *       ],
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["RevisionPage"];
@@ -7015,15 +7065,15 @@ export interface operations {
                  */
                 nature?: components["schemas"]["Nature"];
                 /**
-                 * @description Maximum number of items in one page.
-                 * @example 50
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
                  */
-                limit?: components["parameters"]["Limit"];
+                pagenumber?: components["parameters"]["PageNumber"];
                 /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
+                 * @example 20
                  */
-                cursor?: components["parameters"]["Cursor"];
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path?: never;
@@ -7065,7 +7115,10 @@ export interface operations {
                      *           ]
                      *         }
                      *       ],
-                     *       "nextCursor": "eyJpZCI6Im11c2V1bXMucG9pcyJ9"
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["DistributionFlowsPage"];

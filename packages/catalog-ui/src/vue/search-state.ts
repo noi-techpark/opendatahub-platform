@@ -10,9 +10,9 @@ import {
   type FacetKey,
   type SearchState,
 } from '../core/index.ts'
-import type { Area, SearchSort } from '../core/index.ts'
+import type { SearchSort } from '../core/index.ts'
 
-/** The search of the page's URL, and the ways to change it. A change replaces the history entry. */
+/** The search of the page's URL, and the ways to change it. A change of filters replaces the history entry; a change of page adds one, so back and forward step through the pages. */
 export function useSearchState() {
   const route = useRoute()
   const router = useRouter()
@@ -22,11 +22,15 @@ export function useSearchState() {
   const activeCount = computed(() => activeFilterCount(state.value))
 
   // Any change of the search starts again at the first page; only `setPage` keeps it.
-  function update(change: (draft: SearchState) => void, keepPage = false) {
+  function update(
+    change: (draft: SearchState) => void,
+    paging?: 'push' | 'replace',
+  ) {
     const draft = structuredClone(parseSearch(route.query))
     change(draft)
-    if (!keepPage) draft.page = 1
-    return router.replace({ query: toQuery(draft) })
+    if (!paging) draft.page = 1
+    const location = { query: toQuery(draft) }
+    return paging === 'push' ? router.push(location) : router.replace(location)
   }
 
   return {
@@ -62,14 +66,19 @@ export function useSearchState() {
         draft.from = from
         draft.to = to
       }),
-    setShape: (shape: Area | undefined) =>
+    setShape: (shape: string | undefined) =>
       update((draft) => {
         draft.shape = shape
       }),
     setPage: (page: number) =>
       update((draft) => {
         draft.page = page
-      }, true),
+      }, 'push'),
+    /** Corrects a page the URL asks for beyond the last, without a history entry of its own. */
+    correctPage: (page: number) =>
+      update((draft) => {
+        draft.page = page
+      }, 'replace'),
     clearFilters: () =>
       update((draft) => {
         Object.assign(draft, emptySearch(), { q: draft.q, sort: draft.sort })

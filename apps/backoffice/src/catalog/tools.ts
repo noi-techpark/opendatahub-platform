@@ -63,9 +63,26 @@ export function recordToolUrl(
   )
 }
 
-export const areaPlaceholders = /\{(distributionId|datasetId|bbox)\}/g
+export const areaPlaceholders = /\{(distributionId|datasetId|bbox|shape)\}/g
 
-// ADR 0025: bbox is west,south,east,north in decimal degrees, encoded as one value.
+// ADR 0025 and 0034: bbox is west,south,east,north in decimal degrees and shape is the area as WKT,
+// each encoded as one value. A rectangle stands in for the drawn area of the preview.
+function rectangleWkt([west, south, east, north]: [
+  number,
+  number,
+  number,
+  number,
+]) {
+  const ring = [
+    [west, south],
+    [east, south],
+    [east, north],
+    [west, north],
+    [west, south],
+  ]
+  return `POLYGON ((${ring.map((point) => point.join(' ')).join(', ')}))`
+}
+
 export function areaToolUrl(
   template: string,
   distribution: Pick<Distribution, 'id' | 'datasetId'>,
@@ -75,6 +92,7 @@ export function areaToolUrl(
     distributionId: distribution.id,
     datasetId: distribution.datasetId,
     bbox: bbox.join(','),
+    shape: rectangleWkt(bbox),
   }
   return template.replace(areaPlaceholders, (_, key: string) =>
     encodeURIComponent(encoded[key] ?? ''),

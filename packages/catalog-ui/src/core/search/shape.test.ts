@@ -1,62 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import {
-  compactShape,
-  maxShapeVertices,
-  parseShape,
-  rectangle,
-  ShapeTooComplexError,
-  shapeBounds,
-} from './shape.ts'
-import type { Area } from '../types.ts'
+import { maxShapeCharacters, parseShape, shapeBounds } from './shape.ts'
 
-function circle(points: number): Area {
-  const ring = Array.from({ length: points }, (_, index) => {
-    const angle = (index / points) * 2 * Math.PI
-    return [11 + Math.cos(angle), 46 + Math.sin(angle)]
-  })
-  return { type: 'Polygon', coordinates: [[...ring, ring[0]!]] }
-}
-
-describe('compactShape', () => {
-  it('leaves a rectangle as it is and rounds to six decimals', () => {
-    const shape = rectangle(11.123456789, 46, 12, 47)
-    expect(compactShape(shape)).toEqual(rectangle(11.123457, 46, 12, 47))
-  })
-
-  it('simplifies a freehand drawing to the vertex limit and keeps the ring closed', () => {
-    const shape = compactShape(circle(400))
-    const ring = (shape as { coordinates: number[][][] }).coordinates[0]!
-    expect(ring.length).toBeLessThanOrEqual(maxShapeVertices)
-    expect(ring[0]).toEqual(ring[ring.length - 1])
-  })
-
-  it('refuses a drawing with too many rings', () => {
-    const polygon = rectangle(1, 2, 3, 4).coordinates
-    const shape: Area = {
-      type: 'MultiPolygon',
-      coordinates: Array.from({ length: 30 }, () => polygon),
-    } as Area
-    expect(() => compactShape(shape)).toThrow(ShapeTooComplexError)
-  })
-})
+const square = 'POLYGON ((11 46, 12.5 46, 12.5 47, 11 47, 11 46))'
 
 describe('parseShape', () => {
-  it('reads a polygon and a multipolygon', () => {
-    const polygon = rectangle(1, 2, 3, 4)
-    expect(parseShape(JSON.stringify(polygon))).toEqual(polygon)
-    const multi = { type: 'MultiPolygon', coordinates: [polygon.coordinates] }
-    expect(parseShape(JSON.stringify(multi))).toEqual(multi)
+  it('keeps a POLYGON and a MULTIPOLYGON as they are', () => {
+    const multi = `MULTIPOLYGON (((${square.slice(10, -2)})), ((1 2, 3 2, 3 4, 1 2)))`
+    expect(parseShape(square)).toBe(square)
+    expect(parseShape(multi)).toBe(multi)
+    expect(parseShape('polygon((1 2, 3 2, 3 4, 1 2))')).toBe(
+      'polygon((1 2, 3 2, 3 4, 1 2))',
+    )
   })
 
-  it('refuses anything else', () => {
+  it('refuses anything the API would answer with a 400', () => {
     expect(parseShape(undefined)).toBeUndefined()
-    expect(parseShape('[1,2]')).toBeUndefined()
-    expect(parseShape('{"type":"Polygon","coordinates":"x"}')).toBeUndefined()
+    expect(parseShape('')).toBeUndefined()
+    expect(parseShape('POINT (1 2)')).toBeUndefined()
+    expect(parseShape('POLYGON EMPTY')).toBeUndefined()
+    expect(parseShape('{"type":"Polygon","coordinates":[]}')).toBeUndefined()
+    expect(parseShape(`POLYGON ((${'1 2, '.repeat(2000)}1 2))`)).toBeUndefined()
+    expect(`POLYGON ((${'1 2, '.repeat(2000)}1 2))`.length).toBeGreaterThan(
+      maxShapeCharacters,
+    )
   })
 })
 
 describe('shapeBounds', () => {
-  it('is the box around every ring', () => {
-    expect(shapeBounds(rectangle(11, 46, 12.5, 47))).toEqual([11, 46, 12.5, 47])
+  it('is the box around every ring and polygon', () => {
+    expect(shapeBounds(square)).toEqual([11, 46, 12.5, 47])
+    expect(
+      shapeBounds(
+        'MULTIPOLYGON (((0 0, 1 0, 1 1, 0 0)), ((-5.5 2, 6 2, 6 9, -5.5 2)))',
+      ),
+    ).toEqual([-5.5, 0, 6, 9])
   })
 })

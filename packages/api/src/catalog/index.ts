@@ -1,6 +1,7 @@
 export {
   createCatalogClient,
   type CatalogClient,
+  type CatalogPaths,
   type CatalogSchemas,
 } from './client.ts'
 export {

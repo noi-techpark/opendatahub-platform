@@ -1,4 +1,4 @@
-import type { CatalogSchemas as Schemas } from '@opendatahub/api'
+import type { CatalogPaths, CatalogSchemas as Schemas } from '@opendatahub/api'
 
 export type Language = Schemas['Language']
 export type Detail = Schemas['Detail']
@@ -9,7 +9,10 @@ export type DatasetSummary = Schemas['DatasetSummary']
 export type DatasetPage = Schemas['DatasetPage']
 export type Facets = Schemas['Facets']
 export type FacetValue = Schemas['FacetValue']
-export type SearchRequest = Schemas['SearchRequest']
+export type SearchRequest = Omit<
+  NonNullable<CatalogPaths['/v1/datasets']['get']['parameters']['query']>,
+  'pagenumber' | 'pagesize'
+>
 export type Area = Schemas['Area']
 export type Distribution = Schemas['Distribution']
 export type DistributionInput = Schemas['DistributionInput']

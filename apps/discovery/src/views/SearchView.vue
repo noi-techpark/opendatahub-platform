@@ -72,18 +72,17 @@ const summary = ref<HTMLElement | null>(null)
 watch(
   () => results.page.value,
   async (page, before) => {
-    if (page === search.state.value.page) {
-      if (before !== undefined && before !== page) {
-        await nextTick()
-        summary.value?.focus({ preventScroll: true })
-        summary.value?.scrollIntoView({ block: 'start' })
-      }
-      return
-    }
-    // The URL asked for a page the results do not have.
-    void search.setPage(page)
+    if (before === undefined || before === page) return
+    await nextTick()
+    summary.value?.focus({ preventScroll: true })
+    summary.value?.scrollIntoView({ block: 'start' })
   },
 )
+
+// A link to a page past the last one lands on the last.
+watch([() => results.pageCount.value, requestedPage], ([pageCount, page]) => {
+  if (pageCount > 0 && page > pageCount) void search.correctPage(pageCount)
+})
 
 const range = computed(() => {
   const from = (results.page.value - 1) * pageSize + 1
@@ -93,6 +92,13 @@ const range = computed(() => {
     total: number(results.total.value),
   })
 })
+
+const pageOf = computed(() =>
+  t('discovery.search.pagination.summary', {
+    page: number(results.page.value),
+    pages: number(results.pageCount.value),
+  }),
+)
 
 const settled = computed(() => !results.query.isPending.value)
 </script>
@@ -174,6 +180,9 @@ const settled = computed(() => !results.query.isPending.value)
               <template #total>{{ number(catalogTotal) }}</template>
             </I18nT>
             <strong v-else class="text-ink">{{ count }}</strong>
+            <template v-if="results.pageCount.value > 1">
+              · {{ pageOf }}
+            </template>
           </p>
           <ResultsPagination
             v-if="results.pageCount.value > 1"
@@ -185,7 +194,7 @@ const settled = computed(() => !results.query.isPending.value)
           />
         </div>
 
-        <EmptyState v-if="results.items.value.length === 0">
+        <EmptyState v-if="results.total.value === 0">
           {{ t('discovery.search.empty') }}
           <template #action>
             <Button @click="search.clearFilters">

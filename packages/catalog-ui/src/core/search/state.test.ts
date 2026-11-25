@@ -5,10 +5,12 @@ import {
   emptySearch,
   parseSearch,
   temporalInterval,
+  toFacetsRequest,
   toQuery,
   toRequest,
 } from './state.ts'
-import { rectangle } from './shape.ts'
+
+const square = 'POLYGON ((11 46, 12 46, 12 47, 11 47, 11 46))'
 
 describe('parseSearch', () => {
   it('reads the deep links of the search box: text and category', () => {
@@ -55,10 +57,9 @@ describe('parseSearch', () => {
     expect(state.to).toBe('')
   })
 
-  it('ignores a shape that is not a polygon', () => {
-    expect(
-      parseSearch({ shape: '{"type":"Point","coordinates":[1,2]}' }).shape,
-    ).toBeUndefined()
+  it('reads the shape as WKT and ignores what is not a polygon', () => {
+    expect(parseSearch({ shape: square }).shape).toBe(square)
+    expect(parseSearch({ shape: 'POINT (1 2)' }).shape).toBeUndefined()
     expect(
       parseSearch({ shape: '{"type":"Polygon","coordinates":[[[1,2]]]}' })
         .shape,
@@ -95,7 +96,7 @@ describe('toQuery', () => {
       geospatial: 'true',
       from: '2020',
       sort: 'modified',
-      shape: JSON.stringify(rectangle(11, 46, 12, 47)),
+      shape: square,
     })
     expect(parseSearch(toQuery(state))).toEqual(state)
   })
@@ -109,11 +110,7 @@ describe('effectiveSort', () => {
   it('is relevance with a text or a shape, the title otherwise', () => {
     expect(effectiveSort(parseSearch({ q: 'a' }))).toBe('relevance')
     expect(effectiveSort(emptySearch())).toBe('title')
-    expect(
-      effectiveSort(
-        parseSearch({ shape: JSON.stringify(rectangle(1, 2, 3, 4)) }),
-      ),
-    ).toBe('relevance')
+    expect(effectiveSort(parseSearch({ shape: square }))).toBe('relevance')
   })
 
   it('keeps a chosen order, and replaces relevance when there is nothing to rank', () => {
@@ -163,11 +160,20 @@ describe('toRequest', () => {
     })
   })
 
-  it('sends the drawn shape', () => {
-    const shape = rectangle(11, 46, 12, 47)
-    expect(
-      toRequest(parseSearch({ shape: JSON.stringify(shape) }), 'en').shape,
-    ).toEqual(shape)
+  it('sends the drawn shape as it is', () => {
+    expect(toRequest(parseSearch({ shape: square }), 'en').shape).toBe(square)
+  })
+
+  it('leaves the order and its language out of the facets request', () => {
+    const request = toRequest(
+      parseSearch({ q: 'bike', category: 'mobility', shape: square }),
+      'it',
+    )
+    expect(toFacetsRequest(request)).toEqual({
+      q: 'bike',
+      category: ['mobility'],
+      shape: square,
+    })
   })
 })
 
@@ -188,7 +194,7 @@ describe('activeFilterCount', () => {
       geospatial: 'true',
       from: '2020',
       to: '2021',
-      shape: JSON.stringify(rectangle(1, 2, 3, 4)),
+      shape: square,
     })
     expect(activeFilterCount(state)).toBe(6)
     expect(activeFilterCount(emptySearch())).toBe(0)

@@ -96,7 +96,8 @@
       "next": "Nächste Seite",
       "page": "Seite {page}",
       "range": "{from}–{to} von {total}",
-      "labelTop": "Seiten der Ergebnisse, oben"
+      "labelTop": "Seiten der Ergebnisse, oben",
+      "summary": "Seite {page} von {pages}"
     },
     "groups": {
       "category": "Kategorie",
@@ -139,7 +140,7 @@
       "description": "Zeichnen Sie ein Rechteck oder Polygon oder geben Sie dessen Ränder ein. Es bleiben die Datensätze, deren Abdeckung das Gebiet überschneidet.",
       "apply": "Datensätze in diesem Gebiet anzeigen",
       "clear": "Gebiet entfernen",
-      "tooComplex": "Dieses Gebiet ist zu komplex für einen Link. Zeichnen Sie ein einfacheres.",
+      "tooComplex": "Dieses Gebiet lässt sich nicht auf das reduzieren, was eine Suche annimmt. Zeichnen Sie ein einfacheres.",
       "map": "Karte zum Zeichnen des Gebiets",
       "drawRectangle": "Rechteck zeichnen",
       "drawPolygon": "Polygon zeichnen",
@@ -155,7 +156,31 @@
       "hintPolygon": "Klicken Sie, um Ecken zu setzen; klicken Sie die erste Ecke an oder drücken Sie die Eingabetaste, um die Form zu schließen, Esc bricht ab.",
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
-      "attribution": "Quellenangaben ein- oder ausblenden"
+      "attribution": "Quellenangaben ein- oder ausblenden",
+      "simplified": "Das Gebiet wurde von {from} auf {to} Punkte vereinfacht, damit es zur Suche passt.",
+      "invalidNumber": "Geben Sie eine Zahl ein.",
+      "outOfRange": "Längengrade reichen von -180 bis 180, Breitengrade von -90 bis 90.",
+      "hintManual": "Geben Sie die Ränder eines Rechtecks in Dezimalgrad ein oder ein Polygon als WKT. Beides tut, was die Zeichenwerkzeuge tun, und Zeichnen füllt sie aus.",
+      "wkt": "Polygon als WKT",
+      "wktHint": "POLYGON ((11.3 46.4, 11.5 46.4, 11.5 46.6, 11.3 46.4)): erst Längengrad, dann Breitengrad. MULTIPOLYGON wird akzeptiert.",
+      "applyWkt": "Gebiet aus WKT setzen",
+      "currentView": "Aktuellen Ausschnitt verwenden",
+      "errorEmpty": "Geben Sie ein Polygon ein.",
+      "errorSyntax": "Der Text ist kein gültiges WKT.",
+      "errorUnsupported": "Nur POLYGON und MULTIPOLYGON werden akzeptiert.",
+      "errorRange": "Ein Längen- oder Breitengrad liegt außerhalb des Bereichs.",
+      "errorTooFewPositions": "Ein Ring braucht mindestens vier Positionen.",
+      "errorOpenRing": "Ein Ring muss dort enden, wo er beginnt.",
+      "errorSrid": "Lassen Sie das Präfix SRID= weg.",
+      "errorTooManyPolygons": "Höchstens 10 Polygone werden akzeptiert.",
+      "errorTooManyVertices": "Das Gebiet ist zu komplex, um es auf 250 Eckpunkte zu vereinfachen.",
+      "errorTooLong": "Das Gebiet lässt sich nicht in 5.000 Zeichen schreiben.",
+      "errorCollapsed": "Das Gebiet ist zu klein, um es zu behalten.",
+      "announceRectangle": "Rechteck gesetzt, 4 Ränder",
+      "announcePolygon": "Polygon gesetzt, {count} Eckpunkte",
+      "announceSimplified": "Polygon gesetzt, {count} Eckpunkte, vereinfacht von {from}",
+      "announceCleared": "Gebiet entfernt",
+      "announceInvalid": "Das Gebiet ist ungültig: {reason}"
     },
     "countOf": "{count} von {total} Datensätzen"
   },
@@ -422,6 +447,25 @@
       "field": "Spaltenname",
       "type": "Typ",
       "description": "Beschreibung"
+    },
+    "timeseries": {
+      "title": "Zeitreihen",
+      "note": "Jede Zeile ist eine Zeitreihe dieser Distribution. Ihre URL liefert nur die Daten dieser einen Reihe; die Werte bleiben bei der Zeitreihen-API.",
+      "name": "Zeitreihe",
+      "unit": "Einheit",
+      "type": "Typ",
+      "every": "Alle",
+      "filter": "Zeitreihen filtern",
+      "filterPlaceholder": "Zeitreihen filtern, z. B. NO2",
+      "caption": "Zeitreihen dieser Distribution",
+      "actions": "URL der Zeitreihe",
+      "copy": "URL von {name} kopieren",
+      "open": "{name} öffnen",
+      "copied": "Kopiert",
+      "failed": "Kopieren fehlgeschlagen",
+      "none": "Keine Zeitreihe passt zu „{query}“.",
+      "showAll": "Alle {count} anzeigen",
+      "showLess": "Weniger anzeigen"
     }
   },
   "searchElement": {

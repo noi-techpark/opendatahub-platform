@@ -410,12 +410,17 @@ function checkTemplate(
   errors: Errors,
   key: string,
   template: string,
-  options: { pattern: RegExp; required?: string; placeholders: string },
+  options: { pattern: RegExp; required?: string[]; placeholders: string },
 ) {
   if (!template) return
   const filled = template.replace(options.pattern, 'x')
-  if (options.required && !template.includes(options.required))
-    errors[key] = problem('templateNeeds', { placeholder: options.required })
+  if (
+    options.required &&
+    !options.required.some((name) => template.includes(name))
+  )
+    errors[key] = problem('templateNeeds', {
+      placeholder: options.required.join(' or '),
+    })
   else if (/[{}]/.test(filled))
     errors[key] = problem('templatePlaceholders', {
       placeholders: options.placeholders,
@@ -439,13 +444,13 @@ export function validateTool(draft: ToolDraft, creating: boolean): Errors {
     })
   checkTemplate(errors, 'recordUrlTemplate', draft.recordUrlTemplate.trim(), {
     pattern: recordPlaceholders,
-    required: '{recordId}',
+    required: ['{recordId}'],
     placeholders: '{distributionId}, {datasetId}, {recordId}',
   })
   checkTemplate(errors, 'areaUrlTemplate', draft.areaUrlTemplate.trim(), {
     pattern: areaPlaceholders,
-    required: '{bbox}',
-    placeholders: '{distributionId}, {datasetId}, {bbox}',
+    required: ['{bbox}', '{shape}'],
+    placeholders: '{distributionId}, {datasetId}, {bbox}, {shape}',
   })
   return errors
 }

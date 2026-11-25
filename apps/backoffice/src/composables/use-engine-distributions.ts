@@ -1,8 +1,9 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { catalog } from '../api/client.ts'
+import { readAllPages } from '../api/paging.ts'
 import { result, retryRead } from '../api/result.ts'
-import type { DistributionSummary, Nature, StandardName } from '../api/types.ts'
+import type { Nature, StandardName } from '../api/types.ts'
 import type { DistributionFlows } from './engine-types.ts'
 import { engine, engineKeys } from './use-engine.ts'
 
@@ -25,10 +26,8 @@ export function useAllDistributions(
     ),
     queryFn: async ({ signal }) => {
       const current = toValue(filter)
-      const items: DistributionSummary[] = []
-      let cursor: string | undefined
-      do {
-        const page = result(
+      return readAllPages(async (pagenumber) =>
+        result(
           await catalog.GET('/v1/distributions', {
             params: {
               query: {
@@ -36,17 +35,14 @@ export function useAllDistributions(
                   ? { standard: [current.standard as StandardName] }
                   : {}),
                 ...(current.nature ? { nature: [current.nature] } : {}),
-                limit: pageSize,
-                ...(cursor ? { cursor } : {}),
+                pagenumber,
+                pagesize: pageSize,
               },
             },
             signal,
           }),
-        )
-        items.push(...page.items)
-        cursor = page.nextCursor ?? undefined
-      } while (cursor)
-      return items
+        ),
+      )
     },
     retry: retryRead,
     staleTime: 60_000,
@@ -74,11 +70,10 @@ export function useResolvedDistributions(
     queryKey: computed(() => engineKeys.allDistributionFlows(toValue(filter))),
     queryFn: async ({ signal }) => {
       const current = toValue(filter)
-      const items: DistributionFlows[] = []
       let requests = 0
-      let cursor: string | undefined
-      do {
-        const page = result(
+      const items = await readAllPages(async (pagenumber) => {
+        requests++
+        return result(
           await engine.GET('/orchestrator/distribution-flows', {
             params: {
               query: {
@@ -87,17 +82,14 @@ export function useResolvedDistributions(
                   ? { standard: current.standard as StandardName }
                   : {}),
                 ...(current.nature ? { nature: current.nature } : {}),
-                limit: pageSize,
-                ...(cursor ? { cursor } : {}),
+                pagenumber,
+                pagesize: pageSize,
               },
             },
             signal,
           }),
         )
-        requests++
-        items.push(...page.items)
-        cursor = page.nextCursor ?? undefined
-      } while (cursor)
+      })
       return {
         byId: new Map(items.map((item) => [item.distributionId, item])),
         requests,

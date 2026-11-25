@@ -13,6 +13,7 @@ import {
   formatDateRange,
   formatFactValue,
   formatNumber,
+  formatPeriod,
   shortHash,
 } from './format.ts'
 import { elapsed, reachability } from './reachability.ts'
@@ -49,6 +50,13 @@ describe('text', () => {
 })
 
 describe('format', () => {
+  it('writes a measurement period in the largest units it fills', () => {
+    expect(formatPeriod(30)).toBe('30 s')
+    expect(formatPeriod(300)).toBe('5 min')
+    expect(formatPeriod(3600)).toBe('1 h')
+    expect(formatPeriod(5400)).toBe('1 h 30 min')
+  })
+
   it('writes dates and numbers in the language of the page', () => {
     expect(formatDate('2025-03-04T10:00:00Z', 'en')).toBe('4 Mar 2025')
     expect(formatDate('2025-03-04T10:00:00Z', 'de')).toContain('2025')

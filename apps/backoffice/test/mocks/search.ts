@@ -1,6 +1,4 @@
 import type {
-  Area,
-  DatasetPage,
   DatasetSummary,
   FacetValue,
   Facets,
@@ -52,10 +50,12 @@ function valuesOf(row: Row, key: Key): string[] {
   }
 }
 
-function areaBox(area: Area) {
-  const polygons =
-    area.type === 'Polygon' ? [area.coordinates] : area.coordinates
-  const points = polygons.flat(2)
+// The box around the positions of a WKT POLYGON or MULTIPOLYGON.
+function areaBox(wkt: string) {
+  const points = [...wkt.matchAll(/(-?[\d.]+)\s+(-?[\d.]+)/g)].map((match) => [
+    Number(match[1]),
+    Number(match[2]),
+  ])
   return [
     Math.min(...points.map((point) => point[0]!)),
     Math.min(...points.map((point) => point[1]!)),
@@ -138,7 +138,8 @@ function countFacet(
     .map(([value, count]) => ({ value, count }))
 }
 
-export function searchRows(rows: Row[], request: SearchRequest): DatasetPage {
+/** The rows the filters match, in the order `sort` asks for. */
+export function searchRows(rows: Row[], request: SearchRequest): Row[] {
   let found = rows.filter((row) => matches(row, request))
   if (request.shape) {
     const shapeBox = areaBox(request.shape)
@@ -165,28 +166,25 @@ export function searchRows(rows: Row[], request: SearchRequest): DatasetPage {
       (a, b) => title(a).localeCompare(title(b)) || a.id.localeCompare(b.id),
     )
   }
-  const offset = Number(request.cursor ?? 0)
-  const limit = request.limit ?? 50
-  const facets = Object.fromEntries(
+  return found
+}
+
+/** What a list row shows of a stored row. */
+export function summaryOf(row: Row): DatasetSummary {
+  const summary: DatasetSummary & Partial<Row> = { ...row }
+  delete summary.mediaTypes
+  delete summary.timeseries
+  return summary as DatasetSummary
+}
+
+/** The counts of `GET /v1/datasets/facets`: each facet over the rows every other filter matches. */
+export function facetsOf(rows: Row[], request: SearchRequest): Facets {
+  return Object.fromEntries(
     [...listKeys, 'closed' as const, 'geospatial' as const].map((key) => [
       key,
       countFacet(rows, request, key),
     ]),
   ) as unknown as Facets
-  const items = found.slice(offset, offset + limit).map((row) => {
-    const summary: DatasetSummary & Partial<Row> = { ...row }
-    delete summary.mediaTypes
-    delete summary.timeseries
-    return summary as DatasetSummary
-  })
-  return {
-    items,
-    facets,
-    total: found.length,
-    ...(offset + limit < found.length
-      ? { nextCursor: String(offset + limit) }
-      : {}),
-  }
 }
 
 export type SearchRow = Row

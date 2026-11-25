@@ -14,19 +14,20 @@ export const keys = {
   tools: ['tools'] as const,
 }
 
-/** The number of datasets in the catalog and how many each facet value holds, from one request. */
+/** The number of datasets in the catalog and how many each facet value holds, from two requests side by side. */
 export function useDatasetOverview() {
   const client = useCatalogClient()
   return useQuery({
     queryKey: keys.total,
     queryFn: async ({ signal }) => {
-      const page = result(
-        await client.GET('/v1/datasets', {
-          params: { query: { limit: 1 } },
+      const [page, facets] = await Promise.all([
+        client.GET('/v1/datasets', {
+          params: { query: { pagesize: 1 } },
           signal,
         }),
-      )
-      return { total: page.total, facets: page.facets }
+        client.GET('/v1/datasets/facets', { signal }),
+      ])
+      return { total: result(page).total, facets: result(facets) }
     },
     retry: retryRead,
   })
@@ -141,13 +142,14 @@ export function useParts(id: Ref<string>, enabled: Ref<boolean>) {
         await client.GET('/v1/distributions/{id}/parts', {
           params: {
             path: { id: id.value },
-            query: { limit: 50, ...(pageParam ? { cursor: pageParam } : {}) },
+            query: { pagenumber: pageParam, pagesize: 50 },
           },
           signal,
         }),
       ),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page: PartPage) => page.nextCursor,
+    initialPageParam: 1,
+    getNextPageParam: (page: PartPage) =>
+      page.pagenumber < page.totalPages ? page.pagenumber + 1 : undefined,
     enabled,
     retry: retryRead,
   })

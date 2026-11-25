@@ -96,7 +96,8 @@
       "next": "Next page",
       "page": "Page {page}",
       "range": "Showing {from}–{to} of {total}",
-      "labelTop": "Pages of results, top"
+      "labelTop": "Pages of results, top",
+      "summary": "Page {page} of {pages}"
     },
     "groups": {
       "category": "Category",
@@ -139,7 +140,7 @@
       "description": "Draw a rectangle or polygon, or enter its edges. Datasets whose coverage overlaps the area are kept.",
       "apply": "Show datasets in this area",
       "clear": "Clear area",
-      "tooComplex": "This area is too complex to keep in a link. Draw a simpler one.",
+      "tooComplex": "This area cannot be reduced to what a search takes. Draw a simpler one.",
       "map": "Map to draw the area on",
       "drawRectangle": "Draw rectangle",
       "drawPolygon": "Draw polygon",
@@ -155,7 +156,31 @@
       "hintPolygon": "Click to add corners, click the first corner or press Enter to close the shape, Escape to cancel.",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
-      "attribution": "Toggle attribution"
+      "attribution": "Toggle attribution",
+      "simplified": "The area was simplified from {from} to {to} points to fit the search.",
+      "invalidNumber": "Enter a number.",
+      "outOfRange": "Longitudes run from -180 to 180, latitudes from -90 to 90.",
+      "hintManual": "Type the edges of a rectangle in decimal degrees, or a polygon as WKT. Both do what the drawing tools do, and drawing fills them in.",
+      "wkt": "Polygon as WKT",
+      "wktHint": "POLYGON ((11.3 46.4, 11.5 46.4, 11.5 46.6, 11.3 46.4)): longitude, then latitude. MULTIPOLYGON is accepted.",
+      "applyWkt": "Set area from WKT",
+      "currentView": "Use the current view",
+      "errorEmpty": "Enter a polygon.",
+      "errorSyntax": "The text is not valid WKT.",
+      "errorUnsupported": "Only POLYGON and MULTIPOLYGON are accepted.",
+      "errorRange": "A longitude or latitude is out of range.",
+      "errorTooFewPositions": "A ring needs at least four positions.",
+      "errorOpenRing": "A ring must end where it starts.",
+      "errorSrid": "Leave out the SRID= prefix.",
+      "errorTooManyPolygons": "At most 10 polygons are accepted.",
+      "errorTooManyVertices": "The area is too complex to simplify to 250 vertices.",
+      "errorTooLong": "The area cannot be written in 5,000 characters.",
+      "errorCollapsed": "The area is too small to keep.",
+      "announceRectangle": "Rectangle set, 4 edges",
+      "announcePolygon": "Polygon set, {count} vertices",
+      "announceSimplified": "Polygon set, {count} vertices, simplified from {from}",
+      "announceCleared": "Area cleared",
+      "announceInvalid": "Area is invalid: {reason}"
     },
     "countOf": "{count} of {total} datasets"
   },
@@ -422,6 +447,25 @@
       "field": "Column name",
       "type": "Type",
       "description": "Description"
+    },
+    "timeseries": {
+      "title": "Timeseries",
+      "note": "Each row is one timeseries of this distribution. Its URL returns the data of that series only; the values stay with the timeseries API.",
+      "name": "Timeseries",
+      "unit": "Unit",
+      "type": "Type",
+      "every": "Every",
+      "filter": "Filter timeseries",
+      "filterPlaceholder": "Filter timeseries, e.g. NO2",
+      "caption": "Timeseries of this distribution",
+      "actions": "URL of the timeseries",
+      "copy": "Copy URL of {name}",
+      "open": "Open {name}",
+      "copied": "Copied",
+      "failed": "Copy failed",
+      "none": "No timeseries matches “{query}”.",
+      "showAll": "Show all {count}",
+      "showLess": "Show less"
     }
   },
   "searchElement": {

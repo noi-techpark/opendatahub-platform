@@ -119,7 +119,7 @@ async function remove() {
 }
 
 const recordPlaceholders = '{distributionId}, {datasetId}, {recordId}'
-const areaPlaceholders = '{distributionId}, {datasetId}, {bbox}'
+const areaPlaceholders = '{distributionId}, {datasetId}, {bbox}, {shape}'
 </script>
 
 <template>
@@ -223,6 +223,7 @@ const areaPlaceholders = '{distributionId}, {datasetId}, {bbox}'
           t(`${area}.hints.areaUrlTemplate`, {
             placeholders: areaPlaceholders,
             bbox: '{bbox}',
+            shape: '{shape}',
           })
         "
       />

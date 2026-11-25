@@ -245,7 +245,7 @@
       "icon": "SVG preferred.",
       "urlTemplate": "{encoded} are replaced URL-encoded; {path} is the path and query of the access URL, unencoded.",
       "recordUrlTemplate": "Opens one record from a map. {placeholders} are replaced URL-encoded; {record} is the id in the feature data.",
-      "areaUrlTemplate": "Opens the records inside a map cluster. {placeholders} are replaced URL-encoded; {bbox} is west,south,east,north.",
+      "areaUrlTemplate": "Opens the records inside a map cluster. {placeholders} are replaced URL-encoded; {bbox} is west,south,east,north and {shape} the area as WKT.",
       "applies": "A distribution gets the button when its standard and nature match; nothing selected matches any."
     },
     "example": "Example:"

@@ -1,56 +1,51 @@
 <script setup lang="ts">
 import { Alert, Button, Modal } from '@odh/design-system'
-import {
-  compactShape,
-  shapeBounds,
-  ShapeTooComplexError,
-  type Area,
-} from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import type { AreaFilterValue } from './area-map.ts'
+import { loadAreaMap } from './area-loader.ts'
 
-const props = defineProps<{ shape: Area | undefined }>()
+const props = defineProps<{ shape: string | undefined }>()
 const open = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ apply: [shape: Area | undefined] }>()
+const emit = defineEmits<{ apply: [shape: string | undefined] }>()
 
 const MapAreaFilter = defineAsyncComponent(
-  async () => (await import('./area-map.ts')).MapAreaFilter,
+  async () => (await loadAreaMap()).MapAreaFilter,
 )
 
 const { t } = useMessages()
 const draft = ref<AreaFilterValue>()
-const tooComplex = ref(false)
+const unusable = ref(false)
 
-// Only a single polygon can be edited on the map; any other shape starts from a clean map.
-function startingValue(): AreaFilterValue | undefined {
-  const shape = props.shape
-  const bbox = shape && shapeBounds(shape)
-  if (shape?.type !== 'Polygon' || !bbox) return undefined
-  return { geometry: shape as AreaFilterValue['geometry'], bbox }
-}
-
-watch(open, (isOpen) => {
+watch(open, async (isOpen) => {
   if (!isOpen) return
-  draft.value = startingValue()
-  tooComplex.value = false
+  draft.value = undefined
+  unusable.value = false
+  const { valueOfWkt } = await loadAreaMap()
+  draft.value = valueOfWkt(props.shape)
 })
 
-function apply() {
-  tooComplex.value = false
-  const geometry = draft.value?.geometry
-  if (!geometry) {
+async function apply() {
+  unusable.value = false
+  const value = draft.value
+  if (!value) {
     emit('apply', undefined)
     open.value = false
     return
   }
-  try {
-    emit('apply', compactShape(geometry as Area))
-    open.value = false
-  } catch (error) {
-    if (!(error instanceof ShapeTooComplexError)) throw error
-    tooComplex.value = true
+  const { wktOfValue } = await loadAreaMap()
+  const outcome = wktOfValue(value)
+  if ('error' in outcome) {
+    unusable.value = true
+    return
   }
+  emit('apply', outcome.wkt)
+  open.value = false
+}
+
+// The map fills these placeholders in itself, so the message keeps them as written.
+function keep(...names: string[]) {
+  return Object.fromEntries(names.map((name) => [name, `{${name}}`]))
 }
 
 const labels = computed(() => ({
@@ -66,8 +61,34 @@ const labels = computed(() => ({
   north: t('discovery.search.area.north'),
   apply: t('discovery.search.area.set'),
   invalidBounds: t('discovery.search.area.invalidBounds'),
+  invalidNumber: t('discovery.search.area.invalidNumber'),
+  outOfRange: t('discovery.search.area.outOfRange'),
   hintRectangle: t('discovery.search.area.hintRectangle'),
   hintPolygon: t('discovery.search.area.hintPolygon'),
+  hintManual: t('discovery.search.area.hintManual'),
+  wkt: t('discovery.search.area.wkt'),
+  wktHint: t('discovery.search.area.wktHint'),
+  applyWkt: t('discovery.search.area.applyWkt'),
+  currentView: t('discovery.search.area.currentView'),
+  errorEmpty: t('discovery.search.area.errorEmpty'),
+  errorSyntax: t('discovery.search.area.errorSyntax'),
+  errorUnsupported: t('discovery.search.area.errorUnsupported'),
+  errorRange: t('discovery.search.area.errorRange'),
+  errorTooFewPositions: t('discovery.search.area.errorTooFewPositions'),
+  errorOpenRing: t('discovery.search.area.errorOpenRing'),
+  errorSrid: t('discovery.search.area.errorSrid'),
+  errorTooManyPolygons: t('discovery.search.area.errorTooManyPolygons'),
+  errorTooManyVertices: t('discovery.search.area.errorTooManyVertices'),
+  errorTooLong: t('discovery.search.area.errorTooLong'),
+  errorCollapsed: t('discovery.search.area.errorCollapsed'),
+  announceRectangle: t('discovery.search.area.announceRectangle'),
+  announcePolygon: t('discovery.search.area.announcePolygon', keep('count')),
+  announceSimplified: t(
+    'discovery.search.area.announceSimplified',
+    keep('count', 'from'),
+  ),
+  announceCleared: t('discovery.search.area.announceCleared'),
+  announceInvalid: t('discovery.search.area.announceInvalid', keep('reason')),
 }))
 
 const controlLabels = computed(() => ({
@@ -93,7 +114,10 @@ const controlLabels = computed(() => ({
       :labels="labels"
       :control-labels="controlLabels"
     />
-    <Alert v-if="tooComplex" tone="danger" class="mt-3">
+    <Alert v-if="draft?.simplified" tone="info" class="mt-3">
+      {{ t('discovery.search.area.simplified', draft.simplified) }}
+    </Alert>
+    <Alert v-if="unusable" tone="danger" class="mt-3">
       {{ t('discovery.search.area.tooComplex') }}
     </Alert>
     <template #footer>

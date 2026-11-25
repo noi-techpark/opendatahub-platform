@@ -382,7 +382,7 @@ describe('a stale base', () => {
         { once: true },
       ),
       http.get('*/orchestrator/scripts/:script/revisions', ({ request }) =>
-        new URL(request.url).searchParams.get('limit') === '1'
+        new URL(request.url).searchParams.get('pagesize') === '1'
           ? HttpResponse.json({ items: [newer] })
           : undefined,
       ),

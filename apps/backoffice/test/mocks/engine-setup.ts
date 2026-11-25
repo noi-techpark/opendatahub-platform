@@ -1,5 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import { actorOf, guard, paged, problem, typedProblem } from './engine-guard.ts'
+import { actorOf, guard, problem, typedProblem } from './engine-guard.ts'
+import { numberedResponse } from './paging.ts'
 import { validateFlowYaml } from './flow-validation.ts'
 import { buildCatalog } from './fixtures.ts'
 import { mockStepTypes } from './step-types.ts'
@@ -1057,13 +1058,7 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
       const items = item.revisions
         .map((_, index) => summary(flowRevision(item, index + item.base)))
         .reverse()
-      return HttpResponse.json(
-        paged(
-          items,
-          url.searchParams.get('cursor'),
-          Number(url.searchParams.get('limit') ?? 50),
-        ),
-      )
+      return numberedResponse(items, url)
     }),
     http.get(
       '*/orchestrator/flows/:flow/revisions/:revision',
@@ -1131,13 +1126,7 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
         const items = item.revisions
           .map((_, index) => summary(scriptRevision(item, index + 1)))
           .reverse()
-        return HttpResponse.json(
-          paged(
-            items,
-            url.searchParams.get('cursor'),
-            Number(url.searchParams.get('limit') ?? 50),
-          ),
-        )
+        return numberedResponse(items, url)
       },
     ),
     http.get(
@@ -1615,13 +1604,7 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
             : item,
         )
         .filter((item) => !flow || item.flows.length > 0)
-      return HttpResponse.json(
-        paged(
-          items,
-          url.searchParams.get('cursor'),
-          Number(url.searchParams.get('limit') ?? 50),
-        ),
-      )
+      return numberedResponse(items, url)
     }),
     http.post('*/orchestrator/bindings/pause', async ({ request }) => {
       const denied = guard(request, 'pipeline-operator')

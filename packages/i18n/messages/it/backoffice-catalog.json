@@ -245,7 +245,7 @@
       "icon": "Preferibilmente SVG.",
       "urlTemplate": "{encoded} sono sostituiti codificati come URL; {path} è il percorso con la query dell'URL di accesso, non codificato.",
       "recordUrlTemplate": "Apre un singolo record da una mappa. {placeholders} sono sostituiti codificati come URL; {record} è l'id nei dati della feature.",
-      "areaUrlTemplate": "Apre i record all'interno di un gruppo della mappa. {placeholders} sono sostituiti codificati come URL; {bbox} è ovest,sud,est,nord.",
+      "areaUrlTemplate": "Apre i record all'interno di un gruppo della mappa. {placeholders} sono sostituiti codificati come URL; {bbox} è ovest,sud,est,nord e {shape} l'area in WKT.",
       "applies": "Una distribuzione riceve il pulsante quando standard e natura corrispondono; senza alcuna selezione corrisponde qualsiasi valore."
     },
     "example": "Esempio:"

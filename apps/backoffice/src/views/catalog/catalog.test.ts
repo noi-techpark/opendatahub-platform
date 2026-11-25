@@ -34,6 +34,50 @@ async function open(path: string) {
   return mounted
 }
 
+describe('the catalog lists', () => {
+  it('page by page number and ask for the next page on request', async () => {
+    const asked: string[] = []
+    server.use(
+      http.get('*/v1/datasets', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        asked.push(`${params.get('pagenumber')}/${params.get('pagesize')}`)
+        const pagenumber = Number(params.get('pagenumber'))
+        const id = pagenumber === 1 ? 'first-dataset' : 'second-dataset'
+        return HttpResponse.json({
+          items: [
+            {
+              id,
+              detail: { en: { title: id } },
+              hasLanguage: ['en'],
+              categories: ['mobility'],
+              tags: [],
+              owners: [],
+              licenses: [],
+              standards: [],
+              natures: [],
+              closed: false,
+              distributionCount: 0,
+            },
+          ],
+          total: 2,
+          totalPages: 2,
+          pagenumber,
+          pagesize: 1,
+        })
+      }),
+    )
+    const { wrapper } = await open('/catalog/datasets')
+    expect(asked).toEqual(['1/50'])
+    await button(wrapper, 'Show more').trigger('click')
+    await settle(6)
+    expect(asked).toEqual(['1/50', '2/50'])
+    expect(wrapper.text()).toContain('second-dataset')
+    expect(
+      wrapper.findAll('button').some((item) => item.text() === 'Show more'),
+    ).toBe(false)
+  })
+})
+
 describe('dataset editing', () => {
   it('lists the datasets with a link to each', async () => {
     const { wrapper } = await open('/catalog/datasets')

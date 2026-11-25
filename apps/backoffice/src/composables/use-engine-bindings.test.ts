@@ -126,11 +126,10 @@ describe('reads', () => {
     const flow = inSetup(() => useRevisions('flows', 'content'))
     const script = inSetup(() => useRevisions('scripts', 'content.geometry'))
     await settle()
-    expect(
-      requests('GET', '/orchestrator/flows/content/revisions')[0]?.search.get(
-        'limit',
-      ),
-    ).toBe('20')
+    const asked = requests('GET', '/orchestrator/flows/content/revisions')[0]
+    expect(asked?.search.get('pagesize')).toBe('20')
+    expect(asked?.search.get('pagenumber')).toBe('1')
+    expect(asked?.search.has('limit')).toBe(false)
     expect(
       requests('GET', '/orchestrator/scripts/content.geometry/revisions'),
     ).toHaveLength(1)

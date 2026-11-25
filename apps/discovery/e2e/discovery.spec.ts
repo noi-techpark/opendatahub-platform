@@ -113,6 +113,23 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page).not.toHaveURL(/page=/)
   })
 
+  test('states the total and the page count, and back returns to the page before', async ({
+    page,
+  }) => {
+    await page.goto('/datasets')
+    await expect(results(page)).toContainText(
+      /\d+ (of \d+ )?datasets · Page 1 of \d+/,
+    )
+    await pagesBottom(page).getByRole('button', { name: 'Next page' }).click()
+    await expect(page).toHaveURL(/page=2/)
+    await expect(results(page)).toContainText(/Page 2 of \d+/)
+    await page.goBack()
+    await expect(page).not.toHaveURL(/page=/)
+    await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
+    await page.goForward()
+    await expect(page).toHaveURL(/page=2/)
+  })
+
   test('the top pagination sits above the first result', async ({ page }) => {
     await page.goto('/datasets')
     await expect(pagesTop(page)).toBeVisible()
@@ -130,17 +147,16 @@ test.describe('discovery on the local ecosystem', () => {
     await page.goto('/datasets')
     await page.getByRole('button', { name: 'Filter by area' }).click()
     const dialog = page.getByRole('dialog')
-    await dialog.getByText('Enter coordinates').click()
     await dialog.getByLabel('West').fill('11.2')
     await dialog.getByLabel('South').fill('46.4')
     await dialog.getByLabel('East').fill('11.6')
     await dialog.getByLabel('North').fill('46.6')
-    await dialog.getByRole('button', { name: 'Set area' }).click()
+    await dialog.getByRole('button', { name: 'Set area', exact: true }).click()
     await dialog
-      .getByRole('button', { name: 'Show datasets in this area' })
+      .getByRole('button', { name: 'Show datasets in this area', exact: true })
       .click()
     await expect(dialog).toBeHidden()
-    await expect(page).toHaveURL(/shape=/)
+    await expect(page).toHaveURL(/shape=POLYGON/)
     await expect(
       page.getByRole('group', { name: 'Active filters' }),
     ).toContainText('Area: 11.20, 46.40, 11.60, 46.60')
@@ -217,6 +233,28 @@ test.describe('discovery on the local ecosystem', () => {
     await page.getByRole('radio', { name: 'Realtime' }).click()
     await expect(
       page.getByRole('link', { name: 'Parking stations, inventory' }),
+    ).toHaveCount(0)
+  })
+
+  test('a distribution lists its timeseries with the address the catalog gives, and its dataset does not', async ({
+    page,
+  }) => {
+    await page.goto('/distributions/parking-stations.latest')
+    const heading = page.getByRole('heading', { level: 2, name: /^Timeseries/ })
+    await expect(heading).toBeVisible()
+    const open = page
+      .getByRole('link', { name: /^Open /, exact: false })
+      .first()
+    await expect(open).toHaveAttribute('href', /^https?:\/\/.+\/v2\//)
+    await expect(
+      page.getByRole('button', { name: /^Copy URL of / }).first(),
+    ).toBeVisible()
+    await page.goto('/datasets/parking-stations')
+    await expect(
+      page.getByRole('heading', { name: 'Parking stations' }).first(),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 2, name: /^Timeseries/ }),
     ).toHaveCount(0)
   })
 
