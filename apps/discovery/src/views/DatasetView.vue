@@ -12,7 +12,6 @@ import {
   Panel,
   SmartLink,
   Tag,
-  TabNav,
   container,
   focusRing,
   type FactItem,
@@ -215,11 +214,15 @@ const active = computed(() =>
   route.meta.tab === 'map' && hasMap.value ? 'map' : 'overview',
 )
 // The map tab of a dataset without tiles sends the person to its overview.
-watch([item, () => route.meta.tab], () => {
-  if (item.value && route.meta.tab === 'map' && !hasMap.value) {
-    void router.replace({ path: base.value })
-  }
-})
+watch(
+  [item, () => route.meta.tab],
+  () => {
+    if (item.value && route.meta.tab === 'map' && !hasMap.value) {
+      void router.replace({ path: base.value })
+    }
+  },
+  { immediate: true },
+)
 const tabs = computed<TabNavItem[]>(() =>
   (['overview', 'map'] as const).map((name) => ({
     label: t(`discovery.dataset.tabs.${name}`),
@@ -262,7 +265,8 @@ function scrollToTable() {
       <DatasetHeader
         :title="text.title"
         :description="text.description"
-        :class="hasMap ? '!border-b-0 !pb-0' : ''"
+        :tabs="hasMap ? tabs : []"
+        :tabs-label="t('discovery.dataset.tabsLabel')"
       >
         <template #breadcrumb>
           <Breadcrumb
@@ -343,13 +347,6 @@ function scrollToTable() {
           </Button>
         </template>
       </DatasetHeader>
-
-      <TabNav
-        v-if="hasMap"
-        class="mt-6"
-        :items="tabs"
-        :label="t('discovery.dataset.tabsLabel')"
-      />
 
       <div v-if="active === 'map'" class="py-6 sm:py-8">
         <DatasetMap :dataset="item" :title="text.title" />

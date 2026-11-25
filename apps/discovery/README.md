@@ -24,6 +24,9 @@ common case stays quiet; access and "Time series" are always shown.
 A dataset and a distribution get a Map tab (`/datasets/:id/map`, `/distributions/:id/map`) when the
 catalog gives them tiles (`preview`); realtime distributions have none. The dataset's map draws
 the tiles of each of its distributions with geometry, listed in a rail whose checkboxes turn them on
-and off and whose swatches are the key. The tiles come from the catalog API's origin, which the
-Content-Security-Policy already allows. The coverage panel of both pages draws the extent and keeps
+and off and whose swatches are the key. The tiles are fetched from the host in each
+`preview.tiles` the API returns, so that host has to be in the Content-Security-Policy: it is the
+catalog's own origin (already allowed for the API) and is also named in `OPENDATAHUB_MAP_URLS`
+(`deploy/chart/discovery/*.yaml`, `deploy/local/docker-compose.yml`). A catalog that serves tiles
+from another host needs that host added there. The coverage panel of both pages draws the extent and keeps
 the coordinates behind "Show coordinates"; it is left out when there is no extent.

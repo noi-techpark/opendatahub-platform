@@ -12,6 +12,8 @@ export interface MapSource {
   title: string
   /** The colour token the source is drawn in, such as `map-kind-1`. */
   color: string
+  /** A letter in the pins and the swatch, for layers whose colour repeats another's. */
+  initial?: string
   preview: Preview
   /** Where the distribution of the source is, for the link in a feature's details. */
   href: string
@@ -37,6 +39,7 @@ const tiles = computed<MapTileSource[]>(() =>
     minzoom: source.preview.minzoom,
     maxzoom: source.preview.maxzoom,
     kind: source.id,
+    initial: source.initial,
   })),
 )
 const kinds = computed(() =>
@@ -93,6 +96,11 @@ function fit(target: MapLibreMap, box: BBox | undefined) {
     ],
     { padding: 40, maxZoom: Math.min(deepest, 15), duration: 0 },
   )
+  // A wide extent on a narrow screen fits below the lowest zoom with tiles, where nothing is drawn.
+  const lowest = Math.min(...props.sources.map((s) => s.preview.minzoom))
+  if (props.sources.length > 0 && target.getZoom() < lowest) {
+    target.setZoom(lowest)
+  }
 }
 
 function ready(target: MapLibreMap) {

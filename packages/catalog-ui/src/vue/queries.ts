@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/vue-query'
-import { computed, type Ref } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 import type { CatalogClient } from '@opendatahub/api'
 import { isNotFound, result, retryRead } from '../core/index.ts'
-import type { PartPage } from '../core/index.ts'
+import type { Distribution, PartPage } from '../core/index.ts'
 import { useCatalogClient } from './client.ts'
 
 export const keys = {
@@ -67,14 +67,47 @@ export function useDistribution(id: Ref<string>) {
   return useQuery(computed(() => distributionQuery(client, id.value)))
 }
 
-/** Several distributions at once, sharing the cache of `useDistribution`. */
-export function useDistributions(ids: Ref<string[]>) {
+/** How a distribution read stands: still going, answered or failed. */
+export interface DistributionRead {
+  id: string
+  data: Distribution | undefined
+  isPending: boolean
+  isError: boolean
+}
+
+/**
+ * Several distributions, sharing the cache of `useDistribution`. No more than `limit` requests are
+ * in flight at once, so a dataset of dozens of distributions does not fan out into dozens of
+ * requests; each answer shows as soon as it arrives.
+ */
+export function useDistributions(ids: Ref<string[]>, limit = 4) {
   const client = useCatalogClient()
-  return useQueries({
+  const started = ref(limit)
+  const queries = useQueries({
     queries: computed(() =>
-      ids.value.map((id) => distributionQuery(client, id)),
+      ids.value
+        .slice(0, started.value)
+        .map((id) => distributionQuery(client, id)),
     ),
   })
+  watch(
+    queries,
+    (results) => {
+      started.value = results.filter((query) => !query.isPending).length + limit
+    },
+    { immediate: true },
+  )
+  return computed<DistributionRead[]>(() =>
+    ids.value.map((id, index) => {
+      const query = queries.value[index]
+      return {
+        id,
+        data: query?.data,
+        isPending: query === undefined || query.isPending,
+        isError: query?.isError ?? false,
+      }
+    }),
+  )
 }
 
 /** Open standards declare their spec and answer 404 here, which means "no schema", not an error. */

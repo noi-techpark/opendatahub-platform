@@ -185,6 +185,7 @@
     "zoomNote": "Zoom in to see the data.",
     "nothingOn": "Turn on a distribution to see it on the map.",
     "loading": "Loading the maps of the distributions…",
+    "loadingMore": "Loading more distributions…",
     "someFailed": "The map of some distributions could not be loaded.",
     "open": "Open this distribution",
     "view": {

@@ -155,6 +155,7 @@ test.describe('the map of a dataset', () => {
       rail.getByRole('checkbox', { name: /Parking stations/ }),
     ).toBeChecked()
     await rail.getByRole('button', { name: 'Hide all' }).click()
+    await expect(rail.getByRole('button', { name: 'Hide all' })).toBeFocused()
     await expect(
       page.getByText('Turn on a distribution to see it on the map.'),
     ).toBeVisible()
@@ -194,6 +195,22 @@ test.describe('the map of a dataset in German', () => {
         name: 'Karte der Distributionen dieses Datensatzes',
       }),
     ).toBeVisible()
+  })
+})
+
+test.describe('the map of a dataset on a narrow screen', () => {
+  test('opens close enough to see the data, not above the lowest zoom with tiles', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto(`${parking}/map`)
+    await expect(
+      page.getByRole('region', {
+        name: 'Map of the distributions of this dataset',
+      }),
+    ).toBeVisible()
+    await page.waitForTimeout(2500)
+    await expect(page.getByText('Zoom in to see the data.')).toHaveCount(0)
   })
 })
 
@@ -252,5 +269,38 @@ test.describe('the schema tab', () => {
       page.getByText(/A field with \* is a wildcard key/),
     ).toHaveCount(0)
     await expect(help).toBeFocused()
+  })
+
+  test('the help sits in the Field heading and stays on a narrow screen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto(schema)
+    const help = page.getByRole('button', { name: 'About the field notation' })
+    await expect(
+      page.getByRole('columnheader', { name: /Field/ }).getByRole('button', {
+        name: 'About the field notation',
+      }),
+    ).toBeVisible()
+    await help.scrollIntoViewIfNeeded()
+    await help.click()
+    const popover = page.getByRole('dialog', {
+      name: 'About the field notation',
+    })
+    await expect(popover).toBeVisible()
+    const box = (await popover.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(375)
+  })
+
+  test('it closes when the focus moves on', async ({ page }) => {
+    await page.goto(schema)
+    await page.getByRole('button', { name: 'About the field notation' }).click()
+    const popover = page.getByRole('dialog', {
+      name: 'About the field notation',
+    })
+    await expect(popover).toBeVisible()
+    await page.getByLabel('Search fields').focus()
+    await expect(popover).toHaveCount(0)
   })
 })

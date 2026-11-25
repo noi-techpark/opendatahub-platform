@@ -14,3 +14,13 @@ const tokens = [
 export function layerColor(index: number) {
   return tokens[index % tokens.length]!
 }
+
+/**
+ * A letter for the layers after the last colour, which repeat the first ones: the second cue that
+ * tells the ninth layer from the first.
+ */
+export function layerInitial(index: number) {
+  if (index < tokens.length) return undefined
+  const round = Math.floor(index / tokens.length) - 1
+  return String.fromCharCode(65 + (round % 26))
+}

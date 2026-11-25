@@ -186,7 +186,6 @@ const partItems = computed(
         "
         :tabs="tabs"
         :tabs-label="t('discovery.distribution.tabsLabel')"
-        actions-note=""
       >
         <template #breadcrumb>
           <Breadcrumb

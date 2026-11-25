@@ -164,6 +164,8 @@ services:
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
       # The base map of the area filter.
       OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
+      # The vector tiles of the Map tabs, served by the catalog's edge.
+      OPENDATAHUB_MAP_URLS: http://catalog.localhost:8800
       # The live samples are read from the browser, from the catalog's OpenDataHub-served feeds.
       OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
     read_only: true

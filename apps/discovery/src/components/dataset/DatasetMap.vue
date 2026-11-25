@@ -13,7 +13,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
-import { layerColor } from '../map/layer-colors.ts'
+import { layerColor, layerInitial } from '../map/layer-colors.ts'
 import PreviewMap, { type MapSource } from '../map/PreviewMap.vue'
 
 const props = defineProps<{ dataset: Dataset; title: string }>()
@@ -28,15 +28,17 @@ const ids = computed(() =>
     lang.value,
   ).map((item) => item.id),
 )
-const queries = useDistributions(ids)
-const loading = computed(() => queries.value.some((query) => query.isPending))
-const failed = computed(() => queries.value.some((query) => query.isError))
+const reads = useDistributions(ids)
 const layers = computed(() =>
   previewLayers(
-    queries.value.flatMap((query) => (query.data ? [query.data] : [])),
+    reads.value.flatMap((read) => (read.data ? [read.data] : [])),
     lang.value,
   ),
 )
+const pending = computed(() => reads.value.some((read) => read.isPending))
+const failed = computed(() => reads.value.some((read) => read.isError))
+// The map waits for the first answer only; the rest join the rail as they come.
+const waiting = computed(() => pending.value && layers.value.length === 0)
 
 // Every distribution is on until the person turns one off.
 const chosen = ref<string[]>()
@@ -48,15 +50,18 @@ const on = computed({
 })
 
 const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
+// A distribution keeps its colour while the others arrive.
+const position = (id: string) => ids.value.indexOf(id)
 
 const sources = computed<MapSource[]>(() =>
-  layers.value.flatMap((layer, index) =>
+  layers.value.flatMap((layer) =>
     on.value.includes(layer.id)
       ? [
           {
             id: layer.id,
             title: layer.title,
-            color: layerColor(index),
+            color: layerColor(position(layer.id)),
+            initial: layerInitial(position(layer.id)),
             preview: layer.preview,
             href: href(layer.id),
           },
@@ -65,11 +70,12 @@ const sources = computed<MapSource[]>(() =>
   ),
 )
 const rail = computed(() =>
-  layers.value.map((layer, index) => ({
+  layers.value.map((layer) => ({
     id: layer.id,
     label: layer.title,
     description: labels.nature(layer.nature),
-    color: layerColor(index),
+    color: layerColor(position(layer.id)),
+    initial: layerInitial(position(layer.id)),
   })),
 )
 
@@ -96,16 +102,23 @@ const bbox = computed(() =>
   <section>
     <h2 class="sr-only">{{ t('discovery.map.title') }}</h2>
     <p
-      v-if="loading"
+      v-if="waiting"
       class="text-ink-muted motion-safe:animate-pulse"
       role="status"
     >
       {{ t('discovery.map.loading') }}
     </p>
     <template v-else>
-      <InlineNotice v-if="failed" class="mb-4">
+      <InlineNotice v-if="failed && !pending" class="mb-4">
         {{ t('discovery.map.someFailed') }}
       </InlineNotice>
+      <p
+        v-else-if="pending"
+        class="text-body-sm text-ink-muted mb-3 motion-safe:animate-pulse"
+        role="status"
+      >
+        {{ t('discovery.map.loadingMore') }}
+      </p>
       <MapLayerRail
         v-if="layers.length"
         v-model:selected="on"

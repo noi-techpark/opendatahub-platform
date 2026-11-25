@@ -185,6 +185,7 @@
     "zoomNote": "Zoomen Sie hinein, um die Daten zu sehen.",
     "nothingOn": "Schalten Sie eine Distribution ein, um sie auf der Karte zu sehen.",
     "loading": "Die Karten der Distributionen werden geladen…",
+    "loadingMore": "Weitere Distributionen werden geladen…",
     "someFailed": "Die Karte einiger Distributionen konnte nicht geladen werden.",
     "open": "Diese Distribution öffnen",
     "view": {

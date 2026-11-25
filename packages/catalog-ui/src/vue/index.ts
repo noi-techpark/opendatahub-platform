@@ -6,6 +6,7 @@ export {
   useDatasetOverview,
   useDistribution,
   useDistributions,
+  type DistributionRead,
   useParts,
   useSchema,
   useTools,

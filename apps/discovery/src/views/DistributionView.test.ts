@@ -201,8 +201,12 @@ describe('DistributionView redirect', () => {
     })
     expect(wrapper.text()).not.toContain('wildcard key')
     const help = wrapper.get('button[aria-label="About the field notation"]')
+    expect(help.element.closest('th')?.textContent).toContain('Field')
     await help.trigger('click')
-    expect(wrapper.text()).toContain('A field with * is a wildcard key.')
+    await flushPromises()
+    expect(document.body.textContent).toContain(
+      'A field with * is a wildcard key.',
+    )
 
     const plain = await open('/distributions/parking.inventory/schema')
     expect(

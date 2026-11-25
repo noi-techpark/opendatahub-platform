@@ -185,6 +185,7 @@
     "zoomNote": "Ingrandisci per vedere i dati.",
     "nothingOn": "Attiva una distribuzione per vederla sulla mappa.",
     "loading": "Caricamento delle mappe delle distribuzioni…",
+    "loadingMore": "Caricamento di altre distribuzioni…",
     "someFailed": "La mappa di alcune distribuzioni non è stata caricata.",
     "open": "Apri questa distribuzione",
     "view": {

@@ -50,18 +50,12 @@ const labels = computed(() => ({
         </TextInput>
       </div>
     </div>
-    <p class="text-body-sm text-ink-muted flex items-center gap-1">
+    <p class="text-body-sm text-ink-muted">
       {{
         t('discovery.distribution.schema.intro', {
           count: number(schema.recordCount),
         })
       }}
-      <HelpPopover
-        v-if="wildcards"
-        :label="t('discovery.distribution.schema.help')"
-      >
-        {{ t('discovery.distribution.schema.notation') }}
-      </HelpPopover>
     </p>
     <SchemaTable
       v-if="shown.length"
@@ -75,7 +69,13 @@ const labels = computed(() => ({
           t('discovery.distribution.schema.showAll', { count: number(total) })
       "
       :show-fewer-label="t('discovery.distribution.schema.showFewer')"
-    />
+    >
+      <template v-if="wildcards" #field-help>
+        <HelpPopover :label="t('discovery.distribution.schema.help')">
+          {{ t('discovery.distribution.schema.notation') }}
+        </HelpPopover>
+      </template>
+    </SchemaTable>
     <p v-else class="text-body text-ink-muted">
       {{ t('discovery.distribution.schema.none', { query }) }}
     </p>

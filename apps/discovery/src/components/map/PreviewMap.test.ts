@@ -9,6 +9,7 @@ const map = {
   getZoom() {
     return this.zoom
   },
+  setZoom: vi.fn(),
   on: vi.fn(),
 }
 
@@ -57,6 +58,22 @@ describe('PreviewMap', () => {
       ],
       { padding: 40, maxZoom: 15, duration: 0 },
     )
+  })
+
+  it('raises the view to the lowest zoom with tiles when the extent fits below it', async () => {
+    map.zoom = 2
+    map.setZoom.mockClear()
+    mountMap({ sources: [source('a', 8)], bbox: [0, 44, 12, 48] })
+    await flushPromises()
+    expect(map.setZoom).toHaveBeenCalledWith(8)
+  })
+
+  it('does not zoom further when the fit is close enough', async () => {
+    map.zoom = 12
+    map.setZoom.mockClear()
+    mountMap({ sources: [source('a', 8)], bbox: [11, 46, 12, 47] })
+    await flushPromises()
+    expect(map.setZoom).not.toHaveBeenCalled()
   })
 
   it('leaves the view alone without an extent', async () => {

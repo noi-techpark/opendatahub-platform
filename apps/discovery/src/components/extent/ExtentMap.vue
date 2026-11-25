@@ -35,8 +35,19 @@ const features = computed(() => {
 })
 
 // The map's own fit keeps room for a toolbar this small map does not have.
+function collapseAttribution(map: MapLibreMap) {
+  const attribution = map
+    .getContainer()
+    .querySelector('.maplibregl-ctrl-attrib')
+  attribution?.classList.remove('maplibregl-compact-show')
+  attribution?.removeAttribute('open')
+}
+
 function fit(map: MapLibreMap) {
   map.resize()
+  // The attribution stays one click away, so it does not cover this small map.
+  collapseAttribution(map)
+  map.once('idle', () => collapseAttribution(map))
   const [west, south, east, north] = props.bbox
   map.fitBounds(
     [
