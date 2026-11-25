@@ -246,14 +246,17 @@ test.describe('the customisable dashboard', () => {
     const before = (await target.boundingBox())!
     const handle = page.getByRole('button', { name: 'Move or resize Tokens' })
     const grip = (await handle.boundingBox())!
+    // Drag towards the side of the grid that has room, wherever the standard layout put it.
+    const width = page.viewportSize()!.width
+    const towards = before.x + before.width / 2 > width / 2 ? -1 : 1
     await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
     await page.mouse.down()
-    await page.mouse.move(grip.x + 200, grip.y + 10, { steps: 8 })
-    await page.mouse.move(grip.x + 420, grip.y + 10, { steps: 8 })
+    await page.mouse.move(grip.x + towards * 200, grip.y + 10, { steps: 8 })
+    await page.mouse.move(grip.x + towards * 420, grip.y + 10, { steps: 8 })
     await page.mouse.up()
     await expect
-      .poll(async () => (await target.boundingBox())!.x)
-      .toBeGreaterThan(before.x + 150)
+      .poll(async () => towards * ((await target.boundingBox())!.x - before.x))
+      .toBeGreaterThan(150)
     await expect(toolbar(page)).toContainText('You have unsaved changes.')
   })
 

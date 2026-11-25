@@ -37,8 +37,13 @@ test.describe('the console on the local ecosystem', () => {
     await page.getByRole('button', { name: 'Account: Edda Editor' }).click()
     await page.getByRole('menuitem', { name: 'Sign out' }).click()
 
-    // The Keycloak session ended too, so the private area asks for a sign-in instead of
-    // resuming one.
+    // Signed out, the private area shows its sign-in prompt rather than sending the person
+    // straight back to Keycloak; the Keycloak session ended too, so signing in asks for a password.
+    await expect(page).toHaveURL(/console\.localhost:8800\//)
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: 'Sign in' })
+      .click()
     await expect(page).toHaveURL(/auth\.localhost:8800\/auth\/realms\/noi/)
     await expect(page.getByLabel('Username or email')).toBeVisible()
   })
