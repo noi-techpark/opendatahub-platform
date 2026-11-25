@@ -30,5 +30,5 @@ env:
   # The vector tiles of the Map tabs: the catalog's edge serves them under its own origin, and the
   # `preview.tiles` the API returns must point there or the Content-Security-Policy refuses them.
   OPENDATAHUB_MAP_URLS: https://catalog.opendatahub.testingmachine.eu
-  # The live samples are read from the browser, from the catalog's OpenDataHub-served feeds.
+  # The live samples are read from the browser, from the catalog's Open Data Hub-served feeds.
   OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com,https://*.opendatahub.testingmachine.eu

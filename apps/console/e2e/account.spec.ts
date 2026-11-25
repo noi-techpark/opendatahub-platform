@@ -44,7 +44,9 @@ test.describe('the private area', () => {
       .getByRole('link', { name: 'New here? See what you can do.' })
       .click()
     await expect(page).toHaveURL(/\/first-access$/)
-    const dialog = page.getByRole('dialog', { name: 'Welcome to OpenDataHub' })
+    const dialog = page.getByRole('dialog', {
+      name: 'Welcome to Open Data Hub',
+    })
     await expect(dialog).toBeVisible()
     await expect(
       dialog.getByRole('link', { name: /Choose your language/ }),
@@ -78,7 +80,7 @@ test.describe('the private area', () => {
       sidebar.getByRole('link', { name: 'Send a request' }),
     ).toHaveAttribute(
       'href',
-      /^mailto:help@opendatahub\.com\?subject=OpenDataHub%20request$/,
+      /^mailto:help@opendatahub\.com\?subject=Open%20Data%20Hub%20request$/,
     )
     await expect(
       sidebar.getByRole('link', { name: 'help@opendatahub.com' }),

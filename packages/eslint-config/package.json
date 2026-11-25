@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared ESLint flat configs of the OpenDataHub frontends and the import boundaries between their packages.",
+  "description": "Shared ESLint flat configs of the Open Data Hub frontends and the import boundaries between their packages.",
   "exports": {
     "./base": "./src/base.js",
     "./vue": "./src/vue.js",

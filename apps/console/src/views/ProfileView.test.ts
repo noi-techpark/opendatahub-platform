@@ -73,7 +73,7 @@ describe('ProfileView', () => {
     const { wrapper, reported } = view(null)
     await flushPromises()
     expect(wrapper.text()).toContain(
-      'Your account holds no language yet, so OpenDataHub follows your browser.',
+      'Your account holds no language yet, so Open Data Hub follows your browser.',
     )
     const save = wrapper
       .findAll('button')

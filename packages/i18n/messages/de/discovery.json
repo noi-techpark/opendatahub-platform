@@ -8,8 +8,8 @@
     "municipality": "Gemeinde"
   },
   "standards": {
-    "opendatahub-content": "OpenDataHub Content",
-    "opendatahub-timeseries": "OpenDataHub Zeitreihen",
+    "opendatahub-content": "Open Data Hub Content",
+    "opendatahub-timeseries": "Open Data Hub Zeitreihen",
     "gtfs": "GTFS",
     "gtfs-rt": "GTFS-RT",
     "siri": "SIRI",
@@ -409,7 +409,7 @@
     }
   },
   "searchElement": {
-    "label": "Im OpenDataHub-Katalog suchen",
+    "label": "Im Open-Data-Hub-Katalog suchen",
     "placeholder": "Datensätze suchen, z. B. Parkplätze, Wanderwege, Luftqualität …",
     "submit": "Suchen",
     "categories": "Nach Kategorie durchsuchen",

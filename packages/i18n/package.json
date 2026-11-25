@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Messages of the OpenDataHub frontends in en, it and de, locale negotiation shared with Keycloak, and the export of the login theme's messages. A leaf: it imports no other workspace package.",
+  "description": "Messages of the Open Data Hub frontends in en, it and de, locale negotiation shared with Keycloak, and the export of the login theme's messages. A leaf: it imports no other workspace package.",
   "engines": {
     "node": ">=22.18"
   },

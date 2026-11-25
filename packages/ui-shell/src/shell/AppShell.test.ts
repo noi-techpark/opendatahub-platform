@@ -109,7 +109,7 @@ describe('the frame', () => {
 
   it('names the app under the brand', () => {
     const { wrapper } = shell(harness())
-    expect(wrapper.get('header a').text()).toBe('OpenDataHubConsole')
+    expect(wrapper.get('header a').text()).toBe('Open Data HubConsole')
   })
 
   it('renders its content in the main region', () => {
@@ -153,7 +153,7 @@ describe('an anonymous visitor', () => {
   it('gets Send a request, which writes to the help address with a subject', () => {
     const { wrapper } = shell(harness())
     expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
-      `mailto:${helpEmail}?subject=OpenDataHub%20request`,
+      `mailto:${helpEmail}?subject=Open%20Data%20Hub%20request`,
     )
     expect(wrapper.get('header a[href^="mailto:"]').text()).toBe(
       'Send a request',
@@ -164,7 +164,7 @@ describe('an anonymous visitor', () => {
     const { wrapper } = shell(harness())
     const links = wrapper.findAll('header a[href="https://opendatahub.com"]')
     expect(links).toHaveLength(1)
-    expect(links[0]!.get('img').attributes('alt')).toBe('OpenDataHub')
+    expect(links[0]!.get('img').attributes('alt')).toBe('Open Data Hub')
     expect(links[0]!.attributes('target')).toBeUndefined()
   })
 
@@ -337,7 +337,7 @@ describe('the account frame', () => {
     await context.signInAs(edda)
     await vi.waitFor(() => expect(wrapper.find('aside').exists()).toBe(true))
     expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
-      `mailto:${helpEmail}?subject=OpenDataHub%20request`,
+      `mailto:${helpEmail}?subject=Open%20Data%20Hub%20request`,
     )
   })
 

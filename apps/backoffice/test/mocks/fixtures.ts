@@ -711,7 +711,7 @@ export const dataServiceFixtures: DataService[] = [
     id: 'opendatahub-content-api',
     detail: {
       en: {
-        title: 'OpenDataHub content API',
+        title: 'Open Data Hub content API',
         description:
           'Tourism and other content records with their translations.',
       },

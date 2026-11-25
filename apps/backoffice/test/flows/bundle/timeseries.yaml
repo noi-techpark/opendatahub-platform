@@ -1,6 +1,6 @@
 format: 1
 name: timeseries
-description: Crawl an OpenDataHub timeseries API route, extract station geometry, series, time coverage and schema, write the timeseries slice.
+description: Crawl an Open Data Hub timeseries API route, extract station geometry, series, time coverage and schema, write the timeseries slice.
 target: distribution
 concurrency: {runs: 4, steps: 4}
 params:

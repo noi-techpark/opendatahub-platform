@@ -36,7 +36,7 @@ describe('odh-search', () => {
     expect(root.querySelector('form[role="search"]')).not.toBeNull()
     const label = root.querySelector('label')!
     expect(label.getAttribute('for')).toBe(root.querySelector('input')!.id)
-    expect(label.textContent).toBe('Search the OpenDataHub catalog')
+    expect(label.textContent).toBe('Search the Open Data Hub catalog')
     expect(root.querySelector('button[type="submit"]')!.textContent).toBe(
       'Search',
     )

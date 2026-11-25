@@ -4,3973 +4,3818 @@
  */
 
 export interface paths {
-  '/v1/datasets': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Search datasets
-     * @description Lists datasets matching every given filter, with facet counts. Repeating a filter matches any of its values; different filters must all match. `sort` picks the order: `relevance` (the default) is text relevance over title and description in every language plus tags when `q` is set and the order by id otherwise, `modified` is newest first and `title` is alphabetical in the language `lang`. Every order ends in the id, so pages are stable and a cursor is valid only with the filters and `sort` (and, for `title`, `lang`) it was issued for. Each facet counts the result set with every filter applied except its own, so a selected value does not hide its alternatives. Anonymous.
-     */
-    get: operations['listDatasets']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/datasets/search': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Search datasets with a drawn shape
-     * @description Same filters as `GET /v1/datasets`, sent as a body so that a GeoJSON shape fits. The shape is converted to H3 cells (resolution 7, or 5 when the shape covers more than about 20,000 cells at resolution 7) and matched against each dataset's projected cells, with the simplified hull as prefilter. Datasets without geometry never match a shape. With `sort` `relevance` (the default) results are ranked by the share of the shape's cells the dataset covers (`shapeCoverage`), then by text relevance, then by id; `modified` and `title` order as in `GET /v1/datasets` and still report `shapeCoverage`. Anonymous.
-     */
-    post: operations['searchDatasets']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/datasets/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+    "/v1/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+         * Search datasets
+         * @description Lists datasets matching every given filter, with facet counts. Repeating a filter matches any of its values; different filters must all match. `sort` picks the order: `relevance` (the default) is text relevance over title and description in every language plus tags when `q` is set and the order by id otherwise, `modified` is newest first and `title` is alphabetical in the language `lang`. Every order ends in the id, so pages are stable and a cursor is valid only with the filters and `sort` (and, for `title`, `lang`) it was issued for. Each facet counts the result set with every filter applied except its own, so a selected value does not hide its alternatives. Anonymous.
+         */
+        get: operations["listDatasets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/datasets/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search datasets with a drawn shape
+         * @description Same filters as `GET /v1/datasets`, sent as a body so that a GeoJSON shape fits. The shape is converted to H3 cells (resolution 7, or 5 when the shape covers more than about 20,000 cells at resolution 7) and matched against each dataset's projected cells, with the simplified hull as prefilter. Datasets without geometry never match a shape. With `sort` `relevance` (the default) results are ranked by the share of the shape's cells the dataset covers (`shapeCoverage`), then by text relevance, then by id; `modified` and `title` order as in `GET /v1/datasets` and still report `shapeCoverage`. Anonymous.
+         */
+        post: operations["searchDatasets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/datasets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a dataset
+         * @description Returns the dataset's owned fields, its projection (the distinct provider names and licenses over the providers of its non-retired distributions, their standards, media types, natures and timeseries, their bbox, temporal extent and map preview) and short summaries of its distributions and data services. An old `/v1/MetaData` UUID listed in `aliases` resolves to the same dataset; the response always carries the canonical id. Facts, schemas and parts are on the distribution endpoints. Anonymous.
+         */
+        get: operations["getDataset"];
+        /**
+         * Register or replace a dataset
+         * @description Creates the dataset or replaces all of its owned fields. Idempotent: sending the same body twice leaves the same state. Projected fields cannot be written here; they are written only by the projection pipeline. The id `search` is reserved. Requires a `human` bearer token.
+         */
+        put: operations["putDataset"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/distributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List distributions
+         * @description Lists distributions as summaries, ordered by id. Used by the orchestrator to find what to schedule and dispatch, and by the backoffice. Repeating a filter matches any of its values. Anonymous.
+         */
+        get: operations["listDistributions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/distributions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a distribution
+         * @description Returns the distribution's owned fields, the public part of its enhancement (merged over every pipeline that analysed it) and its latest probe reduced to a status line. Operator fields (pipeline status, versions, errors, probe history) are on the admin endpoints. Anonymous.
+         */
+        get: operations["getDistribution"];
+        /**
+         * Register or replace a distribution
+         * @description Creates the distribution or replaces all of its owned fields. Idempotent. A distribution is one endpoint and lists every provider whose data it returns; provider names must be unique within the list. The id must start with `datasetId` followed by a dot, and the dataset must exist; `accessService`, when set, must name a registered data service. Derived fields cannot be written here; the summary's `closed` is derived from the providers on this write. Requires a `human` bearer token.
+         */
+        put: operations["putDistribution"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/distributions/{id}/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get the field schema of a distribution
+         * @description Returns the field tree of a distribution whose format has no spec (Open Data Hub content records, timeseries station metadata): per field its path, type, description from the OpenAPI document, fill percentage, distinct count and at most 100 top values. Computed once per source version. Open standards (GTFS, GTFS-RT, NeTEx, SIRI, GBFS) declare their spec in `standard` instead and answer 404 here, as does a distribution not analysed yet. Anonymous.
+         */
+        get: operations["getDistributionSchema"];
+        /**
+         * Write the field schema of a distribution
+         * @description Replaces the distribution's field tree. Written by the `timeseries` and `content` pipelines only, for the source version they analysed. Idempotent by `jobId`: repeating a write of the stored job replaces it with the same result; a write from a job older than the stored one is rejected with 409. More than 100 top values on a field is rejected with 400. Requires an `automation` bearer token.
+         */
+        put: operations["putDistributionSchema"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/distributions/{id}/probes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a probe of a distribution
+         * @description Records one reachability probe, written by the `probe` pipeline. Idempotent by `jobId`: a second post with the same job replaces that job's probe instead of adding one. Requires an `automation` bearer token.
+         */
+        post: operations["createDistributionProbe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/distributions/{id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List the parts of an archive distribution
+         * @description Returns the files of a distribution with `nature: archive`, ordered by period start. Each part has its own `downloadURL`. Empty for other natures. Anonymous.
+         */
+        get: operations["listDistributionParts"];
+        /**
+         * Replace the parts of an archive distribution
+         * @description Replaces the full list of parts of an archive distribution, written by the `archive` pipeline after listing the archive. Rejected with 400 for a distribution whose nature is not `archive`. Idempotent by `jobId`; a write from a job older than the stored one is rejected with 409. Requires an `automation` bearer token.
+         */
+        put: operations["putDistributionParts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/distributions/{id}/enhancements/{pipeline}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+                /**
+                 * @description The pipeline whose slice is written. `projection`, `timeseries-index` and `probe` are rejected with 400: they have their own writes.
+                 * @example timeseries
+                 */
+                pipeline: components["schemas"]["PipelineName"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Write one pipeline's enhancement slice of a distribution
+         * @description Replaces the slice of the distribution's enhancement owned by this pipeline; other pipelines' slices are untouched. Public reads merge the slices. Idempotent by `jobId`: repeating a write of the stored job replaces it with the same result, and a write from a job older than the stored one (UUIDv7 order) is rejected with 409 so a late retry never overwrites a newer result. A failed run writes `status: failed` with `error`; the store keeps the slice's last good derived values and replaces only the status, error, job, provenance and source version, keeping the stored source version when the write names none (with no earlier slice it stores what the write carries). Requires an `automation` bearer token.
+         */
+        put: operations["putDistributionEnhancement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/datasets/{id}/projection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Write the projection of a dataset
+         * @description Replaces the dataset's projected fields, written only by the `projection` pipeline and only when its input hash changed. The writer must be the automation identity of the projection pipeline; any other writer gets 403. Idempotent by `jobId`; a write from a job older than the stored one is rejected with 409. Requires an `automation` bearer token.
+         */
+        put: operations["putDatasetProjection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/timeseries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the measured timeseries
+         * @description Lists the catalog-wide timeseries index, ordered by name: per series name its unit, type, the periods and station types it is measured in, and how many datasets and distributions carry it. The index is stored by the `timeseries-index` pipeline, never computed on read, and covers non-retired distributions only. Anonymous.
+         */
+        get: operations["listTimeseries"];
+        /**
+         * Replace the timeseries index
+         * @description Replaces the whole timeseries index atomically: series not listed are removed. Written only by the `timeseries-index` pipeline, whose writer is the automation identity `projection`; any other writer gets 403. Item names must be unique (400 otherwise). Idempotent by `jobId`; a write from a job older than the stored one is rejected with 409. Requires an `automation` bearer token.
+         */
+        put: operations["putTimeseriesIndex"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/timeseries/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Series name as the timeseries API spells it (its `tname`), percent-encoded; names may contain spaces and punctuation.
+                 * @example free
+                 */
+                name: components["schemas"]["TimeseriesName"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get one timeseries
+         * @description Returns one series of the index with every non-retired distribution that carries it, so a consumer looking for parking occupancy reaches both parking stations and parking sensors. Measurements stay with the timeseries API; the catalog copies none. Anonymous.
+         */
+        get: operations["getTimeseries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/data-services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List data services
+         * @description Lists every registered data service (the Open Data Hub content and timeseries APIs and specialised APIs such as a journey planner), ordered by id. Anonymous.
+         */
+        get: operations["listDataServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/data-services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Data service id, a kebab-case slug.
+                 * @example opendatahub-timeseries-api
+                 */
+                id: components["parameters"]["DataServiceIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a data service
+         * @description Returns one data service with its endpoint, OpenAPI document and served datasets. Anonymous.
+         */
+        get: operations["getDataService"];
+        /**
+         * Register or replace a data service
+         * @description Creates the data service or replaces all of its fields. Idempotent. Every id in `servesDatasets` must name a registered dataset. Requires a `human` bearer token.
+         */
+        put: operations["putDataService"];
+        post?: never;
+        /**
+         * Delete a data service
+         * @description Removes the data service. Distributions whose `accessService` names it are refused with 409 until they point elsewhere. Requires a `human` bearer token.
+         */
+        delete: operations["deleteDataService"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List connected tools
+         * @description Lists every connected tool. The frontend renders an action button on a distribution for each tool whose `appliesTo` matches it, filling the URL template itself; the API does not resolve templates per distribution. A tool with a `recordUrlTemplate` also links single records and one with an `areaUrlTemplate` links a map area, as on the map. Anonymous.
+         */
+        get: operations["listTools"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tools/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Tool id, a kebab-case slug.
+                 * @example databrowser
+                 */
+                id: components["schemas"]["ToolId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Register or replace a connected tool
+         * @description Creates the tool or replaces all of its fields. Idempotent. Requires a `human` bearer token.
+         */
+        put: operations["putTool"];
+        post?: never;
+        /**
+         * Delete a connected tool
+         * @description Removes the tool; its action buttons disappear from every distribution. Requires a `human` bearer token.
+         */
+        delete: operations["deleteTool"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/distributions/{id}/enhancements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List the enhancement slices of a distribution with operator fields
+         * @description Returns every pipeline's slice as stored: status, error, pipeline and source versions, `enhancedAt` and `jobId`, plus the derived fields including the simplified hull and H3 cells that public reads leave out. The backoffice shows each pipeline's last result; the projection pipeline reads its inputs here. Requires a bearer token of either writer kind.
+         */
+        get: operations["listDistributionEnhancements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/distributions/{id}/probes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List recent probes of a distribution with operator fields
+         * @description Returns the most recent reachability probes, newest first, with what the probe saw of the source: authentication, announced rate limit and error. The newest one is the distribution's health; the public distribution carries only that one, reduced to what a status line needs. Probe history is operator data. Requires a bearer token of either writer kind.
+         */
+        get: operations["listDistributionProbes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/datasets/{id}/projection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get the operator fields of a dataset's projection
+         * @description Returns when the dataset was last projected, by which job, and the hash of the inputs. The backoffice shows it next to "project now"; the projection pipeline compares the hash to decide whether to write. 404 until the first projection. Requires a bearer token of either writer kind.
+         */
+        get: operations["getDatasetProjectionStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/enhancements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List one pipeline's enhancement slices across every distribution
+         * @description Returns the stored slices of one pipeline for every distribution, ordered by distribution id, with the same operator and derived fields as the per-distribution admin read. The `timeseries-index` pipeline reads every `timeseries` slice here to build the index. Requires a bearer token of either writer kind.
+         */
+        get: operations["listEnhancements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/timeseries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the operator fields of the timeseries index
+         * @description Returns when the timeseries index was last written, by which job, and the hash of the slices it was computed from. The `timeseries-index` pipeline compares the hash to decide whether to write; the backoffice shows it next to "rebuild now". 404 until the first write. Requires a bearer token of either writer kind.
+         */
+        get: operations["getTimeseriesIndexStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        /**
+         * @description Dataset id, a kebab-case slug.
          * @example parking-stations
          */
-        id: components['parameters']['DatasetIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get a dataset
-     * @description Returns the dataset's owned fields, its projection (the distinct provider names and licenses over the providers of its non-retired distributions, their standards, media types, natures and timeseries, their bbox, temporal extent and map preview) and short summaries of its distributions and data services. An old `/v1/MetaData` UUID listed in `aliases` resolves to the same dataset; the response always carries the canonical id. Facts, schemas and parts are on the distribution endpoints. Anonymous.
-     */
-    get: operations['getDataset']
-    /**
-     * Register or replace a dataset
-     * @description Creates the dataset or replaces all of its owned fields. Idempotent: sending the same body twice leaves the same state. Projected fields cannot be written here; they are written only by the projection pipeline. The id `search` is reserved. Requires a `human` bearer token.
-     */
-    put: operations['putDataset']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/distributions': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List distributions
-     * @description Lists distributions as summaries, ordered by id. Used by the orchestrator to find what to schedule and dispatch, and by the backoffice. Repeating a filter matches any of its values. Anonymous.
-     */
-    get: operations['listDistributions']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/distributions/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        DatasetId: string;
         /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`; it is also the geo-api layer key.
          * @example parking-stations.inventory
          */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get a distribution
-     * @description Returns the distribution's owned fields, the public part of its enhancement (merged over every pipeline that analysed it) and its latest probe reduced to a status line. Operator fields (pipeline status, versions, errors, probe history) are on the admin endpoints. Anonymous.
-     */
-    get: operations['getDistribution']
-    /**
-     * Register or replace a distribution
-     * @description Creates the distribution or replaces all of its owned fields. Idempotent. A distribution is one endpoint and lists every provider whose data it returns; provider names must be unique within the list. The id must start with `datasetId` followed by a dot, and the dataset must exist; `accessService`, when set, must name a registered data service. Derived fields cannot be written here; the summary's `closed` is derived from the providers on this write. Requires a `human` bearer token.
-     */
-    put: operations['putDistribution']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/distributions/{id}/schema': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get the field schema of a distribution
-     * @description Returns the field tree of a distribution whose format has no spec (OpenDataHub content records, timeseries station metadata): per field its path, type, description from the OpenAPI document, fill percentage, distinct count and at most 100 top values. Computed once per source version. Open standards (GTFS, GTFS-RT, NeTEx, SIRI, GBFS) declare their spec in `standard` instead and answer 404 here, as does a distribution not analysed yet. Anonymous.
-     */
-    get: operations['getDistributionSchema']
-    /**
-     * Write the field schema of a distribution
-     * @description Replaces the distribution's field tree. Written by the `timeseries` and `content` pipelines only, for the source version they analysed. Idempotent by `jobId`: repeating a write of the stored job replaces it with the same result; a write from a job older than the stored one is rejected with 409. More than 100 top values on a field is rejected with 400. Requires an `automation` bearer token.
-     */
-    put: operations['putDistributionSchema']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/distributions/{id}/probes': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Record a probe of a distribution
-     * @description Records one reachability probe, written by the `probe` pipeline. Idempotent by `jobId`: a second post with the same job replaces that job's probe instead of adding one. Requires an `automation` bearer token.
-     */
-    post: operations['createDistributionProbe']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/distributions/{id}/parts': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * List the parts of an archive distribution
-     * @description Returns the files of a distribution with `nature: archive`, ordered by period start. Each part has its own `downloadURL`. Empty for other natures. Anonymous.
-     */
-    get: operations['listDistributionParts']
-    /**
-     * Replace the parts of an archive distribution
-     * @description Replaces the full list of parts of an archive distribution, written by the `archive` pipeline after listing the archive. Rejected with 400 for a distribution whose nature is not `archive`. Idempotent by `jobId`; a write from a job older than the stored one is rejected with 409. Requires an `automation` bearer token.
-     */
-    put: operations['putDistributionParts']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/distributions/{id}/enhancements/{pipeline}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-        /**
-         * @description The pipeline whose slice is written. `projection`, `timeseries-index` and `probe` are rejected with 400: they have their own writes.
-         * @example timeseries
-         */
-        pipeline: components['schemas']['PipelineName']
-      }
-      cookie?: never
-    }
-    get?: never
-    /**
-     * Write one pipeline's enhancement slice of a distribution
-     * @description Replaces the slice of the distribution's enhancement owned by this pipeline; other pipelines' slices are untouched. Public reads merge the slices. Idempotent by `jobId`: repeating a write of the stored job replaces it with the same result, and a write from a job older than the stored one (UUIDv7 order) is rejected with 409 so a late retry never overwrites a newer result. A failed run writes `status: failed` with `error`; the store keeps the slice's last good derived values and replaces only the status, error, job, provenance and source version, keeping the stored source version when the write names none (with no earlier slice it stores what the write carries). Requires an `automation` bearer token.
-     */
-    put: operations['putDistributionEnhancement']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/datasets/{id}/projection': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
-         * @example parking-stations
-         */
-        id: components['parameters']['DatasetIdPath']
-      }
-      cookie?: never
-    }
-    get?: never
-    /**
-     * Write the projection of a dataset
-     * @description Replaces the dataset's projected fields, written only by the `projection` pipeline and only when its input hash changed. The writer must be the automation identity of the projection pipeline; any other writer gets 403. Idempotent by `jobId`; a write from a job older than the stored one is rejected with 409. Requires an `automation` bearer token.
-     */
-    put: operations['putDatasetProjection']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/timeseries': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List the measured timeseries
-     * @description Lists the catalog-wide timeseries index, ordered by name: per series name its unit, type, the periods and station types it is measured in, and how many datasets and distributions carry it. The index is stored by the `timeseries-index` pipeline, never computed on read, and covers non-retired distributions only. Anonymous.
-     */
-    get: operations['listTimeseries']
-    /**
-     * Replace the timeseries index
-     * @description Replaces the whole timeseries index atomically: series not listed are removed. Written only by the `timeseries-index` pipeline, whose writer is the automation identity `projection`; any other writer gets 403. Item names must be unique (400 otherwise). Idempotent by `jobId`; a write from a job older than the stored one is rejected with 409. Requires an `automation` bearer token.
-     */
-    put: operations['putTimeseriesIndex']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/timeseries/{name}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Series name as the timeseries API spells it (its `tname`), percent-encoded; names may contain spaces and punctuation.
-         * @example free
-         */
-        name: components['schemas']['TimeseriesName']
-      }
-      cookie?: never
-    }
-    /**
-     * Get one timeseries
-     * @description Returns one series of the index with every non-retired distribution that carries it, so a consumer looking for parking occupancy reaches both parking stations and parking sensors. Measurements stay with the timeseries API; the catalog copies none. Anonymous.
-     */
-    get: operations['getTimeseries']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/data-services': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List data services
-     * @description Lists every registered data service (the OpenDataHub content and timeseries APIs and specialised APIs such as a journey planner), ordered by id. Anonymous.
-     */
-    get: operations['listDataServices']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/data-services/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        DistributionId: string;
         /**
          * @description Data service id, a kebab-case slug.
          * @example opendatahub-timeseries-api
          */
-        id: components['parameters']['DataServiceIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get a data service
-     * @description Returns one data service with its endpoint, OpenAPI document and served datasets. Anonymous.
-     */
-    get: operations['getDataService']
-    /**
-     * Register or replace a data service
-     * @description Creates the data service or replaces all of its fields. Idempotent. Every id in `servesDatasets` must name a registered dataset. Requires a `human` bearer token.
-     */
-    put: operations['putDataService']
-    post?: never
-    /**
-     * Delete a data service
-     * @description Removes the data service. Distributions whose `accessService` names it are refused with 409 until they point elsewhere. Requires a `human` bearer token.
-     */
-    delete: operations['deleteDataService']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/tools': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List connected tools
-     * @description Lists every connected tool. The frontend renders an action button on a distribution for each tool whose `appliesTo` matches it, filling the URL template itself; the API does not resolve templates per distribution. A tool with a `recordUrlTemplate` also links single records and one with an `areaUrlTemplate` links a map area, as on the map. Anonymous.
-     */
-    get: operations['listTools']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/tools/{id}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        DataServiceId: string;
         /**
          * @description Tool id, a kebab-case slug.
          * @example databrowser
          */
-        id: components['schemas']['ToolId']
-      }
-      cookie?: never
-    }
-    get?: never
-    /**
-     * Register or replace a connected tool
-     * @description Creates the tool or replaces all of its fields. Idempotent. Requires a `human` bearer token.
-     */
-    put: operations['putTool']
-    post?: never
-    /**
-     * Delete a connected tool
-     * @description Removes the tool; its action buttons disappear from every distribution. Requires a `human` bearer token.
-     */
-    delete: operations['deleteTool']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/admin/distributions/{id}/enhancements': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        ToolId: string;
         /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
+         * Format: uuid
+         * @description UUIDv7 of the orchestrator run that produced a write. Time-ordered, so the server can tell a late retry from a newer result.
+         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
          */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * List the enhancement slices of a distribution with operator fields
-     * @description Returns every pipeline's slice as stored: status, error, pipeline and source versions, `enhancedAt` and `jobId`, plus the derived fields including the simplified hull and H3 cells that public reads leave out. The backoffice shows each pipeline's last result; the projection pipeline reads its inputs here. Requires a bearer token of either writer kind.
-     */
-    get: operations['listDistributionEnhancements']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/admin/distributions/{id}/probes': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        JobId: string;
         /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
+         * @description Content hash of the source snapshot an analysis read, as emitted by the fetch pipeline.
+         * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
          */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * List recent probes of a distribution with operator fields
-     * @description Returns the most recent reachability probes, newest first, with what the probe saw of the source: authentication, announced rate limit and error. The newest one is the distribution's health; the public distribution carries only that one, reduced to what a status line needs. Probe history is operator data. Requires a bearer token of either writer kind.
-     */
-    get: operations['listDistributionProbes']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/admin/datasets/{id}/projection': {
+        SourceVersion: string;
+        /**
+         * @description Supported text language, ISO 639-1.
+         * @example en
+         * @enum {string}
+         */
+        Language: "en" | "it" | "de";
+        /**
+         * @description Format a distribution is served in. Only formats Open Data Hub actually serves; a new one is added together with a real distribution.
+         * @example opendatahub-timeseries
+         * @enum {string}
+         */
+        StandardName: "opendatahub-content" | "opendatahub-timeseries" | "gtfs" | "gtfs-rt" | "siri" | "netex" | "gbfs";
+        /**
+         * @description How the data behaves: `static` changes occasionally, `realtime` is a live feed, `archive` is historical files that no longer change.
+         * @example static
+         * @enum {string}
+         */
+        Nature: "static" | "realtime" | "archive";
+        /**
+         * @description Support state of a distribution, independent of its nature. `retired` means the distribution itself is gone; retired distributions are left out of the projection.
+         * @example supported
+         * @enum {string}
+         */
+        Lifecycle: "beta" | "supported" | "deprecated" | "retired";
+        /**
+         * @description How alive a dataset is, projected from its non-retired distributions: the most alive of their lifecycles, `supported` over `beta` over `deprecated`. There is no `retired`: a dataset whose distributions are all retired has no lifecycle.
+         * @example supported
+         * @enum {string}
+         */
+        DatasetLifecycle: "supported" | "beta" | "deprecated";
+        /**
+         * @description Order of a dataset search: `relevance` (the share of a drawn shape covered, then text relevance, then id), `modified` (newest first) or `title` (alphabetical in the requested language, by that language's collation). Ties always break by id.
+         * @example relevance
+         * @enum {string}
+         */
+        SearchSort: "relevance" | "modified" | "title";
+        /**
+         * @description Outcome of a pipeline run: `ok` computed everything, `partial` computed some derived fields and explains the rest in `error`, `failed` computed nothing usable.
+         * @example ok
+         * @enum {string}
+         */
+        EnhancementStatus: "ok" | "partial" | "failed";
+        /**
+         * @description Name of an enhancement slice: the key a flow's writer step names when it writes the slice. `timeseries-index` is catalog-wide: it builds the timeseries index from every `timeseries` slice.
+         * @example timeseries
+         * @enum {string}
+         */
+        PipelineName: "fetch" | "probe" | "archive" | "projection" | "gtfs" | "netex" | "gtfs-rt" | "siri" | "gbfs" | "timeseries" | "timeseries-index" | "content";
+        /**
+         * @description A top-level domain a dataset belongs to. The set is fixed: the webapp holds the label and icon of each value, and adding one is a contract change and a release of the API and the webapp (ADR 0030).
+         * @example mobility
+         * @enum {string}
+         */
+        Category: "mobility" | "tourism" | "environment" | "agriculture" | "municipality";
+        /**
+         * @description Language-neutral slug that classifies a dataset, such as `tourism` or `parking`.
+         * @example parking
+         */
+        Tag: string;
+        /** @description Title and description in one language. */
+        Text: {
+            /**
+             * @description Short human-readable name.
+             * @example Parking stations
+             */
+            title: string;
+            /**
+             * @description Plain-text description of what the entity holds and how it is organised.
+             * @example Parking facilities in South Tyrol with their capacity and occupancy.
+             */
+            description?: string;
+        };
+        /** @description Text per language, as in the Open Data Hub content API. English is required; Italian and German are optional. Its keys must equal `hasLanguage`. */
+        Detail: {
+            /**
+             * @description English text.
+             * @example {
+             *       "title": "Parking stations",
+             *       "description": "Parking facilities in South Tyrol with their capacity and occupancy."
+             *     }
+             */
+            en: components["schemas"]["Text"];
+            /**
+             * @description Italian text.
+             * @example {
+             *       "title": "Parcheggi",
+             *       "description": "Parcheggi in Alto Adige con capacità e occupazione."
+             *     }
+             */
+            it?: components["schemas"]["Text"];
+            /**
+             * @description German text.
+             * @example {
+             *       "title": "Parkplätze",
+             *       "description": "Parkplätze in Südtirol mit Kapazität und Belegung."
+             *     }
+             */
+            de?: components["schemas"]["Text"];
+        };
+        /**
+         * @description Languages present in `detail`; always contains `en`.
+         * @example [
+         *       "en",
+         *       "it",
+         *       "de"
+         *     ]
+         */
+        HasLanguage: components["schemas"]["Language"][];
+        /** @description A short label per language; English is always present. */
+        LocalizedLabel: {
+            /**
+             * @description English label.
+             * @example Stations
+             */
+            en: string;
+            /**
+             * @description Italian label.
+             * @example Stazioni
+             */
+            it?: string;
+            /**
+             * @description German label.
+             * @example Stationen
+             */
+            de?: string;
+        };
+        /**
+         * @description Longitude and latitude in EPSG:4326.
+         * @example [
+         *       11.3548,
+         *       46.4983
+         *     ]
+         */
+        Position: number[];
+        /**
+         * @description Closed ring; the first and last positions are equal.
+         * @example [
+         *       [
+         *         11.31,
+         *         46.48
+         *       ],
+         *       [
+         *         11.37,
+         *         46.48
+         *       ],
+         *       [
+         *         11.37,
+         *         46.51
+         *       ],
+         *       [
+         *         11.31,
+         *         46.51
+         *       ],
+         *       [
+         *         11.31,
+         *         46.48
+         *       ]
+         *     ]
+         */
+        LinearRing: components["schemas"]["Position"][];
+        /** @description GeoJSON Polygon in EPSG:4326. */
+        Polygon: {
+            /**
+             * @description GeoJSON geometry type.
+             * @example Polygon
+             * @enum {string}
+             */
+            type: "Polygon";
+            /**
+             * @description Exterior ring followed by optional holes.
+             * @example [
+             *       [
+             *         [
+             *           11.31,
+             *           46.48
+             *         ],
+             *         [
+             *           11.37,
+             *           46.48
+             *         ],
+             *         [
+             *           11.37,
+             *           46.51
+             *         ],
+             *         [
+             *           11.31,
+             *           46.51
+             *         ],
+             *         [
+             *           11.31,
+             *           46.48
+             *         ]
+             *       ]
+             *     ]
+             */
+            coordinates: components["schemas"]["LinearRing"][];
+        };
+        /** @description GeoJSON MultiPolygon in EPSG:4326. */
+        MultiPolygon: {
+            /**
+             * @description GeoJSON geometry type.
+             * @example MultiPolygon
+             * @enum {string}
+             */
+            type: "MultiPolygon";
+            /**
+             * @description Polygons, each an exterior ring followed by optional holes.
+             * @example [
+             *       [
+             *         [
+             *           [
+             *             11.31,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.51
+             *           ],
+             *           [
+             *             11.31,
+             *             46.51
+             *           ],
+             *           [
+             *             11.31,
+             *             46.48
+             *           ]
+             *         ]
+             *       ],
+             *       [
+             *         [
+             *           [
+             *             11.13,
+             *             46.65
+             *           ],
+             *           [
+             *             11.18,
+             *             46.65
+             *           ],
+             *           [
+             *             11.18,
+             *             46.68
+             *           ],
+             *           [
+             *             11.13,
+             *             46.68
+             *           ],
+             *           [
+             *             11.13,
+             *             46.65
+             *           ]
+             *         ]
+             *       ]
+             *     ]
+             */
+            coordinates: components["schemas"]["LinearRing"][][];
+        };
+        /**
+         * @description A GeoJSON Polygon or MultiPolygon in EPSG:4326, without a Feature wrapper. Used for drawn search shapes and simplified hulls.
+         * @example {
+         *       "type": "Polygon",
+         *       "coordinates": [
+         *         [
+         *           [
+         *             11.31,
+         *             46.48
+         *           ],
+         *           [
+         *             11.37,
+         *             46.48
+         *           ],
+         *           [
+         *             11.37,
+         *             46.51
+         *           ],
+         *           [
+         *             11.31,
+         *             46.51
+         *           ],
+         *           [
+         *             11.31,
+         *             46.48
+         *           ]
+         *         ]
+         *       ]
+         *     }
+         */
+        Area: components["schemas"]["Polygon"] | components["schemas"]["MultiPolygon"];
+        /**
+         * @description [west, south, east, north] in EPSG:4326.
+         * @example [
+         *       11.31,
+         *       46.48,
+         *       11.37,
+         *       46.51
+         *     ]
+         */
+        BBox: number[];
+        /** @description H3 cells covering the geometry, as lowercase hexadecimal indexes. Used for shape search only. */
+        H3Cells: {
+            /**
+             * @description Cells at resolution 7 (about 5 km² each).
+             * @example [
+             *       "871f8a2f4ffffff",
+             *       "871f8a2f6ffffff"
+             *     ]
+             */
+            r7: string[];
+            /**
+             * @description Cells at resolution 5 (about 250 km² each), used for very large search shapes.
+             * @example [
+             *       "851f8a2bfffffff"
+             *     ]
+             */
+            r5: string[];
+        };
+        /** @description Temporal coverage of the data (GTFS or NeTEx validity, archive periods, measurement range). A missing bound is open; an open `end` means the data is still being extended. */
+        Temporal: {
+            /**
+             * Format: date-time
+             * @description Start of the coverage, RFC 3339 UTC.
+             * @example 2014-03-01T00:00:00Z
+             */
+            start?: string;
+            /**
+             * Format: date-time
+             * @description End of the coverage, RFC 3339 UTC; absent when open.
+             * @example 2026-12-13T23:59:59Z
+             */
+            end?: string;
+        };
+        /**
+         * @description ISO 8601 interval of dates or RFC 3339 UTC times; `..` marks an open bound.
+         * @example 2025-01-01/2025-12-31
+         */
+        TemporalInterval: string;
+        /** @description Inclusive range of calendar dates; a missing `to` is open. */
+        DateRange: {
+            /**
+             * Format: date
+             * @description First day.
+             * @example 2025-12-14
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description Last day; absent when open.
+             * @example 2026-12-12
+             */
+            to?: string;
+        };
+        /** @description The format a distribution is served in, with its version and entity where they apply. `version` and `entity` are required when `name` is `opendatahub-content` or `opendatahub-timeseries`; tools key their views on them. Writing such a distribution without them is a 400. */
+        Standard: {
+            /**
+             * @description Standard name.
+             * @example opendatahub-timeseries
+             */
+            name: components["schemas"]["StandardName"];
+            /**
+             * @description Version of the standard or API, when it has one. Required for `opendatahub-content` and `opendatahub-timeseries`.
+             * @example v2
+             */
+            version?: string;
+            /**
+             * @description The entity type within the standard: a timeseries station type, a content type or a GTFS-RT entity. Required for `opendatahub-content` and `opendatahub-timeseries`.
+             * @example ParkingStation
+             */
+            entity?: string;
+        };
+        /** @description One observation that helps a consumer decide whether a distribution fits: a count, a date range or values from a fixed list. Defined once per format; at most about eight per format. */
+        Fact: {
+            /**
+             * @description Stable key, defined once per format.
+             * @example stations
+             */
+            key: string;
+            /**
+             * @description Display label per language.
+             * @example {
+             *       "en": "Stations",
+             *       "it": "Stazioni",
+             *       "de": "Stationen"
+             *     }
+             */
+            label: components["schemas"]["LocalizedLabel"];
+            /**
+             * @description The observed value.
+             * @example 32
+             */
+            value: components["schemas"]["FactValue"];
+            /**
+             * @description Unit of a numeric value, when it has one (UCUM code).
+             * @example 1
+             */
+            unit?: string;
+        };
+        /**
+         * @description A number, a string, a date range or a list of strings.
+         * @example 32
+         */
+        FactValue: number | string | components["schemas"]["DateRange"] | string[];
+        /** @description Vector tiles of the distribution's geometry on geo-api, written by the pipeline after geo-api loaded the layer. Realtime distributions never have one. */
+        Preview: {
+            /**
+             * @description MVT URL template with `{z}`, `{x}` and `{y}`; the layer key is the distribution id.
+             * @example http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf
+             */
+            tiles: string;
+            /**
+             * @description Names of the MVT source layers in each tile.
+             * @example [
+             *       "stations"
+             *     ]
+             */
+            layers: string[];
+            /**
+             * @description Lowest zoom level with tiles.
+             * @example 8
+             */
+            minzoom: number;
+            /**
+             * @description Highest zoom level with tiles.
+             * @example 18
+             */
+            maxzoom: number;
+        };
+        /** @description The owned fields of a dataset, as written from the backoffice. */
+        DatasetInput: {
+            /**
+             * @description Old identifiers that keep resolving to this dataset, such as `/v1/MetaData` UUIDs.
+             * @example [
+             *       "178ea911-cc54-418e-b42e-52cad18f1ec1"
+             *     ]
+             */
+            aliases?: string[];
+            /**
+             * @description Title and description per language.
+             * @example {
+             *       "en": {
+             *         "title": "Parking stations",
+             *         "description": "Parking facilities in South Tyrol with their capacity and occupancy."
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * @description The dataset's categories; at least one, each at most once.
+             * @example [
+             *       "mobility"
+             *     ]
+             */
+            categories: components["schemas"]["Category"][];
+            /**
+             * @description Tags that classify the dataset.
+             * @example [
+             *       "parking"
+             *     ]
+             */
+            tags?: components["schemas"]["Tag"][];
+        };
+        /** @description A dataset as read: its owned fields, the fields projected from its non-retired distributions (empty until the first projection) and summaries of its distributions and data services. */
+        Dataset: {
+            /**
+             * @description Canonical dataset id.
+             * @example parking-stations
+             */
+            id: components["schemas"]["DatasetId"];
+            /**
+             * @description Old identifiers that resolve to this dataset.
+             * @example [
+             *       "178ea911-cc54-418e-b42e-52cad18f1ec1"
+             *     ]
+             */
+            aliases: string[];
+            /**
+             * @description Title and description per language.
+             * @example {
+             *       "en": {
+             *         "title": "Parking stations",
+             *         "description": "Parking facilities in South Tyrol with their capacity and occupancy."
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en",
+             *       "it",
+             *       "de"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * @description The dataset's categories; a dataset written before categories existed reads an empty list until it is rewritten.
+             * @example [
+             *       "mobility"
+             *     ]
+             */
+            categories: components["schemas"]["Category"][];
+            /**
+             * @description Tags.
+             * @example [
+             *       "parking"
+             *     ]
+             */
+            tags: components["schemas"]["Tag"][];
+            /**
+             * @description Projected distinct provider names, the union over the providers of the non-retired distributions.
+             * @example [
+             *       "Municipality of Bolzano",
+             *       "Municipality of Merano"
+             *     ]
+             */
+            owners: string[];
+            /**
+             * @description Projected distinct licenses, the union over the providers of the non-retired distributions; providers without a license add none.
+             * @example [
+             *       "CC0-1.0"
+             *     ]
+             */
+            licenses: string[];
+            /**
+             * @description Projected distinct standards of the non-retired distributions.
+             * @example [
+             *       "opendatahub-timeseries"
+             *     ]
+             */
+            standards: components["schemas"]["StandardName"][];
+            /**
+             * @description Projected distinct media types of the non-retired distributions.
+             * @example [
+             *       "application/json"
+             *     ]
+             */
+            mediaTypes: string[];
+            /**
+             * @description Projected distinct natures of the non-retired distributions.
+             * @example [
+             *       "static",
+             *       "realtime"
+             *     ]
+             */
+            natures: components["schemas"]["Nature"][];
+            /**
+             * @description Projected; true if any provider of a non-retired distribution is closed.
+             * @example false
+             */
+            closed: boolean;
+            /**
+             * @description Projected; the most alive lifecycle among the non-retired distributions (`supported`, then `beta`, then `deprecated`). Absent while the dataset has no non-retired distribution or has not been projected yet.
+             * @example supported
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"];
+            /**
+             * @description Projected distinct series names carried by the non-retired distributions, as in `GET /v1/timeseries`; absent when none carries any.
+             * @example [
+             *       "free",
+             *       "occupied"
+             *     ]
+             */
+            timeseries?: components["schemas"]["TimeseriesName"][];
+            /**
+             * @description Projected union of the distributions' bounding boxes; absent without geometry.
+             * @example [
+             *       11.13,
+             *       46.48,
+             *       11.37,
+             *       46.68
+             *     ]
+             */
+            bbox?: components["schemas"]["BBox"];
+            /**
+             * @description Projected union of the distributions' temporal coverage; the end is open while a supported non-archive distribution exists. Absent when no distribution has one.
+             * @example {
+             *       "start": "2014-03-01T00:00:00Z"
+             *     }
+             */
+            temporal?: components["schemas"]["Temporal"];
+            /**
+             * Format: date-time
+             * @description Projected; the latest `modified` among the distributions.
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * @description Projected; the dataset's own map merging the geometry of its non-retired, non-realtime distributions. The `bbox` stays the queryable extent; this is for drawing.
+             * @example {
+             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
+             *       "layers": [
+             *         "points"
+             *       ],
+             *       "minzoom": 6,
+             *       "maxzoom": 18
+             *     }
+             */
+            preview?: components["schemas"]["Preview"];
+            /**
+             * @description Summaries of every distribution of the dataset, retired ones included, ordered by id.
+             * @example [
+             *       {
+             *         "id": "parking-stations.inventory",
+             *         "datasetId": "parking-stations",
+             *         "title": {
+             *           "en": "Parking stations, inventory"
+             *         },
+             *         "standard": {
+             *           "name": "opendatahub-timeseries",
+             *           "version": "v2",
+             *           "entity": "ParkingStation"
+             *         },
+             *         "mediaType": "application/json",
+             *         "nature": "static",
+             *         "lifecycle": "supported",
+             *         "closed": false,
+             *         "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+             *         "health": "reachable"
+             *       }
+             *     ]
+             */
+            distributions: components["schemas"]["DistributionSummary"][];
+            /**
+             * @description Summaries of the data services that serve this dataset.
+             * @example [
+             *       {
+             *         "id": "opendatahub-timeseries-api",
+             *         "title": {
+             *           "en": "Open Data Hub timeseries API"
+             *         },
+             *         "endpointURL": "https://mobility.api.opendatahub.com/v2"
+             *       }
+             *     ]
+             */
+            dataServices: components["schemas"]["DataServiceSummary"][];
+        };
+        /** @description A dataset in a search result. */
+        DatasetSummary: {
+            /**
+             * @description Dataset id.
+             * @example parking-stations
+             */
+            id: components["schemas"]["DatasetId"];
+            /**
+             * @description Title and description per language.
+             * @example {
+             *       "en": {
+             *         "title": "Parking stations",
+             *         "description": "Parking facilities in South Tyrol with their capacity and occupancy."
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en",
+             *       "it",
+             *       "de"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * @description The dataset's categories; a dataset written before categories existed reads an empty list until it is rewritten.
+             * @example [
+             *       "mobility"
+             *     ]
+             */
+            categories: components["schemas"]["Category"][];
+            /**
+             * @description Tags.
+             * @example [
+             *       "parking"
+             *     ]
+             */
+            tags: components["schemas"]["Tag"][];
+            /**
+             * @description Projected distinct provider names.
+             * @example [
+             *       "Municipality of Bolzano"
+             *     ]
+             */
+            owners: string[];
+            /**
+             * @description Projected distinct licenses of the providers.
+             * @example [
+             *       "CC0-1.0"
+             *     ]
+             */
+            licenses: string[];
+            /**
+             * @description Projected distinct standards.
+             * @example [
+             *       "opendatahub-timeseries"
+             *     ]
+             */
+            standards: components["schemas"]["StandardName"][];
+            /**
+             * @description Projected distinct natures.
+             * @example [
+             *       "static",
+             *       "realtime"
+             *     ]
+             */
+            natures: components["schemas"]["Nature"][];
+            /**
+             * @description Projected; true if any provider of a non-retired distribution is closed.
+             * @example false
+             */
+            closed: boolean;
+            /**
+             * @description Projected; the most alive lifecycle among the non-retired distributions. Absent while the dataset has no non-retired distribution or has not been projected yet.
+             * @example supported
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"];
+            /**
+             * @description Number of the dataset's distributions that are not retired, read at request time.
+             * @example 2
+             */
+            distributionCount: number;
+            /**
+             * @description Projected bounding box; absent without geometry.
+             * @example [
+             *       11.13,
+             *       46.48,
+             *       11.37,
+             *       46.68
+             *     ]
+             */
+            bbox?: components["schemas"]["BBox"];
+            /**
+             * @description Projected temporal coverage; absent when none applies.
+             * @example {
+             *       "start": "2014-03-01T00:00:00Z"
+             *     }
+             */
+            temporal?: components["schemas"]["Temporal"];
+            /**
+             * Format: date-time
+             * @description Projected latest modification of any distribution.
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * @description Projected; the dataset's own map, so a map can list the datasets that have one without reading each. Absent when no distribution has geometry.
+             * @example {
+             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
+             *       "layers": [
+             *         "points"
+             *       ],
+             *       "minzoom": 6
+             *     }
+             */
+            preview?: components["schemas"]["Preview"];
+            /**
+             * Format: double
+             * @description Share of the search shape's H3 cells this dataset covers; present only for shape searches.
+             * @example 0.62
+             */
+            shapeCoverage?: number;
+        };
+        /** @description One value of a facet and how many datasets have it. */
+        FacetValue: {
+            /**
+             * @description The filter value to send back, e.g. a tag, a license or `true`.
+             * @example parking
+             */
+            value: string;
+            /**
+             * Format: int64
+             * @description Number of datasets with this value.
+             * @example 7
+             */
+            count: number;
+        };
+        /** @description Counts per filter value over the result set, each with every filter applied except its own; values with a count of zero are left out. */
+        Facets: {
+            /**
+             * @description Counts per category; a dataset counts in each of its categories.
+             * @example [
+             *       {
+             *         "value": "mobility",
+             *         "count": 4
+             *       }
+             *     ]
+             */
+            category: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per tag.
+             * @example [
+             *       {
+             *         "value": "tourism",
+             *         "count": 1
+             *       }
+             *     ]
+             */
+            tag: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per license.
+             * @example [
+             *       {
+             *         "value": "CC0-1.0",
+             *         "count": 6
+             *       }
+             *     ]
+             */
+            license: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per provider name.
+             * @example [
+             *       {
+             *         "value": "Municipality of Bolzano",
+             *         "count": 2
+             *       }
+             *     ]
+             */
+            owner: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per standard.
+             * @example [
+             *       {
+             *         "value": "gtfs",
+             *         "count": 2
+             *       }
+             *     ]
+             */
+            standard: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per media type.
+             * @example [
+             *       {
+             *         "value": "application/json",
+             *         "count": 6
+             *       }
+             *     ]
+             */
+            mediaType: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per nature.
+             * @example [
+             *       {
+             *         "value": "realtime",
+             *         "count": 5
+             *       }
+             *     ]
+             */
+            nature: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts for `true` and `false`.
+             * @example [
+             *       {
+             *         "value": "false",
+             *         "count": 6
+             *       },
+             *       {
+             *         "value": "true",
+             *         "count": 1
+             *       }
+             *     ]
+             */
+            closed: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per dataset lifecycle; datasets without one are not counted.
+             * @example [
+             *       {
+             *         "value": "supported",
+             *         "count": 5
+             *       },
+             *       {
+             *         "value": "beta",
+             *         "count": 1
+             *       }
+             *     ]
+             */
+            lifecycle: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts for `true` (has a bounding box) and `false`.
+             * @example [
+             *       {
+             *         "value": "true",
+             *         "count": 5
+             *       },
+             *       {
+             *         "value": "false",
+             *         "count": 2
+             *       }
+             *     ]
+             */
+            geospatial: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per series name.
+             * @example [
+             *       {
+             *         "value": "free",
+             *         "count": 2
+             *       },
+             *       {
+             *         "value": "occupied",
+             *         "count": 2
+             *       }
+             *     ]
+             */
+            timeseries: components["schemas"]["FacetValue"][];
+        };
+        /** @description One page of a dataset search. */
+        DatasetPage: {
+            /**
+             * @description The datasets of this page, in result order.
+             * @example [
+             *       {
+             *         "id": "parking-stations",
+             *         "detail": {
+             *           "en": {
+             *             "title": "Parking stations"
+             *           }
+             *         },
+             *         "hasLanguage": [
+             *           "en"
+             *         ],
+             *         "categories": [
+             *           "mobility"
+             *         ],
+             *         "tags": [
+             *           "parking"
+             *         ],
+             *         "owners": [
+             *           "Municipality of Bolzano"
+             *         ],
+             *         "licenses": [
+             *           "CC0-1.0"
+             *         ],
+             *         "standards": [
+             *           "opendatahub-timeseries"
+             *         ],
+             *         "natures": [
+             *           "static",
+             *           "realtime"
+             *         ],
+             *         "closed": false,
+             *         "lifecycle": "supported",
+             *         "distributionCount": 2
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["DatasetSummary"][];
+            /**
+             * @description Facet counts of the whole result set, not only this page.
+             * @example {
+             *       "category": [],
+             *       "tag": [],
+             *       "license": [
+             *         {
+             *           "value": "CC0-1.0",
+             *           "count": 6
+             *         }
+             *       ],
+             *       "owner": [],
+             *       "standard": [],
+             *       "mediaType": [],
+             *       "nature": [],
+             *       "closed": [],
+             *       "lifecycle": [],
+             *       "geospatial": [],
+             *       "timeseries": []
+             *     }
+             */
+            facets: components["schemas"]["Facets"];
+            /**
+             * Format: int64
+             * @description Number of datasets matching the filters.
+             * @example 7
+             */
+            total: number;
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+             */
+            nextCursor?: string;
+        };
+        /** @description Search filters as a body; every filter is optional and has the meaning of its `GET /v1/datasets` parameter. */
+        SearchRequest: {
+            /**
+             * @description Free text over title, description and tags.
+             * @example parking
+             */
+            q?: string;
+            /**
+             * @description Result order, as the `sort` parameter of `GET /v1/datasets`; `relevance` when absent.
+             * @example modified
+             */
+            sort?: components["schemas"]["SearchSort"];
+            /**
+             * @description Language of the title `sort` `title` orders by; `en` when absent.
+             * @example it
+             */
+            lang?: components["schemas"]["Language"];
+            /**
+             * @description Categories, any of them.
+             * @example [
+             *       "mobility"
+             *     ]
+             */
+            category?: components["schemas"]["Category"][];
+            /**
+             * @description Tags, any of them.
+             * @example [
+             *       "parking"
+             *     ]
+             */
+            tag?: components["schemas"]["Tag"][];
+            /**
+             * @description Licenses, any of them.
+             * @example [
+             *       "CC0-1.0"
+             *     ]
+             */
+            license?: string[];
+            /**
+             * @description Provider names, any of them.
+             * @example [
+             *       "Municipality of Bolzano"
+             *     ]
+             */
+            owner?: string[];
+            /**
+             * @description Standards, any of them.
+             * @example [
+             *       "opendatahub-timeseries"
+             *     ]
+             */
+            standard?: components["schemas"]["StandardName"][];
+            /**
+             * @description Media types, any of them.
+             * @example [
+             *       "application/json"
+             *     ]
+             */
+            mediaType?: string[];
+            /**
+             * @description Natures, any of them.
+             * @example [
+             *       "realtime"
+             *     ]
+             */
+            nature?: components["schemas"]["Nature"][];
+            /**
+             * @description Open providers only (`false`) or with a closed provider (`true`).
+             * @example false
+             */
+            closed?: boolean;
+            /**
+             * @description Dataset lifecycles, any of them.
+             * @example [
+             *       "supported",
+             *       "beta"
+             *     ]
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"][];
+            /**
+             * @description Datasets with a bounding box (`true`) or without (`false`).
+             * @example true
+             */
+            geospatial?: boolean;
+            /**
+             * @description Series names, any of them.
+             * @example [
+             *       "free"
+             *     ]
+             */
+            timeseries?: components["schemas"]["TimeseriesName"][];
+            /**
+             * @description Bounding box the dataset's bounding box must intersect.
+             * @example [
+             *       11.3,
+             *       46.47,
+             *       11.38,
+             *       46.52
+             *     ]
+             */
+            bbox?: components["schemas"]["BBox"];
+            /**
+             * @description Interval the dataset's temporal coverage must overlap.
+             * @example 2025-01-01/..
+             */
+            temporal?: components["schemas"]["TemporalInterval"];
+            /**
+             * @description Drawn area; only datasets with geometry inside it match, ranked by the share they cover.
+             * @example {
+             *       "type": "Polygon",
+             *       "coordinates": [
+             *         [
+             *           [
+             *             11.3,
+             *             46.47
+             *           ],
+             *           [
+             *             11.38,
+             *             46.47
+             *           ],
+             *           [
+             *             11.38,
+             *             46.52
+             *           ],
+             *           [
+             *             11.3,
+             *             46.52
+             *           ],
+             *           [
+             *             11.3,
+             *             46.47
+             *           ]
+             *         ]
+             *       ]
+             *     }
+             */
+            shape?: components["schemas"]["Area"];
+            /**
+             * @description Maximum number of datasets in one page; 50 when absent.
+             * @example 20
+             */
+            limit?: number;
+            /**
+             * @description Cursor from the previous page; only valid with the same filters, shape, `sort` and `lang`.
+             * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+             */
+            cursor?: string;
+        };
+        /**
+         * @description Result of the latest probe: `reachable` answered with a 2xx or 3xx status, `unreachable` did not, `unknown` has not been probed yet.
+         * @example reachable
+         * @enum {string}
+         */
+        Health: "reachable" | "unreachable" | "unknown";
+        /**
+         * @description One organisation whose data a distribution returns, with the terms its data comes under. The dataset projects the union of its distributions' providers.
+         * @example {
+         *       "name": "Municipality of Merano",
+         *       "technicalProvider": "NOI Techpark",
+         *       "closed": true,
+         *       "accessRequest": "mailto:help@opendatahub.com"
+         *     }
+         */
+        Provider: {
+            /**
+             * @description Organisation that owns and publishes the data.
+             * @example Municipality of Bolzano
+             */
+            name: string;
+            /**
+             * @description Operator that runs the serving infrastructure, when different from the provider.
+             * @example NOI Techpark
+             */
+            technicalProvider?: string;
+            /**
+             * @description SPDX license id or license URI of this provider's data; absent when there is none.
+             * @example CC0-1.0
+             */
+            license?: string;
+            /**
+             * @description True when this provider's data is restricted and needs access to be granted.
+             * @example false
+             */
+            closed: boolean;
+            /**
+             * Format: uri
+             * @description Where to ask for access to closed data, an `https` page or a `mailto` address; the frontend renders it as the request-access action.
+             * @example mailto:help@opendatahub.com
+             */
+            accessRequest?: string;
+        };
+        /** @description A distribution as embedded in its dataset. */
+        DistributionSummary: {
+            /**
+             * @description Distribution id.
+             * @example parking-stations.inventory
+             */
+            id: components["schemas"]["DistributionId"];
+            /**
+             * @description The dataset the distribution belongs to, for grouping a list by dataset.
+             * @example parking-stations
+             */
+            datasetId: components["schemas"]["DatasetId"];
+            /**
+             * @description Title per language, from the distribution's `detail`.
+             * @example {
+             *       "en": "Parking stations, inventory"
+             *     }
+             */
+            title: components["schemas"]["LocalizedLabel"];
+            /**
+             * @description Format the distribution is served in.
+             * @example {
+             *       "name": "opendatahub-timeseries",
+             *       "version": "v2",
+             *       "entity": "ParkingStation"
+             *     }
+             */
+            standard: components["schemas"]["Standard"];
+            /**
+             * @description Declared media type.
+             * @example application/json
+             */
+            mediaType: string;
+            /**
+             * @description Nature.
+             * @example static
+             */
+            nature: components["schemas"]["Nature"];
+            /**
+             * @description Lifecycle.
+             * @example supported
+             */
+            lifecycle: components["schemas"]["Lifecycle"];
+            /**
+             * @description True when any provider of the distribution is closed; derived when the distribution is written.
+             * @example false
+             */
+            closed: boolean;
+            /**
+             * Format: uri
+             * @description The one URL to get the data from.
+             * @example https://mobility.api.opendatahub.com/v2/flat/ParkingStation
+             */
+            accessURL: string;
+            /**
+             * @description Result of the latest probe.
+             * @example reachable
+             */
+            health: components["schemas"]["Health"];
+            /**
+             * Format: date-time
+             * @description When the data last changed, as the distribution's `enhancement.modified` reads (the fetch slice, the archive slice for an archive). Absent until a first run observed it.
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * Format: uri
+             * @description Where to ask for access to this distribution's closed data: the `accessRequest` of the first closed provider, in the providers' order, that has one. Absent when no closed provider has one.
+             * @example mailto:help@opendatahub.com
+             */
+            accessRequest?: string;
+        };
+        /** @description The owned fields of a distribution, as written from the backoffice. A distribution is one endpoint, never a filtered cut of one by provider. */
+        DistributionInput: {
+            /**
+             * @description The dataset this distribution belongs to; must be the prefix of its id.
+             * @example parking-stations
+             */
+            datasetId: components["schemas"]["DatasetId"];
+            /**
+             * @description Title and description per language.
+             * @example {
+             *       "en": {
+             *         "title": "Parking stations, inventory"
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * @description Every organisation whose data the endpoint returns, with its license and access terms; names are unique within the list.
+             * @example [
+             *       {
+             *         "name": "Municipality of Bolzano",
+             *         "technicalProvider": "NOI Techpark",
+             *         "license": "CC0-1.0",
+             *         "closed": false
+             *       },
+             *       {
+             *         "name": "Municipality of Merano",
+             *         "technicalProvider": "NOI Techpark",
+             *         "license": "CC0-1.0",
+             *         "closed": false
+             *       }
+             *     ]
+             */
+            providers: components["schemas"]["Provider"][];
+            /**
+             * @description Format the distribution is served in.
+             * @example {
+             *       "name": "opendatahub-timeseries",
+             *       "version": "v2",
+             *       "entity": "ParkingStation"
+             *     }
+             */
+            standard: components["schemas"]["Standard"];
+            /**
+             * @description Media type of the response at `accessURL`.
+             * @example application/json
+             */
+            mediaType: string;
+            /**
+             * @description Nature.
+             * @example static
+             */
+            nature: components["schemas"]["Nature"];
+            /**
+             * @description Lifecycle.
+             * @example supported
+             */
+            lifecycle: components["schemas"]["Lifecycle"];
+            /**
+             * Format: uri
+             * @description The one URL a consumer uses to get the data: an API endpoint or a file location. The catalog never builds or parses upstream query syntax; a curated dataset's distribution may point at a filtered URL, registered as is.
+             * @example https://mobility.api.opendatahub.com/v2/flat/ParkingStation
+             */
+            accessURL: string;
+            /**
+             * @description The data service that serves `accessURL`.
+             * @example opendatahub-timeseries-api
+             */
+            accessService?: components["schemas"]["DataServiceId"];
+        };
+        /** @description The public derived fields of a distribution, merged over the pipelines' slices. Each field comes from the one pipeline that computes it for the distribution's format; facts are concatenated in pipeline order. Fields no pipeline computed are absent. */
+        PublicEnhancement: {
+            /**
+             * @description Bounding box of the distribution's geometry.
+             * @example [
+             *       11.31,
+             *       46.48,
+             *       11.37,
+             *       46.51
+             *     ]
+             */
+            bbox?: components["schemas"]["BBox"];
+            /**
+             * @description Temporal coverage, where it applies.
+             * @example {
+             *       "start": "2014-03-01T00:00:00Z"
+             *     }
+             */
+            temporal?: components["schemas"]["Temporal"];
+            /**
+             * Format: int64
+             * @description Number of records in the last analysed source version.
+             * @example 32
+             */
+            recordCount?: number;
+            /**
+             * Format: date-time
+             * @description When the source's content hash last changed (`dct:modified`).
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * @description Facts of the format; empty when none were computed.
+             * @example [
+             *       {
+             *         "key": "stations",
+             *         "label": {
+             *           "en": "Stations"
+             *         },
+             *         "value": 32
+             *       }
+             *     ]
+             */
+            facts: components["schemas"]["Fact"][];
+            /**
+             * @description Vector tiles of the geometry; absent for realtime distributions.
+             * @example {
+             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *       "layers": [
+             *         "stations"
+             *       ],
+             *       "minzoom": 8,
+             *       "maxzoom": 18
+             *     }
+             */
+            preview?: components["schemas"]["Preview"];
+            /**
+             * @description Series the distribution carries, one item per name and period, written by the `timeseries` pipeline; absent for other formats.
+             * @example [
+             *       {
+             *         "name": "free",
+             *         "unit": "",
+             *         "description": "Free parking spaces",
+             *         "type": "Instantaneous",
+             *         "period": 300
+             *       }
+             *     ]
+             */
+            timeseries?: components["schemas"]["TimeseriesObservation"][];
+        };
+        /** @description A distribution as read: its owned fields, the public part of its enhancement and its latest probe. */
+        Distribution: {
+            /**
+             * @description Distribution id.
+             * @example parking-stations.inventory
+             */
+            id: components["schemas"]["DistributionId"];
+            /**
+             * @description The dataset it belongs to.
+             * @example parking-stations
+             */
+            datasetId: components["schemas"]["DatasetId"];
+            /**
+             * @description Title and description per language.
+             * @example {
+             *       "en": {
+             *         "title": "Parking stations, inventory"
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * @description Every organisation whose data the endpoint returns, with its license and access terms; ordered as written.
+             * @example [
+             *       {
+             *         "name": "Municipality of Bolzano",
+             *         "technicalProvider": "NOI Techpark",
+             *         "license": "CC0-1.0",
+             *         "closed": false
+             *       },
+             *       {
+             *         "name": "Municipality of Merano",
+             *         "technicalProvider": "NOI Techpark",
+             *         "license": "CC0-1.0",
+             *         "closed": false
+             *       }
+             *     ]
+             */
+            providers: components["schemas"]["Provider"][];
+            /**
+             * @description Format the distribution is served in.
+             * @example {
+             *       "name": "opendatahub-timeseries",
+             *       "version": "v2",
+             *       "entity": "ParkingStation"
+             *     }
+             */
+            standard: components["schemas"]["Standard"];
+            /**
+             * @description Declared media type of the response at `accessURL`.
+             * @example application/json
+             */
+            mediaType: string;
+            /**
+             * @description Nature.
+             * @example static
+             */
+            nature: components["schemas"]["Nature"];
+            /**
+             * @description Lifecycle.
+             * @example supported
+             */
+            lifecycle: components["schemas"]["Lifecycle"];
+            /**
+             * Format: uri
+             * @description The one URL to get the data from, an API endpoint or a file; send the `mediaType` as `Accept`.
+             * @example https://mobility.api.opendatahub.com/v2/flat/ParkingStation
+             */
+            accessURL: string;
+            /**
+             * @description The data service that serves `accessURL`.
+             * @example opendatahub-timeseries-api
+             */
+            accessService?: components["schemas"]["DataServiceId"];
+            /**
+             * @description Public derived fields.
+             * @example {
+             *       "recordCount": 32,
+             *       "facts": []
+             *     }
+             */
+            enhancement: components["schemas"]["PublicEnhancement"];
+            /**
+             * @description Result of the latest probe.
+             * @example reachable
+             */
+            health: components["schemas"]["Health"];
+            /**
+             * @description The latest probe, reduced to a status line; absent before the first one.
+             * @example {
+             *       "at": "2026-11-20T08:15:02Z",
+             *       "statusCode": 200,
+             *       "latencyMs": 184
+             *     }
+             */
+            latestProbe?: components["schemas"]["PublicProbe"];
+            /**
+             * Format: date-time
+             * @description Derived from the probe history: when the source stopped answering, the `at` of the earliest probe in the current unbroken run of unreachable probes. Absent when the latest probe is reachable or there is none. Probe history is pruned to the most recent probes, so when every retained probe is unreachable this is the oldest retained one and the outage began no later than then.
+             * @example 2026-11-22T14:05:00Z
+             */
+            unreachableSince?: string;
+        };
+        /** @description One page of distribution summaries. */
+        DistributionPage: {
+            /**
+             * @description Distributions of this page, ordered by id.
+             * @example [
+             *       {
+             *         "id": "parking-stations.inventory",
+             *         "datasetId": "parking-stations",
+             *         "title": {
+             *           "en": "Parking stations, inventory"
+             *         },
+             *         "standard": {
+             *           "name": "opendatahub-timeseries",
+             *           "version": "v2",
+             *           "entity": "ParkingStation"
+             *         },
+             *         "mediaType": "application/json",
+             *         "nature": "static",
+             *         "lifecycle": "supported",
+             *         "closed": false,
+             *         "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+             *         "health": "reachable"
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["DistributionSummary"][];
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkifQ
+             */
+            nextCursor?: string;
+        };
+        /**
+         * @description JSON type observed for a field; `mixed` when records disagree. Null values count as empty, not as a type.
+         * @example string
+         * @enum {string}
+         */
+        SchemaFieldType: "string" | "number" | "integer" | "boolean" | "object" | "array" | "mixed";
+        /** @description One of the most frequent values of a field. */
+        TopValue: {
+            /**
+             * @description The value.
+             * @example Bolzano
+             */
+            value: string | number | boolean;
+            /**
+             * Format: int64
+             * @description Number of records with this value.
+             * @example 2134
+             */
+            count: number;
+        };
+        /** @description One field of the tree, with its statistics over the analysed source version. */
+        SchemaField: {
+            /**
+             * @description Dotted path from the record root; array elements are marked `[]`.
+             * @example Detail.de.Title
+             */
+            path: string;
+            /**
+             * @description Observed JSON type.
+             * @example string
+             */
+            type: components["schemas"]["SchemaFieldType"];
+            /**
+             * @description Description copied from the source's OpenAPI document; absent when it has none.
+             * @example Title of the record in German.
+             */
+            description?: string;
+            /**
+             * Format: double
+             * @description Percentage of records where the field is present and not empty.
+             * @example 98.7
+             */
+            fillPercentage: number;
+            /**
+             * Format: int64
+             * @description Number of distinct non-empty values.
+             * @example 45210
+             */
+            distinctCount: number;
+            /**
+             * @description The most frequent values, most frequent first, at most `topValuesLimit` (100); empty for objects and arrays.
+             * @example [
+             *       {
+             *         "value": "Bolzano",
+             *         "count": 2134
+             *       }
+             *     ]
+             */
+            topValues: components["schemas"]["TopValue"][];
+            /**
+             * @description Nested fields of an object or of the elements of an array.
+             * @example []
+             */
+            children?: components["schemas"]["SchemaField"][];
+        };
+        /** @description Field tree of a distribution whose format has no spec. */
+        DistributionSchema: {
+            /**
+             * @description The distribution.
+             * @example activities-and-pois.lts
+             */
+            distributionId: components["schemas"]["DistributionId"];
+            /**
+             * @description Maximum number of top values per field.
+             * @example 100
+             * @enum {integer}
+             */
+            topValuesLimit: 100;
+            /**
+             * Format: int64
+             * @description Number of records the statistics were computed over.
+             * @example 46012
+             */
+            recordCount: number;
+            /**
+             * @description Top-level fields of a record, ordered by path.
+             * @example [
+             *       {
+             *         "path": "Detail.de.Title",
+             *         "type": "string",
+             *         "description": "Title of the record in German.",
+             *         "fillPercentage": 98.7,
+             *         "distinctCount": 45210,
+             *         "topValues": [
+             *           {
+             *             "value": "Parkplatz",
+             *             "count": 212
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            fields: components["schemas"]["SchemaField"][];
+        };
+        /** @description A field tree as written by a pipeline. */
+        DistributionSchemaInput: {
+            /**
+             * @description The run that computed the tree.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+            /**
+             * @description The pipeline that computed the tree; `timeseries` or `content`.
+             * @example content
+             */
+            pipeline: components["schemas"]["PipelineName"];
+            /**
+             * @description The source version analysed.
+             * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
+             */
+            sourceVersion: components["schemas"]["SourceVersion"];
+            /**
+             * Format: int64
+             * @description Number of records analysed.
+             * @example 46012
+             */
+            recordCount: number;
+            /**
+             * @description Top-level fields of a record.
+             * @example [
+             *       {
+             *         "path": "Detail.de.Title",
+             *         "type": "string",
+             *         "description": "Title of the record in German.",
+             *         "fillPercentage": 98.7,
+             *         "distinctCount": 45210,
+             *         "topValues": [
+             *           {
+             *             "value": "Parkplatz",
+             *             "count": 212
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            fields: components["schemas"]["SchemaField"][];
+        };
+        /** @description Rate limit the source announced in its response headers. */
+        RateLimit: {
+            /**
+             * Format: int64
+             * @description Requests allowed per window.
+             * @example 1000
+             */
+            limit?: number;
+            /**
+             * Format: int64
+             * @description Requests left in the current window.
+             * @example 997
+             */
+            remaining?: number;
+            /**
+             * Format: date-time
+             * @description When the window resets.
+             * @example 2026-11-20T09:00:00Z
+             */
+            resetAt?: string;
+        };
+        /** @description A probe result as written by the probe pipeline. */
+        ProbeInput: {
+            /**
+             * @description The run that probed.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+            /**
+             * Format: date-time
+             * @description When the request was sent.
+             * @example 2026-11-20T08:15:02Z
+             */
+            at: string;
+            /**
+             * @description HTTP status of the response; absent when no response arrived.
+             * @example 200
+             */
+            statusCode?: number;
+            /**
+             * @description Time to the first response byte, or until the request gave up.
+             * @example 184
+             */
+            latencyMs: number;
+            /**
+             * @description True when the source asked for authentication (401, 403 or `WWW-Authenticate`).
+             * @example false
+             */
+            authDetected: boolean;
+            /**
+             * @description Announced rate limit, when the source sends one.
+             * @example {
+             *       "limit": 1000,
+             *       "remaining": 997,
+             *       "resetAt": "2026-11-20T09:00:00Z"
+             *     }
+             */
+            rateLimit?: components["schemas"]["RateLimit"];
+            /**
+             * @description Why no usable response arrived (timeout, DNS, TLS).
+             * @example dial tcp: i/o timeout
+             */
+            error?: string;
+        };
+        /** @description The latest reachability probe as the public page shows it. Authentication, rate limit and history are operator data on the admin probes endpoint. */
+        PublicProbe: {
+            /**
+             * Format: date-time
+             * @description When the request was sent.
+             * @example 2026-11-20T08:15:02Z
+             */
+            at: string;
+            /**
+             * @description HTTP status; absent when no response arrived.
+             * @example 200
+             */
+            statusCode?: number;
+            /**
+             * @description Time to the first response byte, or until the request gave up.
+             * @example 184
+             */
+            latencyMs: number;
+            /**
+             * @description Why no usable response arrived.
+             * @example dial tcp: i/o timeout
+             */
+            error?: string;
+        };
+        /** @description One reachability probe. */
+        Probe: {
+            /**
+             * Format: date-time
+             * @description When the request was sent.
+             * @example 2026-11-20T08:15:02Z
+             */
+            at: string;
+            /**
+             * @description HTTP status; absent when no response arrived.
+             * @example 200
+             */
+            statusCode?: number;
+            /**
+             * @description Time to the first response byte, or until the request gave up.
+             * @example 184
+             */
+            latencyMs: number;
+            /**
+             * @description True when the source asked for authentication.
+             * @example false
+             */
+            authDetected: boolean;
+            /**
+             * @description Announced rate limit, when the source sends one.
+             * @example {
+             *       "limit": 1000,
+             *       "remaining": 997
+             *     }
+             */
+            rateLimit?: components["schemas"]["RateLimit"];
+            /**
+             * @description Why no usable response arrived.
+             * @example dial tcp: i/o timeout
+             */
+            error?: string;
+        };
+        /** @description Recent probes, newest first. */
+        ProbeList: {
+            /**
+             * @description The probes.
+             * @example [
+             *       {
+             *         "at": "2026-11-20T08:15:02Z",
+             *         "statusCode": 200,
+             *         "latencyMs": 184,
+             *         "authDetected": false,
+             *         "rateLimit": {
+             *           "limit": 1000,
+             *           "remaining": 997,
+             *           "resetAt": "2026-11-20T09:00:00Z"
+             *         }
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["Probe"][];
+        };
+        /** @description One file of an archive distribution. */
+        Part: {
+            /**
+             * @description Stable key of the part within the archive.
+             * @example 2019/2019-06.json.gz
+             */
+            key: string;
+            /**
+             * @description Days the part covers.
+             * @example {
+             *       "from": "2019-06-01",
+             *       "to": "2019-06-30"
+             *     }
+             */
+            period: components["schemas"]["DateRange"];
+            /**
+             * Format: int64
+             * @description Size in bytes.
+             * @example 1843201
+             */
+            size: number;
+            /**
+             * @description SHA-256 of the file, lowercase hexadecimal.
+             * @example 3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b
+             */
+            sha256: string;
+            /**
+             * Format: uri
+             * @description Where to download the file.
+             * @example https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz
+             */
+            downloadURL: string;
+        };
+        /** @description One page of archive parts. */
+        PartPage: {
+            /**
+             * @description Parts ordered by period start.
+             * @example [
+             *       {
+             *         "key": "2019/2019-06.json.gz",
+             *         "period": {
+             *           "from": "2019-06-01",
+             *           "to": "2019-06-30"
+             *         },
+             *         "size": 1843201,
+             *         "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+             *         "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["Part"][];
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJrZXkiOiIyMDE5LzIwMTktMDYuanNvbi5neiJ9
+             */
+            nextCursor?: string;
+        };
+        /** @description The complete list of parts as listed by the archive pipeline. */
+        PartsInput: {
+            /**
+             * @description The run that listed the archive.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+            /**
+             * @description Every part; parts not listed are removed.
+             * @example [
+             *       {
+             *         "key": "2019/2019-06.json.gz",
+             *         "period": {
+             *           "from": "2019-06-01",
+             *           "to": "2019-06-30"
+             *         },
+             *         "size": 1843201,
+             *         "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+             *         "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
+             *       }
+             *     ]
+             */
+            parts: components["schemas"]["Part"][];
+        };
+        /** @description One pipeline's slice of a distribution's enhancement, as written by that pipeline. */
+        EnhancementInput: {
+            /**
+             * @description The run that computed the slice.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+            /**
+             * @description Version of the pipeline code.
+             * @example 1.4.0
+             */
+            pipelineVersion: string;
+            /**
+             * @description The source version analysed; absent for pipelines that read no snapshot.
+             * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
+             */
+            sourceVersion?: components["schemas"]["SourceVersion"];
+            /**
+             * @description Outcome of the run.
+             * @example ok
+             */
+            status: components["schemas"]["EnhancementStatus"];
+            /**
+             * @description What went wrong; required when `status` is `partial` or `failed`.
+             * @example stops.txt: 3 stops without coordinates skipped
+             */
+            error?: string;
+            /**
+             * @description Bounding box of the geometry.
+             * @example [
+             *       11.31,
+             *       46.48,
+             *       11.37,
+             *       46.51
+             *     ]
+             */
+            bbox?: components["schemas"]["BBox"];
+            /**
+             * @description Simplified hull of the geometry, for search and the dataset map.
+             * @example {
+             *       "type": "Polygon",
+             *       "coordinates": [
+             *         [
+             *           [
+             *             11.31,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.51
+             *           ],
+             *           [
+             *             11.31,
+             *             46.51
+             *           ],
+             *           [
+             *             11.31,
+             *             46.48
+             *           ]
+             *         ]
+             *       ]
+             *     }
+             */
+            hull?: components["schemas"]["Area"];
+            /**
+             * @description H3 cells of the geometry, for shape search.
+             * @example {
+             *       "r7": [
+             *         "871f8a2f4ffffff"
+             *       ],
+             *       "r5": [
+             *         "851f8a2bfffffff"
+             *       ]
+             *     }
+             */
+            h3?: components["schemas"]["H3Cells"];
+            /**
+             * @description Temporal coverage, where it applies.
+             * @example {
+             *       "start": "2025-12-14T00:00:00Z",
+             *       "end": "2026-12-12T23:59:59Z"
+             *     }
+             */
+            temporal?: components["schemas"]["Temporal"];
+            /**
+             * Format: int64
+             * @description Number of records.
+             * @example 32
+             */
+            recordCount?: number;
+            /**
+             * Format: date-time
+             * @description When the content hash last changed; written by the fetch pipeline.
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * @description Facts of the format computed by this pipeline; may be empty.
+             * @example [
+             *       {
+             *         "key": "stations",
+             *         "label": {
+             *           "en": "Stations"
+             *         },
+             *         "value": 32
+             *       }
+             *     ]
+             */
+            facts: components["schemas"]["Fact"][];
+            /**
+             * @description Vector tiles, written only after geo-api loaded the layer; never for realtime.
+             * @example {
+             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *       "layers": [
+             *         "stations"
+             *       ],
+             *       "minzoom": 8,
+             *       "maxzoom": 18
+             *     }
+             */
+            preview?: components["schemas"]["Preview"];
+            /**
+             * @description Series the distribution carries, one item per name and period, written only by the `timeseries` pipeline.
+             * @example [
+             *       {
+             *         "name": "free",
+             *         "unit": "",
+             *         "description": "Free parking spaces",
+             *         "type": "Instantaneous",
+             *         "period": 300
+             *       }
+             *     ]
+             */
+            timeseries?: components["schemas"]["TimeseriesObservation"][];
+        };
+        /** @description One pipeline's slice as stored, with its operator fields. Admin only. */
+        EnhancementSlice: {
+            /**
+             * @description The distribution the slice describes.
+             * @example parking-stations.inventory
+             */
+            distributionId: components["schemas"]["DistributionId"];
+            /**
+             * @description The pipeline that owns the slice.
+             * @example timeseries
+             */
+            pipeline: components["schemas"]["PipelineName"];
+            /**
+             * @description The run that wrote it.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+            /**
+             * @description Version of the pipeline code.
+             * @example 1.4.0
+             */
+            pipelineVersion: string;
+            /**
+             * @description The source version analysed.
+             * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
+             */
+            sourceVersion?: components["schemas"]["SourceVersion"];
+            /**
+             * @description Outcome of the run.
+             * @example ok
+             */
+            status: components["schemas"]["EnhancementStatus"];
+            /**
+             * @description What went wrong, for `partial` and `failed`.
+             * @example stops.txt: 3 stops without coordinates skipped
+             */
+            error?: string;
+            /**
+             * Format: date-time
+             * @description When the slice was written.
+             * @example 2026-11-20T08:16:40Z
+             */
+            enhancedAt: string;
+            /**
+             * @description Bounding box.
+             * @example [
+             *       11.31,
+             *       46.48,
+             *       11.37,
+             *       46.51
+             *     ]
+             */
+            bbox?: components["schemas"]["BBox"];
+            /**
+             * @description Simplified hull.
+             * @example {
+             *       "type": "Polygon",
+             *       "coordinates": [
+             *         [
+             *           [
+             *             11.31,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.51
+             *           ],
+             *           [
+             *             11.31,
+             *             46.51
+             *           ],
+             *           [
+             *             11.31,
+             *             46.48
+             *           ]
+             *         ]
+             *       ]
+             *     }
+             */
+            hull?: components["schemas"]["Area"];
+            /**
+             * @description H3 cells.
+             * @example {
+             *       "r7": [
+             *         "871f8a2f4ffffff"
+             *       ],
+             *       "r5": [
+             *         "851f8a2bfffffff"
+             *       ]
+             *     }
+             */
+            h3?: components["schemas"]["H3Cells"];
+            /**
+             * @description Temporal coverage.
+             * @example {
+             *       "start": "2014-03-01T00:00:00Z"
+             *     }
+             */
+            temporal?: components["schemas"]["Temporal"];
+            /**
+             * Format: int64
+             * @description Number of records.
+             * @example 32
+             */
+            recordCount?: number;
+            /**
+             * Format: date-time
+             * @description When the content hash last changed.
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * @description Facts computed by this pipeline.
+             * @example [
+             *       {
+             *         "key": "stations",
+             *         "label": {
+             *           "en": "Stations"
+             *         },
+             *         "value": 32
+             *       }
+             *     ]
+             */
+            facts: components["schemas"]["Fact"][];
+            /**
+             * @description Vector tiles.
+             * @example {
+             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *       "layers": [
+             *         "stations"
+             *       ],
+             *       "minzoom": 8,
+             *       "maxzoom": 18
+             *     }
+             */
+            preview?: components["schemas"]["Preview"];
+            /**
+             * @description Series the distribution carries, one item per name and period, in `timeseries` slices only.
+             * @example [
+             *       {
+             *         "name": "free",
+             *         "unit": "",
+             *         "description": "Free parking spaces",
+             *         "type": "Instantaneous",
+             *         "period": 300
+             *       }
+             *     ]
+             */
+            timeseries?: components["schemas"]["TimeseriesObservation"][];
+        };
+        /** @description Every slice of a distribution's enhancement. */
+        EnhancementSliceList: {
+            /**
+             * @description Slices ordered by pipeline name; empty before the first analysis.
+             * @example [
+             *       {
+             *         "distributionId": "parking-stations.inventory",
+             *         "pipeline": "timeseries",
+             *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *         "pipelineVersion": "1.4.0",
+             *         "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
+             *         "status": "ok",
+             *         "enhancedAt": "2026-11-20T08:16:40Z",
+             *         "bbox": [
+             *           11.31,
+             *           46.48,
+             *           11.37,
+             *           46.51
+             *         ],
+             *         "hull": {
+             *           "type": "Polygon",
+             *           "coordinates": [
+             *             [
+             *               [
+             *                 11.31,
+             *                 46.48
+             *               ],
+             *               [
+             *                 11.37,
+             *                 46.48
+             *               ],
+             *               [
+             *                 11.37,
+             *                 46.51
+             *               ],
+             *               [
+             *                 11.31,
+             *                 46.51
+             *               ],
+             *               [
+             *                 11.31,
+             *                 46.48
+             *               ]
+             *             ]
+             *           ]
+             *         },
+             *         "h3": {
+             *           "r7": [
+             *             "871f8a2f4ffffff",
+             *             "871f8a2f6ffffff"
+             *           ],
+             *           "r5": [
+             *             "851f8a2bfffffff"
+             *           ]
+             *         },
+             *         "recordCount": 32,
+             *         "facts": [
+             *           {
+             *             "key": "stations",
+             *             "label": {
+             *               "en": "Stations"
+             *             },
+             *             "value": 32
+             *           }
+             *         ],
+             *         "preview": {
+             *           "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *           "layers": [
+             *             "stations"
+             *           ],
+             *           "minzoom": 8,
+             *           "maxzoom": 18
+             *         }
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["EnhancementSlice"][];
+        };
+        /** @description One page of one pipeline's slices across distributions. */
+        EnhancementSlicePage: {
+            /**
+             * @description Slices ordered by distribution id.
+             * @example [
+             *       {
+             *         "distributionId": "parking-stations.inventory",
+             *         "pipeline": "timeseries",
+             *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *         "pipelineVersion": "1.4.0",
+             *         "status": "ok",
+             *         "enhancedAt": "2026-11-20T08:16:40Z",
+             *         "facts": [],
+             *         "timeseries": [
+             *           {
+             *             "name": "free",
+             *             "unit": "",
+             *             "type": "Instantaneous",
+             *             "period": 300
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["EnhancementSlice"][];
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJkaXN0cmlidXRpb25JZCI6InBhcmtpbmctc3RhdGlvbnMuaW52ZW50b3J5In0
+             */
+            nextCursor?: string;
+        };
+        /** @description A dataset's projection as written by the projection pipeline. */
+        ProjectionInput: {
+            /**
+             * @description The run that computed the projection.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+            /**
+             * @description Hash of the distributions and enhancements the projection was computed from.
+             * @example sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c
+             */
+            inputHash: string;
+            /**
+             * @description Distinct provider names over the providers of the non-retired distributions.
+             * @example [
+             *       "Municipality of Bolzano",
+             *       "Municipality of Merano"
+             *     ]
+             */
+            owners: string[];
+            /**
+             * @description Distinct licenses over the providers of the non-retired distributions.
+             * @example [
+             *       "CC0-1.0"
+             *     ]
+             */
+            licenses: string[];
+            /**
+             * @description Distinct standards of the non-retired distributions.
+             * @example [
+             *       "opendatahub-timeseries"
+             *     ]
+             */
+            standards: components["schemas"]["StandardName"][];
+            /**
+             * @description Distinct media types of the non-retired distributions.
+             * @example [
+             *       "application/json"
+             *     ]
+             */
+            mediaTypes: string[];
+            /**
+             * @description Distinct natures of the non-retired distributions.
+             * @example [
+             *       "static",
+             *       "realtime"
+             *     ]
+             */
+            natures: components["schemas"]["Nature"][];
+            /**
+             * @description True if any provider of a non-retired distribution is closed.
+             * @example false
+             */
+            closed: boolean;
+            /**
+             * @description The most alive lifecycle among the non-retired distributions, `supported` over `beta` over `deprecated`; absent when every distribution is retired or there is none.
+             * @example supported
+             */
+            lifecycle?: components["schemas"]["DatasetLifecycle"];
+            /**
+             * @description Distinct series names over the `timeseries` slices of the non-retired distributions; absent or empty when none carries any.
+             * @example [
+             *       "free",
+             *       "occupied"
+             *     ]
+             */
+            timeseries?: components["schemas"]["TimeseriesName"][];
+            /**
+             * @description Union of the distributions' bounding boxes.
+             * @example [
+             *       11.13,
+             *       46.48,
+             *       11.37,
+             *       46.68
+             *     ]
+             */
+            bbox?: components["schemas"]["BBox"];
+            /**
+             * @description Simplified union of the distributions' hulls.
+             * @example {
+             *       "type": "Polygon",
+             *       "coordinates": [
+             *         [
+             *           [
+             *             11.13,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.48
+             *           ],
+             *           [
+             *             11.37,
+             *             46.68
+             *           ],
+             *           [
+             *             11.13,
+             *             46.68
+             *           ],
+             *           [
+             *             11.13,
+             *             46.48
+             *           ]
+             *         ]
+             *       ]
+             *     }
+             */
+            hull?: components["schemas"]["Area"];
+            /**
+             * @description Union of the distributions' H3 cells.
+             * @example {
+             *       "r7": [
+             *         "871f8a2f4ffffff",
+             *         "871f8a2f6ffffff"
+             *       ],
+             *       "r5": [
+             *         "851f8a2bfffffff"
+             *       ]
+             *     }
+             */
+            h3?: components["schemas"]["H3Cells"];
+            /**
+             * @description Union of the distributions' coverage; open end while a supported non-archive distribution exists.
+             * @example {
+             *       "start": "2014-03-01T00:00:00Z"
+             *     }
+             */
+            temporal?: components["schemas"]["Temporal"];
+            /**
+             * Format: date-time
+             * @description Latest `modified` among the distributions.
+             * @example 2026-11-20T08:00:00Z
+             */
+            modified?: string;
+            /**
+             * @description The dataset's own map: one tile source merging the geometry of every non-retired, non-realtime distribution with a preview, built by the projection pipeline. Absent when no distribution has geometry.
+             * @example {
+             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
+             *       "layers": [
+             *         "points"
+             *       ],
+             *       "minzoom": 6,
+             *       "maxzoom": 18
+             *     }
+             */
+            preview?: components["schemas"]["Preview"];
+        };
+        /** @description Operator fields of a dataset's projection. Admin only. */
+        ProjectionStatus: {
+            /**
+             * @description The dataset.
+             * @example parking-stations
+             */
+            datasetId: components["schemas"]["DatasetId"];
+            /**
+             * Format: date-time
+             * @description When the projection was last written.
+             * @example 2026-11-20T08:20:11Z
+             */
+            projectedAt: string;
+            /**
+             * @description Hash of the inputs of the stored projection.
+             * @example sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c
+             */
+            inputHash: string;
+            /**
+             * @description The run that wrote it.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+        };
+        /**
+         * @description Name of a measured series as the timeseries API spells it (its `tname`), compared exactly.
+         * @example free
+         */
+        TimeseriesName: string;
+        /** @description One series a distribution carries at one period, as the timeseries pipeline read it from the timeseries API's data types. */
+        TimeseriesObservation: {
+            /**
+             * @description Series name (`tname`).
+             * @example free
+             */
+            name: components["schemas"]["TimeseriesName"];
+            /**
+             * @description Unit as the timeseries API states it (`tunit`); empty when it states none.
+             * @example
+             */
+            unit: string;
+            /**
+             * @description Description from the timeseries API (`tdescription`); absent when it has none.
+             * @example Free parking spaces
+             */
+            description?: string;
+            /**
+             * @description Aggregation type from the timeseries API (`ttype`).
+             * @example Instantaneous
+             */
+            type: string;
+            /**
+             * @description Measurement period in seconds (`mperiod`).
+             * @example 300
+             */
+            period: number;
+        };
+        /** @description One series of the timeseries index, as listed. */
+        TimeseriesSummary: {
+            /**
+             * @description Series name, the key of the index.
+             * @example free
+             */
+            name: components["schemas"]["TimeseriesName"];
+            /**
+             * @description Unit; empty when the timeseries API states none.
+             * @example
+             */
+            unit: string;
+            /**
+             * @description Description from the timeseries API; absent when it has none.
+             * @example Free parking spaces
+             */
+            description?: string;
+            /**
+             * @description Aggregation type (`ttype`).
+             * @example Instantaneous
+             */
+            type: string;
+            /**
+             * @description Distinct measurement periods in seconds, ascending.
+             * @example [
+             *       60,
+             *       300
+             *     ]
+             */
+            periods: number[];
+            /**
+             * @description Distinct station types (`standard.entity`) of the distributions carrying it, ascending.
+             * @example [
+             *       "ParkingSensor",
+             *       "ParkingStation"
+             *     ]
+             */
+            stationTypes: string[];
+            /**
+             * @description Number of datasets with a non-retired distribution carrying it.
+             * @example 2
+             */
+            datasets: number;
+            /**
+             * @description Number of non-retired distributions carrying it.
+             * @example 2
+             */
+            distributions: number;
+        };
+        /** @description A distribution that carries a series, at one period. */
+        TimeseriesDistribution: {
+            /**
+             * @description Distribution id.
+             * @example parking-stations.inventory
+             */
+            id: components["schemas"]["DistributionId"];
+            /**
+             * @description The dataset it belongs to.
+             * @example parking-stations
+             */
+            datasetId: components["schemas"]["DatasetId"];
+            /**
+             * @description Title per language, from the distribution's `detail`.
+             * @example {
+             *       "en": "Parking stations, inventory"
+             *     }
+             */
+            title: components["schemas"]["LocalizedLabel"];
+            /**
+             * @description The distribution's `standard.entity`.
+             * @example ParkingStation
+             */
+            stationType: string;
+            /**
+             * @description The distribution's nature.
+             * @example static
+             */
+            nature: components["schemas"]["Nature"];
+            /**
+             * @description Measurement period in seconds; a distribution measuring at several periods appears once per period.
+             * @example 300
+             */
+            period: number;
+        };
+        /** @description One series of the timeseries index with the distributions that carry it. The fields are those of the summary, except that `distributions` lists them instead of counting them. */
+        Timeseries: {
+            /**
+             * @description Series name, the key of the index.
+             * @example free
+             */
+            name: components["schemas"]["TimeseriesName"];
+            /**
+             * @description Unit; empty when the timeseries API states none.
+             * @example
+             */
+            unit: string;
+            /**
+             * @description Description from the timeseries API; absent when it has none.
+             * @example Free parking spaces
+             */
+            description?: string;
+            /**
+             * @description Aggregation type (`ttype`).
+             * @example Instantaneous
+             */
+            type: string;
+            /**
+             * @description Distinct measurement periods in seconds, ascending.
+             * @example [
+             *       60,
+             *       300
+             *     ]
+             */
+            periods: number[];
+            /**
+             * @description Distinct station types of the distributions carrying it, ascending.
+             * @example [
+             *       "ParkingSensor",
+             *       "ParkingStation"
+             *     ]
+             */
+            stationTypes: string[];
+            /**
+             * @description Number of distinct datasets in `distributions`.
+             * @example 2
+             */
+            datasets: number;
+            /**
+             * @description Non-retired distributions carrying the series, ordered by id and period.
+             * @example [
+             *       {
+             *         "id": "parking-sensors.inventory",
+             *         "datasetId": "parking-sensors",
+             *         "title": {
+             *           "en": "Parking sensors, inventory"
+             *         },
+             *         "stationType": "ParkingSensor",
+             *         "nature": "static",
+             *         "period": 60
+             *       },
+             *       {
+             *         "id": "parking-stations.inventory",
+             *         "datasetId": "parking-stations",
+             *         "title": {
+             *           "en": "Parking stations, inventory"
+             *         },
+             *         "stationType": "ParkingStation",
+             *         "nature": "static",
+             *         "period": 300
+             *       }
+             *     ]
+             */
+            distributions: components["schemas"]["TimeseriesDistribution"][];
+        };
+        /** @description One page of the timeseries index. */
+        TimeseriesPage: {
+            /**
+             * @description Series ordered by name.
+             * @example [
+             *       {
+             *         "name": "free",
+             *         "unit": "",
+             *         "description": "Free parking spaces",
+             *         "type": "Instantaneous",
+             *         "periods": [
+             *           60,
+             *           300
+             *         ],
+             *         "stationTypes": [
+             *           "ParkingSensor",
+             *           "ParkingStation"
+             *         ],
+             *         "datasets": 2,
+             *         "distributions": 2
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["TimeseriesSummary"][];
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJuYW1lIjoiZnJlZSJ9
+             */
+            nextCursor?: string;
+        };
+        /** @description The complete timeseries index as written by the `timeseries-index` pipeline. */
+        TimeseriesIndexInput: {
+            /**
+             * @description The run that built the index.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+            /**
+             * @description Hash of the `timeseries` slices and distributions the index was built from.
+             * @example sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a
+             */
+            inputHash: string;
+            /**
+             * @description Every series; series not listed are removed. Names are unique.
+             * @example [
+             *       {
+             *         "name": "occupied",
+             *         "unit": "",
+             *         "description": "Occupied parking spaces",
+             *         "type": "Instantaneous",
+             *         "periods": [
+             *           300
+             *         ],
+             *         "stationTypes": [
+             *           "ParkingStation"
+             *         ],
+             *         "datasets": 1,
+             *         "distributions": [
+             *           {
+             *             "id": "parking-stations.inventory",
+             *             "datasetId": "parking-stations",
+             *             "title": {
+             *               "en": "Parking stations, inventory"
+             *             },
+             *             "stationType": "ParkingStation",
+             *             "nature": "static",
+             *             "period": 300
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["Timeseries"][];
+        };
+        /** @description Operator fields of the timeseries index. Admin only. */
+        TimeseriesIndexStatus: {
+            /**
+             * Format: date-time
+             * @description When the index was last written.
+             * @example 2026-11-20T08:21:05Z
+             */
+            projectedAt: string;
+            /**
+             * @description Hash of the inputs of the stored index.
+             * @example sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a
+             */
+            inputHash: string;
+            /**
+             * @description The run that wrote it.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            jobId: components["schemas"]["JobId"];
+        };
+        /** @description The fields of a data service, as written from the backoffice. */
+        DataServiceInput: {
+            /**
+             * @description Title and description per language.
+             * @example {
+             *       "en": {
+             *         "title": "Open Data Hub timeseries API"
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * Format: uri
+             * @description Root URL of the API.
+             * @example https://mobility.api.opendatahub.com/v2
+             */
+            endpointURL: string;
+            /**
+             * Format: uri
+             * @description URL of the API's OpenAPI document.
+             * @example https://mobility.api.opendatahub.com/v2/apispec
+             */
+            endpointDescription?: string;
+            /**
+             * @description Datasets the API serves.
+             * @example [
+             *       "parking-stations",
+             *       "e-charging-stations"
+             *     ]
+             */
+            servesDatasets: components["schemas"]["DatasetId"][];
+        };
+        /** @description An API that serves datasets. */
+        DataService: {
+            /**
+             * @description Data service id.
+             * @example opendatahub-timeseries-api
+             */
+            id: components["schemas"]["DataServiceId"];
+            /**
+             * @description Title and description per language.
+             * @example {
+             *       "en": {
+             *         "title": "Open Data Hub timeseries API"
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * Format: uri
+             * @description Root URL of the API.
+             * @example https://mobility.api.opendatahub.com/v2
+             */
+            endpointURL: string;
+            /**
+             * Format: uri
+             * @description URL of the API's OpenAPI document.
+             * @example https://mobility.api.opendatahub.com/v2/apispec
+             */
+            endpointDescription?: string;
+            /**
+             * @description Datasets the API serves.
+             * @example [
+             *       "parking-stations",
+             *       "e-charging-stations"
+             *     ]
+             */
+            servesDatasets: components["schemas"]["DatasetId"][];
+        };
+        /** @description A data service as embedded in a dataset. */
+        DataServiceSummary: {
+            /**
+             * @description Data service id.
+             * @example opendatahub-timeseries-api
+             */
+            id: components["schemas"]["DataServiceId"];
+            /**
+             * @description Title per language.
+             * @example {
+             *       "en": "Open Data Hub timeseries API"
+             *     }
+             */
+            title: components["schemas"]["LocalizedLabel"];
+            /**
+             * Format: uri
+             * @description Root URL of the API.
+             * @example https://mobility.api.opendatahub.com/v2
+             */
+            endpointURL: string;
+            /**
+             * Format: uri
+             * @description URL of the API's OpenAPI document.
+             * @example https://mobility.api.opendatahub.com/v2/apispec
+             */
+            endpointDescription?: string;
+        };
+        /** @description Every data service. */
+        DataServiceList: {
+            /**
+             * @description Data services ordered by id.
+             * @example [
+             *       {
+             *         "id": "opendatahub-timeseries-api",
+             *         "detail": {
+             *           "en": {
+             *             "title": "Open Data Hub timeseries API",
+             *             "description": "Stations and their measurements for mobility and environment data."
+             *           },
+             *           "it": {
+             *             "title": "API serie temporali Open Data Hub"
+             *           }
+             *         },
+             *         "hasLanguage": [
+             *           "en",
+             *           "it"
+             *         ],
+             *         "endpointURL": "https://mobility.api.opendatahub.com/v2",
+             *         "endpointDescription": "https://mobility.api.opendatahub.com/v2/apispec",
+             *         "servesDatasets": [
+             *           "parking-stations",
+             *           "e-charging-stations"
+             *         ]
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["DataService"][];
+        };
+        /** @description Which distributions get the tool's button: a distribution matches when its standard is in `standards` and its nature in `natures`; an empty list matches any. */
+        ToolAppliesTo: {
+            /**
+             * @description Matching standards; empty matches any.
+             * @example [
+             *       "opendatahub-content",
+             *       "opendatahub-timeseries"
+             *     ]
+             */
+            standards: components["schemas"]["StandardName"][];
+            /**
+             * @description Matching natures; empty matches any.
+             * @example [
+             *       "static"
+             *     ]
+             */
+            natures: components["schemas"]["Nature"][];
+        };
+        /** @description The fields of a connected tool, as written from the backoffice. */
+        ToolInput: {
+            /**
+             * @description Button label (`title`) and tooltip (`description`) per language.
+             * @example {
+             *       "en": {
+             *         "title": "Open in the databrowser"
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * Format: uri
+             * @description URL of the button icon, SVG preferred.
+             * @example https://databrowser.opendatahub.com/safari-pinned-tab.svg
+             */
+            icon: string;
+            /**
+             * @description URL with placeholders `{distributionId}`, `{datasetId}` and `{accessURL}`, which the frontend replaces with the URL-encoded values of the distribution, and `{accessPath}`, replaced unencoded with the path and query of `accessURL` without the leading slash (e.g. `v1/ODHActivityPoi?source=lts`).
+             * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
+             */
+            urlTemplate: string;
+            /**
+             * @description Optional URL that opens one record of a distribution in the tool, for maps and record lists. Placeholders `{distributionId}`, `{datasetId}` and `{recordId}`, replaced with their URL-encoded values; `{recordId}` is the record id carried in the feature data (`data.id`), never the numeric tile feature id. Omitted when the tool cannot open a single record.
+             * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
+             */
+            recordUrlTemplate?: string;
+            /**
+             * @description Optional URL that opens the records of a distribution inside a map area in the tool, for the "show in table" action of a map cluster. Placeholders `{distributionId}`, `{datasetId}` and `{bbox}`, replaced with their URL-encoded values; `{bbox}` is `west,south,east,north` in decimal degrees (EPSG:4326), encoded as a whole. Omitted when the tool cannot filter by area.
+             * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+             */
+            areaUrlTemplate?: string;
+            /**
+             * @description Which distributions get the button.
+             * @example {
+             *       "standards": [
+             *         "opendatahub-content"
+             *       ],
+             *       "natures": []
+             *     }
+             */
+            appliesTo: components["schemas"]["ToolAppliesTo"];
+        };
+        /** @description A connected tool, rendered as an action button. */
+        Tool: {
+            /**
+             * @description Tool id.
+             * @example databrowser
+             */
+            id: components["schemas"]["ToolId"];
+            /**
+             * @description Button label and tooltip per language.
+             * @example {
+             *       "en": {
+             *         "title": "Open in the databrowser"
+             *       }
+             *     }
+             */
+            detail: components["schemas"]["Detail"];
+            /**
+             * @description Languages present in `detail`.
+             * @example [
+             *       "en"
+             *     ]
+             */
+            hasLanguage: components["schemas"]["HasLanguage"];
+            /**
+             * Format: uri
+             * @description URL of the button icon.
+             * @example https://databrowser.opendatahub.com/safari-pinned-tab.svg
+             */
+            icon: string;
+            /**
+             * @description URL with `{distributionId}`, `{datasetId}`, `{accessURL}` (URL-encoded) and `{accessPath}` (unencoded path and query of `accessURL`) placeholders.
+             * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
+             */
+            urlTemplate: string;
+            /**
+             * @description Optional URL that opens one record in the tool, with `{distributionId}`, `{datasetId}` and `{recordId}` (the record id in the feature data) placeholders, all URL-encoded.
+             * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
+             */
+            recordUrlTemplate?: string;
+            /**
+             * @description Optional URL that opens the records inside a map area, with `{distributionId}`, `{datasetId}` and `{bbox}` (`west,south,east,north`, decimal degrees, encoded as a whole) placeholders.
+             * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+             */
+            areaUrlTemplate?: string;
+            /**
+             * @description Which distributions get the button.
+             * @example {
+             *       "standards": [
+             *         "opendatahub-content"
+             *       ],
+             *       "natures": []
+             *     }
+             */
+            appliesTo: components["schemas"]["ToolAppliesTo"];
+        };
+        /** @description Every connected tool. */
+        ToolList: {
+            /**
+             * @description Tools ordered by id.
+             * @example [
+             *       {
+             *         "id": "databrowser",
+             *         "detail": {
+             *           "en": {
+             *             "title": "Open in the databrowser",
+             *             "description": "Browse and filter the records of this distribution."
+             *           }
+             *         },
+             *         "hasLanguage": [
+             *           "en"
+             *         ],
+             *         "icon": "https://databrowser.opendatahub.com/safari-pinned-tab.svg",
+             *         "urlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}",
+             *         "recordUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}",
+             *         "areaUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}",
+             *         "appliesTo": {
+             *           "standards": [
+             *             "opendatahub-content",
+             *             "opendatahub-timeseries"
+             *           ],
+             *           "natures": [
+             *             "static"
+             *           ]
+             *         }
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["Tool"][];
+        };
+        /** @description RFC 9457 problem details, sent as `application/problem+json`. */
+        Problem: {
+            /**
+             * Format: uri
+             * @description URI identifying the kind of problem.
+             * @example https://opendatahub.com/problems/not-found
+             */
+            type: string;
+            /**
+             * @description Short summary of the kind of problem.
+             * @example Not found
+             */
+            title: string;
+            /**
+             * @description HTTP status code.
+             * @example 404
+             */
+            status: number;
+            /**
+             * @description What went wrong in this request.
+             * @example dataset parking-stations not found
+             */
+            detail?: string;
+            /**
+             * @description The request path.
+             * @example /v1/datasets/parking-stations
+             */
+            instance?: string;
+        } & {
+            [key: string]: unknown;
+        };
+    };
+    responses: {
+        /** @description The request is malformed or violates a rule stated in the operation. */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/invalid-request",
+                 *       "title": "Invalid request",
+                 *       "status": 400,
+                 *       "detail": "bbox: expected four numbers west,south,east,north"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The bearer token is missing or unknown. */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/unauthorized",
+                 *       "title": "Unauthorized",
+                 *       "status": 401,
+                 *       "detail": "missing bearer token"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The token is valid but its writer kind or writer may not perform this operation. */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/forbidden",
+                 *       "title": "Forbidden",
+                 *       "status": 403,
+                 *       "detail": "writer kind human may not write enhancements"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The resource, or a resource it refers to, does not exist. */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/not-found",
+                 *       "title": "Not found",
+                 *       "status": 404,
+                 *       "detail": "distribution parking-stations.inventory not found"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The write conflicts with stored state: a referenced entity is missing, an id does not match its dataset, or the stored result comes from a newer job. */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/stale-job",
+                 *       "title": "Conflict",
+                 *       "status": 409,
+                 *       "detail": "slice timeseries was written by a newer job 0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
     parameters: {
-      query?: never
-      header?: never
-      path: {
         /**
          * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
          * @example parking-stations
          */
-        id: components['parameters']['DatasetIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get the operator fields of a dataset's projection
-     * @description Returns when the dataset was last projected, by which job, and the hash of the inputs. The backoffice shows it next to "project now"; the projection pipeline compares the hash to decide whether to write. 404 until the first projection. Requires a bearer token of either writer kind.
-     */
-    get: operations['getDatasetProjectionStatus']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/admin/enhancements': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List one pipeline's enhancement slices across every distribution
-     * @description Returns the stored slices of one pipeline for every distribution, ordered by distribution id, with the same operator and derived fields as the per-distribution admin read. The `timeseries-index` pipeline reads every `timeseries` slice here to build the index. Requires a bearer token of either writer kind.
-     */
-    get: operations['listEnhancements']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/v1/admin/timeseries': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Get the operator fields of the timeseries index
-     * @description Returns when the timeseries index was last written, by which job, and the hash of the slices it was computed from. The `timeseries-index` pipeline compares the hash to decide whether to write; the backoffice shows it next to "rebuild now". 404 until the first write. Requires a bearer token of either writer kind.
-     */
-    get: operations['getTimeseriesIndexStatus']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-}
-export type webhooks = Record<string, never>
-export interface components {
-  schemas: {
-    /**
-     * @description Dataset id, a kebab-case slug.
-     * @example parking-stations
-     */
-    DatasetId: string
-    /**
-     * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`; it is also the geo-api layer key.
-     * @example parking-stations.inventory
-     */
-    DistributionId: string
-    /**
-     * @description Data service id, a kebab-case slug.
-     * @example opendatahub-timeseries-api
-     */
-    DataServiceId: string
-    /**
-     * @description Tool id, a kebab-case slug.
-     * @example databrowser
-     */
-    ToolId: string
-    /**
-     * Format: uuid
-     * @description UUIDv7 of the orchestrator run that produced a write. Time-ordered, so the server can tell a late retry from a newer result.
-     * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-     */
-    JobId: string
-    /**
-     * @description Content hash of the source snapshot an analysis read, as emitted by the fetch pipeline.
-     * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
-     */
-    SourceVersion: string
-    /**
-     * @description Supported text language, ISO 639-1.
-     * @example en
-     * @enum {string}
-     */
-    Language: 'en' | 'it' | 'de'
-    /**
-     * @description Format a distribution is served in. Only formats OpenDataHub actually serves; a new one is added together with a real distribution.
-     * @example opendatahub-timeseries
-     * @enum {string}
-     */
-    StandardName:
-      | 'opendatahub-content'
-      | 'opendatahub-timeseries'
-      | 'gtfs'
-      | 'gtfs-rt'
-      | 'siri'
-      | 'netex'
-      | 'gbfs'
-    /**
-     * @description How the data behaves: `static` changes occasionally, `realtime` is a live feed, `archive` is historical files that no longer change.
-     * @example static
-     * @enum {string}
-     */
-    Nature: 'static' | 'realtime' | 'archive'
-    /**
-     * @description Support state of a distribution, independent of its nature. `retired` means the distribution itself is gone; retired distributions are left out of the projection.
-     * @example supported
-     * @enum {string}
-     */
-    Lifecycle: 'beta' | 'supported' | 'deprecated' | 'retired'
-    /**
-     * @description How alive a dataset is, projected from its non-retired distributions: the most alive of their lifecycles, `supported` over `beta` over `deprecated`. There is no `retired`: a dataset whose distributions are all retired has no lifecycle.
-     * @example supported
-     * @enum {string}
-     */
-    DatasetLifecycle: 'supported' | 'beta' | 'deprecated'
-    /**
-     * @description Order of a dataset search: `relevance` (the share of a drawn shape covered, then text relevance, then id), `modified` (newest first) or `title` (alphabetical in the requested language, by that language's collation). Ties always break by id.
-     * @example relevance
-     * @enum {string}
-     */
-    SearchSort: 'relevance' | 'modified' | 'title'
-    /**
-     * @description Outcome of a pipeline run: `ok` computed everything, `partial` computed some derived fields and explains the rest in `error`, `failed` computed nothing usable.
-     * @example ok
-     * @enum {string}
-     */
-    EnhancementStatus: 'ok' | 'partial' | 'failed'
-    /**
-     * @description Name of an enhancement slice: the key a flow's writer step names when it writes the slice. `timeseries-index` is catalog-wide: it builds the timeseries index from every `timeseries` slice.
-     * @example timeseries
-     * @enum {string}
-     */
-    PipelineName:
-      | 'fetch'
-      | 'probe'
-      | 'archive'
-      | 'projection'
-      | 'gtfs'
-      | 'netex'
-      | 'gtfs-rt'
-      | 'siri'
-      | 'gbfs'
-      | 'timeseries'
-      | 'timeseries-index'
-      | 'content'
-    /**
-     * @description A top-level domain a dataset belongs to. The set is fixed: the webapp holds the label and icon of each value, and adding one is a contract change and a release of the API and the webapp (ADR 0030).
-     * @example mobility
-     * @enum {string}
-     */
-    Category:
-      'mobility' | 'tourism' | 'environment' | 'agriculture' | 'municipality'
-    /**
-     * @description Language-neutral slug that classifies a dataset, such as `tourism` or `parking`.
-     * @example parking
-     */
-    Tag: string
-    /** @description Title and description in one language. */
-    Text: {
-      /**
-       * @description Short human-readable name.
-       * @example Parking stations
-       */
-      title: string
-      /**
-       * @description Plain-text description of what the entity holds and how it is organised.
-       * @example Parking facilities in South Tyrol with their capacity and occupancy.
-       */
-      description?: string
-    }
-    /** @description Text per language, as in the OpenDataHub content API. English is required; Italian and German are optional. Its keys must equal `hasLanguage`. */
-    Detail: {
-      /**
-       * @description English text.
-       * @example {
-       *       "title": "Parking stations",
-       *       "description": "Parking facilities in South Tyrol with their capacity and occupancy."
-       *     }
-       */
-      en: components['schemas']['Text']
-      /**
-       * @description Italian text.
-       * @example {
-       *       "title": "Parcheggi",
-       *       "description": "Parcheggi in Alto Adige con capacità e occupazione."
-       *     }
-       */
-      it?: components['schemas']['Text']
-      /**
-       * @description German text.
-       * @example {
-       *       "title": "Parkplätze",
-       *       "description": "Parkplätze in Südtirol mit Kapazität und Belegung."
-       *     }
-       */
-      de?: components['schemas']['Text']
-    }
-    /**
-     * @description Languages present in `detail`; always contains `en`.
-     * @example [
-     *       "en",
-     *       "it",
-     *       "de"
-     *     ]
-     */
-    HasLanguage: components['schemas']['Language'][]
-    /** @description A short label per language; English is always present. */
-    LocalizedLabel: {
-      /**
-       * @description English label.
-       * @example Stations
-       */
-      en: string
-      /**
-       * @description Italian label.
-       * @example Stazioni
-       */
-      it?: string
-      /**
-       * @description German label.
-       * @example Stationen
-       */
-      de?: string
-    }
-    /**
-     * @description Longitude and latitude in EPSG:4326.
-     * @example [
-     *       11.3548,
-     *       46.4983
-     *     ]
-     */
-    Position: number[]
-    /**
-     * @description Closed ring; the first and last positions are equal.
-     * @example [
-     *       [
-     *         11.31,
-     *         46.48
-     *       ],
-     *       [
-     *         11.37,
-     *         46.48
-     *       ],
-     *       [
-     *         11.37,
-     *         46.51
-     *       ],
-     *       [
-     *         11.31,
-     *         46.51
-     *       ],
-     *       [
-     *         11.31,
-     *         46.48
-     *       ]
-     *     ]
-     */
-    LinearRing: components['schemas']['Position'][]
-    /** @description GeoJSON Polygon in EPSG:4326. */
-    Polygon: {
-      /**
-       * @description GeoJSON geometry type.
-       * @example Polygon
-       * @enum {string}
-       */
-      type: 'Polygon'
-      /**
-       * @description Exterior ring followed by optional holes.
-       * @example [
-       *       [
-       *         [
-       *           11.31,
-       *           46.48
-       *         ],
-       *         [
-       *           11.37,
-       *           46.48
-       *         ],
-       *         [
-       *           11.37,
-       *           46.51
-       *         ],
-       *         [
-       *           11.31,
-       *           46.51
-       *         ],
-       *         [
-       *           11.31,
-       *           46.48
-       *         ]
-       *       ]
-       *     ]
-       */
-      coordinates: components['schemas']['LinearRing'][]
-    }
-    /** @description GeoJSON MultiPolygon in EPSG:4326. */
-    MultiPolygon: {
-      /**
-       * @description GeoJSON geometry type.
-       * @example MultiPolygon
-       * @enum {string}
-       */
-      type: 'MultiPolygon'
-      /**
-       * @description Polygons, each an exterior ring followed by optional holes.
-       * @example [
-       *       [
-       *         [
-       *           [
-       *             11.31,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.51
-       *           ],
-       *           [
-       *             11.31,
-       *             46.51
-       *           ],
-       *           [
-       *             11.31,
-       *             46.48
-       *           ]
-       *         ]
-       *       ],
-       *       [
-       *         [
-       *           [
-       *             11.13,
-       *             46.65
-       *           ],
-       *           [
-       *             11.18,
-       *             46.65
-       *           ],
-       *           [
-       *             11.18,
-       *             46.68
-       *           ],
-       *           [
-       *             11.13,
-       *             46.68
-       *           ],
-       *           [
-       *             11.13,
-       *             46.65
-       *           ]
-       *         ]
-       *       ]
-       *     ]
-       */
-      coordinates: components['schemas']['LinearRing'][][]
-    }
-    /**
-     * @description A GeoJSON Polygon or MultiPolygon in EPSG:4326, without a Feature wrapper. Used for drawn search shapes and simplified hulls.
-     * @example {
-     *       "type": "Polygon",
-     *       "coordinates": [
-     *         [
-     *           [
-     *             11.31,
-     *             46.48
-     *           ],
-     *           [
-     *             11.37,
-     *             46.48
-     *           ],
-     *           [
-     *             11.37,
-     *             46.51
-     *           ],
-     *           [
-     *             11.31,
-     *             46.51
-     *           ],
-     *           [
-     *             11.31,
-     *             46.48
-     *           ]
-     *         ]
-     *       ]
-     *     }
-     */
-    Area:
-      components['schemas']['Polygon'] | components['schemas']['MultiPolygon']
-    /**
-     * @description [west, south, east, north] in EPSG:4326.
-     * @example [
-     *       11.31,
-     *       46.48,
-     *       11.37,
-     *       46.51
-     *     ]
-     */
-    BBox: number[]
-    /** @description H3 cells covering the geometry, as lowercase hexadecimal indexes. Used for shape search only. */
-    H3Cells: {
-      /**
-       * @description Cells at resolution 7 (about 5 km² each).
-       * @example [
-       *       "871f8a2f4ffffff",
-       *       "871f8a2f6ffffff"
-       *     ]
-       */
-      r7: string[]
-      /**
-       * @description Cells at resolution 5 (about 250 km² each), used for very large search shapes.
-       * @example [
-       *       "851f8a2bfffffff"
-       *     ]
-       */
-      r5: string[]
-    }
-    /** @description Temporal coverage of the data (GTFS or NeTEx validity, archive periods, measurement range). A missing bound is open; an open `end` means the data is still being extended. */
-    Temporal: {
-      /**
-       * Format: date-time
-       * @description Start of the coverage, RFC 3339 UTC.
-       * @example 2014-03-01T00:00:00Z
-       */
-      start?: string
-      /**
-       * Format: date-time
-       * @description End of the coverage, RFC 3339 UTC; absent when open.
-       * @example 2026-12-13T23:59:59Z
-       */
-      end?: string
-    }
-    /**
-     * @description ISO 8601 interval of dates or RFC 3339 UTC times; `..` marks an open bound.
-     * @example 2025-01-01/2025-12-31
-     */
-    TemporalInterval: string
-    /** @description Inclusive range of calendar dates; a missing `to` is open. */
-    DateRange: {
-      /**
-       * Format: date
-       * @description First day.
-       * @example 2025-12-14
-       */
-      from: string
-      /**
-       * Format: date
-       * @description Last day; absent when open.
-       * @example 2026-12-12
-       */
-      to?: string
-    }
-    /** @description The format a distribution is served in, with its version and entity where they apply. `version` and `entity` are required when `name` is `opendatahub-content` or `opendatahub-timeseries`; tools key their views on them. Writing such a distribution without them is a 400. */
-    Standard: {
-      /**
-       * @description Standard name.
-       * @example opendatahub-timeseries
-       */
-      name: components['schemas']['StandardName']
-      /**
-       * @description Version of the standard or API, when it has one. Required for `opendatahub-content` and `opendatahub-timeseries`.
-       * @example v2
-       */
-      version?: string
-      /**
-       * @description The entity type within the standard: a timeseries station type, a content type or a GTFS-RT entity. Required for `opendatahub-content` and `opendatahub-timeseries`.
-       * @example ParkingStation
-       */
-      entity?: string
-    }
-    /** @description One observation that helps a consumer decide whether a distribution fits: a count, a date range or values from a fixed list. Defined once per format; at most about eight per format. */
-    Fact: {
-      /**
-       * @description Stable key, defined once per format.
-       * @example stations
-       */
-      key: string
-      /**
-       * @description Display label per language.
-       * @example {
-       *       "en": "Stations",
-       *       "it": "Stazioni",
-       *       "de": "Stationen"
-       *     }
-       */
-      label: components['schemas']['LocalizedLabel']
-      /**
-       * @description The observed value.
-       * @example 32
-       */
-      value: components['schemas']['FactValue']
-      /**
-       * @description Unit of a numeric value, when it has one (UCUM code).
-       * @example 1
-       */
-      unit?: string
-    }
-    /**
-     * @description A number, a string, a date range or a list of strings.
-     * @example 32
-     */
-    FactValue: number | string | components['schemas']['DateRange'] | string[]
-    /** @description Vector tiles of the distribution's geometry on geo-api, written by the pipeline after geo-api loaded the layer. Realtime distributions never have one. */
-    Preview: {
-      /**
-       * @description MVT URL template with `{z}`, `{x}` and `{y}`; the layer key is the distribution id.
-       * @example http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf
-       */
-      tiles: string
-      /**
-       * @description Names of the MVT source layers in each tile.
-       * @example [
-       *       "stations"
-       *     ]
-       */
-      layers: string[]
-      /**
-       * @description Lowest zoom level with tiles.
-       * @example 8
-       */
-      minzoom: number
-      /**
-       * @description Highest zoom level with tiles.
-       * @example 18
-       */
-      maxzoom: number
-    }
-    /** @description The owned fields of a dataset, as written from the backoffice. */
-    DatasetInput: {
-      /**
-       * @description Old identifiers that keep resolving to this dataset, such as `/v1/MetaData` UUIDs.
-       * @example [
-       *       "178ea911-cc54-418e-b42e-52cad18f1ec1"
-       *     ]
-       */
-      aliases?: string[]
-      /**
-       * @description Title and description per language.
-       * @example {
-       *       "en": {
-       *         "title": "Parking stations",
-       *         "description": "Parking facilities in South Tyrol with their capacity and occupancy."
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * @description The dataset's categories; at least one, each at most once.
-       * @example [
-       *       "mobility"
-       *     ]
-       */
-      categories: components['schemas']['Category'][]
-      /**
-       * @description Tags that classify the dataset.
-       * @example [
-       *       "parking"
-       *     ]
-       */
-      tags?: components['schemas']['Tag'][]
-    }
-    /** @description A dataset as read: its owned fields, the fields projected from its non-retired distributions (empty until the first projection) and summaries of its distributions and data services. */
-    Dataset: {
-      /**
-       * @description Canonical dataset id.
-       * @example parking-stations
-       */
-      id: components['schemas']['DatasetId']
-      /**
-       * @description Old identifiers that resolve to this dataset.
-       * @example [
-       *       "178ea911-cc54-418e-b42e-52cad18f1ec1"
-       *     ]
-       */
-      aliases: string[]
-      /**
-       * @description Title and description per language.
-       * @example {
-       *       "en": {
-       *         "title": "Parking stations",
-       *         "description": "Parking facilities in South Tyrol with their capacity and occupancy."
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en",
-       *       "it",
-       *       "de"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * @description The dataset's categories; a dataset written before categories existed reads an empty list until it is rewritten.
-       * @example [
-       *       "mobility"
-       *     ]
-       */
-      categories: components['schemas']['Category'][]
-      /**
-       * @description Tags.
-       * @example [
-       *       "parking"
-       *     ]
-       */
-      tags: components['schemas']['Tag'][]
-      /**
-       * @description Projected distinct provider names, the union over the providers of the non-retired distributions.
-       * @example [
-       *       "Municipality of Bolzano",
-       *       "Municipality of Merano"
-       *     ]
-       */
-      owners: string[]
-      /**
-       * @description Projected distinct licenses, the union over the providers of the non-retired distributions; providers without a license add none.
-       * @example [
-       *       "CC0-1.0"
-       *     ]
-       */
-      licenses: string[]
-      /**
-       * @description Projected distinct standards of the non-retired distributions.
-       * @example [
-       *       "opendatahub-timeseries"
-       *     ]
-       */
-      standards: components['schemas']['StandardName'][]
-      /**
-       * @description Projected distinct media types of the non-retired distributions.
-       * @example [
-       *       "application/json"
-       *     ]
-       */
-      mediaTypes: string[]
-      /**
-       * @description Projected distinct natures of the non-retired distributions.
-       * @example [
-       *       "static",
-       *       "realtime"
-       *     ]
-       */
-      natures: components['schemas']['Nature'][]
-      /**
-       * @description Projected; true if any provider of a non-retired distribution is closed.
-       * @example false
-       */
-      closed: boolean
-      /**
-       * @description Projected; the most alive lifecycle among the non-retired distributions (`supported`, then `beta`, then `deprecated`). Absent while the dataset has no non-retired distribution or has not been projected yet.
-       * @example supported
-       */
-      lifecycle?: components['schemas']['DatasetLifecycle']
-      /**
-       * @description Projected distinct series names carried by the non-retired distributions, as in `GET /v1/timeseries`; absent when none carries any.
-       * @example [
-       *       "free",
-       *       "occupied"
-       *     ]
-       */
-      timeseries?: components['schemas']['TimeseriesName'][]
-      /**
-       * @description Projected union of the distributions' bounding boxes; absent without geometry.
-       * @example [
-       *       11.13,
-       *       46.48,
-       *       11.37,
-       *       46.68
-       *     ]
-       */
-      bbox?: components['schemas']['BBox']
-      /**
-       * @description Projected union of the distributions' temporal coverage; the end is open while a supported non-archive distribution exists. Absent when no distribution has one.
-       * @example {
-       *       "start": "2014-03-01T00:00:00Z"
-       *     }
-       */
-      temporal?: components['schemas']['Temporal']
-      /**
-       * Format: date-time
-       * @description Projected; the latest `modified` among the distributions.
-       * @example 2026-11-20T08:00:00Z
-       */
-      modified?: string
-      /**
-       * @description Projected; the dataset's own map merging the geometry of its non-retired, non-realtime distributions. The `bbox` stays the queryable extent; this is for drawing.
-       * @example {
-       *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
-       *       "layers": [
-       *         "points"
-       *       ],
-       *       "minzoom": 6,
-       *       "maxzoom": 18
-       *     }
-       */
-      preview?: components['schemas']['Preview']
-      /**
-       * @description Summaries of every distribution of the dataset, retired ones included, ordered by id.
-       * @example [
-       *       {
-       *         "id": "parking-stations.inventory",
-       *         "datasetId": "parking-stations",
-       *         "title": {
-       *           "en": "Parking stations, inventory"
-       *         },
-       *         "standard": {
-       *           "name": "opendatahub-timeseries",
-       *           "version": "v2",
-       *           "entity": "ParkingStation"
-       *         },
-       *         "mediaType": "application/json",
-       *         "nature": "static",
-       *         "lifecycle": "supported",
-       *         "closed": false,
-       *         "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
-       *         "health": "reachable"
-       *       }
-       *     ]
-       */
-      distributions: components['schemas']['DistributionSummary'][]
-      /**
-       * @description Summaries of the data services that serve this dataset.
-       * @example [
-       *       {
-       *         "id": "opendatahub-timeseries-api",
-       *         "title": {
-       *           "en": "OpenDataHub timeseries API"
-       *         },
-       *         "endpointURL": "https://mobility.api.opendatahub.com/v2"
-       *       }
-       *     ]
-       */
-      dataServices: components['schemas']['DataServiceSummary'][]
-    }
-    /** @description A dataset in a search result. */
-    DatasetSummary: {
-      /**
-       * @description Dataset id.
-       * @example parking-stations
-       */
-      id: components['schemas']['DatasetId']
-      /**
-       * @description Title and description per language.
-       * @example {
-       *       "en": {
-       *         "title": "Parking stations",
-       *         "description": "Parking facilities in South Tyrol with their capacity and occupancy."
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en",
-       *       "it",
-       *       "de"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * @description The dataset's categories; a dataset written before categories existed reads an empty list until it is rewritten.
-       * @example [
-       *       "mobility"
-       *     ]
-       */
-      categories: components['schemas']['Category'][]
-      /**
-       * @description Tags.
-       * @example [
-       *       "parking"
-       *     ]
-       */
-      tags: components['schemas']['Tag'][]
-      /**
-       * @description Projected distinct provider names.
-       * @example [
-       *       "Municipality of Bolzano"
-       *     ]
-       */
-      owners: string[]
-      /**
-       * @description Projected distinct licenses of the providers.
-       * @example [
-       *       "CC0-1.0"
-       *     ]
-       */
-      licenses: string[]
-      /**
-       * @description Projected distinct standards.
-       * @example [
-       *       "opendatahub-timeseries"
-       *     ]
-       */
-      standards: components['schemas']['StandardName'][]
-      /**
-       * @description Projected distinct natures.
-       * @example [
-       *       "static",
-       *       "realtime"
-       *     ]
-       */
-      natures: components['schemas']['Nature'][]
-      /**
-       * @description Projected; true if any provider of a non-retired distribution is closed.
-       * @example false
-       */
-      closed: boolean
-      /**
-       * @description Projected; the most alive lifecycle among the non-retired distributions. Absent while the dataset has no non-retired distribution or has not been projected yet.
-       * @example supported
-       */
-      lifecycle?: components['schemas']['DatasetLifecycle']
-      /**
-       * @description Number of the dataset's distributions that are not retired, read at request time.
-       * @example 2
-       */
-      distributionCount: number
-      /**
-       * @description Projected bounding box; absent without geometry.
-       * @example [
-       *       11.13,
-       *       46.48,
-       *       11.37,
-       *       46.68
-       *     ]
-       */
-      bbox?: components['schemas']['BBox']
-      /**
-       * @description Projected temporal coverage; absent when none applies.
-       * @example {
-       *       "start": "2014-03-01T00:00:00Z"
-       *     }
-       */
-      temporal?: components['schemas']['Temporal']
-      /**
-       * Format: date-time
-       * @description Projected latest modification of any distribution.
-       * @example 2026-11-20T08:00:00Z
-       */
-      modified?: string
-      /**
-       * @description Projected; the dataset's own map, so a map can list the datasets that have one without reading each. Absent when no distribution has geometry.
-       * @example {
-       *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
-       *       "layers": [
-       *         "points"
-       *       ],
-       *       "minzoom": 6
-       *     }
-       */
-      preview?: components['schemas']['Preview']
-      /**
-       * Format: double
-       * @description Share of the search shape's H3 cells this dataset covers; present only for shape searches.
-       * @example 0.62
-       */
-      shapeCoverage?: number
-    }
-    /** @description One value of a facet and how many datasets have it. */
-    FacetValue: {
-      /**
-       * @description The filter value to send back, e.g. a tag, a license or `true`.
-       * @example parking
-       */
-      value: string
-      /**
-       * Format: int64
-       * @description Number of datasets with this value.
-       * @example 7
-       */
-      count: number
-    }
-    /** @description Counts per filter value over the result set, each with every filter applied except its own; values with a count of zero are left out. */
-    Facets: {
-      /**
-       * @description Counts per category; a dataset counts in each of its categories.
-       * @example [
-       *       {
-       *         "value": "mobility",
-       *         "count": 4
-       *       }
-       *     ]
-       */
-      category: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per tag.
-       * @example [
-       *       {
-       *         "value": "tourism",
-       *         "count": 1
-       *       }
-       *     ]
-       */
-      tag: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per license.
-       * @example [
-       *       {
-       *         "value": "CC0-1.0",
-       *         "count": 6
-       *       }
-       *     ]
-       */
-      license: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per provider name.
-       * @example [
-       *       {
-       *         "value": "Municipality of Bolzano",
-       *         "count": 2
-       *       }
-       *     ]
-       */
-      owner: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per standard.
-       * @example [
-       *       {
-       *         "value": "gtfs",
-       *         "count": 2
-       *       }
-       *     ]
-       */
-      standard: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per media type.
-       * @example [
-       *       {
-       *         "value": "application/json",
-       *         "count": 6
-       *       }
-       *     ]
-       */
-      mediaType: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per nature.
-       * @example [
-       *       {
-       *         "value": "realtime",
-       *         "count": 5
-       *       }
-       *     ]
-       */
-      nature: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts for `true` and `false`.
-       * @example [
-       *       {
-       *         "value": "false",
-       *         "count": 6
-       *       },
-       *       {
-       *         "value": "true",
-       *         "count": 1
-       *       }
-       *     ]
-       */
-      closed: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per dataset lifecycle; datasets without one are not counted.
-       * @example [
-       *       {
-       *         "value": "supported",
-       *         "count": 5
-       *       },
-       *       {
-       *         "value": "beta",
-       *         "count": 1
-       *       }
-       *     ]
-       */
-      lifecycle: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts for `true` (has a bounding box) and `false`.
-       * @example [
-       *       {
-       *         "value": "true",
-       *         "count": 5
-       *       },
-       *       {
-       *         "value": "false",
-       *         "count": 2
-       *       }
-       *     ]
-       */
-      geospatial: components['schemas']['FacetValue'][]
-      /**
-       * @description Counts per series name.
-       * @example [
-       *       {
-       *         "value": "free",
-       *         "count": 2
-       *       },
-       *       {
-       *         "value": "occupied",
-       *         "count": 2
-       *       }
-       *     ]
-       */
-      timeseries: components['schemas']['FacetValue'][]
-    }
-    /** @description One page of a dataset search. */
-    DatasetPage: {
-      /**
-       * @description The datasets of this page, in result order.
-       * @example [
-       *       {
-       *         "id": "parking-stations",
-       *         "detail": {
-       *           "en": {
-       *             "title": "Parking stations"
-       *           }
-       *         },
-       *         "hasLanguage": [
-       *           "en"
-       *         ],
-       *         "categories": [
-       *           "mobility"
-       *         ],
-       *         "tags": [
-       *           "parking"
-       *         ],
-       *         "owners": [
-       *           "Municipality of Bolzano"
-       *         ],
-       *         "licenses": [
-       *           "CC0-1.0"
-       *         ],
-       *         "standards": [
-       *           "opendatahub-timeseries"
-       *         ],
-       *         "natures": [
-       *           "static",
-       *           "realtime"
-       *         ],
-       *         "closed": false,
-       *         "lifecycle": "supported",
-       *         "distributionCount": 2
-       *       }
-       *     ]
-       */
-      items: components['schemas']['DatasetSummary'][]
-      /**
-       * @description Facet counts of the whole result set, not only this page.
-       * @example {
-       *       "category": [],
-       *       "tag": [],
-       *       "license": [
-       *         {
-       *           "value": "CC0-1.0",
-       *           "count": 6
-       *         }
-       *       ],
-       *       "owner": [],
-       *       "standard": [],
-       *       "mediaType": [],
-       *       "nature": [],
-       *       "closed": [],
-       *       "lifecycle": [],
-       *       "geospatial": [],
-       *       "timeseries": []
-       *     }
-       */
-      facets: components['schemas']['Facets']
-      /**
-       * Format: int64
-       * @description Number of datasets matching the filters.
-       * @example 7
-       */
-      total: number
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-       */
-      nextCursor?: string
-    }
-    /** @description Search filters as a body; every filter is optional and has the meaning of its `GET /v1/datasets` parameter. */
-    SearchRequest: {
-      /**
-       * @description Free text over title, description and tags.
-       * @example parking
-       */
-      q?: string
-      /**
-       * @description Result order, as the `sort` parameter of `GET /v1/datasets`; `relevance` when absent.
-       * @example modified
-       */
-      sort?: components['schemas']['SearchSort']
-      /**
-       * @description Language of the title `sort` `title` orders by; `en` when absent.
-       * @example it
-       */
-      lang?: components['schemas']['Language']
-      /**
-       * @description Categories, any of them.
-       * @example [
-       *       "mobility"
-       *     ]
-       */
-      category?: components['schemas']['Category'][]
-      /**
-       * @description Tags, any of them.
-       * @example [
-       *       "parking"
-       *     ]
-       */
-      tag?: components['schemas']['Tag'][]
-      /**
-       * @description Licenses, any of them.
-       * @example [
-       *       "CC0-1.0"
-       *     ]
-       */
-      license?: string[]
-      /**
-       * @description Provider names, any of them.
-       * @example [
-       *       "Municipality of Bolzano"
-       *     ]
-       */
-      owner?: string[]
-      /**
-       * @description Standards, any of them.
-       * @example [
-       *       "opendatahub-timeseries"
-       *     ]
-       */
-      standard?: components['schemas']['StandardName'][]
-      /**
-       * @description Media types, any of them.
-       * @example [
-       *       "application/json"
-       *     ]
-       */
-      mediaType?: string[]
-      /**
-       * @description Natures, any of them.
-       * @example [
-       *       "realtime"
-       *     ]
-       */
-      nature?: components['schemas']['Nature'][]
-      /**
-       * @description Open providers only (`false`) or with a closed provider (`true`).
-       * @example false
-       */
-      closed?: boolean
-      /**
-       * @description Dataset lifecycles, any of them.
-       * @example [
-       *       "supported",
-       *       "beta"
-       *     ]
-       */
-      lifecycle?: components['schemas']['DatasetLifecycle'][]
-      /**
-       * @description Datasets with a bounding box (`true`) or without (`false`).
-       * @example true
-       */
-      geospatial?: boolean
-      /**
-       * @description Series names, any of them.
-       * @example [
-       *       "free"
-       *     ]
-       */
-      timeseries?: components['schemas']['TimeseriesName'][]
-      /**
-       * @description Bounding box the dataset's bounding box must intersect.
-       * @example [
-       *       11.3,
-       *       46.47,
-       *       11.38,
-       *       46.52
-       *     ]
-       */
-      bbox?: components['schemas']['BBox']
-      /**
-       * @description Interval the dataset's temporal coverage must overlap.
-       * @example 2025-01-01/..
-       */
-      temporal?: components['schemas']['TemporalInterval']
-      /**
-       * @description Drawn area; only datasets with geometry inside it match, ranked by the share they cover.
-       * @example {
-       *       "type": "Polygon",
-       *       "coordinates": [
-       *         [
-       *           [
-       *             11.3,
-       *             46.47
-       *           ],
-       *           [
-       *             11.38,
-       *             46.47
-       *           ],
-       *           [
-       *             11.38,
-       *             46.52
-       *           ],
-       *           [
-       *             11.3,
-       *             46.52
-       *           ],
-       *           [
-       *             11.3,
-       *             46.47
-       *           ]
-       *         ]
-       *       ]
-       *     }
-       */
-      shape?: components['schemas']['Area']
-      /**
-       * @description Maximum number of datasets in one page; 50 when absent.
-       * @example 20
-       */
-      limit?: number
-      /**
-       * @description Cursor from the previous page; only valid with the same filters, shape, `sort` and `lang`.
-       * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-       */
-      cursor?: string
-    }
-    /**
-     * @description Result of the latest probe: `reachable` answered with a 2xx or 3xx status, `unreachable` did not, `unknown` has not been probed yet.
-     * @example reachable
-     * @enum {string}
-     */
-    Health: 'reachable' | 'unreachable' | 'unknown'
-    /**
-     * @description One organisation whose data a distribution returns, with the terms its data comes under. The dataset projects the union of its distributions' providers.
-     * @example {
-     *       "name": "Municipality of Merano",
-     *       "technicalProvider": "NOI Techpark",
-     *       "closed": true,
-     *       "accessRequest": "mailto:help@opendatahub.com"
-     *     }
-     */
-    Provider: {
-      /**
-       * @description Organisation that owns and publishes the data.
-       * @example Municipality of Bolzano
-       */
-      name: string
-      /**
-       * @description Operator that runs the serving infrastructure, when different from the provider.
-       * @example NOI Techpark
-       */
-      technicalProvider?: string
-      /**
-       * @description SPDX license id or license URI of this provider's data; absent when there is none.
-       * @example CC0-1.0
-       */
-      license?: string
-      /**
-       * @description True when this provider's data is restricted and needs access to be granted.
-       * @example false
-       */
-      closed: boolean
-      /**
-       * Format: uri
-       * @description Where to ask for access to closed data, an `https` page or a `mailto` address; the frontend renders it as the request-access action.
-       * @example mailto:help@opendatahub.com
-       */
-      accessRequest?: string
-    }
-    /** @description A distribution as embedded in its dataset. */
-    DistributionSummary: {
-      /**
-       * @description Distribution id.
-       * @example parking-stations.inventory
-       */
-      id: components['schemas']['DistributionId']
-      /**
-       * @description The dataset the distribution belongs to, for grouping a list by dataset.
-       * @example parking-stations
-       */
-      datasetId: components['schemas']['DatasetId']
-      /**
-       * @description Title per language, from the distribution's `detail`.
-       * @example {
-       *       "en": "Parking stations, inventory"
-       *     }
-       */
-      title: components['schemas']['LocalizedLabel']
-      /**
-       * @description Format the distribution is served in.
-       * @example {
-       *       "name": "opendatahub-timeseries",
-       *       "version": "v2",
-       *       "entity": "ParkingStation"
-       *     }
-       */
-      standard: components['schemas']['Standard']
-      /**
-       * @description Declared media type.
-       * @example application/json
-       */
-      mediaType: string
-      /**
-       * @description Nature.
-       * @example static
-       */
-      nature: components['schemas']['Nature']
-      /**
-       * @description Lifecycle.
-       * @example supported
-       */
-      lifecycle: components['schemas']['Lifecycle']
-      /**
-       * @description True when any provider of the distribution is closed; derived when the distribution is written.
-       * @example false
-       */
-      closed: boolean
-      /**
-       * Format: uri
-       * @description The one URL to get the data from.
-       * @example https://mobility.api.opendatahub.com/v2/flat/ParkingStation
-       */
-      accessURL: string
-      /**
-       * @description Result of the latest probe.
-       * @example reachable
-       */
-      health: components['schemas']['Health']
-      /**
-       * Format: date-time
-       * @description When the data last changed, as the distribution's `enhancement.modified` reads (the fetch slice, the archive slice for an archive). Absent until a first run observed it.
-       * @example 2026-11-20T08:00:00Z
-       */
-      modified?: string
-      /**
-       * Format: uri
-       * @description Where to ask for access to this distribution's closed data: the `accessRequest` of the first closed provider, in the providers' order, that has one. Absent when no closed provider has one.
-       * @example mailto:help@opendatahub.com
-       */
-      accessRequest?: string
-    }
-    /** @description The owned fields of a distribution, as written from the backoffice. A distribution is one endpoint, never a filtered cut of one by provider. */
-    DistributionInput: {
-      /**
-       * @description The dataset this distribution belongs to; must be the prefix of its id.
-       * @example parking-stations
-       */
-      datasetId: components['schemas']['DatasetId']
-      /**
-       * @description Title and description per language.
-       * @example {
-       *       "en": {
-       *         "title": "Parking stations, inventory"
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * @description Every organisation whose data the endpoint returns, with its license and access terms; names are unique within the list.
-       * @example [
-       *       {
-       *         "name": "Municipality of Bolzano",
-       *         "technicalProvider": "NOI Techpark",
-       *         "license": "CC0-1.0",
-       *         "closed": false
-       *       },
-       *       {
-       *         "name": "Municipality of Merano",
-       *         "technicalProvider": "NOI Techpark",
-       *         "license": "CC0-1.0",
-       *         "closed": false
-       *       }
-       *     ]
-       */
-      providers: components['schemas']['Provider'][]
-      /**
-       * @description Format the distribution is served in.
-       * @example {
-       *       "name": "opendatahub-timeseries",
-       *       "version": "v2",
-       *       "entity": "ParkingStation"
-       *     }
-       */
-      standard: components['schemas']['Standard']
-      /**
-       * @description Media type of the response at `accessURL`.
-       * @example application/json
-       */
-      mediaType: string
-      /**
-       * @description Nature.
-       * @example static
-       */
-      nature: components['schemas']['Nature']
-      /**
-       * @description Lifecycle.
-       * @example supported
-       */
-      lifecycle: components['schemas']['Lifecycle']
-      /**
-       * Format: uri
-       * @description The one URL a consumer uses to get the data: an API endpoint or a file location. The catalog never builds or parses upstream query syntax; a curated dataset's distribution may point at a filtered URL, registered as is.
-       * @example https://mobility.api.opendatahub.com/v2/flat/ParkingStation
-       */
-      accessURL: string
-      /**
-       * @description The data service that serves `accessURL`.
-       * @example opendatahub-timeseries-api
-       */
-      accessService?: components['schemas']['DataServiceId']
-    }
-    /** @description The public derived fields of a distribution, merged over the pipelines' slices. Each field comes from the one pipeline that computes it for the distribution's format; facts are concatenated in pipeline order. Fields no pipeline computed are absent. */
-    PublicEnhancement: {
-      /**
-       * @description Bounding box of the distribution's geometry.
-       * @example [
-       *       11.31,
-       *       46.48,
-       *       11.37,
-       *       46.51
-       *     ]
-       */
-      bbox?: components['schemas']['BBox']
-      /**
-       * @description Temporal coverage, where it applies.
-       * @example {
-       *       "start": "2014-03-01T00:00:00Z"
-       *     }
-       */
-      temporal?: components['schemas']['Temporal']
-      /**
-       * Format: int64
-       * @description Number of records in the last analysed source version.
-       * @example 32
-       */
-      recordCount?: number
-      /**
-       * Format: date-time
-       * @description When the source's content hash last changed (`dct:modified`).
-       * @example 2026-11-20T08:00:00Z
-       */
-      modified?: string
-      /**
-       * @description Facts of the format; empty when none were computed.
-       * @example [
-       *       {
-       *         "key": "stations",
-       *         "label": {
-       *           "en": "Stations"
-       *         },
-       *         "value": 32
-       *       }
-       *     ]
-       */
-      facts: components['schemas']['Fact'][]
-      /**
-       * @description Vector tiles of the geometry; absent for realtime distributions.
-       * @example {
-       *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
-       *       "layers": [
-       *         "stations"
-       *       ],
-       *       "minzoom": 8,
-       *       "maxzoom": 18
-       *     }
-       */
-      preview?: components['schemas']['Preview']
-      /**
-       * @description Series the distribution carries, one item per name and period, written by the `timeseries` pipeline; absent for other formats.
-       * @example [
-       *       {
-       *         "name": "free",
-       *         "unit": "",
-       *         "description": "Free parking spaces",
-       *         "type": "Instantaneous",
-       *         "period": 300
-       *       }
-       *     ]
-       */
-      timeseries?: components['schemas']['TimeseriesObservation'][]
-    }
-    /** @description A distribution as read: its owned fields, the public part of its enhancement and its latest probe. */
-    Distribution: {
-      /**
-       * @description Distribution id.
-       * @example parking-stations.inventory
-       */
-      id: components['schemas']['DistributionId']
-      /**
-       * @description The dataset it belongs to.
-       * @example parking-stations
-       */
-      datasetId: components['schemas']['DatasetId']
-      /**
-       * @description Title and description per language.
-       * @example {
-       *       "en": {
-       *         "title": "Parking stations, inventory"
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * @description Every organisation whose data the endpoint returns, with its license and access terms; ordered as written.
-       * @example [
-       *       {
-       *         "name": "Municipality of Bolzano",
-       *         "technicalProvider": "NOI Techpark",
-       *         "license": "CC0-1.0",
-       *         "closed": false
-       *       },
-       *       {
-       *         "name": "Municipality of Merano",
-       *         "technicalProvider": "NOI Techpark",
-       *         "license": "CC0-1.0",
-       *         "closed": false
-       *       }
-       *     ]
-       */
-      providers: components['schemas']['Provider'][]
-      /**
-       * @description Format the distribution is served in.
-       * @example {
-       *       "name": "opendatahub-timeseries",
-       *       "version": "v2",
-       *       "entity": "ParkingStation"
-       *     }
-       */
-      standard: components['schemas']['Standard']
-      /**
-       * @description Declared media type of the response at `accessURL`.
-       * @example application/json
-       */
-      mediaType: string
-      /**
-       * @description Nature.
-       * @example static
-       */
-      nature: components['schemas']['Nature']
-      /**
-       * @description Lifecycle.
-       * @example supported
-       */
-      lifecycle: components['schemas']['Lifecycle']
-      /**
-       * Format: uri
-       * @description The one URL to get the data from, an API endpoint or a file; send the `mediaType` as `Accept`.
-       * @example https://mobility.api.opendatahub.com/v2/flat/ParkingStation
-       */
-      accessURL: string
-      /**
-       * @description The data service that serves `accessURL`.
-       * @example opendatahub-timeseries-api
-       */
-      accessService?: components['schemas']['DataServiceId']
-      /**
-       * @description Public derived fields.
-       * @example {
-       *       "recordCount": 32,
-       *       "facts": []
-       *     }
-       */
-      enhancement: components['schemas']['PublicEnhancement']
-      /**
-       * @description Result of the latest probe.
-       * @example reachable
-       */
-      health: components['schemas']['Health']
-      /**
-       * @description The latest probe, reduced to a status line; absent before the first one.
-       * @example {
-       *       "at": "2026-11-20T08:15:02Z",
-       *       "statusCode": 200,
-       *       "latencyMs": 184
-       *     }
-       */
-      latestProbe?: components['schemas']['PublicProbe']
-      /**
-       * Format: date-time
-       * @description Derived from the probe history: when the source stopped answering, the `at` of the earliest probe in the current unbroken run of unreachable probes. Absent when the latest probe is reachable or there is none. Probe history is pruned to the most recent probes, so when every retained probe is unreachable this is the oldest retained one and the outage began no later than then.
-       * @example 2026-11-22T14:05:00Z
-       */
-      unreachableSince?: string
-    }
-    /** @description One page of distribution summaries. */
-    DistributionPage: {
-      /**
-       * @description Distributions of this page, ordered by id.
-       * @example [
-       *       {
-       *         "id": "parking-stations.inventory",
-       *         "datasetId": "parking-stations",
-       *         "title": {
-       *           "en": "Parking stations, inventory"
-       *         },
-       *         "standard": {
-       *           "name": "opendatahub-timeseries",
-       *           "version": "v2",
-       *           "entity": "ParkingStation"
-       *         },
-       *         "mediaType": "application/json",
-       *         "nature": "static",
-       *         "lifecycle": "supported",
-       *         "closed": false,
-       *         "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
-       *         "health": "reachable"
-       *       }
-       *     ]
-       */
-      items: components['schemas']['DistributionSummary'][]
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkifQ
-       */
-      nextCursor?: string
-    }
-    /**
-     * @description JSON type observed for a field; `mixed` when records disagree. Null values count as empty, not as a type.
-     * @example string
-     * @enum {string}
-     */
-    SchemaFieldType:
-      'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array' | 'mixed'
-    /** @description One of the most frequent values of a field. */
-    TopValue: {
-      /**
-       * @description The value.
-       * @example Bolzano
-       */
-      value: string | number | boolean
-      /**
-       * Format: int64
-       * @description Number of records with this value.
-       * @example 2134
-       */
-      count: number
-    }
-    /** @description One field of the tree, with its statistics over the analysed source version. */
-    SchemaField: {
-      /**
-       * @description Dotted path from the record root; array elements are marked `[]`.
-       * @example Detail.de.Title
-       */
-      path: string
-      /**
-       * @description Observed JSON type.
-       * @example string
-       */
-      type: components['schemas']['SchemaFieldType']
-      /**
-       * @description Description copied from the source's OpenAPI document; absent when it has none.
-       * @example Title of the record in German.
-       */
-      description?: string
-      /**
-       * Format: double
-       * @description Percentage of records where the field is present and not empty.
-       * @example 98.7
-       */
-      fillPercentage: number
-      /**
-       * Format: int64
-       * @description Number of distinct non-empty values.
-       * @example 45210
-       */
-      distinctCount: number
-      /**
-       * @description The most frequent values, most frequent first, at most `topValuesLimit` (100); empty for objects and arrays.
-       * @example [
-       *       {
-       *         "value": "Bolzano",
-       *         "count": 2134
-       *       }
-       *     ]
-       */
-      topValues: components['schemas']['TopValue'][]
-      /**
-       * @description Nested fields of an object or of the elements of an array.
-       * @example []
-       */
-      children?: components['schemas']['SchemaField'][]
-    }
-    /** @description Field tree of a distribution whose format has no spec. */
-    DistributionSchema: {
-      /**
-       * @description The distribution.
-       * @example activities-and-pois.lts
-       */
-      distributionId: components['schemas']['DistributionId']
-      /**
-       * @description Maximum number of top values per field.
-       * @example 100
-       * @enum {integer}
-       */
-      topValuesLimit: 100
-      /**
-       * Format: int64
-       * @description Number of records the statistics were computed over.
-       * @example 46012
-       */
-      recordCount: number
-      /**
-       * @description Top-level fields of a record, ordered by path.
-       * @example [
-       *       {
-       *         "path": "Detail.de.Title",
-       *         "type": "string",
-       *         "description": "Title of the record in German.",
-       *         "fillPercentage": 98.7,
-       *         "distinctCount": 45210,
-       *         "topValues": [
-       *           {
-       *             "value": "Parkplatz",
-       *             "count": 212
-       *           }
-       *         ]
-       *       }
-       *     ]
-       */
-      fields: components['schemas']['SchemaField'][]
-    }
-    /** @description A field tree as written by a pipeline. */
-    DistributionSchemaInput: {
-      /**
-       * @description The run that computed the tree.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-      /**
-       * @description The pipeline that computed the tree; `timeseries` or `content`.
-       * @example content
-       */
-      pipeline: components['schemas']['PipelineName']
-      /**
-       * @description The source version analysed.
-       * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
-       */
-      sourceVersion: components['schemas']['SourceVersion']
-      /**
-       * Format: int64
-       * @description Number of records analysed.
-       * @example 46012
-       */
-      recordCount: number
-      /**
-       * @description Top-level fields of a record.
-       * @example [
-       *       {
-       *         "path": "Detail.de.Title",
-       *         "type": "string",
-       *         "description": "Title of the record in German.",
-       *         "fillPercentage": 98.7,
-       *         "distinctCount": 45210,
-       *         "topValues": [
-       *           {
-       *             "value": "Parkplatz",
-       *             "count": 212
-       *           }
-       *         ]
-       *       }
-       *     ]
-       */
-      fields: components['schemas']['SchemaField'][]
-    }
-    /** @description Rate limit the source announced in its response headers. */
-    RateLimit: {
-      /**
-       * Format: int64
-       * @description Requests allowed per window.
-       * @example 1000
-       */
-      limit?: number
-      /**
-       * Format: int64
-       * @description Requests left in the current window.
-       * @example 997
-       */
-      remaining?: number
-      /**
-       * Format: date-time
-       * @description When the window resets.
-       * @example 2026-11-20T09:00:00Z
-       */
-      resetAt?: string
-    }
-    /** @description A probe result as written by the probe pipeline. */
-    ProbeInput: {
-      /**
-       * @description The run that probed.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-      /**
-       * Format: date-time
-       * @description When the request was sent.
-       * @example 2026-11-20T08:15:02Z
-       */
-      at: string
-      /**
-       * @description HTTP status of the response; absent when no response arrived.
-       * @example 200
-       */
-      statusCode?: number
-      /**
-       * @description Time to the first response byte, or until the request gave up.
-       * @example 184
-       */
-      latencyMs: number
-      /**
-       * @description True when the source asked for authentication (401, 403 or `WWW-Authenticate`).
-       * @example false
-       */
-      authDetected: boolean
-      /**
-       * @description Announced rate limit, when the source sends one.
-       * @example {
-       *       "limit": 1000,
-       *       "remaining": 997,
-       *       "resetAt": "2026-11-20T09:00:00Z"
-       *     }
-       */
-      rateLimit?: components['schemas']['RateLimit']
-      /**
-       * @description Why no usable response arrived (timeout, DNS, TLS).
-       * @example dial tcp: i/o timeout
-       */
-      error?: string
-    }
-    /** @description The latest reachability probe as the public page shows it. Authentication, rate limit and history are operator data on the admin probes endpoint. */
-    PublicProbe: {
-      /**
-       * Format: date-time
-       * @description When the request was sent.
-       * @example 2026-11-20T08:15:02Z
-       */
-      at: string
-      /**
-       * @description HTTP status; absent when no response arrived.
-       * @example 200
-       */
-      statusCode?: number
-      /**
-       * @description Time to the first response byte, or until the request gave up.
-       * @example 184
-       */
-      latencyMs: number
-      /**
-       * @description Why no usable response arrived.
-       * @example dial tcp: i/o timeout
-       */
-      error?: string
-    }
-    /** @description One reachability probe. */
-    Probe: {
-      /**
-       * Format: date-time
-       * @description When the request was sent.
-       * @example 2026-11-20T08:15:02Z
-       */
-      at: string
-      /**
-       * @description HTTP status; absent when no response arrived.
-       * @example 200
-       */
-      statusCode?: number
-      /**
-       * @description Time to the first response byte, or until the request gave up.
-       * @example 184
-       */
-      latencyMs: number
-      /**
-       * @description True when the source asked for authentication.
-       * @example false
-       */
-      authDetected: boolean
-      /**
-       * @description Announced rate limit, when the source sends one.
-       * @example {
-       *       "limit": 1000,
-       *       "remaining": 997
-       *     }
-       */
-      rateLimit?: components['schemas']['RateLimit']
-      /**
-       * @description Why no usable response arrived.
-       * @example dial tcp: i/o timeout
-       */
-      error?: string
-    }
-    /** @description Recent probes, newest first. */
-    ProbeList: {
-      /**
-       * @description The probes.
-       * @example [
-       *       {
-       *         "at": "2026-11-20T08:15:02Z",
-       *         "statusCode": 200,
-       *         "latencyMs": 184,
-       *         "authDetected": false,
-       *         "rateLimit": {
-       *           "limit": 1000,
-       *           "remaining": 997,
-       *           "resetAt": "2026-11-20T09:00:00Z"
-       *         }
-       *       }
-       *     ]
-       */
-      items: components['schemas']['Probe'][]
-    }
-    /** @description One file of an archive distribution. */
-    Part: {
-      /**
-       * @description Stable key of the part within the archive.
-       * @example 2019/2019-06.json.gz
-       */
-      key: string
-      /**
-       * @description Days the part covers.
-       * @example {
-       *       "from": "2019-06-01",
-       *       "to": "2019-06-30"
-       *     }
-       */
-      period: components['schemas']['DateRange']
-      /**
-       * Format: int64
-       * @description Size in bytes.
-       * @example 1843201
-       */
-      size: number
-      /**
-       * @description SHA-256 of the file, lowercase hexadecimal.
-       * @example 3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b
-       */
-      sha256: string
-      /**
-       * Format: uri
-       * @description Where to download the file.
-       * @example https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz
-       */
-      downloadURL: string
-    }
-    /** @description One page of archive parts. */
-    PartPage: {
-      /**
-       * @description Parts ordered by period start.
-       * @example [
-       *       {
-       *         "key": "2019/2019-06.json.gz",
-       *         "period": {
-       *           "from": "2019-06-01",
-       *           "to": "2019-06-30"
-       *         },
-       *         "size": 1843201,
-       *         "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
-       *         "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
-       *       }
-       *     ]
-       */
-      items: components['schemas']['Part'][]
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJrZXkiOiIyMDE5LzIwMTktMDYuanNvbi5neiJ9
-       */
-      nextCursor?: string
-    }
-    /** @description The complete list of parts as listed by the archive pipeline. */
-    PartsInput: {
-      /**
-       * @description The run that listed the archive.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-      /**
-       * @description Every part; parts not listed are removed.
-       * @example [
-       *       {
-       *         "key": "2019/2019-06.json.gz",
-       *         "period": {
-       *           "from": "2019-06-01",
-       *           "to": "2019-06-30"
-       *         },
-       *         "size": 1843201,
-       *         "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
-       *         "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
-       *       }
-       *     ]
-       */
-      parts: components['schemas']['Part'][]
-    }
-    /** @description One pipeline's slice of a distribution's enhancement, as written by that pipeline. */
-    EnhancementInput: {
-      /**
-       * @description The run that computed the slice.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-      /**
-       * @description Version of the pipeline code.
-       * @example 1.4.0
-       */
-      pipelineVersion: string
-      /**
-       * @description The source version analysed; absent for pipelines that read no snapshot.
-       * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
-       */
-      sourceVersion?: components['schemas']['SourceVersion']
-      /**
-       * @description Outcome of the run.
-       * @example ok
-       */
-      status: components['schemas']['EnhancementStatus']
-      /**
-       * @description What went wrong; required when `status` is `partial` or `failed`.
-       * @example stops.txt: 3 stops without coordinates skipped
-       */
-      error?: string
-      /**
-       * @description Bounding box of the geometry.
-       * @example [
-       *       11.31,
-       *       46.48,
-       *       11.37,
-       *       46.51
-       *     ]
-       */
-      bbox?: components['schemas']['BBox']
-      /**
-       * @description Simplified hull of the geometry, for search and the dataset map.
-       * @example {
-       *       "type": "Polygon",
-       *       "coordinates": [
-       *         [
-       *           [
-       *             11.31,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.51
-       *           ],
-       *           [
-       *             11.31,
-       *             46.51
-       *           ],
-       *           [
-       *             11.31,
-       *             46.48
-       *           ]
-       *         ]
-       *       ]
-       *     }
-       */
-      hull?: components['schemas']['Area']
-      /**
-       * @description H3 cells of the geometry, for shape search.
-       * @example {
-       *       "r7": [
-       *         "871f8a2f4ffffff"
-       *       ],
-       *       "r5": [
-       *         "851f8a2bfffffff"
-       *       ]
-       *     }
-       */
-      h3?: components['schemas']['H3Cells']
-      /**
-       * @description Temporal coverage, where it applies.
-       * @example {
-       *       "start": "2025-12-14T00:00:00Z",
-       *       "end": "2026-12-12T23:59:59Z"
-       *     }
-       */
-      temporal?: components['schemas']['Temporal']
-      /**
-       * Format: int64
-       * @description Number of records.
-       * @example 32
-       */
-      recordCount?: number
-      /**
-       * Format: date-time
-       * @description When the content hash last changed; written by the fetch pipeline.
-       * @example 2026-11-20T08:00:00Z
-       */
-      modified?: string
-      /**
-       * @description Facts of the format computed by this pipeline; may be empty.
-       * @example [
-       *       {
-       *         "key": "stations",
-       *         "label": {
-       *           "en": "Stations"
-       *         },
-       *         "value": 32
-       *       }
-       *     ]
-       */
-      facts: components['schemas']['Fact'][]
-      /**
-       * @description Vector tiles, written only after geo-api loaded the layer; never for realtime.
-       * @example {
-       *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
-       *       "layers": [
-       *         "stations"
-       *       ],
-       *       "minzoom": 8,
-       *       "maxzoom": 18
-       *     }
-       */
-      preview?: components['schemas']['Preview']
-      /**
-       * @description Series the distribution carries, one item per name and period, written only by the `timeseries` pipeline.
-       * @example [
-       *       {
-       *         "name": "free",
-       *         "unit": "",
-       *         "description": "Free parking spaces",
-       *         "type": "Instantaneous",
-       *         "period": 300
-       *       }
-       *     ]
-       */
-      timeseries?: components['schemas']['TimeseriesObservation'][]
-    }
-    /** @description One pipeline's slice as stored, with its operator fields. Admin only. */
-    EnhancementSlice: {
-      /**
-       * @description The distribution the slice describes.
-       * @example parking-stations.inventory
-       */
-      distributionId: components['schemas']['DistributionId']
-      /**
-       * @description The pipeline that owns the slice.
-       * @example timeseries
-       */
-      pipeline: components['schemas']['PipelineName']
-      /**
-       * @description The run that wrote it.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-      /**
-       * @description Version of the pipeline code.
-       * @example 1.4.0
-       */
-      pipelineVersion: string
-      /**
-       * @description The source version analysed.
-       * @example sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f
-       */
-      sourceVersion?: components['schemas']['SourceVersion']
-      /**
-       * @description Outcome of the run.
-       * @example ok
-       */
-      status: components['schemas']['EnhancementStatus']
-      /**
-       * @description What went wrong, for `partial` and `failed`.
-       * @example stops.txt: 3 stops without coordinates skipped
-       */
-      error?: string
-      /**
-       * Format: date-time
-       * @description When the slice was written.
-       * @example 2026-11-20T08:16:40Z
-       */
-      enhancedAt: string
-      /**
-       * @description Bounding box.
-       * @example [
-       *       11.31,
-       *       46.48,
-       *       11.37,
-       *       46.51
-       *     ]
-       */
-      bbox?: components['schemas']['BBox']
-      /**
-       * @description Simplified hull.
-       * @example {
-       *       "type": "Polygon",
-       *       "coordinates": [
-       *         [
-       *           [
-       *             11.31,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.51
-       *           ],
-       *           [
-       *             11.31,
-       *             46.51
-       *           ],
-       *           [
-       *             11.31,
-       *             46.48
-       *           ]
-       *         ]
-       *       ]
-       *     }
-       */
-      hull?: components['schemas']['Area']
-      /**
-       * @description H3 cells.
-       * @example {
-       *       "r7": [
-       *         "871f8a2f4ffffff"
-       *       ],
-       *       "r5": [
-       *         "851f8a2bfffffff"
-       *       ]
-       *     }
-       */
-      h3?: components['schemas']['H3Cells']
-      /**
-       * @description Temporal coverage.
-       * @example {
-       *       "start": "2014-03-01T00:00:00Z"
-       *     }
-       */
-      temporal?: components['schemas']['Temporal']
-      /**
-       * Format: int64
-       * @description Number of records.
-       * @example 32
-       */
-      recordCount?: number
-      /**
-       * Format: date-time
-       * @description When the content hash last changed.
-       * @example 2026-11-20T08:00:00Z
-       */
-      modified?: string
-      /**
-       * @description Facts computed by this pipeline.
-       * @example [
-       *       {
-       *         "key": "stations",
-       *         "label": {
-       *           "en": "Stations"
-       *         },
-       *         "value": 32
-       *       }
-       *     ]
-       */
-      facts: components['schemas']['Fact'][]
-      /**
-       * @description Vector tiles.
-       * @example {
-       *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
-       *       "layers": [
-       *         "stations"
-       *       ],
-       *       "minzoom": 8,
-       *       "maxzoom": 18
-       *     }
-       */
-      preview?: components['schemas']['Preview']
-      /**
-       * @description Series the distribution carries, one item per name and period, in `timeseries` slices only.
-       * @example [
-       *       {
-       *         "name": "free",
-       *         "unit": "",
-       *         "description": "Free parking spaces",
-       *         "type": "Instantaneous",
-       *         "period": 300
-       *       }
-       *     ]
-       */
-      timeseries?: components['schemas']['TimeseriesObservation'][]
-    }
-    /** @description Every slice of a distribution's enhancement. */
-    EnhancementSliceList: {
-      /**
-       * @description Slices ordered by pipeline name; empty before the first analysis.
-       * @example [
-       *       {
-       *         "distributionId": "parking-stations.inventory",
-       *         "pipeline": "timeseries",
-       *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *         "pipelineVersion": "1.4.0",
-       *         "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
-       *         "status": "ok",
-       *         "enhancedAt": "2026-11-20T08:16:40Z",
-       *         "bbox": [
-       *           11.31,
-       *           46.48,
-       *           11.37,
-       *           46.51
-       *         ],
-       *         "hull": {
-       *           "type": "Polygon",
-       *           "coordinates": [
-       *             [
-       *               [
-       *                 11.31,
-       *                 46.48
-       *               ],
-       *               [
-       *                 11.37,
-       *                 46.48
-       *               ],
-       *               [
-       *                 11.37,
-       *                 46.51
-       *               ],
-       *               [
-       *                 11.31,
-       *                 46.51
-       *               ],
-       *               [
-       *                 11.31,
-       *                 46.48
-       *               ]
-       *             ]
-       *           ]
-       *         },
-       *         "h3": {
-       *           "r7": [
-       *             "871f8a2f4ffffff",
-       *             "871f8a2f6ffffff"
-       *           ],
-       *           "r5": [
-       *             "851f8a2bfffffff"
-       *           ]
-       *         },
-       *         "recordCount": 32,
-       *         "facts": [
-       *           {
-       *             "key": "stations",
-       *             "label": {
-       *               "en": "Stations"
-       *             },
-       *             "value": 32
-       *           }
-       *         ],
-       *         "preview": {
-       *           "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
-       *           "layers": [
-       *             "stations"
-       *           ],
-       *           "minzoom": 8,
-       *           "maxzoom": 18
-       *         }
-       *       }
-       *     ]
-       */
-      items: components['schemas']['EnhancementSlice'][]
-    }
-    /** @description One page of one pipeline's slices across distributions. */
-    EnhancementSlicePage: {
-      /**
-       * @description Slices ordered by distribution id.
-       * @example [
-       *       {
-       *         "distributionId": "parking-stations.inventory",
-       *         "pipeline": "timeseries",
-       *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *         "pipelineVersion": "1.4.0",
-       *         "status": "ok",
-       *         "enhancedAt": "2026-11-20T08:16:40Z",
-       *         "facts": [],
-       *         "timeseries": [
-       *           {
-       *             "name": "free",
-       *             "unit": "",
-       *             "type": "Instantaneous",
-       *             "period": 300
-       *           }
-       *         ]
-       *       }
-       *     ]
-       */
-      items: components['schemas']['EnhancementSlice'][]
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJkaXN0cmlidXRpb25JZCI6InBhcmtpbmctc3RhdGlvbnMuaW52ZW50b3J5In0
-       */
-      nextCursor?: string
-    }
-    /** @description A dataset's projection as written by the projection pipeline. */
-    ProjectionInput: {
-      /**
-       * @description The run that computed the projection.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-      /**
-       * @description Hash of the distributions and enhancements the projection was computed from.
-       * @example sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c
-       */
-      inputHash: string
-      /**
-       * @description Distinct provider names over the providers of the non-retired distributions.
-       * @example [
-       *       "Municipality of Bolzano",
-       *       "Municipality of Merano"
-       *     ]
-       */
-      owners: string[]
-      /**
-       * @description Distinct licenses over the providers of the non-retired distributions.
-       * @example [
-       *       "CC0-1.0"
-       *     ]
-       */
-      licenses: string[]
-      /**
-       * @description Distinct standards of the non-retired distributions.
-       * @example [
-       *       "opendatahub-timeseries"
-       *     ]
-       */
-      standards: components['schemas']['StandardName'][]
-      /**
-       * @description Distinct media types of the non-retired distributions.
-       * @example [
-       *       "application/json"
-       *     ]
-       */
-      mediaTypes: string[]
-      /**
-       * @description Distinct natures of the non-retired distributions.
-       * @example [
-       *       "static",
-       *       "realtime"
-       *     ]
-       */
-      natures: components['schemas']['Nature'][]
-      /**
-       * @description True if any provider of a non-retired distribution is closed.
-       * @example false
-       */
-      closed: boolean
-      /**
-       * @description The most alive lifecycle among the non-retired distributions, `supported` over `beta` over `deprecated`; absent when every distribution is retired or there is none.
-       * @example supported
-       */
-      lifecycle?: components['schemas']['DatasetLifecycle']
-      /**
-       * @description Distinct series names over the `timeseries` slices of the non-retired distributions; absent or empty when none carries any.
-       * @example [
-       *       "free",
-       *       "occupied"
-       *     ]
-       */
-      timeseries?: components['schemas']['TimeseriesName'][]
-      /**
-       * @description Union of the distributions' bounding boxes.
-       * @example [
-       *       11.13,
-       *       46.48,
-       *       11.37,
-       *       46.68
-       *     ]
-       */
-      bbox?: components['schemas']['BBox']
-      /**
-       * @description Simplified union of the distributions' hulls.
-       * @example {
-       *       "type": "Polygon",
-       *       "coordinates": [
-       *         [
-       *           [
-       *             11.13,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.48
-       *           ],
-       *           [
-       *             11.37,
-       *             46.68
-       *           ],
-       *           [
-       *             11.13,
-       *             46.68
-       *           ],
-       *           [
-       *             11.13,
-       *             46.48
-       *           ]
-       *         ]
-       *       ]
-       *     }
-       */
-      hull?: components['schemas']['Area']
-      /**
-       * @description Union of the distributions' H3 cells.
-       * @example {
-       *       "r7": [
-       *         "871f8a2f4ffffff",
-       *         "871f8a2f6ffffff"
-       *       ],
-       *       "r5": [
-       *         "851f8a2bfffffff"
-       *       ]
-       *     }
-       */
-      h3?: components['schemas']['H3Cells']
-      /**
-       * @description Union of the distributions' coverage; open end while a supported non-archive distribution exists.
-       * @example {
-       *       "start": "2014-03-01T00:00:00Z"
-       *     }
-       */
-      temporal?: components['schemas']['Temporal']
-      /**
-       * Format: date-time
-       * @description Latest `modified` among the distributions.
-       * @example 2026-11-20T08:00:00Z
-       */
-      modified?: string
-      /**
-       * @description The dataset's own map: one tile source merging the geometry of every non-retired, non-realtime distribution with a preview, built by the projection pipeline. Absent when no distribution has geometry.
-       * @example {
-       *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
-       *       "layers": [
-       *         "points"
-       *       ],
-       *       "minzoom": 6,
-       *       "maxzoom": 18
-       *     }
-       */
-      preview?: components['schemas']['Preview']
-    }
-    /** @description Operator fields of a dataset's projection. Admin only. */
-    ProjectionStatus: {
-      /**
-       * @description The dataset.
-       * @example parking-stations
-       */
-      datasetId: components['schemas']['DatasetId']
-      /**
-       * Format: date-time
-       * @description When the projection was last written.
-       * @example 2026-11-20T08:20:11Z
-       */
-      projectedAt: string
-      /**
-       * @description Hash of the inputs of the stored projection.
-       * @example sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c
-       */
-      inputHash: string
-      /**
-       * @description The run that wrote it.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-    }
-    /**
-     * @description Name of a measured series as the timeseries API spells it (its `tname`), compared exactly.
-     * @example free
-     */
-    TimeseriesName: string
-    /** @description One series a distribution carries at one period, as the timeseries pipeline read it from the timeseries API's data types. */
-    TimeseriesObservation: {
-      /**
-       * @description Series name (`tname`).
-       * @example free
-       */
-      name: components['schemas']['TimeseriesName']
-      /**
-       * @description Unit as the timeseries API states it (`tunit`); empty when it states none.
-       * @example
-       */
-      unit: string
-      /**
-       * @description Description from the timeseries API (`tdescription`); absent when it has none.
-       * @example Free parking spaces
-       */
-      description?: string
-      /**
-       * @description Aggregation type from the timeseries API (`ttype`).
-       * @example Instantaneous
-       */
-      type: string
-      /**
-       * @description Measurement period in seconds (`mperiod`).
-       * @example 300
-       */
-      period: number
-    }
-    /** @description One series of the timeseries index, as listed. */
-    TimeseriesSummary: {
-      /**
-       * @description Series name, the key of the index.
-       * @example free
-       */
-      name: components['schemas']['TimeseriesName']
-      /**
-       * @description Unit; empty when the timeseries API states none.
-       * @example
-       */
-      unit: string
-      /**
-       * @description Description from the timeseries API; absent when it has none.
-       * @example Free parking spaces
-       */
-      description?: string
-      /**
-       * @description Aggregation type (`ttype`).
-       * @example Instantaneous
-       */
-      type: string
-      /**
-       * @description Distinct measurement periods in seconds, ascending.
-       * @example [
-       *       60,
-       *       300
-       *     ]
-       */
-      periods: number[]
-      /**
-       * @description Distinct station types (`standard.entity`) of the distributions carrying it, ascending.
-       * @example [
-       *       "ParkingSensor",
-       *       "ParkingStation"
-       *     ]
-       */
-      stationTypes: string[]
-      /**
-       * @description Number of datasets with a non-retired distribution carrying it.
-       * @example 2
-       */
-      datasets: number
-      /**
-       * @description Number of non-retired distributions carrying it.
-       * @example 2
-       */
-      distributions: number
-    }
-    /** @description A distribution that carries a series, at one period. */
-    TimeseriesDistribution: {
-      /**
-       * @description Distribution id.
-       * @example parking-stations.inventory
-       */
-      id: components['schemas']['DistributionId']
-      /**
-       * @description The dataset it belongs to.
-       * @example parking-stations
-       */
-      datasetId: components['schemas']['DatasetId']
-      /**
-       * @description Title per language, from the distribution's `detail`.
-       * @example {
-       *       "en": "Parking stations, inventory"
-       *     }
-       */
-      title: components['schemas']['LocalizedLabel']
-      /**
-       * @description The distribution's `standard.entity`.
-       * @example ParkingStation
-       */
-      stationType: string
-      /**
-       * @description The distribution's nature.
-       * @example static
-       */
-      nature: components['schemas']['Nature']
-      /**
-       * @description Measurement period in seconds; a distribution measuring at several periods appears once per period.
-       * @example 300
-       */
-      period: number
-    }
-    /** @description One series of the timeseries index with the distributions that carry it. The fields are those of the summary, except that `distributions` lists them instead of counting them. */
-    Timeseries: {
-      /**
-       * @description Series name, the key of the index.
-       * @example free
-       */
-      name: components['schemas']['TimeseriesName']
-      /**
-       * @description Unit; empty when the timeseries API states none.
-       * @example
-       */
-      unit: string
-      /**
-       * @description Description from the timeseries API; absent when it has none.
-       * @example Free parking spaces
-       */
-      description?: string
-      /**
-       * @description Aggregation type (`ttype`).
-       * @example Instantaneous
-       */
-      type: string
-      /**
-       * @description Distinct measurement periods in seconds, ascending.
-       * @example [
-       *       60,
-       *       300
-       *     ]
-       */
-      periods: number[]
-      /**
-       * @description Distinct station types of the distributions carrying it, ascending.
-       * @example [
-       *       "ParkingSensor",
-       *       "ParkingStation"
-       *     ]
-       */
-      stationTypes: string[]
-      /**
-       * @description Number of distinct datasets in `distributions`.
-       * @example 2
-       */
-      datasets: number
-      /**
-       * @description Non-retired distributions carrying the series, ordered by id and period.
-       * @example [
-       *       {
-       *         "id": "parking-sensors.inventory",
-       *         "datasetId": "parking-sensors",
-       *         "title": {
-       *           "en": "Parking sensors, inventory"
-       *         },
-       *         "stationType": "ParkingSensor",
-       *         "nature": "static",
-       *         "period": 60
-       *       },
-       *       {
-       *         "id": "parking-stations.inventory",
-       *         "datasetId": "parking-stations",
-       *         "title": {
-       *           "en": "Parking stations, inventory"
-       *         },
-       *         "stationType": "ParkingStation",
-       *         "nature": "static",
-       *         "period": 300
-       *       }
-       *     ]
-       */
-      distributions: components['schemas']['TimeseriesDistribution'][]
-    }
-    /** @description One page of the timeseries index. */
-    TimeseriesPage: {
-      /**
-       * @description Series ordered by name.
-       * @example [
-       *       {
-       *         "name": "free",
-       *         "unit": "",
-       *         "description": "Free parking spaces",
-       *         "type": "Instantaneous",
-       *         "periods": [
-       *           60,
-       *           300
-       *         ],
-       *         "stationTypes": [
-       *           "ParkingSensor",
-       *           "ParkingStation"
-       *         ],
-       *         "datasets": 2,
-       *         "distributions": 2
-       *       }
-       *     ]
-       */
-      items: components['schemas']['TimeseriesSummary'][]
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJuYW1lIjoiZnJlZSJ9
-       */
-      nextCursor?: string
-    }
-    /** @description The complete timeseries index as written by the `timeseries-index` pipeline. */
-    TimeseriesIndexInput: {
-      /**
-       * @description The run that built the index.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-      /**
-       * @description Hash of the `timeseries` slices and distributions the index was built from.
-       * @example sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a
-       */
-      inputHash: string
-      /**
-       * @description Every series; series not listed are removed. Names are unique.
-       * @example [
-       *       {
-       *         "name": "occupied",
-       *         "unit": "",
-       *         "description": "Occupied parking spaces",
-       *         "type": "Instantaneous",
-       *         "periods": [
-       *           300
-       *         ],
-       *         "stationTypes": [
-       *           "ParkingStation"
-       *         ],
-       *         "datasets": 1,
-       *         "distributions": [
-       *           {
-       *             "id": "parking-stations.inventory",
-       *             "datasetId": "parking-stations",
-       *             "title": {
-       *               "en": "Parking stations, inventory"
-       *             },
-       *             "stationType": "ParkingStation",
-       *             "nature": "static",
-       *             "period": 300
-       *           }
-       *         ]
-       *       }
-       *     ]
-       */
-      items: components['schemas']['Timeseries'][]
-    }
-    /** @description Operator fields of the timeseries index. Admin only. */
-    TimeseriesIndexStatus: {
-      /**
-       * Format: date-time
-       * @description When the index was last written.
-       * @example 2026-11-20T08:21:05Z
-       */
-      projectedAt: string
-      /**
-       * @description Hash of the inputs of the stored index.
-       * @example sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a
-       */
-      inputHash: string
-      /**
-       * @description The run that wrote it.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      jobId: components['schemas']['JobId']
-    }
-    /** @description The fields of a data service, as written from the backoffice. */
-    DataServiceInput: {
-      /**
-       * @description Title and description per language.
-       * @example {
-       *       "en": {
-       *         "title": "OpenDataHub timeseries API"
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * Format: uri
-       * @description Root URL of the API.
-       * @example https://mobility.api.opendatahub.com/v2
-       */
-      endpointURL: string
-      /**
-       * Format: uri
-       * @description URL of the API's OpenAPI document.
-       * @example https://mobility.api.opendatahub.com/v2/apispec
-       */
-      endpointDescription?: string
-      /**
-       * @description Datasets the API serves.
-       * @example [
-       *       "parking-stations",
-       *       "e-charging-stations"
-       *     ]
-       */
-      servesDatasets: components['schemas']['DatasetId'][]
-    }
-    /** @description An API that serves datasets. */
-    DataService: {
-      /**
-       * @description Data service id.
-       * @example opendatahub-timeseries-api
-       */
-      id: components['schemas']['DataServiceId']
-      /**
-       * @description Title and description per language.
-       * @example {
-       *       "en": {
-       *         "title": "OpenDataHub timeseries API"
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * Format: uri
-       * @description Root URL of the API.
-       * @example https://mobility.api.opendatahub.com/v2
-       */
-      endpointURL: string
-      /**
-       * Format: uri
-       * @description URL of the API's OpenAPI document.
-       * @example https://mobility.api.opendatahub.com/v2/apispec
-       */
-      endpointDescription?: string
-      /**
-       * @description Datasets the API serves.
-       * @example [
-       *       "parking-stations",
-       *       "e-charging-stations"
-       *     ]
-       */
-      servesDatasets: components['schemas']['DatasetId'][]
-    }
-    /** @description A data service as embedded in a dataset. */
-    DataServiceSummary: {
-      /**
-       * @description Data service id.
-       * @example opendatahub-timeseries-api
-       */
-      id: components['schemas']['DataServiceId']
-      /**
-       * @description Title per language.
-       * @example {
-       *       "en": "OpenDataHub timeseries API"
-       *     }
-       */
-      title: components['schemas']['LocalizedLabel']
-      /**
-       * Format: uri
-       * @description Root URL of the API.
-       * @example https://mobility.api.opendatahub.com/v2
-       */
-      endpointURL: string
-      /**
-       * Format: uri
-       * @description URL of the API's OpenAPI document.
-       * @example https://mobility.api.opendatahub.com/v2/apispec
-       */
-      endpointDescription?: string
-    }
-    /** @description Every data service. */
-    DataServiceList: {
-      /**
-       * @description Data services ordered by id.
-       * @example [
-       *       {
-       *         "id": "opendatahub-timeseries-api",
-       *         "detail": {
-       *           "en": {
-       *             "title": "OpenDataHub timeseries API",
-       *             "description": "Stations and their measurements for mobility and environment data."
-       *           },
-       *           "it": {
-       *             "title": "API serie temporali OpenDataHub"
-       *           }
-       *         },
-       *         "hasLanguage": [
-       *           "en",
-       *           "it"
-       *         ],
-       *         "endpointURL": "https://mobility.api.opendatahub.com/v2",
-       *         "endpointDescription": "https://mobility.api.opendatahub.com/v2/apispec",
-       *         "servesDatasets": [
-       *           "parking-stations",
-       *           "e-charging-stations"
-       *         ]
-       *       }
-       *     ]
-       */
-      items: components['schemas']['DataService'][]
-    }
-    /** @description Which distributions get the tool's button: a distribution matches when its standard is in `standards` and its nature in `natures`; an empty list matches any. */
-    ToolAppliesTo: {
-      /**
-       * @description Matching standards; empty matches any.
-       * @example [
-       *       "opendatahub-content",
-       *       "opendatahub-timeseries"
-       *     ]
-       */
-      standards: components['schemas']['StandardName'][]
-      /**
-       * @description Matching natures; empty matches any.
-       * @example [
-       *       "static"
-       *     ]
-       */
-      natures: components['schemas']['Nature'][]
-    }
-    /** @description The fields of a connected tool, as written from the backoffice. */
-    ToolInput: {
-      /**
-       * @description Button label (`title`) and tooltip (`description`) per language.
-       * @example {
-       *       "en": {
-       *         "title": "Open in the databrowser"
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * Format: uri
-       * @description URL of the button icon, SVG preferred.
-       * @example https://databrowser.opendatahub.com/safari-pinned-tab.svg
-       */
-      icon: string
-      /**
-       * @description URL with placeholders `{distributionId}`, `{datasetId}` and `{accessURL}`, which the frontend replaces with the URL-encoded values of the distribution, and `{accessPath}`, replaced unencoded with the path and query of `accessURL` without the leading slash (e.g. `v1/ODHActivityPoi?source=lts`).
-       * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
-       */
-      urlTemplate: string
-      /**
-       * @description Optional URL that opens one record of a distribution in the tool, for maps and record lists. Placeholders `{distributionId}`, `{datasetId}` and `{recordId}`, replaced with their URL-encoded values; `{recordId}` is the record id carried in the feature data (`data.id`), never the numeric tile feature id. Omitted when the tool cannot open a single record.
-       * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
-       */
-      recordUrlTemplate?: string
-      /**
-       * @description Optional URL that opens the records of a distribution inside a map area in the tool, for the "show in table" action of a map cluster. Placeholders `{distributionId}`, `{datasetId}` and `{bbox}`, replaced with their URL-encoded values; `{bbox}` is `west,south,east,north` in decimal degrees (EPSG:4326), encoded as a whole. Omitted when the tool cannot filter by area.
-       * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
-       */
-      areaUrlTemplate?: string
-      /**
-       * @description Which distributions get the button.
-       * @example {
-       *       "standards": [
-       *         "opendatahub-content"
-       *       ],
-       *       "natures": []
-       *     }
-       */
-      appliesTo: components['schemas']['ToolAppliesTo']
-    }
-    /** @description A connected tool, rendered as an action button. */
-    Tool: {
-      /**
-       * @description Tool id.
-       * @example databrowser
-       */
-      id: components['schemas']['ToolId']
-      /**
-       * @description Button label and tooltip per language.
-       * @example {
-       *       "en": {
-       *         "title": "Open in the databrowser"
-       *       }
-       *     }
-       */
-      detail: components['schemas']['Detail']
-      /**
-       * @description Languages present in `detail`.
-       * @example [
-       *       "en"
-       *     ]
-       */
-      hasLanguage: components['schemas']['HasLanguage']
-      /**
-       * Format: uri
-       * @description URL of the button icon.
-       * @example https://databrowser.opendatahub.com/safari-pinned-tab.svg
-       */
-      icon: string
-      /**
-       * @description URL with `{distributionId}`, `{datasetId}`, `{accessURL}` (URL-encoded) and `{accessPath}` (unencoded path and query of `accessURL`) placeholders.
-       * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
-       */
-      urlTemplate: string
-      /**
-       * @description Optional URL that opens one record in the tool, with `{distributionId}`, `{datasetId}` and `{recordId}` (the record id in the feature data) placeholders, all URL-encoded.
-       * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
-       */
-      recordUrlTemplate?: string
-      /**
-       * @description Optional URL that opens the records inside a map area, with `{distributionId}`, `{datasetId}` and `{bbox}` (`west,south,east,north`, decimal degrees, encoded as a whole) placeholders.
-       * @example https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
-       */
-      areaUrlTemplate?: string
-      /**
-       * @description Which distributions get the button.
-       * @example {
-       *       "standards": [
-       *         "opendatahub-content"
-       *       ],
-       *       "natures": []
-       *     }
-       */
-      appliesTo: components['schemas']['ToolAppliesTo']
-    }
-    /** @description Every connected tool. */
-    ToolList: {
-      /**
-       * @description Tools ordered by id.
-       * @example [
-       *       {
-       *         "id": "databrowser",
-       *         "detail": {
-       *           "en": {
-       *             "title": "Open in the databrowser",
-       *             "description": "Browse and filter the records of this distribution."
-       *           }
-       *         },
-       *         "hasLanguage": [
-       *           "en"
-       *         ],
-       *         "icon": "https://databrowser.opendatahub.com/safari-pinned-tab.svg",
-       *         "urlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}",
-       *         "recordUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}",
-       *         "areaUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}",
-       *         "appliesTo": {
-       *           "standards": [
-       *             "opendatahub-content",
-       *             "opendatahub-timeseries"
-       *           ],
-       *           "natures": [
-       *             "static"
-       *           ]
-       *         }
-       *       }
-       *     ]
-       */
-      items: components['schemas']['Tool'][]
-    }
-    /** @description RFC 9457 problem details, sent as `application/problem+json`. */
-    Problem: {
-      /**
-       * Format: uri
-       * @description URI identifying the kind of problem.
-       * @example https://opendatahub.com/problems/not-found
-       */
-      type: string
-      /**
-       * @description Short summary of the kind of problem.
-       * @example Not found
-       */
-      title: string
-      /**
-       * @description HTTP status code.
-       * @example 404
-       */
-      status: number
-      /**
-       * @description What went wrong in this request.
-       * @example dataset parking-stations not found
-       */
-      detail?: string
-      /**
-       * @description The request path.
-       * @example /v1/datasets/parking-stations
-       */
-      instance?: string
-    } & {
-      [key: string]: unknown
-    }
-  }
-  responses: {
-    /** @description The request is malformed or violates a rule stated in the operation. */
-    BadRequest: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
+        DatasetIdPath: string;
         /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/invalid-request",
-         *       "title": "Invalid request",
-         *       "status": 400,
-         *       "detail": "bbox: expected four numbers west,south,east,north"
-         *     }
+         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+         * @example parking-stations.inventory
          */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The bearer token is missing or unknown. */
-    Unauthorized: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
+        DistributionIdPath: components["schemas"]["DistributionId"];
         /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/unauthorized",
-         *       "title": "Unauthorized",
-         *       "status": 401,
-         *       "detail": "missing bearer token"
-         *     }
+         * @description Data service id, a kebab-case slug.
+         * @example opendatahub-timeseries-api
          */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The token is valid but its writer kind or writer may not perform this operation. */
-    Forbidden: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
+        DataServiceIdPath: components["schemas"]["DataServiceId"];
         /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/forbidden",
-         *       "title": "Forbidden",
-         *       "status": 403,
-         *       "detail": "writer kind human may not write enhancements"
-         *     }
+         * @description Maximum number of items in one page.
+         * @example 20
          */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The resource, or a resource it refers to, does not exist. */
-    NotFound: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
+        Limit: number;
         /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/not-found",
-         *       "title": "Not found",
-         *       "status": 404,
-         *       "detail": "distribution parking-stations.inventory not found"
-         *     }
+         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+         * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
          */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The write conflicts with stored state: a referenced entity is missing, an id does not match its dataset, or the stored result comes from a newer job. */
-    Conflict: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/stale-job",
-         *       "title": "Conflict",
-         *       "status": 409,
-         *       "detail": "slice timeseries was written by a newer job 0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44"
-         *     }
-         */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-  }
-  parameters: {
-    /**
-     * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
-     * @example parking-stations
-     */
-    DatasetIdPath: string
-    /**
-     * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-     * @example parking-stations.inventory
-     */
-    DistributionIdPath: components['schemas']['DistributionId']
-    /**
-     * @description Data service id, a kebab-case slug.
-     * @example opendatahub-timeseries-api
-     */
-    DataServiceIdPath: components['schemas']['DataServiceId']
-    /**
-     * @description Maximum number of items in one page.
-     * @example 20
-     */
-    Limit: number
-    /**
-     * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-     * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-     */
-    Cursor: string
-    /**
-     * @description Free text matched against title and description in every language and against tags.
-     * @example parking bolzano
-     */
-    Query: string
-    /**
-     * @description Categories; matches datasets in any of them.
-     * @example [
-     *       "mobility"
-     *     ]
-     */
-    CategoryFilter: components['schemas']['Category'][]
-    /**
-     * @description Tags; matches datasets with any of them.
-     * @example [
-     *       "parking"
-     *     ]
-     */
-    TagFilter: components['schemas']['Tag'][]
-    /**
-     * @description Licenses (SPDX id or license URI, exact); matches datasets where any provider of a non-retired distribution has one of them.
-     * @example [
-     *       "CC0-1.0"
-     *     ]
-     */
-    LicenseFilter: string[]
-    /**
-     * @description Provider names (exact); matches datasets where one of them provides data to a non-retired distribution.
-     * @example [
-     *       "Municipality of Bolzano"
-     *     ]
-     */
-    OwnerFilter: string[]
-    /**
-     * @description Standards; matches entries with any of them.
-     * @example [
-     *       "gtfs",
-     *       "netex"
-     *     ]
-     */
-    StandardFilter: components['schemas']['StandardName'][]
-    /**
-     * @description Entities (`standard.entity`, exact); matches distributions serving any of them, for example every distribution of `ParkingStation`.
-     * @example [
-     *       "ParkingStation"
-     *     ]
-     */
-    EntityFilter: string[]
-    /**
-     * @description Media types (exact); matches datasets where any distribution has one of them.
-     * @example [
-     *       "application/json"
-     *     ]
-     */
-    MediaTypeFilter: string[]
-    /**
-     * @description Natures; matches entries with any of them.
-     * @example [
-     *       "realtime"
-     *     ]
-     */
-    NatureFilter: components['schemas']['Nature'][]
-    /**
-     * @description `false` keeps datasets whose non-retired distributions have only open providers; `true` keeps datasets with at least one closed provider.
-     * @example false
-     */
-    ClosedFilter: boolean
-    /**
-     * @description Result order. `relevance` (default): the share of a drawn shape covered when there is one, then text relevance when `q` is set, then id; without a shape or `q` it is the order by id, so the value is accepted but changes nothing. `modified`: newest `modified` first, datasets without one last. `title`: the title in `lang` (English when the dataset has none or an empty one in that language), case-insensitive, in the collation of that language, so that Ä sorts with A in German. Ties break by id.
-     * @example modified
-     */
-    Sort: components['schemas']['SearchSort']
-    /**
-     * @description Language whose title `sort=title` orders by, with that language's collation; a dataset without a title in it is ordered by its English one. Ignored by the other orders.
-     * @example it
-     */
-    Lang: components['schemas']['Language']
-    /**
-     * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
-     * @example [
-     *       "supported",
-     *       "beta"
-     *     ]
-     */
-    DatasetLifecycleFilter: components['schemas']['DatasetLifecycle'][]
-    /**
-     * @description `true` keeps datasets with a bounding box (some non-retired distribution has geometry), `false` keeps those without.
-     * @example true
-     */
-    GeospatialFilter: boolean
-    /**
-     * @description Series names (exact, as in `GET /v1/timeseries`); matches datasets whose non-retired distributions carry any of them.
-     * @example [
-     *       "free",
-     *       "occupied"
-     *     ]
-     */
-    TimeseriesFilter: components['schemas']['TimeseriesName'][]
-    /**
-     * @description `west,south,east,north` in EPSG:4326; keeps datasets whose bounding box intersects it.
-     * @example [
-     *       11.3,
-     *       46.47,
-     *       11.38,
-     *       46.52
-     *     ]
-     */
-    BBoxFilter: components['schemas']['BBox']
-    /**
-     * @description ISO 8601 interval `<start>/<end>` of dates or RFC 3339 times, `..` for an open bound; keeps datasets whose temporal coverage overlaps it. Datasets without temporal coverage never match.
-     * @example 2025-01-01/..
-     */
-    TemporalFilter: components['schemas']['TemporalInterval']
-  }
-  requestBodies: never
-  headers: never
-  pathItems: never
-}
-export type $defs = Record<string, never>
-export interface operations {
-  listDatasets: {
-    parameters: {
-      query?: {
+        Cursor: string;
         /**
          * @description Free text matched against title and description in every language and against tags.
          * @example parking bolzano
          */
-        q?: components['parameters']['Query']
-        /**
-         * @description Result order. `relevance` (default): the share of a drawn shape covered when there is one, then text relevance when `q` is set, then id; without a shape or `q` it is the order by id, so the value is accepted but changes nothing. `modified`: newest `modified` first, datasets without one last. `title`: the title in `lang` (English when the dataset has none or an empty one in that language), case-insensitive, in the collation of that language, so that Ä sorts with A in German. Ties break by id.
-         * @example modified
-         */
-        sort?: components['parameters']['Sort']
-        /**
-         * @description Language whose title `sort=title` orders by, with that language's collation; a dataset without a title in it is ordered by its English one. Ignored by the other orders.
-         * @example it
-         */
-        lang?: components['parameters']['Lang']
+        Query: string;
         /**
          * @description Categories; matches datasets in any of them.
          * @example [
          *       "mobility"
          *     ]
          */
-        category?: components['parameters']['CategoryFilter']
+        CategoryFilter: components["schemas"]["Category"][];
         /**
          * @description Tags; matches datasets with any of them.
          * @example [
          *       "parking"
          *     ]
          */
-        tag?: components['parameters']['TagFilter']
+        TagFilter: components["schemas"]["Tag"][];
         /**
          * @description Licenses (SPDX id or license URI, exact); matches datasets where any provider of a non-retired distribution has one of them.
          * @example [
          *       "CC0-1.0"
          *     ]
          */
-        license?: components['parameters']['LicenseFilter']
+        LicenseFilter: string[];
         /**
          * @description Provider names (exact); matches datasets where one of them provides data to a non-retired distribution.
          * @example [
          *       "Municipality of Bolzano"
          *     ]
          */
-        owner?: components['parameters']['OwnerFilter']
+        OwnerFilter: string[];
         /**
          * @description Standards; matches entries with any of them.
          * @example [
@@ -3978,26 +3823,43 @@ export interface operations {
          *       "netex"
          *     ]
          */
-        standard?: components['parameters']['StandardFilter']
+        StandardFilter: components["schemas"]["StandardName"][];
+        /**
+         * @description Entities (`standard.entity`, exact); matches distributions serving any of them, for example every distribution of `ParkingStation`.
+         * @example [
+         *       "ParkingStation"
+         *     ]
+         */
+        EntityFilter: string[];
         /**
          * @description Media types (exact); matches datasets where any distribution has one of them.
          * @example [
          *       "application/json"
          *     ]
          */
-        mediaType?: components['parameters']['MediaTypeFilter']
+        MediaTypeFilter: string[];
         /**
          * @description Natures; matches entries with any of them.
          * @example [
          *       "realtime"
          *     ]
          */
-        nature?: components['parameters']['NatureFilter']
+        NatureFilter: components["schemas"]["Nature"][];
         /**
          * @description `false` keeps datasets whose non-retired distributions have only open providers; `true` keeps datasets with at least one closed provider.
          * @example false
          */
-        closed?: components['parameters']['ClosedFilter']
+        ClosedFilter: boolean;
+        /**
+         * @description Result order. `relevance` (default): the share of a drawn shape covered when there is one, then text relevance when `q` is set, then id; without a shape or `q` it is the order by id, so the value is accepted but changes nothing. `modified`: newest `modified` first, datasets without one last. `title`: the title in `lang` (English when the dataset has none or an empty one in that language), case-insensitive, in the collation of that language, so that Ä sorts with A in German. Ties break by id.
+         * @example modified
+         */
+        Sort: components["schemas"]["SearchSort"];
+        /**
+         * @description Language whose title `sort=title` orders by, with that language's collation; a dataset without a title in it is ordered by its English one. Ignored by the other orders.
+         * @example it
+         */
+        Lang: components["schemas"]["Language"];
         /**
          * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
          * @example [
@@ -4005,12 +3867,12 @@ export interface operations {
          *       "beta"
          *     ]
          */
-        lifecycle?: components['parameters']['DatasetLifecycleFilter']
+        DatasetLifecycleFilter: components["schemas"]["DatasetLifecycle"][];
         /**
          * @description `true` keeps datasets with a bounding box (some non-retired distribution has geometry), `false` keeps those without.
          * @example true
          */
-        geospatial?: components['parameters']['GeospatialFilter']
+        GeospatialFilter: boolean;
         /**
          * @description Series names (exact, as in `GET /v1/timeseries`); matches datasets whose non-retired distributions carry any of them.
          * @example [
@@ -4018,7 +3880,7 @@ export interface operations {
          *       "occupied"
          *     ]
          */
-        timeseries?: components['parameters']['TimeseriesFilter']
+        TimeseriesFilter: components["schemas"]["TimeseriesName"][];
         /**
          * @description `west,south,east,north` in EPSG:4326; keeps datasets whose bounding box intersects it.
          * @example [
@@ -4028,1704 +3890,1769 @@ export interface operations {
          *       46.52
          *     ]
          */
-        bbox?: components['parameters']['BBoxFilter']
+        BBoxFilter: components["schemas"]["BBox"];
         /**
          * @description ISO 8601 interval `<start>/<end>` of dates or RFC 3339 times, `..` for an open bound; keeps datasets whose temporal coverage overlaps it. Datasets without temporal coverage never match.
          * @example 2025-01-01/..
          */
-        temporal?: components['parameters']['TemporalFilter']
-        /**
-         * @description Maximum number of items in one page.
-         * @example 20
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of matching datasets and the facet counts of the whole result set. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['DatasetPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-    }
-  }
-  searchDatasets: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description Filters, an optional shape and paging. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "q": "parking",
-         *       "nature": [
-         *         "realtime",
-         *         "static"
-         *       ],
-         *       "shape": {
-         *         "type": "Polygon",
-         *         "coordinates": [
-         *           [
-         *             [
-         *               11.3,
-         *               46.47
-         *             ],
-         *             [
-         *               11.38,
-         *               46.47
-         *             ],
-         *             [
-         *               11.38,
-         *               46.52
-         *             ],
-         *             [
-         *               11.3,
-         *               46.52
-         *             ],
-         *             [
-         *               11.3,
-         *               46.47
-         *             ]
-         *           ]
-         *         ]
-         *       },
-         *       "limit": 20
-         *     }
-         */
-        'application/json': components['schemas']['SearchRequest']
-      }
-    }
-    responses: {
-      /** @description One page of matching datasets and the facet counts of the whole result set. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['DatasetPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-    }
-  }
-  getDataset: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
-         * @example parking-stations
-         */
-        id: components['parameters']['DatasetIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The dataset. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Dataset']
-        }
-      }
-      404: components['responses']['NotFound']
-    }
-  }
-  putDataset: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
-         * @example parking-stations
-         */
-        id: components['parameters']['DatasetIdPath']
-      }
-      cookie?: never
-    }
-    /** @description Every owned field of the dataset; omitted optional fields are cleared. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "aliases": [
-         *         "178ea911-cc54-418e-b42e-52cad18f1ec1"
-         *       ],
-         *       "detail": {
-         *         "en": {
-         *           "title": "Parking stations",
-         *           "description": "Parking facilities in South Tyrol with their capacity and occupancy, one distribution per access mode."
-         *         },
-         *         "it": {
-         *           "title": "Parcheggi",
-         *           "description": "Parcheggi in Alto Adige con capacità e occupazione, una distribuzione per modalità di accesso."
-         *         }
-         *       },
-         *       "hasLanguage": [
-         *         "en",
-         *         "it"
-         *       ],
-         *       "categories": [
-         *         "mobility"
-         *       ],
-         *       "tags": [
-         *         "parking"
-         *       ]
-         *     }
-         */
-        'application/json': components['schemas']['DatasetInput']
-      }
-    }
-    responses: {
-      /** @description The dataset was replaced; the stored dataset is returned. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Dataset']
-        }
-      }
-      /** @description The dataset was created; the stored dataset is returned. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Dataset']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      409: components['responses']['Conflict']
-    }
-  }
-  listDistributions: {
-    parameters: {
-      query?: {
-        /**
-         * @description Only distributions of this dataset.
-         * @example parking-stations
-         */
-        datasetId?: components['schemas']['DatasetId']
-        /**
-         * @description Standards; matches entries with any of them.
-         * @example [
-         *       "gtfs",
-         *       "netex"
-         *     ]
-         */
-        standard?: components['parameters']['StandardFilter']
-        /**
-         * @description Entities (`standard.entity`, exact); matches distributions serving any of them, for example every distribution of `ParkingStation`.
-         * @example [
-         *       "ParkingStation"
-         *     ]
-         */
-        entity?: components['parameters']['EntityFilter']
-        /**
-         * @description Natures; matches entries with any of them.
-         * @example [
-         *       "realtime"
-         *     ]
-         */
-        nature?: components['parameters']['NatureFilter']
-        /**
-         * @description Only distributions in one of these lifecycle states.
-         * @example [
-         *       "beta",
-         *       "supported",
-         *       "deprecated"
-         *     ]
-         */
-        lifecycle?: components['schemas']['Lifecycle'][]
-        /**
-         * @description Maximum number of items in one page.
-         * @example 20
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of distribution summaries. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "id": "parking-stations.inventory",
-           *           "datasetId": "parking-stations",
-           *           "title": {
-           *             "en": "Parking stations, inventory"
-           *           },
-           *           "standard": {
-           *             "name": "opendatahub-timeseries",
-           *             "version": "v2",
-           *             "entity": "ParkingStation"
-           *           },
-           *           "mediaType": "application/json",
-           *           "nature": "static",
-           *           "lifecycle": "supported",
-           *           "closed": false,
-           *           "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
-           *           "health": "reachable"
-           *         }
-           *       ],
-           *       "nextCursor": "eyJpZCI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkifQ"
-           *     }
-           */
-          'application/json': components['schemas']['DistributionPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-    }
-  }
-  getDistribution: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The distribution. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Distribution']
-        }
-      }
-      404: components['responses']['NotFound']
-    }
-  }
-  putDistribution: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /** @description Every owned field of the distribution; omitted optional fields are cleared. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "datasetId": "parking-stations",
-         *       "detail": {
-         *         "en": {
-         *           "title": "Parking stations, inventory",
-         *           "description": "Parking facilities of every provider with their capacity."
-         *         }
-         *       },
-         *       "hasLanguage": [
-         *         "en"
-         *       ],
-         *       "providers": [
-         *         {
-         *           "name": "Municipality of Bolzano",
-         *           "technicalProvider": "NOI Techpark",
-         *           "license": "CC0-1.0",
-         *           "closed": false
-         *         },
-         *         {
-         *           "name": "Municipality of Merano",
-         *           "technicalProvider": "NOI Techpark",
-         *           "license": "CC0-1.0",
-         *           "closed": false
-         *         }
-         *       ],
-         *       "standard": {
-         *         "name": "opendatahub-timeseries",
-         *         "version": "v2",
-         *         "entity": "ParkingStation"
-         *       },
-         *       "mediaType": "application/json",
-         *       "nature": "static",
-         *       "lifecycle": "supported",
-         *       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
-         *       "accessService": "opendatahub-timeseries-api"
-         *     }
-         */
-        'application/json': components['schemas']['DistributionInput']
-      }
-    }
-    responses: {
-      /** @description The distribution was replaced; the stored distribution is returned. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Distribution']
-        }
-      }
-      /** @description The distribution was created; the stored distribution is returned. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Distribution']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      409: components['responses']['Conflict']
-    }
-  }
-  getDistributionSchema: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The field tree. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['DistributionSchema']
-        }
-      }
-      404: components['responses']['NotFound']
-    }
-  }
-  putDistributionSchema: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /** @description The complete field tree with the job that computed it. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-         *       "pipeline": "content",
-         *       "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
-         *       "recordCount": 46012,
-         *       "fields": [
-         *         {
-         *           "path": "Detail.de.Title",
-         *           "type": "string",
-         *           "description": "Title of the record in German.",
-         *           "fillPercentage": 98.7,
-         *           "distinctCount": 45210,
-         *           "topValues": [
-         *             {
-         *               "value": "Parkplatz",
-         *               "count": 212
-         *             }
-         *           ]
-         *         }
-         *       ]
-         *     }
-         */
-        'application/json': components['schemas']['DistributionSchemaInput']
-      }
-    }
-    responses: {
-      /** @description The schema is stored. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-    }
-  }
-  createDistributionProbe: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /** @description The probe result with the job that produced it. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-         *       "at": "2026-11-20T08:15:02Z",
-         *       "statusCode": 200,
-         *       "latencyMs": 184,
-         *       "authDetected": false,
-         *       "rateLimit": {
-         *         "limit": 1000,
-         *         "remaining": 997,
-         *         "resetAt": "2026-11-20T09:00:00Z"
-         *       }
-         *     }
-         */
-        'application/json': components['schemas']['ProbeInput']
-      }
-    }
-    responses: {
-      /** @description The probe is stored. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listDistributionParts: {
-    parameters: {
-      query?: {
-        /**
-         * @description Maximum number of items in one page.
-         * @example 20
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of archive parts. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "key": "2019/2019-06.json.gz",
-           *           "period": {
-           *             "from": "2019-06-01",
-           *             "to": "2019-06-30"
-           *           },
-           *           "size": 1843201,
-           *           "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
-           *           "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['PartPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      404: components['responses']['NotFound']
-    }
-  }
-  putDistributionParts: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    /** @description Every part currently in the archive, with the job that listed them. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-         *       "parts": [
-         *         {
-         *           "key": "2019/2019-06.json.gz",
-         *           "period": {
-         *             "from": "2019-06-01",
-         *             "to": "2019-06-30"
-         *           },
-         *           "size": 1843201,
-         *           "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
-         *           "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
-         *         }
-         *       ]
-         *     }
-         */
-        'application/json': components['schemas']['PartsInput']
-      }
-    }
-    responses: {
-      /** @description The parts are stored. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-    }
-  }
-  putDistributionEnhancement: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-        /**
-         * @description The pipeline whose slice is written. `projection`, `timeseries-index` and `probe` are rejected with 400: they have their own writes.
-         * @example timeseries
-         */
-        pipeline: components['schemas']['PipelineName']
-      }
-      cookie?: never
-    }
-    /** @description The pipeline's complete slice; omitted derived fields are cleared, unless the status is `failed`. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-         *       "pipelineVersion": "1.4.0",
-         *       "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
-         *       "status": "ok",
-         *       "bbox": [
-         *         11.31,
-         *         46.48,
-         *         11.37,
-         *         46.51
-         *       ],
-         *       "hull": {
-         *         "type": "Polygon",
-         *         "coordinates": [
-         *           [
-         *             [
-         *               11.31,
-         *               46.48
-         *             ],
-         *             [
-         *               11.37,
-         *               46.48
-         *             ],
-         *             [
-         *               11.37,
-         *               46.51
-         *             ],
-         *             [
-         *               11.31,
-         *               46.51
-         *             ],
-         *             [
-         *               11.31,
-         *               46.48
-         *             ]
-         *           ]
-         *         ]
-         *       },
-         *       "h3": {
-         *         "r7": [
-         *           "871f8a2f4ffffff",
-         *           "871f8a2f6ffffff"
-         *         ],
-         *         "r5": [
-         *           "851f8a2bfffffff"
-         *         ]
-         *       },
-         *       "recordCount": 32,
-         *       "facts": [
-         *         {
-         *           "key": "stations",
-         *           "label": {
-         *             "en": "Stations"
-         *           },
-         *           "value": 32
-         *         }
-         *       ],
-         *       "preview": {
-         *         "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
-         *         "layers": [
-         *           "stations"
-         *         ],
-         *         "minzoom": 8,
-         *         "maxzoom": 18
-         *       },
-         *       "timeseries": [
-         *         {
-         *           "name": "free",
-         *           "unit": "",
-         *           "description": "Free parking spaces",
-         *           "type": "Instantaneous",
-         *           "period": 300
-         *         },
-         *         {
-         *           "name": "occupied",
-         *           "unit": "",
-         *           "description": "Occupied parking spaces",
-         *           "type": "Instantaneous",
-         *           "period": 300
-         *         }
-         *       ]
-         *     }
-         */
-        'application/json': components['schemas']['EnhancementInput']
-      }
-    }
-    responses: {
-      /** @description The slice is stored. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-    }
-  }
-  putDatasetProjection: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
-         * @example parking-stations
-         */
-        id: components['parameters']['DatasetIdPath']
-      }
-      cookie?: never
-    }
-    /** @description The complete projection and the hash of the inputs it was computed from. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-         *       "inputHash": "sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c",
-         *       "owners": [
-         *         "Municipality of Bolzano",
-         *         "Municipality of Merano"
-         *       ],
-         *       "licenses": [
-         *         "CC0-1.0"
-         *       ],
-         *       "standards": [
-         *         "opendatahub-timeseries"
-         *       ],
-         *       "mediaTypes": [
-         *         "application/json"
-         *       ],
-         *       "natures": [
-         *         "static",
-         *         "realtime"
-         *       ],
-         *       "closed": false,
-         *       "timeseries": [
-         *         "free",
-         *         "occupied"
-         *       ],
-         *       "bbox": [
-         *         11.13,
-         *         46.48,
-         *         11.37,
-         *         46.68
-         *       ],
-         *       "hull": {
-         *         "type": "Polygon",
-         *         "coordinates": [
-         *           [
-         *             [
-         *               11.13,
-         *               46.48
-         *             ],
-         *             [
-         *               11.37,
-         *               46.48
-         *             ],
-         *             [
-         *               11.37,
-         *               46.68
-         *             ],
-         *             [
-         *               11.13,
-         *               46.68
-         *             ],
-         *             [
-         *               11.13,
-         *               46.48
-         *             ]
-         *           ]
-         *         ]
-         *       },
-         *       "h3": {
-         *         "r7": [
-         *           "871f8a2f4ffffff",
-         *           "871f8a2f6ffffff"
-         *         ],
-         *         "r5": [
-         *           "851f8a2bfffffff"
-         *         ]
-         *       },
-         *       "temporal": {
-         *         "start": "2014-03-01T00:00:00Z"
-         *       },
-         *       "modified": "2026-11-20T08:00:00Z"
-         *     }
-         */
-        'application/json': components['schemas']['ProjectionInput']
-      }
-    }
-    responses: {
-      /** @description The projection is stored. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-    }
-  }
-  listTimeseries: {
-    parameters: {
-      query?: {
-        /**
-         * @description Free text matched against the series name and description.
-         * @example free
-         */
-        q?: string
-        /**
-         * @description Maximum number of items in one page.
-         * @example 20
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of the timeseries index. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "name": "free",
-           *           "unit": "",
-           *           "description": "Free parking spaces",
-           *           "type": "Instantaneous",
-           *           "periods": [
-           *             60,
-           *             300
-           *           ],
-           *           "stationTypes": [
-           *             "ParkingSensor",
-           *             "ParkingStation"
-           *           ],
-           *           "datasets": 2,
-           *           "distributions": 2
-           *         }
-           *       ],
-           *       "nextCursor": "eyJuYW1lIjoiZnJlZSJ9"
-           *     }
-           */
-          'application/json': components['schemas']['TimeseriesPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-    }
-  }
-  putTimeseriesIndex: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description Every series of the index and the hash of the slices it was computed from. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-         *       "inputHash": "sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a",
-         *       "items": [
-         *         {
-         *           "name": "free",
-         *           "unit": "",
-         *           "description": "Free parking spaces",
-         *           "type": "Instantaneous",
-         *           "periods": [
-         *             60,
-         *             300
-         *           ],
-         *           "stationTypes": [
-         *             "ParkingSensor",
-         *             "ParkingStation"
-         *           ],
-         *           "datasets": 2,
-         *           "distributions": [
-         *             {
-         *               "id": "parking-sensors.inventory",
-         *               "datasetId": "parking-sensors",
-         *               "title": {
-         *                 "en": "Parking sensors, inventory"
-         *               },
-         *               "stationType": "ParkingSensor",
-         *               "nature": "static",
-         *               "period": 60
-         *             },
-         *             {
-         *               "id": "parking-stations.inventory",
-         *               "datasetId": "parking-stations",
-         *               "title": {
-         *                 "en": "Parking stations, inventory"
-         *               },
-         *               "stationType": "ParkingStation",
-         *               "nature": "static",
-         *               "period": 300
-         *             }
-         *           ]
-         *         }
-         *       ]
-         *     }
-         */
-        'application/json': components['schemas']['TimeseriesIndexInput']
-      }
-    }
-    responses: {
-      /** @description The index is stored. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      409: components['responses']['Conflict']
-    }
-  }
-  getTimeseries: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Series name as the timeseries API spells it (its `tname`), percent-encoded; names may contain spaces and punctuation.
-         * @example free
-         */
-        name: components['schemas']['TimeseriesName']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The series and its distributions. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Timeseries']
-        }
-      }
-      404: components['responses']['NotFound']
-    }
-  }
-  listDataServices: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Every data service. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "id": "opendatahub-timeseries-api",
-           *           "detail": {
-           *             "en": {
-           *               "title": "OpenDataHub timeseries API",
-           *               "description": "Stations and their measurements for mobility and environment data."
-           *             },
-           *             "it": {
-           *               "title": "API serie temporali OpenDataHub"
-           *             }
-           *           },
-           *           "hasLanguage": [
-           *             "en",
-           *             "it"
-           *           ],
-           *           "endpointURL": "https://mobility.api.opendatahub.com/v2",
-           *           "endpointDescription": "https://mobility.api.opendatahub.com/v2/apispec",
-           *           "servesDatasets": [
-           *             "parking-stations",
-           *             "e-charging-stations"
-           *           ]
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DataServiceList']
-        }
-      }
-    }
-  }
-  getDataService: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Data service id, a kebab-case slug.
-         * @example opendatahub-timeseries-api
-         */
-        id: components['parameters']['DataServiceIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The data service. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['DataService']
-        }
-      }
-      404: components['responses']['NotFound']
-    }
-  }
-  putDataService: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Data service id, a kebab-case slug.
-         * @example opendatahub-timeseries-api
-         */
-        id: components['parameters']['DataServiceIdPath']
-      }
-      cookie?: never
-    }
-    /** @description Every field of the data service; omitted optional fields are cleared. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "detail": {
-         *         "en": {
-         *           "title": "OpenDataHub timeseries API",
-         *           "description": "Stations and their measurements for mobility and environment data."
-         *         }
-         *       },
-         *       "hasLanguage": [
-         *         "en"
-         *       ],
-         *       "endpointURL": "https://mobility.api.opendatahub.com/v2",
-         *       "endpointDescription": "https://mobility.api.opendatahub.com/v2/apispec",
-         *       "servesDatasets": [
-         *         "parking-stations",
-         *         "e-charging-stations"
-         *       ]
-         *     }
-         */
-        'application/json': components['schemas']['DataServiceInput']
-      }
-    }
-    responses: {
-      /** @description The data service was replaced; the stored data service is returned. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['DataService']
-        }
-      }
-      /** @description The data service was created; the stored data service is returned. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['DataService']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      409: components['responses']['Conflict']
-    }
-  }
-  deleteDataService: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Data service id, a kebab-case slug.
-         * @example opendatahub-timeseries-api
-         */
-        id: components['parameters']['DataServiceIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The data service was deleted. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-    }
-  }
-  listTools: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Every connected tool. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "id": "databrowser",
-           *           "detail": {
-           *             "en": {
-           *               "title": "Open in the databrowser",
-           *               "description": "Browse and filter the records of this distribution."
-           *             }
-           *           },
-           *           "hasLanguage": [
-           *             "en"
-           *           ],
-           *           "icon": "https://databrowser.opendatahub.com/safari-pinned-tab.svg",
-           *           "urlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}",
-           *           "recordUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}",
-           *           "areaUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}",
-           *           "appliesTo": {
-           *             "standards": [
-           *               "opendatahub-content",
-           *               "opendatahub-timeseries"
-           *             ],
-           *             "natures": [
-           *               "static"
-           *             ]
-           *           }
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['ToolList']
-        }
-      }
-    }
-  }
-  putTool: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Tool id, a kebab-case slug.
-         * @example databrowser
-         */
-        id: components['schemas']['ToolId']
-      }
-      cookie?: never
-    }
-    /** @description Every field of the tool; omitted optional fields are cleared. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "detail": {
-         *         "en": {
-         *           "title": "Open in the databrowser",
-         *           "description": "Browse and filter the records of this distribution."
-         *         }
-         *       },
-         *       "hasLanguage": [
-         *         "en"
-         *       ],
-         *       "icon": "https://databrowser.opendatahub.com/safari-pinned-tab.svg",
-         *       "urlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}",
-         *       "recordUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}",
-         *       "areaUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}",
-         *       "appliesTo": {
-         *         "standards": [
-         *           "opendatahub-content",
-         *           "opendatahub-timeseries"
-         *         ],
-         *         "natures": [
-         *           "static"
-         *         ]
-         *       }
-         *     }
-         */
-        'application/json': components['schemas']['ToolInput']
-      }
-    }
-    responses: {
-      /** @description The tool was replaced; the stored tool is returned. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Tool']
-        }
-      }
-      /** @description The tool was created; the stored tool is returned. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['Tool']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  deleteTool: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Tool id, a kebab-case slug.
-         * @example databrowser
-         */
-        id: components['schemas']['ToolId']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The tool was deleted. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listDistributionEnhancements: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Every slice of the distribution, ordered by pipeline name. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "distributionId": "parking-stations.inventory",
-           *           "pipeline": "timeseries",
-           *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *           "pipelineVersion": "1.4.0",
-           *           "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
-           *           "status": "ok",
-           *           "enhancedAt": "2026-11-20T08:16:40Z",
-           *           "bbox": [
-           *             11.31,
-           *             46.48,
-           *             11.37,
-           *             46.51
-           *           ],
-           *           "hull": {
-           *             "type": "Polygon",
-           *             "coordinates": [
-           *               [
-           *                 [
-           *                   11.31,
-           *                   46.48
-           *                 ],
-           *                 [
-           *                   11.37,
-           *                   46.48
-           *                 ],
-           *                 [
-           *                   11.37,
-           *                   46.51
-           *                 ],
-           *                 [
-           *                   11.31,
-           *                   46.51
-           *                 ],
-           *                 [
-           *                   11.31,
-           *                   46.48
-           *                 ]
-           *               ]
-           *             ]
-           *           },
-           *           "h3": {
-           *             "r7": [
-           *               "871f8a2f4ffffff",
-           *               "871f8a2f6ffffff"
-           *             ],
-           *             "r5": [
-           *               "851f8a2bfffffff"
-           *             ]
-           *           },
-           *           "recordCount": 32,
-           *           "facts": [
-           *             {
-           *               "key": "stations",
-           *               "label": {
-           *                 "en": "Stations"
-           *               },
-           *               "value": 32
-           *             }
-           *           ],
-           *           "preview": {
-           *             "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
-           *             "layers": [
-           *               "stations"
-           *             ],
-           *             "minzoom": 8,
-           *             "maxzoom": 18
-           *           }
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['EnhancementSliceList']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listDistributionProbes: {
-    parameters: {
-      query?: {
-        /**
-         * @description Maximum number of probes to return, newest first.
-         * @example 20
-         */
-        limit?: number
-      }
-      header?: never
-      path: {
-        /**
-         * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
-         */
-        id: components['parameters']['DistributionIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The recent probes, newest first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "at": "2026-11-20T08:15:02Z",
-           *           "statusCode": 200,
-           *           "latencyMs": 184,
-           *           "authDetected": false,
-           *           "rateLimit": {
-           *             "limit": 1000,
-           *             "remaining": 997,
-           *             "resetAt": "2026-11-20T09:00:00Z"
-           *           }
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['ProbeList']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  getDatasetProjectionStatus: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
-         * @example parking-stations
-         */
-        id: components['parameters']['DatasetIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The operator fields of the projection. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "datasetId": "parking-stations",
-           *       "projectedAt": "2026-11-20T08:20:11Z",
-           *       "inputHash": "sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c",
-           *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07"
-           *     }
-           */
-          'application/json': components['schemas']['ProjectionStatus']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listEnhancements: {
-    parameters: {
-      query: {
-        /**
-         * @description The pipeline whose slices are listed.
-         * @example timeseries
-         */
-        pipeline: components['schemas']['PipelineName']
-        /**
-         * @description Maximum number of items in one page.
-         * @example 20
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of slices, ordered by distribution id. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "distributionId": "parking-stations.inventory",
-           *           "pipeline": "timeseries",
-           *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *           "pipelineVersion": "1.4.0",
-           *           "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
-           *           "status": "ok",
-           *           "enhancedAt": "2026-11-20T08:16:40Z",
-           *           "recordCount": 32,
-           *           "facts": [],
-           *           "timeseries": [
-           *             {
-           *               "name": "free",
-           *               "unit": "",
-           *               "description": "Free parking spaces",
-           *               "type": "Instantaneous",
-           *               "period": 300
-           *             }
-           *           ]
-           *         }
-           *       ],
-           *       "nextCursor": "eyJkaXN0cmlidXRpb25JZCI6InBhcmtpbmctc3RhdGlvbnMuaW52ZW50b3J5In0"
-           *     }
-           */
-          'application/json': components['schemas']['EnhancementSlicePage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  getTimeseriesIndexStatus: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The operator fields of the index. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "projectedAt": "2026-11-20T08:21:05Z",
-           *       "inputHash": "sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a",
-           *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07"
-           *     }
-           */
-          'application/json': components['schemas']['TimeseriesIndexStatus']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
+        TemporalFilter: components["schemas"]["TemporalInterval"];
+    };
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    listDatasets: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Free text matched against title and description in every language and against tags.
+                 * @example parking bolzano
+                 */
+                q?: components["parameters"]["Query"];
+                /**
+                 * @description Result order. `relevance` (default): the share of a drawn shape covered when there is one, then text relevance when `q` is set, then id; without a shape or `q` it is the order by id, so the value is accepted but changes nothing. `modified`: newest `modified` first, datasets without one last. `title`: the title in `lang` (English when the dataset has none or an empty one in that language), case-insensitive, in the collation of that language, so that Ä sorts with A in German. Ties break by id.
+                 * @example modified
+                 */
+                sort?: components["parameters"]["Sort"];
+                /**
+                 * @description Language whose title `sort=title` orders by, with that language's collation; a dataset without a title in it is ordered by its English one. Ignored by the other orders.
+                 * @example it
+                 */
+                lang?: components["parameters"]["Lang"];
+                /**
+                 * @description Categories; matches datasets in any of them.
+                 * @example [
+                 *       "mobility"
+                 *     ]
+                 */
+                category?: components["parameters"]["CategoryFilter"];
+                /**
+                 * @description Tags; matches datasets with any of them.
+                 * @example [
+                 *       "parking"
+                 *     ]
+                 */
+                tag?: components["parameters"]["TagFilter"];
+                /**
+                 * @description Licenses (SPDX id or license URI, exact); matches datasets where any provider of a non-retired distribution has one of them.
+                 * @example [
+                 *       "CC0-1.0"
+                 *     ]
+                 */
+                license?: components["parameters"]["LicenseFilter"];
+                /**
+                 * @description Provider names (exact); matches datasets where one of them provides data to a non-retired distribution.
+                 * @example [
+                 *       "Municipality of Bolzano"
+                 *     ]
+                 */
+                owner?: components["parameters"]["OwnerFilter"];
+                /**
+                 * @description Standards; matches entries with any of them.
+                 * @example [
+                 *       "gtfs",
+                 *       "netex"
+                 *     ]
+                 */
+                standard?: components["parameters"]["StandardFilter"];
+                /**
+                 * @description Media types (exact); matches datasets where any distribution has one of them.
+                 * @example [
+                 *       "application/json"
+                 *     ]
+                 */
+                mediaType?: components["parameters"]["MediaTypeFilter"];
+                /**
+                 * @description Natures; matches entries with any of them.
+                 * @example [
+                 *       "realtime"
+                 *     ]
+                 */
+                nature?: components["parameters"]["NatureFilter"];
+                /**
+                 * @description `false` keeps datasets whose non-retired distributions have only open providers; `true` keeps datasets with at least one closed provider.
+                 * @example false
+                 */
+                closed?: components["parameters"]["ClosedFilter"];
+                /**
+                 * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
+                 * @example [
+                 *       "supported",
+                 *       "beta"
+                 *     ]
+                 */
+                lifecycle?: components["parameters"]["DatasetLifecycleFilter"];
+                /**
+                 * @description `true` keeps datasets with a bounding box (some non-retired distribution has geometry), `false` keeps those without.
+                 * @example true
+                 */
+                geospatial?: components["parameters"]["GeospatialFilter"];
+                /**
+                 * @description Series names (exact, as in `GET /v1/timeseries`); matches datasets whose non-retired distributions carry any of them.
+                 * @example [
+                 *       "free",
+                 *       "occupied"
+                 *     ]
+                 */
+                timeseries?: components["parameters"]["TimeseriesFilter"];
+                /**
+                 * @description `west,south,east,north` in EPSG:4326; keeps datasets whose bounding box intersects it.
+                 * @example [
+                 *       11.3,
+                 *       46.47,
+                 *       11.38,
+                 *       46.52
+                 *     ]
+                 */
+                bbox?: components["parameters"]["BBoxFilter"];
+                /**
+                 * @description ISO 8601 interval `<start>/<end>` of dates or RFC 3339 times, `..` for an open bound; keeps datasets whose temporal coverage overlaps it. Datasets without temporal coverage never match.
+                 * @example 2025-01-01/..
+                 */
+                temporal?: components["parameters"]["TemporalFilter"];
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 20
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of matching datasets and the facet counts of the whole result set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    searchDatasets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Filters, an optional shape and paging. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "q": "parking",
+                 *       "nature": [
+                 *         "realtime",
+                 *         "static"
+                 *       ],
+                 *       "shape": {
+                 *         "type": "Polygon",
+                 *         "coordinates": [
+                 *           [
+                 *             [
+                 *               11.3,
+                 *               46.47
+                 *             ],
+                 *             [
+                 *               11.38,
+                 *               46.47
+                 *             ],
+                 *             [
+                 *               11.38,
+                 *               46.52
+                 *             ],
+                 *             [
+                 *               11.3,
+                 *               46.52
+                 *             ],
+                 *             [
+                 *               11.3,
+                 *               46.47
+                 *             ]
+                 *           ]
+                 *         ]
+                 *       },
+                 *       "limit": 20
+                 *     }
+                 */
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description One page of matching datasets and the facet counts of the whole result set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    getDataset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The dataset. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dataset"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putDataset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Every owned field of the dataset; omitted optional fields are cleared. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "aliases": [
+                 *         "178ea911-cc54-418e-b42e-52cad18f1ec1"
+                 *       ],
+                 *       "detail": {
+                 *         "en": {
+                 *           "title": "Parking stations",
+                 *           "description": "Parking facilities in South Tyrol with their capacity and occupancy, one distribution per access mode."
+                 *         },
+                 *         "it": {
+                 *           "title": "Parcheggi",
+                 *           "description": "Parcheggi in Alto Adige con capacità e occupazione, una distribuzione per modalità di accesso."
+                 *         }
+                 *       },
+                 *       "hasLanguage": [
+                 *         "en",
+                 *         "it"
+                 *       ],
+                 *       "categories": [
+                 *         "mobility"
+                 *       ],
+                 *       "tags": [
+                 *         "parking"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["DatasetInput"];
+            };
+        };
+        responses: {
+            /** @description The dataset was replaced; the stored dataset is returned. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dataset"];
+                };
+            };
+            /** @description The dataset was created; the stored dataset is returned. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dataset"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listDistributions: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only distributions of this dataset.
+                 * @example parking-stations
+                 */
+                datasetId?: components["schemas"]["DatasetId"];
+                /**
+                 * @description Standards; matches entries with any of them.
+                 * @example [
+                 *       "gtfs",
+                 *       "netex"
+                 *     ]
+                 */
+                standard?: components["parameters"]["StandardFilter"];
+                /**
+                 * @description Entities (`standard.entity`, exact); matches distributions serving any of them, for example every distribution of `ParkingStation`.
+                 * @example [
+                 *       "ParkingStation"
+                 *     ]
+                 */
+                entity?: components["parameters"]["EntityFilter"];
+                /**
+                 * @description Natures; matches entries with any of them.
+                 * @example [
+                 *       "realtime"
+                 *     ]
+                 */
+                nature?: components["parameters"]["NatureFilter"];
+                /**
+                 * @description Only distributions in one of these lifecycle states.
+                 * @example [
+                 *       "beta",
+                 *       "supported",
+                 *       "deprecated"
+                 *     ]
+                 */
+                lifecycle?: components["schemas"]["Lifecycle"][];
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 20
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of distribution summaries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "parking-stations.inventory",
+                     *           "datasetId": "parking-stations",
+                     *           "title": {
+                     *             "en": "Parking stations, inventory"
+                     *           },
+                     *           "standard": {
+                     *             "name": "opendatahub-timeseries",
+                     *             "version": "v2",
+                     *             "entity": "ParkingStation"
+                     *           },
+                     *           "mediaType": "application/json",
+                     *           "nature": "static",
+                     *           "lifecycle": "supported",
+                     *           "closed": false,
+                     *           "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+                     *           "health": "reachable"
+                     *         }
+                     *       ],
+                     *       "nextCursor": "eyJpZCI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkifQ"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DistributionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    getDistribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The distribution. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Distribution"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putDistribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Every owned field of the distribution; omitted optional fields are cleared. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "datasetId": "parking-stations",
+                 *       "detail": {
+                 *         "en": {
+                 *           "title": "Parking stations, inventory",
+                 *           "description": "Parking facilities of every provider with their capacity."
+                 *         }
+                 *       },
+                 *       "hasLanguage": [
+                 *         "en"
+                 *       ],
+                 *       "providers": [
+                 *         {
+                 *           "name": "Municipality of Bolzano",
+                 *           "technicalProvider": "NOI Techpark",
+                 *           "license": "CC0-1.0",
+                 *           "closed": false
+                 *         },
+                 *         {
+                 *           "name": "Municipality of Merano",
+                 *           "technicalProvider": "NOI Techpark",
+                 *           "license": "CC0-1.0",
+                 *           "closed": false
+                 *         }
+                 *       ],
+                 *       "standard": {
+                 *         "name": "opendatahub-timeseries",
+                 *         "version": "v2",
+                 *         "entity": "ParkingStation"
+                 *       },
+                 *       "mediaType": "application/json",
+                 *       "nature": "static",
+                 *       "lifecycle": "supported",
+                 *       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+                 *       "accessService": "opendatahub-timeseries-api"
+                 *     }
+                 */
+                "application/json": components["schemas"]["DistributionInput"];
+            };
+        };
+        responses: {
+            /** @description The distribution was replaced; the stored distribution is returned. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Distribution"];
+                };
+            };
+            /** @description The distribution was created; the stored distribution is returned. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Distribution"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getDistributionSchema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The field tree. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistributionSchema"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putDistributionSchema: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description The complete field tree with the job that computed it. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                 *       "pipeline": "content",
+                 *       "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
+                 *       "recordCount": 46012,
+                 *       "fields": [
+                 *         {
+                 *           "path": "Detail.de.Title",
+                 *           "type": "string",
+                 *           "description": "Title of the record in German.",
+                 *           "fillPercentage": 98.7,
+                 *           "distinctCount": 45210,
+                 *           "topValues": [
+                 *             {
+                 *               "value": "Parkplatz",
+                 *               "count": 212
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["DistributionSchemaInput"];
+            };
+        };
+        responses: {
+            /** @description The schema is stored. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    createDistributionProbe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description The probe result with the job that produced it. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                 *       "at": "2026-11-20T08:15:02Z",
+                 *       "statusCode": 200,
+                 *       "latencyMs": 184,
+                 *       "authDetected": false,
+                 *       "rateLimit": {
+                 *         "limit": 1000,
+                 *         "remaining": 997,
+                 *         "resetAt": "2026-11-20T09:00:00Z"
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["ProbeInput"];
+            };
+        };
+        responses: {
+            /** @description The probe is stored. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDistributionParts: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 20
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of archive parts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "key": "2019/2019-06.json.gz",
+                     *           "period": {
+                     *             "from": "2019-06-01",
+                     *             "to": "2019-06-30"
+                     *           },
+                     *           "size": 1843201,
+                     *           "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+                     *           "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["PartPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putDistributionParts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Every part currently in the archive, with the job that listed them. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                 *       "parts": [
+                 *         {
+                 *           "key": "2019/2019-06.json.gz",
+                 *           "period": {
+                 *             "from": "2019-06-01",
+                 *             "to": "2019-06-30"
+                 *           },
+                 *           "size": 1843201,
+                 *           "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+                 *           "downloadURL": "https://opendatahub-served.example.opendatahub.com/archive/e-charging-stations/2019/2019-06.json.gz"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["PartsInput"];
+            };
+        };
+        responses: {
+            /** @description The parts are stored. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    putDistributionEnhancement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+                /**
+                 * @description The pipeline whose slice is written. `projection`, `timeseries-index` and `probe` are rejected with 400: they have their own writes.
+                 * @example timeseries
+                 */
+                pipeline: components["schemas"]["PipelineName"];
+            };
+            cookie?: never;
+        };
+        /** @description The pipeline's complete slice; omitted derived fields are cleared, unless the status is `failed`. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                 *       "pipelineVersion": "1.4.0",
+                 *       "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
+                 *       "status": "ok",
+                 *       "bbox": [
+                 *         11.31,
+                 *         46.48,
+                 *         11.37,
+                 *         46.51
+                 *       ],
+                 *       "hull": {
+                 *         "type": "Polygon",
+                 *         "coordinates": [
+                 *           [
+                 *             [
+                 *               11.31,
+                 *               46.48
+                 *             ],
+                 *             [
+                 *               11.37,
+                 *               46.48
+                 *             ],
+                 *             [
+                 *               11.37,
+                 *               46.51
+                 *             ],
+                 *             [
+                 *               11.31,
+                 *               46.51
+                 *             ],
+                 *             [
+                 *               11.31,
+                 *               46.48
+                 *             ]
+                 *           ]
+                 *         ]
+                 *       },
+                 *       "h3": {
+                 *         "r7": [
+                 *           "871f8a2f4ffffff",
+                 *           "871f8a2f6ffffff"
+                 *         ],
+                 *         "r5": [
+                 *           "851f8a2bfffffff"
+                 *         ]
+                 *       },
+                 *       "recordCount": 32,
+                 *       "facts": [
+                 *         {
+                 *           "key": "stations",
+                 *           "label": {
+                 *             "en": "Stations"
+                 *           },
+                 *           "value": 32
+                 *         }
+                 *       ],
+                 *       "preview": {
+                 *         "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+                 *         "layers": [
+                 *           "stations"
+                 *         ],
+                 *         "minzoom": 8,
+                 *         "maxzoom": 18
+                 *       },
+                 *       "timeseries": [
+                 *         {
+                 *           "name": "free",
+                 *           "unit": "",
+                 *           "description": "Free parking spaces",
+                 *           "type": "Instantaneous",
+                 *           "period": 300
+                 *         },
+                 *         {
+                 *           "name": "occupied",
+                 *           "unit": "",
+                 *           "description": "Occupied parking spaces",
+                 *           "type": "Instantaneous",
+                 *           "period": 300
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["EnhancementInput"];
+            };
+        };
+        responses: {
+            /** @description The slice is stored. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    putDatasetProjection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description The complete projection and the hash of the inputs it was computed from. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                 *       "inputHash": "sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c",
+                 *       "owners": [
+                 *         "Municipality of Bolzano",
+                 *         "Municipality of Merano"
+                 *       ],
+                 *       "licenses": [
+                 *         "CC0-1.0"
+                 *       ],
+                 *       "standards": [
+                 *         "opendatahub-timeseries"
+                 *       ],
+                 *       "mediaTypes": [
+                 *         "application/json"
+                 *       ],
+                 *       "natures": [
+                 *         "static",
+                 *         "realtime"
+                 *       ],
+                 *       "closed": false,
+                 *       "timeseries": [
+                 *         "free",
+                 *         "occupied"
+                 *       ],
+                 *       "bbox": [
+                 *         11.13,
+                 *         46.48,
+                 *         11.37,
+                 *         46.68
+                 *       ],
+                 *       "hull": {
+                 *         "type": "Polygon",
+                 *         "coordinates": [
+                 *           [
+                 *             [
+                 *               11.13,
+                 *               46.48
+                 *             ],
+                 *             [
+                 *               11.37,
+                 *               46.48
+                 *             ],
+                 *             [
+                 *               11.37,
+                 *               46.68
+                 *             ],
+                 *             [
+                 *               11.13,
+                 *               46.68
+                 *             ],
+                 *             [
+                 *               11.13,
+                 *               46.48
+                 *             ]
+                 *           ]
+                 *         ]
+                 *       },
+                 *       "h3": {
+                 *         "r7": [
+                 *           "871f8a2f4ffffff",
+                 *           "871f8a2f6ffffff"
+                 *         ],
+                 *         "r5": [
+                 *           "851f8a2bfffffff"
+                 *         ]
+                 *       },
+                 *       "temporal": {
+                 *         "start": "2014-03-01T00:00:00Z"
+                 *       },
+                 *       "modified": "2026-11-20T08:00:00Z"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ProjectionInput"];
+            };
+        };
+        responses: {
+            /** @description The projection is stored. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listTimeseries: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Free text matched against the series name and description.
+                 * @example free
+                 */
+                q?: string;
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 20
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of the timeseries index. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "name": "free",
+                     *           "unit": "",
+                     *           "description": "Free parking spaces",
+                     *           "type": "Instantaneous",
+                     *           "periods": [
+                     *             60,
+                     *             300
+                     *           ],
+                     *           "stationTypes": [
+                     *             "ParkingSensor",
+                     *             "ParkingStation"
+                     *           ],
+                     *           "datasets": 2,
+                     *           "distributions": 2
+                     *         }
+                     *       ],
+                     *       "nextCursor": "eyJuYW1lIjoiZnJlZSJ9"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TimeseriesPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    putTimeseriesIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every series of the index and the hash of the slices it was computed from. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                 *       "inputHash": "sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a",
+                 *       "items": [
+                 *         {
+                 *           "name": "free",
+                 *           "unit": "",
+                 *           "description": "Free parking spaces",
+                 *           "type": "Instantaneous",
+                 *           "periods": [
+                 *             60,
+                 *             300
+                 *           ],
+                 *           "stationTypes": [
+                 *             "ParkingSensor",
+                 *             "ParkingStation"
+                 *           ],
+                 *           "datasets": 2,
+                 *           "distributions": [
+                 *             {
+                 *               "id": "parking-sensors.inventory",
+                 *               "datasetId": "parking-sensors",
+                 *               "title": {
+                 *                 "en": "Parking sensors, inventory"
+                 *               },
+                 *               "stationType": "ParkingSensor",
+                 *               "nature": "static",
+                 *               "period": 60
+                 *             },
+                 *             {
+                 *               "id": "parking-stations.inventory",
+                 *               "datasetId": "parking-stations",
+                 *               "title": {
+                 *                 "en": "Parking stations, inventory"
+                 *               },
+                 *               "stationType": "ParkingStation",
+                 *               "nature": "static",
+                 *               "period": 300
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["TimeseriesIndexInput"];
+            };
+        };
+        responses: {
+            /** @description The index is stored. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getTimeseries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Series name as the timeseries API spells it (its `tname`), percent-encoded; names may contain spaces and punctuation.
+                 * @example free
+                 */
+                name: components["schemas"]["TimeseriesName"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The series and its distributions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Timeseries"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDataServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every data service. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "opendatahub-timeseries-api",
+                     *           "detail": {
+                     *             "en": {
+                     *               "title": "Open Data Hub timeseries API",
+                     *               "description": "Stations and their measurements for mobility and environment data."
+                     *             },
+                     *             "it": {
+                     *               "title": "API serie temporali Open Data Hub"
+                     *             }
+                     *           },
+                     *           "hasLanguage": [
+                     *             "en",
+                     *             "it"
+                     *           ],
+                     *           "endpointURL": "https://mobility.api.opendatahub.com/v2",
+                     *           "endpointDescription": "https://mobility.api.opendatahub.com/v2/apispec",
+                     *           "servesDatasets": [
+                     *             "parking-stations",
+                     *             "e-charging-stations"
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DataServiceList"];
+                };
+            };
+        };
+    };
+    getDataService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Data service id, a kebab-case slug.
+                 * @example opendatahub-timeseries-api
+                 */
+                id: components["parameters"]["DataServiceIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The data service. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataService"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putDataService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Data service id, a kebab-case slug.
+                 * @example opendatahub-timeseries-api
+                 */
+                id: components["parameters"]["DataServiceIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Every field of the data service; omitted optional fields are cleared. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "detail": {
+                 *         "en": {
+                 *           "title": "Open Data Hub timeseries API",
+                 *           "description": "Stations and their measurements for mobility and environment data."
+                 *         }
+                 *       },
+                 *       "hasLanguage": [
+                 *         "en"
+                 *       ],
+                 *       "endpointURL": "https://mobility.api.opendatahub.com/v2",
+                 *       "endpointDescription": "https://mobility.api.opendatahub.com/v2/apispec",
+                 *       "servesDatasets": [
+                 *         "parking-stations",
+                 *         "e-charging-stations"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["DataServiceInput"];
+            };
+        };
+        responses: {
+            /** @description The data service was replaced; the stored data service is returned. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataService"];
+                };
+            };
+            /** @description The data service was created; the stored data service is returned. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataService"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteDataService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Data service id, a kebab-case slug.
+                 * @example opendatahub-timeseries-api
+                 */
+                id: components["parameters"]["DataServiceIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The data service was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listTools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every connected tool. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "databrowser",
+                     *           "detail": {
+                     *             "en": {
+                     *               "title": "Open in the databrowser",
+                     *               "description": "Browse and filter the records of this distribution."
+                     *             }
+                     *           },
+                     *           "hasLanguage": [
+                     *             "en"
+                     *           ],
+                     *           "icon": "https://databrowser.opendatahub.com/safari-pinned-tab.svg",
+                     *           "urlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}",
+                     *           "recordUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}",
+                     *           "areaUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}",
+                     *           "appliesTo": {
+                     *             "standards": [
+                     *               "opendatahub-content",
+                     *               "opendatahub-timeseries"
+                     *             ],
+                     *             "natures": [
+                     *               "static"
+                     *             ]
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ToolList"];
+                };
+            };
+        };
+    };
+    putTool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Tool id, a kebab-case slug.
+                 * @example databrowser
+                 */
+                id: components["schemas"]["ToolId"];
+            };
+            cookie?: never;
+        };
+        /** @description Every field of the tool; omitted optional fields are cleared. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "detail": {
+                 *         "en": {
+                 *           "title": "Open in the databrowser",
+                 *           "description": "Browse and filter the records of this distribution."
+                 *         }
+                 *       },
+                 *       "hasLanguage": [
+                 *         "en"
+                 *       ],
+                 *       "icon": "https://databrowser.opendatahub.com/safari-pinned-tab.svg",
+                 *       "urlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}",
+                 *       "recordUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}",
+                 *       "areaUrlTemplate": "https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}",
+                 *       "appliesTo": {
+                 *         "standards": [
+                 *           "opendatahub-content",
+                 *           "opendatahub-timeseries"
+                 *         ],
+                 *         "natures": [
+                 *           "static"
+                 *         ]
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["ToolInput"];
+            };
+        };
+        responses: {
+            /** @description The tool was replaced; the stored tool is returned. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tool"];
+                };
+            };
+            /** @description The tool was created; the stored tool is returned. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tool"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    deleteTool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Tool id, a kebab-case slug.
+                 * @example databrowser
+                 */
+                id: components["schemas"]["ToolId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tool was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDistributionEnhancements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every slice of the distribution, ordered by pipeline name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "distributionId": "parking-stations.inventory",
+                     *           "pipeline": "timeseries",
+                     *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *           "pipelineVersion": "1.4.0",
+                     *           "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
+                     *           "status": "ok",
+                     *           "enhancedAt": "2026-11-20T08:16:40Z",
+                     *           "bbox": [
+                     *             11.31,
+                     *             46.48,
+                     *             11.37,
+                     *             46.51
+                     *           ],
+                     *           "hull": {
+                     *             "type": "Polygon",
+                     *             "coordinates": [
+                     *               [
+                     *                 [
+                     *                   11.31,
+                     *                   46.48
+                     *                 ],
+                     *                 [
+                     *                   11.37,
+                     *                   46.48
+                     *                 ],
+                     *                 [
+                     *                   11.37,
+                     *                   46.51
+                     *                 ],
+                     *                 [
+                     *                   11.31,
+                     *                   46.51
+                     *                 ],
+                     *                 [
+                     *                   11.31,
+                     *                   46.48
+                     *                 ]
+                     *               ]
+                     *             ]
+                     *           },
+                     *           "h3": {
+                     *             "r7": [
+                     *               "871f8a2f4ffffff",
+                     *               "871f8a2f6ffffff"
+                     *             ],
+                     *             "r5": [
+                     *               "851f8a2bfffffff"
+                     *             ]
+                     *           },
+                     *           "recordCount": 32,
+                     *           "facts": [
+                     *             {
+                     *               "key": "stations",
+                     *               "label": {
+                     *                 "en": "Stations"
+                     *               },
+                     *               "value": 32
+                     *             }
+                     *           ],
+                     *           "preview": {
+                     *             "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+                     *             "layers": [
+                     *               "stations"
+                     *             ],
+                     *             "minzoom": 8,
+                     *             "maxzoom": 18
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EnhancementSliceList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDistributionProbes: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Maximum number of probes to return, newest first.
+                 * @example 20
+                 */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.inventory
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recent probes, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "at": "2026-11-20T08:15:02Z",
+                     *           "statusCode": 200,
+                     *           "latencyMs": 184,
+                     *           "authDetected": false,
+                     *           "rateLimit": {
+                     *             "limit": 1000,
+                     *             "remaining": 997,
+                     *             "resetAt": "2026-11-20T09:00:00Z"
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ProbeList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getDatasetProjectionStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The operator fields of the projection. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "datasetId": "parking-stations",
+                     *       "projectedAt": "2026-11-20T08:20:11Z",
+                     *       "inputHash": "sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c",
+                     *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ProjectionStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listEnhancements: {
+        parameters: {
+            query: {
+                /**
+                 * @description The pipeline whose slices are listed.
+                 * @example timeseries
+                 */
+                pipeline: components["schemas"]["PipelineName"];
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 20
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6InBhcmtpbmctc3RhdGlvbnMifQ
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of slices, ordered by distribution id. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "distributionId": "parking-stations.inventory",
+                     *           "pipeline": "timeseries",
+                     *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *           "pipelineVersion": "1.4.0",
+                     *           "sourceVersion": "sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f",
+                     *           "status": "ok",
+                     *           "enhancedAt": "2026-11-20T08:16:40Z",
+                     *           "recordCount": 32,
+                     *           "facts": [],
+                     *           "timeseries": [
+                     *             {
+                     *               "name": "free",
+                     *               "unit": "",
+                     *               "description": "Free parking spaces",
+                     *               "type": "Instantaneous",
+                     *               "period": 300
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "nextCursor": "eyJkaXN0cmlidXRpb25JZCI6InBhcmtpbmctc3RhdGlvbnMuaW52ZW50b3J5In0"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EnhancementSlicePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getTimeseriesIndexStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The operator fields of the index. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "projectedAt": "2026-11-20T08:21:05Z",
+                     *       "inputHash": "sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a",
+                     *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TimeseriesIndexStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
-  [K in keyof T]-?: FlattenedDeepRequired<
-    T[K] extends unknown[] | undefined | null
-      ? Extract<T[K], unknown[]>[number]
-      : T[K]
-  >
-}
-type ReadonlyArray<T> = [Exclude<T, undefined>] extends [unknown[]]
-  ? Readonly<Exclude<T, undefined>>
-  : Readonly<Exclude<T, undefined>[]>
-export const languageValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Language']
-> = ['en', 'it', 'de']
-export const standardNameValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StandardName']
-> = [
-  'opendatahub-content',
-  'opendatahub-timeseries',
-  'gtfs',
-  'gtfs-rt',
-  'siri',
-  'netex',
-  'gbfs',
-]
-export const natureValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Nature']
-> = ['static', 'realtime', 'archive']
-export const lifecycleValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Lifecycle']
-> = ['beta', 'supported', 'deprecated', 'retired']
-export const datasetLifecycleValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['DatasetLifecycle']
-> = ['supported', 'beta', 'deprecated']
-export const searchSortValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['SearchSort']
-> = ['relevance', 'modified', 'title']
-export const enhancementStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['EnhancementStatus']
-> = ['ok', 'partial', 'failed']
-export const pipelineNameValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['PipelineName']
-> = [
-  'fetch',
-  'probe',
-  'archive',
-  'projection',
-  'gtfs',
-  'netex',
-  'gtfs-rt',
-  'siri',
-  'gbfs',
-  'timeseries',
-  'timeseries-index',
-  'content',
-]
-export const categoryValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Category']
-> = ['mobility', 'tourism', 'environment', 'agriculture', 'municipality']
-export const polygonTypeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Polygon']['type']
-> = ['Polygon']
-export const multiPolygonTypeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['MultiPolygon']['type']
-> = ['MultiPolygon']
-export const healthValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Health']
-> = ['reachable', 'unreachable', 'unknown']
-export const schemaFieldTypeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['SchemaFieldType']
-> = ['string', 'number', 'integer', 'boolean', 'object', 'array', 'mixed']
-export const distributionSchemaTopValuesLimitValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['DistributionSchema']['topValuesLimit']
-> = [100]
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+};
+type ReadonlyArray<T> = [
+    Exclude<T, undefined>
+] extends [
+    unknown[]
+] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
+export const languageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Language"]> = ["en", "it", "de"];
+export const standardNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StandardName"]> = ["opendatahub-content", "opendatahub-timeseries", "gtfs", "gtfs-rt", "siri", "netex", "gbfs"];
+export const natureValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Nature"]> = ["static", "realtime", "archive"];
+export const lifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Lifecycle"]> = ["beta", "supported", "deprecated", "retired"];
+export const datasetLifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatasetLifecycle"]> = ["supported", "beta", "deprecated"];
+export const searchSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SearchSort"]> = ["relevance", "modified", "title"];
+export const enhancementStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["EnhancementStatus"]> = ["ok", "partial", "failed"];
+export const pipelineNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PipelineName"]> = ["fetch", "probe", "archive", "projection", "gtfs", "netex", "gtfs-rt", "siri", "gbfs", "timeseries", "timeseries-index", "content"];
+export const categoryValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Category"]> = ["mobility", "tourism", "environment", "agriculture", "municipality"];
+export const polygonTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Polygon"]["type"]> = ["Polygon"];
+export const multiPolygonTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MultiPolygon"]["type"]> = ["MultiPolygon"];
+export const healthValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Health"]> = ["reachable", "unreachable", "unknown"];
+export const schemaFieldTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SchemaFieldType"]> = ["string", "number", "integer", "boolean", "object", "array", "mixed"];
+export const distributionSchemaTopValuesLimitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DistributionSchema"]["topValuesLimit"]> = [100];

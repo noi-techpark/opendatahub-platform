@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Runtime configuration of the OpenDataHub frontends: reads and validates /config.js.",
+  "description": "Runtime configuration of the Open Data Hub frontends: reads and validates /config.js.",
   "engines": {
     "node": ">=22.18"
   },

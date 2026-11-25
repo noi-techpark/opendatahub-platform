@@ -8,8 +8,8 @@
     "municipality": "Municipality"
   },
   "standards": {
-    "opendatahub-content": "OpenDataHub content",
-    "opendatahub-timeseries": "OpenDataHub time series",
+    "opendatahub-content": "Open Data Hub content",
+    "opendatahub-timeseries": "Open Data Hub time series",
     "gtfs": "GTFS",
     "gtfs-rt": "GTFS-RT",
     "siri": "SIRI",
@@ -409,7 +409,7 @@
     }
   },
   "searchElement": {
-    "label": "Search the OpenDataHub catalog",
+    "label": "Search the Open Data Hub catalog",
     "placeholder": "Search datasets, e.g. parking, trails, air quality…",
     "submit": "Search",
     "categories": "Browse by category",

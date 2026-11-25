@@ -1,12 +1,12 @@
-# OpenDataHub platform
+# Open Data Hub platform
 
-The OpenDataHub frontends, one pnpm workspace, and the local ecosystem they run in.
+The Open Data Hub frontends, one pnpm workspace, and the local ecosystem they run in.
 
 | Path                         | Holds                                                                | Status                              |
 | ---------------------------- | -------------------------------------------------------------------- | ----------------------------------- |
 | `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | here (iteration 1)                  |
 | `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (dashboard, settings & tokens) |
-| `apps/backoffice`            | the OpenDataHub backoffice (`backoffice.opendatahub.com`)            | here (catalog module)               |
+| `apps/backoffice`            | the Open Data Hub backoffice (`backoffice.opendatahub.com`)          | here (catalog module)               |
 | `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | here                                |
 | `packages/config`            | runtime `config.js`, its validation, environment badge               | here                                |
 | `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                                |

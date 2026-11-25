@@ -57,7 +57,7 @@
     "tokens": {
       "title": "Token",
       "listLabel": "Ihre API-Token",
-      "notStored": "OpenDataHub speichert keine Token-Werte. Ein Wert wird {once} angezeigt, wenn das Token erstellt wird; hier sehen Sie nur Name, Berechtigungen und Ablauf. Token verloren? Widerrufen Sie es und erstellen Sie ein neues.",
+      "notStored": "Open Data Hub speichert keine Token-Werte. Ein Wert wird {once} angezeigt, wenn das Token erstellt wird; hier sehen Sie nur Name, Berechtigungen und Ablauf. Token verloren? Widerrufen Sie es und erstellen Sie ein neues.",
       "empty": "Sie haben noch keine Token.",
       "loadFailed": "Ihre Token konnten nicht geladen werden.",
       "columns": {
@@ -131,7 +131,7 @@
   "reveal": {
     "title": "Token speichern",
     "warningLead": "Kopieren Sie es jetzt. Nur jetzt wird es angezeigt.",
-    "warning": "OpenDataHub speichert den Wert nicht. Wenn Sie ihn verlieren, widerrufen Sie das Token und erstellen ein neues.",
+    "warning": "Open Data Hub speichert den Wert nicht. Wenn Sie ihn verlieren, widerrufen Sie das Token und erstellen ein neues.",
     "name": "Name",
     "access": "Zugriff",
     "expires": "Läuft ab",
@@ -149,15 +149,15 @@
     "username": "Benutzername",
     "userId": "Benutzer-ID",
     "language": "Sprache",
-    "languageHint": "Die Sprache von OpenDataHub für Sie, in allen Werkzeugen, die Ihrem Konto folgen.",
-    "languageNotSaved": "Ihr Konto hat noch keine Sprache, deshalb folgt OpenDataHub Ihrem Browser.",
+    "languageHint": "Die Sprache von Open Data Hub für Sie, in allen Werkzeugen, die Ihrem Konto folgen.",
+    "languageNotSaved": "Ihr Konto hat noch keine Sprache, deshalb folgt Open Data Hub Ihrem Browser.",
     "languageSave": "{language} in meinem Konto speichern",
     "keycloak": "Ihr Konto bei Keycloak verwalten",
     "keycloakHint": "Dort ändern Sie Name, E-Mail und Passwort.",
     "loadFailed": "Ihr Profil konnte nicht geladen werden."
   },
   "firstAccess": {
-    "title": "Willkommen bei OpenDataHub",
+    "title": "Willkommen bei Open Data Hub",
     "description": "Das können Sie jetzt tun.",
     "explore": "Datensätze erkunden",
     "exploreBody": "Offene Daten durchsuchen und herunterladen geht ohne Token.",

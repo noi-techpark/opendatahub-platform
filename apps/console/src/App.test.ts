@@ -72,12 +72,12 @@ describe('App', () => {
       ['Documentation', config.docsUrl],
       [
         'Send a request',
-        `mailto:${config.helpEmail}?subject=OpenDataHub%20request`,
+        `mailto:${config.helpEmail}?subject=Open%20Data%20Hub%20request`,
       ],
       [config.helpEmail, `mailto:${config.helpEmail}`],
     ])
     expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
-      `mailto:${config.helpEmail}?subject=OpenDataHub%20request`,
+      `mailto:${config.helpEmail}?subject=Open%20Data%20Hub%20request`,
     )
     expect(
       wrapper

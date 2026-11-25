@@ -4,8597 +4,8436 @@
  */
 
 export interface paths {
-  '/orchestrator/steps': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List step types
-     * @description Lists the `builtin` and `go` step types the step workers implement, with a plain-language title, summary and category, their typed inputs and outputs (each with a label and help), the pool that runs them and the grants they hold. The validator and the canvas palette read it. Script steps are not listed here; they are scripts (`listScripts`). Requires role `pipeline-viewer`.
-     */
-    get: operations['listStepTypes']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List flows
-     * @description Lists every flow with its active and latest revision and whether it is paused: the engine is paused globally or one of the flow's bindings is. Requires role `pipeline-viewer`.
-     */
-    get: operations['listFlows']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows/validate': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Validate a flow
-     * @description Parses and validates flow YAML without storing it: format, step types and their inputs, references, acyclicity of the step graph, conditions, `finally` steps and script names. Every problem is returned at once, with its line when known. CI and the canvas call it on every change. Requires role `pipeline-viewer`.
-     */
-    post: operations['validateFlow']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows/{flow}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+    "/orchestrator/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Name of the flow.
-         * @example content
+         * List step types
+         * @description Lists the `builtin` and `go` step types the step workers implement, with a plain-language title, summary and category, their typed inputs and outputs (each with a label and help), the pool that runs them and the grants they hold. The validator and the canvas palette read it. Script steps are not listed here; they are scripts (`listScripts`). Requires role `pipeline-viewer`.
          */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get a flow
-     * @description Returns the flow with its active revision in full (YAML and parsed definition). Requires role `pipeline-viewer`.
-     */
-    get: operations['getFlow']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows/{flow}/revisions': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["listStepTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Name of the flow.
-         * @example content
+         * List flows
+         * @description Lists every flow with its active and latest revision and whether it is paused: the engine is paused globally or one of the flow's bindings is. Requires role `pipeline-viewer`.
          */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    /**
-     * List the revisions of a flow
-     * @description Lists the flow's revisions newest first, without their content. Requires role `pipeline-viewer`.
-     */
-    get: operations['listFlowRevisions']
-    put?: never
-    /**
-     * Store a new revision of a flow
-     * @description Validates the YAML and stores it as a new immutable revision, creating the flow when the name is new (a fork is a new flow with copied content). The `name` in the YAML must match the path. A revision names its scripts and never fixes their revisions: a run resolves each script when it starts (ADR 0028). Content equal to the latest revision stores nothing and returns that revision with 200. `baseRevision` must be the latest revision, else 409 (someone else saved in between). With `activate` the new revision becomes active at once. Requires role `pipeline-author`; the writer is the revision's author.
-     */
-    post: operations['createFlowRevision']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows/{flow}/revisions/{revision}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["listFlows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * @description Name of the flow.
-         * @example content
+         * Validate a flow
+         * @description Parses and validates flow YAML without storing it: format, step types and their inputs, references, acyclicity of the step graph, conditions, `finally` steps and script names. Every problem is returned at once, with its line when known. CI and the canvas call it on every change. Requires role `pipeline-viewer`.
          */
-        flow: components['parameters']['FlowNamePath']
+        post: operations["validateFlow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows/{flow}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
+         * Get a flow
+         * @description Returns the flow with its active revision in full (YAML and parsed definition). Requires role `pipeline-viewer`.
          */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get one revision of a flow
-     * @description Returns one revision with its YAML and parsed definition. Requires role `pipeline-viewer`.
-     */
-    get: operations['getFlowRevision']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows/{flow}/revisions/{revision}/diff': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["getFlow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows/{flow}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Name of the flow.
-         * @example content
+         * List the revisions of a flow
+         * @description Lists the flow's revisions newest first, without their content. Requires role `pipeline-viewer`.
          */
-        flow: components['parameters']['FlowNamePath']
+        get: operations["listFlowRevisions"];
+        put?: never;
         /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
+         * Store a new revision of a flow
+         * @description Validates the YAML and stores it as a new immutable revision, creating the flow when the name is new (a fork is a new flow with copied content). The `name` in the YAML must match the path. A revision names its scripts and never fixes their revisions: a run resolves each script when it starts (ADR 0028). Content equal to the latest revision stores nothing and returns that revision with 200. `baseRevision` must be the latest revision, else 409 (someone else saved in between). With `activate` the new revision becomes active at once. Requires role `pipeline-author`; the writer is the revision's author.
          */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Diff a flow revision against another
-     * @description Returns a unified diff of the revision's YAML against `against` (default: its parent). Requires role `pipeline-viewer`.
-     */
-    get: operations['diffFlowRevision']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows/{flow}/activate': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["createFlowRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows/{flow}/revisions/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Name of the flow.
-         * @example content
+         * Get one revision of a flow
+         * @description Returns one revision with its YAML and parsed definition. Requires role `pipeline-viewer`.
          */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Activate a revision of a flow
-     * @description Makes a stored revision the active one; an earlier revision is a rollback, and it also reactivates a flow that `deactivateFlow` switched off. Only a person activates: nothing else changes what is active, and activating a flow creates no revision. Bindings that pin a revision are unaffected; every other binding of the flow uses the active revision from its next run. Runs already started keep their revision. When the revision no longer declares a param that an enabled, unpinned binding sets, or declares a param without a default that a binding leaves unset, nothing is activated and the answer is 422 `invalid-bindings` listing those bindings, unless `force` is true. Requires role `pipeline-author`.
-     */
-    post: operations['activateFlowRevision']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flows/{flow}/deactivate': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["getFlowRevision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows/{flow}/revisions/{revision}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Name of the flow.
-         * @example content
+         * Diff a flow revision against another
+         * @description Returns a unified diff of the revision's YAML against `against` (default: its parent). Requires role `pipeline-viewer`.
          */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Deactivate a flow
-     * @description Clears the flow's active revision, so the flow is inactive until a person activates a revision again (`activateFlowRevision`). While it is inactive nothing new starts for it: no binding schedules it, it follows no other flow (`on.afterRun`), and a manual run or a retry is refused with 409 `flow-inactive`, whatever the bindings pin. Dry and test runs that name a revision or a draft still run, so an author can fix and test the flow before reactivating it. Runs already queued or running are left alone and finish; deactivation cancels nothing. The runs of other flows that follow it are not started once it is inactive, but a run of it that is already running still starts its followers when it ends. Bindings, pauses and revisions are kept, and the change is recorded with the caller and the message. A flow that is already inactive answers 200 and changes nothing. Only a person deactivates, like activation. Requires role `pipeline-author`.
-     */
-    post: operations['deactivateFlow']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/scripts': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List scripts
-     * @description Lists every script with its active and latest revision and the flows whose active revision names it. Requires role `pipeline-viewer`.
-     */
-    get: operations['listScripts']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/scripts/{script}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["diffFlowRevision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows/{flow}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * @description Name of the script.
-         * @example content.geometry
+         * Activate a revision of a flow
+         * @description Makes a stored revision the active one; an earlier revision is a rollback, and it also reactivates a flow that `deactivateFlow` switched off. Only a person activates: nothing else changes what is active, and activating a flow creates no revision. Bindings that pin a revision are unaffected; every other binding of the flow uses the active revision from its next run. Runs already started keep their revision. When the revision no longer declares a param that an enabled, unpinned binding sets, or declares a param without a default that a binding leaves unset, nothing is activated and the answer is 422 `invalid-bindings` listing those bindings, unless `force` is true. Requires role `pipeline-author`.
          */
-        script: components['parameters']['ScriptNamePath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get a script
-     * @description Returns the script with its active revision in full. Requires role `pipeline-viewer`.
-     */
-    get: operations['getScript']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/scripts/{script}/revisions': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["activateFlowRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flows/{flow}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * @description Name of the script.
-         * @example content.geometry
+         * Deactivate a flow
+         * @description Clears the flow's active revision, so the flow is inactive until a person activates a revision again (`activateFlowRevision`). While it is inactive nothing new starts for it: no binding schedules it, it follows no other flow (`on.afterRun`), and a manual run or a retry is refused with 409 `flow-inactive`, whatever the bindings pin. Dry and test runs that name a revision or a draft still run, so an author can fix and test the flow before reactivating it. Runs already queued or running are left alone and finish; deactivation cancels nothing. The runs of other flows that follow it are not started once it is inactive, but a run of it that is already running still starts its followers when it ends. Bindings, pauses and revisions are kept, and the change is recorded with the caller and the message. A flow that is already inactive answers 200 and changes nothing. Only a person deactivates, like activation. Requires role `pipeline-author`.
          */
-        script: components['parameters']['ScriptNamePath']
-      }
-      cookie?: never
-    }
-    /**
-     * List the revisions of a script
-     * @description Lists the script's revisions newest first, without their content. Requires role `pipeline-viewer`.
-     */
-    get: operations['listScriptRevisions']
-    put?: never
-    /**
-     * Store a new revision of a script
-     * @description Stores the script source as a new immutable revision, creating the script when the name is new. The source must compile (Python: `compile()` in the script worker's version, called through `POST /compile` on the script worker); a syntax error is a 422 `invalid-script` with its line and column. The check fails closed: when the script worker cannot be reached the source is not stored and the answer is 503. Content equal to the latest revision stores nothing and returns it with 200; a stale `baseRevision` gets 409. With `activate` the revision becomes active at once, as with `activateScriptRevision`. Requires role `pipeline-author`.
-     */
-    post: operations['createScriptRevision']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/scripts/{script}/revisions/{revision}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["deactivateFlow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/scripts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Name of the script.
-         * @example content.geometry
+         * List scripts
+         * @description Lists every script with its active and latest revision and the flows whose active revision names it. Requires role `pipeline-viewer`.
          */
-        script: components['parameters']['ScriptNamePath']
+        get: operations["listScripts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/scripts/{script}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
+         * Get a script
+         * @description Returns the script with its active revision in full. Requires role `pipeline-viewer`.
          */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get one revision of a script
-     * @description Returns one revision with its source. Requires role `pipeline-viewer`.
-     */
-    get: operations['getScriptRevision']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/scripts/{script}/revisions/{revision}/diff': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["getScript"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/scripts/{script}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Name of the script.
-         * @example content.geometry
+         * List the revisions of a script
+         * @description Lists the script's revisions newest first, without their content. Requires role `pipeline-viewer`.
          */
-        script: components['parameters']['ScriptNamePath']
+        get: operations["listScriptRevisions"];
+        put?: never;
         /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
+         * Store a new revision of a script
+         * @description Stores the script source as a new immutable revision, creating the script when the name is new. The source must compile (Python: `compile()` in the script worker's version, called through `POST /compile` on the script worker); a syntax error is a 422 `invalid-script` with its line and column. The check fails closed: when the script worker cannot be reached the source is not stored and the answer is 503. Content equal to the latest revision stores nothing and returns it with 200; a stale `baseRevision` gets 409. With `activate` the revision becomes active at once, as with `activateScriptRevision`. Requires role `pipeline-author`.
          */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Diff a script revision against another
-     * @description Returns a unified diff of the revision against `against` (default its parent). Requires role `pipeline-viewer`.
-     */
-    get: operations['diffScriptRevision']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/scripts/{script}/activate': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["createScriptRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/scripts/{script}/revisions/{revision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Name of the script.
-         * @example content.geometry
+         * Get one revision of a script
+         * @description Returns one revision with its source. Requires role `pipeline-viewer`.
          */
-        script: components['parameters']['ScriptNamePath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Activate a revision of a script
-     * @description Makes a stored script revision the active one ("one fix fixes all", or a rollback). Every run that starts afterwards and names the script without a pin uses it; runs already started keep the revision they recorded. No flow revision is created. A step that names `<script>@<revision>`, and a binding that pins the script in `scriptPins`, keep their revision. Requires role `pipeline-author`.
-     */
-    post: operations['activateScriptRevision']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/bindings': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List bindings
-     * @description Lists the bindings: default rules by standard and nature, the bindings of one dataset, per-distribution overrides, and the bindings of dataset and catalog flows. Each carries its schedule, whether it is paused, when it fires next and its last run, so a list needs no other call. Requires role `pipeline-viewer`.
-     */
-    get: operations['listBindings']
-    put?: never
-    /**
-     * Create a binding
-     * @description Creates a rule (`scope: rule`, matching standard and nature), the binding of one dataset (`scope: dataset`, optionally narrowed by standard and nature), a distribution override (`scope: distribution`) or the binding of a flow for every dataset or the catalog (`scope: all`). The id is derived from scope, flow and match, dataset or distribution, so a second binding for the same key gets 409. Every binding states its own schedule: an interval, or `null` for manual runs and after-run triggers only; a missing schedule is 422. Params are validated against the flow's declared params. Requires role `pipeline-author`.
-     */
-    post: operations['createBinding']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/bindings/pause': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Pause bindings
-     * @description Pauses the listed bindings and, with `global`, the whole engine, all or none: when one binding does not exist nothing is paused (404). A run of a flow for a target is held when `global` is paused or any binding that contributes to its resolution is: the matching bindings of that flow for that target, at every specificity. Schedules and after-run triggers queue nothing while held; manual runs and retries get 409 unless they set `force`; dry test runs are never held. Running runs continue. Pausing again replaces the reason and keeps the original author and time. To pause one distribution only, create its override first (`overrideBinding`) and pause that. Requires role `pipeline-operator`.
-     */
-    post: operations['pauseBindings']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/bindings/resume': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Resume bindings
-     * @description Removes the pauses of the listed bindings and, with `global`, the global pause, all or none. A binding that is not paused, or no longer exists, is skipped. Schedules resume from now: a target whose interval elapsed during the pause runs at the next tick, once. Requires role `pipeline-operator`.
-     */
-    post: operations['resumeBindings']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/bindings/{bindingId}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["getScriptRevision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/scripts/{script}/revisions/{revision}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
+         * Diff a script revision against another
+         * @description Returns a unified diff of the revision against `against` (default its parent). Requires role `pipeline-viewer`.
          */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get a binding
-     * @description Returns one binding. Requires role `pipeline-viewer`.
-     */
-    get: operations['getBinding']
-    /**
-     * Replace a binding
-     * @description Replaces the binding's params, schedule, pinned revision, script pins and enabled flag. Scope, flow, match and distribution are its identity and cannot change. The schedule is required (an interval or `null`). `version` must be the stored version, else 409. A pause of the binding stays. Requires role `pipeline-author`.
-     */
-    put: operations['replaceBinding']
-    post?: never
-    /**
-     * Delete a binding
-     * @description Deletes a binding and its pause; the change is kept in its history. Deleting an override returns the distribution to its rules. Requires role `pipeline-author`.
-     */
-    delete: operations['deleteBinding']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/bindings/{bindingId}/schedule': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["diffScriptRevision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/scripts/{script}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
+         * Activate a revision of a script
+         * @description Makes a stored script revision the active one ("one fix fixes all", or a rollback). Every run that starts afterwards and names the script without a pin uses it; runs already started keep the revision they recorded. No flow revision is created. A step that names `<script>@<revision>`, and a binding that pins the script in `scriptPins`, keep their revision. Requires role `pipeline-author`.
          */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    get?: never
-    /**
-     * Set the schedule of a binding
-     * @description Changes only the schedule of a binding: an operator's lever that needs no author role. `schedule: null` turns scheduling off for the binding (after-run triggers and manual runs still work). To change one distribution only, create its override with `overrideBinding` first. Requires role `pipeline-operator`.
-     */
-    put: operations['setBindingSchedule']
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/bindings/{bindingId}/override': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["activateScriptRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
+         * List bindings
+         * @description Lists the bindings: default rules by standard and nature, the bindings of one dataset, per-distribution overrides, and the bindings of dataset and catalog flows. Each carries its schedule, whether it is paused, when it fires next and its last run, so a list needs no other call. Requires role `pipeline-viewer`.
          */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Create the override of a binding for one distribution
-     * @description Creates the distribution-scope binding of the given distribution for the flow of this binding, mirroring what applies to that distribution now: the merged params of its matching bindings, the schedule and pinned revision of the most specific one and their merged script pins. Nothing a run does changes; the override only gives the distribution a binding of its own, which can then be paused, scheduled or edited alone. It answers 200 with the existing override when there is one. The source is a rule or dataset binding that matches the distribution; `all` bindings and overrides have nothing to override (409). A flow that targets datasets or the catalog has no binding for one distribution (422). Requires role `pipeline-operator`.
-     */
-    post: operations['overrideBinding']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/bindings/{bindingId}/history': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["listBindings"];
+        put?: never;
         /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
+         * Create a binding
+         * @description Creates a rule (`scope: rule`, matching standard and nature), the binding of one dataset (`scope: dataset`, optionally narrowed by standard and nature), a distribution override (`scope: distribution`) or the binding of a flow for every dataset or the catalog (`scope: all`). The id is derived from scope, flow and match, dataset or distribution, so a second binding for the same key gets 409. Every binding states its own schedule: an interval, or `null` for manual runs and after-run triggers only; a missing schedule is 422. Params are validated against the flow's declared params. Requires role `pipeline-author`.
          */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * List the changes of a binding
-     * @description Lists every change of the binding, newest first, including its deletion. Requires role `pipeline-viewer`.
-     */
-    get: operations['listBindingHistory']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/distributions/{distributionId}/flows': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["createBinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/bindings/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * @description The distribution, as registered in the catalog.
-         * @example museums.pois
+         * Pause bindings
+         * @description Pauses the listed bindings and, with `global`, the whole engine, all or none: when one binding does not exist nothing is paused (404). A run of a flow for a target is held when `global` is paused or any binding that contributes to its resolution is: the matching bindings of that flow for that target, at every specificity. Schedules and after-run triggers queue nothing while held; manual runs and retries get 409 unless they set `force`; dry test runs are never held. Running runs continue. Pausing again replaces the reason and keeps the original author and time. To pause one distribution only, create its override first (`overrideBinding`) and pause that. Requires role `pipeline-operator`.
          */
-        distributionId: string
-      }
-      cookie?: never
-    }
-    /**
-     * Resolve the flows of a distribution
-     * @description Resolves what the engine does for one distribution: the flows its standard and nature match, the bindings of its dataset and its overrides select, each with the effective revision, the script revisions a run started now would use, merged params, schedule, next run, last run and the bindings that contribute: the winning one (the most specific: override, then dataset binding, then rule), all of them and which are paused. A run is held when `global` or any contributing binding is paused. A flow without an active revision is listed as inactive. The distribution's standard, nature and lifecycle are read from the catalog at request time. Requires role `pipeline-viewer`.
-     */
-    get: operations['listDistributionFlows']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/distribution-flows': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Resolve the flows of many distributions
-     * @description What `listDistributionFlows` answers, for every distribution of the catalog in one list: for each, the flows that apply with their effective revision, params, schedule, next run, last run, winning and contributing bindings and pauses, resolved from one read of the bindings, the pauses and the schedule state. Distributions are ordered by id and paged like other lists. With `flow`, only the distributions the flow applies to are listed, and each carries only that flow. `standard` and `nature` narrow the distributions as in the catalog's own listing. Retired distributions are listed with no flows. Requires role `pipeline-viewer`.
-     */
-    get: operations['listAllDistributionFlows']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/pauses': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List pauses
-     * @description Lists the active pauses: `global` and one per paused binding. Pauses are runtime state kept only in the engine database; no import or deploy changes them. Requires role `pipeline-viewer`.
-     */
-    get: operations['listPauses']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/pauses/{pauseKey}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["pauseBindings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/bindings/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * @description `global` or `binding:<binding id>`.
-         * @example binding:rule.content.opendatahub-content.static
+         * Resume bindings
+         * @description Removes the pauses of the listed bindings and, with `global`, the global pause, all or none. A binding that is not paused, or no longer exists, is skipped. Schedules resume from now: a target whose interval elapsed during the pause runs at the next tick, once. Requires role `pipeline-operator`.
          */
-        pauseKey: components['schemas']['PauseKey']
-      }
-      cookie?: never
-    }
-    get?: never
-    /**
-     * Pause
-     * @description Pauses everything (`global`) or one binding. While paused, schedules and after-run triggers queue nothing for the runs it holds, and manual runs and retries get 409 unless they set `force`. A run is held when `global` or any binding that contributes to its resolution is paused. Running runs continue; cancel them to stop them. Pausing again replaces the reason. Requires role `pipeline-operator`.
-     */
-    put: operations['pause']
-    post?: never
-    /**
-     * Resume
-     * @description Removes a pause. Schedules resume from now: a target whose interval elapsed during the pause runs at the next tick, once. Requires role `pipeline-operator`.
-     */
-    delete: operations['resume']
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * List flow runs
-     * @description Lists flow runs newest first, filtered by target, flow, status, trigger and dismissal. Each run carries its trace id and the summary of its steps. Requires role `pipeline-viewer`.
-     */
-    get: operations['listFlowRuns']
-    put?: never
-    /**
-     * Start a flow run
-     * @description Queues a run of a flow for one distribution, one dataset, or the catalog, outside its schedule, with the binding's effective revision and params plus any param overrides given. Script revisions are resolved when the run starts and recorded on it. Steps that stop a run early when nothing changed (`stopIf` on fetch) are ignored when `force` is set. A flow and target have at most one running and one queued run: while one runs, the new run waits queued behind it. 409 while a run of the same flow for the same target is already queued (`run-active`), while `global` or a binding that contributes to its resolution is paused and `force` is not set (`paused`, which lists the pause keys), and while the flow is inactive (`flow-inactive`; `force` does not override it). Requires role `pipeline-operator`; the writer is recorded as `requestedBy`.
-     */
-    post: operations['createFlowRun']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/test': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Test-run a flow against a target
-     * @description Runs a flow revision, a draft that is not stored (`content`), or stored script revisions and drafts in place of the resolved ones, against a chosen distribution or dataset. In a dry run (the default) builtin writers validate their payload against the catalog or geo-layers contract and return it as their output instead of writing; nothing reaches metadata-api or geo-api, and fetch reads the source without storing a snapshot. `untilStep` stops after a step and everything it needs. With `reuseFrom`, a step whose memo key (step definition, script source, resolved inputs) equals one that succeeded in that run takes its recorded outputs instead of running; `rerunSteps` always run. A test run with `reuseFrom`, `untilStep` and a draft script is the fast edit loop on one step (it replaces the former step replay). With `untilStep` no `finally` step runs; without it they run as in any run, and in a dry run their writers validate and show their payload. Test runs ignore pauses, are never retried automatically and are hidden from run lists unless `trigger=test`. A run that is not a dry run needs stored revisions, may reuse only from the latest run of its flow and target (409 `newer-run`). Requires role `pipeline-author`.
-     */
-    post: operations['createTestRun']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["resumeBindings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/bindings/{bindingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Get a binding
+         * @description Returns one binding. Requires role `pipeline-viewer`.
          */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Get a flow run
-     * @description Returns the run with every step: status, attempts, the run a reused step's outputs come from, error, metrics, progress and span ids. Requires role `pipeline-viewer`.
-     */
-    get: operations['getFlowRun']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/retry': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["getBinding"];
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Replace a binding
+         * @description Replaces the binding's params, schedule, pinned revision, script pins and enabled flag. Scope, flow, match and distribution are its identity and cannot change. The schedule is required (an interval or `null`). `version` must be the stored version, else 409. A pause of the binding stays. Requires role `pipeline-author`.
          */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Retry a failed or cancelled run as a new run
-     * @description Starts a new run (trigger `retry`, new id and trace, `reuseFrom` = this run) for the same flow, target, params, mode and force. The flow revision and the script revisions are resolved again as for any run, so an activated fix is picked up. A step whose memo key (step definition, script source, resolved inputs, release) equals one that succeeded in this run takes its recorded outputs instead of running; `fromStep` and every step downstream of it always run. With nothing changed this reruns exactly the failed, cancelled and unreached steps. `finally` steps always run. The retried run is dismissed by the same request, so the failed list shows only the newest run of a chain. Outputs that expired are simply not reused. 409 when the run is not failed or cancelled (`conflict`), when a run of the flow for the target is queued or running (`run-active`), when a later run of the flow for the target exists (`newer-run`: retrying would write older data over newer), when the flow is inactive (`flow-inactive`), or when a pause covers it without `force` (`paused`). Requires role `pipeline-operator`.
-     */
-    post: operations['retryFlowRun']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/cancel': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        put: operations["replaceBinding"];
+        post?: never;
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Delete a binding
+         * @description Deletes a binding and its pause; the change is kept in its history. Deleting an override returns the distribution to its rules. Requires role `pipeline-author`.
          */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Cancel a run
-     * @description Cancels a queued or running run: queued steps are dropped, running steps are killed through the control exchange (the script's process group is killed), and the run ends `cancelled`. `finally` steps do not run after a cancel, and a cancelled run never continues (a retry is a new run). Writes already made stay. Cancelling a finished run is a no-op returning the run. Requires role `pipeline-operator`.
-     */
-    post: operations['cancelFlowRun']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/dismiss': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        delete: operations["deleteBinding"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/bindings/{bindingId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Set the schedule of a binding
+         * @description Changes only the schedule of a binding: an operator's lever that needs no author role. `schedule: null` turns scheduling off for the binding (after-run triggers and manual runs still work). To change one distribution only, create its override with `overrideBinding` first. Requires role `pipeline-operator`.
          */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Dismiss a failed or cancelled run
-     * @description Marks a `failed` or `cancelled` run as seen, so it leaves the failed-runs list (a retry does this by itself). The run, its logs and its history stay; its scratch outputs are released after one day, except files a later run reused. 409 for an active or succeeded run. Requires role `pipeline-operator`.
-     */
-    post: operations['dismissFlowRun']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/compare': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        put: operations["setBindingSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/bindings/{bindingId}/override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Create the override of a binding for one distribution
+         * @description Creates the distribution-scope binding of the given distribution for the flow of this binding, mirroring what applies to that distribution now: the merged params of its matching bindings, the schedule and pinned revision of the most specific one and their merged script pins. Nothing a run does changes; the override only gives the distribution a binding of its own, which can then be paused, scheduled or edited alone. It answers 200 with the existing override when there is one. The source is a rule or dataset binding that matches the distribution; `all` bindings and overrides have nothing to override (409). A flow that targets datasets or the catalog has no binding for one distribution (422). Requires role `pipeline-operator`.
          */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Compare a run's step outputs with another run
-     * @description Compares the outputs of every step of this run with those of another run of the same flow and target, by default the last succeeded one: values as a JSON diff, files by size, checksum and line count. This is the failure diff. Requires role `pipeline-viewer`.
-     */
-    get: operations['compareFlowRun']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/steps/{stepId}/io': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        post: operations["overrideBinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/bindings/{bindingId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * List the changes of a binding
+         * @description Lists every change of the binding, newest first, including its deletion. Requires role `pipeline-viewer`.
          */
-        runId: components['parameters']['RunIdPath']
+        get: operations["listBindingHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/distributions/{distributionId}/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The distribution, as registered in the catalog.
+                 * @example museums.pois
+                 */
+                distributionId: string;
+            };
+            cookie?: never;
+        };
         /**
-         * @description Id of the step within the flow.
-         * @example geometry
+         * Resolve the flows of a distribution
+         * @description Resolves what the engine does for one distribution: the flows its standard and nature match, the bindings of its dataset and its overrides select, each with the effective revision, the script revisions a run started now would use, merged params, schedule, next run, last run and the bindings that contribute: the winning one (the most specific: override, then dataset binding, then rule), all of them and which are paused. A run is held when `global` or any contributing binding is paused. A flow without an active revision is listed as inactive. The distribution's standard, nature and lifecycle are read from the catalog at request time. Requires role `pipeline-viewer`.
          */
-        stepId: components['parameters']['StepIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Inspect a step's inputs and outputs
-     * @description Returns the resolved inputs and the outputs of one attempt of a step (the latest by default). For a step whose outputs were reused, `reusedFrom` names the run and attempt they come from. Values over 64 KiB are truncated with `truncated: true`; files are described by name, size, checksum and media type. A line-oriented file carries a `sampleURL` (the first lines) while the run's outputs are retained, but only for callers with role `pipeline-operator`, because reading file content is what `getStepFile` is gated on; a viewer sees the metadata only. Builtin writer payloads of dry runs appear here as outputs. Requires role `pipeline-viewer`.
-     */
-    get: operations['getStepIO']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/steps/{stepId}/files/{output}': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["listDistributionFlows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/distribution-flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Resolve the flows of many distributions
+         * @description What `listDistributionFlows` answers, for every distribution of the catalog in one list: for each, the flows that apply with their effective revision, params, schedule, next run, last run, winning and contributing bindings and pauses, resolved from one read of the bindings, the pauses and the schedule state. Distributions are ordered by id and paged like other lists. With `flow`, only the distributions the flow applies to are listed, and each carries only that flow. `standard` and `nature` narrow the distributions as in the catalog's own listing. Retired distributions are listed with no flows. Requires role `pipeline-viewer`.
          */
-        runId: components['parameters']['RunIdPath']
+        get: operations["listAllDistributionFlows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/pauses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Id of the step within the flow.
-         * @example geometry
+         * List pauses
+         * @description Lists the active pauses: `global` and one per paused binding. Pauses are runtime state kept only in the engine database; no import or deploy changes them. Requires role `pipeline-viewer`.
          */
-        stepId: components['parameters']['StepIdPath']
+        get: operations["listPauses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/pauses/{pauseKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description `global` or `binding:<binding id>`.
+                 * @example binding:rule.content.opendatahub-content.static
+                 */
+                pauseKey: components["schemas"]["PauseKey"];
+            };
+            cookie?: never;
+        };
+        get?: never;
         /**
-         * @description Name of a file output of the step (or of a file input, which is an upstream output).
-         * @example features
+         * Pause
+         * @description Pauses everything (`global`) or one binding. While paused, schedules and after-run triggers queue nothing for the runs it holds, and manual runs and retries get 409 unless they set `force`. A run is held when `global` or any binding that contributes to its resolution is paused. Running runs continue; cancel them to stop them. Pausing again replaces the reason. Requires role `pipeline-operator`.
          */
-        output: string
-      }
-      cookie?: never
-    }
-    /**
-     * Download or sample a step's file output
-     * @description With `sample`, returns the first `sample` lines of a line-oriented file (NDJSON, GeoJSONSeq, CSV) inline, at most 1 MiB. Without it, redirects to a presigned download URL that a browser can open: it is signed for the storage host the deployment publishes (`S3_PUBLIC_ENDPOINT`). A client that cannot read a redirect target (a browser `fetch` sending a bearer token) sets `redirect=false` and gets the URL as JSON, then navigates to it. `output` names a file output of the step; when the step has no such output it names a file input, so an output shadows an input of the same name unless `side` says which one is meant. 410 after the run's outputs expired. Requires role `pipeline-operator`.
-     */
-    get: operations['getStepFile']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/steps/{stepId}/logs': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        put: operations["pause"];
+        post?: never;
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Resume
+         * @description Removes a pause. Schedules resume from now: a target whose interval elapsed during the pause runs at the next tick, once. Requires role `pipeline-operator`.
          */
-        runId: components['parameters']['RunIdPath']
+        delete: operations["resume"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         /**
-         * @description Id of the step within the flow.
-         * @example geometry
+         * List flow runs
+         * @description Lists flow runs newest first, filtered by target, flow, status, trigger and dismissal. Each run carries its trace id and the summary of its steps. Requires role `pipeline-viewer`.
          */
-        stepId: components['parameters']['StepIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Read a step's logs
-     * @description Returns the stored log entries of a step (every attempt unless narrowed), oldest first, from the script (SDK records and plain stdout/stderr lines), the worker and the engine. Page with `after` = the last `seq` read. Requires role `pipeline-viewer`.
-     */
-    get: operations['getStepLogs']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/flow-runs/{runId}/logs/stream': {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
+        get: operations["listFlowRuns"];
+        put?: never;
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * Start a flow run
+         * @description Queues a run of a flow for one distribution, one dataset, or the catalog, outside its schedule, with the binding's effective revision and params plus any param overrides given. Script revisions are resolved when the run starts and recorded on it. Steps that stop a run early when nothing changed (`stopIf` on fetch) are ignored when `force` is set. A flow and target have at most one running and one queued run: while one runs, the new run waits queued behind it. 409 while a run of the same flow for the same target is already queued (`run-active`), while `global` or a binding that contributes to its resolution is paused and `force` is not set (`paused`, which lists the pause keys), and while the flow is inactive (`flow-inactive`; `force` does not override it). Requires role `pipeline-operator`; the writer is recorded as `requestedBy`.
          */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    /**
-     * Follow a run's logs and progress live
-     * @description Server-sent events for one run: `log` events carry a `LogEntry`, `progress` a `StepProgressEvent`, `step` a `StepRunSummary` whenever a step changes state, and `end` the final `FlowRun`, after which the stream closes. Stored entries after `Last-Event-ID` (or `after`) are replayed first, so a reconnect loses nothing. The backoffice and `catalogctl run logs --follow` use it. Requires role `pipeline-viewer`.
-     */
-    get: operations['streamRunLogs']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/logs': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Search logs
-     * @description Searches stored log entries across runs by distribution, flow, run, step, level, time and text (case-insensitive substring of the message), newest first. Requires role `pipeline-viewer`.
-     */
-    get: operations['searchLogs']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/export': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Export flows, scripts and bindings
-     * @description Returns the active revisions of every flow and script (or `revisions=latest`) and every binding as one bundle, for a git copy or another environment. Pauses, runs and history are not exported. `catalogctl export --dir` writes it as files. Requires role `pipeline-viewer`.
-     */
-    get: operations['exportBundle']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
-  '/orchestrator/import': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    get?: never
-    put?: never
-    /**
-     * Import flows, scripts and bindings
-     * @description Applies a bundle as one edit by the caller, like saving each item by hand. A flow or script whose content equals one of its stored revisions is matched to it (`unchanged`); any other content is stored as a new revision (`created` or `revised`) authored by the caller with `message`. Nothing becomes active unless `activate` is set: then the matched or stored revision of every item in the bundle is activated by the caller, recorded in the activation history like a manual activation. Bindings absent from the engine are created; a binding that exists is `kept` as it is unless `replaceBindings` is set, which replaces it. With `prune` (only together with `replaceBindings`) bindings absent from the bundle are deleted (flows and scripts never are). Every binding written is checked against the revision of its flow that is active once the import is done. With `bootstrap` the bundle is applied only when the engine holds no flow and no script yet; otherwise nothing changes and the result says `skipped` (this is what `make seed` does). Pauses are never touched. With `dryRun` nothing is stored and the result says what would change. All or nothing: one invalid item rejects the bundle with 422. Requires role `pipeline-author`.
-     */
-    post: operations['importBundle']
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
+        post: operations["createFlowRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test-run a flow against a target
+         * @description Runs a flow revision, a draft that is not stored (`content`), or stored script revisions and drafts in place of the resolved ones, against a chosen distribution or dataset. In a dry run (the default) builtin writers validate their payload against the catalog or geo-layers contract and return it as their output instead of writing; nothing reaches metadata-api or geo-api, and fetch reads the source without storing a snapshot. `untilStep` stops after a step and everything it needs. With `reuseFrom`, a step whose memo key (step definition, script source, resolved inputs) equals one that succeeded in that run takes its recorded outputs instead of running; `rerunSteps` always run. A test run with `reuseFrom`, `untilStep` and a draft script is the fast edit loop on one step (it replaces the former step replay). With `untilStep` no `finally` step runs; without it they run as in any run, and in a dry run their writers validate and show their payload. Test runs ignore pauses, are never retried automatically and are hidden from run lists unless `trigger=test`. A run that is not a dry run needs stored revisions, may reuse only from the latest run of its flow and target (409 `newer-run`). Requires role `pipeline-author`.
+         */
+        post: operations["createTestRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a flow run
+         * @description Returns the run with every step: status, attempts, the run a reused step's outputs come from, error, metrics, progress and span ids. Requires role `pipeline-viewer`.
+         */
+        get: operations["getFlowRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry a failed or cancelled run as a new run
+         * @description Starts a new run (trigger `retry`, new id and trace, `reuseFrom` = this run) for the same flow, target, params, mode and force. The flow revision and the script revisions are resolved again as for any run, so an activated fix is picked up. A step whose memo key (step definition, script source, resolved inputs, release) equals one that succeeded in this run takes its recorded outputs instead of running; `fromStep` and every step downstream of it always run. With nothing changed this reruns exactly the failed, cancelled and unreached steps. `finally` steps always run. The retried run is dismissed by the same request, so the failed list shows only the newest run of a chain. Outputs that expired are simply not reused. 409 when the run is not failed or cancelled (`conflict`), when a run of the flow for the target is queued or running (`run-active`), when a later run of the flow for the target exists (`newer-run`: retrying would write older data over newer), when the flow is inactive (`flow-inactive`), or when a pause covers it without `force` (`paused`). Requires role `pipeline-operator`.
+         */
+        post: operations["retryFlowRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a run
+         * @description Cancels a queued or running run: queued steps are dropped, running steps are killed through the control exchange (the script's process group is killed), and the run ends `cancelled`. `finally` steps do not run after a cancel, and a cancelled run never continues (a retry is a new run). Writes already made stay. Cancelling a finished run is a no-op returning the run. Requires role `pipeline-operator`.
+         */
+        post: operations["cancelFlowRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss a failed or cancelled run
+         * @description Marks a `failed` or `cancelled` run as seen, so it leaves the failed-runs list (a retry does this by itself). The run, its logs and its history stay; its scratch outputs are released after one day, except files a later run reused. 409 for an active or succeeded run. Requires role `pipeline-operator`.
+         */
+        post: operations["dismissFlowRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Compare a run's step outputs with another run
+         * @description Compares the outputs of every step of this run with those of another run of the same flow and target, by default the last succeeded one: values as a JSON diff, files by size, checksum and line count. This is the failure diff. Requires role `pipeline-viewer`.
+         */
+        get: operations["compareFlowRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/steps/{stepId}/io": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+                /**
+                 * @description Id of the step within the flow.
+                 * @example geometry
+                 */
+                stepId: components["parameters"]["StepIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Inspect a step's inputs and outputs
+         * @description Returns the resolved inputs and the outputs of one attempt of a step (the latest by default). For a step whose outputs were reused, `reusedFrom` names the run and attempt they come from. Values over 64 KiB are truncated with `truncated: true`; files are described by name, size, checksum and media type. A line-oriented file carries a `sampleURL` (the first lines) while the run's outputs are retained, but only for callers with role `pipeline-operator`, because reading file content is what `getStepFile` is gated on; a viewer sees the metadata only. Builtin writer payloads of dry runs appear here as outputs. Requires role `pipeline-viewer`.
+         */
+        get: operations["getStepIO"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/steps/{stepId}/files/{output}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+                /**
+                 * @description Id of the step within the flow.
+                 * @example geometry
+                 */
+                stepId: components["parameters"]["StepIdPath"];
+                /**
+                 * @description Name of a file output of the step (or of a file input, which is an upstream output).
+                 * @example features
+                 */
+                output: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Download or sample a step's file output
+         * @description With `sample`, returns the first `sample` lines of a line-oriented file (NDJSON, GeoJSONSeq, CSV) inline, at most 1 MiB. Without it, redirects to a presigned download URL that a browser can open: it is signed for the storage host the deployment publishes (`S3_PUBLIC_ENDPOINT`). A client that cannot read a redirect target (a browser `fetch` sending a bearer token) sets `redirect=false` and gets the URL as JSON, then navigates to it. `output` names a file output of the step; when the step has no such output it names a file input, so an output shadows an input of the same name unless `side` says which one is meant. 410 after the run's outputs expired. Requires role `pipeline-operator`.
+         */
+        get: operations["getStepFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/steps/{stepId}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+                /**
+                 * @description Id of the step within the flow.
+                 * @example geometry
+                 */
+                stepId: components["parameters"]["StepIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Read a step's logs
+         * @description Returns the stored log entries of a step (every attempt unless narrowed), oldest first, from the script (SDK records and plain stdout/stderr lines), the worker and the engine. Page with `after` = the last `seq` read. Requires role `pipeline-viewer`.
+         */
+        get: operations["getStepLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/flow-runs/{runId}/logs/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Follow a run's logs and progress live
+         * @description Server-sent events for one run: `log` events carry a `LogEntry`, `progress` a `StepProgressEvent`, `step` a `StepRunSummary` whenever a step changes state, and `end` the final `FlowRun`, after which the stream closes. Stored entries after `Last-Event-ID` (or `after`) are replayed first, so a reconnect loses nothing. The backoffice and `catalogctl run logs --follow` use it. Requires role `pipeline-viewer`.
+         */
+        get: operations["streamRunLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search logs
+         * @description Searches stored log entries across runs by distribution, flow, run, step, level, time and text (case-insensitive substring of the message), newest first. Requires role `pipeline-viewer`.
+         */
+        get: operations["searchLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export flows, scripts and bindings
+         * @description Returns the active revisions of every flow and script (or `revisions=latest`) and every binding as one bundle, for a git copy or another environment. Pauses, runs and history are not exported. `catalogctl export --dir` writes it as files. Requires role `pipeline-viewer`.
+         */
+        get: operations["exportBundle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import flows, scripts and bindings
+         * @description Applies a bundle as one edit by the caller, like saving each item by hand. A flow or script whose content equals one of its stored revisions is matched to it (`unchanged`); any other content is stored as a new revision (`created` or `revised`) authored by the caller with `message`. Nothing becomes active unless `activate` is set: then the matched or stored revision of every item in the bundle is activated by the caller, recorded in the activation history like a manual activation. Bindings absent from the engine are created; a binding that exists is `kept` as it is unless `replaceBindings` is set, which replaces it. With `prune` (only together with `replaceBindings`) bindings absent from the bundle are deleted (flows and scripts never are). Every binding written is checked against the revision of its flow that is active once the import is done. With `bootstrap` the bundle is applied only when the engine holds no flow and no script yet; otherwise nothing changes and the result says `skipped` (this is what `make seed` does). Pauses are never touched. With `dryRun` nothing is stored and the result says what would change. All or nothing: one invalid item rejects the bundle with 422. Requires role `pipeline-author`.
+         */
+        post: operations["importBundle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
-export type webhooks = Record<string, never>
+export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /**
-     * Format: uuid
-     * @description UUIDv7 identifying one run. It stays the same across the run's attempts; the metadata API uses it to make pipeline writes idempotent.
-     * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-     */
-    JobId: string
-    /**
-     * @description Standard of a distribution, as in the catalog contract.
-     * @example gtfs
-     * @enum {string}
-     */
-    StandardName:
-      | 'opendatahub-content'
-      | 'opendatahub-timeseries'
-      | 'gtfs'
-      | 'gtfs-rt'
-      | 'siri'
-      | 'netex'
-      | 'gbfs'
-    /**
-     * @description Nature of a distribution, as in the catalog contract.
-     * @example static
-     * @enum {string}
-     */
-    Nature: 'static' | 'realtime' | 'archive'
-    /** @description How the engine retries a step that failed or timed out. */
-    RetryPolicy: {
-      /**
-       * @description Attempts before the step stays failed, the first one included.
-       * @example 3
-       */
-      maxAttempts: number
-      /**
-       * @description Wait before the second attempt; doubled for every further attempt.
-       * @example 60
-       */
-      backoffSeconds: number
-    }
-    /**
-     * @description Name of a flow, a kebab-case slug.
-     * @example content
-     */
-    FlowName: string
-    /**
-     * @description Name of a script, dotted kebab-case segments (`<area>.<name>`).
-     * @example content.geometry
-     */
-    ScriptName: string
-    /**
-     * @description Id of a step, unique within its flow.
-     * @example geometry
-     */
-    StepId: string
-    /**
-     * @description Hex SHA-256 of the stored bytes.
-     * @example 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
-     */
-    Sha256: string
-    /**
-     * @description Kind of the writer, as in the catalog contract; a Keycloak service account is `automation`.
-     * @example human
-     * @enum {string}
-     */
-    WriterKind: 'human' | 'automation'
-    /**
-     * @description What one run of the flow is for: one distribution, one dataset (`projection`), or the whole catalog (`timeseries-index`).
-     * @example distribution
-     * @enum {string}
-     */
-    FlowTarget: 'distribution' | 'dataset' | 'catalog'
-    /**
-     * @description `builtin`: Go code in the step worker that talks to the outside (fetch, probe, catalog writes, geo-api ingest) and is the only kind that holds tokens. `go`: Go code in the step worker that only computes on its inputs (format parsers). `script`: a stored script run by the script worker, which holds no secret.
-     * @example script
-     * @enum {string}
-     */
-    StepKind: 'builtin' | 'go' | 'script'
-    /**
-     * @description Worker pool, the suffix of the step queue `catalog.engine.steps.<pool>`: `builtin` for I/O steps, `compute` for `go` steps, `script` for scripts.
-     * @example compute
-     * @enum {string}
-     */
-    StepPool: 'builtin' | 'compute' | 'script'
-    /**
-     * @description Type of a param, step input or step output. `file` is a stored file passed by reference (never inline).
-     * @example file
-     * @enum {string}
-     */
-    ValueType:
-      'string' | 'integer' | 'number' | 'boolean' | 'list' | 'object' | 'file'
-    /** @description A declared flow parameter; bindings and manual runs may override its default. */
-    ParamSpec: {
-      /**
-       * @description Type of the value; `file` is not allowed for params.
-       * @example list
-       */
-      type: components['schemas']['ValueType']
-      /**
-       * @description Default value, of the declared type; absent makes the param required.
-       * @example [
-       *       "Geo",
-       *       "GpsInfo",
-       *       "LatLon"
-       *     ]
-       */
-      default?: unknown
-      /**
-       * @description Allowed values, when the param is a choice.
-       * @example [
-       *       "Geo",
-       *       "GpsInfo",
-       *       "LatLon"
-       *     ]
-       */
-      enum?: unknown[]
-      /**
-       * @description What the param changes; shown in the binding form.
-       * @example Geometry sources tried per record, first match wins.
-       */
-      description?: string
-    }
-    /** @description One comparison on a field; exactly one operator is set. There is no expression language. `field` is `distribution.<field>`, `params.<name>`, `run.<field>`, `steps.<id>.outputs.<name>[.<key>…]` (a path into an object output; outputs of a skipped step are null) or, in a `finally` step only, `run.outcome` (`succeeded`, `failed` or `stopped`). */
-    Condition: {
-      /**
-       * @description The field compared.
-       * @example distribution.nature
-       */
-      field: string
-      /**
-       * @description True when the field equals this value.
-       * @example realtime
-       */
-      equals?: unknown
-      /**
-       * @description True when the field differs from this value.
-       * @example archive
-       */
-      notEquals?: unknown
-      /**
-       * @description True when the field is one of these values.
-       * @example [
-       *       "static",
-       *       "archive"
-       *     ]
-       */
-      in?: unknown[]
-      /**
-       * @description True when the field is none of these values.
-       * @example [
-       *       "realtime"
-       *     ]
-       */
-      notIn?: unknown[]
-      /**
-       * @description True when the field is (true) or is not (false) set and not null.
-       * @example true
-       */
-      exists?: boolean
-      /**
-       * Format: double
-       * @description True when the numeric field is greater than this value.
-       * @example 0
-       */
-      greaterThan?: number
-      /**
-       * Format: double
-       * @description True when the numeric field is less than this value.
-       * @example 1000
-       */
-      lessThan?: number
-    }
-    /** @description Limits of one step run; the worker's defaults apply to absent values. */
-    StepResources: {
-      /**
-       * @description Memory limit of a script's address space. Go and builtin steps run inside the worker and are not held to it; the worker's container limit bounds them.
-       * @example 512
-       */
-      memoryMB?: number
-      /**
-       * @description CPU time limit of a script. A Go or builtin step runs inside the worker, whose CPU time is not metered per step, so it is held to this as wall time and fails with `cpu-limit`.
-       * @example 120
-       */
-      cpuSeconds?: number
-      /**
-       * @description Processes and threads a script may start.
-       * @example 16
-       */
-      processes?: number
-      /**
-       * @description Total size of the step's output files.
-       * @example 1024
-       */
-      outputMB?: number
-    }
-    /** @description A declared output of a script step. */
-    StepOutputSpec: {
-      /**
-       * @description Type of the output.
-       * @example file
-       */
-      type: components['schemas']['ValueType']
-      /**
-       * @description What the output holds.
-       * @example One GeoJSONSeq feature per record position.
-       */
-      description?: string
-    }
-    /** @description One node of the flow's step graph. Its dependencies are the steps it references in `with`, `when` or `stopIf`, plus those named in `after`; the graph must be acyclic. A step runs as soon as every dependency has finished (succeeded or skipped), so independent steps run in parallel. A `finally` step runs once every other step has ended, whatever the outcome. */
-    FlowStep: {
-      /**
-       * @description Id, referenced by later steps.
-       * @example geometry
-       */
-      id: components['schemas']['StepId']
-      /**
-       * @description Label shown on the canvas.
-       * @example Record geometry
-       */
-      name?: string
-      /**
-       * @description Kind of step.
-       * @example script
-       */
-      kind: components['schemas']['StepKind']
-      /**
-       * @description For `builtin` and `go`: a registered step type (`listStepTypes`). For `script`: a script name, optionally pinned as `<name>@<revision>`.
-       * @example content.geometry
-       */
-      uses: string
-      /**
-       * @description Inputs. A value that is exactly one reference (`${...}`) keeps the referenced type; a string containing references is interpolated as text. References: `${distribution.<field>}` (`id`, `accessURL`, `standard`, `entity`, `nature`, `lifecycle`, `mediaType`; `entity` is the catalog's `standard.entity`, for SIRI the service VM, ET or SX, and empty when the distribution has none), `${dataset.id}`, `${params.<name>}`, `${run.id}`, `${run.force}`, `${run.mode}`, `${run.trigger}` and `${steps.<id>.outputs.<name>}`; in a `forEach` step also `${<as>}` and `${<as>.<key>}`, and an output of a `forEach` step is a list in entry order. In a `finally` step a reference to a step that did not succeed is null, and no input is required.
-       * @example {
-       *       "records": "${steps.fetch.outputs.records}",
-       *       "sources": "${params.sources}",
-       *       "service": "${distribution.entity}"
-       *     }
-       */
-      with?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Extra ordering dependencies without a data reference.
-       * @example [
-       *       "schema"
-       *     ]
-       */
-      after?: components['schemas']['StepId'][]
-      /**
-       * @description Run the step once for every entry of a list. The step becomes one row per entry, each with its own attempts, retry policy and memo key; `${<as>}` is the entry in `with` and `when`. The step's outputs are lists in entry order. Not allowed on `finally` steps, and a `forEach` step has no nested `forEach`.
-       * @example {
-       *       "items": "${steps.discover.outputs.feeds}",
-       *       "as": "feed",
-       *       "maxParallel": 4,
-       *       "maxItems": 30
-       *     }
-       */
-      forEach?: components['schemas']['ForEach']
-      /**
-       * @description Run only when every condition holds; otherwise the step is `skipped`, its outputs are null, and steps depending on it still run (they may test the outputs with `exists`).
-       * @example [
-       *       {
-       *         "field": "distribution.nature",
-       *         "notIn": [
-       *           "realtime"
-       *         ]
-       *       }
-       *     ]
-       */
-      when?: components['schemas']['Condition'][]
-      /**
-       * @description Evaluated after the step succeeded: when every condition holds, the run ends `succeeded` with every step not yet started `skipped` (fetch found no new source version). Ignored when the run is forced. Not allowed on `finally` steps.
-       * @example [
-       *       {
-       *         "field": "steps.fetch.outputs.changed",
-       *         "equals": false
-       *       }
-       *     ]
-       */
-      stopIf?: components['schemas']['Condition'][]
-      /**
-       * @description Run after every other step has ended: after success, after a failure (once the running steps finished) and after `stopIf` ended the run, but not after a cancel. The step's job carries the run's `outcome`, and its references to steps that did not succeed are null. Other steps cannot depend on a `finally` step; `finally` steps may depend on each other. A `finally` step is never reused from another run. The writer of the flow's own slice (`catalog.enhancement`) must be a `finally` step, so a failed run is recorded in its slice.
-       * @default false
-       * @example true
-       */
-      finally: boolean
-      /**
-       * @description Declared outputs, required for `script` steps; builtin and go steps declare theirs in the registry.
-       * @example {
-       *       "features": {
-       *         "type": "file"
-       *       },
-       *       "stats": {
-       *         "type": "object"
-       *       }
-       *     }
-       */
-      outputs?: {
-        [key: string]: components['schemas']['StepOutputSpec']
-      }
-      /**
-       * @description Retries of this step; absent means one attempt.
-       * @example {
-       *       "maxAttempts": 3,
-       *       "backoffSeconds": 30
-       *     }
-       */
-      retry?: components['schemas']['RetryPolicy']
-      /**
-       * @description Wall time of one attempt, from publishing the step job to its completion.
-       * @default 600
-       * @example 300
-       */
-      timeoutSeconds: number
-      /**
-       * @description Limits of one attempt.
-       * @example {
-       *       "memoryMB": 512,
-       *       "cpuSeconds": 120
-       *     }
-       */
-      resources?: components['schemas']['StepResources']
-    }
-    /** @description Fan-out of one step over a list (format 1, ADR 0028). When the list resolves, the step gets one row per entry, in entry order: each has its own attempts and retry policy and a memo key made of the step's key, the entry's index and its value, so a retry reruns only the entries that failed or were not reached. The step fails when one entry exhausts its attempts; there is no partial status. An entry whose `when` is false is skipped and its outputs are null in the lists. A list longer than `maxItems` fails the step before any entry runs. */
-    ForEach: {
-      /**
-       * @description The list: exactly one reference to a list value (`${steps.<id>.outputs.<name>}` or `${params.<name>}`), resolved when the step becomes ready.
-       * @example ${steps.discover.outputs.feeds}
-       */
-      items: string
-      /**
-       * @description Name of the entry in `with` and `when` of the step: `${<as>}`, `${<as>.<key>}` for a field of an object entry, and a condition `field` that starts with it. It may not be `distribution`, `dataset`, `params`, `run` or `steps`.
-       * @example feed
-       */
-      as: string
-      /**
-       * @description Entries of this step active at once; the flow's `concurrency.steps` still caps all active step runs of the run.
-       * @default 4
-       * @example 4
-       */
-      maxParallel: number
-      /**
-       * @description Longest list the step accepts; a longer one fails the step (`fatal`) without running an entry.
-       * @default 50
-       * @example 30
-       */
-      maxItems: number
-    }
-    /** @description Queue this flow after a run of one of `flows` succeeded and was not stopped early. For a dataset flow the target is the run's dataset; for a catalog flow the catalog. A run of this flow already running is asked to run again once it ends. */
-    AfterRunTrigger: {
-      /**
-       * @description The flows whose runs trigger this one.
-       * @example [
-       *       "content",
-       *       "timeseries",
-       *       "gtfs",
-       *       "netex",
-       *       "gbfs",
-       *       "gtfs-rt",
-       *       "siri"
-       *     ]
-       */
-      flows: components['schemas']['FlowName'][]
-    }
-    /** @description An event trigger of the flow; schedules live in bindings. */
-    FlowEventTrigger: {
-      /**
-       * @description Trigger after another flow's run.
-       * @example {
-       *       "flows": [
-       *         "timeseries"
-       *       ]
-       *     }
-       */
-      afterRun: components['schemas']['AfterRunTrigger']
-    }
-    /** @description The parsed flow YAML (format 1). Stored as written; the engine never rewrites the YAML, so the canvas can round-trip it byte for byte. */
-    FlowDefinition: {
-      /**
-       * @description Version of the flow format.
-       * @example 1
-       * @enum {integer}
-       */
-      format: 1
-      /**
-       * @description The flow's name.
-       * @example content
-       */
-      name: components['schemas']['FlowName']
-      /**
-       * @description What the flow does.
-       * @example Crawl a content API endpoint, extract record geometry and schema, write the content slice.
-       */
-      description?: string
-      /**
-       * @description What one run is for.
-       * @example distribution
-       */
-      target: components['schemas']['FlowTarget']
-      /**
-       * @description The enhancement slice the flow owns: the only slice its `catalog.enhancement` and `catalog.schema` steps may write (the `fetch` slice is written by the `fetch.*` steps themselves) and the one its `finally` writer records a failed run in. Absent, it is the flow's name, so a flow named after a pipeline owns that pipeline's slice and a fork of `content` owns none until it declares `slice: content`.
-       * @example content
-       * @enum {string}
-       */
-      slice?:
-        | 'archive'
-        | 'content'
-        | 'gbfs'
-        | 'gtfs'
-        | 'gtfs-rt'
-        | 'netex'
-        | 'siri'
-        | 'timeseries'
-      /**
-       * @description Event triggers.
-       * @example [
-       *       {
-       *         "afterRun": {
-       *           "flows": [
-       *             "timeseries"
-       *           ]
-       *         }
-       *       }
-       *     ]
-       */
-      on?: components['schemas']['FlowEventTrigger'][]
-      /**
-       * @description Concurrency caps.
-       * @example {
-       *       "runs": 4,
-       *       "steps": 4
-       *     }
-       */
-      concurrency?: components['schemas']['FlowConcurrency']
-      /**
-       * @description Declared params with types and defaults.
-       * @example {
-       *       "pageSize": {
-       *         "type": "integer",
-       *         "default": 200,
-       *         "description": "Records per content API page."
-       *       }
-       *     }
-       */
-      params?: {
-        [key: string]: components['schemas']['ParamSpec']
-      }
-      /**
-       * @description The step graph's nodes; their order in the file is free.
-       * @example [
-       *       {
-       *         "id": "probe",
-       *         "kind": "builtin",
-       *         "uses": "probe.http",
-       *         "with": {
-       *           "url": "${distribution.accessURL}"
-       *         }
-       *       }
-       *     ]
-       */
-      steps: components['schemas']['FlowStep'][]
-      /**
-       * @description Where the canvas draws the nodes. The engine ignores it: it is stored with the revision, takes no part in what a run does, and a step id it names that the flow does not have is not an error.
-       * @example {
-       *       "nodes": {
-       *         "fetch": {
-       *           "x": 0,
-       *           "y": 0
-       *         },
-       *         "write": {
-       *           "x": 320,
-       *           "y": 0
-       *         }
-       *       },
-       *       "trigger": {
-       *         "x": -280,
-       *         "y": 0
-       *       }
-       *     }
-       */
-      layout?: components['schemas']['FlowLayout']
-    }
-    /** @description Node positions of the flow canvas, in canvas pixels, whole numbers. */
-    FlowLayout: {
-      /**
-       * @description Position of each step by step id.
-       * @example {
-       *       "fetch": {
-       *         "x": 0,
-       *         "y": 0
-       *       }
-       *     }
-       */
-      nodes?: {
-        [key: string]: components['schemas']['FlowLayoutPosition']
-      }
-      /**
-       * @description Position of the node that stands for the flow's triggers.
-       * @example {
-       *       "x": -280,
-       *       "y": 0
-       *     }
-       */
-      trigger?: components['schemas']['FlowLayoutPosition']
-    }
-    /** @description One position on the canvas. */
-    FlowLayoutPosition: {
-      /**
-       * @description Horizontal position.
-       * @example 320
-       */
-      x: number
-      /**
-       * @description Vertical position.
-       * @example 0
-       */
-      y: number
-    }
-    /** @description Caps on what one flow runs at once. */
-    FlowConcurrency: {
-      /**
-       * @description Runs of this flow active at the same time across all targets; more wait queued.
-       * @example 4
-       */
-      runs?: number
-      /**
-       * @description Step runs active at the same time within one run.
-       * @default 4
-       * @example 4
-       */
-      steps: number
-    }
-    /** @description A hint for editors, never applied by the engine: when the step is wired, map the input from the nearest upstream step that has an output of this name and the input's type. */
-    StepPortSuggest: {
-      /**
-       * @description Name of the upstream output to map from.
-       * @example snapshot
-       */
-      fromOutput: string
-    }
-    /** @description A typed input or output of a registered step type. */
-    StepPort: {
-      /**
-       * @description Type of the value.
-       * @example file
-       */
-      type: components['schemas']['ValueType']
-      /**
-       * @description Whether the input must be given, or the output is always produced.
-       * @example true
-       */
-      required: boolean
-      /**
-       * @description What it is, in plain language; may run to a few sentences.
-       * @example The features to turn into map tiles, one GeoJSON feature per line.
-       */
-      description?: string
-      /**
-       * @description Short name shown to people instead of the identifier.
-       * @example Features
-       */
-      label?: string
-      /**
-       * @description One line saying what the value is or what to put in it.
-       * @example The map features to publish, one per line.
-       */
-      help?: string
-      /**
-       * @description Inputs only. A sample value written as it would be in a flow.
-       * @example ${distribution.accessURL}
-       */
-      example?: string
-      /**
-       * @description Inputs only. True when the input is rarely needed, so editors show it folded under Optional. An input that is neither required nor optional is an ordinary choice that may be left out. Absent is false.
-       * @example true
-       */
-      optional?: boolean
-      /**
-       * @description Inputs only. A reference the engine resolves when the flow does not give the input, so the input wires itself. It may only name the distribution, the dataset or the run's params (`${distribution.accessURL}`, `${params.sources}`); a registry that names anything else is rejected at load. An input with a default is never reported as missing.
-       * @example ${distribution.accessURL}
-       */
-      default?: string
-      /** @description Inputs only. Wiring hint for editors, such as mapping `snapshot` from the fetch step upstream; the engine ignores it. */
-      suggest?: components['schemas']['StepPortSuggest']
-    }
-    /** @description A step type implemented in Go by the step workers. */
-    StepType: {
-      /**
-       * @description Name used in `uses`.
-       * @example geo.ingest
-       */
-      uses: string
-      /**
-       * @description Short human name of the step type, shown instead of `uses`.
-       * @example Publish the map layer
-       */
-      title: string
-      /**
-       * @description One line, in plain language, saying what the step does.
-       * @example Sends the map features to the tile server so they can be shown on the map.
-       */
-      summary: string
-      /**
-       * @description Group editors list the step type under: `fetch` (Fetch), `read` (Read and convert), `query` (Query), `script` (Script), `layers` (Map layers), `write` (Write). Registered step types are never `script`; the group holds the flow's script steps.
-       * @example layers
-       * @enum {string}
-       */
-      category: 'fetch' | 'read' | 'query' | 'script' | 'layers' | 'write'
-      /**
-       * @description `builtin` or `go`.
-       * @example builtin
-       */
-      kind: components['schemas']['StepKind']
-      /**
-       * @description Pool whose workers run it.
-       * @example builtin
-       */
-      pool: components['schemas']['StepPool']
-      /**
-       * @description What it does and how it behaves, in plain language; may run to a paragraph.
-       * @example Sends the map features to the tile server as one new version of the layer and waits until it is ready.
-       */
-      description: string
-      /**
-       * @description Inputs by name.
-       * @example {
-       *       "features": {
-       *         "type": "file",
-       *         "required": true,
-       *         "description": "GeoJSONSeq features."
-       *       }
-       *     }
-       */
-      inputs: {
-        [key: string]: components['schemas']['StepPort']
-      }
-      /**
-       * @description Outputs by name.
-       * @example {
-       *       "preview": {
-       *         "type": "object",
-       *         "required": true,
-       *         "description": "Tile URL template and layer names for the preview block."
-       *       }
-       *     }
-       */
-      outputs: {
-        [key: string]: components['schemas']['StepPort']
-      }
-      /**
-       * @description What the step holds; fixed in code, never granted by a flow.
-       * @example [
-       *       "network",
-       *       "geo-ingest"
-       *     ]
-       */
-      grants: (
-        | 'network'
-        | 'catalog-write'
-        | 'projection-write'
-        | 'geo-ingest'
-        | 'snapshot-write'
-        | 'upstream-auth'
-      )[]
-      /**
-       * @description The step reads state outside the run that changes between runs (the catalog), so a retry runs it again instead of reusing the failed run's outputs: what follows then works on current data, not on what a queued retry read before the change that triggered a newer run. Absent is false.
-       * @example true
-       */
-      live?: boolean
-      /**
-       * @description Behaviour in a dry run: `same` runs normally (pure or read-only steps: nothing is stored or written in either mode), `validate` runs but stores and writes nothing, and checks a payload against the target contract and returns it instead of writing, `skip` returns declared placeholder outputs. A type that stores or writes in a normal run is never `same`; the run mode is then part of its memoization key.
-       * @example validate
-       * @enum {string}
-       */
-      dryRun: 'same' | 'validate' | 'skip'
-    }
-    /** @description Flow YAML to validate. */
-    FlowValidationRequest: {
-      /**
-       * @description The YAML text.
-       * @example format: 1
-       *     name: probe
-       *     target: distribution
-       *     steps: []
-       */
-      content: string
-    }
-    /** @description One validation problem. */
-    ValidationProblem: {
-      /**
-       * @description Location in the document, as `steps[2].with.features`.
-       * @example steps[2].with.features
-       */
-      path: string
-      /**
-       * @description Line in the YAML text, when known.
-       * @example 31
-       */
-      line?: number
-      /**
-       * @description Column in the YAML text, when known.
-       * @example 17
-       */
-      column?: number
-      /**
-       * @description What is wrong.
-       * @example steps.geometry.outputs.points is not an output of step geometry
-       */
-      message: string
-    }
-    /** @description Result of validating flow YAML. */
-    FlowValidation: {
-      /**
-       * @description True when there is no problem.
-       * @example false
-       */
-      valid: boolean
-      /**
-       * @description Every problem found.
-       * @example [
-       *       {
-       *         "path": "steps",
-       *         "message": "cycle: tiles -> write -> tiles"
-       *       }
-       *     ]
-       */
-      problems: components['schemas']['ValidationProblem'][]
-      /**
-       * @description The parsed flow, when the YAML parses.
-       * @example {
-       *       "format": 1,
-       *       "name": "probe",
-       *       "target": "distribution",
-       *       "steps": [
-       *         {
-       *           "id": "probe",
-       *           "kind": "builtin",
-       *           "uses": "probe.http"
-       *         }
-       *       ]
-       *     }
-       */
-      definition?: components['schemas']['FlowDefinition']
-      /**
-       * @description The derived step graph, when the YAML parses and is acyclic.
-       * @example {
-       *       "edges": [
-       *         {
-       *           "from": "fetch",
-       *           "to": "geometry",
-       *           "via": "records"
-       *         }
-       *       ]
-       *     }
-       */
-      graph?: components['schemas']['StepGraph']
-    }
-    /** @description Edges derived from references and `after`; never stored in the YAML. */
-    StepGraph: {
-      /**
-       * @description Every dependency edge.
-       * @example [
-       *       {
-       *         "from": "fetch",
-       *         "to": "geometry",
-       *         "via": "records"
-       *       }
-       *     ]
-       */
-      edges: components['schemas']['StepEdge'][]
-    }
-    /** @description One dependency of `to` on `from`. */
-    StepEdge: {
-      /**
-       * @description The upstream step.
-       * @example fetch
-       */
-      from: components['schemas']['StepId']
-      /**
-       * @description The downstream step.
-       * @example geometry
-       */
-      to: components['schemas']['StepId']
-      /**
-       * @description The output referenced, absent for an `after` or condition-only edge.
-       * @example records
-       */
-      via?: string
-    }
-    /** @description A problem document listing validation problems. */
-    ValidationProblemDocument: {
-      /**
-       * Format: uri
-       * @description URI identifying the kind of problem.
-       * @example https://opendatahub.com/problems/invalid-flow
-       */
-      type: string
-      /**
-       * @description Short summary.
-       * @example Invalid flow
-       */
-      title: string
-      /**
-       * @description HTTP status code.
-       * @example 422
-       */
-      status: number
-      /**
-       * @description What went wrong.
-       * @example 2 problems
-       */
-      detail?: string
-      /**
-       * @description Every problem found.
-       * @example [
-       *       {
-       *         "path": "steps[3].uses",
-       *         "line": 28,
-       *         "message": "unknown step type geo.ingst"
-       *       }
-       *     ]
-       */
-      problems: components['schemas']['ValidationProblem'][]
-    } & {
-      [key: string]: unknown
-    }
-    /** @description A flow and the state of its revisions. */
-    Flow: {
-      /**
-       * @description Name.
-       * @example content
-       */
-      name: components['schemas']['FlowName']
-      /**
-       * @description From the active revision.
-       * @example Crawl a content API endpoint, extract record geometry and schema, write the content slice.
-       */
-      description?: string
-      /**
-       * @description From the active revision.
-       * @example distribution
-       */
-      target: components['schemas']['FlowTarget']
-      /**
-       * @description The revision unpinned bindings run. Absent while the flow is inactive: no revision has been activated yet, or `deactivateFlow` cleared it. An inactive flow runs nothing for any binding, scheduled, after-run or manual.
-       * @example 7
-       */
-      activeRevision?: number
-      /**
-       * @description The newest stored revision.
-       * @example 8
-       */
-      latestRevision: number
-      /**
-       * @description Whether the engine is paused globally or at least one binding of the flow is.
-       * @example false
-       */
-      paused: boolean
-      /**
-       * Format: date-time
-       * @description Last revision or activation.
-       * @example 2026-11-22T10:12:00Z
-       */
-      updatedAt: string
-      /**
-       * @description Writer of the last revision or activation.
-       * @example alice
-       */
-      updatedBy: string
-    }
-    /** @description A flow with its active revision, or its latest while none is active yet. */
-    FlowDetail: {
-      /**
-       * @description The flow.
-       * @example {
-       *       "name": "probe",
-       *       "target": "distribution",
-       *       "activeRevision": 2,
-       *       "latestRevision": 2,
-       *       "paused": false,
-       *       "updatedAt": "2026-11-22T10:12:00Z",
-       *       "updatedBy": "alice"
-       *     }
-       */
-      flow: components['schemas']['Flow']
-      /**
-       * @description The active revision in full; the latest revision while none is active.
-       * @example {
-       *       "flow": "probe",
-       *       "revision": 2,
-       *       "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
-       *       "content": "format: 1\nname: probe\n...",
-       *       "message": "Probe with HEAD first",
-       *       "author": "alice",
-       *       "writerKind": "human",
-       *       "createdAt": "2026-11-22T10:12:00Z",
-       *       "active": true
-       *     }
-       */
-      active: components['schemas']['FlowRevision']
-    }
-    /** @description A new revision of a flow. */
-    RevisionInput: {
-      /**
-       * @description The flow YAML, stored byte for byte.
-       * @example format: 1
-       *     name: probe
-       *     target: distribution
-       *     steps: []
-       */
-      content: string
-      /**
-       * @description Why it changed, like a commit message.
-       * @example Probe with HEAD first
-       */
-      message: string
-      /**
-       * @description The revision the edit started from; required when the flow exists.
-       * @example 1
-       */
-      baseRevision?: number
-      /**
-       * @description Activate the new revision at once.
-       * @default false
-       * @example false
-       */
-      activate: boolean
-    }
-    /** @description One revision without content. */
-    RevisionSummary: {
-      /**
-       * @description Revision number.
-       * @example 8
-       */
-      revision: number
-      /**
-       * @description Checksum of the content.
-       * @example 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
-       */
-      sha256: components['schemas']['Sha256']
-      /**
-       * @description Why it changed.
-       * @example Skip tiles for realtime distributions
-       */
-      message: string
-      /**
-       * @description Writer who stored it.
-       * @example alice
-       */
-      author: string
-      /**
-       * @description Kind of the writer.
-       * @example human
-       */
-      writerKind: components['schemas']['WriterKind']
-      /**
-       * Format: date-time
-       * @description When it was stored.
-       * @example 2026-11-22T10:12:00Z
-       */
-      createdAt: string
-      /**
-       * @description Whether it is the active revision.
-       * @example false
-       */
-      active: boolean
-      /**
-       * @description The revision it was edited from.
-       * @example 7
-       */
-      parentRevision?: number
-    }
-    /** @description One page of revisions. */
-    RevisionPage: {
-      /**
-       * @description Revisions, newest first.
-       * @example [
-       *       {
-       *         "revision": 8,
-       *         "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
-       *         "message": "Skip tiles for realtime distributions",
-       *         "author": "alice",
-       *         "writerKind": "human",
-       *         "createdAt": "2026-11-22T10:12:00Z",
-       *         "active": false
-       *       }
-       *     ]
-       */
-      items: components['schemas']['RevisionSummary'][]
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJyZXZpc2lvbiI6N30
-       */
-      nextCursor?: string
-    }
-    /** @description One immutable revision of a flow. */
-    FlowRevision: {
-      /**
-       * @description The flow.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description Revision number.
-       * @example 8
-       */
-      revision: number
-      /**
-       * @description Checksum of the YAML.
-       * @example 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
-       */
-      sha256: components['schemas']['Sha256']
-      /**
-       * @description The YAML as stored.
-       * @example format: 1
-       *     name: content
-       *     ...
-       */
-      content: string
-      /**
-       * @description The parsed YAML.
-       * @example {
-       *       "format": 1,
-       *       "name": "probe",
-       *       "target": "distribution",
-       *       "steps": [
-       *         {
-       *           "id": "probe",
-       *           "kind": "builtin",
-       *           "uses": "probe.http"
-       *         }
-       *       ]
-       *     }
-       */
-      definition?: components['schemas']['FlowDefinition']
-      /**
-       * @description The derived step graph.
-       * @example {
-       *       "edges": [
-       *         {
-       *           "from": "fetch",
-       *           "to": "geometry",
-       *           "via": "records"
-       *         }
-       *       ]
-       *     }
-       */
-      graph?: components['schemas']['StepGraph']
-      /**
-       * @description Why it changed.
-       * @example Skip tiles for realtime distributions
-       */
-      message: string
-      /**
-       * @description Writer who stored it, through the API, the backoffice or an import.
-       * @example alice
-       */
-      author: string
-      /**
-       * @description Kind of the writer.
-       * @example human
-       */
-      writerKind: components['schemas']['WriterKind']
-      /**
-       * Format: date-time
-       * @description When it was stored.
-       * @example 2026-11-22T10:12:00Z
-       */
-      createdAt: string
-      /**
-       * @description Whether it is the active revision.
-       * @example false
-       */
-      active: boolean
-      /**
-       * @description The revision it was edited from.
-       * @example 7
-       */
-      parentRevision?: number
-    }
-    /** @description Difference between two revisions. */
-    RevisionDiff: {
-      /**
-       * @description The older revision.
-       * @example 7
-       */
-      from: number
-      /**
-       * @description The newer revision.
-       * @example 8
-       */
-      to: number
-      /**
-       * @description Unified diff of the content.
-       * @example --- content r7
-       *     +++ content r8
-       */
-      unified: string
-    }
-    /** @description Which revision to activate and why. */
-    ActivateRequest: {
-      /**
-       * @description A stored revision.
-       * @example 6
-       */
-      revision: number
-      /**
-       * @description Why; kept in the activation history.
-       * @example Roll back, r7 drops LineString tracks
-       */
-      message: string
-      /**
-       * @description Flows only: activate although some enabled, unpinned binding of the flow would become invalid under the revision (see 422 `invalid-bindings`). Those bindings stay stored and show an error in `listDistributionFlows` until they are fixed. Ignored for scripts.
-       * @default false
-       * @example false
-       */
-      force: boolean
-    }
-    /** @description Why a flow is deactivated. */
-    DeactivateRequest: {
-      /**
-       * @description Why; kept in the activation history.
-       * @example The source is being migrated; nothing should run until it is back
-       */
-      message: string
-    }
-    /**
-     * @description Language of a script; the script worker's runtime image fixes its version and libraries.
-     * @example python
-     * @enum {string}
-     */
-    ScriptLanguage: 'python'
-    /** @description A script and the state of its revisions. */
-    Script: {
-      /**
-       * @description Name.
-       * @example content.geometry
-       */
-      name: components['schemas']['ScriptName']
-      /**
-       * @description Language.
-       * @example python
-       */
-      language: components['schemas']['ScriptLanguage']
-      /**
-       * @description First line of the active revision's docstring.
-       * @example One GeoJSONSeq feature per content record position.
-       */
-      description?: string
-      /**
-       * @description The revision a run uses when neither the step (`<script>@<revision>`) nor a binding (`scriptPins`) pins one; absent while no revision has been activated, and a run that needs it then fails at its start.
-       * @example 4
-       */
-      activeRevision?: number
-      /**
-       * @description The newest stored revision.
-       * @example 4
-       */
-      latestRevision: number
-      /**
-       * @description Flows whose active revision uses the script.
-       * @example [
-       *       "content"
-       *     ]
-       */
-      usedBy: components['schemas']['FlowName'][]
-      /**
-       * Format: date-time
-       * @description Last revision or activation.
-       * @example 2026-11-22T09:30:00Z
-       */
-      updatedAt: string
-      /**
-       * @description Writer of the last revision or activation.
-       * @example alice
-       */
-      updatedBy: string
-    }
-    /** @description A script with its active revision. */
-    ScriptDetail: {
-      /**
-       * @description The script.
-       * @example {
-       *       "name": "content.geometry",
-       *       "language": "python",
-       *       "activeRevision": 4,
-       *       "latestRevision": 4,
-       *       "usedBy": [
-       *         "content"
-       *       ],
-       *       "updatedAt": "2026-11-22T09:30:00Z",
-       *       "updatedBy": "alice"
-       *     }
-       */
-      script: components['schemas']['Script']
-      /**
-       * @description The active revision in full.
-       * @example {
-       *       "script": "content.geometry",
-       *       "revision": 4,
-       *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-       *       "language": "python",
-       *       "content": "from opendatahub_flow import step\n...",
-       *       "message": "Round to six decimals",
-       *       "author": "alice",
-       *       "writerKind": "human",
-       *       "createdAt": "2026-11-22T09:30:00Z",
-       *       "active": true
-       *     }
-       */
-      active: components['schemas']['ScriptRevision']
-    }
-    /** @description A new revision of a script. */
-    ScriptRevisionInput: {
-      /**
-       * @description Language; must match the script's.
-       * @example python
-       */
-      language: components['schemas']['ScriptLanguage']
-      /**
-       * @description The source, stored byte for byte.
-       * @example from opendatahub_flow import step
-       *     ...
-       */
-      content: string
-      /**
-       * @description Why it changed.
-       * @example Round to six decimals
-       */
-      message: string
-      /**
-       * @description The revision the edit started from; required when the script exists.
-       * @example 3
-       */
-      baseRevision?: number
-      /**
-       * @description Activate at once.
-       * @default false
-       * @example false
-       */
-      activate: boolean
-    }
-    /** @description One immutable revision of a script. */
-    ScriptRevision: {
-      /**
-       * @description The script.
-       * @example content.geometry
-       */
-      script: components['schemas']['ScriptName']
-      /**
-       * @description Revision number.
-       * @example 4
-       */
-      revision: number
-      /**
-       * @description Checksum of the source.
-       * @example a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7
-       */
-      sha256: components['schemas']['Sha256']
-      /**
-       * @description Language.
-       * @example python
-       */
-      language: components['schemas']['ScriptLanguage']
-      /**
-       * @description The source as stored.
-       * @example from opendatahub_flow import step
-       *     ...
-       */
-      content: string
-      /**
-       * @description Why it changed.
-       * @example Round to six decimals
-       */
-      message: string
-      /**
-       * @description Writer who stored it.
-       * @example alice
-       */
-      author: string
-      /**
-       * @description Kind of the writer.
-       * @example human
-       */
-      writerKind: components['schemas']['WriterKind']
-      /**
-       * Format: date-time
-       * @description When it was stored.
-       * @example 2026-11-22T09:30:00Z
-       */
-      createdAt: string
-      /**
-       * @description Whether it is the active revision.
-       * @example true
-       */
-      active: boolean
-      /**
-       * @description The revision it was edited from.
-       * @example 3
-       */
-      parentRevision?: number
-    }
-    /**
-     * @description `rule`: every distribution matching standard and nature (absent matches any); `dataset`: one dataset, for its distributions that match standard and nature (absent matches any) when the flow targets distributions, or for the dataset itself when it targets datasets; `distribution`: an override for one distribution; `all`: the binding of a dataset or catalog flow (every dataset, or the catalog). Specificity, most specific first: distribution, dataset, rule, all.
-     * @example rule
-     * @enum {string}
-     */
-    BindingScope: 'rule' | 'dataset' | 'distribution' | 'all'
-    /**
-     * @description Derived id: `rule.<flow>.<standard|any>.<nature|any>`, `dataset.<flow>.<dataset id>.<standard|any>.<nature|any>`, `distribution.<flow>.<distribution id>` or `all.<flow>`.
-     * @example rule.gtfs.gtfs.static
-     */
-    BindingId: string
-    /** @description What a rule matches, or what a dataset binding narrows its dataset's distributions to; an absent field matches any. */
-    BindingMatch: {
-      /**
-       * @description Standard to match.
-       * @example gtfs
-       */
-      standard?: components['schemas']['StandardName']
-      /**
-       * @description Nature to match.
-       * @example static
-       */
-      nature?: components['schemas']['Nature']
-    }
-    /** @description A periodic trigger per target. */
-    BindingSchedule: {
-      /**
-       * @description Interval between scheduled runs for one target.
-       * @example 86400
-       */
-      everySeconds: number
-    }
-    /** @description A binding. Resolution for a distribution: each flow matched by an enabled rule, dataset binding or override applies once; params merge flow defaults, then rules from least to most specific (none, nature, standard, both), then the bindings of the distribution's dataset in the same order, then the override; the schedule and the pinned revision are those of the most specific binding (override, dataset binding, rule), which also decides when the flow runs (a binding never inherits a schedule), and script pins merge per script like params. An override or dataset binding with `enabled: false` removes the flow from the distribution when it is the most specific one; one for a flow no rule matches adds it (a fork). For a flow that targets datasets, a dataset binding outranks `all` for its dataset and takes no match. */
-    BindingInput: {
-      /**
-       * @description Scope.
-       * @example distribution
-       */
-      scope: components['schemas']['BindingScope']
-      /**
-       * @description The flow bound.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description For `rule`, and for `dataset` of a flow that targets distributions.
-       * @example {
-       *       "standard": "opendatahub-content"
-       *     }
-       */
-      match?: components['schemas']['BindingMatch']
-      /**
-       * @description For `dataset`; must have a distribution in the catalog when created.
-       * @example museums
-       */
-      datasetId?: string
-      /**
-       * @description For `distribution`; must exist in the catalog when created.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description Param overrides, validated against the flow's declared params.
-       * @example {
-       *       "sources": [
-       *         "GpsInfo",
-       *         "Geo",
-       *         "LatLon"
-       *       ]
-       *     }
-       */
-      params?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Required. The interval at which the binding fires, or null for manual runs and after-run triggers only. A missing schedule is a validation problem.
-       * @example {
-       *       "everySeconds": 21600
-       *     }
-       */
-      schedule: components['schemas']['BindingSchedule'] | null
-      /**
-       * @description Run this flow revision instead of the active one.
-       * @example 6
-       */
-      pinnedRevision?: number
-      /**
-       * @description Run these script revisions instead of the active ones, for the distributions this binding applies to: a canary of a script. A pin wins over the active revision and over a `<script>@<revision>` in the flow.
-       * @example {
-       *       "content.geometry": 5
-       *     }
-       */
-      scriptPins?: {
-        [key: string]: number
-      }
-      /**
-       * @description A disabled binding is kept but does not apply.
-       * @default true
-       * @example true
-       */
-      enabled: boolean
-      /**
-       * @description Required on replace; the version it was read at.
-       * @example 2
-       */
-      version?: number
-    }
-    /** @description A stored binding with provenance, its pause and what the scheduler knows of it. */
-    Binding: {
-      /**
-       * @description Derived id.
-       * @example distribution.content.museums.pois
-       */
-      id: components['schemas']['BindingId']
-      /**
-       * @description Scope.
-       * @example distribution
-       */
-      scope: components['schemas']['BindingScope']
-      /**
-       * @description The flow bound.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description For `rule`, and for `dataset` of a flow that targets distributions.
-       * @example {
-       *       "standard": "opendatahub-content"
-       *     }
-       */
-      match?: components['schemas']['BindingMatch']
-      /**
-       * @description For `dataset`.
-       * @example museums
-       */
-      datasetId?: string
-      /**
-       * @description For `distribution`.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description Param overrides.
-       * @example {
-       *       "sources": [
-       *         "GpsInfo",
-       *         "Geo",
-       *         "LatLon"
-       *       ]
-       *     }
-       */
-      params: {
-        [key: string]: unknown
-      }
-      /**
-       * @description The interval at which the binding fires; null is manual runs and after-run triggers only.
-       * @example {
-       *       "everySeconds": 21600
-       *     }
-       */
-      schedule: components['schemas']['BindingSchedule'] | null
-      /**
-       * @description Pinned flow revision.
-       * @example 6
-       */
-      pinnedRevision?: number
-      /**
-       * @description Pinned script revisions.
-       * @example {
-       *       "content.geometry": 5
-       *     }
-       */
-      scriptPins?: {
-        [key: string]: number
-      }
-      /**
-       * @description Whether it applies.
-       * @example true
-       */
-      enabled: boolean
-      /**
-       * @description True when the distribution of an override no longer exists in the catalog or is retired, or when the dataset of a dataset binding has no distribution that is not retired; an orphan binding is inert.
-       * @example false
-       */
-      orphan?: boolean
-      /**
-       * @description Incremented on every change.
-       * @example 3
-       */
-      version: number
-      /**
-       * @description Writer of the last change.
-       * @example alice
-       */
-      writtenBy: string
-      /**
-       * @description Kind of that writer.
-       * @example human
-       */
-      writerKind: components['schemas']['WriterKind']
-      /**
-       * Format: date-time
-       * @description Time of the last change.
-       * @example 2026-11-22T08:00:00Z
-       */
-      writtenAt: string
-      /**
-       * @description The pause of this binding (who, when, why), or null. The `global` pause is not shown here.
-       * @example null
-       */
-      paused?: components['schemas']['Pause'] | null
-      /**
-       * Format: date-time
-       * @description The earliest next scheduled tick among the targets whose schedule comes from this binding; absent for a binding without a schedule, or whose targets another binding wins. A paused binding still shows it: the tick queues nothing while held.
-       * @example 2026-11-23T08:00:00Z
-       */
-      nextRunAt?: string
-      /**
-       * @description The latest run of a flow and target this binding contributed to, whatever started it.
-       * @example {
-       *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *       "status": "succeeded",
-       *       "finishedAt": "2026-11-22T08:00:41Z",
-       *       "target": "museums.pois"
-       *     }
-       */
-      lastRun?: components['schemas']['BindingRun']
-    }
-    /** @description The last run of a binding. */
-    BindingRun: {
-      /**
-       * @description Run id.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      id: components['schemas']['JobId']
-      /**
-       * @description Its status.
-       * @example succeeded
-       */
-      status: components['schemas']['FlowRunStatus']
-      /**
-       * Format: date-time
-       * @description When it ended; absent while it is queued or running.
-       * @example 2026-11-22T08:00:41Z
-       */
-      finishedAt?: string
-      /**
-       * @description The distribution or dataset it ran for; absent for a catalog run.
-       * @example museums.pois
-       */
-      target?: string
-    }
-    /** @description The distribution to create an override for. */
-    BindingOverrideInput: {
-      /**
-       * @description The distribution; it must exist in the catalog and be matched by the source binding.
-       * @example museums.pois
-       */
-      distributionId: string
-    }
-    /** @description A new schedule for a binding. */
-    BindingScheduleInput: {
-      /**
-       * @description The schedule; null turns it off.
-       * @example {
-       *       "everySeconds": 3600
-       *     }
-       */
-      schedule: components['schemas']['BindingSchedule'] | null
-      /**
-       * @description The version it was read at.
-       * @example 3
-       */
-      version: number
-    }
-    /** @description One change of a binding. */
-    BindingChange: {
-      /**
-       * Format: date-time
-       * @description When.
-       * @example 2026-11-22T12:00:00Z
-       */
-      at: string
-      /**
-       * @description Who.
-       * @example bob
-       */
-      writer: string
-      /**
-       * @description Kind of the writer.
-       * @example human
-       */
-      writerKind: components['schemas']['WriterKind']
-      /**
-       * @description What happened.
-       * @example schedule
-       * @enum {string}
-       */
-      action: 'created' | 'replaced' | 'schedule' | 'deleted' | 'imported'
-      /**
-       * @description Changed fields before.
-       * @example {
-       *       "schedule": {
-       *         "everySeconds": 21600
-       *       }
-       *     }
-       */
-      before?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Changed fields after.
-       * @example {
-       *       "schedule": {
-       *         "everySeconds": 3600
-       *       }
-       *     }
-       */
-      after?: {
-        [key: string]: unknown
-      }
-    }
-    /** @description A short reference to a run. */
-    RunRef: {
-      /**
-       * @description Run id.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      id: components['schemas']['JobId']
-      /**
-       * @description Its status.
-       * @example succeeded
-       */
-      status: components['schemas']['FlowRunStatus']
-      /**
-       * Format: date-time
-       * @description When it ended.
-       * @example 2026-11-22T12:00:41Z
-       */
-      finishedAt?: string
-    }
-    /** @description One flow as it applies to a distribution after resolving its bindings. A pair that cannot run, for example because its merged params do not fit the flow, is listed with `error` and is inert: nothing is scheduled or queued for it. A manual run still starts. */
-    EffectiveFlow: {
-      /**
-       * @description The flow.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description The revision a run would use; absent when no revision can be resolved (see `error`).
-       * @example 6
-       */
-      revision?: number
-      /**
-       * @description Whether the revision is pinned by a binding.
-       * @example true
-       */
-      pinned: boolean
-      /**
-       * @description The revision of every script the flow revision names that a run started now would use: the binding's pin, else the step's `@revision`, else the active one. A script without any is missing here and listed in `error`.
-       * @example {
-       *       "content.geometry": 5
-       *     }
-       */
-      scriptRevisions?: {
-        [key: string]: number
-      }
-      /**
-       * @description Fully merged params; empty when they could not be merged (see `error`).
-       * @example {
-       *       "pageSize": 200
-       *     }
-       */
-      params: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Effective schedule; absent when off.
-       * @example {
-       *       "everySeconds": 21600
-       *     }
-       */
-      schedule?: components['schemas']['BindingSchedule']
-      /**
-       * @description Enabled bindings that contributed, least specific first.
-       * @example [
-       *       "rule.content.opendatahub-content.static"
-       *     ]
-       */
-      bindingIds: components['schemas']['BindingId'][]
-      /**
-       * @description The most specific contributing binding (distribution override, then dataset binding, then rule), the one that decides schedule and pinned revision. Absent when none is enabled.
-       * @example rule.content.opendatahub-content.static
-       */
-      winningBindingId?: components['schemas']['BindingId']
-      /**
-       * @description The contributing bindings that are paused; any of them holds the run. Absent when none is.
-       * @example [
-       *       "rule.content.opendatahub-content.static"
-       *     ]
-       */
-      pausedBindingIds?: components['schemas']['BindingId'][]
-      /**
-       * Format: date-time
-       * @description Next scheduled run.
-       * @example 2026-11-22T18:00:00Z
-       */
-      nextRunAt?: string
-      /**
-       * @description The first pause holding it, when paused: `global`, else the most specific paused contributing binding.
-       * @example global
-       */
-      pausedBy?: components['schemas']['PauseKey']
-      /**
-       * @description True when the flow has no active revision (never activated, or deactivated), so nothing is scheduled, followed or run manually for it; `error` says so too. Absent otherwise.
-       * @example true
-       */
-      inactive?: boolean
-      /**
-       * @description Why the pair is inert, for example params the active revision does not declare, or that the flow is inactive. Nothing is scheduled or queued for it while this is set.
-       * @example param pageSize is not declared by revision 8
-       */
-      error?: string
-      /**
-       * @description The last run of this flow for the distribution.
-       * @example {
-       *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *       "status": "succeeded"
-       *     }
-       */
-      lastRun?: components['schemas']['RunRef']
-    }
-    /** @description What the engine does for one distribution. */
-    DistributionFlows: {
-      /**
-       * @description The distribution.
-       * @example museums.pois
-       */
-      distributionId: string
-      /**
-       * @description Its standard, read from the catalog.
-       * @example opendatahub-content
-       */
-      standard: components['schemas']['StandardName']
-      /**
-       * @description Its nature, read from the catalog.
-       * @example static
-       */
-      nature: components['schemas']['Nature']
-      /**
-       * @description Its lifecycle, read from the catalog; retired distributions run nothing.
-       * @example supported
-       * @enum {string}
-       */
-      lifecycle: 'beta' | 'supported' | 'deprecated' | 'retired'
-      /**
-       * @description Resolved flows, ordered by name.
-       * @example [
-       *       {
-       *         "flow": "probe",
-       *         "revision": 2,
-       *         "pinned": false,
-       *         "params": {},
-       *         "bindingIds": [
-       *           "rule.probe.any.any"
-       *         ]
-       *       }
-       *     ]
-       */
-      flows: components['schemas']['EffectiveFlow'][]
-    }
-    /** @description One page of distributions with the flows that apply to each. */
-    DistributionFlowsPage: {
-      /**
-       * @description Distributions ordered by id.
-       * @example [
-       *       {
-       *         "distributionId": "museums.pois",
-       *         "standard": "opendatahub-content",
-       *         "nature": "static",
-       *         "lifecycle": "supported",
-       *         "flows": [
-       *           {
-       *             "flow": "probe",
-       *             "pinned": false,
-       *             "params": {},
-       *             "bindingIds": [
-       *               "rule.probe.any.any"
-       *             ]
-       *           }
-       *         ]
-       *       }
-       *     ]
-       */
-      items: components['schemas']['DistributionFlows'][]
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJpZCI6Im11c2V1bXMucG9pcyJ9
-       */
-      nextCursor?: string
-    }
-    /**
-     * @description `global` or `binding:<binding id>`.
-     * @example binding:rule.content.opendatahub-content.static
-     */
-    PauseKey: string
-    /** @description An active pause. */
-    Pause: {
-      /**
-       * @description Key.
-       * @example binding:rule.content.opendatahub-content.static
-       */
-      key: components['schemas']['PauseKey']
-      /**
-       * @description `global` holds every run; `binding` holds the runs the binding contributes to.
-       * @example binding
-       * @enum {string}
-       */
-      scope: 'global' | 'binding'
-      /**
-       * @description For `binding`.
-       * @example rule.content.opendatahub-content.static
-       */
-      bindingId?: components['schemas']['BindingId']
-      /**
-       * @description For `binding`, the flow it binds.
-       * @example content
-       */
-      flow?: components['schemas']['FlowName']
-      /**
-       * @description Why.
-       * @example Source migrating to a new host
-       */
-      reason?: string
-      /**
-       * @description Who.
-       * @example bob
-       */
-      pausedBy: string
-      /**
-       * Format: date-time
-       * @description Since when.
-       * @example 2026-11-22T11:00:00Z
-       */
-      pausedAt: string
-    }
-    /** @description Why a scope is paused. */
-    PauseInput: {
-      /**
-       * @description Shown in the backoffice banner.
-       * @example Source migrating to a new host
-       */
-      reason?: string
-    }
-    /** @description Bindings, and optionally the whole engine, to pause with one reason. */
-    PauseBatchInput: {
-      /**
-       * @description The bindings to pause.
-       * @example [
-       *       "rule.content.opendatahub-content.static"
-       *     ]
-       */
-      bindingIds?: components['schemas']['BindingId'][]
-      /**
-       * @description Also pause the whole engine.
-       * @default false
-       * @example false
-       */
-      global: boolean
-      /**
-       * @description Shown in the backoffice banner.
-       * @example Source migrating to a new host
-       */
-      reason?: string
-    }
-    /** @description Bindings, and optionally the whole engine, to resume. */
-    ResumeBatchInput: {
-      /**
-       * @description The bindings to resume.
-       * @example [
-       *       "rule.content.opendatahub-content.static"
-       *     ]
-       */
-      bindingIds?: components['schemas']['BindingId'][]
-      /**
-       * @description Also lift the global pause.
-       * @default false
-       * @example false
-       */
-      global: boolean
-    }
-    /** @description Why an action was taken. */
-    ReasonInput: {
-      /**
-       * @description Free text, kept on the run.
-       * @example Upstream outage
-       */
-      reason?: string
-    }
-    /**
-     * @description State of a flow run: `queued` until a step is published (or while a concurrency cap, a pause or a running run of the same flow and target holds it), `running` (including its `finally` steps), `succeeded` (including a run stopped early by `stopIf`), `failed` when a step, `finally` steps included, exhausted its attempts (retry, which starts a new run, or dismiss), `cancelled`.
-     * @example running
-     * @enum {string}
-     */
-    FlowRunStatus: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
-    /**
-     * @description State of a step in a run: `pending` (dependencies not done), `queued` (job published), `running`, `waiting` (backoff before the next attempt), `succeeded` (also when its outputs were reused from another run), `failed`, `skipped` (condition false, the run stopped early, or not reached after a failure), `cancelled`.
-     * @example succeeded
-     * @enum {string}
-     */
-    StepStatus:
-      | 'pending'
-      | 'queued'
-      | 'running'
-      | 'waiting'
-      | 'succeeded'
-      | 'failed'
-      | 'skipped'
-      | 'cancelled'
-    /**
-     * @description Why a run started: a binding's schedule, another flow's run (`on.afterRun`), a manual run, a retry of a failed or cancelled run, a test run.
-     * @example schedule
-     * @enum {string}
-     */
-    FlowRunTrigger: 'schedule' | 'after-run' | 'manual' | 'retry' | 'test'
-    /**
-     * @description `dry-run`: builtin writers validate and return their payload instead of writing.
-     * @example normal
-     * @enum {string}
-     */
-    RunMode: 'normal' | 'dry-run'
-    /**
-     * @description Class of a step failure. `exception`: the script or Go step raised; `retryable`: a transient failure (5xx, connection); `fatal`: retrying cannot help (4xx from the catalog, invalid input) and no further attempt is made; limits name the limit hit; `worker-lost`: no completion before the timeout; `invalid-output`: outputs missing or of the wrong type.
-     * @example exception
-     * @enum {string}
-     */
-    StepErrorKind:
-      | 'exception'
-      | 'retryable'
-      | 'fatal'
-      | 'timeout'
-      | 'memory-limit'
-      | 'cpu-limit'
-      | 'process-limit'
-      | 'output-limit'
-      | 'cancelled'
-      | 'worker-lost'
-      | 'invalid-output'
-    /** @description Why a step attempt failed. */
-    StepError: {
-      /**
-       * @description Class.
-       * @example exception
-       */
-      kind: components['schemas']['StepErrorKind']
-      /**
-       * @description One-line message.
-       * @example KeyError: 'Latitude'
-       */
-      message: string
-      /**
-       * @description Script traceback or Go error chain, with script line numbers.
-       * @example Traceback (most recent call last):
-       *       File "content.geometry@5", line 48, in point_of
-       *     KeyError: 'Latitude'
-       */
-      traceback?: string
-      /**
-       * @description Exit code or negative signal of the script process.
-       * @example -9
-       */
-      exitCode?: number
-      /**
-       * @description The limit and its value, for limit kinds.
-       * @example memoryMB=512
-       */
-      limit?: string
-    }
-    /** @description A named number a step reported (SDK counters, or worker measurements prefixed `worker.`). */
-    StepMetric: {
-      /**
-       * @description Metric name.
-       * @example geometry.source.gpsinfo
-       */
-      name: string
-      /**
-       * Format: double
-       * @description Value at the end of the attempt.
-       * @example 513
-       */
-      value: number
-      /**
-       * @description Unit, UCUM-style.
-       * @example {record}
-       */
-      unit?: string
-      /**
-       * @description Low-cardinality attributes.
-       * @example {
-       *       "layer": "points"
-       *     }
-       */
-      attributes?: {
-        [key: string]: string
-      }
-    }
-    /** @description Latest progress a step reported. */
-    StepProgress: {
-      /**
-       * @description Units done.
-       * @example 320
-       */
-      done: number
-      /**
-       * @description Units expected, when known.
-       * @example 513
-       */
-      total?: number
-      /**
-       * @description What the units are.
-       * @example records
-       */
-      message?: string
-      /**
-       * Format: date-time
-       * @description When reported.
-       * @example 2026-11-22T12:00:04Z
-       */
-      at: string
-    }
-    /** @description A `progress` event of the live log stream. */
-    StepProgressEvent: {
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description The entry of a `forEach` step the progress belongs to (zero-based); absent for any other step.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description The progress.
-       * @example {
-       *       "done": 320,
-       *       "total": 513,
-       *       "message": "records",
-       *       "at": "2026-11-22T12:00:04Z"
-       *     }
-       */
-      progress: components['schemas']['StepProgress']
-    }
-    /** @description Short state of one step in a run. */
-    StepRunSummary: {
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description Its state.
-       * @example succeeded
-       */
-      status: components['schemas']['StepStatus']
-      /**
-       * @description Attempts made; 0 for a step that never ran and for a reused step. For a `forEach` step, the most attempts any entry made.
-       * @example 1
-       */
-      attempts: number
-      /**
-       * @description For a `forEach` step, how many entries it expanded to; absent for any other step.
-       * @example 12
-       */
-      items?: number
-    }
-    /** @description One attempt of one step in a run, or the one row of a step whose outputs were reused. */
-    StepRun: {
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description Entry of a `forEach` step this row belongs to (zero-based position in the expanded list); absent for any other step, and for the one row of a `forEach` step that failed before it expanded.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description Kind.
-       * @example script
-       */
-      kind: components['schemas']['StepKind']
-      /**
-       * @description Step type or script name.
-       * @example content.geometry
-       */
-      uses: string
-      /**
-       * @description Script revision run, for scripts.
-       * @example 4
-       */
-      scriptRevision?: number
-      /**
-       * @description State.
-       * @example running
-       */
-      status: components['schemas']['StepStatus']
-      /**
-       * @description Why a step was skipped.
-       * @example condition
-       * @enum {string}
-       */
-      skipReason?: 'condition' | 'stopped' | 'not-reached'
-      /**
-       * @description Current attempt; 0 for a step whose outputs were reused.
-       * @example 1
-       */
-      attempt: number
-      /**
-       * @description Attempts allowed.
-       * @example 3
-       */
-      maxAttempts: number
-      /**
-       * @description True for a step of the flow's `finally` phase, which runs after the main steps whatever their outcome.
-       * @example false
-       */
-      finally: boolean
-      /**
-       * @description Error of the last failed attempt.
-       * @example {
-       *       "kind": "memory-limit",
-       *       "message": "killed by the memory limit",
-       *       "limit": "memoryMB=512"
-       *     }
-       */
-      error?: components['schemas']['StepError']
-      /**
-       * @description Span of the attempt, for the trace link.
-       * @example 53995c3f42cd8ad8
-       */
-      spanId?: string
-      /**
-       * @description Metrics of the attempt.
-       * @example [
-       *       {
-       *         "name": "worker.peak_memory_bytes",
-       *         "value": 104857600,
-       *         "unit": "By"
-       *       }
-       *     ]
-       */
-      metrics?: components['schemas']['StepMetric'][]
-      /**
-       * @description Latest progress of a running attempt.
-       * @example {
-       *       "done": 320,
-       *       "total": 513,
-       *       "message": "records",
-       *       "at": "2026-11-22T12:00:04Z"
-       *     }
-       */
-      progress?: components['schemas']['StepProgress']
-      /**
-       * Format: date-time
-       * @description When the attempt was published.
-       * @example 2026-11-22T12:00:03Z
-       */
-      queuedAt?: string
-      /**
-       * Format: date-time
-       * @description When the worker started it.
-       * @example 2026-11-22T12:00:03Z
-       */
-      startedAt?: string
-      /**
-       * Format: date-time
-       * @description When it ended.
-       * @example 2026-11-22T12:00:04Z
-       */
-      finishedAt?: string
-      /**
-       * Format: date-time
-       * @description When a `waiting` step is published again.
-       * @example 2026-11-22T12:01:04Z
-       */
-      nextAttemptAt?: string
-      /**
-       * @description Set when the step did not run because its memo key matched; its outputs are those of that attempt.
-       * @example {
-       *       "runId": "0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e",
-       *       "stepRunId": "0193a4b0-6000-7a10-8e21-3f4a5b6c7d90"
-       *     }
-       */
-      reusedFrom?: components['schemas']['ReusedStep']
-    }
-    /** @description The attempt whose recorded outputs a step reused. */
-    ReusedStep: {
-      /**
-       * @description The run that executed the step.
-       * @example 0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The attempt that produced the outputs.
-       * @example 0193a4b0-6000-7a10-8e21-3f4a5b6c7d90
-       */
-      stepRunId: components['schemas']['StepRunId']
-    }
-    /** @description One execution of a flow for a distribution, a dataset or the catalog. Its id is the `jobId` of every catalog write it makes. */
-    FlowRun: {
-      /**
-       * @description Run id.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      id: components['schemas']['JobId']
-      /**
-       * @description The flow.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description The flow revision run (for a draft, the revision it is based on).
-       * @example 7
-       */
-      revision: number
-      /**
-       * @description True when a test run runs unstored content.
-       * @example false
-       */
-      draft?: boolean
-      /**
-       * @description Target distribution.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description Target dataset.
-       * @example museums
-       */
-      datasetId?: string
-      /**
-       * @description Why it started.
-       * @example schedule
-       */
-      trigger: components['schemas']['FlowRunTrigger']
-      /**
-       * @description For `after-run`, the run that triggered it.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      triggeredBy?: components['schemas']['JobId']
-      /**
-       * @description For `retry`, the run retried; for a test run, the run given as `reuseFrom`. Steps whose memo key matches a succeeded step of that run reuse its outputs.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      reuseFrom?: components['schemas']['JobId']
-      /**
-       * @description Steps that run although their memo key matches (`fromStep` and its descendants, or a test run's `rerunSteps`).
-       * @example [
-       *       "geometry",
-       *       "summary",
-       *       "tiles"
-       *     ]
-       */
-      rerunSteps?: components['schemas']['StepId'][]
-      /**
-       * @description Whether writers write.
-       * @example normal
-       */
-      mode: components['schemas']['RunMode']
-      /**
-       * @description Writer who started a manual run, a retry or a test run.
-       * @example bob
-       */
-      requestedBy?: string
-      /**
-       * @description Writer who asked to cancel.
-       * @example bob
-       */
-      cancelRequestedBy?: string
-      /**
-       * @description State.
-       * @example succeeded
-       */
-      status: components['schemas']['FlowRunStatus']
-      /**
-       * @description The step whose `stopIf` ended the run early.
-       * @example fetch
-       */
-      stoppedAtStep?: components['schemas']['StepId']
-      /**
-       * @description The first step that failed.
-       * @example write
-       */
-      failedStep?: components['schemas']['StepId']
-      /**
-       * @description Error of the failed step.
-       * @example {
-       *       "kind": "retryable",
-       *       "message": "503 Service Unavailable"
-       *     }
-       */
-      error?: components['schemas']['StepError']
-      /**
-       * @description Whether a failed or cancelled run was dismissed.
-       * @example false
-       */
-      dismissed: boolean
-      /**
-       * @description Who dismissed it.
-       * @example bob
-       */
-      dismissedBy?: string
-      /**
-       * Format: date-time
-       * @description When.
-       * @example 2026-11-22T13:00:00Z
-       */
-      dismissedAt?: string
-      /**
-       * @description Why.
-       * @example Upstream outage
-       */
-      dismissReason?: string
-      /**
-       * @description Whether pauses and `stopIf` were overridden.
-       * @example false
-       */
-      force: boolean
-      /**
-       * @description Effective params.
-       * @example {
-       *       "pageSize": 200
-       *     }
-       */
-      params: {
-        [key: string]: unknown
-      }
-      /**
-       * @description W3C trace id of the run's trace in Tempo.
-       * @example 4bf92f3577b34da6a3ce929d0e0e4736
-       */
-      traceId: string
-      /**
-       * Format: date-time
-       * @description When it was queued.
-       * @example 2026-11-22T12:00:00Z
-       */
-      queuedAt: string
-      /**
-       * Format: date-time
-       * @description When the first step started.
-       * @example 2026-11-22T12:00:01Z
-       */
-      startedAt?: string
-      /**
-       * Format: date-time
-       * @description When it ended.
-       * @example 2026-11-22T12:00:41Z
-       */
-      finishedAt?: string
-      /**
-       * Format: date-time
-       * @description When the step outputs are released; a later retry or test run can reuse them until then.
-       * @example 2026-12-06T12:00:00Z
-       */
-      outputsExpireAt?: string
-      /**
-       * @description Whether the step outputs are already released (the time passed or they were released early), so a retry runs those steps again instead of reusing them. Decided by the server; clients do not compare `outputsExpireAt` with their own clock.
-       * @example false
-       */
-      outputsExpired: boolean
-      /**
-       * @description Every step of the flow in a topological order.
-       * @example [
-       *       {
-       *         "stepId": "fetch",
-       *         "status": "succeeded",
-       *         "attempts": 1
-       *       }
-       *     ]
-       */
-      steps: components['schemas']['StepRunSummary'][]
-    }
-    /** @description A run with its step runs and step graph. */
-    FlowRunDetail: {
-      /**
-       * @description The run.
-       * @example {
-       *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *       "flow": "probe",
-       *       "revision": 2,
-       *       "distributionId": "museums.pois",
-       *       "trigger": "schedule",
-       *       "mode": "normal",
-       *       "status": "succeeded",
-       *       "dismissed": false,
-       *       "force": false,
-       *       "params": {},
-       *       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-       *       "queuedAt": "2026-11-22T12:00:00Z",
-       *       "outputsExpired": false,
-       *       "steps": []
-       *     }
-       */
-      run: components['schemas']['FlowRun']
-      /**
-       * @description The latest attempt of every step.
-       * @example [
-       *       {
-       *         "stepId": "probe",
-       *         "kind": "builtin",
-       *         "uses": "probe.http",
-       *         "status": "succeeded",
-       *         "attempt": 1,
-       *         "maxAttempts": 2,
-       *         "finally": false
-       *       }
-       *     ]
-       */
-      stepRuns: components['schemas']['StepRun'][]
-      /**
-       * @description The run revision's step graph, for the read-only canvas.
-       * @example {
-       *       "edges": []
-       *     }
-       */
-      graph: components['schemas']['StepGraph']
-    }
-    /** @description One page of runs. */
-    FlowRunPage: {
-      /**
-       * @description Runs, newest first.
-       * @example [
-       *       {
-       *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *         "flow": "probe",
-       *         "revision": 2,
-       *         "distributionId": "museums.pois",
-       *         "trigger": "schedule",
-       *         "mode": "normal",
-       *         "status": "succeeded",
-       *         "dismissed": false,
-       *         "force": false,
-       *         "params": {},
-       *         "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-       *         "queuedAt": "2026-11-22T12:00:00Z",
-       *         "outputsExpired": false,
-       *         "steps": [
-       *           {
-       *             "stepId": "probe",
-       *             "status": "succeeded",
-       *             "attempts": 1
-       *           }
-       *         ]
-       *       }
-       *     ]
-       */
-      items: components['schemas']['FlowRun'][]
-      /**
-       * @description Cursor of the next page; absent on the last page.
-       * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
-       */
-      nextCursor?: string
-    }
-    /** @description A manual run; the target must match the flow's `target`. */
-    FlowRunRequest: {
-      /**
-       * @description The flow.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description For distribution flows.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description For dataset flows.
-       * @example museums
-       */
-      datasetId?: string
-      /**
-       * @description Param overrides for this run only.
-       * @example {
-       *       "pageSize": 50
-       *     }
-       */
-      params?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Run despite a pause and ignore `stopIf`.
-       * @default false
-       * @example true
-       */
-      force: boolean
-    }
-    /** @description A script revision or a draft source to use instead of the resolved revision; exactly one field. */
-    ScriptOverride: {
-      /**
-       * @description A stored revision.
-       * @example 5
-       */
-      revision?: number
-      /**
-       * @description A draft source, not stored.
-       * @example from opendatahub_flow import step
-       *     ...
-       */
-      content?: string
-    }
-    /** @description A test run. */
-    TestRunRequest: {
-      /**
-       * @description The flow.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description A stored revision; absent takes the active one.
-       * @example 8
-       */
-      revision?: number
-      /**
-       * @description A draft flow YAML instead of a stored revision.
-       * @example format: 1
-       *     name: content
-       *     ...
-       */
-      content?: string
-      /**
-       * @description Scripts to run instead of the resolved revisions.
-       * @example {
-       *       "content.geometry": {
-       *         "revision": 5
-       *       }
-       *     }
-       */
-      scripts?: {
-        [key: string]: components['schemas']['ScriptOverride']
-      }
-      /**
-       * @description Target distribution.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description Target dataset.
-       * @example museums
-       */
-      datasetId?: string
-      /**
-       * @description Param overrides on top of the target's binding.
-       * @example {
-       *       "pageSize": 20
-       *     }
-       */
-      params?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Run only this step and its upstream steps.
-       * @example geometry
-       */
-      untilStep?: components['schemas']['StepId']
-      /**
-       * @description A run of the same flow and target whose succeeded steps may be reused by memo key. A test run that writes may only reuse from the latest run of its flow and target.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      reuseFrom?: components['schemas']['JobId']
-      /**
-       * @description Steps that run even when their memo key matches; their descendants are not forced.
-       * @example [
-       *       "geometry"
-       *     ]
-       */
-      rerunSteps?: components['schemas']['StepId'][]
-      /**
-       * @description When false, writers write; needs stored revisions only.
-       * @default true
-       * @example true
-       */
-      dryRun: boolean
-    }
-    /** @description How to retry a run. */
-    RetryRequest: {
-      /**
-       * @description Run this step and everything downstream of it even where the memo key matches; absent, only steps without a matching succeeded step in the retried run execute.
-       * @example geometry
-       */
-      fromStep?: components['schemas']['StepId']
-      /**
-       * @description Retry despite a pause.
-       * @default false
-       * @example false
-       */
-      force: boolean
-    }
-    /** @description A stored file output, as shown to people. */
-    FileRef: {
-      /**
-       * @description File name within the step's output.
-       * @example features.geojsonseq
-       */
-      name: string
-      /**
-       * @description Bytes.
-       * @example 811042
-       */
-      size: number
-      /**
-       * @description Checksum.
-       * @example 5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f
-       */
-      sha256: components['schemas']['Sha256']
-      /**
-       * @description Media type.
-       * @example application/geo+json-seq
-       */
-      mediaType: string
-      /**
-       * @description Line count of a line-oriented file.
-       * @example 514
-       */
-      lines?: number
-      /**
-       * @description Engine path returning the first lines (`getStepFile` with `sample`). Absent for callers below role `pipeline-operator`, for files that are not line-oriented and once the bytes were released.
-       * @example /orchestrator/flow-runs/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/steps/geometry/files/features?sample=20
-       */
-      sampleURL?: string
-      /**
-       * @description True when the bytes were released; size and checksum remain.
-       * @example false
-       */
-      expired?: boolean
-    }
-    /** @description A presigned link to a step file that a browser can open. */
-    FileDownload: {
-      /**
-       * Format: uri
-       * @description Presigned GET URL for the storage host the deployment publishes; it carries its own credentials.
-       * @example http://localhost:8000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq?X-Amz-Expires=900
-       */
-      url: string
-      /**
-       * Format: date-time
-       * @description When the link stops working (15 minutes after it was issued).
-       * @example 2026-11-22T12:15:00Z
-       */
-      expiresAt: string
-    }
-    /** @description One input or output value of a step, for inspection. */
-    StepValue: {
-      /**
-       * @description Type.
-       * @example object
-       */
-      type: components['schemas']['ValueType']
-      /**
-       * @description The value (absent for files); truncated values are cut JSON text.
-       * @example {
-       *       "GpsInfo": 513
-       *     }
-       */
-      value?: unknown
-      /**
-       * @description True when the value exceeded 64 KiB and `value` is a prefix of its JSON as a string.
-       * @example false
-       */
-      truncated?: boolean
-      /**
-       * @description For files.
-       * @example {
-       *       "name": "features.geojsonseq",
-       *       "size": 811042,
-       *       "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f",
-       *       "mediaType": "application/geo+json-seq"
-       *     }
-       */
-      file?: components['schemas']['FileRef']
-    }
-    /** @description Inputs and outputs of one step attempt. */
-    StepIO: {
-      /**
-       * @description The run.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description Entry of a `forEach` step the inputs and outputs belong to; absent for any other step.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description The attempt; 0 for a reused step, which made none (see `reusedFrom`).
-       * @example 1
-       */
-      attempt: number
-      /**
-       * @description Resolved inputs by name.
-       * @example {
-       *       "sources": {
-       *         "type": "list",
-       *         "value": [
-       *           "GpsInfo",
-       *           "Geo",
-       *           "LatLon"
-       *         ]
-       *       }
-       *     }
-       */
-      inputs: {
-        [key: string]: components['schemas']['StepValue']
-      }
-      /**
-       * @description Outputs by name; empty before success.
-       * @example {
-       *       "stats": {
-       *         "type": "object",
-       *         "value": {
-       *           "GpsInfo": 513
-       *         }
-       *       }
-       *     }
-       */
-      outputs: {
-        [key: string]: components['schemas']['StepValue']
-      }
-      /**
-       * @description Set when the step reused the outputs of this earlier attempt.
-       * @example {
-       *       "runId": "0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e",
-       *       "stepRunId": "0193a4b0-6000-7a10-8e21-3f4a5b6c7d90"
-       *     }
-       */
-      reusedFrom?: components['schemas']['ReusedStep']
-    }
-    /** @description How one output differs between two runs. */
-    OutputChange: {
-      /**
-       * @description Output name.
-       * @example stats
-       */
-      name: string
-      /**
-       * @description Kind of difference.
-       * @example changed
-       * @enum {string}
-       */
-      change: 'same' | 'changed' | 'added' | 'removed'
-      /**
-       * @description RFC 6902 JSON Patch from the other run's value to this one, for values (at most 200 operations).
-       * @example [
-       *       {
-       *         "op": "replace",
-       *         "path": "/none",
-       *         "value": 513
-       *       }
-       *     ]
-       */
-      patch?: {
-        [key: string]: unknown
-      }[]
-      /**
-       * @description The other run's file, for files.
-       * @example {
-       *       "size": 811042,
-       *       "lines": 514,
-       *       "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f"
-       *     }
-       */
-      before?: components['schemas']['FileSummary']
-      /**
-       * @description This run's file, for files.
-       * @example {
-       *       "size": 0,
-       *       "lines": 0,
-       *       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-       *     }
-       */
-      after?: components['schemas']['FileSummary']
-    }
-    /** @description Size and checksum of a file. */
-    FileSummary: {
-      /**
-       * @description Bytes.
-       * @example 811042
-       */
-      size: number
-      /**
-       * @description Lines, for line-oriented files.
-       * @example 514
-       */
-      lines?: number
-      /**
-       * @description Checksum.
-       * @example 5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f
-       */
-      sha256: components['schemas']['Sha256']
-    }
-    /** @description One step compared between two runs. */
-    StepComparison: {
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description Its state in this run.
-       * @example failed
-       */
-      status?: components['schemas']['StepStatus']
-      /**
-       * @description Its state in the other run.
-       * @example succeeded
-       */
-      againstStatus?: components['schemas']['StepStatus']
-      /**
-       * @description Output differences.
-       * @example [
-       *       {
-       *         "name": "stats",
-       *         "change": "same"
-       *       }
-       *     ]
-       */
-      outputs: components['schemas']['OutputChange'][]
-    }
-    /** @description Step outputs of a run compared with another run. */
-    RunComparison: {
-      /**
-       * @description This run.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The other run.
-       * @example 0193a3f0-1111-7aaa-8bbb-0c1d2e3f4a5b
-       */
-      againstRunId: components['schemas']['JobId']
-      /**
-       * @description Every step present in either run, topological order.
-       * @example [
-       *       {
-       *         "stepId": "fetch",
-       *         "status": "succeeded",
-       *         "againstStatus": "succeeded",
-       *         "outputs": [
-       *           {
-       *             "name": "count",
-       *             "change": "same"
-       *           }
-       *         ]
-       *       }
-       *     ]
-       */
-      steps: components['schemas']['StepComparison'][]
-    }
-    /**
-     * @description Level of a log entry.
-     * @example warn
-     * @enum {string}
-     */
-    LogLevel: 'debug' | 'info' | 'warn' | 'error'
-    /**
-     * @description Who wrote a log entry: `script` (SDK records, or plain stdout/stderr lines as `info`/`warn`), `worker` (the step or script worker about the attempt: limits, sandbox, uploads), `engine` (scheduling, retries, cancel).
-     * @example script
-     * @enum {string}
-     */
-    LogSource: 'script' | 'worker' | 'engine'
-    /** @description One stored log entry of a run. */
-    LogEntry: {
-      /**
-       * @description Increasing per run; the SSE event id.
-       * @example 41
-       */
-      seq: number
-      /**
-       * Format: date-time
-       * @description When it was written.
-       * @example 2026-11-22T12:00:03.512Z
-       */
-      at: string
-      /**
-       * @description The run.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The step; absent for run-level engine entries.
-       * @example geometry
-       */
-      stepId?: components['schemas']['StepId']
-      /**
-       * @description Entry of a `forEach` step the entry was written by; absent for any other step.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description The attempt.
-       * @example 1
-       */
-      attempt?: number
-      /**
-       * @description Level.
-       * @example warn
-       */
-      level: components['schemas']['LogLevel']
-      /**
-       * @description Writer.
-       * @example script
-       */
-      source: components['schemas']['LogSource']
-      /**
-       * @description Message, after masking.
-       * @example record has no position
-       */
-      message: string
-      /**
-       * @description Structured fields, after masking.
-       * @example {
-       *       "record": "smgpoi12345"
-       *     }
-       */
-      fields?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Trace of the run.
-       * @example 4bf92f3577b34da6a3ce929d0e0e4736
-       */
-      traceId?: string
-      /**
-       * @description Span active when written (a script span or the step span).
-       * @example 53995c3f42cd8ad8
-       */
-      spanId?: string
-      /**
-       * @description The run's distribution; set in search results.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description The run's flow; set in search results.
-       * @example content
-       */
-      flow?: components['schemas']['FlowName']
-    }
-    /** @description One page of a step's log entries. */
-    LogPage: {
-      /**
-       * @description Entries, oldest first.
-       * @example [
-       *       {
-       *         "seq": 41,
-       *         "at": "2026-11-22T12:00:03.512Z",
-       *         "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *         "level": "warn",
-       *         "source": "script",
-       *         "message": "record has no position"
-       *       }
-       *     ]
-       */
-      items: components['schemas']['LogEntry'][]
-      /**
-       * @description Pass as `after` for the next page; absent when no more entries are stored yet.
-       * @example 41
-       */
-      nextAfter?: number
-    }
-    /** @description One page of log search results. */
-    LogSearchPage: {
-      /**
-       * @description Entries, newest first.
-       * @example [
-       *       {
-       *         "seq": 41,
-       *         "at": "2026-11-22T12:00:03.512Z",
-       *         "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *         "level": "warn",
-       *         "source": "script",
-       *         "message": "record has no position"
-       *       }
-       *     ]
-       */
-      items: components['schemas']['LogEntry'][]
-      /**
-       * @description Cursor of the next page.
-       * @example eyJhdCI6IjIwMjYtMTEtMjJUMTI6MDA6MDMuNTEyWiIsInNlcSI6NDF9
-       */
-      nextCursor?: string
-    }
-    /** @description One flow in a bundle. */
-    BundleFlow: {
-      /**
-       * @description Name.
-       * @example probe
-       */
-      name: components['schemas']['FlowName']
-      /**
-       * @description Exported revision; ignored on import.
-       * @example 2
-       */
-      revision?: number
-      /**
-       * @description The YAML.
-       * @example format: 1
-       *     name: probe
-       *     ...
-       */
-      content: string
-    }
-    /** @description One script in a bundle. */
-    BundleScript: {
-      /**
-       * @description Name.
-       * @example content.geometry
-       */
-      name: components['schemas']['ScriptName']
-      /**
-       * @description Language.
-       * @example python
-       */
-      language: components['schemas']['ScriptLanguage']
-      /**
-       * @description Exported revision; ignored on import.
-       * @example 4
-       */
-      revision?: number
-      /**
-       * @description The source.
-       * @example from opendatahub_flow import step
-       *     ...
-       */
-      content: string
-    }
-    /** @description Flows, scripts and bindings, for export and import. */
-    EngineBundle: {
-      /**
-       * @description Version of the bundle format.
-       * @example 1
-       * @enum {integer}
-       */
-      format: 1
-      /**
-       * Format: date-time
-       * @description When exported.
-       * @example 2026-11-22T13:00:00Z
-       */
-      exportedAt?: string
-      /**
-       * @description Flows.
-       * @example [
-       *       {
-       *         "name": "probe",
-       *         "content": "format: 1\nname: probe\n..."
-       *       }
-       *     ]
-       */
-      flows: components['schemas']['BundleFlow'][]
-      /**
-       * @description Scripts.
-       * @example [
-       *       {
-       *         "name": "content.geometry",
-       *         "language": "python",
-       *         "content": "from opendatahub_flow import step\n..."
-       *       }
-       *     ]
-       */
-      scripts: components['schemas']['BundleScript'][]
-      /**
-       * @description Bindings, without versions.
-       * @example [
-       *       {
-       *         "scope": "rule",
-       *         "flow": "probe",
-       *         "params": {},
-       *         "schedule": {
-       *           "everySeconds": 900
-       *         }
-       *       }
-       *     ]
-       */
-      bindings: components['schemas']['BindingInput'][]
-    }
-    /** @description How to apply a bundle. */
-    ImportRequest: {
-      /**
-       * @description The bundle.
-       * @example {
-       *       "format": 1,
-       *       "flows": [],
-       *       "scripts": [],
-       *       "bindings": []
-       *     }
-       */
-      bundle: components['schemas']['EngineBundle']
-      /**
-       * @description Message of every revision created.
-       * @example Bootstrap from engine/
-       */
-      message: string
-      /**
-       * @description Activate, as the caller, the revision of every flow and script in the bundle (stored or matched). Without it nothing becomes active.
-       * @default false
-       * @example true
-       */
-      activate: boolean
-      /**
-       * @description Replace bindings that exist with the bundle's; without it they are kept.
-       * @default false
-       * @example false
-       */
-      replaceBindings: boolean
-      /**
-       * @description Delete bindings absent from the bundle; only together with `replaceBindings`.
-       * @default false
-       * @example false
-       */
-      prune: boolean
-      /**
-       * @description Apply the bundle only when the engine holds no flow and no script; otherwise change nothing and answer with `skipped`.
-       * @default false
-       * @example false
-       */
-      bootstrap: boolean
-      /**
-       * @description Report without storing.
-       * @default false
-       * @example false
-       */
-      dryRun: boolean
-    }
-    /** @description What an import did to one item. */
-    ImportItem: {
-      /**
-       * @description Flow or script name, or binding id.
-       * @example probe
-       */
-      name: string
-      /**
-       * @description What happened: a flow or script was `created`, got a new revision (`revised`) or matched a stored one (`unchanged`); a binding was `created`, `replaced`, `kept` as it was, or `deleted` by `prune`.
-       * @example created
-       * @enum {string}
-       */
-      action:
-        'created' | 'revised' | 'unchanged' | 'replaced' | 'kept' | 'deleted'
-      /**
-       * @description The revision created or matched.
-       * @example 1
-       */
-      revision?: number
-      /**
-       * @description Flows and scripts; whether the import activated the revision.
-       * @example true
-       */
-      activated?: boolean
-    }
-    /** @description What an import changed. */
-    ImportResult: {
-      /**
-       * @description Whether nothing was stored.
-       * @example false
-       */
-      dryRun: boolean
-      /**
-       * @description True when `bootstrap` was set and the engine already held flows or scripts, so nothing was applied.
-       * @example false
-       */
-      skipped?: boolean
-      /**
-       * @description Per flow.
-       * @example [
-       *       {
-       *         "name": "probe",
-       *         "action": "created",
-       *         "revision": 1
-       *       }
-       *     ]
-       */
-      flows: components['schemas']['ImportItem'][]
-      /**
-       * @description Per script.
-       * @example []
-       */
-      scripts: components['schemas']['ImportItem'][]
-      /**
-       * @description Per binding.
-       * @example []
-       */
-      bindings: components['schemas']['ImportItem'][]
-    }
-    /**
-     * Format: uuid
-     * @description UUIDv7 of one step attempt; events about it carry it.
-     * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
-     */
-    StepRunId: string
-    /** @description The run's target, resolved at run start from the catalog. */
-    StepTarget: {
-      /**
-       * @description The enhancement slice the run's flow owns: the flow's declared `slice`, else its name. The writer steps accept this slice and the shared `fetch` slice, and no other.
-       * @example content
-       */
-      slice?: string
-      /**
-       * @description Distribution id.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description Dataset id (also set for distribution runs).
-       * @example museums
-       */
-      datasetId?: string
-      /**
-       * @description Distribution standard.
-       * @example opendatahub-content
-       */
-      standard?: components['schemas']['StandardName']
-      /**
-       * @description Distribution nature.
-       * @example static
-       */
-      nature?: components['schemas']['Nature']
-      /**
-       * Format: uri
-       * @description Distribution access URL.
-       * @example https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
-       */
-      accessURL?: string
-    }
-    /** @description A file input in a step job: the JSON value of a `file` input is this object. Workers read it with a GET on `url`; they never build storage references. */
-    FileInput: {
-      /**
-       * @description Where to read it.
-       * @example {
-       *       "url": "http://minio:9000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/fetch/1/records.ndjson?X-Amz-Expires=3600",
-       *       "name": "records.ndjson",
-       *       "size": 7461120,
-       *       "sha256": "2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d",
-       *       "mediaType": "application/x-ndjson"
-       *     }
-       */
-      $file: components['schemas']['FileLocation']
-    }
-    /** @description A presigned read location of a stored file (scratch or snapshot). */
-    FileLocation: {
-      /**
-       * Format: uri
-       * @description Presigned GET URL, valid until the step's deadline plus ten minutes.
-       * @example http://minio:9000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/fetch/1/records.ndjson?X-Amz-Expires=3600
-       */
-      url: string
-      /**
-       * @description File name.
-       * @example records.ndjson
-       */
-      name: string
-      /**
-       * @description Bytes.
-       * @example 7461120
-       */
-      size: number
-      /**
-       * @description Checksum.
-       * @example 2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d
-       */
-      sha256?: components['schemas']['Sha256']
-      /**
-       * @description Media type.
-       * @example application/x-ndjson
-       */
-      mediaType: string
-    }
-    /** @description A presigned S3 POST policy for the step attempt's own scratch prefix: the worker uploads each output file with a multipart POST to `url` with `fields` plus `key` = `keyPrefix` + file name. The policy rejects any other key or a larger file. */
-    UploadPolicy: {
-      /**
-       * Format: uri
-       * @description POST target.
-       * @example http://minio:9000/catalog-internal
-       */
-      url: string
-      /**
-       * @description Form fields of the policy (policy, signature, credential, date, algorithm).
-       * @example {
-       *       "policy": "eyJleHBpcmF0aW9uIjoiMjAyNi0xMS0yMlQxMzowMDowMFoifQ==",
-       *       "x-amz-algorithm": "AWS4-HMAC-SHA256"
-       *     }
-       */
-      fields: {
-        [key: string]: string
-      }
-      /**
-       * @description Prefix every uploaded key must start with.
-       * @example scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/
-       */
-      keyPrefix: string
-      /**
-       * @description Largest file accepted.
-       * @example 1073741824
-       */
-      maxBytes: number
-      /**
-       * Format: date-time
-       * @description When the policy expires.
-       * @example 2026-11-22T13:00:00Z
-       */
-      expiresAt: string
-    }
-    /** @description One step attempt, published by the engine to the direct exchange `catalog.engine.steps` with routing key = `pool`, consumed from the quorum queue `catalog.engine.steps.<pool>`. The worker acks on receipt, publishes `started`, then `succeeded` or `failed`. File inputs are `FileInput` objects; every other input is plain JSON. */
-    StepJob: {
-      /**
-       * @description The attempt.
-       * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
-       */
-      stepRunId: components['schemas']['StepRunId']
-      /**
-       * @description The run; the `jobId` of every catalog write the step makes.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The flow.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description The flow revision.
-       * @example 7
-       */
-      revision: number
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description Entry of a `forEach` step this attempt runs (zero-based position in the expanded list); absent for any other step. The job's inputs are already resolved with the entry, and its upload prefix ends in the entry.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description Kind.
-       * @example script
-       */
-      kind: components['schemas']['StepKind']
-      /**
-       * @description Step type or script name.
-       * @example content.geometry
-       */
-      uses: string
-      /**
-       * @description For scripts, the source to run.
-       * @example {
-       *       "name": "content.geometry",
-       *       "revision": 4,
-       *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-       *       "language": "python",
-       *       "content": "from opendatahub_flow import step\n..."
-       *     }
-       */
-      script?: components['schemas']['ScriptSource']
-      /**
-       * @description The pool, also the routing key.
-       * @example script
-       */
-      pool: components['schemas']['StepPool']
-      /**
-       * @description Attempt of the step.
-       * @example 1
-       */
-      attempt: number
-      /**
-       * @description Whether writers write.
-       * @example normal
-       */
-      mode: components['schemas']['RunMode']
-      /**
-       * Format: date-time
-       * @description When the engine counts the attempt as timed out; workers stop the step by then.
-       * @example 2026-11-22T12:05:03Z
-       */
-      deadline: string
-      /**
-       * @description Resolved inputs by name.
-       * @example {
-       *       "records": {
-       *         "$file": {
-       *           "url": "http://minio:9000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/fetch/1/records.ndjson?X-Amz-Expires=3600",
-       *           "name": "records.ndjson",
-       *           "size": 7461120,
-       *           "mediaType": "application/x-ndjson"
-       *         }
-       *       },
-       *       "sources": [
-       *         "GpsInfo",
-       *         "Geo",
-       *         "LatLon"
-       *       ]
-       *     }
-       */
-      inputs: {
-        [key: string]: unknown
-      }
-      /**
-       * @description For scripts, the declared outputs the worker checks.
-       * @example {
-       *       "features": {
-       *         "type": "file"
-       *       }
-       *     }
-       */
-      outputs?: {
-        [key: string]: components['schemas']['StepOutputSpec']
-      }
-      /**
-       * @description The run's effective params: flow defaults, binding rules and override merged. Scripts read them as `ctx.params`; the step worker passes them on as `ScriptContext.params`.
-       * @example {
-       *       "sources": [
-       *         "GpsInfo",
-       *         "Geo",
-       *         "LatLon"
-       *       ]
-       *     }
-       */
-      params?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Limits.
-       * @example {
-       *       "memoryMB": 512,
-       *       "cpuSeconds": 120
-       *     }
-       */
-      resources?: components['schemas']['StepResources']
-      /**
-       * @description The run's target.
-       * @example {
-       *       "distributionId": "museums.pois",
-       *       "datasetId": "museums",
-       *       "standard": "opendatahub-content",
-       *       "nature": "static",
-       *       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums"
-       *     }
-       */
-      target: components['schemas']['StepTarget']
-      /**
-       * @description For `finally` steps only, how the rest of the run ended.
-       * @example {
-       *       "status": "failed",
-       *       "failedStep": "geometry",
-       *       "failedUses": "content.geometry",
-       *       "error": {
-       *         "kind": "exception",
-       *         "message": "KeyError: 'Latitude'"
-       *       }
-       *     }
-       */
-      outcome?: components['schemas']['RunOutcome']
-      /**
-       * @description Where output files go.
-       * @example {
-       *       "url": "http://minio:9000/catalog-internal",
-       *       "fields": {
-       *         "policy": "eyJleHBpcmF0aW9uIjoiMjAyNi0xMS0yMlQxMzowMDowMFoifQ=="
-       *       },
-       *       "keyPrefix": "scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/",
-       *       "maxBytes": 1073741824,
-       *       "expiresAt": "2026-11-22T13:00:00Z"
-       *     }
-       */
-      upload: components['schemas']['UploadPolicy']
-    }
-    /** @description How a run ended before its `finally` steps, as a `finally` step receives it. Writers record `succeeded` as `ok` or `partial`, `failed` as `failed` with the error, and write nothing on `stopped`. */
-    RunOutcome: {
-      /**
-       * @description `succeeded`, `failed` (a step exhausted its attempts), or `stopped` (a `stopIf` held).
-       * @example failed
-       * @enum {string}
-       */
-      status: 'succeeded' | 'failed' | 'stopped'
-      /**
-       * @description For `failed`, the first step that failed.
-       * @example geometry
-       */
-      failedStep?: components['schemas']['StepId']
-      /**
-       * @description For `failed`, the step type or script of that step.
-       * @example content.geometry
-       */
-      failedUses?: string
-      /**
-       * @description For `failed`, the error of that step.
-       * @example {
-       *       "kind": "exception",
-       *       "message": "KeyError: 'Latitude'"
-       *     }
-       */
-      error?: components['schemas']['StepError']
-      /**
-       * @description For `stopped`, the step whose `stopIf` held.
-       * @example fetch
-       */
-      stoppedAtStep?: components['schemas']['StepId']
-    }
-    /** @description The script a script step runs; `revision` is absent for a draft. */
-    ScriptSource: {
-      /**
-       * @description Script name.
-       * @example content.geometry
-       */
-      name: components['schemas']['ScriptName']
-      /**
-       * @description Stored revision.
-       * @example 4
-       */
-      revision?: number
-      /**
-       * @description Checksum of the source.
-       * @example a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7
-       */
-      sha256: components['schemas']['Sha256']
-      /**
-       * @description Language.
-       * @example python
-       */
-      language: components['schemas']['ScriptLanguage']
-      /**
-       * @description Source.
-       * @example from opendatahub_flow import step
-       *     ...
-       */
-      content: string
-    }
-    /**
-     * @description What a worker reports about a step attempt; the last segment of the event routing key `step.<status>`.
-     * @example succeeded
-     * @enum {string}
-     */
-    StepEventStatus:
-      'started' | 'progress' | 'succeeded' | 'failed' | 'cancelled'
-    /** @description One output in a `succeeded` event: `value` for JSON values (at most 256 KiB per step altogether), or `file` for a file uploaded under the attempt's prefix. */
-    StepOutputValue: {
-      /**
-       * @description The JSON value.
-       * @example {
-       *       "GpsInfo": 513
-       *     }
-       */
-      value?: unknown
-      /**
-       * @description The uploaded file.
-       * @example {
-       *       "key": "scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq",
-       *       "name": "features.geojsonseq",
-       *       "size": 811042,
-       *       "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f",
-       *       "mediaType": "application/geo+json-seq",
-       *       "lines": 514
-       *     }
-       */
-      file?: components['schemas']['StoredFile']
-    }
-    /** @description A file a worker uploaded with the step's `UploadPolicy`; the engine checks the key prefix. */
-    StoredFile: {
-      /**
-       * @description Object key, under the attempt's `keyPrefix`.
-       * @example scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq
-       */
-      key: string
-      /**
-       * @description File name.
-       * @example features.geojsonseq
-       */
-      name: string
-      /**
-       * @description Bytes.
-       * @example 811042
-       */
-      size: number
-      /**
-       * @description Checksum.
-       * @example 5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f
-       */
-      sha256: components['schemas']['Sha256']
-      /**
-       * @description Media type.
-       * @example application/geo+json-seq
-       */
-      mediaType: string
-      /**
-       * @description Lines, for line-oriented files.
-       * @example 514
-       */
-      lines?: number
-    }
-    /** @description A worker's report about a step attempt, published to the topic exchange `catalog.engine.events` with routing key `step.<status>` and consumed by the engine. Events of an attempt that is no longer current are ignored. */
-    StepEvent: {
-      /**
-       * @description The attempt.
-       * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
-       */
-      stepRunId: components['schemas']['StepRunId']
-      /**
-       * @description The run.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description The job's `item`, copied from it.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description The attempt, copied from the job.
-       * @example 1
-       */
-      attempt: number
-      /**
-       * @description What happened.
-       * @example succeeded
-       */
-      status: components['schemas']['StepEventStatus']
-      /**
-       * Format: date-time
-       * @description When.
-       * @example 2026-11-22T12:00:04Z
-       */
-      at: string
-      /**
-       * @description On `started`, the step span id.
-       * @example 53995c3f42cd8ad8
-       */
-      spanId?: string
-      /**
-       * @description On `started`, the worker instance (host name).
-       * @example pipelines-7c9f8d6b5-x2k4p
-       */
-      worker?: string
-      /**
-       * @description On `succeeded`, the outputs by name.
-       * @example {
-       *       "stats": {
-       *         "value": {
-       *           "GpsInfo": 513
-       *         }
-       *       }
-       *     }
-       */
-      outputs?: {
-        [key: string]: components['schemas']['StepOutputValue']
-      }
-      /**
-       * @description On `progress`.
-       * @example {
-       *       "done": 320,
-       *       "total": 513,
-       *       "message": "records",
-       *       "at": "2026-11-22T12:00:04Z"
-       *     }
-       */
-      progress?: components['schemas']['StepProgress']
-      /**
-       * @description On `succeeded` and `failed`, the attempt's metrics.
-       * @example [
-       *       {
-       *         "name": "worker.peak_memory_bytes",
-       *         "value": 104857600,
-       *         "unit": "By"
-       *       }
-       *     ]
-       */
-      metrics?: components['schemas']['StepMetric'][]
-      /**
-       * @description On `failed`.
-       * @example {
-       *       "kind": "exception",
-       *       "message": "KeyError: 'Latitude'"
-       *     }
-       */
-      error?: components['schemas']['StepError']
-    }
-    /** @description One log record in a batch. */
-    StepLogRecord: {
-      /**
-       * Format: date-time
-       * @description When written.
-       * @example 2026-11-22T12:00:03.512Z
-       */
-      at: string
-      /**
-       * @description Level.
-       * @example warn
-       */
-      level: components['schemas']['LogLevel']
-      /**
-       * @description Writer.
-       * @example script
-       */
-      source: components['schemas']['LogSource']
-      /**
-       * @description Message, masked by the worker.
-       * @example record has no position
-       */
-      message: string
-      /**
-       * @description Structured fields, masked.
-       * @example {
-       *       "record": "smgpoi12345"
-       *     }
-       */
-      fields?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Active span.
-       * @example 53995c3f42cd8ad8
-       */
-      spanId?: string
-    }
-    /** @description Log records of a step attempt, published by workers to `catalog.engine.events` with routing key `step.log` at most every second or every 200 records. The engine stores them (capped per attempt, with a truncation marker) and fans them out to live streams. Delivery is at least once: a redelivered batch carries the same `batchId`, so the engine stores it once. */
-    StepLogBatch: {
-      /**
-       * Format: uuid
-       * @description UUIDv7 the worker gives the batch when it forms it; a batch that is published again after a failure keeps it.
-       * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1e01
-       */
-      batchId: string
-      /**
-       * @description The attempt.
-       * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
-       */
-      stepRunId: components['schemas']['StepRunId']
-      /**
-       * @description The run.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description The job's `item`, copied from it.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description The attempt.
-       * @example 1
-       */
-      attempt: number
-      /**
-       * @description Records, oldest first.
-       * @example [
-       *       {
-       *         "at": "2026-11-22T12:00:03.512Z",
-       *         "level": "warn",
-       *         "source": "script",
-       *         "message": "record has no position"
-       *       }
-       *     ]
-       */
-      records: components['schemas']['StepLogRecord'][]
-    }
-    /** @description A control message on the fanout exchange `catalog.engine.control`; every worker binds an exclusive queue to it and kills matching step attempts it is running. */
-    StepControl: {
-      /**
-       * @description What to do.
-       * @example cancel
-       * @enum {string}
-       */
-      action: 'cancel'
-      /**
-       * @description The run.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description Only this attempt; absent cancels every attempt of the run. A cancelled run never gets new attempts, so a whole-run cancel needs no cut-off.
-       * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
-       */
-      stepRunId?: components['schemas']['StepRunId']
-    }
-    /** @description Body of `POST /compile` on a script worker: checks that a script source compiles, without running it. Called by the orchestrator when it stores a script revision. The worker compiles in a short-lived child process with the usual resource limits. */
-    ScriptCompileRequest: {
-      /**
-       * @description Language of the source.
-       * @example python
-       */
-      language: components['schemas']['ScriptLanguage']
-      /**
-       * @description The script source.
-       * @example from opendatahub_flow import step
-       */
-      content: string
-    }
-    /** @description Answer of `POST /compile`; no problems means the source compiles. */
-    ScriptCompileResult: {
-      /**
-       * @description What does not compile, with `path` `content`, and line and column of the source.
-       * @example [
-       *       {
-       *         "path": "content",
-       *         "line": 3,
-       *         "column": 7,
-       *         "message": "invalid syntax"
-       *       }
-       *     ]
-       */
-      problems: components['schemas']['ValidationProblem'][]
-    }
-    /** @description Body of `POST /executions` on a script worker, sent by the step worker that consumed a `script` step job. The script worker holds no secret: everything it needs is in this request. The response is `application/x-ndjson`, one `ScriptExecutionFrame` per line, ending with a `result` or `error` frame. Closing the request kills the script. */
-    ScriptExecutionRequest: {
-      /**
-       * @description The step attempt.
-       * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
-       */
-      executionId: components['schemas']['StepRunId']
-      /**
-       * @description The source to run.
-       * @example {
-       *       "name": "content.geometry",
-       *       "revision": 4,
-       *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-       *       "language": "python",
-       *       "content": "from opendatahub_flow import step\n..."
-       *     }
-       */
-      script: components['schemas']['ScriptSource']
-      /**
-       * @description Inputs as in the step job; file inputs are downloaded before the script starts.
-       * @example {
-       *       "sources": [
-       *         "GpsInfo",
-       *         "Geo",
-       *         "LatLon"
-       *       ]
-       *     }
-       */
-      inputs: {
-        [key: string]: unknown
-      }
-      /**
-       * @description Declared outputs; missing or mistyped outputs fail with `invalid-output`.
-       * @example {
-       *       "stats": {
-       *         "type": "object"
-       *       }
-       *     }
-       */
-      outputs?: {
-        [key: string]: components['schemas']['StepOutputSpec']
-      }
-      /**
-       * @description Identity of the run, given to the SDK for log tags and spans.
-       * @example {
-       *       "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-       *       "stepId": "geometry",
-       *       "flow": "content",
-       *       "revision": 7,
-       *       "attempt": 1,
-       *       "mode": "normal",
-       *       "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-53995c3f42cd8ad8-01"
-       *     }
-       */
-      context: components['schemas']['ScriptContext']
-      /**
-       * @description Limits, defaults filled in by the step worker.
-       * @example {
-       *       "memoryMB": 512,
-       *       "cpuSeconds": 120,
-       *       "processes": 16,
-       *       "outputMB": 1024
-       *     }
-       */
-      limits: components['schemas']['StepResources']
-      /**
-       * Format: date-time
-       * @description Wall-time limit.
-       * @example 2026-11-22T12:05:03Z
-       */
-      deadline: string
-      /**
-       * @description Where output files go.
-       * @example {
-       *       "url": "http://minio:9000/catalog-internal",
-       *       "fields": {
-       *         "policy": "eyJleHBpcmF0aW9uIjoiMjAyNi0xMS0yMlQxMzowMDowMFoifQ=="
-       *       },
-       *       "keyPrefix": "scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/",
-       *       "maxBytes": 1073741824,
-       *       "expiresAt": "2026-11-22T13:00:00Z"
-       *     }
-       */
-      upload: components['schemas']['UploadPolicy']
-      /**
-       * @description Literal values to mask in logs (for example a token-bearing query string of an input URL).
-       * @example [
-       *       "X-Amz-Signature=abc123"
-       *     ]
-       */
-      maskValues?: string[]
-    }
-    /** @description What the SDK knows about the step it runs in. */
-    ScriptContext: {
-      /**
-       * @description The run.
-       * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-       */
-      runId: components['schemas']['JobId']
-      /**
-       * @description The step.
-       * @example geometry
-       */
-      stepId: components['schemas']['StepId']
-      /**
-       * @description Entry of a `forEach` step the script runs for (zero-based); absent for any other step.
-       * @example 2
-       */
-      item?: number
-      /**
-       * @description The flow.
-       * @example content
-       */
-      flow: components['schemas']['FlowName']
-      /**
-       * @description The flow revision.
-       * @example 7
-       */
-      revision: number
-      /**
-       * @description The attempt.
-       * @example 1
-       */
-      attempt: number
-      /**
-       * @description Run mode.
-       * @example normal
-       */
-      mode: components['schemas']['RunMode']
-      /**
-       * @description Target distribution.
-       * @example museums.pois
-       */
-      distributionId?: string
-      /**
-       * @description Target dataset.
-       * @example museums
-       */
-      datasetId?: string
-      /**
-       * @description Standard of the target distribution.
-       * @example opendatahub-content
-       */
-      standard?: components['schemas']['StandardName']
-      /**
-       * @description Nature of the target distribution.
-       * @example static
-       */
-      nature?: components['schemas']['Nature']
-      /**
-       * Format: uri
-       * @description Access URL of the target distribution.
-       * @example https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
-       */
-      accessURL?: string
-      /**
-       * @description The run's effective params.
-       * @example {
-       *       "pageSize": 200
-       *     }
-       */
-      params?: {
-        [key: string]: unknown
-      }
-      /**
-       * @description W3C traceparent of the step span; script spans are its children.
-       * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-53995c3f42cd8ad8-01
-       */
-      traceparent: string
-    }
-    /** @description One line of a script execution response. `log`: a record (SDK or captured stdout/stderr); `progress`; `metric`; `spans`: OTLP protobuf spans and logs of the script, base64, which the step worker forwards to the collector; `result`: outputs (files already uploaded); `error`: the failure. */
-    ScriptExecutionFrame: {
-      /**
-       * @description Kind of frame.
-       * @example log
-       * @enum {string}
-       */
-      type: 'log' | 'progress' | 'metric' | 'spans' | 'result' | 'error'
-      /**
-       * Format: date-time
-       * @description When.
-       * @example 2026-11-22T12:00:03.512Z
-       */
-      at: string
-      /**
-       * @description For `log`.
-       * @example {
-       *       "at": "2026-11-22T12:00:03.512Z",
-       *       "level": "warn",
-       *       "source": "script",
-       *       "message": "record has no position"
-       *     }
-       */
-      log?: components['schemas']['StepLogRecord']
-      /**
-       * @description For `progress`.
-       * @example {
-       *       "done": 320,
-       *       "total": 513,
-       *       "at": "2026-11-22T12:00:04Z"
-       *     }
-       */
-      progress?: components['schemas']['StepProgress']
-      /**
-       * @description For `metric`, the current value of a counter.
-       * @example {
-       *       "name": "geometry.source.gpsinfo",
-       *       "value": 513
-       *     }
-       */
-      metric?: components['schemas']['StepMetric']
-      /**
-       * @description For `spans`, an OTLP `ExportTraceServiceRequest` or `ExportLogsServiceRequest` in protobuf, base64.
-       * @example CpYBCi8KDQoMc2VydmljZS5uYW1l
-       */
-      otlp?: string
-      /**
-       * @description For `spans`, which OTLP signal `otlp` holds.
-       * @example traces
-       * @enum {string}
-       */
-      otlpSignal?: 'traces' | 'logs'
-      /**
-       * @description For `result`.
-       * @example {
-       *       "stats": {
-       *         "value": {
-       *           "GpsInfo": 513
-       *         }
-       *       }
-       *     }
-       */
-      outputs?: {
-        [key: string]: components['schemas']['StepOutputValue']
-      }
-      /**
-       * @description For `error`.
-       * @example {
-       *       "kind": "memory-limit",
-       *       "message": "killed by the memory limit",
-       *       "exitCode": -9,
-       *       "limit": "memoryMB=512"
-       *     }
-       */
-      error?: components['schemas']['StepError']
-    }
-    /** @description A problem for a 409 on a run: type `run-active`, `newer-run`, or `paused` with the keys of the pauses that hold it. */
-    RunConflictProblem: components['schemas']['Problem'] & {
-      /**
-       * @description For type `paused`, the pauses holding the run.
-       * @example [
-       *       "binding:rule.content.opendatahub-content.static"
-       *     ]
-       */
-      pauses?: components['schemas']['PauseKey'][]
-    }
-    /** @description RFC 9457 problem details, sent as `application/problem+json`. */
-    Problem: {
-      /**
-       * Format: uri
-       * @description URI identifying the kind of problem.
-       * @example https://opendatahub.com/problems/not-found
-       */
-      type: string
-      /**
-       * @description Short summary of the kind of problem.
-       * @example Not found
-       */
-      title: string
-      /**
-       * @description HTTP status code.
-       * @example 404
-       */
-      status: number
-      /**
-       * @description What went wrong in this request.
-       * @example dataset parking-stations not found
-       */
-      detail?: string
-      /**
-       * @description The request path.
-       * @example /orchestrator/flow-runs
-       */
-      instance?: string
-    } & {
-      [key: string]: unknown
-    }
-  }
-  responses: {
-    /** @description The request is malformed. */
-    BadRequest: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
+    schemas: {
         /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/invalid-request",
-         *       "title": "Invalid request",
-         *       "status": 400,
-         *       "detail": "flow projection needs a datasetId and no distributionId"
-         *     }
+         * Format: uuid
+         * @description UUIDv7 identifying one run. It stays the same across the run's attempts; the metadata API uses it to make pipeline writes idempotent.
+         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
          */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The bearer token is missing or unknown. */
-    Unauthorized: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
+        JobId: string;
         /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/unauthorized",
-         *       "title": "Unauthorized",
-         *       "status": 401,
-         *       "detail": "missing bearer token"
-         *     }
+         * @description Standard of a distribution, as in the catalog contract.
+         * @example gtfs
+         * @enum {string}
          */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The script worker that compiles script sources could not be reached, so the source was not stored unchecked. Retry when the script worker is back. */
-    ScriptCheckUnavailable: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
+        StandardName: "opendatahub-content" | "opendatahub-timeseries" | "gtfs" | "gtfs-rt" | "siri" | "netex" | "gbfs";
         /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/unavailable",
-         *       "title": "Service Unavailable",
-         *       "status": 503,
-         *       "detail": "the script worker that checks sources is not reachable"
-         *     }
-         */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The token is valid but lacks the role the operation needs. */
-    Forbidden: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/forbidden",
-         *       "title": "Forbidden",
-         *       "status": 403,
-         *       "detail": "operation needs role pipeline-operator"
-         *     }
-         */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The target distribution or dataset does not exist in the catalog, or the flow, script, revision, binding, run or step does not exist. */
-    NotFound: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/not-found",
-         *       "title": "Not found",
-         *       "status": 404,
-         *       "detail": "distribution parking-stations.inventory not found"
-         *     }
-         */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description A run of the same pipeline or flow for the same target is active, a pause holds the run, the run is in a state that does not allow the action, or the stored version differs. */
-    Conflict: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/run-active",
-         *       "title": "Conflict",
-         *       "status": 409,
-         *       "detail": "run 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07 of projection for parking-stations is running"
-         *     }
-         */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The run cannot start or continue. Problem type `run-active`: a run of the same flow for the same target is active. Problem type `paused`: `global` or a binding that contributes to the run's resolution is paused and `force` is not set; `pauses` lists the pause keys, and the same request with `force` overrides them. Problem type `newer-run`: a run that writes would reuse outputs of a run that is no longer the latest of its flow and target, and so write older data over newer. Any other conflict (the run is in a state that does not allow the action) is type `conflict`. Problem type `flow-inactive`: the flow has no active revision (never activated, or `deactivateFlow`), so a manual run or a retry is refused until a person activates a revision; test runs that name a revision or a draft still run. */
-    RunConflict: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        'application/problem+json': components['schemas']['RunConflictProblem']
-      }
-    }
-    /** @description The flow, script, binding or bundle is well-formed JSON but fails validation; every problem is listed. */
-    Invalid: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/invalid-flow",
-         *       "title": "Invalid flow",
-         *       "status": 422,
-         *       "detail": "2 problems",
-         *       "problems": [
-         *         {
-         *           "path": "steps[3].uses",
-         *           "line": 28,
-         *           "message": "unknown step type geo.ingst"
-         *         },
-         *         {
-         *           "path": "steps",
-         *           "message": "cycle: tiles -> write -> tiles"
-         *         }
-         *       ]
-         *     }
-         */
-        'application/problem+json': components['schemas']['ValidationProblemDocument']
-      }
-    }
-    /** @description `baseRevision` is not the latest revision: someone saved in between. */
-    StaleRevision: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/stale-revision",
-         *       "title": "Conflict",
-         *       "status": 409,
-         *       "detail": "content is at revision 8, the edit started from revision 7"
-         *     }
-         */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-    /** @description The run's stored outputs have expired. */
-    Expired: {
-      headers: {
-        [name: string]: unknown
-      }
-      content: {
-        /**
-         * @example {
-         *       "type": "https://opendatahub.com/problems/outputs-expired",
-         *       "title": "Gone",
-         *       "status": 410,
-         *       "detail": "outputs of run 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07 expired at 2026-12-06T12:00:00Z"
-         *     }
-         */
-        'application/problem+json': components['schemas']['Problem']
-      }
-    }
-  }
-  parameters: {
-    /**
-     * @description Name of the flow.
-     * @example content
-     */
-    FlowNamePath: components['schemas']['FlowName']
-    /**
-     * @description Name of the script.
-     * @example content.geometry
-     */
-    ScriptNamePath: components['schemas']['ScriptName']
-    /**
-     * @description Revision number, counted per flow or script from 1.
-     * @example 7
-     */
-    RevisionPath: number
-    /**
-     * @description Id of the binding, derived from its scope, flow and match or distribution.
-     * @example distribution.content.museums.pois
-     */
-    BindingIdPath: components['schemas']['BindingId']
-    /**
-     * @description Id of the flow run.
-     * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-     */
-    RunIdPath: components['schemas']['JobId']
-    /**
-     * @description Id of the step within the flow.
-     * @example geometry
-     */
-    StepIdPath: components['schemas']['StepId']
-    /**
-     * @description Revision to diff against; absent takes the parent revision.
-     * @example 6
-     */
-    Against: number
-    /**
-     * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
-     * @example 1
-     */
-    AttemptQuery: number
-    /**
-     * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
-     * @example 2
-     */
-    ItemQuery: number
-    /**
-     * @description Minimum level of the log entries returned.
-     * @example warn
-     */
-    LevelQuery: components['schemas']['LogLevel']
-    /**
-     * @description Only log entries with a `seq` greater than this.
-     * @example 40
-     */
-    AfterSeq: number
-    /**
-     * @description Maximum number of items in one page.
-     * @example 50
-     */
-    Limit: number
-    /**
-     * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-     * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
-     */
-    Cursor: string
-  }
-  requestBodies: never
-  headers: never
-  pathItems: never
-}
-export type $defs = Record<string, never>
-export interface operations {
-  listStepTypes: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Every registered step type, ordered by `uses`. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example [
-           *       {
-           *         "uses": "catalog.enhancement",
-           *         "title": "Write the enhancement",
-           *         "summary": "Saves what the run found out about the distribution so the catalog can show it.",
-           *         "category": "write",
-           *         "kind": "builtin",
-           *         "pool": "builtin",
-           *         "description": "Saves the results of this flow for the distribution in the catalog.",
-           *         "inputs": {
-           *           "slice": {
-           *             "type": "string",
-           *             "required": true,
-           *             "label": "Kind of data",
-           *             "help": "Which part of the enhancement this flow owns, such as content or timeseries.",
-           *             "example": "content"
-           *           },
-           *           "facts": {
-           *             "type": "list",
-           *             "required": false,
-           *             "label": "Facts",
-           *             "help": "Counts and descriptions shown on the distribution page.",
-           *             "suggest": {
-           *               "fromOutput": "facts"
-           *             }
-           *           }
-           *         },
-           *         "outputs": {
-           *           "written": {
-           *             "type": "boolean",
-           *             "required": true,
-           *             "label": "Saved",
-           *             "help": "Whether the result was saved."
-           *           }
-           *         },
-           *         "grants": [
-           *           "catalog-write"
-           *         ],
-           *         "dryRun": "validate"
-           *       }
-           *     ]
-           */
-          'application/json': components['schemas']['StepType'][]
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  listFlows: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Every flow, ordered by name. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example [
-           *       {
-           *         "name": "content",
-           *         "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
-           *         "target": "distribution",
-           *         "activeRevision": 7,
-           *         "latestRevision": 8,
-           *         "paused": false,
-           *         "updatedAt": "2026-11-22T10:12:00Z",
-           *         "updatedBy": "alice"
-           *       }
-           *     ]
-           */
-          'application/json': components['schemas']['Flow'][]
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  validateFlow: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description The flow YAML to validate. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "content": "format: 1\nname: content\ntarget: distribution\nsteps: []\n"
-         *     }
-         */
-        'application/json': components['schemas']['FlowValidationRequest']
-      }
-    }
-    responses: {
-      /** @description The validation result; `valid` is false when there is any problem. Invalid YAML is a result with problems, not a 400. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "valid": false,
-           *       "problems": [
-           *         {
-           *           "path": "steps[2].with.features",
-           *           "line": 31,
-           *           "message": "steps.geometry.outputs.points is not an output of step geometry (outputs are features, stats)"
-           *         },
-           *         {
-           *           "path": "steps",
-           *           "message": "cycle: tiles -> write -> tiles"
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['FlowValidation']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  getFlow: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the flow.
-         * @example content
-         */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The flow and its active revision. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "flow": {
-           *         "name": "probe",
-           *         "description": "Check that a distribution answers.",
-           *         "target": "distribution",
-           *         "activeRevision": 2,
-           *         "latestRevision": 2,
-           *         "paused": false,
-           *         "updatedAt": "2026-11-22T10:12:00Z",
-           *         "updatedBy": "alice"
-           *       },
-           *       "active": {
-           *         "flow": "probe",
-           *         "revision": 2,
-           *         "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
-           *         "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
-           *         "message": "Probe with HEAD first",
-           *         "author": "alice",
-           *         "writerKind": "human",
-           *         "createdAt": "2026-11-22T10:12:00Z",
-           *         "active": true
-           *       }
-           *     }
-           */
-          'application/json': components['schemas']['FlowDetail']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listFlowRevisions: {
-    parameters: {
-      query?: {
-        /**
-         * @description Maximum number of items in one page.
-         * @example 50
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path: {
-        /**
-         * @description Name of the flow.
-         * @example content
-         */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of revisions, newest first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "revision": 8,
-           *           "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
-           *           "message": "Skip tiles for realtime distributions",
-           *           "author": "alice",
-           *           "writerKind": "human",
-           *           "createdAt": "2026-11-22T10:12:00Z",
-           *           "active": false,
-           *           "parentRevision": 7
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['RevisionPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  createFlowRevision: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the flow.
-         * @example content
-         */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    /** @description The flow YAML, a message, and the revision it was edited from. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
-         *       "message": "Probe with HEAD first",
-         *       "baseRevision": 1,
-         *       "activate": false
-         *     }
-         */
-        'application/json': components['schemas']['RevisionInput']
-      }
-    }
-    responses: {
-      /** @description The content equals the latest revision; nothing was stored. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "flow": "probe",
-           *       "revision": 2,
-           *       "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
-           *       "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
-           *       "message": "Probe with HEAD first",
-           *       "author": "alice",
-           *       "writerKind": "human",
-           *       "createdAt": "2026-11-22T10:12:00Z",
-           *       "active": false
-           *     }
-           */
-          'application/json': components['schemas']['FlowRevision']
-        }
-      }
-      /** @description The new revision. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "flow": "content",
-           *       "revision": 8,
-           *       "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
-           *       "content": "format: 1\nname: content\n...",
-           *       "message": "Skip tiles for realtime distributions",
-           *       "author": "alice",
-           *       "writerKind": "human",
-           *       "createdAt": "2026-11-22T10:12:00Z",
-           *       "active": false,
-           *       "parentRevision": 7
-           *     }
-           */
-          'application/json': components['schemas']['FlowRevision']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      409: components['responses']['StaleRevision']
-      422: components['responses']['Invalid']
-    }
-  }
-  getFlowRevision: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the flow.
-         * @example content
-         */
-        flow: components['parameters']['FlowNamePath']
-        /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
-         */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The revision. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "flow": "content",
-           *       "revision": 7,
-           *       "sha256": "1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c",
-           *       "content": "format: 1\nname: content\n...",
-           *       "message": "Geometry sources as a parameter",
-           *       "author": "alice",
-           *       "writerKind": "human",
-           *       "createdAt": "2026-11-21T16:40:00Z",
-           *       "active": true,
-           *       "parentRevision": 6
-           *     }
-           */
-          'application/json': components['schemas']['FlowRevision']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  diffFlowRevision: {
-    parameters: {
-      query?: {
-        /**
-         * @description Revision to diff against; absent takes the parent revision.
-         * @example 6
-         */
-        against?: components['parameters']['Against']
-      }
-      header?: never
-      path: {
-        /**
-         * @description Name of the flow.
-         * @example content
-         */
-        flow: components['parameters']['FlowNamePath']
-        /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
-         */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The diff. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "from": 7,
-           *       "to": 8,
-           *       "unified": "--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: distribution.nature\n+      notIn: [realtime]\n"
-           *     }
-           */
-          'application/json': components['schemas']['RevisionDiff']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  activateFlowRevision: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the flow.
-         * @example content
-         */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    /** @description The revision to activate and why. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "revision": 6,
-         *       "message": "Roll back, r7 drops LineString tracks",
-         *       "force": false
-         *     }
-         */
-        'application/json': components['schemas']['ActivateRequest']
-      }
-    }
-    responses: {
-      /** @description The flow with its new active revision. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "name": "content",
-           *       "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
-           *       "target": "distribution",
-           *       "activeRevision": 6,
-           *       "latestRevision": 8,
-           *       "paused": false,
-           *       "updatedAt": "2026-11-22T11:00:00Z",
-           *       "updatedBy": "alice"
-           *     }
-           */
-          'application/json': components['schemas']['Flow']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      /** @description The revision would invalidate existing bindings; each is listed as a problem whose `path` is the binding id. Repeat with `force: true` to activate anyway. */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "type": "https://opendatahub.com/problems/invalid-bindings",
-           *       "title": "Invalid bindings",
-           *       "status": 422,
-           *       "detail": "1 binding would become invalid",
-           *       "problems": [
-           *         {
-           *           "path": "distribution.content.museums.pois",
-           *           "message": "param pageSize is not declared by revision 8"
-           *         }
-           *       ]
-           *     }
-           */
-          'application/problem+json': components['schemas']['ValidationProblemDocument']
-        }
-      }
-    }
-  }
-  deactivateFlow: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the flow.
-         * @example content
-         */
-        flow: components['parameters']['FlowNamePath']
-      }
-      cookie?: never
-    }
-    /** @description Why the flow is switched off. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "message": "The source is being migrated; nothing should run until it is back"
-         *     }
-         */
-        'application/json': components['schemas']['DeactivateRequest']
-      }
-    }
-    responses: {
-      /** @description The flow, without an active revision. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "name": "content",
-           *       "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
-           *       "target": "distribution",
-           *       "latestRevision": 8,
-           *       "paused": false,
-           *       "updatedAt": "2026-11-22T11:30:00Z",
-           *       "updatedBy": "alice"
-           *     }
-           */
-          'application/json': components['schemas']['Flow']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listScripts: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Every script, ordered by name. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example [
-           *       {
-           *         "name": "content.geometry",
-           *         "language": "python",
-           *         "description": "One GeoJSONSeq feature per content record position.",
-           *         "activeRevision": 4,
-           *         "latestRevision": 4,
-           *         "usedBy": [
-           *           "content"
-           *         ],
-           *         "updatedAt": "2026-11-22T09:30:00Z",
-           *         "updatedBy": "alice"
-           *       }
-           *     ]
-           */
-          'application/json': components['schemas']['Script'][]
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  getScript: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the script.
-         * @example content.geometry
-         */
-        script: components['parameters']['ScriptNamePath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The script and its active revision. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "script": {
-           *         "name": "content.geometry",
-           *         "language": "python",
-           *         "description": "One GeoJSONSeq feature per content record position.",
-           *         "activeRevision": 4,
-           *         "latestRevision": 4,
-           *         "usedBy": [
-           *           "content"
-           *         ],
-           *         "updatedAt": "2026-11-22T09:30:00Z",
-           *         "updatedBy": "alice"
-           *       },
-           *       "active": {
-           *         "script": "content.geometry",
-           *         "revision": 4,
-           *         "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-           *         "language": "python",
-           *         "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\nfrom opendatahub_flow import step\n...",
-           *         "message": "Round to six decimals",
-           *         "author": "alice",
-           *         "writerKind": "human",
-           *         "createdAt": "2026-11-22T09:30:00Z",
-           *         "active": true
-           *       }
-           *     }
-           */
-          'application/json': components['schemas']['ScriptDetail']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listScriptRevisions: {
-    parameters: {
-      query?: {
-        /**
-         * @description Maximum number of items in one page.
-         * @example 50
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path: {
-        /**
-         * @description Name of the script.
-         * @example content.geometry
-         */
-        script: components['parameters']['ScriptNamePath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of revisions, newest first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "revision": 4,
-           *           "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-           *           "message": "Round to six decimals",
-           *           "author": "alice",
-           *           "writerKind": "human",
-           *           "createdAt": "2026-11-22T09:30:00Z",
-           *           "active": true,
-           *           "parentRevision": 3
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['RevisionPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  createScriptRevision: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the script.
-         * @example content.geometry
-         */
-        script: components['parameters']['ScriptNamePath']
-      }
-      cookie?: never
-    }
-    /** @description The script source, a message, and the revision it was edited from. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "language": "python",
-         *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\nfrom opendatahub_flow import step\n...",
-         *       "message": "Round to six decimals",
-         *       "baseRevision": 3,
-         *       "activate": false
-         *     }
-         */
-        'application/json': components['schemas']['ScriptRevisionInput']
-      }
-    }
-    responses: {
-      /** @description The content equals the latest revision; nothing was stored. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "script": "content.geometry",
-           *       "revision": 4,
-           *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-           *       "language": "python",
-           *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\n...",
-           *       "message": "Round to six decimals",
-           *       "author": "alice",
-           *       "writerKind": "human",
-           *       "createdAt": "2026-11-22T09:30:00Z",
-           *       "active": false,
-           *       "parentRevision": 3
-           *     }
-           */
-          'application/json': components['schemas']['ScriptRevision']
-        }
-      }
-      /** @description The new revision. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "script": "content.geometry",
-           *       "revision": 4,
-           *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-           *       "language": "python",
-           *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\n...",
-           *       "message": "Round to six decimals",
-           *       "author": "alice",
-           *       "writerKind": "human",
-           *       "createdAt": "2026-11-22T09:30:00Z",
-           *       "active": false,
-           *       "parentRevision": 3
-           *     }
-           */
-          'application/json': components['schemas']['ScriptRevision']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      409: components['responses']['StaleRevision']
-      422: components['responses']['Invalid']
-      503: components['responses']['ScriptCheckUnavailable']
-    }
-  }
-  getScriptRevision: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the script.
-         * @example content.geometry
-         */
-        script: components['parameters']['ScriptNamePath']
-        /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
-         */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The revision. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "script": "content.geometry",
-           *       "revision": 3,
-           *       "sha256": "1d0857960931a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7",
-           *       "language": "python",
-           *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\n...",
-           *       "message": "GpsInfo before Geo",
-           *       "author": "alice",
-           *       "writerKind": "human",
-           *       "createdAt": "2026-11-21T15:00:00Z",
-           *       "active": false,
-           *       "parentRevision": 2
-           *     }
-           */
-          'application/json': components['schemas']['ScriptRevision']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  diffScriptRevision: {
-    parameters: {
-      query?: {
-        /**
-         * @description Revision to diff against; absent takes the parent revision.
-         * @example 6
-         */
-        against?: components['parameters']['Against']
-      }
-      header?: never
-      path: {
-        /**
-         * @description Name of the script.
-         * @example content.geometry
-         */
-        script: components['parameters']['ScriptNamePath']
-        /**
-         * @description Revision number, counted per flow or script from 1.
-         * @example 7
-         */
-        revision: components['parameters']['RevisionPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The diff. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "from": 3,
-           *       "to": 4,
-           *       "unified": "--- content.geometry r3\n+++ content.geometry r4\n@@ -48,7 +48,7 @@\n-    return {\"type\": \"Point\", \"coordinates\": [lon, lat]}\n+    return {\"type\": \"Point\", \"coordinates\": [round(lon, 6), round(lat, 6)]}\n"
-           *     }
-           */
-          'application/json': components['schemas']['RevisionDiff']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  activateScriptRevision: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Name of the script.
-         * @example content.geometry
-         */
-        script: components['parameters']['ScriptNamePath']
-      }
-      cookie?: never
-    }
-    /** @description The revision to activate and why. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "revision": 4,
-         *       "message": "Round to six decimals"
-         *     }
-         */
-        'application/json': components['schemas']['ActivateRequest']
-      }
-    }
-    responses: {
-      /** @description The script with its new active revision. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "name": "content.geometry",
-           *       "language": "python",
-           *       "description": "One GeoJSONSeq feature per content record position.",
-           *       "activeRevision": 4,
-           *       "latestRevision": 4,
-           *       "usedBy": [
-           *         "content"
-           *       ],
-           *       "updatedAt": "2026-11-22T09:30:00Z",
-           *       "updatedBy": "alice"
-           *     }
-           */
-          'application/json': components['schemas']['Script']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listBindings: {
-    parameters: {
-      query?: {
-        /**
-         * @description Only bindings of this flow.
-         * @example content
-         */
-        flow?: components['schemas']['FlowName']
-        /**
-         * @description Only the overrides of this distribution (use `listDistributionFlows` for what applies to it).
-         * @example museums.pois
-         */
-        distributionId?: string
-        /**
-         * @description Only the bindings of this dataset, those with scope dataset.
-         * @example museums
-         */
-        datasetId?: string
-        /**
-         * @description Only bindings of this scope.
-         * @example rule
-         */
-        scope?: components['schemas']['BindingScope']
-        /**
-         * @description Only bindings that are paused (`true`) or not paused (`false`). The `global` pause is not a binding's.
-         * @example true
-         */
-        paused?: boolean
-        /**
-         * @description Only bindings whose last run ended in this status; a binding without a run never matches.
-         * @example failed
-         */
-        lastStatus?: components['schemas']['FlowRunStatus']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The matching bindings, rules first, then dataset bindings, then overrides by distribution. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example [
-           *       {
-           *         "id": "rule.content.opendatahub-content.any",
-           *         "scope": "rule",
-           *         "flow": "content",
-           *         "match": {
-           *           "standard": "opendatahub-content"
-           *         },
-           *         "params": {},
-           *         "schedule": {
-           *           "everySeconds": 86400
-           *         },
-           *         "enabled": true,
-           *         "version": 1,
-           *         "writtenBy": "alice",
-           *         "writerKind": "human",
-           *         "writtenAt": "2026-11-22T08:00:00Z",
-           *         "paused": null,
-           *         "nextRunAt": "2026-11-23T08:00:00Z",
-           *         "lastRun": {
-           *           "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *           "status": "succeeded",
-           *           "finishedAt": "2026-11-22T08:00:41Z",
-           *           "target": "museums.pois"
-           *         }
-           *       }
-           *     ]
-           */
-          'application/json': components['schemas']['Binding'][]
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  createBinding: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description The binding. */
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['BindingInput']
-      }
-    }
-    responses: {
-      /** @description The binding. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "distribution.content.museums.pois",
-           *       "scope": "distribution",
-           *       "flow": "content",
-           *       "distributionId": "museums.pois",
-           *       "params": {
-           *         "sources": [
-           *           "GpsInfo",
-           *           "Geo",
-           *           "LatLon"
-           *         ]
-           *       },
-           *       "schedule": {
-           *         "everySeconds": 21600
-           *       },
-           *       "enabled": true,
-           *       "version": 1,
-           *       "writtenBy": "alice",
-           *       "writerKind": "human",
-           *       "writtenAt": "2026-11-22T08:00:00Z",
-           *       "paused": null
-           *     }
-           */
-          'application/json': components['schemas']['Binding']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-      422: components['responses']['Invalid']
-    }
-  }
-  pauseBindings: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description What to pause, and why. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "bindingIds": [
-         *         "rule.content.opendatahub-content.static",
-         *         "distribution.content.museums.pois"
-         *       ],
-         *       "reason": "Source migrating to a new host"
-         *     }
-         */
-        'application/json': components['schemas']['PauseBatchInput']
-      }
-    }
-    responses: {
-      /** @description The pauses, in request order, `global` first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example [
-           *       {
-           *         "key": "binding:rule.content.opendatahub-content.static",
-           *         "scope": "binding",
-           *         "bindingId": "rule.content.opendatahub-content.static",
-           *         "flow": "content",
-           *         "reason": "Source migrating to a new host",
-           *         "pausedBy": "bob",
-           *         "pausedAt": "2026-11-22T11:00:00Z"
-           *       }
-           *     ]
-           */
-          'application/json': components['schemas']['Pause'][]
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  resumeBindings: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description What to resume. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "bindingIds": [
-         *         "rule.content.opendatahub-content.static"
-         *       ]
-         *     }
-         */
-        'application/json': components['schemas']['ResumeBatchInput']
-      }
-    }
-    responses: {
-      /** @description Resumed, or was not paused. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  getBinding: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
-         */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The binding. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "distribution.content.museums.pois",
-           *       "scope": "distribution",
-           *       "flow": "content",
-           *       "distributionId": "museums.pois",
-           *       "params": {
-           *         "sources": [
-           *           "GpsInfo",
-           *           "Geo",
-           *           "LatLon"
-           *         ]
-           *       },
-           *       "pinnedRevision": 6,
-           *       "scriptPins": {
-           *         "content.geometry": 5
-           *       },
-           *       "schedule": {
-           *         "everySeconds": 21600
-           *       },
-           *       "enabled": true,
-           *       "version": 3,
-           *       "writtenBy": "alice",
-           *       "writerKind": "human",
-           *       "writtenAt": "2026-11-22T08:00:00Z",
-           *       "paused": null,
-           *       "nextRunAt": "2026-11-22T18:00:00Z",
-           *       "lastRun": {
-           *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *         "status": "succeeded",
-           *         "finishedAt": "2026-11-22T12:00:41Z",
-           *         "target": "museums.pois"
-           *       }
-           *     }
-           */
-          'application/json': components['schemas']['Binding']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  replaceBinding: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
-         */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    /** @description The binding with the version it was read at. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "scope": "distribution",
-         *       "flow": "content",
-         *       "distributionId": "museums.pois",
-         *       "params": {
-         *         "sources": [
-         *           "GpsInfo",
-         *           "Geo",
-         *           "LatLon"
-         *         ]
-         *       },
-         *       "pinnedRevision": 6,
-         *       "schedule": {
-         *         "everySeconds": 21600
-         *       },
-         *       "enabled": true,
-         *       "version": 2
-         *     }
-         */
-        'application/json': components['schemas']['BindingInput']
-      }
-    }
-    responses: {
-      /** @description The binding. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "distribution.content.museums.pois",
-           *       "scope": "distribution",
-           *       "flow": "content",
-           *       "distributionId": "museums.pois",
-           *       "params": {
-           *         "sources": [
-           *           "GpsInfo",
-           *           "Geo",
-           *           "LatLon"
-           *         ]
-           *       },
-           *       "pinnedRevision": 6,
-           *       "schedule": {
-           *         "everySeconds": 21600
-           *       },
-           *       "enabled": true,
-           *       "version": 3,
-           *       "writtenBy": "alice",
-           *       "writerKind": "human",
-           *       "writtenAt": "2026-11-22T08:00:00Z",
-           *       "paused": null
-           *     }
-           */
-          'application/json': components['schemas']['Binding']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-      422: components['responses']['Invalid']
-    }
-  }
-  deleteBinding: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
-         */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Deleted. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  setBindingSchedule: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
-         */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    /** @description The new schedule and the version it was read at. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "schedule": {
-         *         "everySeconds": 3600
-         *       },
-         *       "version": 3
-         *     }
-         */
-        'application/json': components['schemas']['BindingScheduleInput']
-      }
-    }
-    responses: {
-      /** @description The binding. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "distribution.content.museums.pois",
-           *       "scope": "distribution",
-           *       "flow": "content",
-           *       "distributionId": "museums.pois",
-           *       "params": {},
-           *       "schedule": {
-           *         "everySeconds": 3600
-           *       },
-           *       "enabled": true,
-           *       "version": 4,
-           *       "writtenBy": "bob",
-           *       "writerKind": "human",
-           *       "writtenAt": "2026-11-22T12:00:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['Binding']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-    }
-  }
-  overrideBinding: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
-         */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    /** @description The distribution to override for. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "distributionId": "museums.pois"
-         *     }
-         */
-        'application/json': components['schemas']['BindingOverrideInput']
-      }
-    }
-    responses: {
-      /** @description The override existed. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "distribution.content.museums.pois",
-           *       "scope": "distribution",
-           *       "flow": "content",
-           *       "distributionId": "museums.pois",
-           *       "params": {},
-           *       "schedule": {
-           *         "everySeconds": 86400
-           *       },
-           *       "enabled": true,
-           *       "version": 1,
-           *       "writtenBy": "bob",
-           *       "writerKind": "human",
-           *       "writtenAt": "2026-11-22T11:00:00Z",
-           *       "paused": null
-           *     }
-           */
-          'application/json': components['schemas']['Binding']
-        }
-      }
-      /** @description The override, created. */
-      201: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "distribution.content.museums.pois",
-           *       "scope": "distribution",
-           *       "flow": "content",
-           *       "distributionId": "museums.pois",
-           *       "params": {},
-           *       "schedule": {
-           *         "everySeconds": 86400
-           *       },
-           *       "enabled": true,
-           *       "version": 1,
-           *       "writtenBy": "bob",
-           *       "writerKind": "human",
-           *       "writtenAt": "2026-11-22T11:00:00Z",
-           *       "paused": null
-           *     }
-           */
-          'application/json': components['schemas']['Binding']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-      422: components['responses']['Invalid']
-    }
-  }
-  listBindingHistory: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
-         */
-        bindingId: components['parameters']['BindingIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The changes, newest first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example [
-           *       {
-           *         "at": "2026-11-22T12:00:00Z",
-           *         "writer": "bob",
-           *         "writerKind": "human",
-           *         "action": "schedule",
-           *         "before": {
-           *           "schedule": {
-           *             "everySeconds": 21600
-           *           }
-           *         },
-           *         "after": {
-           *           "schedule": {
-           *             "everySeconds": 3600
-           *           }
-           *         }
-           *       }
-           *     ]
-           */
-          'application/json': components['schemas']['BindingChange'][]
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listDistributionFlows: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description The distribution, as registered in the catalog.
-         * @example museums.pois
-         */
-        distributionId: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The resolved flows. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "distributionId": "museums.pois",
-           *       "standard": "opendatahub-content",
-           *       "nature": "static",
-           *       "lifecycle": "supported",
-           *       "flows": [
-           *         {
-           *           "flow": "content",
-           *           "revision": 6,
-           *           "pinned": true,
-           *           "scriptRevisions": {
-           *             "content.geometry": 5
-           *           },
-           *           "params": {
-           *             "pageSize": 200,
-           *             "sources": [
-           *               "GpsInfo",
-           *               "Geo",
-           *               "LatLon"
-           *             ]
-           *           },
-           *           "schedule": {
-           *             "everySeconds": 21600
-           *           },
-           *           "bindingIds": [
-           *             "rule.content.opendatahub-content.static",
-           *             "distribution.content.museums.pois"
-           *           ],
-           *           "winningBindingId": "distribution.content.museums.pois",
-           *           "nextRunAt": "2026-11-22T18:00:00Z",
-           *           "lastRun": {
-           *             "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *             "status": "succeeded",
-           *             "finishedAt": "2026-11-22T12:00:41Z"
-           *           }
-           *         },
-           *         {
-           *           "flow": "probe",
-           *           "revision": 2,
-           *           "pinned": false,
-           *           "params": {},
-           *           "schedule": {
-           *             "everySeconds": 900
-           *           },
-           *           "bindingIds": [
-           *             "rule.probe.any.any"
-           *           ],
-           *           "winningBindingId": "rule.probe.any.any",
-           *           "pausedBindingIds": [
-           *             "rule.probe.any.any"
-           *           ],
-           *           "nextRunAt": "2026-11-22T12:15:00Z",
-           *           "pausedBy": "binding:rule.probe.any.any"
-           *         },
-           *         {
-           *           "flow": "gtfs",
-           *           "revision": 3,
-           *           "pinned": false,
-           *           "params": {},
-           *           "bindingIds": [
-           *             "distribution.gtfs.museums.pois"
-           *           ],
-           *           "winningBindingId": "distribution.gtfs.museums.pois",
-           *           "error": "flow gtfs: param feedUrl is required and has no default"
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DistributionFlows']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  listAllDistributionFlows: {
-    parameters: {
-      query?: {
-        /**
-         * @description Only the distributions this flow applies to, with only this flow.
-         * @example content
-         */
-        flow?: components['schemas']['FlowName']
-        /**
-         * @description Only distributions of this standard.
-         * @example opendatahub-content
-         */
-        standard?: components['schemas']['StandardName']
-        /**
-         * @description Only distributions of this nature.
+         * @description Nature of a distribution, as in the catalog contract.
          * @example static
+         * @enum {string}
          */
-        nature?: components['schemas']['Nature']
+        Nature: "static" | "realtime" | "archive";
+        /** @description How the engine retries a step that failed or timed out. */
+        RetryPolicy: {
+            /**
+             * @description Attempts before the step stays failed, the first one included.
+             * @example 3
+             */
+            maxAttempts: number;
+            /**
+             * @description Wait before the second attempt; doubled for every further attempt.
+             * @example 60
+             */
+            backoffSeconds: number;
+        };
         /**
-         * @description Maximum number of items in one page.
-         * @example 50
-         */
-        limit?: components['parameters']['Limit']
-        /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of distributions with the flows that apply to each, ordered by distribution id. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "distributionId": "museums.pois",
-           *           "standard": "opendatahub-content",
-           *           "nature": "static",
-           *           "lifecycle": "supported",
-           *           "flows": [
-           *             {
-           *               "flow": "content",
-           *               "revision": 6,
-           *               "pinned": false,
-           *               "params": {
-           *                 "pageSize": 200
-           *               },
-           *               "schedule": {
-           *                 "everySeconds": 21600
-           *               },
-           *               "bindingIds": [
-           *                 "rule.content.opendatahub-content.static"
-           *               ],
-           *               "winningBindingId": "rule.content.opendatahub-content.static",
-           *               "nextRunAt": "2026-11-22T18:00:00Z"
-           *             }
-           *           ]
-           *         }
-           *       ],
-           *       "nextCursor": "eyJpZCI6Im11c2V1bXMucG9pcyJ9"
-           *     }
-           */
-          'application/json': components['schemas']['DistributionFlowsPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  listPauses: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The active pauses. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example [
-           *       {
-           *         "key": "binding:rule.content.opendatahub-content.static",
-           *         "scope": "binding",
-           *         "bindingId": "rule.content.opendatahub-content.static",
-           *         "flow": "content",
-           *         "reason": "Source migrating to a new host",
-           *         "pausedBy": "bob",
-           *         "pausedAt": "2026-11-22T11:00:00Z"
-           *       }
-           *     ]
-           */
-          'application/json': components['schemas']['Pause'][]
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  pause: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description `global` or `binding:<binding id>`.
-         * @example binding:rule.content.opendatahub-content.static
-         */
-        pauseKey: components['schemas']['PauseKey']
-      }
-      cookie?: never
-    }
-    /** @description Why. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "reason": "Source migrating to a new host"
-         *     }
-         */
-        'application/json': components['schemas']['PauseInput']
-      }
-    }
-    responses: {
-      /** @description The pause. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "key": "binding:rule.content.opendatahub-content.static",
-           *       "scope": "binding",
-           *       "bindingId": "rule.content.opendatahub-content.static",
-           *       "flow": "content",
-           *       "reason": "Source migrating to a new host",
-           *       "pausedBy": "bob",
-           *       "pausedAt": "2026-11-22T11:00:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['Pause']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  resume: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description `global` or `binding:<binding id>`.
-         * @example binding:rule.content.opendatahub-content.static
-         */
-        pauseKey: components['schemas']['PauseKey']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Resumed, or was not paused. */
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  listFlowRuns: {
-    parameters: {
-      query?: {
-        /**
-         * @description Only runs for this distribution.
-         * @example museums.pois
-         */
-        distributionId?: string
-        /**
-         * @description Only runs for this dataset (dataset flows such as `projection`).
-         * @example museums
-         */
-        datasetId?: string
-        /**
-         * @description Only runs of this flow.
+         * @description Name of a flow, a kebab-case slug.
          * @example content
          */
-        flow?: components['schemas']['FlowName']
+        FlowName: string;
         /**
-         * @description Only runs in one of these states.
-         * @example [
-         *       "failed"
-         *     ]
+         * @description Name of a script, dotted kebab-case segments (`<area>.<name>`).
+         * @example content.geometry
          */
-        status?: components['schemas']['FlowRunStatus'][]
+        ScriptName: string;
         /**
-         * @description Only runs with this trigger; test runs are hidden unless asked for.
+         * @description Id of a step, unique within its flow.
+         * @example geometry
+         */
+        StepId: string;
+        /**
+         * @description Hex SHA-256 of the stored bytes.
+         * @example 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
+         */
+        Sha256: string;
+        /**
+         * @description Kind of the writer, as in the catalog contract; a Keycloak service account is `automation`.
+         * @example human
+         * @enum {string}
+         */
+        WriterKind: "human" | "automation";
+        /**
+         * @description What one run of the flow is for: one distribution, one dataset (`projection`), or the whole catalog (`timeseries-index`).
+         * @example distribution
+         * @enum {string}
+         */
+        FlowTarget: "distribution" | "dataset" | "catalog";
+        /**
+         * @description `builtin`: Go code in the step worker that talks to the outside (fetch, probe, catalog writes, geo-api ingest) and is the only kind that holds tokens. `go`: Go code in the step worker that only computes on its inputs (format parsers). `script`: a stored script run by the script worker, which holds no secret.
+         * @example script
+         * @enum {string}
+         */
+        StepKind: "builtin" | "go" | "script";
+        /**
+         * @description Worker pool, the suffix of the step queue `catalog.engine.steps.<pool>`: `builtin` for I/O steps, `compute` for `go` steps, `script` for scripts.
+         * @example compute
+         * @enum {string}
+         */
+        StepPool: "builtin" | "compute" | "script";
+        /**
+         * @description Type of a param, step input or step output. `file` is a stored file passed by reference (never inline).
+         * @example file
+         * @enum {string}
+         */
+        ValueType: "string" | "integer" | "number" | "boolean" | "list" | "object" | "file";
+        /** @description A declared flow parameter; bindings and manual runs may override its default. */
+        ParamSpec: {
+            /**
+             * @description Type of the value; `file` is not allowed for params.
+             * @example list
+             */
+            type: components["schemas"]["ValueType"];
+            /**
+             * @description Default value, of the declared type; absent makes the param required.
+             * @example [
+             *       "Geo",
+             *       "GpsInfo",
+             *       "LatLon"
+             *     ]
+             */
+            default?: unknown;
+            /**
+             * @description Allowed values, when the param is a choice.
+             * @example [
+             *       "Geo",
+             *       "GpsInfo",
+             *       "LatLon"
+             *     ]
+             */
+            enum?: unknown[];
+            /**
+             * @description What the param changes; shown in the binding form.
+             * @example Geometry sources tried per record, first match wins.
+             */
+            description?: string;
+        };
+        /** @description One comparison on a field; exactly one operator is set. There is no expression language. `field` is `distribution.<field>`, `params.<name>`, `run.<field>`, `steps.<id>.outputs.<name>[.<key>…]` (a path into an object output; outputs of a skipped step are null) or, in a `finally` step only, `run.outcome` (`succeeded`, `failed` or `stopped`). */
+        Condition: {
+            /**
+             * @description The field compared.
+             * @example distribution.nature
+             */
+            field: string;
+            /**
+             * @description True when the field equals this value.
+             * @example realtime
+             */
+            equals?: unknown;
+            /**
+             * @description True when the field differs from this value.
+             * @example archive
+             */
+            notEquals?: unknown;
+            /**
+             * @description True when the field is one of these values.
+             * @example [
+             *       "static",
+             *       "archive"
+             *     ]
+             */
+            in?: unknown[];
+            /**
+             * @description True when the field is none of these values.
+             * @example [
+             *       "realtime"
+             *     ]
+             */
+            notIn?: unknown[];
+            /**
+             * @description True when the field is (true) or is not (false) set and not null.
+             * @example true
+             */
+            exists?: boolean;
+            /**
+             * Format: double
+             * @description True when the numeric field is greater than this value.
+             * @example 0
+             */
+            greaterThan?: number;
+            /**
+             * Format: double
+             * @description True when the numeric field is less than this value.
+             * @example 1000
+             */
+            lessThan?: number;
+        };
+        /** @description Limits of one step run; the worker's defaults apply to absent values. */
+        StepResources: {
+            /**
+             * @description Memory limit of a script's address space. Go and builtin steps run inside the worker and are not held to it; the worker's container limit bounds them.
+             * @example 512
+             */
+            memoryMB?: number;
+            /**
+             * @description CPU time limit of a script. A Go or builtin step runs inside the worker, whose CPU time is not metered per step, so it is held to this as wall time and fails with `cpu-limit`.
+             * @example 120
+             */
+            cpuSeconds?: number;
+            /**
+             * @description Processes and threads a script may start.
+             * @example 16
+             */
+            processes?: number;
+            /**
+             * @description Total size of the step's output files.
+             * @example 1024
+             */
+            outputMB?: number;
+        };
+        /** @description A declared output of a script step. */
+        StepOutputSpec: {
+            /**
+             * @description Type of the output.
+             * @example file
+             */
+            type: components["schemas"]["ValueType"];
+            /**
+             * @description What the output holds.
+             * @example One GeoJSONSeq feature per record position.
+             */
+            description?: string;
+        };
+        /** @description One node of the flow's step graph. Its dependencies are the steps it references in `with`, `when` or `stopIf`, plus those named in `after`; the graph must be acyclic. A step runs as soon as every dependency has finished (succeeded or skipped), so independent steps run in parallel. A `finally` step runs once every other step has ended, whatever the outcome. */
+        FlowStep: {
+            /**
+             * @description Id, referenced by later steps.
+             * @example geometry
+             */
+            id: components["schemas"]["StepId"];
+            /**
+             * @description Label shown on the canvas.
+             * @example Record geometry
+             */
+            name?: string;
+            /**
+             * @description Kind of step.
+             * @example script
+             */
+            kind: components["schemas"]["StepKind"];
+            /**
+             * @description For `builtin` and `go`: a registered step type (`listStepTypes`). For `script`: a script name, optionally pinned as `<name>@<revision>`.
+             * @example content.geometry
+             */
+            uses: string;
+            /**
+             * @description Inputs. A value that is exactly one reference (`${...}`) keeps the referenced type; a string containing references is interpolated as text. References: `${distribution.<field>}` (`id`, `accessURL`, `standard`, `entity`, `nature`, `lifecycle`, `mediaType`; `entity` is the catalog's `standard.entity`, for SIRI the service VM, ET or SX, and empty when the distribution has none), `${dataset.id}`, `${params.<name>}`, `${run.id}`, `${run.force}`, `${run.mode}`, `${run.trigger}` and `${steps.<id>.outputs.<name>}`; in a `forEach` step also `${<as>}` and `${<as>.<key>}`, and an output of a `forEach` step is a list in entry order. In a `finally` step a reference to a step that did not succeed is null, and no input is required.
+             * @example {
+             *       "records": "${steps.fetch.outputs.records}",
+             *       "sources": "${params.sources}",
+             *       "service": "${distribution.entity}"
+             *     }
+             */
+            with?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Extra ordering dependencies without a data reference.
+             * @example [
+             *       "schema"
+             *     ]
+             */
+            after?: components["schemas"]["StepId"][];
+            /**
+             * @description Run the step once for every entry of a list. The step becomes one row per entry, each with its own attempts, retry policy and memo key; `${<as>}` is the entry in `with` and `when`. The step's outputs are lists in entry order. Not allowed on `finally` steps, and a `forEach` step has no nested `forEach`.
+             * @example {
+             *       "items": "${steps.discover.outputs.feeds}",
+             *       "as": "feed",
+             *       "maxParallel": 4,
+             *       "maxItems": 30
+             *     }
+             */
+            forEach?: components["schemas"]["ForEach"];
+            /**
+             * @description Run only when every condition holds; otherwise the step is `skipped`, its outputs are null, and steps depending on it still run (they may test the outputs with `exists`).
+             * @example [
+             *       {
+             *         "field": "distribution.nature",
+             *         "notIn": [
+             *           "realtime"
+             *         ]
+             *       }
+             *     ]
+             */
+            when?: components["schemas"]["Condition"][];
+            /**
+             * @description Evaluated after the step succeeded: when every condition holds, the run ends `succeeded` with every step not yet started `skipped` (fetch found no new source version). Ignored when the run is forced. Not allowed on `finally` steps.
+             * @example [
+             *       {
+             *         "field": "steps.fetch.outputs.changed",
+             *         "equals": false
+             *       }
+             *     ]
+             */
+            stopIf?: components["schemas"]["Condition"][];
+            /**
+             * @description Run after every other step has ended: after success, after a failure (once the running steps finished) and after `stopIf` ended the run, but not after a cancel. The step's job carries the run's `outcome`, and its references to steps that did not succeed are null. Other steps cannot depend on a `finally` step; `finally` steps may depend on each other. A `finally` step is never reused from another run. The writer of the flow's own slice (`catalog.enhancement`) must be a `finally` step, so a failed run is recorded in its slice.
+             * @default false
+             * @example true
+             */
+            finally: boolean;
+            /**
+             * @description Declared outputs, required for `script` steps; builtin and go steps declare theirs in the registry.
+             * @example {
+             *       "features": {
+             *         "type": "file"
+             *       },
+             *       "stats": {
+             *         "type": "object"
+             *       }
+             *     }
+             */
+            outputs?: {
+                [key: string]: components["schemas"]["StepOutputSpec"];
+            };
+            /**
+             * @description Retries of this step; absent means one attempt.
+             * @example {
+             *       "maxAttempts": 3,
+             *       "backoffSeconds": 30
+             *     }
+             */
+            retry?: components["schemas"]["RetryPolicy"];
+            /**
+             * @description Wall time of one attempt, from publishing the step job to its completion.
+             * @default 600
+             * @example 300
+             */
+            timeoutSeconds: number;
+            /**
+             * @description Limits of one attempt.
+             * @example {
+             *       "memoryMB": 512,
+             *       "cpuSeconds": 120
+             *     }
+             */
+            resources?: components["schemas"]["StepResources"];
+        };
+        /** @description Fan-out of one step over a list (format 1, ADR 0028). When the list resolves, the step gets one row per entry, in entry order: each has its own attempts and retry policy and a memo key made of the step's key, the entry's index and its value, so a retry reruns only the entries that failed or were not reached. The step fails when one entry exhausts its attempts; there is no partial status. An entry whose `when` is false is skipped and its outputs are null in the lists. A list longer than `maxItems` fails the step before any entry runs. */
+        ForEach: {
+            /**
+             * @description The list: exactly one reference to a list value (`${steps.<id>.outputs.<name>}` or `${params.<name>}`), resolved when the step becomes ready.
+             * @example ${steps.discover.outputs.feeds}
+             */
+            items: string;
+            /**
+             * @description Name of the entry in `with` and `when` of the step: `${<as>}`, `${<as>.<key>}` for a field of an object entry, and a condition `field` that starts with it. It may not be `distribution`, `dataset`, `params`, `run` or `steps`.
+             * @example feed
+             */
+            as: string;
+            /**
+             * @description Entries of this step active at once; the flow's `concurrency.steps` still caps all active step runs of the run.
+             * @default 4
+             * @example 4
+             */
+            maxParallel: number;
+            /**
+             * @description Longest list the step accepts; a longer one fails the step (`fatal`) without running an entry.
+             * @default 50
+             * @example 30
+             */
+            maxItems: number;
+        };
+        /** @description Queue this flow after a run of one of `flows` succeeded and was not stopped early. For a dataset flow the target is the run's dataset; for a catalog flow the catalog. A run of this flow already running is asked to run again once it ends. */
+        AfterRunTrigger: {
+            /**
+             * @description The flows whose runs trigger this one.
+             * @example [
+             *       "content",
+             *       "timeseries",
+             *       "gtfs",
+             *       "netex",
+             *       "gbfs",
+             *       "gtfs-rt",
+             *       "siri"
+             *     ]
+             */
+            flows: components["schemas"]["FlowName"][];
+        };
+        /** @description An event trigger of the flow; schedules live in bindings. */
+        FlowEventTrigger: {
+            /**
+             * @description Trigger after another flow's run.
+             * @example {
+             *       "flows": [
+             *         "timeseries"
+             *       ]
+             *     }
+             */
+            afterRun: components["schemas"]["AfterRunTrigger"];
+        };
+        /** @description The parsed flow YAML (format 1). Stored as written; the engine never rewrites the YAML, so the canvas can round-trip it byte for byte. */
+        FlowDefinition: {
+            /**
+             * @description Version of the flow format.
+             * @example 1
+             * @enum {integer}
+             */
+            format: 1;
+            /**
+             * @description The flow's name.
+             * @example content
+             */
+            name: components["schemas"]["FlowName"];
+            /**
+             * @description What the flow does.
+             * @example Crawl a content API endpoint, extract record geometry and schema, write the content slice.
+             */
+            description?: string;
+            /**
+             * @description What one run is for.
+             * @example distribution
+             */
+            target: components["schemas"]["FlowTarget"];
+            /**
+             * @description The enhancement slice the flow owns: the only slice its `catalog.enhancement` and `catalog.schema` steps may write (the `fetch` slice is written by the `fetch.*` steps themselves) and the one its `finally` writer records a failed run in. Absent, it is the flow's name, so a flow named after a pipeline owns that pipeline's slice and a fork of `content` owns none until it declares `slice: content`.
+             * @example content
+             * @enum {string}
+             */
+            slice?: "archive" | "content" | "gbfs" | "gtfs" | "gtfs-rt" | "netex" | "siri" | "timeseries";
+            /**
+             * @description Event triggers.
+             * @example [
+             *       {
+             *         "afterRun": {
+             *           "flows": [
+             *             "timeseries"
+             *           ]
+             *         }
+             *       }
+             *     ]
+             */
+            on?: components["schemas"]["FlowEventTrigger"][];
+            /**
+             * @description Concurrency caps.
+             * @example {
+             *       "runs": 4,
+             *       "steps": 4
+             *     }
+             */
+            concurrency?: components["schemas"]["FlowConcurrency"];
+            /**
+             * @description Declared params with types and defaults.
+             * @example {
+             *       "pageSize": {
+             *         "type": "integer",
+             *         "default": 200,
+             *         "description": "Records per content API page."
+             *       }
+             *     }
+             */
+            params?: {
+                [key: string]: components["schemas"]["ParamSpec"];
+            };
+            /**
+             * @description The step graph's nodes; their order in the file is free.
+             * @example [
+             *       {
+             *         "id": "probe",
+             *         "kind": "builtin",
+             *         "uses": "probe.http",
+             *         "with": {
+             *           "url": "${distribution.accessURL}"
+             *         }
+             *       }
+             *     ]
+             */
+            steps: components["schemas"]["FlowStep"][];
+            /**
+             * @description Where the canvas draws the nodes. The engine ignores it: it is stored with the revision, takes no part in what a run does, and a step id it names that the flow does not have is not an error.
+             * @example {
+             *       "nodes": {
+             *         "fetch": {
+             *           "x": 0,
+             *           "y": 0
+             *         },
+             *         "write": {
+             *           "x": 320,
+             *           "y": 0
+             *         }
+             *       },
+             *       "trigger": {
+             *         "x": -280,
+             *         "y": 0
+             *       }
+             *     }
+             */
+            layout?: components["schemas"]["FlowLayout"];
+        };
+        /** @description Node positions of the flow canvas, in canvas pixels, whole numbers. */
+        FlowLayout: {
+            /**
+             * @description Position of each step by step id.
+             * @example {
+             *       "fetch": {
+             *         "x": 0,
+             *         "y": 0
+             *       }
+             *     }
+             */
+            nodes?: {
+                [key: string]: components["schemas"]["FlowLayoutPosition"];
+            };
+            /**
+             * @description Position of the node that stands for the flow's triggers.
+             * @example {
+             *       "x": -280,
+             *       "y": 0
+             *     }
+             */
+            trigger?: components["schemas"]["FlowLayoutPosition"];
+        };
+        /** @description One position on the canvas. */
+        FlowLayoutPosition: {
+            /**
+             * @description Horizontal position.
+             * @example 320
+             */
+            x: number;
+            /**
+             * @description Vertical position.
+             * @example 0
+             */
+            y: number;
+        };
+        /** @description Caps on what one flow runs at once. */
+        FlowConcurrency: {
+            /**
+             * @description Runs of this flow active at the same time across all targets; more wait queued.
+             * @example 4
+             */
+            runs?: number;
+            /**
+             * @description Step runs active at the same time within one run.
+             * @default 4
+             * @example 4
+             */
+            steps: number;
+        };
+        /** @description A hint for editors, never applied by the engine: when the step is wired, map the input from the nearest upstream step that has an output of this name and the input's type. */
+        StepPortSuggest: {
+            /**
+             * @description Name of the upstream output to map from.
+             * @example snapshot
+             */
+            fromOutput: string;
+        };
+        /** @description A typed input or output of a registered step type. */
+        StepPort: {
+            /**
+             * @description Type of the value.
+             * @example file
+             */
+            type: components["schemas"]["ValueType"];
+            /**
+             * @description Whether the input must be given, or the output is always produced.
+             * @example true
+             */
+            required: boolean;
+            /**
+             * @description What it is, in plain language; may run to a few sentences.
+             * @example The features to turn into map tiles, one GeoJSON feature per line.
+             */
+            description?: string;
+            /**
+             * @description Short name shown to people instead of the identifier.
+             * @example Features
+             */
+            label?: string;
+            /**
+             * @description One line saying what the value is or what to put in it.
+             * @example The map features to publish, one per line.
+             */
+            help?: string;
+            /**
+             * @description Inputs only. A sample value written as it would be in a flow.
+             * @example ${distribution.accessURL}
+             */
+            example?: string;
+            /**
+             * @description Inputs only. True when the input is rarely needed, so editors show it folded under Optional. An input that is neither required nor optional is an ordinary choice that may be left out. Absent is false.
+             * @example true
+             */
+            optional?: boolean;
+            /**
+             * @description Inputs only. A reference the engine resolves when the flow does not give the input, so the input wires itself. It may only name the distribution, the dataset or the run's params (`${distribution.accessURL}`, `${params.sources}`); a registry that names anything else is rejected at load. An input with a default is never reported as missing.
+             * @example ${distribution.accessURL}
+             */
+            default?: string;
+            /** @description Inputs only. Wiring hint for editors, such as mapping `snapshot` from the fetch step upstream; the engine ignores it. */
+            suggest?: components["schemas"]["StepPortSuggest"];
+        };
+        /** @description A step type implemented in Go by the step workers. */
+        StepType: {
+            /**
+             * @description Name used in `uses`.
+             * @example geo.ingest
+             */
+            uses: string;
+            /**
+             * @description Short human name of the step type, shown instead of `uses`.
+             * @example Publish the map layer
+             */
+            title: string;
+            /**
+             * @description One line, in plain language, saying what the step does.
+             * @example Sends the map features to the tile server so they can be shown on the map.
+             */
+            summary: string;
+            /**
+             * @description Group editors list the step type under: `fetch` (Fetch), `read` (Read and convert), `query` (Query), `script` (Script), `layers` (Map layers), `write` (Write). Registered step types are never `script`; the group holds the flow's script steps.
+             * @example layers
+             * @enum {string}
+             */
+            category: "fetch" | "read" | "query" | "script" | "layers" | "write";
+            /**
+             * @description `builtin` or `go`.
+             * @example builtin
+             */
+            kind: components["schemas"]["StepKind"];
+            /**
+             * @description Pool whose workers run it.
+             * @example builtin
+             */
+            pool: components["schemas"]["StepPool"];
+            /**
+             * @description What it does and how it behaves, in plain language; may run to a paragraph.
+             * @example Sends the map features to the tile server as one new version of the layer and waits until it is ready.
+             */
+            description: string;
+            /**
+             * @description Inputs by name.
+             * @example {
+             *       "features": {
+             *         "type": "file",
+             *         "required": true,
+             *         "description": "GeoJSONSeq features."
+             *       }
+             *     }
+             */
+            inputs: {
+                [key: string]: components["schemas"]["StepPort"];
+            };
+            /**
+             * @description Outputs by name.
+             * @example {
+             *       "preview": {
+             *         "type": "object",
+             *         "required": true,
+             *         "description": "Tile URL template and layer names for the preview block."
+             *       }
+             *     }
+             */
+            outputs: {
+                [key: string]: components["schemas"]["StepPort"];
+            };
+            /**
+             * @description What the step holds; fixed in code, never granted by a flow.
+             * @example [
+             *       "network",
+             *       "geo-ingest"
+             *     ]
+             */
+            grants: ("network" | "catalog-write" | "projection-write" | "geo-ingest" | "snapshot-write" | "upstream-auth")[];
+            /**
+             * @description The step reads state outside the run that changes between runs (the catalog), so a retry runs it again instead of reusing the failed run's outputs: what follows then works on current data, not on what a queued retry read before the change that triggered a newer run. Absent is false.
+             * @example true
+             */
+            live?: boolean;
+            /**
+             * @description Behaviour in a dry run: `same` runs normally (pure or read-only steps: nothing is stored or written in either mode), `validate` runs but stores and writes nothing, and checks a payload against the target contract and returns it instead of writing, `skip` returns declared placeholder outputs. A type that stores or writes in a normal run is never `same`; the run mode is then part of its memoization key.
+             * @example validate
+             * @enum {string}
+             */
+            dryRun: "same" | "validate" | "skip";
+        };
+        /** @description Flow YAML to validate. */
+        FlowValidationRequest: {
+            /**
+             * @description The YAML text.
+             * @example format: 1
+             *     name: probe
+             *     target: distribution
+             *     steps: []
+             */
+            content: string;
+        };
+        /** @description One validation problem. */
+        ValidationProblem: {
+            /**
+             * @description Location in the document, as `steps[2].with.features`.
+             * @example steps[2].with.features
+             */
+            path: string;
+            /**
+             * @description Line in the YAML text, when known.
+             * @example 31
+             */
+            line?: number;
+            /**
+             * @description Column in the YAML text, when known.
+             * @example 17
+             */
+            column?: number;
+            /**
+             * @description What is wrong.
+             * @example steps.geometry.outputs.points is not an output of step geometry
+             */
+            message: string;
+        };
+        /** @description Result of validating flow YAML. */
+        FlowValidation: {
+            /**
+             * @description True when there is no problem.
+             * @example false
+             */
+            valid: boolean;
+            /**
+             * @description Every problem found.
+             * @example [
+             *       {
+             *         "path": "steps",
+             *         "message": "cycle: tiles -> write -> tiles"
+             *       }
+             *     ]
+             */
+            problems: components["schemas"]["ValidationProblem"][];
+            /**
+             * @description The parsed flow, when the YAML parses.
+             * @example {
+             *       "format": 1,
+             *       "name": "probe",
+             *       "target": "distribution",
+             *       "steps": [
+             *         {
+             *           "id": "probe",
+             *           "kind": "builtin",
+             *           "uses": "probe.http"
+             *         }
+             *       ]
+             *     }
+             */
+            definition?: components["schemas"]["FlowDefinition"];
+            /**
+             * @description The derived step graph, when the YAML parses and is acyclic.
+             * @example {
+             *       "edges": [
+             *         {
+             *           "from": "fetch",
+             *           "to": "geometry",
+             *           "via": "records"
+             *         }
+             *       ]
+             *     }
+             */
+            graph?: components["schemas"]["StepGraph"];
+        };
+        /** @description Edges derived from references and `after`; never stored in the YAML. */
+        StepGraph: {
+            /**
+             * @description Every dependency edge.
+             * @example [
+             *       {
+             *         "from": "fetch",
+             *         "to": "geometry",
+             *         "via": "records"
+             *       }
+             *     ]
+             */
+            edges: components["schemas"]["StepEdge"][];
+        };
+        /** @description One dependency of `to` on `from`. */
+        StepEdge: {
+            /**
+             * @description The upstream step.
+             * @example fetch
+             */
+            from: components["schemas"]["StepId"];
+            /**
+             * @description The downstream step.
+             * @example geometry
+             */
+            to: components["schemas"]["StepId"];
+            /**
+             * @description The output referenced, absent for an `after` or condition-only edge.
+             * @example records
+             */
+            via?: string;
+        };
+        /** @description A problem document listing validation problems. */
+        ValidationProblemDocument: {
+            /**
+             * Format: uri
+             * @description URI identifying the kind of problem.
+             * @example https://opendatahub.com/problems/invalid-flow
+             */
+            type: string;
+            /**
+             * @description Short summary.
+             * @example Invalid flow
+             */
+            title: string;
+            /**
+             * @description HTTP status code.
+             * @example 422
+             */
+            status: number;
+            /**
+             * @description What went wrong.
+             * @example 2 problems
+             */
+            detail?: string;
+            /**
+             * @description Every problem found.
+             * @example [
+             *       {
+             *         "path": "steps[3].uses",
+             *         "line": 28,
+             *         "message": "unknown step type geo.ingst"
+             *       }
+             *     ]
+             */
+            problems: components["schemas"]["ValidationProblem"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description A flow and the state of its revisions. */
+        Flow: {
+            /**
+             * @description Name.
+             * @example content
+             */
+            name: components["schemas"]["FlowName"];
+            /**
+             * @description From the active revision.
+             * @example Crawl a content API endpoint, extract record geometry and schema, write the content slice.
+             */
+            description?: string;
+            /**
+             * @description From the active revision.
+             * @example distribution
+             */
+            target: components["schemas"]["FlowTarget"];
+            /**
+             * @description The revision unpinned bindings run. Absent while the flow is inactive: no revision has been activated yet, or `deactivateFlow` cleared it. An inactive flow runs nothing for any binding, scheduled, after-run or manual.
+             * @example 7
+             */
+            activeRevision?: number;
+            /**
+             * @description The newest stored revision.
+             * @example 8
+             */
+            latestRevision: number;
+            /**
+             * @description Whether the engine is paused globally or at least one binding of the flow is.
+             * @example false
+             */
+            paused: boolean;
+            /**
+             * Format: date-time
+             * @description Last revision or activation.
+             * @example 2026-11-22T10:12:00Z
+             */
+            updatedAt: string;
+            /**
+             * @description Writer of the last revision or activation.
+             * @example alice
+             */
+            updatedBy: string;
+        };
+        /** @description A flow with its active revision, or its latest while none is active yet. */
+        FlowDetail: {
+            /**
+             * @description The flow.
+             * @example {
+             *       "name": "probe",
+             *       "target": "distribution",
+             *       "activeRevision": 2,
+             *       "latestRevision": 2,
+             *       "paused": false,
+             *       "updatedAt": "2026-11-22T10:12:00Z",
+             *       "updatedBy": "alice"
+             *     }
+             */
+            flow: components["schemas"]["Flow"];
+            /**
+             * @description The active revision in full; the latest revision while none is active.
+             * @example {
+             *       "flow": "probe",
+             *       "revision": 2,
+             *       "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
+             *       "content": "format: 1\nname: probe\n...",
+             *       "message": "Probe with HEAD first",
+             *       "author": "alice",
+             *       "writerKind": "human",
+             *       "createdAt": "2026-11-22T10:12:00Z",
+             *       "active": true
+             *     }
+             */
+            active: components["schemas"]["FlowRevision"];
+        };
+        /** @description A new revision of a flow. */
+        RevisionInput: {
+            /**
+             * @description The flow YAML, stored byte for byte.
+             * @example format: 1
+             *     name: probe
+             *     target: distribution
+             *     steps: []
+             */
+            content: string;
+            /**
+             * @description Why it changed, like a commit message.
+             * @example Probe with HEAD first
+             */
+            message: string;
+            /**
+             * @description The revision the edit started from; required when the flow exists.
+             * @example 1
+             */
+            baseRevision?: number;
+            /**
+             * @description Activate the new revision at once.
+             * @default false
+             * @example false
+             */
+            activate: boolean;
+        };
+        /** @description One revision without content. */
+        RevisionSummary: {
+            /**
+             * @description Revision number.
+             * @example 8
+             */
+            revision: number;
+            /**
+             * @description Checksum of the content.
+             * @example 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
+             */
+            sha256: components["schemas"]["Sha256"];
+            /**
+             * @description Why it changed.
+             * @example Skip tiles for realtime distributions
+             */
+            message: string;
+            /**
+             * @description Writer who stored it.
+             * @example alice
+             */
+            author: string;
+            /**
+             * @description Kind of the writer.
+             * @example human
+             */
+            writerKind: components["schemas"]["WriterKind"];
+            /**
+             * Format: date-time
+             * @description When it was stored.
+             * @example 2026-11-22T10:12:00Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether it is the active revision.
+             * @example false
+             */
+            active: boolean;
+            /**
+             * @description The revision it was edited from.
+             * @example 7
+             */
+            parentRevision?: number;
+        };
+        /** @description One page of revisions. */
+        RevisionPage: {
+            /**
+             * @description Revisions, newest first.
+             * @example [
+             *       {
+             *         "revision": 8,
+             *         "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+             *         "message": "Skip tiles for realtime distributions",
+             *         "author": "alice",
+             *         "writerKind": "human",
+             *         "createdAt": "2026-11-22T10:12:00Z",
+             *         "active": false
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["RevisionSummary"][];
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJyZXZpc2lvbiI6N30
+             */
+            nextCursor?: string;
+        };
+        /** @description One immutable revision of a flow. */
+        FlowRevision: {
+            /**
+             * @description The flow.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description Revision number.
+             * @example 8
+             */
+            revision: number;
+            /**
+             * @description Checksum of the YAML.
+             * @example 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
+             */
+            sha256: components["schemas"]["Sha256"];
+            /**
+             * @description The YAML as stored.
+             * @example format: 1
+             *     name: content
+             *     ...
+             */
+            content: string;
+            /**
+             * @description The parsed YAML.
+             * @example {
+             *       "format": 1,
+             *       "name": "probe",
+             *       "target": "distribution",
+             *       "steps": [
+             *         {
+             *           "id": "probe",
+             *           "kind": "builtin",
+             *           "uses": "probe.http"
+             *         }
+             *       ]
+             *     }
+             */
+            definition?: components["schemas"]["FlowDefinition"];
+            /**
+             * @description The derived step graph.
+             * @example {
+             *       "edges": [
+             *         {
+             *           "from": "fetch",
+             *           "to": "geometry",
+             *           "via": "records"
+             *         }
+             *       ]
+             *     }
+             */
+            graph?: components["schemas"]["StepGraph"];
+            /**
+             * @description Why it changed.
+             * @example Skip tiles for realtime distributions
+             */
+            message: string;
+            /**
+             * @description Writer who stored it, through the API, the backoffice or an import.
+             * @example alice
+             */
+            author: string;
+            /**
+             * @description Kind of the writer.
+             * @example human
+             */
+            writerKind: components["schemas"]["WriterKind"];
+            /**
+             * Format: date-time
+             * @description When it was stored.
+             * @example 2026-11-22T10:12:00Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether it is the active revision.
+             * @example false
+             */
+            active: boolean;
+            /**
+             * @description The revision it was edited from.
+             * @example 7
+             */
+            parentRevision?: number;
+        };
+        /** @description Difference between two revisions. */
+        RevisionDiff: {
+            /**
+             * @description The older revision.
+             * @example 7
+             */
+            from: number;
+            /**
+             * @description The newer revision.
+             * @example 8
+             */
+            to: number;
+            /**
+             * @description Unified diff of the content.
+             * @example --- content r7
+             *     +++ content r8
+             */
+            unified: string;
+        };
+        /** @description Which revision to activate and why. */
+        ActivateRequest: {
+            /**
+             * @description A stored revision.
+             * @example 6
+             */
+            revision: number;
+            /**
+             * @description Why; kept in the activation history.
+             * @example Roll back, r7 drops LineString tracks
+             */
+            message: string;
+            /**
+             * @description Flows only: activate although some enabled, unpinned binding of the flow would become invalid under the revision (see 422 `invalid-bindings`). Those bindings stay stored and show an error in `listDistributionFlows` until they are fixed. Ignored for scripts.
+             * @default false
+             * @example false
+             */
+            force: boolean;
+        };
+        /** @description Why a flow is deactivated. */
+        DeactivateRequest: {
+            /**
+             * @description Why; kept in the activation history.
+             * @example The source is being migrated; nothing should run until it is back
+             */
+            message: string;
+        };
+        /**
+         * @description Language of a script; the script worker's runtime image fixes its version and libraries.
+         * @example python
+         * @enum {string}
+         */
+        ScriptLanguage: "python";
+        /** @description A script and the state of its revisions. */
+        Script: {
+            /**
+             * @description Name.
+             * @example content.geometry
+             */
+            name: components["schemas"]["ScriptName"];
+            /**
+             * @description Language.
+             * @example python
+             */
+            language: components["schemas"]["ScriptLanguage"];
+            /**
+             * @description First line of the active revision's docstring.
+             * @example One GeoJSONSeq feature per content record position.
+             */
+            description?: string;
+            /**
+             * @description The revision a run uses when neither the step (`<script>@<revision>`) nor a binding (`scriptPins`) pins one; absent while no revision has been activated, and a run that needs it then fails at its start.
+             * @example 4
+             */
+            activeRevision?: number;
+            /**
+             * @description The newest stored revision.
+             * @example 4
+             */
+            latestRevision: number;
+            /**
+             * @description Flows whose active revision uses the script.
+             * @example [
+             *       "content"
+             *     ]
+             */
+            usedBy: components["schemas"]["FlowName"][];
+            /**
+             * Format: date-time
+             * @description Last revision or activation.
+             * @example 2026-11-22T09:30:00Z
+             */
+            updatedAt: string;
+            /**
+             * @description Writer of the last revision or activation.
+             * @example alice
+             */
+            updatedBy: string;
+        };
+        /** @description A script with its active revision. */
+        ScriptDetail: {
+            /**
+             * @description The script.
+             * @example {
+             *       "name": "content.geometry",
+             *       "language": "python",
+             *       "activeRevision": 4,
+             *       "latestRevision": 4,
+             *       "usedBy": [
+             *         "content"
+             *       ],
+             *       "updatedAt": "2026-11-22T09:30:00Z",
+             *       "updatedBy": "alice"
+             *     }
+             */
+            script: components["schemas"]["Script"];
+            /**
+             * @description The active revision in full.
+             * @example {
+             *       "script": "content.geometry",
+             *       "revision": 4,
+             *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+             *       "language": "python",
+             *       "content": "from opendatahub_flow import step\n...",
+             *       "message": "Round to six decimals",
+             *       "author": "alice",
+             *       "writerKind": "human",
+             *       "createdAt": "2026-11-22T09:30:00Z",
+             *       "active": true
+             *     }
+             */
+            active: components["schemas"]["ScriptRevision"];
+        };
+        /** @description A new revision of a script. */
+        ScriptRevisionInput: {
+            /**
+             * @description Language; must match the script's.
+             * @example python
+             */
+            language: components["schemas"]["ScriptLanguage"];
+            /**
+             * @description The source, stored byte for byte.
+             * @example from opendatahub_flow import step
+             *     ...
+             */
+            content: string;
+            /**
+             * @description Why it changed.
+             * @example Round to six decimals
+             */
+            message: string;
+            /**
+             * @description The revision the edit started from; required when the script exists.
+             * @example 3
+             */
+            baseRevision?: number;
+            /**
+             * @description Activate at once.
+             * @default false
+             * @example false
+             */
+            activate: boolean;
+        };
+        /** @description One immutable revision of a script. */
+        ScriptRevision: {
+            /**
+             * @description The script.
+             * @example content.geometry
+             */
+            script: components["schemas"]["ScriptName"];
+            /**
+             * @description Revision number.
+             * @example 4
+             */
+            revision: number;
+            /**
+             * @description Checksum of the source.
+             * @example a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7
+             */
+            sha256: components["schemas"]["Sha256"];
+            /**
+             * @description Language.
+             * @example python
+             */
+            language: components["schemas"]["ScriptLanguage"];
+            /**
+             * @description The source as stored.
+             * @example from opendatahub_flow import step
+             *     ...
+             */
+            content: string;
+            /**
+             * @description Why it changed.
+             * @example Round to six decimals
+             */
+            message: string;
+            /**
+             * @description Writer who stored it.
+             * @example alice
+             */
+            author: string;
+            /**
+             * @description Kind of the writer.
+             * @example human
+             */
+            writerKind: components["schemas"]["WriterKind"];
+            /**
+             * Format: date-time
+             * @description When it was stored.
+             * @example 2026-11-22T09:30:00Z
+             */
+            createdAt: string;
+            /**
+             * @description Whether it is the active revision.
+             * @example true
+             */
+            active: boolean;
+            /**
+             * @description The revision it was edited from.
+             * @example 3
+             */
+            parentRevision?: number;
+        };
+        /**
+         * @description `rule`: every distribution matching standard and nature (absent matches any); `dataset`: one dataset, for its distributions that match standard and nature (absent matches any) when the flow targets distributions, or for the dataset itself when it targets datasets; `distribution`: an override for one distribution; `all`: the binding of a dataset or catalog flow (every dataset, or the catalog). Specificity, most specific first: distribution, dataset, rule, all.
+         * @example rule
+         * @enum {string}
+         */
+        BindingScope: "rule" | "dataset" | "distribution" | "all";
+        /**
+         * @description Derived id: `rule.<flow>.<standard|any>.<nature|any>`, `dataset.<flow>.<dataset id>.<standard|any>.<nature|any>`, `distribution.<flow>.<distribution id>` or `all.<flow>`.
+         * @example rule.gtfs.gtfs.static
+         */
+        BindingId: string;
+        /** @description What a rule matches, or what a dataset binding narrows its dataset's distributions to; an absent field matches any. */
+        BindingMatch: {
+            /**
+             * @description Standard to match.
+             * @example gtfs
+             */
+            standard?: components["schemas"]["StandardName"];
+            /**
+             * @description Nature to match.
+             * @example static
+             */
+            nature?: components["schemas"]["Nature"];
+        };
+        /** @description A periodic trigger per target. */
+        BindingSchedule: {
+            /**
+             * @description Interval between scheduled runs for one target.
+             * @example 86400
+             */
+            everySeconds: number;
+        };
+        /** @description A binding. Resolution for a distribution: each flow matched by an enabled rule, dataset binding or override applies once; params merge flow defaults, then rules from least to most specific (none, nature, standard, both), then the bindings of the distribution's dataset in the same order, then the override; the schedule and the pinned revision are those of the most specific binding (override, dataset binding, rule), which also decides when the flow runs (a binding never inherits a schedule), and script pins merge per script like params. An override or dataset binding with `enabled: false` removes the flow from the distribution when it is the most specific one; one for a flow no rule matches adds it (a fork). For a flow that targets datasets, a dataset binding outranks `all` for its dataset and takes no match. */
+        BindingInput: {
+            /**
+             * @description Scope.
+             * @example distribution
+             */
+            scope: components["schemas"]["BindingScope"];
+            /**
+             * @description The flow bound.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description For `rule`, and for `dataset` of a flow that targets distributions.
+             * @example {
+             *       "standard": "opendatahub-content"
+             *     }
+             */
+            match?: components["schemas"]["BindingMatch"];
+            /**
+             * @description For `dataset`; must have a distribution in the catalog when created.
+             * @example museums
+             */
+            datasetId?: string;
+            /**
+             * @description For `distribution`; must exist in the catalog when created.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description Param overrides, validated against the flow's declared params.
+             * @example {
+             *       "sources": [
+             *         "GpsInfo",
+             *         "Geo",
+             *         "LatLon"
+             *       ]
+             *     }
+             */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Required. The interval at which the binding fires, or null for manual runs and after-run triggers only. A missing schedule is a validation problem.
+             * @example {
+             *       "everySeconds": 21600
+             *     }
+             */
+            schedule: components["schemas"]["BindingSchedule"] | null;
+            /**
+             * @description Run this flow revision instead of the active one.
+             * @example 6
+             */
+            pinnedRevision?: number;
+            /**
+             * @description Run these script revisions instead of the active ones, for the distributions this binding applies to: a canary of a script. A pin wins over the active revision and over a `<script>@<revision>` in the flow.
+             * @example {
+             *       "content.geometry": 5
+             *     }
+             */
+            scriptPins?: {
+                [key: string]: number;
+            };
+            /**
+             * @description A disabled binding is kept but does not apply.
+             * @default true
+             * @example true
+             */
+            enabled: boolean;
+            /**
+             * @description Required on replace; the version it was read at.
+             * @example 2
+             */
+            version?: number;
+        };
+        /** @description A stored binding with provenance, its pause and what the scheduler knows of it. */
+        Binding: {
+            /**
+             * @description Derived id.
+             * @example distribution.content.museums.pois
+             */
+            id: components["schemas"]["BindingId"];
+            /**
+             * @description Scope.
+             * @example distribution
+             */
+            scope: components["schemas"]["BindingScope"];
+            /**
+             * @description The flow bound.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description For `rule`, and for `dataset` of a flow that targets distributions.
+             * @example {
+             *       "standard": "opendatahub-content"
+             *     }
+             */
+            match?: components["schemas"]["BindingMatch"];
+            /**
+             * @description For `dataset`.
+             * @example museums
+             */
+            datasetId?: string;
+            /**
+             * @description For `distribution`.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description Param overrides.
+             * @example {
+             *       "sources": [
+             *         "GpsInfo",
+             *         "Geo",
+             *         "LatLon"
+             *       ]
+             *     }
+             */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description The interval at which the binding fires; null is manual runs and after-run triggers only.
+             * @example {
+             *       "everySeconds": 21600
+             *     }
+             */
+            schedule: components["schemas"]["BindingSchedule"] | null;
+            /**
+             * @description Pinned flow revision.
+             * @example 6
+             */
+            pinnedRevision?: number;
+            /**
+             * @description Pinned script revisions.
+             * @example {
+             *       "content.geometry": 5
+             *     }
+             */
+            scriptPins?: {
+                [key: string]: number;
+            };
+            /**
+             * @description Whether it applies.
+             * @example true
+             */
+            enabled: boolean;
+            /**
+             * @description True when the distribution of an override no longer exists in the catalog or is retired, or when the dataset of a dataset binding has no distribution that is not retired; an orphan binding is inert.
+             * @example false
+             */
+            orphan?: boolean;
+            /**
+             * @description Incremented on every change.
+             * @example 3
+             */
+            version: number;
+            /**
+             * @description Writer of the last change.
+             * @example alice
+             */
+            writtenBy: string;
+            /**
+             * @description Kind of that writer.
+             * @example human
+             */
+            writerKind: components["schemas"]["WriterKind"];
+            /**
+             * Format: date-time
+             * @description Time of the last change.
+             * @example 2026-11-22T08:00:00Z
+             */
+            writtenAt: string;
+            /**
+             * @description The pause of this binding (who, when, why), or null. The `global` pause is not shown here.
+             * @example null
+             */
+            paused?: components["schemas"]["Pause"] | null;
+            /**
+             * Format: date-time
+             * @description The earliest next scheduled tick among the targets whose schedule comes from this binding; absent for a binding without a schedule, or whose targets another binding wins. A paused binding still shows it: the tick queues nothing while held.
+             * @example 2026-11-23T08:00:00Z
+             */
+            nextRunAt?: string;
+            /**
+             * @description The latest run of a flow and target this binding contributed to, whatever started it.
+             * @example {
+             *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *       "status": "succeeded",
+             *       "finishedAt": "2026-11-22T08:00:41Z",
+             *       "target": "museums.pois"
+             *     }
+             */
+            lastRun?: components["schemas"]["BindingRun"];
+        };
+        /** @description The last run of a binding. */
+        BindingRun: {
+            /**
+             * @description Run id.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            id: components["schemas"]["JobId"];
+            /**
+             * @description Its status.
+             * @example succeeded
+             */
+            status: components["schemas"]["FlowRunStatus"];
+            /**
+             * Format: date-time
+             * @description When it ended; absent while it is queued or running.
+             * @example 2026-11-22T08:00:41Z
+             */
+            finishedAt?: string;
+            /**
+             * @description The distribution or dataset it ran for; absent for a catalog run.
+             * @example museums.pois
+             */
+            target?: string;
+        };
+        /** @description The distribution to create an override for. */
+        BindingOverrideInput: {
+            /**
+             * @description The distribution; it must exist in the catalog and be matched by the source binding.
+             * @example museums.pois
+             */
+            distributionId: string;
+        };
+        /** @description A new schedule for a binding. */
+        BindingScheduleInput: {
+            /**
+             * @description The schedule; null turns it off.
+             * @example {
+             *       "everySeconds": 3600
+             *     }
+             */
+            schedule: components["schemas"]["BindingSchedule"] | null;
+            /**
+             * @description The version it was read at.
+             * @example 3
+             */
+            version: number;
+        };
+        /** @description One change of a binding. */
+        BindingChange: {
+            /**
+             * Format: date-time
+             * @description When.
+             * @example 2026-11-22T12:00:00Z
+             */
+            at: string;
+            /**
+             * @description Who.
+             * @example bob
+             */
+            writer: string;
+            /**
+             * @description Kind of the writer.
+             * @example human
+             */
+            writerKind: components["schemas"]["WriterKind"];
+            /**
+             * @description What happened.
+             * @example schedule
+             * @enum {string}
+             */
+            action: "created" | "replaced" | "schedule" | "deleted" | "imported";
+            /**
+             * @description Changed fields before.
+             * @example {
+             *       "schedule": {
+             *         "everySeconds": 21600
+             *       }
+             *     }
+             */
+            before?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Changed fields after.
+             * @example {
+             *       "schedule": {
+             *         "everySeconds": 3600
+             *       }
+             *     }
+             */
+            after?: {
+                [key: string]: unknown;
+            };
+        };
+        /** @description A short reference to a run. */
+        RunRef: {
+            /**
+             * @description Run id.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            id: components["schemas"]["JobId"];
+            /**
+             * @description Its status.
+             * @example succeeded
+             */
+            status: components["schemas"]["FlowRunStatus"];
+            /**
+             * Format: date-time
+             * @description When it ended.
+             * @example 2026-11-22T12:00:41Z
+             */
+            finishedAt?: string;
+        };
+        /** @description One flow as it applies to a distribution after resolving its bindings. A pair that cannot run, for example because its merged params do not fit the flow, is listed with `error` and is inert: nothing is scheduled or queued for it. A manual run still starts. */
+        EffectiveFlow: {
+            /**
+             * @description The flow.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description The revision a run would use; absent when no revision can be resolved (see `error`).
+             * @example 6
+             */
+            revision?: number;
+            /**
+             * @description Whether the revision is pinned by a binding.
+             * @example true
+             */
+            pinned: boolean;
+            /**
+             * @description The revision of every script the flow revision names that a run started now would use: the binding's pin, else the step's `@revision`, else the active one. A script without any is missing here and listed in `error`.
+             * @example {
+             *       "content.geometry": 5
+             *     }
+             */
+            scriptRevisions?: {
+                [key: string]: number;
+            };
+            /**
+             * @description Fully merged params; empty when they could not be merged (see `error`).
+             * @example {
+             *       "pageSize": 200
+             *     }
+             */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Effective schedule; absent when off.
+             * @example {
+             *       "everySeconds": 21600
+             *     }
+             */
+            schedule?: components["schemas"]["BindingSchedule"];
+            /**
+             * @description Enabled bindings that contributed, least specific first.
+             * @example [
+             *       "rule.content.opendatahub-content.static"
+             *     ]
+             */
+            bindingIds: components["schemas"]["BindingId"][];
+            /**
+             * @description The most specific contributing binding (distribution override, then dataset binding, then rule), the one that decides schedule and pinned revision. Absent when none is enabled.
+             * @example rule.content.opendatahub-content.static
+             */
+            winningBindingId?: components["schemas"]["BindingId"];
+            /**
+             * @description The contributing bindings that are paused; any of them holds the run. Absent when none is.
+             * @example [
+             *       "rule.content.opendatahub-content.static"
+             *     ]
+             */
+            pausedBindingIds?: components["schemas"]["BindingId"][];
+            /**
+             * Format: date-time
+             * @description Next scheduled run.
+             * @example 2026-11-22T18:00:00Z
+             */
+            nextRunAt?: string;
+            /**
+             * @description The first pause holding it, when paused: `global`, else the most specific paused contributing binding.
+             * @example global
+             */
+            pausedBy?: components["schemas"]["PauseKey"];
+            /**
+             * @description True when the flow has no active revision (never activated, or deactivated), so nothing is scheduled, followed or run manually for it; `error` says so too. Absent otherwise.
+             * @example true
+             */
+            inactive?: boolean;
+            /**
+             * @description Why the pair is inert, for example params the active revision does not declare, or that the flow is inactive. Nothing is scheduled or queued for it while this is set.
+             * @example param pageSize is not declared by revision 8
+             */
+            error?: string;
+            /**
+             * @description The last run of this flow for the distribution.
+             * @example {
+             *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *       "status": "succeeded"
+             *     }
+             */
+            lastRun?: components["schemas"]["RunRef"];
+        };
+        /** @description What the engine does for one distribution. */
+        DistributionFlows: {
+            /**
+             * @description The distribution.
+             * @example museums.pois
+             */
+            distributionId: string;
+            /**
+             * @description Its standard, read from the catalog.
+             * @example opendatahub-content
+             */
+            standard: components["schemas"]["StandardName"];
+            /**
+             * @description Its nature, read from the catalog.
+             * @example static
+             */
+            nature: components["schemas"]["Nature"];
+            /**
+             * @description Its lifecycle, read from the catalog; retired distributions run nothing.
+             * @example supported
+             * @enum {string}
+             */
+            lifecycle: "beta" | "supported" | "deprecated" | "retired";
+            /**
+             * @description Resolved flows, ordered by name.
+             * @example [
+             *       {
+             *         "flow": "probe",
+             *         "revision": 2,
+             *         "pinned": false,
+             *         "params": {},
+             *         "bindingIds": [
+             *           "rule.probe.any.any"
+             *         ]
+             *       }
+             *     ]
+             */
+            flows: components["schemas"]["EffectiveFlow"][];
+        };
+        /** @description One page of distributions with the flows that apply to each. */
+        DistributionFlowsPage: {
+            /**
+             * @description Distributions ordered by id.
+             * @example [
+             *       {
+             *         "distributionId": "museums.pois",
+             *         "standard": "opendatahub-content",
+             *         "nature": "static",
+             *         "lifecycle": "supported",
+             *         "flows": [
+             *           {
+             *             "flow": "probe",
+             *             "pinned": false,
+             *             "params": {},
+             *             "bindingIds": [
+             *               "rule.probe.any.any"
+             *             ]
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["DistributionFlows"][];
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJpZCI6Im11c2V1bXMucG9pcyJ9
+             */
+            nextCursor?: string;
+        };
+        /**
+         * @description `global` or `binding:<binding id>`.
+         * @example binding:rule.content.opendatahub-content.static
+         */
+        PauseKey: string;
+        /** @description An active pause. */
+        Pause: {
+            /**
+             * @description Key.
+             * @example binding:rule.content.opendatahub-content.static
+             */
+            key: components["schemas"]["PauseKey"];
+            /**
+             * @description `global` holds every run; `binding` holds the runs the binding contributes to.
+             * @example binding
+             * @enum {string}
+             */
+            scope: "global" | "binding";
+            /**
+             * @description For `binding`.
+             * @example rule.content.opendatahub-content.static
+             */
+            bindingId?: components["schemas"]["BindingId"];
+            /**
+             * @description For `binding`, the flow it binds.
+             * @example content
+             */
+            flow?: components["schemas"]["FlowName"];
+            /**
+             * @description Why.
+             * @example Source migrating to a new host
+             */
+            reason?: string;
+            /**
+             * @description Who.
+             * @example bob
+             */
+            pausedBy: string;
+            /**
+             * Format: date-time
+             * @description Since when.
+             * @example 2026-11-22T11:00:00Z
+             */
+            pausedAt: string;
+        };
+        /** @description Why a scope is paused. */
+        PauseInput: {
+            /**
+             * @description Shown in the backoffice banner.
+             * @example Source migrating to a new host
+             */
+            reason?: string;
+        };
+        /** @description Bindings, and optionally the whole engine, to pause with one reason. */
+        PauseBatchInput: {
+            /**
+             * @description The bindings to pause.
+             * @example [
+             *       "rule.content.opendatahub-content.static"
+             *     ]
+             */
+            bindingIds?: components["schemas"]["BindingId"][];
+            /**
+             * @description Also pause the whole engine.
+             * @default false
+             * @example false
+             */
+            global: boolean;
+            /**
+             * @description Shown in the backoffice banner.
+             * @example Source migrating to a new host
+             */
+            reason?: string;
+        };
+        /** @description Bindings, and optionally the whole engine, to resume. */
+        ResumeBatchInput: {
+            /**
+             * @description The bindings to resume.
+             * @example [
+             *       "rule.content.opendatahub-content.static"
+             *     ]
+             */
+            bindingIds?: components["schemas"]["BindingId"][];
+            /**
+             * @description Also lift the global pause.
+             * @default false
+             * @example false
+             */
+            global: boolean;
+        };
+        /** @description Why an action was taken. */
+        ReasonInput: {
+            /**
+             * @description Free text, kept on the run.
+             * @example Upstream outage
+             */
+            reason?: string;
+        };
+        /**
+         * @description State of a flow run: `queued` until a step is published (or while a concurrency cap, a pause or a running run of the same flow and target holds it), `running` (including its `finally` steps), `succeeded` (including a run stopped early by `stopIf`), `failed` when a step, `finally` steps included, exhausted its attempts (retry, which starts a new run, or dismiss), `cancelled`.
+         * @example running
+         * @enum {string}
+         */
+        FlowRunStatus: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+        /**
+         * @description State of a step in a run: `pending` (dependencies not done), `queued` (job published), `running`, `waiting` (backoff before the next attempt), `succeeded` (also when its outputs were reused from another run), `failed`, `skipped` (condition false, the run stopped early, or not reached after a failure), `cancelled`.
+         * @example succeeded
+         * @enum {string}
+         */
+        StepStatus: "pending" | "queued" | "running" | "waiting" | "succeeded" | "failed" | "skipped" | "cancelled";
+        /**
+         * @description Why a run started: a binding's schedule, another flow's run (`on.afterRun`), a manual run, a retry of a failed or cancelled run, a test run.
          * @example schedule
+         * @enum {string}
          */
-        trigger?: components['schemas']['FlowRunTrigger']
+        FlowRunTrigger: "schedule" | "after-run" | "manual" | "retry" | "test";
         /**
-         * @description Filter on dismissal; absent lists both.
-         * @example false
+         * @description `dry-run`: builtin writers validate and return their payload instead of writing.
+         * @example normal
+         * @enum {string}
          */
-        dismissed?: boolean
+        RunMode: "normal" | "dry-run";
         /**
-         * @description Maximum number of items in one page.
-         * @example 50
+         * @description Class of a step failure. `exception`: the script or Go step raised; `retryable`: a transient failure (5xx, connection); `fatal`: retrying cannot help (4xx from the catalog, invalid input) and no further attempt is made; limits name the limit hit; `worker-lost`: no completion before the timeout; `invalid-output`: outputs missing or of the wrong type.
+         * @example exception
+         * @enum {string}
          */
-        limit?: components['parameters']['Limit']
+        StepErrorKind: "exception" | "retryable" | "fatal" | "timeout" | "memory-limit" | "cpu-limit" | "process-limit" | "output-limit" | "cancelled" | "worker-lost" | "invalid-output";
+        /** @description Why a step attempt failed. */
+        StepError: {
+            /**
+             * @description Class.
+             * @example exception
+             */
+            kind: components["schemas"]["StepErrorKind"];
+            /**
+             * @description One-line message.
+             * @example KeyError: 'Latitude'
+             */
+            message: string;
+            /**
+             * @description Script traceback or Go error chain, with script line numbers.
+             * @example Traceback (most recent call last):
+             *       File "content.geometry@5", line 48, in point_of
+             *     KeyError: 'Latitude'
+             */
+            traceback?: string;
+            /**
+             * @description Exit code or negative signal of the script process.
+             * @example -9
+             */
+            exitCode?: number;
+            /**
+             * @description The limit and its value, for limit kinds.
+             * @example memoryMB=512
+             */
+            limit?: string;
+        };
+        /** @description A named number a step reported (SDK counters, or worker measurements prefixed `worker.`). */
+        StepMetric: {
+            /**
+             * @description Metric name.
+             * @example geometry.source.gpsinfo
+             */
+            name: string;
+            /**
+             * Format: double
+             * @description Value at the end of the attempt.
+             * @example 513
+             */
+            value: number;
+            /**
+             * @description Unit, UCUM-style.
+             * @example {record}
+             */
+            unit?: string;
+            /**
+             * @description Low-cardinality attributes.
+             * @example {
+             *       "layer": "points"
+             *     }
+             */
+            attributes?: {
+                [key: string]: string;
+            };
+        };
+        /** @description Latest progress a step reported. */
+        StepProgress: {
+            /**
+             * @description Units done.
+             * @example 320
+             */
+            done: number;
+            /**
+             * @description Units expected, when known.
+             * @example 513
+             */
+            total?: number;
+            /**
+             * @description What the units are.
+             * @example records
+             */
+            message?: string;
+            /**
+             * Format: date-time
+             * @description When reported.
+             * @example 2026-11-22T12:00:04Z
+             */
+            at: string;
+        };
+        /** @description A `progress` event of the live log stream. */
+        StepProgressEvent: {
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description The entry of a `forEach` step the progress belongs to (zero-based); absent for any other step.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description The progress.
+             * @example {
+             *       "done": 320,
+             *       "total": 513,
+             *       "message": "records",
+             *       "at": "2026-11-22T12:00:04Z"
+             *     }
+             */
+            progress: components["schemas"]["StepProgress"];
+        };
+        /** @description Short state of one step in a run. */
+        StepRunSummary: {
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description Its state.
+             * @example succeeded
+             */
+            status: components["schemas"]["StepStatus"];
+            /**
+             * @description Attempts made; 0 for a step that never ran and for a reused step. For a `forEach` step, the most attempts any entry made.
+             * @example 1
+             */
+            attempts: number;
+            /**
+             * @description For a `forEach` step, how many entries it expanded to; absent for any other step.
+             * @example 12
+             */
+            items?: number;
+        };
+        /** @description One attempt of one step in a run, or the one row of a step whose outputs were reused. */
+        StepRun: {
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description Entry of a `forEach` step this row belongs to (zero-based position in the expanded list); absent for any other step, and for the one row of a `forEach` step that failed before it expanded.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description Kind.
+             * @example script
+             */
+            kind: components["schemas"]["StepKind"];
+            /**
+             * @description Step type or script name.
+             * @example content.geometry
+             */
+            uses: string;
+            /**
+             * @description Script revision run, for scripts.
+             * @example 4
+             */
+            scriptRevision?: number;
+            /**
+             * @description State.
+             * @example running
+             */
+            status: components["schemas"]["StepStatus"];
+            /**
+             * @description Why a step was skipped.
+             * @example condition
+             * @enum {string}
+             */
+            skipReason?: "condition" | "stopped" | "not-reached";
+            /**
+             * @description Current attempt; 0 for a step whose outputs were reused.
+             * @example 1
+             */
+            attempt: number;
+            /**
+             * @description Attempts allowed.
+             * @example 3
+             */
+            maxAttempts: number;
+            /**
+             * @description True for a step of the flow's `finally` phase, which runs after the main steps whatever their outcome.
+             * @example false
+             */
+            finally: boolean;
+            /**
+             * @description Error of the last failed attempt.
+             * @example {
+             *       "kind": "memory-limit",
+             *       "message": "killed by the memory limit",
+             *       "limit": "memoryMB=512"
+             *     }
+             */
+            error?: components["schemas"]["StepError"];
+            /**
+             * @description Span of the attempt, for the trace link.
+             * @example 53995c3f42cd8ad8
+             */
+            spanId?: string;
+            /**
+             * @description Metrics of the attempt.
+             * @example [
+             *       {
+             *         "name": "worker.peak_memory_bytes",
+             *         "value": 104857600,
+             *         "unit": "By"
+             *       }
+             *     ]
+             */
+            metrics?: components["schemas"]["StepMetric"][];
+            /**
+             * @description Latest progress of a running attempt.
+             * @example {
+             *       "done": 320,
+             *       "total": 513,
+             *       "message": "records",
+             *       "at": "2026-11-22T12:00:04Z"
+             *     }
+             */
+            progress?: components["schemas"]["StepProgress"];
+            /**
+             * Format: date-time
+             * @description When the attempt was published.
+             * @example 2026-11-22T12:00:03Z
+             */
+            queuedAt?: string;
+            /**
+             * Format: date-time
+             * @description When the worker started it.
+             * @example 2026-11-22T12:00:03Z
+             */
+            startedAt?: string;
+            /**
+             * Format: date-time
+             * @description When it ended.
+             * @example 2026-11-22T12:00:04Z
+             */
+            finishedAt?: string;
+            /**
+             * Format: date-time
+             * @description When a `waiting` step is published again.
+             * @example 2026-11-22T12:01:04Z
+             */
+            nextAttemptAt?: string;
+            /**
+             * @description Set when the step did not run because its memo key matched; its outputs are those of that attempt.
+             * @example {
+             *       "runId": "0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e",
+             *       "stepRunId": "0193a4b0-6000-7a10-8e21-3f4a5b6c7d90"
+             *     }
+             */
+            reusedFrom?: components["schemas"]["ReusedStep"];
+        };
+        /** @description The attempt whose recorded outputs a step reused. */
+        ReusedStep: {
+            /**
+             * @description The run that executed the step.
+             * @example 0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The attempt that produced the outputs.
+             * @example 0193a4b0-6000-7a10-8e21-3f4a5b6c7d90
+             */
+            stepRunId: components["schemas"]["StepRunId"];
+        };
+        /** @description One execution of a flow for a distribution, a dataset or the catalog. Its id is the `jobId` of every catalog write it makes. */
+        FlowRun: {
+            /**
+             * @description Run id.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            id: components["schemas"]["JobId"];
+            /**
+             * @description The flow.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description The flow revision run (for a draft, the revision it is based on).
+             * @example 7
+             */
+            revision: number;
+            /**
+             * @description True when a test run runs unstored content.
+             * @example false
+             */
+            draft?: boolean;
+            /**
+             * @description Target distribution.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description Target dataset.
+             * @example museums
+             */
+            datasetId?: string;
+            /**
+             * @description Why it started.
+             * @example schedule
+             */
+            trigger: components["schemas"]["FlowRunTrigger"];
+            /**
+             * @description For `after-run`, the run that triggered it.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            triggeredBy?: components["schemas"]["JobId"];
+            /**
+             * @description For `retry`, the run retried; for a test run, the run given as `reuseFrom`. Steps whose memo key matches a succeeded step of that run reuse its outputs.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            reuseFrom?: components["schemas"]["JobId"];
+            /**
+             * @description Steps that run although their memo key matches (`fromStep` and its descendants, or a test run's `rerunSteps`).
+             * @example [
+             *       "geometry",
+             *       "summary",
+             *       "tiles"
+             *     ]
+             */
+            rerunSteps?: components["schemas"]["StepId"][];
+            /**
+             * @description Whether writers write.
+             * @example normal
+             */
+            mode: components["schemas"]["RunMode"];
+            /**
+             * @description Writer who started a manual run, a retry or a test run.
+             * @example bob
+             */
+            requestedBy?: string;
+            /**
+             * @description Writer who asked to cancel.
+             * @example bob
+             */
+            cancelRequestedBy?: string;
+            /**
+             * @description State.
+             * @example succeeded
+             */
+            status: components["schemas"]["FlowRunStatus"];
+            /**
+             * @description The step whose `stopIf` ended the run early.
+             * @example fetch
+             */
+            stoppedAtStep?: components["schemas"]["StepId"];
+            /**
+             * @description The first step that failed.
+             * @example write
+             */
+            failedStep?: components["schemas"]["StepId"];
+            /**
+             * @description Error of the failed step.
+             * @example {
+             *       "kind": "retryable",
+             *       "message": "503 Service Unavailable"
+             *     }
+             */
+            error?: components["schemas"]["StepError"];
+            /**
+             * @description Whether a failed or cancelled run was dismissed.
+             * @example false
+             */
+            dismissed: boolean;
+            /**
+             * @description Who dismissed it.
+             * @example bob
+             */
+            dismissedBy?: string;
+            /**
+             * Format: date-time
+             * @description When.
+             * @example 2026-11-22T13:00:00Z
+             */
+            dismissedAt?: string;
+            /**
+             * @description Why.
+             * @example Upstream outage
+             */
+            dismissReason?: string;
+            /**
+             * @description Whether pauses and `stopIf` were overridden.
+             * @example false
+             */
+            force: boolean;
+            /**
+             * @description Effective params.
+             * @example {
+             *       "pageSize": 200
+             *     }
+             */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description W3C trace id of the run's trace in Tempo.
+             * @example 4bf92f3577b34da6a3ce929d0e0e4736
+             */
+            traceId: string;
+            /**
+             * Format: date-time
+             * @description When it was queued.
+             * @example 2026-11-22T12:00:00Z
+             */
+            queuedAt: string;
+            /**
+             * Format: date-time
+             * @description When the first step started.
+             * @example 2026-11-22T12:00:01Z
+             */
+            startedAt?: string;
+            /**
+             * Format: date-time
+             * @description When it ended.
+             * @example 2026-11-22T12:00:41Z
+             */
+            finishedAt?: string;
+            /**
+             * Format: date-time
+             * @description When the step outputs are released; a later retry or test run can reuse them until then.
+             * @example 2026-12-06T12:00:00Z
+             */
+            outputsExpireAt?: string;
+            /**
+             * @description Whether the step outputs are already released (the time passed or they were released early), so a retry runs those steps again instead of reusing them. Decided by the server; clients do not compare `outputsExpireAt` with their own clock.
+             * @example false
+             */
+            outputsExpired: boolean;
+            /**
+             * @description Every step of the flow in a topological order.
+             * @example [
+             *       {
+             *         "stepId": "fetch",
+             *         "status": "succeeded",
+             *         "attempts": 1
+             *       }
+             *     ]
+             */
+            steps: components["schemas"]["StepRunSummary"][];
+        };
+        /** @description A run with its step runs and step graph. */
+        FlowRunDetail: {
+            /**
+             * @description The run.
+             * @example {
+             *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *       "flow": "probe",
+             *       "revision": 2,
+             *       "distributionId": "museums.pois",
+             *       "trigger": "schedule",
+             *       "mode": "normal",
+             *       "status": "succeeded",
+             *       "dismissed": false,
+             *       "force": false,
+             *       "params": {},
+             *       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+             *       "queuedAt": "2026-11-22T12:00:00Z",
+             *       "outputsExpired": false,
+             *       "steps": []
+             *     }
+             */
+            run: components["schemas"]["FlowRun"];
+            /**
+             * @description The latest attempt of every step.
+             * @example [
+             *       {
+             *         "stepId": "probe",
+             *         "kind": "builtin",
+             *         "uses": "probe.http",
+             *         "status": "succeeded",
+             *         "attempt": 1,
+             *         "maxAttempts": 2,
+             *         "finally": false
+             *       }
+             *     ]
+             */
+            stepRuns: components["schemas"]["StepRun"][];
+            /**
+             * @description The run revision's step graph, for the read-only canvas.
+             * @example {
+             *       "edges": []
+             *     }
+             */
+            graph: components["schemas"]["StepGraph"];
+        };
+        /** @description One page of runs. */
+        FlowRunPage: {
+            /**
+             * @description Runs, newest first.
+             * @example [
+             *       {
+             *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *         "flow": "probe",
+             *         "revision": 2,
+             *         "distributionId": "museums.pois",
+             *         "trigger": "schedule",
+             *         "mode": "normal",
+             *         "status": "succeeded",
+             *         "dismissed": false,
+             *         "force": false,
+             *         "params": {},
+             *         "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+             *         "queuedAt": "2026-11-22T12:00:00Z",
+             *         "outputsExpired": false,
+             *         "steps": [
+             *           {
+             *             "stepId": "probe",
+             *             "status": "succeeded",
+             *             "attempts": 1
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["FlowRun"][];
+            /**
+             * @description Cursor of the next page; absent on the last page.
+             * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+             */
+            nextCursor?: string;
+        };
+        /** @description A manual run; the target must match the flow's `target`. */
+        FlowRunRequest: {
+            /**
+             * @description The flow.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description For distribution flows.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description For dataset flows.
+             * @example museums
+             */
+            datasetId?: string;
+            /**
+             * @description Param overrides for this run only.
+             * @example {
+             *       "pageSize": 50
+             *     }
+             */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Run despite a pause and ignore `stopIf`.
+             * @default false
+             * @example true
+             */
+            force: boolean;
+        };
+        /** @description A script revision or a draft source to use instead of the resolved revision; exactly one field. */
+        ScriptOverride: {
+            /**
+             * @description A stored revision.
+             * @example 5
+             */
+            revision?: number;
+            /**
+             * @description A draft source, not stored.
+             * @example from opendatahub_flow import step
+             *     ...
+             */
+            content?: string;
+        };
+        /** @description A test run. */
+        TestRunRequest: {
+            /**
+             * @description The flow.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description A stored revision; absent takes the active one.
+             * @example 8
+             */
+            revision?: number;
+            /**
+             * @description A draft flow YAML instead of a stored revision.
+             * @example format: 1
+             *     name: content
+             *     ...
+             */
+            content?: string;
+            /**
+             * @description Scripts to run instead of the resolved revisions.
+             * @example {
+             *       "content.geometry": {
+             *         "revision": 5
+             *       }
+             *     }
+             */
+            scripts?: {
+                [key: string]: components["schemas"]["ScriptOverride"];
+            };
+            /**
+             * @description Target distribution.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description Target dataset.
+             * @example museums
+             */
+            datasetId?: string;
+            /**
+             * @description Param overrides on top of the target's binding.
+             * @example {
+             *       "pageSize": 20
+             *     }
+             */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Run only this step and its upstream steps.
+             * @example geometry
+             */
+            untilStep?: components["schemas"]["StepId"];
+            /**
+             * @description A run of the same flow and target whose succeeded steps may be reused by memo key. A test run that writes may only reuse from the latest run of its flow and target.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            reuseFrom?: components["schemas"]["JobId"];
+            /**
+             * @description Steps that run even when their memo key matches; their descendants are not forced.
+             * @example [
+             *       "geometry"
+             *     ]
+             */
+            rerunSteps?: components["schemas"]["StepId"][];
+            /**
+             * @description When false, writers write; needs stored revisions only.
+             * @default true
+             * @example true
+             */
+            dryRun: boolean;
+        };
+        /** @description How to retry a run. */
+        RetryRequest: {
+            /**
+             * @description Run this step and everything downstream of it even where the memo key matches; absent, only steps without a matching succeeded step in the retried run execute.
+             * @example geometry
+             */
+            fromStep?: components["schemas"]["StepId"];
+            /**
+             * @description Retry despite a pause.
+             * @default false
+             * @example false
+             */
+            force: boolean;
+        };
+        /** @description A stored file output, as shown to people. */
+        FileRef: {
+            /**
+             * @description File name within the step's output.
+             * @example features.geojsonseq
+             */
+            name: string;
+            /**
+             * @description Bytes.
+             * @example 811042
+             */
+            size: number;
+            /**
+             * @description Checksum.
+             * @example 5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f
+             */
+            sha256: components["schemas"]["Sha256"];
+            /**
+             * @description Media type.
+             * @example application/geo+json-seq
+             */
+            mediaType: string;
+            /**
+             * @description Line count of a line-oriented file.
+             * @example 514
+             */
+            lines?: number;
+            /**
+             * @description Engine path returning the first lines (`getStepFile` with `sample`). Absent for callers below role `pipeline-operator`, for files that are not line-oriented and once the bytes were released.
+             * @example /orchestrator/flow-runs/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/steps/geometry/files/features?sample=20
+             */
+            sampleURL?: string;
+            /**
+             * @description True when the bytes were released; size and checksum remain.
+             * @example false
+             */
+            expired?: boolean;
+        };
+        /** @description A presigned link to a step file that a browser can open. */
+        FileDownload: {
+            /**
+             * Format: uri
+             * @description Presigned GET URL for the storage host the deployment publishes; it carries its own credentials.
+             * @example http://localhost:8000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq?X-Amz-Expires=900
+             */
+            url: string;
+            /**
+             * Format: date-time
+             * @description When the link stops working (15 minutes after it was issued).
+             * @example 2026-11-22T12:15:00Z
+             */
+            expiresAt: string;
+        };
+        /** @description One input or output value of a step, for inspection. */
+        StepValue: {
+            /**
+             * @description Type.
+             * @example object
+             */
+            type: components["schemas"]["ValueType"];
+            /**
+             * @description The value (absent for files); truncated values are cut JSON text.
+             * @example {
+             *       "GpsInfo": 513
+             *     }
+             */
+            value?: unknown;
+            /**
+             * @description True when the value exceeded 64 KiB and `value` is a prefix of its JSON as a string.
+             * @example false
+             */
+            truncated?: boolean;
+            /**
+             * @description For files.
+             * @example {
+             *       "name": "features.geojsonseq",
+             *       "size": 811042,
+             *       "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f",
+             *       "mediaType": "application/geo+json-seq"
+             *     }
+             */
+            file?: components["schemas"]["FileRef"];
+        };
+        /** @description Inputs and outputs of one step attempt. */
+        StepIO: {
+            /**
+             * @description The run.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description Entry of a `forEach` step the inputs and outputs belong to; absent for any other step.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description The attempt; 0 for a reused step, which made none (see `reusedFrom`).
+             * @example 1
+             */
+            attempt: number;
+            /**
+             * @description Resolved inputs by name.
+             * @example {
+             *       "sources": {
+             *         "type": "list",
+             *         "value": [
+             *           "GpsInfo",
+             *           "Geo",
+             *           "LatLon"
+             *         ]
+             *       }
+             *     }
+             */
+            inputs: {
+                [key: string]: components["schemas"]["StepValue"];
+            };
+            /**
+             * @description Outputs by name; empty before success.
+             * @example {
+             *       "stats": {
+             *         "type": "object",
+             *         "value": {
+             *           "GpsInfo": 513
+             *         }
+             *       }
+             *     }
+             */
+            outputs: {
+                [key: string]: components["schemas"]["StepValue"];
+            };
+            /**
+             * @description Set when the step reused the outputs of this earlier attempt.
+             * @example {
+             *       "runId": "0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e",
+             *       "stepRunId": "0193a4b0-6000-7a10-8e21-3f4a5b6c7d90"
+             *     }
+             */
+            reusedFrom?: components["schemas"]["ReusedStep"];
+        };
+        /** @description How one output differs between two runs. */
+        OutputChange: {
+            /**
+             * @description Output name.
+             * @example stats
+             */
+            name: string;
+            /**
+             * @description Kind of difference.
+             * @example changed
+             * @enum {string}
+             */
+            change: "same" | "changed" | "added" | "removed";
+            /**
+             * @description RFC 6902 JSON Patch from the other run's value to this one, for values (at most 200 operations).
+             * @example [
+             *       {
+             *         "op": "replace",
+             *         "path": "/none",
+             *         "value": 513
+             *       }
+             *     ]
+             */
+            patch?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * @description The other run's file, for files.
+             * @example {
+             *       "size": 811042,
+             *       "lines": 514,
+             *       "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f"
+             *     }
+             */
+            before?: components["schemas"]["FileSummary"];
+            /**
+             * @description This run's file, for files.
+             * @example {
+             *       "size": 0,
+             *       "lines": 0,
+             *       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+             *     }
+             */
+            after?: components["schemas"]["FileSummary"];
+        };
+        /** @description Size and checksum of a file. */
+        FileSummary: {
+            /**
+             * @description Bytes.
+             * @example 811042
+             */
+            size: number;
+            /**
+             * @description Lines, for line-oriented files.
+             * @example 514
+             */
+            lines?: number;
+            /**
+             * @description Checksum.
+             * @example 5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f
+             */
+            sha256: components["schemas"]["Sha256"];
+        };
+        /** @description One step compared between two runs. */
+        StepComparison: {
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description Its state in this run.
+             * @example failed
+             */
+            status?: components["schemas"]["StepStatus"];
+            /**
+             * @description Its state in the other run.
+             * @example succeeded
+             */
+            againstStatus?: components["schemas"]["StepStatus"];
+            /**
+             * @description Output differences.
+             * @example [
+             *       {
+             *         "name": "stats",
+             *         "change": "same"
+             *       }
+             *     ]
+             */
+            outputs: components["schemas"]["OutputChange"][];
+        };
+        /** @description Step outputs of a run compared with another run. */
+        RunComparison: {
+            /**
+             * @description This run.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The other run.
+             * @example 0193a3f0-1111-7aaa-8bbb-0c1d2e3f4a5b
+             */
+            againstRunId: components["schemas"]["JobId"];
+            /**
+             * @description Every step present in either run, topological order.
+             * @example [
+             *       {
+             *         "stepId": "fetch",
+             *         "status": "succeeded",
+             *         "againstStatus": "succeeded",
+             *         "outputs": [
+             *           {
+             *             "name": "count",
+             *             "change": "same"
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            steps: components["schemas"]["StepComparison"][];
+        };
         /**
-         * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-         * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
-         */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of runs, newest first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *           "flow": "content",
-           *           "revision": 7,
-           *           "distributionId": "museums.pois",
-           *           "trigger": "schedule",
-           *           "mode": "normal",
-           *           "status": "failed",
-           *           "dismissed": false,
-           *           "force": false,
-           *           "params": {
-           *             "pageSize": 200,
-           *             "sources": [
-           *               "GpsInfo",
-           *               "Geo",
-           *               "LatLon"
-           *             ]
-           *           },
-           *           "failedStep": "write",
-           *           "error": {
-           *             "kind": "retryable",
-           *             "message": "PUT http://metadata-api:8080/v1/distributions/museums.pois/enhancements/content: 503 Service Unavailable"
-           *           },
-           *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-           *           "queuedAt": "2026-11-22T12:00:00Z",
-           *           "outputsExpired": false,
-           *           "startedAt": "2026-11-22T12:00:01Z",
-           *           "finishedAt": "2026-11-22T12:03:10Z",
-           *           "steps": [
-           *             {
-           *               "stepId": "fetch",
-           *               "status": "succeeded",
-           *               "attempts": 1
-           *             },
-           *             {
-           *               "stepId": "write",
-           *               "status": "failed",
-           *               "attempts": 3
-           *             }
-           *           ]
-           *         }
-           *       ],
-           *       "nextCursor": "eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9"
-           *     }
-           */
-          'application/json': components['schemas']['FlowRunPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  createFlowRun: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description The flow, its target and optional overrides. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "flow": "content",
-         *       "distributionId": "museums.pois",
-         *       "params": {
-         *         "pageSize": 50
-         *       },
-         *       "force": true
-         *     }
-         */
-        'application/json': components['schemas']['FlowRunRequest']
-      }
-    }
-    responses: {
-      /** @description The run is queued. */
-      202: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44",
-           *       "flow": "content",
-           *       "revision": 7,
-           *       "distributionId": "museums.pois",
-           *       "trigger": "manual",
-           *       "mode": "normal",
-           *       "requestedBy": "bob",
-           *       "status": "queued",
-           *       "dismissed": false,
-           *       "force": true,
-           *       "params": {
-           *         "pageSize": 50,
-           *         "sources": [
-           *           "GpsInfo",
-           *           "Geo",
-           *           "LatLon"
-           *         ]
-           *       },
-           *       "traceId": "0af7651916cd43dd8448eb211c80319c",
-           *       "queuedAt": "2026-11-22T12:05:00Z",
-           *       "outputsExpired": false,
-           *       "steps": [
-           *         {
-           *           "stepId": "fetch",
-           *           "status": "pending",
-           *           "attempts": 0
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['FlowRun']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['RunConflict']
-      422: components['responses']['Invalid']
-    }
-  }
-  createTestRun: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description What to run, against what, and whether to write. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "flow": "content",
-         *       "distributionId": "museums.pois",
-         *       "scripts": {
-         *         "content.geometry": {
-         *           "content": "from opendatahub_flow import step\n..."
-         *         }
-         *       },
-         *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-         *       "untilStep": "geometry",
-         *       "dryRun": true
-         *     }
-         */
-        'application/json': components['schemas']['TestRunRequest']
-      }
-    }
-    responses: {
-      /** @description The test run is queued. */
-      202: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "0193a4d0-3a10-7e21-9b11-2c4d6e8f0a12",
-           *       "flow": "content",
-           *       "revision": 7,
-           *       "distributionId": "museums.pois",
-           *       "trigger": "test",
-           *       "mode": "dry-run",
-           *       "requestedBy": "alice",
-           *       "status": "queued",
-           *       "dismissed": false,
-           *       "force": true,
-           *       "params": {
-           *         "pageSize": 200,
-           *         "sources": [
-           *           "Geo",
-           *           "GpsInfo",
-           *           "LatLon"
-           *         ]
-           *       },
-           *       "draft": true,
-           *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *       "traceId": "5c1f7e9a2b4d6f8a0c2e4b6d8f0a1c3e",
-           *       "queuedAt": "2026-11-22T12:10:00Z",
-           *       "outputsExpired": false,
-           *       "steps": [
-           *         {
-           *           "stepId": "fetch",
-           *           "status": "pending",
-           *           "attempts": 0
-           *         },
-           *         {
-           *           "stepId": "geometry",
-           *           "status": "pending",
-           *           "attempts": 0
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['FlowRun']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['RunConflict']
-      422: components['responses']['Invalid']
-    }
-  }
-  getFlowRun: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The run. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "run": {
-           *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *         "flow": "content",
-           *         "revision": 7,
-           *         "distributionId": "museums.pois",
-           *         "trigger": "schedule",
-           *         "mode": "normal",
-           *         "status": "running",
-           *         "dismissed": false,
-           *         "force": false,
-           *         "params": {
-           *           "pageSize": 200,
-           *           "sources": [
-           *             "GpsInfo",
-           *             "Geo",
-           *             "LatLon"
-           *           ]
-           *         },
-           *         "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-           *         "queuedAt": "2026-11-22T12:00:00Z",
-           *         "outputsExpired": false,
-           *         "startedAt": "2026-11-22T12:00:01Z",
-           *         "outputsExpireAt": "2026-12-06T12:00:00Z",
-           *         "steps": [
-           *           {
-           *             "stepId": "fetch",
-           *             "status": "succeeded",
-           *             "attempts": 0
-           *           },
-           *           {
-           *             "stepId": "geometry",
-           *             "status": "running",
-           *             "attempts": 1
-           *           }
-           *         ]
-           *       },
-           *       "stepRuns": [
-           *         {
-           *           "stepId": "fetch",
-           *           "kind": "builtin",
-           *           "uses": "fetch.crawl",
-           *           "status": "succeeded",
-           *           "attempt": 0,
-           *           "maxAttempts": 3,
-           *           "finally": false,
-           *           "reusedFrom": {
-           *             "runId": "0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e",
-           *             "stepRunId": "0193a4b0-6000-7a10-8e21-3f4a5b6c7d90"
-           *           },
-           *           "finishedAt": "2026-11-22T12:00:01Z"
-           *         },
-           *         {
-           *           "stepId": "geometry",
-           *           "kind": "script",
-           *           "uses": "content.geometry",
-           *           "scriptRevision": 4,
-           *           "status": "running",
-           *           "attempt": 1,
-           *           "maxAttempts": 1,
-           *           "finally": false,
-           *           "spanId": "53995c3f42cd8ad8",
-           *           "startedAt": "2026-11-22T12:00:03Z",
-           *           "progress": {
-           *             "done": 320,
-           *             "total": 513,
-           *             "message": "records",
-           *             "at": "2026-11-22T12:00:04Z"
-           *           }
-           *         }
-           *       ],
-           *       "graph": {
-           *         "edges": [
-           *           {
-           *             "from": "fetch",
-           *             "to": "geometry",
-           *             "via": "records"
-           *           }
-           *         ]
-           *       }
-           *     }
-           */
-          'application/json': components['schemas']['FlowRunDetail']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  retryFlowRun: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    /** @description Where to restart from. */
-    requestBody?: {
-      content: {
-        /**
-         * @example {
-         *       "fromStep": "geometry"
-         *     }
-         */
-        'application/json': components['schemas']['RetryRequest']
-      }
-    }
-    responses: {
-      /** @description The new run is queued. */
-      202: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "0193a4e1-0a20-7c11-9d31-4e5f6a7b8c9d",
-           *       "flow": "content",
-           *       "revision": 7,
-           *       "distributionId": "museums.pois",
-           *       "trigger": "retry",
-           *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *       "rerunSteps": [
-           *         "geometry",
-           *         "summary",
-           *         "tiles"
-           *       ],
-           *       "mode": "normal",
-           *       "requestedBy": "bob",
-           *       "status": "queued",
-           *       "dismissed": false,
-           *       "force": false,
-           *       "params": {
-           *         "pageSize": 200,
-           *         "sources": [
-           *           "GpsInfo",
-           *           "Geo",
-           *           "LatLon"
-           *         ]
-           *       },
-           *       "traceId": "7e3b9a1c5d2f4e6a8b0c1d3e5f7a9b2c",
-           *       "queuedAt": "2026-11-22T12:20:00Z",
-           *       "outputsExpired": false,
-           *       "steps": [
-           *         {
-           *           "stepId": "fetch",
-           *           "status": "pending",
-           *           "attempts": 0
-           *         },
-           *         {
-           *           "stepId": "geometry",
-           *           "status": "pending",
-           *           "attempts": 0
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['FlowRun']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['RunConflict']
-    }
-  }
-  cancelFlowRun: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    /** @description Why. */
-    requestBody?: {
-      content: {
-        /**
-         * @example {
-         *       "reason": "Source answers with an outage page"
-         *     }
-         */
-        'application/json': components['schemas']['ReasonInput']
-      }
-    }
-    responses: {
-      /** @description Cancelling; the run turns `cancelled` once the workers confirm or time out. */
-      202: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *       "flow": "content",
-           *       "revision": 7,
-           *       "distributionId": "museums.pois",
-           *       "trigger": "schedule",
-           *       "mode": "normal",
-           *       "status": "running",
-           *       "cancelRequestedBy": "bob",
-           *       "dismissed": false,
-           *       "force": false,
-           *       "params": {},
-           *       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-           *       "queuedAt": "2026-11-22T12:00:00Z",
-           *       "outputsExpired": false,
-           *       "steps": []
-           *     }
-           */
-          'application/json': components['schemas']['FlowRun']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  dismissFlowRun: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    /** @description Why. */
-    requestBody?: {
-      content: {
-        /**
-         * @example {
-         *       "reason": "Upstream outage, fixed by the next scheduled run"
-         *     }
-         */
-        'application/json': components['schemas']['ReasonInput']
-      }
-    }
-    responses: {
-      /** @description The dismissed run. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *       "flow": "content",
-           *       "revision": 7,
-           *       "distributionId": "museums.pois",
-           *       "trigger": "schedule",
-           *       "mode": "normal",
-           *       "status": "failed",
-           *       "dismissed": true,
-           *       "dismissedBy": "bob",
-           *       "dismissedAt": "2026-11-22T13:00:00Z",
-           *       "dismissReason": "Upstream outage, fixed by the next scheduled run",
-           *       "force": false,
-           *       "params": {},
-           *       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-           *       "queuedAt": "2026-11-22T12:00:00Z",
-           *       "outputsExpired": false,
-           *       "steps": []
-           *     }
-           */
-          'application/json': components['schemas']['FlowRun']
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      409: components['responses']['Conflict']
-    }
-  }
-  compareFlowRun: {
-    parameters: {
-      query?: {
-        /**
-         * @description The run to compare with; absent takes the last succeeded run of the same flow and target.
-         * @example 0193a3f0-1111-7aaa-8bbb-0c1d2e3f4a5b
-         */
-        against?: components['schemas']['JobId']
-      }
-      header?: never
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The comparison. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *       "againstRunId": "0193a3f0-1111-7aaa-8bbb-0c1d2e3f4a5b",
-           *       "steps": [
-           *         {
-           *           "stepId": "geometry",
-           *           "status": "failed",
-           *           "againstStatus": "succeeded",
-           *           "outputs": [
-           *             {
-           *               "name": "stats",
-           *               "change": "changed",
-           *               "patch": [
-           *                 {
-           *                   "op": "replace",
-           *                   "path": "/none",
-           *                   "value": 513
-           *                 }
-           *               ]
-           *             },
-           *             {
-           *               "name": "features",
-           *               "change": "changed",
-           *               "before": {
-           *                 "size": 811042,
-           *                 "lines": 514,
-           *                 "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f"
-           *               },
-           *               "after": {
-           *                 "size": 0,
-           *                 "lines": 0,
-           *                 "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-           *               }
-           *             }
-           *           ]
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['RunComparison']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  getStepIO: {
-    parameters: {
-      query?: {
-        /**
-         * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
-         * @example 2
-         */
-        item?: components['parameters']['ItemQuery']
-        /**
-         * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
-         * @example 1
-         */
-        attempt?: components['parameters']['AttemptQuery']
-      }
-      header?: never
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-        /**
-         * @description Id of the step within the flow.
-         * @example geometry
-         */
-        stepId: components['parameters']['StepIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The step's inputs and outputs. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *       "stepId": "geometry",
-           *       "attempt": 1,
-           *       "inputs": {
-           *         "records": {
-           *           "type": "file",
-           *           "file": {
-           *             "name": "records.ndjson",
-           *             "size": 7461120,
-           *             "sha256": "2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d",
-           *             "mediaType": "application/x-ndjson",
-           *             "lines": 513,
-           *             "sampleURL": "/orchestrator/flow-runs/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/steps/fetch/files/records?sample=20"
-           *           }
-           *         },
-           *         "sources": {
-           *           "type": "list",
-           *           "value": [
-           *             "GpsInfo",
-           *             "Geo",
-           *             "LatLon"
-           *           ]
-           *         }
-           *       },
-           *       "outputs": {
-           *         "stats": {
-           *           "type": "object",
-           *           "value": {
-           *             "GpsInfo": 513,
-           *             "Geo": 0,
-           *             "none": 0
-           *           }
-           *         },
-           *         "features": {
-           *           "type": "file",
-           *           "file": {
-           *             "name": "features.geojsonseq",
-           *             "size": 811042,
-           *             "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f",
-           *             "mediaType": "application/geo+json-seq",
-           *             "lines": 514,
-           *             "sampleURL": "/orchestrator/flow-runs/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/steps/geometry/files/features?sample=20"
-           *           }
-           *         }
-           *       }
-           *     }
-           */
-          'application/json': components['schemas']['StepIO']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  getStepFile: {
-    parameters: {
-      query?: {
-        /**
-         * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
-         * @example 2
-         */
-        item?: components['parameters']['ItemQuery']
-        /**
-         * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
-         * @example 1
-         */
-        attempt?: components['parameters']['AttemptQuery']
-        /**
-         * @description Which file to take when an output and an input have the same name: `input`, `output`. Absent takes the output and falls back to the input; with a value the file must be on that side or the answer is 404.
-         * @example input
-         */
-        side?: 'input' | 'output'
-        /**
-         * @description Return this many leading lines inline instead of redirecting.
-         * @example 20
-         */
-        sample?: number
-        /**
-         * @description Set to `false` to receive the presigned download URL as JSON instead of a redirect. Ignored with `sample`.
-         * @example false
-         */
-        redirect?: boolean
-      }
-      header?: never
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-        /**
-         * @description Id of the step within the flow.
-         * @example geometry
-         */
-        stepId: components['parameters']['StepIdPath']
-        /**
-         * @description Name of a file output of the step (or of a file input, which is an upstream output).
-         * @example features
-         */
-        output: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The first lines of the file, or with `redirect=false` the download link. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /** @example {"type":"Feature","geometry":{"type":"Point","coordinates":[11.354,46.498]},"properties":{"layer":"points"}} */
-          'text/plain': string
-          /**
-           * @example {
-           *       "url": "http://localhost:8000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq?X-Amz-Expires=900",
-           *       "expiresAt": "2026-11-22T12:15:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['FileDownload']
-        }
-      }
-      /** @description Redirect to the presigned download URL. */
-      302: {
-        headers: {
-          /**
-           * @description Presigned URL valid for 15 minutes.
-           * @example http://localhost:8000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq?X-Amz-Expires=900
-           */
-          Location?: string
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-      410: components['responses']['Expired']
-    }
-  }
-  getStepLogs: {
-    parameters: {
-      query?: {
-        /**
-         * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
-         * @example 2
-         */
-        item?: components['parameters']['ItemQuery']
-        /**
-         * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
-         * @example 1
-         */
-        attempt?: components['parameters']['AttemptQuery']
-        /**
-         * @description Minimum level of the log entries returned.
+         * @description Level of a log entry.
          * @example warn
+         * @enum {string}
          */
-        level?: components['parameters']['LevelQuery']
+        LogLevel: "debug" | "info" | "warn" | "error";
         /**
-         * @description Only log entries with a `seq` greater than this.
-         * @example 40
+         * @description Who wrote a log entry: `script` (SDK records, or plain stdout/stderr lines as `info`/`warn`), `worker` (the step or script worker about the attempt: limits, sandbox, uploads), `engine` (scheduling, retries, cancel).
+         * @example script
+         * @enum {string}
          */
-        after?: components['parameters']['AfterSeq']
+        LogSource: "script" | "worker" | "engine";
+        /** @description One stored log entry of a run. */
+        LogEntry: {
+            /**
+             * @description Increasing per run; the SSE event id.
+             * @example 41
+             */
+            seq: number;
+            /**
+             * Format: date-time
+             * @description When it was written.
+             * @example 2026-11-22T12:00:03.512Z
+             */
+            at: string;
+            /**
+             * @description The run.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The step; absent for run-level engine entries.
+             * @example geometry
+             */
+            stepId?: components["schemas"]["StepId"];
+            /**
+             * @description Entry of a `forEach` step the entry was written by; absent for any other step.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description The attempt.
+             * @example 1
+             */
+            attempt?: number;
+            /**
+             * @description Level.
+             * @example warn
+             */
+            level: components["schemas"]["LogLevel"];
+            /**
+             * @description Writer.
+             * @example script
+             */
+            source: components["schemas"]["LogSource"];
+            /**
+             * @description Message, after masking.
+             * @example record has no position
+             */
+            message: string;
+            /**
+             * @description Structured fields, after masking.
+             * @example {
+             *       "record": "smgpoi12345"
+             *     }
+             */
+            fields?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Trace of the run.
+             * @example 4bf92f3577b34da6a3ce929d0e0e4736
+             */
+            traceId?: string;
+            /**
+             * @description Span active when written (a script span or the step span).
+             * @example 53995c3f42cd8ad8
+             */
+            spanId?: string;
+            /**
+             * @description The run's distribution; set in search results.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description The run's flow; set in search results.
+             * @example content
+             */
+            flow?: components["schemas"]["FlowName"];
+        };
+        /** @description One page of a step's log entries. */
+        LogPage: {
+            /**
+             * @description Entries, oldest first.
+             * @example [
+             *       {
+             *         "seq": 41,
+             *         "at": "2026-11-22T12:00:03.512Z",
+             *         "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *         "level": "warn",
+             *         "source": "script",
+             *         "message": "record has no position"
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["LogEntry"][];
+            /**
+             * @description Pass as `after` for the next page; absent when no more entries are stored yet.
+             * @example 41
+             */
+            nextAfter?: number;
+        };
+        /** @description One page of log search results. */
+        LogSearchPage: {
+            /**
+             * @description Entries, newest first.
+             * @example [
+             *       {
+             *         "seq": 41,
+             *         "at": "2026-11-22T12:00:03.512Z",
+             *         "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *         "level": "warn",
+             *         "source": "script",
+             *         "message": "record has no position"
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["LogEntry"][];
+            /**
+             * @description Cursor of the next page.
+             * @example eyJhdCI6IjIwMjYtMTEtMjJUMTI6MDA6MDMuNTEyWiIsInNlcSI6NDF9
+             */
+            nextCursor?: string;
+        };
+        /** @description One flow in a bundle. */
+        BundleFlow: {
+            /**
+             * @description Name.
+             * @example probe
+             */
+            name: components["schemas"]["FlowName"];
+            /**
+             * @description Exported revision; ignored on import.
+             * @example 2
+             */
+            revision?: number;
+            /**
+             * @description The YAML.
+             * @example format: 1
+             *     name: probe
+             *     ...
+             */
+            content: string;
+        };
+        /** @description One script in a bundle. */
+        BundleScript: {
+            /**
+             * @description Name.
+             * @example content.geometry
+             */
+            name: components["schemas"]["ScriptName"];
+            /**
+             * @description Language.
+             * @example python
+             */
+            language: components["schemas"]["ScriptLanguage"];
+            /**
+             * @description Exported revision; ignored on import.
+             * @example 4
+             */
+            revision?: number;
+            /**
+             * @description The source.
+             * @example from opendatahub_flow import step
+             *     ...
+             */
+            content: string;
+        };
+        /** @description Flows, scripts and bindings, for export and import. */
+        EngineBundle: {
+            /**
+             * @description Version of the bundle format.
+             * @example 1
+             * @enum {integer}
+             */
+            format: 1;
+            /**
+             * Format: date-time
+             * @description When exported.
+             * @example 2026-11-22T13:00:00Z
+             */
+            exportedAt?: string;
+            /**
+             * @description Flows.
+             * @example [
+             *       {
+             *         "name": "probe",
+             *         "content": "format: 1\nname: probe\n..."
+             *       }
+             *     ]
+             */
+            flows: components["schemas"]["BundleFlow"][];
+            /**
+             * @description Scripts.
+             * @example [
+             *       {
+             *         "name": "content.geometry",
+             *         "language": "python",
+             *         "content": "from opendatahub_flow import step\n..."
+             *       }
+             *     ]
+             */
+            scripts: components["schemas"]["BundleScript"][];
+            /**
+             * @description Bindings, without versions.
+             * @example [
+             *       {
+             *         "scope": "rule",
+             *         "flow": "probe",
+             *         "params": {},
+             *         "schedule": {
+             *           "everySeconds": 900
+             *         }
+             *       }
+             *     ]
+             */
+            bindings: components["schemas"]["BindingInput"][];
+        };
+        /** @description How to apply a bundle. */
+        ImportRequest: {
+            /**
+             * @description The bundle.
+             * @example {
+             *       "format": 1,
+             *       "flows": [],
+             *       "scripts": [],
+             *       "bindings": []
+             *     }
+             */
+            bundle: components["schemas"]["EngineBundle"];
+            /**
+             * @description Message of every revision created.
+             * @example Bootstrap from engine/
+             */
+            message: string;
+            /**
+             * @description Activate, as the caller, the revision of every flow and script in the bundle (stored or matched). Without it nothing becomes active.
+             * @default false
+             * @example true
+             */
+            activate: boolean;
+            /**
+             * @description Replace bindings that exist with the bundle's; without it they are kept.
+             * @default false
+             * @example false
+             */
+            replaceBindings: boolean;
+            /**
+             * @description Delete bindings absent from the bundle; only together with `replaceBindings`.
+             * @default false
+             * @example false
+             */
+            prune: boolean;
+            /**
+             * @description Apply the bundle only when the engine holds no flow and no script; otherwise change nothing and answer with `skipped`.
+             * @default false
+             * @example false
+             */
+            bootstrap: boolean;
+            /**
+             * @description Report without storing.
+             * @default false
+             * @example false
+             */
+            dryRun: boolean;
+        };
+        /** @description What an import did to one item. */
+        ImportItem: {
+            /**
+             * @description Flow or script name, or binding id.
+             * @example probe
+             */
+            name: string;
+            /**
+             * @description What happened: a flow or script was `created`, got a new revision (`revised`) or matched a stored one (`unchanged`); a binding was `created`, `replaced`, `kept` as it was, or `deleted` by `prune`.
+             * @example created
+             * @enum {string}
+             */
+            action: "created" | "revised" | "unchanged" | "replaced" | "kept" | "deleted";
+            /**
+             * @description The revision created or matched.
+             * @example 1
+             */
+            revision?: number;
+            /**
+             * @description Flows and scripts; whether the import activated the revision.
+             * @example true
+             */
+            activated?: boolean;
+        };
+        /** @description What an import changed. */
+        ImportResult: {
+            /**
+             * @description Whether nothing was stored.
+             * @example false
+             */
+            dryRun: boolean;
+            /**
+             * @description True when `bootstrap` was set and the engine already held flows or scripts, so nothing was applied.
+             * @example false
+             */
+            skipped?: boolean;
+            /**
+             * @description Per flow.
+             * @example [
+             *       {
+             *         "name": "probe",
+             *         "action": "created",
+             *         "revision": 1
+             *       }
+             *     ]
+             */
+            flows: components["schemas"]["ImportItem"][];
+            /**
+             * @description Per script.
+             * @example []
+             */
+            scripts: components["schemas"]["ImportItem"][];
+            /**
+             * @description Per binding.
+             * @example []
+             */
+            bindings: components["schemas"]["ImportItem"][];
+        };
         /**
-         * @description Maximum number of items in one page.
-         * @example 50
+         * Format: uuid
+         * @description UUIDv7 of one step attempt; events about it carry it.
+         * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
          */
-        limit?: components['parameters']['Limit']
-      }
-      header?: never
-      path: {
+        StepRunId: string;
+        /** @description The run's target, resolved at run start from the catalog. */
+        StepTarget: {
+            /**
+             * @description The enhancement slice the run's flow owns: the flow's declared `slice`, else its name. The writer steps accept this slice and the shared `fetch` slice, and no other.
+             * @example content
+             */
+            slice?: string;
+            /**
+             * @description Distribution id.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description Dataset id (also set for distribution runs).
+             * @example museums
+             */
+            datasetId?: string;
+            /**
+             * @description Distribution standard.
+             * @example opendatahub-content
+             */
+            standard?: components["schemas"]["StandardName"];
+            /**
+             * @description Distribution nature.
+             * @example static
+             */
+            nature?: components["schemas"]["Nature"];
+            /**
+             * Format: uri
+             * @description Distribution access URL.
+             * @example https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
+             */
+            accessURL?: string;
+        };
+        /** @description A file input in a step job: the JSON value of a `file` input is this object. Workers read it with a GET on `url`; they never build storage references. */
+        FileInput: {
+            /**
+             * @description Where to read it.
+             * @example {
+             *       "url": "http://minio:9000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/fetch/1/records.ndjson?X-Amz-Expires=3600",
+             *       "name": "records.ndjson",
+             *       "size": 7461120,
+             *       "sha256": "2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d",
+             *       "mediaType": "application/x-ndjson"
+             *     }
+             */
+            $file: components["schemas"]["FileLocation"];
+        };
+        /** @description A presigned read location of a stored file (scratch or snapshot). */
+        FileLocation: {
+            /**
+             * Format: uri
+             * @description Presigned GET URL, valid until the step's deadline plus ten minutes.
+             * @example http://minio:9000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/fetch/1/records.ndjson?X-Amz-Expires=3600
+             */
+            url: string;
+            /**
+             * @description File name.
+             * @example records.ndjson
+             */
+            name: string;
+            /**
+             * @description Bytes.
+             * @example 7461120
+             */
+            size: number;
+            /**
+             * @description Checksum.
+             * @example 2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d
+             */
+            sha256?: components["schemas"]["Sha256"];
+            /**
+             * @description Media type.
+             * @example application/x-ndjson
+             */
+            mediaType: string;
+        };
+        /** @description A presigned S3 POST policy for the step attempt's own scratch prefix: the worker uploads each output file with a multipart POST to `url` with `fields` plus `key` = `keyPrefix` + file name. The policy rejects any other key or a larger file. */
+        UploadPolicy: {
+            /**
+             * Format: uri
+             * @description POST target.
+             * @example http://minio:9000/catalog-internal
+             */
+            url: string;
+            /**
+             * @description Form fields of the policy (policy, signature, credential, date, algorithm).
+             * @example {
+             *       "policy": "eyJleHBpcmF0aW9uIjoiMjAyNi0xMS0yMlQxMzowMDowMFoifQ==",
+             *       "x-amz-algorithm": "AWS4-HMAC-SHA256"
+             *     }
+             */
+            fields: {
+                [key: string]: string;
+            };
+            /**
+             * @description Prefix every uploaded key must start with.
+             * @example scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/
+             */
+            keyPrefix: string;
+            /**
+             * @description Largest file accepted.
+             * @example 1073741824
+             */
+            maxBytes: number;
+            /**
+             * Format: date-time
+             * @description When the policy expires.
+             * @example 2026-11-22T13:00:00Z
+             */
+            expiresAt: string;
+        };
+        /** @description One step attempt, published by the engine to the direct exchange `catalog.engine.steps` with routing key = `pool`, consumed from the quorum queue `catalog.engine.steps.<pool>`. The worker acks on receipt, publishes `started`, then `succeeded` or `failed`. File inputs are `FileInput` objects; every other input is plain JSON. */
+        StepJob: {
+            /**
+             * @description The attempt.
+             * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
+             */
+            stepRunId: components["schemas"]["StepRunId"];
+            /**
+             * @description The run; the `jobId` of every catalog write the step makes.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The flow.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description The flow revision.
+             * @example 7
+             */
+            revision: number;
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description Entry of a `forEach` step this attempt runs (zero-based position in the expanded list); absent for any other step. The job's inputs are already resolved with the entry, and its upload prefix ends in the entry.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description Kind.
+             * @example script
+             */
+            kind: components["schemas"]["StepKind"];
+            /**
+             * @description Step type or script name.
+             * @example content.geometry
+             */
+            uses: string;
+            /**
+             * @description For scripts, the source to run.
+             * @example {
+             *       "name": "content.geometry",
+             *       "revision": 4,
+             *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+             *       "language": "python",
+             *       "content": "from opendatahub_flow import step\n..."
+             *     }
+             */
+            script?: components["schemas"]["ScriptSource"];
+            /**
+             * @description The pool, also the routing key.
+             * @example script
+             */
+            pool: components["schemas"]["StepPool"];
+            /**
+             * @description Attempt of the step.
+             * @example 1
+             */
+            attempt: number;
+            /**
+             * @description Whether writers write.
+             * @example normal
+             */
+            mode: components["schemas"]["RunMode"];
+            /**
+             * Format: date-time
+             * @description When the engine counts the attempt as timed out; workers stop the step by then.
+             * @example 2026-11-22T12:05:03Z
+             */
+            deadline: string;
+            /**
+             * @description Resolved inputs by name.
+             * @example {
+             *       "records": {
+             *         "$file": {
+             *           "url": "http://minio:9000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/fetch/1/records.ndjson?X-Amz-Expires=3600",
+             *           "name": "records.ndjson",
+             *           "size": 7461120,
+             *           "mediaType": "application/x-ndjson"
+             *         }
+             *       },
+             *       "sources": [
+             *         "GpsInfo",
+             *         "Geo",
+             *         "LatLon"
+             *       ]
+             *     }
+             */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description For scripts, the declared outputs the worker checks.
+             * @example {
+             *       "features": {
+             *         "type": "file"
+             *       }
+             *     }
+             */
+            outputs?: {
+                [key: string]: components["schemas"]["StepOutputSpec"];
+            };
+            /**
+             * @description The run's effective params: flow defaults, binding rules and override merged. Scripts read them as `ctx.params`; the step worker passes them on as `ScriptContext.params`.
+             * @example {
+             *       "sources": [
+             *         "GpsInfo",
+             *         "Geo",
+             *         "LatLon"
+             *       ]
+             *     }
+             */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Limits.
+             * @example {
+             *       "memoryMB": 512,
+             *       "cpuSeconds": 120
+             *     }
+             */
+            resources?: components["schemas"]["StepResources"];
+            /**
+             * @description The run's target.
+             * @example {
+             *       "distributionId": "museums.pois",
+             *       "datasetId": "museums",
+             *       "standard": "opendatahub-content",
+             *       "nature": "static",
+             *       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums"
+             *     }
+             */
+            target: components["schemas"]["StepTarget"];
+            /**
+             * @description For `finally` steps only, how the rest of the run ended.
+             * @example {
+             *       "status": "failed",
+             *       "failedStep": "geometry",
+             *       "failedUses": "content.geometry",
+             *       "error": {
+             *         "kind": "exception",
+             *         "message": "KeyError: 'Latitude'"
+             *       }
+             *     }
+             */
+            outcome?: components["schemas"]["RunOutcome"];
+            /**
+             * @description Where output files go.
+             * @example {
+             *       "url": "http://minio:9000/catalog-internal",
+             *       "fields": {
+             *         "policy": "eyJleHBpcmF0aW9uIjoiMjAyNi0xMS0yMlQxMzowMDowMFoifQ=="
+             *       },
+             *       "keyPrefix": "scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/",
+             *       "maxBytes": 1073741824,
+             *       "expiresAt": "2026-11-22T13:00:00Z"
+             *     }
+             */
+            upload: components["schemas"]["UploadPolicy"];
+        };
+        /** @description How a run ended before its `finally` steps, as a `finally` step receives it. Writers record `succeeded` as `ok` or `partial`, `failed` as `failed` with the error, and write nothing on `stopped`. */
+        RunOutcome: {
+            /**
+             * @description `succeeded`, `failed` (a step exhausted its attempts), or `stopped` (a `stopIf` held).
+             * @example failed
+             * @enum {string}
+             */
+            status: "succeeded" | "failed" | "stopped";
+            /**
+             * @description For `failed`, the first step that failed.
+             * @example geometry
+             */
+            failedStep?: components["schemas"]["StepId"];
+            /**
+             * @description For `failed`, the step type or script of that step.
+             * @example content.geometry
+             */
+            failedUses?: string;
+            /**
+             * @description For `failed`, the error of that step.
+             * @example {
+             *       "kind": "exception",
+             *       "message": "KeyError: 'Latitude'"
+             *     }
+             */
+            error?: components["schemas"]["StepError"];
+            /**
+             * @description For `stopped`, the step whose `stopIf` held.
+             * @example fetch
+             */
+            stoppedAtStep?: components["schemas"]["StepId"];
+        };
+        /** @description The script a script step runs; `revision` is absent for a draft. */
+        ScriptSource: {
+            /**
+             * @description Script name.
+             * @example content.geometry
+             */
+            name: components["schemas"]["ScriptName"];
+            /**
+             * @description Stored revision.
+             * @example 4
+             */
+            revision?: number;
+            /**
+             * @description Checksum of the source.
+             * @example a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7
+             */
+            sha256: components["schemas"]["Sha256"];
+            /**
+             * @description Language.
+             * @example python
+             */
+            language: components["schemas"]["ScriptLanguage"];
+            /**
+             * @description Source.
+             * @example from opendatahub_flow import step
+             *     ...
+             */
+            content: string;
+        };
         /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+         * @description What a worker reports about a step attempt; the last segment of the event routing key `step.<status>`.
+         * @example succeeded
+         * @enum {string}
          */
-        runId: components['parameters']['RunIdPath']
-        /**
-         * @description Id of the step within the flow.
-         * @example geometry
-         */
-        stepId: components['parameters']['StepIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
+        StepEventStatus: "started" | "progress" | "succeeded" | "failed" | "cancelled";
+        /** @description One output in a `succeeded` event: `value` for JSON values (at most 256 KiB per step altogether), or `file` for a file uploaded under the attempt's prefix. */
+        StepOutputValue: {
+            /**
+             * @description The JSON value.
+             * @example {
+             *       "GpsInfo": 513
+             *     }
+             */
+            value?: unknown;
+            /**
+             * @description The uploaded file.
+             * @example {
+             *       "key": "scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq",
+             *       "name": "features.geojsonseq",
+             *       "size": 811042,
+             *       "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f",
+             *       "mediaType": "application/geo+json-seq",
+             *       "lines": 514
+             *     }
+             */
+            file?: components["schemas"]["StoredFile"];
+        };
+        /** @description A file a worker uploaded with the step's `UploadPolicy`; the engine checks the key prefix. */
+        StoredFile: {
+            /**
+             * @description Object key, under the attempt's `keyPrefix`.
+             * @example scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq
+             */
+            key: string;
+            /**
+             * @description File name.
+             * @example features.geojsonseq
+             */
+            name: string;
+            /**
+             * @description Bytes.
+             * @example 811042
+             */
+            size: number;
+            /**
+             * @description Checksum.
+             * @example 5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f
+             */
+            sha256: components["schemas"]["Sha256"];
+            /**
+             * @description Media type.
+             * @example application/geo+json-seq
+             */
+            mediaType: string;
+            /**
+             * @description Lines, for line-oriented files.
+             * @example 514
+             */
+            lines?: number;
+        };
+        /** @description A worker's report about a step attempt, published to the topic exchange `catalog.engine.events` with routing key `step.<status>` and consumed by the engine. Events of an attempt that is no longer current are ignored. */
+        StepEvent: {
+            /**
+             * @description The attempt.
+             * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
+             */
+            stepRunId: components["schemas"]["StepRunId"];
+            /**
+             * @description The run.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description The job's `item`, copied from it.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description The attempt, copied from the job.
+             * @example 1
+             */
+            attempt: number;
+            /**
+             * @description What happened.
+             * @example succeeded
+             */
+            status: components["schemas"]["StepEventStatus"];
+            /**
+             * Format: date-time
+             * @description When.
+             * @example 2026-11-22T12:00:04Z
+             */
+            at: string;
+            /**
+             * @description On `started`, the step span id.
+             * @example 53995c3f42cd8ad8
+             */
+            spanId?: string;
+            /**
+             * @description On `started`, the worker instance (host name).
+             * @example pipelines-7c9f8d6b5-x2k4p
+             */
+            worker?: string;
+            /**
+             * @description On `succeeded`, the outputs by name.
+             * @example {
+             *       "stats": {
+             *         "value": {
+             *           "GpsInfo": 513
+             *         }
+             *       }
+             *     }
+             */
+            outputs?: {
+                [key: string]: components["schemas"]["StepOutputValue"];
+            };
+            /**
+             * @description On `progress`.
+             * @example {
+             *       "done": 320,
+             *       "total": 513,
+             *       "message": "records",
+             *       "at": "2026-11-22T12:00:04Z"
+             *     }
+             */
+            progress?: components["schemas"]["StepProgress"];
+            /**
+             * @description On `succeeded` and `failed`, the attempt's metrics.
+             * @example [
+             *       {
+             *         "name": "worker.peak_memory_bytes",
+             *         "value": 104857600,
+             *         "unit": "By"
+             *       }
+             *     ]
+             */
+            metrics?: components["schemas"]["StepMetric"][];
+            /**
+             * @description On `failed`.
+             * @example {
+             *       "kind": "exception",
+             *       "message": "KeyError: 'Latitude'"
+             *     }
+             */
+            error?: components["schemas"]["StepError"];
+        };
+        /** @description One log record in a batch. */
+        StepLogRecord: {
+            /**
+             * Format: date-time
+             * @description When written.
+             * @example 2026-11-22T12:00:03.512Z
+             */
+            at: string;
+            /**
+             * @description Level.
+             * @example warn
+             */
+            level: components["schemas"]["LogLevel"];
+            /**
+             * @description Writer.
+             * @example script
+             */
+            source: components["schemas"]["LogSource"];
+            /**
+             * @description Message, masked by the worker.
+             * @example record has no position
+             */
+            message: string;
+            /**
+             * @description Structured fields, masked.
+             * @example {
+             *       "record": "smgpoi12345"
+             *     }
+             */
+            fields?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Active span.
+             * @example 53995c3f42cd8ad8
+             */
+            spanId?: string;
+        };
+        /** @description Log records of a step attempt, published by workers to `catalog.engine.events` with routing key `step.log` at most every second or every 200 records. The engine stores them (capped per attempt, with a truncation marker) and fans them out to live streams. Delivery is at least once: a redelivered batch carries the same `batchId`, so the engine stores it once. */
+        StepLogBatch: {
+            /**
+             * Format: uuid
+             * @description UUIDv7 the worker gives the batch when it forms it; a batch that is published again after a failure keeps it.
+             * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1e01
+             */
+            batchId: string;
+            /**
+             * @description The attempt.
+             * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
+             */
+            stepRunId: components["schemas"]["StepRunId"];
+            /**
+             * @description The run.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description The job's `item`, copied from it.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description The attempt.
+             * @example 1
+             */
+            attempt: number;
+            /**
+             * @description Records, oldest first.
+             * @example [
+             *       {
+             *         "at": "2026-11-22T12:00:03.512Z",
+             *         "level": "warn",
+             *         "source": "script",
+             *         "message": "record has no position"
+             *       }
+             *     ]
+             */
+            records: components["schemas"]["StepLogRecord"][];
+        };
+        /** @description A control message on the fanout exchange `catalog.engine.control`; every worker binds an exclusive queue to it and kills matching step attempts it is running. */
+        StepControl: {
+            /**
+             * @description What to do.
+             * @example cancel
+             * @enum {string}
+             */
+            action: "cancel";
+            /**
+             * @description The run.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description Only this attempt; absent cancels every attempt of the run. A cancelled run never gets new attempts, so a whole-run cancel needs no cut-off.
+             * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
+             */
+            stepRunId?: components["schemas"]["StepRunId"];
+        };
+        /** @description Body of `POST /compile` on a script worker: checks that a script source compiles, without running it. Called by the orchestrator when it stores a script revision. The worker compiles in a short-lived child process with the usual resource limits. */
+        ScriptCompileRequest: {
+            /**
+             * @description Language of the source.
+             * @example python
+             */
+            language: components["schemas"]["ScriptLanguage"];
+            /**
+             * @description The script source.
+             * @example from opendatahub_flow import step
+             */
+            content: string;
+        };
+        /** @description Answer of `POST /compile`; no problems means the source compiles. */
+        ScriptCompileResult: {
+            /**
+             * @description What does not compile, with `path` `content`, and line and column of the source.
+             * @example [
+             *       {
+             *         "path": "content",
+             *         "line": 3,
+             *         "column": 7,
+             *         "message": "invalid syntax"
+             *       }
+             *     ]
+             */
+            problems: components["schemas"]["ValidationProblem"][];
+        };
+        /** @description Body of `POST /executions` on a script worker, sent by the step worker that consumed a `script` step job. The script worker holds no secret: everything it needs is in this request. The response is `application/x-ndjson`, one `ScriptExecutionFrame` per line, ending with a `result` or `error` frame. Closing the request kills the script. */
+        ScriptExecutionRequest: {
+            /**
+             * @description The step attempt.
+             * @example 0193a4c2-8000-7b3a-9c41-5e2f8a6b1d99
+             */
+            executionId: components["schemas"]["StepRunId"];
+            /**
+             * @description The source to run.
+             * @example {
+             *       "name": "content.geometry",
+             *       "revision": 4,
+             *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+             *       "language": "python",
+             *       "content": "from opendatahub_flow import step\n..."
+             *     }
+             */
+            script: components["schemas"]["ScriptSource"];
+            /**
+             * @description Inputs as in the step job; file inputs are downloaded before the script starts.
+             * @example {
+             *       "sources": [
+             *         "GpsInfo",
+             *         "Geo",
+             *         "LatLon"
+             *       ]
+             *     }
+             */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description Declared outputs; missing or mistyped outputs fail with `invalid-output`.
+             * @example {
+             *       "stats": {
+             *         "type": "object"
+             *       }
+             *     }
+             */
+            outputs?: {
+                [key: string]: components["schemas"]["StepOutputSpec"];
+            };
+            /**
+             * @description Identity of the run, given to the SDK for log tags and spans.
+             * @example {
+             *       "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+             *       "stepId": "geometry",
+             *       "flow": "content",
+             *       "revision": 7,
+             *       "attempt": 1,
+             *       "mode": "normal",
+             *       "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-53995c3f42cd8ad8-01"
+             *     }
+             */
+            context: components["schemas"]["ScriptContext"];
+            /**
+             * @description Limits, defaults filled in by the step worker.
+             * @example {
+             *       "memoryMB": 512,
+             *       "cpuSeconds": 120,
+             *       "processes": 16,
+             *       "outputMB": 1024
+             *     }
+             */
+            limits: components["schemas"]["StepResources"];
+            /**
+             * Format: date-time
+             * @description Wall-time limit.
+             * @example 2026-11-22T12:05:03Z
+             */
+            deadline: string;
+            /**
+             * @description Where output files go.
+             * @example {
+             *       "url": "http://minio:9000/catalog-internal",
+             *       "fields": {
+             *         "policy": "eyJleHBpcmF0aW9uIjoiMjAyNi0xMS0yMlQxMzowMDowMFoifQ=="
+             *       },
+             *       "keyPrefix": "scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/",
+             *       "maxBytes": 1073741824,
+             *       "expiresAt": "2026-11-22T13:00:00Z"
+             *     }
+             */
+            upload: components["schemas"]["UploadPolicy"];
+            /**
+             * @description Literal values to mask in logs (for example a token-bearing query string of an input URL).
+             * @example [
+             *       "X-Amz-Signature=abc123"
+             *     ]
+             */
+            maskValues?: string[];
+        };
+        /** @description What the SDK knows about the step it runs in. */
+        ScriptContext: {
+            /**
+             * @description The run.
+             * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+             */
+            runId: components["schemas"]["JobId"];
+            /**
+             * @description The step.
+             * @example geometry
+             */
+            stepId: components["schemas"]["StepId"];
+            /**
+             * @description Entry of a `forEach` step the script runs for (zero-based); absent for any other step.
+             * @example 2
+             */
+            item?: number;
+            /**
+             * @description The flow.
+             * @example content
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description The flow revision.
+             * @example 7
+             */
+            revision: number;
+            /**
+             * @description The attempt.
+             * @example 1
+             */
+            attempt: number;
+            /**
+             * @description Run mode.
+             * @example normal
+             */
+            mode: components["schemas"]["RunMode"];
+            /**
+             * @description Target distribution.
+             * @example museums.pois
+             */
+            distributionId?: string;
+            /**
+             * @description Target dataset.
+             * @example museums
+             */
+            datasetId?: string;
+            /**
+             * @description Standard of the target distribution.
+             * @example opendatahub-content
+             */
+            standard?: components["schemas"]["StandardName"];
+            /**
+             * @description Nature of the target distribution.
+             * @example static
+             */
+            nature?: components["schemas"]["Nature"];
+            /**
+             * Format: uri
+             * @description Access URL of the target distribution.
+             * @example https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
+             */
+            accessURL?: string;
+            /**
+             * @description The run's effective params.
+             * @example {
+             *       "pageSize": 200
+             *     }
+             */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description W3C traceparent of the step span; script spans are its children.
+             * @example 00-4bf92f3577b34da6a3ce929d0e0e4736-53995c3f42cd8ad8-01
+             */
+            traceparent: string;
+        };
+        /** @description One line of a script execution response. `log`: a record (SDK or captured stdout/stderr); `progress`; `metric`; `spans`: OTLP protobuf spans and logs of the script, base64, which the step worker forwards to the collector; `result`: outputs (files already uploaded); `error`: the failure. */
+        ScriptExecutionFrame: {
+            /**
+             * @description Kind of frame.
+             * @example log
+             * @enum {string}
+             */
+            type: "log" | "progress" | "metric" | "spans" | "result" | "error";
+            /**
+             * Format: date-time
+             * @description When.
+             * @example 2026-11-22T12:00:03.512Z
+             */
+            at: string;
+            /**
+             * @description For `log`.
+             * @example {
+             *       "at": "2026-11-22T12:00:03.512Z",
+             *       "level": "warn",
+             *       "source": "script",
+             *       "message": "record has no position"
+             *     }
+             */
+            log?: components["schemas"]["StepLogRecord"];
+            /**
+             * @description For `progress`.
+             * @example {
+             *       "done": 320,
+             *       "total": 513,
+             *       "at": "2026-11-22T12:00:04Z"
+             *     }
+             */
+            progress?: components["schemas"]["StepProgress"];
+            /**
+             * @description For `metric`, the current value of a counter.
+             * @example {
+             *       "name": "geometry.source.gpsinfo",
+             *       "value": 513
+             *     }
+             */
+            metric?: components["schemas"]["StepMetric"];
+            /**
+             * @description For `spans`, an OTLP `ExportTraceServiceRequest` or `ExportLogsServiceRequest` in protobuf, base64.
+             * @example CpYBCi8KDQoMc2VydmljZS5uYW1l
+             */
+            otlp?: string;
+            /**
+             * @description For `spans`, which OTLP signal `otlp` holds.
+             * @example traces
+             * @enum {string}
+             */
+            otlpSignal?: "traces" | "logs";
+            /**
+             * @description For `result`.
+             * @example {
+             *       "stats": {
+             *         "value": {
+             *           "GpsInfo": 513
+             *         }
+             *       }
+             *     }
+             */
+            outputs?: {
+                [key: string]: components["schemas"]["StepOutputValue"];
+            };
+            /**
+             * @description For `error`.
+             * @example {
+             *       "kind": "memory-limit",
+             *       "message": "killed by the memory limit",
+             *       "exitCode": -9,
+             *       "limit": "memoryMB=512"
+             *     }
+             */
+            error?: components["schemas"]["StepError"];
+        };
+        /** @description A problem for a 409 on a run: type `run-active`, `newer-run`, or `paused` with the keys of the pauses that hold it. */
+        RunConflictProblem: components["schemas"]["Problem"] & {
+            /**
+             * @description For type `paused`, the pauses holding the run.
+             * @example [
+             *       "binding:rule.content.opendatahub-content.static"
+             *     ]
+             */
+            pauses?: components["schemas"]["PauseKey"][];
+        };
+        /** @description RFC 9457 problem details, sent as `application/problem+json`. */
+        Problem: {
+            /**
+             * Format: uri
+             * @description URI identifying the kind of problem.
+             * @example https://opendatahub.com/problems/not-found
+             */
+            type: string;
+            /**
+             * @description Short summary of the kind of problem.
+             * @example Not found
+             */
+            title: string;
+            /**
+             * @description HTTP status code.
+             * @example 404
+             */
+            status: number;
+            /**
+             * @description What went wrong in this request.
+             * @example dataset parking-stations not found
+             */
+            detail?: string;
+            /**
+             * @description The request path.
+             * @example /orchestrator/flow-runs
+             */
+            instance?: string;
+        } & {
+            [key: string]: unknown;
+        };
+    };
     responses: {
-      /** @description One page of log entries, oldest first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "seq": 41,
-           *           "at": "2026-11-22T12:00:03.512Z",
-           *           "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *           "stepId": "geometry",
-           *           "attempt": 1,
-           *           "level": "warn",
-           *           "source": "script",
-           *           "message": "record has no position",
-           *           "fields": {
-           *             "record": "smgpoi12345"
-           *           },
-           *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-           *           "spanId": "53995c3f42cd8ad8"
-           *         }
-           *       ],
-           *       "nextAfter": 41
-           *     }
-           */
-          'application/json': components['schemas']['LogPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  streamRunLogs: {
+        /** @description The request is malformed. */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/invalid-request",
+                 *       "title": "Invalid request",
+                 *       "status": 400,
+                 *       "detail": "flow projection needs a datasetId and no distributionId"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The bearer token is missing or unknown. */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/unauthorized",
+                 *       "title": "Unauthorized",
+                 *       "status": 401,
+                 *       "detail": "missing bearer token"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The script worker that compiles script sources could not be reached, so the source was not stored unchecked. Retry when the script worker is back. */
+        ScriptCheckUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/unavailable",
+                 *       "title": "Service Unavailable",
+                 *       "status": 503,
+                 *       "detail": "the script worker that checks sources is not reachable"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The token is valid but lacks the role the operation needs. */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/forbidden",
+                 *       "title": "Forbidden",
+                 *       "status": 403,
+                 *       "detail": "operation needs role pipeline-operator"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The target distribution or dataset does not exist in the catalog, or the flow, script, revision, binding, run or step does not exist. */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/not-found",
+                 *       "title": "Not found",
+                 *       "status": 404,
+                 *       "detail": "distribution parking-stations.inventory not found"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description A run of the same pipeline or flow for the same target is active, a pause holds the run, the run is in a state that does not allow the action, or the stored version differs. */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/run-active",
+                 *       "title": "Conflict",
+                 *       "status": 409,
+                 *       "detail": "run 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07 of projection for parking-stations is running"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The run cannot start or continue. Problem type `run-active`: a run of the same flow for the same target is active. Problem type `paused`: `global` or a binding that contributes to the run's resolution is paused and `force` is not set; `pauses` lists the pause keys, and the same request with `force` overrides them. Problem type `newer-run`: a run that writes would reuse outputs of a run that is no longer the latest of its flow and target, and so write older data over newer. Any other conflict (the run is in a state that does not allow the action) is type `conflict`. Problem type `flow-inactive`: the flow has no active revision (never activated, or `deactivateFlow`), so a manual run or a retry is refused until a person activates a revision; test runs that name a revision or a draft still run. */
+        RunConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["RunConflictProblem"];
+            };
+        };
+        /** @description The flow, script, binding or bundle is well-formed JSON but fails validation; every problem is listed. */
+        Invalid: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/invalid-flow",
+                 *       "title": "Invalid flow",
+                 *       "status": 422,
+                 *       "detail": "2 problems",
+                 *       "problems": [
+                 *         {
+                 *           "path": "steps[3].uses",
+                 *           "line": 28,
+                 *           "message": "unknown step type geo.ingst"
+                 *         },
+                 *         {
+                 *           "path": "steps",
+                 *           "message": "cycle: tiles -> write -> tiles"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["ValidationProblemDocument"];
+            };
+        };
+        /** @description `baseRevision` is not the latest revision: someone saved in between. */
+        StaleRevision: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/stale-revision",
+                 *       "title": "Conflict",
+                 *       "status": 409,
+                 *       "detail": "content is at revision 8, the edit started from revision 7"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The run's stored outputs have expired. */
+        Expired: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/outputs-expired",
+                 *       "title": "Gone",
+                 *       "status": 410,
+                 *       "detail": "outputs of run 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07 expired at 2026-12-06T12:00:00Z"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
     parameters: {
-      query?: {
         /**
-         * @description Only log entries with a `seq` greater than this.
-         * @example 40
-         */
-        after?: components['parameters']['AfterSeq']
-        /**
-         * @description Minimum level of the log entries returned.
-         * @example warn
-         */
-        level?: components['parameters']['LevelQuery']
-        /**
-         * @description Only events of this step.
-         * @example geometry
-         */
-        stepId?: string
-      }
-      header?: {
-        /**
-         * @description The `seq` of the last log event received, sent by browsers on reconnect.
-         * @example 41
-         */
-        'Last-Event-ID'?: string
-      }
-      path: {
-        /**
-         * @description Id of the flow run.
-         * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
-         */
-        runId: components['parameters']['RunIdPath']
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description An event stream; each event's `id` is the log `seq`, its `data` one JSON document. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example id: 41
-           *     event: log
-           *     data: {"seq":41,"at":"2026-11-22T12:00:03.512Z","runId":"0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07","stepId":"geometry","attempt":1,"level":"warn","source":"script","message":"record has no position"}
-           *
-           *     event: progress
-           *     data: {"stepId":"geometry","progress":{"done":320,"total":513,"message":"records","at":"2026-11-22T12:00:04Z"}}
-           */
-          'text/event-stream': string
-        }
-      }
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      404: components['responses']['NotFound']
-    }
-  }
-  searchLogs: {
-    parameters: {
-      query?: {
-        /**
-         * @description Only entries of runs for this distribution.
-         * @example museums.pois
-         */
-        distributionId?: string
-        /**
-         * @description Only entries of runs of this flow.
+         * @description Name of the flow.
          * @example content
          */
-        flow?: components['schemas']['FlowName']
+        FlowNamePath: components["schemas"]["FlowName"];
         /**
-         * @description Only entries of this run.
+         * @description Name of the script.
+         * @example content.geometry
+         */
+        ScriptNamePath: components["schemas"]["ScriptName"];
+        /**
+         * @description Revision number, counted per flow or script from 1.
+         * @example 7
+         */
+        RevisionPath: number;
+        /**
+         * @description Id of the binding, derived from its scope, flow and match or distribution.
+         * @example distribution.content.museums.pois
+         */
+        BindingIdPath: components["schemas"]["BindingId"];
+        /**
+         * @description Id of the flow run.
          * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
          */
-        runId?: components['schemas']['JobId']
+        RunIdPath: components["schemas"]["JobId"];
         /**
-         * @description Only entries of this step id (in any run unless `runId` is set).
+         * @description Id of the step within the flow.
          * @example geometry
          */
-        stepId?: string
+        StepIdPath: components["schemas"]["StepId"];
+        /**
+         * @description Revision to diff against; absent takes the parent revision.
+         * @example 6
+         */
+        Against: number;
+        /**
+         * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
+         * @example 1
+         */
+        AttemptQuery: number;
+        /**
+         * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
+         * @example 2
+         */
+        ItemQuery: number;
         /**
          * @description Minimum level of the log entries returned.
          * @example warn
          */
-        level?: components['parameters']['LevelQuery']
+        LevelQuery: components["schemas"]["LogLevel"];
         /**
-         * @description Case-insensitive substring of the message. Shorter than 3 characters it needs `runId` or `since` too (400 otherwise), since the text index covers three characters and more. A deployment whose database could not install the `pg_trgm` text index answers 400 to a `q` without `runId` or a `since` within the last 7 days, since it would scan every log.
-         * @example no position
+         * @description Only log entries with a `seq` greater than this.
+         * @example 40
          */
-        q?: string
-        /**
-         * @description Only entries at or after this time.
-         * @example 2026-11-21T00:00:00Z
-         */
-        since?: string
+        AfterSeq: number;
         /**
          * @description Maximum number of items in one page.
          * @example 50
          */
-        limit?: components['parameters']['Limit']
+        Limit: number;
         /**
          * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
          * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
          */
-        cursor?: components['parameters']['Cursor']
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description One page of entries, newest first. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "items": [
-           *         {
-           *           "seq": 41,
-           *           "at": "2026-11-22T12:00:03.512Z",
-           *           "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
-           *           "stepId": "geometry",
-           *           "attempt": 1,
-           *           "level": "warn",
-           *           "source": "script",
-           *           "message": "record has no position",
-           *           "distributionId": "museums.pois",
-           *           "flow": "content",
-           *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
-           *           "spanId": "53995c3f42cd8ad8"
-           *         }
-           *       ],
-           *       "nextCursor": "eyJhdCI6IjIwMjYtMTEtMjJUMTI6MDA6MDMuNTEyWiIsInNlcSI6NDF9"
-           *     }
-           */
-          'application/json': components['schemas']['LogSearchPage']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  exportBundle: {
-    parameters: {
-      query?: {
-        /**
-         * @description Which revision of each flow and script to export.
-         * @example active
-         */
-        revisions?: 'active' | 'latest'
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description The bundle. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "format": 1,
-           *       "exportedAt": "2026-11-22T13:00:00Z",
-           *       "flows": [
-           *         {
-           *           "name": "probe",
-           *           "revision": 2,
-           *           "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
-           *         }
-           *       ],
-           *       "scripts": [
-           *         {
-           *           "name": "content.geometry",
-           *           "language": "python",
-           *           "revision": 4,
-           *           "content": "from opendatahub_flow import step\n..."
-           *         }
-           *       ],
-           *       "bindings": [
-           *         {
-           *           "scope": "rule",
-           *           "flow": "probe",
-           *           "params": {},
-           *           "schedule": {
-           *             "everySeconds": 900
-           *           },
-           *           "enabled": true
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['EngineBundle']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-    }
-  }
-  importBundle: {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /** @description The bundle and how to apply it. */
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "bundle": {
-         *         "format": 1,
-         *         "flows": [
-         *           {
-         *             "name": "probe",
-         *             "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
-         *           }
-         *         ],
-         *         "scripts": [],
-         *         "bindings": []
-         *       },
-         *       "message": "Bootstrap from engine/",
-         *       "activate": true,
-         *       "replaceBindings": false,
-         *       "prune": false,
-         *       "bootstrap": true,
-         *       "dryRun": false
-         *     }
-         */
-        'application/json': components['schemas']['ImportRequest']
-      }
-    }
-    responses: {
-      /** @description What changed, or would change in a dry run. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          /**
-           * @example {
-           *       "dryRun": false,
-           *       "skipped": false,
-           *       "flows": [
-           *         {
-           *           "name": "probe",
-           *           "action": "created",
-           *           "revision": 1,
-           *           "activated": true
-           *         }
-           *       ],
-           *       "scripts": [],
-           *       "bindings": []
-           *     }
-           */
-          'application/json': components['schemas']['ImportResult']
-        }
-      }
-      400: components['responses']['BadRequest']
-      401: components['responses']['Unauthorized']
-      403: components['responses']['Forbidden']
-      422: components['responses']['Invalid']
-      503: components['responses']['ScriptCheckUnavailable']
-    }
-  }
+        Cursor: string;
+    };
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    listStepTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every registered step type, ordered by `uses`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "uses": "catalog.enhancement",
+                     *         "title": "Write the enhancement",
+                     *         "summary": "Saves what the run found out about the distribution so the catalog can show it.",
+                     *         "category": "write",
+                     *         "kind": "builtin",
+                     *         "pool": "builtin",
+                     *         "description": "Saves the results of this flow for the distribution in the catalog.",
+                     *         "inputs": {
+                     *           "slice": {
+                     *             "type": "string",
+                     *             "required": true,
+                     *             "label": "Kind of data",
+                     *             "help": "Which part of the enhancement this flow owns, such as content or timeseries.",
+                     *             "example": "content"
+                     *           },
+                     *           "facts": {
+                     *             "type": "list",
+                     *             "required": false,
+                     *             "label": "Facts",
+                     *             "help": "Counts and descriptions shown on the distribution page.",
+                     *             "suggest": {
+                     *               "fromOutput": "facts"
+                     *             }
+                     *           }
+                     *         },
+                     *         "outputs": {
+                     *           "written": {
+                     *             "type": "boolean",
+                     *             "required": true,
+                     *             "label": "Saved",
+                     *             "help": "Whether the result was saved."
+                     *           }
+                     *         },
+                     *         "grants": [
+                     *           "catalog-write"
+                     *         ],
+                     *         "dryRun": "validate"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["StepType"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listFlows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every flow, ordered by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "name": "content",
+                     *         "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
+                     *         "target": "distribution",
+                     *         "activeRevision": 7,
+                     *         "latestRevision": 8,
+                     *         "paused": false,
+                     *         "updatedAt": "2026-11-22T10:12:00Z",
+                     *         "updatedBy": "alice"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["Flow"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    validateFlow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The flow YAML to validate. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "content": "format: 1\nname: content\ntarget: distribution\nsteps: []\n"
+                 *     }
+                 */
+                "application/json": components["schemas"]["FlowValidationRequest"];
+            };
+        };
+        responses: {
+            /** @description The validation result; `valid` is false when there is any problem. Invalid YAML is a result with problems, not a 400. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "valid": false,
+                     *       "problems": [
+                     *         {
+                     *           "path": "steps[2].with.features",
+                     *           "line": 31,
+                     *           "message": "steps.geometry.outputs.points is not an output of step geometry (outputs are features, stats)"
+                     *         },
+                     *         {
+                     *           "path": "steps",
+                     *           "message": "cycle: tiles -> write -> tiles"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowValidation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getFlow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The flow and its active revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "flow": {
+                     *         "name": "probe",
+                     *         "description": "Check that a distribution answers.",
+                     *         "target": "distribution",
+                     *         "activeRevision": 2,
+                     *         "latestRevision": 2,
+                     *         "paused": false,
+                     *         "updatedAt": "2026-11-22T10:12:00Z",
+                     *         "updatedBy": "alice"
+                     *       },
+                     *       "active": {
+                     *         "flow": "probe",
+                     *         "revision": 2,
+                     *         "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
+                     *         "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
+                     *         "message": "Probe with HEAD first",
+                     *         "author": "alice",
+                     *         "writerKind": "human",
+                     *         "createdAt": "2026-11-22T10:12:00Z",
+                     *         "active": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listFlowRevisions: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 50
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of revisions, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "revision": 8,
+                     *           "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+                     *           "message": "Skip tiles for realtime distributions",
+                     *           "author": "alice",
+                     *           "writerKind": "human",
+                     *           "createdAt": "2026-11-22T10:12:00Z",
+                     *           "active": false,
+                     *           "parentRevision": 7
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RevisionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createFlowRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
+        /** @description The flow YAML, a message, and the revision it was edited from. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
+                 *       "message": "Probe with HEAD first",
+                 *       "baseRevision": 1,
+                 *       "activate": false
+                 *     }
+                 */
+                "application/json": components["schemas"]["RevisionInput"];
+            };
+        };
+        responses: {
+            /** @description The content equals the latest revision; nothing was stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "flow": "probe",
+                     *       "revision": 2,
+                     *       "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
+                     *       "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
+                     *       "message": "Probe with HEAD first",
+                     *       "author": "alice",
+                     *       "writerKind": "human",
+                     *       "createdAt": "2026-11-22T10:12:00Z",
+                     *       "active": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRevision"];
+                };
+            };
+            /** @description The new revision. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "flow": "content",
+                     *       "revision": 8,
+                     *       "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+                     *       "content": "format: 1\nname: content\n...",
+                     *       "message": "Skip tiles for realtime distributions",
+                     *       "author": "alice",
+                     *       "writerKind": "human",
+                     *       "createdAt": "2026-11-22T10:12:00Z",
+                     *       "active": false,
+                     *       "parentRevision": 7
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRevision"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["StaleRevision"];
+            422: components["responses"]["Invalid"];
+        };
+    };
+    getFlowRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "flow": "content",
+                     *       "revision": 7,
+                     *       "sha256": "1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c",
+                     *       "content": "format: 1\nname: content\n...",
+                     *       "message": "Geometry sources as a parameter",
+                     *       "author": "alice",
+                     *       "writerKind": "human",
+                     *       "createdAt": "2026-11-21T16:40:00Z",
+                     *       "active": true,
+                     *       "parentRevision": 6
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRevision"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    diffFlowRevision: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Revision to diff against; absent takes the parent revision.
+                 * @example 6
+                 */
+                against?: components["parameters"]["Against"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The diff. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "from": 7,
+                     *       "to": 8,
+                     *       "unified": "--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: distribution.nature\n+      notIn: [realtime]\n"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RevisionDiff"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    activateFlowRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
+        /** @description The revision to activate and why. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "revision": 6,
+                 *       "message": "Roll back, r7 drops LineString tracks",
+                 *       "force": false
+                 *     }
+                 */
+                "application/json": components["schemas"]["ActivateRequest"];
+            };
+        };
+        responses: {
+            /** @description The flow with its new active revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "content",
+                     *       "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
+                     *       "target": "distribution",
+                     *       "activeRevision": 6,
+                     *       "latestRevision": 8,
+                     *       "paused": false,
+                     *       "updatedAt": "2026-11-22T11:00:00Z",
+                     *       "updatedBy": "alice"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Flow"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The revision would invalidate existing bindings; each is listed as a problem whose `path` is the binding id. Repeat with `force: true` to activate anyway. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "https://opendatahub.com/problems/invalid-bindings",
+                     *       "title": "Invalid bindings",
+                     *       "status": 422,
+                     *       "detail": "1 binding would become invalid",
+                     *       "problems": [
+                     *         {
+                     *           "path": "distribution.content.museums.pois",
+                     *           "message": "param pageSize is not declared by revision 8"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["ValidationProblemDocument"];
+                };
+            };
+        };
+    };
+    deactivateFlow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the flow.
+                 * @example content
+                 */
+                flow: components["parameters"]["FlowNamePath"];
+            };
+            cookie?: never;
+        };
+        /** @description Why the flow is switched off. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "message": "The source is being migrated; nothing should run until it is back"
+                 *     }
+                 */
+                "application/json": components["schemas"]["DeactivateRequest"];
+            };
+        };
+        responses: {
+            /** @description The flow, without an active revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "content",
+                     *       "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
+                     *       "target": "distribution",
+                     *       "latestRevision": 8,
+                     *       "paused": false,
+                     *       "updatedAt": "2026-11-22T11:30:00Z",
+                     *       "updatedBy": "alice"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Flow"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listScripts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every script, ordered by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "name": "content.geometry",
+                     *         "language": "python",
+                     *         "description": "One GeoJSONSeq feature per content record position.",
+                     *         "activeRevision": 4,
+                     *         "latestRevision": 4,
+                     *         "usedBy": [
+                     *           "content"
+                     *         ],
+                     *         "updatedAt": "2026-11-22T09:30:00Z",
+                     *         "updatedBy": "alice"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["Script"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The script and its active revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "script": {
+                     *         "name": "content.geometry",
+                     *         "language": "python",
+                     *         "description": "One GeoJSONSeq feature per content record position.",
+                     *         "activeRevision": 4,
+                     *         "latestRevision": 4,
+                     *         "usedBy": [
+                     *           "content"
+                     *         ],
+                     *         "updatedAt": "2026-11-22T09:30:00Z",
+                     *         "updatedBy": "alice"
+                     *       },
+                     *       "active": {
+                     *         "script": "content.geometry",
+                     *         "revision": 4,
+                     *         "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+                     *         "language": "python",
+                     *         "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\nfrom opendatahub_flow import step\n...",
+                     *         "message": "Round to six decimals",
+                     *         "author": "alice",
+                     *         "writerKind": "human",
+                     *         "createdAt": "2026-11-22T09:30:00Z",
+                     *         "active": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ScriptDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listScriptRevisions: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 50
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of revisions, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "revision": 4,
+                     *           "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+                     *           "message": "Round to six decimals",
+                     *           "author": "alice",
+                     *           "writerKind": "human",
+                     *           "createdAt": "2026-11-22T09:30:00Z",
+                     *           "active": true,
+                     *           "parentRevision": 3
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RevisionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createScriptRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+            };
+            cookie?: never;
+        };
+        /** @description The script source, a message, and the revision it was edited from. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "language": "python",
+                 *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\nfrom opendatahub_flow import step\n...",
+                 *       "message": "Round to six decimals",
+                 *       "baseRevision": 3,
+                 *       "activate": false
+                 *     }
+                 */
+                "application/json": components["schemas"]["ScriptRevisionInput"];
+            };
+        };
+        responses: {
+            /** @description The content equals the latest revision; nothing was stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "script": "content.geometry",
+                     *       "revision": 4,
+                     *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+                     *       "language": "python",
+                     *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\n...",
+                     *       "message": "Round to six decimals",
+                     *       "author": "alice",
+                     *       "writerKind": "human",
+                     *       "createdAt": "2026-11-22T09:30:00Z",
+                     *       "active": false,
+                     *       "parentRevision": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ScriptRevision"];
+                };
+            };
+            /** @description The new revision. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "script": "content.geometry",
+                     *       "revision": 4,
+                     *       "sha256": "a243ff2660f1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
+                     *       "language": "python",
+                     *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\n...",
+                     *       "message": "Round to six decimals",
+                     *       "author": "alice",
+                     *       "writerKind": "human",
+                     *       "createdAt": "2026-11-22T09:30:00Z",
+                     *       "active": false,
+                     *       "parentRevision": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ScriptRevision"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["StaleRevision"];
+            422: components["responses"]["Invalid"];
+            503: components["responses"]["ScriptCheckUnavailable"];
+        };
+    };
+    getScriptRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "script": "content.geometry",
+                     *       "revision": 3,
+                     *       "sha256": "1d0857960931a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7",
+                     *       "language": "python",
+                     *       "content": "\"\"\"One GeoJSONSeq feature per content record position.\"\"\"\n...",
+                     *       "message": "GpsInfo before Geo",
+                     *       "author": "alice",
+                     *       "writerKind": "human",
+                     *       "createdAt": "2026-11-21T15:00:00Z",
+                     *       "active": false,
+                     *       "parentRevision": 2
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ScriptRevision"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    diffScriptRevision: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Revision to diff against; absent takes the parent revision.
+                 * @example 6
+                 */
+                against?: components["parameters"]["Against"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+                /**
+                 * @description Revision number, counted per flow or script from 1.
+                 * @example 7
+                 */
+                revision: components["parameters"]["RevisionPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The diff. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "from": 3,
+                     *       "to": 4,
+                     *       "unified": "--- content.geometry r3\n+++ content.geometry r4\n@@ -48,7 +48,7 @@\n-    return {\"type\": \"Point\", \"coordinates\": [lon, lat]}\n+    return {\"type\": \"Point\", \"coordinates\": [round(lon, 6), round(lat, 6)]}\n"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RevisionDiff"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    activateScriptRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Name of the script.
+                 * @example content.geometry
+                 */
+                script: components["parameters"]["ScriptNamePath"];
+            };
+            cookie?: never;
+        };
+        /** @description The revision to activate and why. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "revision": 4,
+                 *       "message": "Round to six decimals"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ActivateRequest"];
+            };
+        };
+        responses: {
+            /** @description The script with its new active revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "content.geometry",
+                     *       "language": "python",
+                     *       "description": "One GeoJSONSeq feature per content record position.",
+                     *       "activeRevision": 4,
+                     *       "latestRevision": 4,
+                     *       "usedBy": [
+                     *         "content"
+                     *       ],
+                     *       "updatedAt": "2026-11-22T09:30:00Z",
+                     *       "updatedBy": "alice"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Script"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listBindings: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only bindings of this flow.
+                 * @example content
+                 */
+                flow?: components["schemas"]["FlowName"];
+                /**
+                 * @description Only the overrides of this distribution (use `listDistributionFlows` for what applies to it).
+                 * @example museums.pois
+                 */
+                distributionId?: string;
+                /**
+                 * @description Only the bindings of this dataset, those with scope dataset.
+                 * @example museums
+                 */
+                datasetId?: string;
+                /**
+                 * @description Only bindings of this scope.
+                 * @example rule
+                 */
+                scope?: components["schemas"]["BindingScope"];
+                /**
+                 * @description Only bindings that are paused (`true`) or not paused (`false`). The `global` pause is not a binding's.
+                 * @example true
+                 */
+                paused?: boolean;
+                /**
+                 * @description Only bindings whose last run ended in this status; a binding without a run never matches.
+                 * @example failed
+                 */
+                lastStatus?: components["schemas"]["FlowRunStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The matching bindings, rules first, then dataset bindings, then overrides by distribution. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "id": "rule.content.opendatahub-content.any",
+                     *         "scope": "rule",
+                     *         "flow": "content",
+                     *         "match": {
+                     *           "standard": "opendatahub-content"
+                     *         },
+                     *         "params": {},
+                     *         "schedule": {
+                     *           "everySeconds": 86400
+                     *         },
+                     *         "enabled": true,
+                     *         "version": 1,
+                     *         "writtenBy": "alice",
+                     *         "writerKind": "human",
+                     *         "writtenAt": "2026-11-22T08:00:00Z",
+                     *         "paused": null,
+                     *         "nextRunAt": "2026-11-23T08:00:00Z",
+                     *         "lastRun": {
+                     *           "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *           "status": "succeeded",
+                     *           "finishedAt": "2026-11-22T08:00:41Z",
+                     *           "target": "museums.pois"
+                     *         }
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["Binding"][];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createBinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The binding. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BindingInput"];
+            };
+        };
+        responses: {
+            /** @description The binding. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "distribution.content.museums.pois",
+                     *       "scope": "distribution",
+                     *       "flow": "content",
+                     *       "distributionId": "museums.pois",
+                     *       "params": {
+                     *         "sources": [
+                     *           "GpsInfo",
+                     *           "Geo",
+                     *           "LatLon"
+                     *         ]
+                     *       },
+                     *       "schedule": {
+                     *         "everySeconds": 21600
+                     *       },
+                     *       "enabled": true,
+                     *       "version": 1,
+                     *       "writtenBy": "alice",
+                     *       "writerKind": "human",
+                     *       "writtenAt": "2026-11-22T08:00:00Z",
+                     *       "paused": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Binding"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+        };
+    };
+    pauseBindings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What to pause, and why. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "bindingIds": [
+                 *         "rule.content.opendatahub-content.static",
+                 *         "distribution.content.museums.pois"
+                 *       ],
+                 *       "reason": "Source migrating to a new host"
+                 *     }
+                 */
+                "application/json": components["schemas"]["PauseBatchInput"];
+            };
+        };
+        responses: {
+            /** @description The pauses, in request order, `global` first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "key": "binding:rule.content.opendatahub-content.static",
+                     *         "scope": "binding",
+                     *         "bindingId": "rule.content.opendatahub-content.static",
+                     *         "flow": "content",
+                     *         "reason": "Source migrating to a new host",
+                     *         "pausedBy": "bob",
+                     *         "pausedAt": "2026-11-22T11:00:00Z"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["Pause"][];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    resumeBindings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What to resume. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "bindingIds": [
+                 *         "rule.content.opendatahub-content.static"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ResumeBatchInput"];
+            };
+        };
+        responses: {
+            /** @description Resumed, or was not paused. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getBinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The binding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "distribution.content.museums.pois",
+                     *       "scope": "distribution",
+                     *       "flow": "content",
+                     *       "distributionId": "museums.pois",
+                     *       "params": {
+                     *         "sources": [
+                     *           "GpsInfo",
+                     *           "Geo",
+                     *           "LatLon"
+                     *         ]
+                     *       },
+                     *       "pinnedRevision": 6,
+                     *       "scriptPins": {
+                     *         "content.geometry": 5
+                     *       },
+                     *       "schedule": {
+                     *         "everySeconds": 21600
+                     *       },
+                     *       "enabled": true,
+                     *       "version": 3,
+                     *       "writtenBy": "alice",
+                     *       "writerKind": "human",
+                     *       "writtenAt": "2026-11-22T08:00:00Z",
+                     *       "paused": null,
+                     *       "nextRunAt": "2026-11-22T18:00:00Z",
+                     *       "lastRun": {
+                     *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *         "status": "succeeded",
+                     *         "finishedAt": "2026-11-22T12:00:41Z",
+                     *         "target": "museums.pois"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Binding"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    replaceBinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description The binding with the version it was read at. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "distribution",
+                 *       "flow": "content",
+                 *       "distributionId": "museums.pois",
+                 *       "params": {
+                 *         "sources": [
+                 *           "GpsInfo",
+                 *           "Geo",
+                 *           "LatLon"
+                 *         ]
+                 *       },
+                 *       "pinnedRevision": 6,
+                 *       "schedule": {
+                 *         "everySeconds": 21600
+                 *       },
+                 *       "enabled": true,
+                 *       "version": 2
+                 *     }
+                 */
+                "application/json": components["schemas"]["BindingInput"];
+            };
+        };
+        responses: {
+            /** @description The binding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "distribution.content.museums.pois",
+                     *       "scope": "distribution",
+                     *       "flow": "content",
+                     *       "distributionId": "museums.pois",
+                     *       "params": {
+                     *         "sources": [
+                     *           "GpsInfo",
+                     *           "Geo",
+                     *           "LatLon"
+                     *         ]
+                     *       },
+                     *       "pinnedRevision": 6,
+                     *       "schedule": {
+                     *         "everySeconds": 21600
+                     *       },
+                     *       "enabled": true,
+                     *       "version": 3,
+                     *       "writtenBy": "alice",
+                     *       "writerKind": "human",
+                     *       "writtenAt": "2026-11-22T08:00:00Z",
+                     *       "paused": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Binding"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+        };
+    };
+    deleteBinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setBindingSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description The new schedule and the version it was read at. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "schedule": {
+                 *         "everySeconds": 3600
+                 *       },
+                 *       "version": 3
+                 *     }
+                 */
+                "application/json": components["schemas"]["BindingScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description The binding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "distribution.content.museums.pois",
+                     *       "scope": "distribution",
+                     *       "flow": "content",
+                     *       "distributionId": "museums.pois",
+                     *       "params": {},
+                     *       "schedule": {
+                     *         "everySeconds": 3600
+                     *       },
+                     *       "enabled": true,
+                     *       "version": 4,
+                     *       "writtenBy": "bob",
+                     *       "writerKind": "human",
+                     *       "writtenAt": "2026-11-22T12:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Binding"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    overrideBinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description The distribution to override for. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "distributionId": "museums.pois"
+                 *     }
+                 */
+                "application/json": components["schemas"]["BindingOverrideInput"];
+            };
+        };
+        responses: {
+            /** @description The override existed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "distribution.content.museums.pois",
+                     *       "scope": "distribution",
+                     *       "flow": "content",
+                     *       "distributionId": "museums.pois",
+                     *       "params": {},
+                     *       "schedule": {
+                     *         "everySeconds": 86400
+                     *       },
+                     *       "enabled": true,
+                     *       "version": 1,
+                     *       "writtenBy": "bob",
+                     *       "writerKind": "human",
+                     *       "writtenAt": "2026-11-22T11:00:00Z",
+                     *       "paused": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Binding"];
+                };
+            };
+            /** @description The override, created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "distribution.content.museums.pois",
+                     *       "scope": "distribution",
+                     *       "flow": "content",
+                     *       "distributionId": "museums.pois",
+                     *       "params": {},
+                     *       "schedule": {
+                     *         "everySeconds": 86400
+                     *       },
+                     *       "enabled": true,
+                     *       "version": 1,
+                     *       "writtenBy": "bob",
+                     *       "writerKind": "human",
+                     *       "writtenAt": "2026-11-22T11:00:00Z",
+                     *       "paused": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Binding"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+        };
+    };
+    listBindingHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the binding, derived from its scope, flow and match or distribution.
+                 * @example distribution.content.museums.pois
+                 */
+                bindingId: components["parameters"]["BindingIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The changes, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "at": "2026-11-22T12:00:00Z",
+                     *         "writer": "bob",
+                     *         "writerKind": "human",
+                     *         "action": "schedule",
+                     *         "before": {
+                     *           "schedule": {
+                     *             "everySeconds": 21600
+                     *           }
+                     *         },
+                     *         "after": {
+                     *           "schedule": {
+                     *             "everySeconds": 3600
+                     *           }
+                     *         }
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["BindingChange"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listDistributionFlows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The distribution, as registered in the catalog.
+                 * @example museums.pois
+                 */
+                distributionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The resolved flows. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "distributionId": "museums.pois",
+                     *       "standard": "opendatahub-content",
+                     *       "nature": "static",
+                     *       "lifecycle": "supported",
+                     *       "flows": [
+                     *         {
+                     *           "flow": "content",
+                     *           "revision": 6,
+                     *           "pinned": true,
+                     *           "scriptRevisions": {
+                     *             "content.geometry": 5
+                     *           },
+                     *           "params": {
+                     *             "pageSize": 200,
+                     *             "sources": [
+                     *               "GpsInfo",
+                     *               "Geo",
+                     *               "LatLon"
+                     *             ]
+                     *           },
+                     *           "schedule": {
+                     *             "everySeconds": 21600
+                     *           },
+                     *           "bindingIds": [
+                     *             "rule.content.opendatahub-content.static",
+                     *             "distribution.content.museums.pois"
+                     *           ],
+                     *           "winningBindingId": "distribution.content.museums.pois",
+                     *           "nextRunAt": "2026-11-22T18:00:00Z",
+                     *           "lastRun": {
+                     *             "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *             "status": "succeeded",
+                     *             "finishedAt": "2026-11-22T12:00:41Z"
+                     *           }
+                     *         },
+                     *         {
+                     *           "flow": "probe",
+                     *           "revision": 2,
+                     *           "pinned": false,
+                     *           "params": {},
+                     *           "schedule": {
+                     *             "everySeconds": 900
+                     *           },
+                     *           "bindingIds": [
+                     *             "rule.probe.any.any"
+                     *           ],
+                     *           "winningBindingId": "rule.probe.any.any",
+                     *           "pausedBindingIds": [
+                     *             "rule.probe.any.any"
+                     *           ],
+                     *           "nextRunAt": "2026-11-22T12:15:00Z",
+                     *           "pausedBy": "binding:rule.probe.any.any"
+                     *         },
+                     *         {
+                     *           "flow": "gtfs",
+                     *           "revision": 3,
+                     *           "pinned": false,
+                     *           "params": {},
+                     *           "bindingIds": [
+                     *             "distribution.gtfs.museums.pois"
+                     *           ],
+                     *           "winningBindingId": "distribution.gtfs.museums.pois",
+                     *           "error": "flow gtfs: param feedUrl is required and has no default"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DistributionFlows"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listAllDistributionFlows: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only the distributions this flow applies to, with only this flow.
+                 * @example content
+                 */
+                flow?: components["schemas"]["FlowName"];
+                /**
+                 * @description Only distributions of this standard.
+                 * @example opendatahub-content
+                 */
+                standard?: components["schemas"]["StandardName"];
+                /**
+                 * @description Only distributions of this nature.
+                 * @example static
+                 */
+                nature?: components["schemas"]["Nature"];
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 50
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of distributions with the flows that apply to each, ordered by distribution id. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "distributionId": "museums.pois",
+                     *           "standard": "opendatahub-content",
+                     *           "nature": "static",
+                     *           "lifecycle": "supported",
+                     *           "flows": [
+                     *             {
+                     *               "flow": "content",
+                     *               "revision": 6,
+                     *               "pinned": false,
+                     *               "params": {
+                     *                 "pageSize": 200
+                     *               },
+                     *               "schedule": {
+                     *                 "everySeconds": 21600
+                     *               },
+                     *               "bindingIds": [
+                     *                 "rule.content.opendatahub-content.static"
+                     *               ],
+                     *               "winningBindingId": "rule.content.opendatahub-content.static",
+                     *               "nextRunAt": "2026-11-22T18:00:00Z"
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "nextCursor": "eyJpZCI6Im11c2V1bXMucG9pcyJ9"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DistributionFlowsPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listPauses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The active pauses. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example [
+                     *       {
+                     *         "key": "binding:rule.content.opendatahub-content.static",
+                     *         "scope": "binding",
+                     *         "bindingId": "rule.content.opendatahub-content.static",
+                     *         "flow": "content",
+                     *         "reason": "Source migrating to a new host",
+                     *         "pausedBy": "bob",
+                     *         "pausedAt": "2026-11-22T11:00:00Z"
+                     *       }
+                     *     ]
+                     */
+                    "application/json": components["schemas"]["Pause"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description `global` or `binding:<binding id>`.
+                 * @example binding:rule.content.opendatahub-content.static
+                 */
+                pauseKey: components["schemas"]["PauseKey"];
+            };
+            cookie?: never;
+        };
+        /** @description Why. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Source migrating to a new host"
+                 *     }
+                 */
+                "application/json": components["schemas"]["PauseInput"];
+            };
+        };
+        responses: {
+            /** @description The pause. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "key": "binding:rule.content.opendatahub-content.static",
+                     *       "scope": "binding",
+                     *       "bindingId": "rule.content.opendatahub-content.static",
+                     *       "flow": "content",
+                     *       "reason": "Source migrating to a new host",
+                     *       "pausedBy": "bob",
+                     *       "pausedAt": "2026-11-22T11:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Pause"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description `global` or `binding:<binding id>`.
+                 * @example binding:rule.content.opendatahub-content.static
+                 */
+                pauseKey: components["schemas"]["PauseKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumed, or was not paused. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listFlowRuns: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only runs for this distribution.
+                 * @example museums.pois
+                 */
+                distributionId?: string;
+                /**
+                 * @description Only runs for this dataset (dataset flows such as `projection`).
+                 * @example museums
+                 */
+                datasetId?: string;
+                /**
+                 * @description Only runs of this flow.
+                 * @example content
+                 */
+                flow?: components["schemas"]["FlowName"];
+                /**
+                 * @description Only runs in one of these states.
+                 * @example [
+                 *       "failed"
+                 *     ]
+                 */
+                status?: components["schemas"]["FlowRunStatus"][];
+                /**
+                 * @description Only runs with this trigger; test runs are hidden unless asked for.
+                 * @example schedule
+                 */
+                trigger?: components["schemas"]["FlowRunTrigger"];
+                /**
+                 * @description Filter on dismissal; absent lists both.
+                 * @example false
+                 */
+                dismissed?: boolean;
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 50
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of runs, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *           "flow": "content",
+                     *           "revision": 7,
+                     *           "distributionId": "museums.pois",
+                     *           "trigger": "schedule",
+                     *           "mode": "normal",
+                     *           "status": "failed",
+                     *           "dismissed": false,
+                     *           "force": false,
+                     *           "params": {
+                     *             "pageSize": 200,
+                     *             "sources": [
+                     *               "GpsInfo",
+                     *               "Geo",
+                     *               "LatLon"
+                     *             ]
+                     *           },
+                     *           "failedStep": "write",
+                     *           "error": {
+                     *             "kind": "retryable",
+                     *             "message": "PUT http://metadata-api:8080/v1/distributions/museums.pois/enhancements/content: 503 Service Unavailable"
+                     *           },
+                     *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                     *           "queuedAt": "2026-11-22T12:00:00Z",
+                     *           "outputsExpired": false,
+                     *           "startedAt": "2026-11-22T12:00:01Z",
+                     *           "finishedAt": "2026-11-22T12:03:10Z",
+                     *           "steps": [
+                     *             {
+                     *               "stepId": "fetch",
+                     *               "status": "succeeded",
+                     *               "attempts": 1
+                     *             },
+                     *             {
+                     *               "stepId": "write",
+                     *               "status": "failed",
+                     *               "attempts": 3
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "nextCursor": "eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRunPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createFlowRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The flow, its target and optional overrides. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "flow": "content",
+                 *       "distributionId": "museums.pois",
+                 *       "params": {
+                 *         "pageSize": 50
+                 *       },
+                 *       "force": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["FlowRunRequest"];
+            };
+        };
+        responses: {
+            /** @description The run is queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44",
+                     *       "flow": "content",
+                     *       "revision": 7,
+                     *       "distributionId": "museums.pois",
+                     *       "trigger": "manual",
+                     *       "mode": "normal",
+                     *       "requestedBy": "bob",
+                     *       "status": "queued",
+                     *       "dismissed": false,
+                     *       "force": true,
+                     *       "params": {
+                     *         "pageSize": 50,
+                     *         "sources": [
+                     *           "GpsInfo",
+                     *           "Geo",
+                     *           "LatLon"
+                     *         ]
+                     *       },
+                     *       "traceId": "0af7651916cd43dd8448eb211c80319c",
+                     *       "queuedAt": "2026-11-22T12:05:00Z",
+                     *       "outputsExpired": false,
+                     *       "steps": [
+                     *         {
+                     *           "stepId": "fetch",
+                     *           "status": "pending",
+                     *           "attempts": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRun"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["RunConflict"];
+            422: components["responses"]["Invalid"];
+        };
+    };
+    createTestRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What to run, against what, and whether to write. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "flow": "content",
+                 *       "distributionId": "museums.pois",
+                 *       "scripts": {
+                 *         "content.geometry": {
+                 *           "content": "from opendatahub_flow import step\n..."
+                 *         }
+                 *       },
+                 *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                 *       "untilStep": "geometry",
+                 *       "dryRun": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["TestRunRequest"];
+            };
+        };
+        responses: {
+            /** @description The test run is queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0193a4d0-3a10-7e21-9b11-2c4d6e8f0a12",
+                     *       "flow": "content",
+                     *       "revision": 7,
+                     *       "distributionId": "museums.pois",
+                     *       "trigger": "test",
+                     *       "mode": "dry-run",
+                     *       "requestedBy": "alice",
+                     *       "status": "queued",
+                     *       "dismissed": false,
+                     *       "force": true,
+                     *       "params": {
+                     *         "pageSize": 200,
+                     *         "sources": [
+                     *           "Geo",
+                     *           "GpsInfo",
+                     *           "LatLon"
+                     *         ]
+                     *       },
+                     *       "draft": true,
+                     *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *       "traceId": "5c1f7e9a2b4d6f8a0c2e4b6d8f0a1c3e",
+                     *       "queuedAt": "2026-11-22T12:10:00Z",
+                     *       "outputsExpired": false,
+                     *       "steps": [
+                     *         {
+                     *           "stepId": "fetch",
+                     *           "status": "pending",
+                     *           "attempts": 0
+                     *         },
+                     *         {
+                     *           "stepId": "geometry",
+                     *           "status": "pending",
+                     *           "attempts": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRun"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["RunConflict"];
+            422: components["responses"]["Invalid"];
+        };
+    };
+    getFlowRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "run": {
+                     *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *         "flow": "content",
+                     *         "revision": 7,
+                     *         "distributionId": "museums.pois",
+                     *         "trigger": "schedule",
+                     *         "mode": "normal",
+                     *         "status": "running",
+                     *         "dismissed": false,
+                     *         "force": false,
+                     *         "params": {
+                     *           "pageSize": 200,
+                     *           "sources": [
+                     *             "GpsInfo",
+                     *             "Geo",
+                     *             "LatLon"
+                     *           ]
+                     *         },
+                     *         "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                     *         "queuedAt": "2026-11-22T12:00:00Z",
+                     *         "outputsExpired": false,
+                     *         "startedAt": "2026-11-22T12:00:01Z",
+                     *         "outputsExpireAt": "2026-12-06T12:00:00Z",
+                     *         "steps": [
+                     *           {
+                     *             "stepId": "fetch",
+                     *             "status": "succeeded",
+                     *             "attempts": 0
+                     *           },
+                     *           {
+                     *             "stepId": "geometry",
+                     *             "status": "running",
+                     *             "attempts": 1
+                     *           }
+                     *         ]
+                     *       },
+                     *       "stepRuns": [
+                     *         {
+                     *           "stepId": "fetch",
+                     *           "kind": "builtin",
+                     *           "uses": "fetch.crawl",
+                     *           "status": "succeeded",
+                     *           "attempt": 0,
+                     *           "maxAttempts": 3,
+                     *           "finally": false,
+                     *           "reusedFrom": {
+                     *             "runId": "0193a4b0-5c2d-7a10-8e21-3f4a5b6c7d8e",
+                     *             "stepRunId": "0193a4b0-6000-7a10-8e21-3f4a5b6c7d90"
+                     *           },
+                     *           "finishedAt": "2026-11-22T12:00:01Z"
+                     *         },
+                     *         {
+                     *           "stepId": "geometry",
+                     *           "kind": "script",
+                     *           "uses": "content.geometry",
+                     *           "scriptRevision": 4,
+                     *           "status": "running",
+                     *           "attempt": 1,
+                     *           "maxAttempts": 1,
+                     *           "finally": false,
+                     *           "spanId": "53995c3f42cd8ad8",
+                     *           "startedAt": "2026-11-22T12:00:03Z",
+                     *           "progress": {
+                     *             "done": 320,
+                     *             "total": 513,
+                     *             "message": "records",
+                     *             "at": "2026-11-22T12:00:04Z"
+                     *           }
+                     *         }
+                     *       ],
+                     *       "graph": {
+                     *         "edges": [
+                     *           {
+                     *             "from": "fetch",
+                     *             "to": "geometry",
+                     *             "via": "records"
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRunDetail"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    retryFlowRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Where to restart from. */
+        requestBody?: {
+            content: {
+                /**
+                 * @example {
+                 *       "fromStep": "geometry"
+                 *     }
+                 */
+                "application/json": components["schemas"]["RetryRequest"];
+            };
+        };
+        responses: {
+            /** @description The new run is queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0193a4e1-0a20-7c11-9d31-4e5f6a7b8c9d",
+                     *       "flow": "content",
+                     *       "revision": 7,
+                     *       "distributionId": "museums.pois",
+                     *       "trigger": "retry",
+                     *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *       "rerunSteps": [
+                     *         "geometry",
+                     *         "summary",
+                     *         "tiles"
+                     *       ],
+                     *       "mode": "normal",
+                     *       "requestedBy": "bob",
+                     *       "status": "queued",
+                     *       "dismissed": false,
+                     *       "force": false,
+                     *       "params": {
+                     *         "pageSize": 200,
+                     *         "sources": [
+                     *           "GpsInfo",
+                     *           "Geo",
+                     *           "LatLon"
+                     *         ]
+                     *       },
+                     *       "traceId": "7e3b9a1c5d2f4e6a8b0c1d3e5f7a9b2c",
+                     *       "queuedAt": "2026-11-22T12:20:00Z",
+                     *       "outputsExpired": false,
+                     *       "steps": [
+                     *         {
+                     *           "stepId": "fetch",
+                     *           "status": "pending",
+                     *           "attempts": 0
+                     *         },
+                     *         {
+                     *           "stepId": "geometry",
+                     *           "status": "pending",
+                     *           "attempts": 0
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRun"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["RunConflict"];
+        };
+    };
+    cancelFlowRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Why. */
+        requestBody?: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Source answers with an outage page"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            /** @description Cancelling; the run turns `cancelled` once the workers confirm or time out. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *       "flow": "content",
+                     *       "revision": 7,
+                     *       "distributionId": "museums.pois",
+                     *       "trigger": "schedule",
+                     *       "mode": "normal",
+                     *       "status": "running",
+                     *       "cancelRequestedBy": "bob",
+                     *       "dismissed": false,
+                     *       "force": false,
+                     *       "params": {},
+                     *       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                     *       "queuedAt": "2026-11-22T12:00:00Z",
+                     *       "outputsExpired": false,
+                     *       "steps": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRun"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    dismissFlowRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Why. */
+        requestBody?: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Upstream outage, fixed by the next scheduled run"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            /** @description The dismissed run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *       "flow": "content",
+                     *       "revision": 7,
+                     *       "distributionId": "museums.pois",
+                     *       "trigger": "schedule",
+                     *       "mode": "normal",
+                     *       "status": "failed",
+                     *       "dismissed": true,
+                     *       "dismissedBy": "bob",
+                     *       "dismissedAt": "2026-11-22T13:00:00Z",
+                     *       "dismissReason": "Upstream outage, fixed by the next scheduled run",
+                     *       "force": false,
+                     *       "params": {},
+                     *       "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                     *       "queuedAt": "2026-11-22T12:00:00Z",
+                     *       "outputsExpired": false,
+                     *       "steps": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FlowRun"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    compareFlowRun: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The run to compare with; absent takes the last succeeded run of the same flow and target.
+                 * @example 0193a3f0-1111-7aaa-8bbb-0c1d2e3f4a5b
+                 */
+                against?: components["schemas"]["JobId"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The comparison. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *       "againstRunId": "0193a3f0-1111-7aaa-8bbb-0c1d2e3f4a5b",
+                     *       "steps": [
+                     *         {
+                     *           "stepId": "geometry",
+                     *           "status": "failed",
+                     *           "againstStatus": "succeeded",
+                     *           "outputs": [
+                     *             {
+                     *               "name": "stats",
+                     *               "change": "changed",
+                     *               "patch": [
+                     *                 {
+                     *                   "op": "replace",
+                     *                   "path": "/none",
+                     *                   "value": 513
+                     *                 }
+                     *               ]
+                     *             },
+                     *             {
+                     *               "name": "features",
+                     *               "change": "changed",
+                     *               "before": {
+                     *                 "size": 811042,
+                     *                 "lines": 514,
+                     *                 "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f"
+                     *               },
+                     *               "after": {
+                     *                 "size": 0,
+                     *                 "lines": 0,
+                     *                 "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                     *               }
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RunComparison"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStepIO: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
+                 * @example 2
+                 */
+                item?: components["parameters"]["ItemQuery"];
+                /**
+                 * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
+                 * @example 1
+                 */
+                attempt?: components["parameters"]["AttemptQuery"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+                /**
+                 * @description Id of the step within the flow.
+                 * @example geometry
+                 */
+                stepId: components["parameters"]["StepIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The step's inputs and outputs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *       "stepId": "geometry",
+                     *       "attempt": 1,
+                     *       "inputs": {
+                     *         "records": {
+                     *           "type": "file",
+                     *           "file": {
+                     *             "name": "records.ndjson",
+                     *             "size": 7461120,
+                     *             "sha256": "2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d",
+                     *             "mediaType": "application/x-ndjson",
+                     *             "lines": 513,
+                     *             "sampleURL": "/orchestrator/flow-runs/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/steps/fetch/files/records?sample=20"
+                     *           }
+                     *         },
+                     *         "sources": {
+                     *           "type": "list",
+                     *           "value": [
+                     *             "GpsInfo",
+                     *             "Geo",
+                     *             "LatLon"
+                     *           ]
+                     *         }
+                     *       },
+                     *       "outputs": {
+                     *         "stats": {
+                     *           "type": "object",
+                     *           "value": {
+                     *             "GpsInfo": 513,
+                     *             "Geo": 0,
+                     *             "none": 0
+                     *           }
+                     *         },
+                     *         "features": {
+                     *           "type": "file",
+                     *           "file": {
+                     *             "name": "features.geojsonseq",
+                     *             "size": 811042,
+                     *             "sha256": "5e8f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f",
+                     *             "mediaType": "application/geo+json-seq",
+                     *             "lines": 514,
+                     *             "sampleURL": "/orchestrator/flow-runs/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/steps/geometry/files/features?sample=20"
+                     *           }
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["StepIO"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getStepFile: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
+                 * @example 2
+                 */
+                item?: components["parameters"]["ItemQuery"];
+                /**
+                 * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
+                 * @example 1
+                 */
+                attempt?: components["parameters"]["AttemptQuery"];
+                /**
+                 * @description Which file to take when an output and an input have the same name: `input`, `output`. Absent takes the output and falls back to the input; with a value the file must be on that side or the answer is 404.
+                 * @example input
+                 */
+                side?: "input" | "output";
+                /**
+                 * @description Return this many leading lines inline instead of redirecting.
+                 * @example 20
+                 */
+                sample?: number;
+                /**
+                 * @description Set to `false` to receive the presigned download URL as JSON instead of a redirect. Ignored with `sample`.
+                 * @example false
+                 */
+                redirect?: boolean;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+                /**
+                 * @description Id of the step within the flow.
+                 * @example geometry
+                 */
+                stepId: components["parameters"]["StepIdPath"];
+                /**
+                 * @description Name of a file output of the step (or of a file input, which is an upstream output).
+                 * @example features
+                 */
+                output: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The first lines of the file, or with `redirect=false` the download link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** @example {"type":"Feature","geometry":{"type":"Point","coordinates":[11.354,46.498]},"properties":{"layer":"points"}} */
+                    "text/plain": string;
+                    /**
+                     * @example {
+                     *       "url": "http://localhost:8000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq?X-Amz-Expires=900",
+                     *       "expiresAt": "2026-11-22T12:15:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FileDownload"];
+                };
+            };
+            /** @description Redirect to the presigned download URL. */
+            302: {
+                headers: {
+                    /**
+                     * @description Presigned URL valid for 15 minutes.
+                     * @example http://localhost:8000/catalog-internal/scratch/0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07/geometry/1/features.geojsonseq?X-Amz-Expires=900
+                     */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            410: components["responses"]["Expired"];
+        };
+    };
+    getStepLogs: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Item of a `forEach` step: its zero-based position in the list the step expanded. Absent takes every item (logs) or, for a step with items, is required to say which one; it must be absent for a step without `forEach`.
+                 * @example 2
+                 */
+                item?: components["parameters"]["ItemQuery"];
+                /**
+                 * @description Attempt of the step; absent takes the latest (inspection) or all (logs).
+                 * @example 1
+                 */
+                attempt?: components["parameters"]["AttemptQuery"];
+                /**
+                 * @description Minimum level of the log entries returned.
+                 * @example warn
+                 */
+                level?: components["parameters"]["LevelQuery"];
+                /**
+                 * @description Only log entries with a `seq` greater than this.
+                 * @example 40
+                 */
+                after?: components["parameters"]["AfterSeq"];
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 50
+                 */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+                /**
+                 * @description Id of the step within the flow.
+                 * @example geometry
+                 */
+                stepId: components["parameters"]["StepIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of log entries, oldest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "seq": 41,
+                     *           "at": "2026-11-22T12:00:03.512Z",
+                     *           "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *           "stepId": "geometry",
+                     *           "attempt": 1,
+                     *           "level": "warn",
+                     *           "source": "script",
+                     *           "message": "record has no position",
+                     *           "fields": {
+                     *             "record": "smgpoi12345"
+                     *           },
+                     *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                     *           "spanId": "53995c3f42cd8ad8"
+                     *         }
+                     *       ],
+                     *       "nextAfter": 41
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LogPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    streamRunLogs: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only log entries with a `seq` greater than this.
+                 * @example 40
+                 */
+                after?: components["parameters"]["AfterSeq"];
+                /**
+                 * @description Minimum level of the log entries returned.
+                 * @example warn
+                 */
+                level?: components["parameters"]["LevelQuery"];
+                /**
+                 * @description Only events of this step.
+                 * @example geometry
+                 */
+                stepId?: string;
+            };
+            header?: {
+                /**
+                 * @description The `seq` of the last log event received, sent by browsers on reconnect.
+                 * @example 41
+                 */
+                "Last-Event-ID"?: string;
+            };
+            path: {
+                /**
+                 * @description Id of the flow run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId: components["parameters"]["RunIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An event stream; each event's `id` is the log `seq`, its `data` one JSON document. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example id: 41
+                     *     event: log
+                     *     data: {"seq":41,"at":"2026-11-22T12:00:03.512Z","runId":"0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07","stepId":"geometry","attempt":1,"level":"warn","source":"script","message":"record has no position"}
+                     *
+                     *     event: progress
+                     *     data: {"stepId":"geometry","progress":{"done":320,"total":513,"message":"records","at":"2026-11-22T12:00:04Z"}}
+                     */
+                    "text/event-stream": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    searchLogs: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Only entries of runs for this distribution.
+                 * @example museums.pois
+                 */
+                distributionId?: string;
+                /**
+                 * @description Only entries of runs of this flow.
+                 * @example content
+                 */
+                flow?: components["schemas"]["FlowName"];
+                /**
+                 * @description Only entries of this run.
+                 * @example 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+                 */
+                runId?: components["schemas"]["JobId"];
+                /**
+                 * @description Only entries of this step id (in any run unless `runId` is set).
+                 * @example geometry
+                 */
+                stepId?: string;
+                /**
+                 * @description Minimum level of the log entries returned.
+                 * @example warn
+                 */
+                level?: components["parameters"]["LevelQuery"];
+                /**
+                 * @description Case-insensitive substring of the message. Shorter than 3 characters it needs `runId` or `since` too (400 otherwise), since the text index covers three characters and more. A deployment whose database could not install the `pg_trgm` text index answers 400 to a `q` without `runId` or a `since` within the last 7 days, since it would scan every log.
+                 * @example no position
+                 */
+                q?: string;
+                /**
+                 * @description Only entries at or after this time.
+                 * @example 2026-11-21T00:00:00Z
+                 */
+                since?: string;
+                /**
+                 * @description Maximum number of items in one page.
+                 * @example 50
+                 */
+                limit?: components["parameters"]["Limit"];
+                /**
+                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
+                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of entries, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "seq": 41,
+                     *           "at": "2026-11-22T12:00:03.512Z",
+                     *           "runId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
+                     *           "stepId": "geometry",
+                     *           "attempt": 1,
+                     *           "level": "warn",
+                     *           "source": "script",
+                     *           "message": "record has no position",
+                     *           "distributionId": "museums.pois",
+                     *           "flow": "content",
+                     *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+                     *           "spanId": "53995c3f42cd8ad8"
+                     *         }
+                     *       ],
+                     *       "nextCursor": "eyJhdCI6IjIwMjYtMTEtMjJUMTI6MDA6MDMuNTEyWiIsInNlcSI6NDF9"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["LogSearchPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    exportBundle: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Which revision of each flow and script to export.
+                 * @example active
+                 */
+                revisions?: "active" | "latest";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bundle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "format": 1,
+                     *       "exportedAt": "2026-11-22T13:00:00Z",
+                     *       "flows": [
+                     *         {
+                     *           "name": "probe",
+                     *           "revision": 2,
+                     *           "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                     *         }
+                     *       ],
+                     *       "scripts": [
+                     *         {
+                     *           "name": "content.geometry",
+                     *           "language": "python",
+                     *           "revision": 4,
+                     *           "content": "from opendatahub_flow import step\n..."
+                     *         }
+                     *       ],
+                     *       "bindings": [
+                     *         {
+                     *           "scope": "rule",
+                     *           "flow": "probe",
+                     *           "params": {},
+                     *           "schedule": {
+                     *             "everySeconds": 900
+                     *           },
+                     *           "enabled": true
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EngineBundle"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    importBundle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The bundle and how to apply it. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "bundle": {
+                 *         "format": 1,
+                 *         "flows": [
+                 *           {
+                 *             "name": "probe",
+                 *             "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                 *           }
+                 *         ],
+                 *         "scripts": [],
+                 *         "bindings": []
+                 *       },
+                 *       "message": "Bootstrap from engine/",
+                 *       "activate": true,
+                 *       "replaceBindings": false,
+                 *       "prune": false,
+                 *       "bootstrap": true,
+                 *       "dryRun": false
+                 *     }
+                 */
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description What changed, or would change in a dry run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "dryRun": false,
+                     *       "skipped": false,
+                     *       "flows": [
+                     *         {
+                     *           "name": "probe",
+                     *           "action": "created",
+                     *           "revision": 1,
+                     *           "activated": true
+                     *         }
+                     *       ],
+                     *       "scripts": [],
+                     *       "bindings": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
+            503: components["responses"]["ScriptCheckUnavailable"];
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
-  [K in keyof T]-?: FlattenedDeepRequired<
-    T[K] extends unknown[] | undefined | null
-      ? Extract<T[K], unknown[]>[number]
-      : T[K]
-  >
-}
-type ReadonlyArray<T> = [Exclude<T, undefined>] extends [unknown[]]
-  ? Readonly<Exclude<T, undefined>>
-  : Readonly<Exclude<T, undefined>[]>
-export const pathsOrchestratorFlowRunsRunIdStepsStepIdFilesOutputGetParametersQuerySideValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>['/orchestrator/flow-runs/{runId}/steps/{stepId}/files/{output}']['get']['parameters']['query']['side']
-> = ['input', 'output']
-export const pathsOrchestratorExportGetParametersQueryRevisionsValues: ReadonlyArray<
-  FlattenedDeepRequired<paths>['/orchestrator/export']['get']['parameters']['query']['revisions']
-> = ['active', 'latest']
-export const standardNameValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StandardName']
-> = [
-  'opendatahub-content',
-  'opendatahub-timeseries',
-  'gtfs',
-  'gtfs-rt',
-  'siri',
-  'netex',
-  'gbfs',
-]
-export const natureValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Nature']
-> = ['static', 'realtime', 'archive']
-export const writerKindValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['WriterKind']
-> = ['human', 'automation']
-export const flowTargetValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['FlowTarget']
-> = ['distribution', 'dataset', 'catalog']
-export const stepKindValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepKind']
-> = ['builtin', 'go', 'script']
-export const stepPoolValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepPool']
-> = ['builtin', 'compute', 'script']
-export const valueTypeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['ValueType']
-> = ['string', 'integer', 'number', 'boolean', 'list', 'object', 'file']
-export const flowDefinitionFormatValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['FlowDefinition']['format']
-> = [1]
-export const flowDefinitionSliceValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['FlowDefinition']['slice']
-> = [
-  'archive',
-  'content',
-  'gbfs',
-  'gtfs',
-  'gtfs-rt',
-  'netex',
-  'siri',
-  'timeseries',
-]
-export const stepTypeCategoryValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepType']['category']
-> = ['fetch', 'read', 'query', 'script', 'layers', 'write']
-export const stepTypeGrantsValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepType']['grants']
-> = [
-  'network',
-  'catalog-write',
-  'projection-write',
-  'geo-ingest',
-  'snapshot-write',
-  'upstream-auth',
-]
-export const stepTypeDryRunValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepType']['dryRun']
-> = ['same', 'validate', 'skip']
-export const scriptLanguageValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['ScriptLanguage']
-> = ['python']
-export const bindingScopeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['BindingScope']
-> = ['rule', 'dataset', 'distribution', 'all']
-export const bindingChangeActionValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['BindingChange']['action']
-> = ['created', 'replaced', 'schedule', 'deleted', 'imported']
-export const distributionFlowsLifecycleValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['DistributionFlows']['lifecycle']
-> = ['beta', 'supported', 'deprecated', 'retired']
-export const pauseScopeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['Pause']['scope']
-> = ['global', 'binding']
-export const flowRunStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['FlowRunStatus']
-> = ['queued', 'running', 'succeeded', 'failed', 'cancelled']
-export const stepStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepStatus']
-> = [
-  'pending',
-  'queued',
-  'running',
-  'waiting',
-  'succeeded',
-  'failed',
-  'skipped',
-  'cancelled',
-]
-export const flowRunTriggerValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['FlowRunTrigger']
-> = ['schedule', 'after-run', 'manual', 'retry', 'test']
-export const runModeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['RunMode']
-> = ['normal', 'dry-run']
-export const stepErrorKindValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepErrorKind']
-> = [
-  'exception',
-  'retryable',
-  'fatal',
-  'timeout',
-  'memory-limit',
-  'cpu-limit',
-  'process-limit',
-  'output-limit',
-  'cancelled',
-  'worker-lost',
-  'invalid-output',
-]
-export const stepRunSkipReasonValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepRun']['skipReason']
-> = ['condition', 'stopped', 'not-reached']
-export const outputChangeChangeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['OutputChange']['change']
-> = ['same', 'changed', 'added', 'removed']
-export const logLevelValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['LogLevel']
-> = ['debug', 'info', 'warn', 'error']
-export const logSourceValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['LogSource']
-> = ['script', 'worker', 'engine']
-export const engineBundleFormatValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['EngineBundle']['format']
-> = [1]
-export const importItemActionValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['ImportItem']['action']
-> = ['created', 'revised', 'unchanged', 'replaced', 'kept', 'deleted']
-export const runOutcomeStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['RunOutcome']['status']
-> = ['succeeded', 'failed', 'stopped']
-export const stepEventStatusValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepEventStatus']
-> = ['started', 'progress', 'succeeded', 'failed', 'cancelled']
-export const stepControlActionValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['StepControl']['action']
-> = ['cancel']
-export const scriptExecutionFrameTypeValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['ScriptExecutionFrame']['type']
-> = ['log', 'progress', 'metric', 'spans', 'result', 'error']
-export const scriptExecutionFrameOtlpSignalValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['ScriptExecutionFrame']['otlpSignal']
-> = ['traces', 'logs']
+    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
+};
+type ReadonlyArray<T> = [
+    Exclude<T, undefined>
+] extends [
+    unknown[]
+] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
+export const pathsOrchestratorFlowRunsRunIdStepsStepIdFilesOutputGetParametersQuerySideValues: ReadonlyArray<FlattenedDeepRequired<paths>["/orchestrator/flow-runs/{runId}/steps/{stepId}/files/{output}"]["get"]["parameters"]["query"]["side"]> = ["input", "output"];
+export const pathsOrchestratorExportGetParametersQueryRevisionsValues: ReadonlyArray<FlattenedDeepRequired<paths>["/orchestrator/export"]["get"]["parameters"]["query"]["revisions"]> = ["active", "latest"];
+export const standardNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StandardName"]> = ["opendatahub-content", "opendatahub-timeseries", "gtfs", "gtfs-rt", "siri", "netex", "gbfs"];
+export const natureValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Nature"]> = ["static", "realtime", "archive"];
+export const writerKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WriterKind"]> = ["human", "automation"];
+export const flowTargetValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowTarget"]> = ["distribution", "dataset", "catalog"];
+export const stepKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepKind"]> = ["builtin", "go", "script"];
+export const stepPoolValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepPool"]> = ["builtin", "compute", "script"];
+export const valueTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ValueType"]> = ["string", "integer", "number", "boolean", "list", "object", "file"];
+export const flowDefinitionFormatValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowDefinition"]["format"]> = [1];
+export const flowDefinitionSliceValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowDefinition"]["slice"]> = ["archive", "content", "gbfs", "gtfs", "gtfs-rt", "netex", "siri", "timeseries"];
+export const stepTypeCategoryValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["category"]> = ["fetch", "read", "query", "script", "layers", "write"];
+export const stepTypeGrantsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["grants"]> = ["network", "catalog-write", "projection-write", "geo-ingest", "snapshot-write", "upstream-auth"];
+export const stepTypeDryRunValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["dryRun"]> = ["same", "validate", "skip"];
+export const scriptLanguageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ScriptLanguage"]> = ["python"];
+export const bindingScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BindingScope"]> = ["rule", "dataset", "distribution", "all"];
+export const bindingChangeActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BindingChange"]["action"]> = ["created", "replaced", "schedule", "deleted", "imported"];
+export const distributionFlowsLifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DistributionFlows"]["lifecycle"]> = ["beta", "supported", "deprecated", "retired"];
+export const pauseScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Pause"]["scope"]> = ["global", "binding"];
+export const flowRunStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowRunStatus"]> = ["queued", "running", "succeeded", "failed", "cancelled"];
+export const stepStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepStatus"]> = ["pending", "queued", "running", "waiting", "succeeded", "failed", "skipped", "cancelled"];
+export const flowRunTriggerValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowRunTrigger"]> = ["schedule", "after-run", "manual", "retry", "test"];
+export const runModeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RunMode"]> = ["normal", "dry-run"];
+export const stepErrorKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepErrorKind"]> = ["exception", "retryable", "fatal", "timeout", "memory-limit", "cpu-limit", "process-limit", "output-limit", "cancelled", "worker-lost", "invalid-output"];
+export const stepRunSkipReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepRun"]["skipReason"]> = ["condition", "stopped", "not-reached"];
+export const outputChangeChangeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OutputChange"]["change"]> = ["same", "changed", "added", "removed"];
+export const logLevelValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LogLevel"]> = ["debug", "info", "warn", "error"];
+export const logSourceValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LogSource"]> = ["script", "worker", "engine"];
+export const engineBundleFormatValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["EngineBundle"]["format"]> = [1];
+export const importItemActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImportItem"]["action"]> = ["created", "revised", "unchanged", "replaced", "kept", "deleted"];
+export const runOutcomeStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RunOutcome"]["status"]> = ["succeeded", "failed", "stopped"];
+export const stepEventStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepEventStatus"]> = ["started", "progress", "succeeded", "failed", "cancelled"];
+export const stepControlActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepControl"]["action"]> = ["cancel"];
+export const scriptExecutionFrameTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ScriptExecutionFrame"]["type"]> = ["log", "progress", "metric", "spans", "result", "error"];
+export const scriptExecutionFrameOtlpSignalValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ScriptExecutionFrame"]["otlpSignal"]> = ["traces", "logs"];

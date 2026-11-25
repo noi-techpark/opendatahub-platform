@@ -173,7 +173,7 @@ describe('the distributions tab', () => {
     const { wrapper } = await open(path)
     expect(rowIds(wrapper)).toHaveLength(23)
     const museums = row(wrapper, 'museums.pois')
-    expect(museums.text()).toContain('OpenDataHub content')
+    expect(museums.text()).toContain('Open Data Hub content')
     expect(flowCell(museums, 'content').text()).toContain('every 6 hours')
     expect(flowCell(museums, 'content').text()).toContain(
       'museums.pois · own schedule',
@@ -391,7 +391,7 @@ describe('filters in the address', () => {
     const { wrapper } = await open(`${path}?q=museums`)
     const held = row(wrapper, 'museums.pois').find('[data-testid="held-by"]')
     expect(held.text()).toContain(
-      'Held by the pause on Every distribution (OpenDataHub content, Static)',
+      'Held by the pause on Every distribution (Open Data Hub content, Static)',
     )
     expect(held.find('a').attributes('href')).toBe(
       '/catalog/pipelines/bindings/rule.content.opendatahub-content.static',

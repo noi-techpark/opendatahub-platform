@@ -134,11 +134,11 @@
         "w": 3,
         "h": 3
       },
-      "integrity": "sha384-1ke4R/czeXLBU/AXLGdm4/YiTZ3V1lwIxHwv13+fh7jCQi/4Rsv6Hsgc4dolxJTK",
+      "integrity": "sha384-EpxMFxnhYT0KY1OQa6aRjtJFMrNmhc85lEoJ1cqfK5+c+N9wUNTVIKr/AOn5Sq4Y",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Time series chart",
-        "description": "A line chart of one measurement type for up to four stations over a period, from the OpenDataHub timeseries API.",
+        "description": "A line chart of one measurement type for up to four stations over a period, from the Open Data Hub timeseries API.",
         "type": "object",
         "properties": {
           "title": {
@@ -255,7 +255,7 @@
           }
         }
       },
-      "bytes": 23227
+      "bytes": 23229
     }
   ]
 }

@@ -1282,7 +1282,7 @@
     {
       "clientId": "odh-tourism-api",
       "name": "odh-tourism-api",
-      "description": "Client to retrieve OpenDataHub Tourism Data",
+      "description": "Client to retrieve Open Data Hub Tourism Data",
       "enabled": true,
       "publicClient": false,
       "bearerOnly": false,
@@ -4608,7 +4608,7 @@
     },
     {
       "clientId": "odh-iam",
-      "name": "OpenDataHub identity service",
+      "name": "Open Data Hub identity service",
       "enabled": true,
       "publicClient": false,
       "secret": "odh-iam-dev-secret",
@@ -4618,7 +4618,7 @@
     },
     {
       "clientId": "odh-iam-ui",
-      "name": "OpenDataHub identity console",
+      "name": "Open Data Hub identity console",
       "baseUrl": "http://account.localhost:8800/",
       "enabled": true,
       "publicClient": true,
@@ -4650,7 +4650,7 @@
     },
     {
       "clientId": "opendatahub-catalog",
-      "name": "OpenDataHub catalog backoffice",
+      "name": "Open Data Hub catalog backoffice",
       "baseUrl": "http://localhost:8000/admin/",
       "description": "The backoffice SPA (authorization code with PKCE, no client secret); also the audience and the role holder of every engine token.",
       "enabled": true,
@@ -4743,7 +4743,7 @@
     },
     {
       "clientId": "opendatahub-discovery",
-      "name": "OpenDataHub discovery",
+      "name": "Open Data Hub discovery",
       "baseUrl": "http://discovery.localhost:8800/",
       "description": "Public catalog SPA (authorization code with PKCE, no client secret); its access token carries the odh-iam audience.",
       "enabled": true,
@@ -4781,7 +4781,7 @@
     },
     {
       "clientId": "opendatahub-console",
-      "name": "OpenDataHub console",
+      "name": "Open Data Hub console",
       "baseUrl": "http://console.localhost:8800/",
       "description": "User console SPA (authorization code with PKCE, no client secret); its access token carries the odh-iam audience.",
       "enabled": true,
@@ -4819,7 +4819,7 @@
     },
     {
       "clientId": "opendatahub-backoffice",
-      "name": "OpenDataHub backoffice",
+      "name": "Open Data Hub backoffice",
       "baseUrl": "http://backoffice.localhost:8800/",
       "description": "Backoffice SPA (authorization code with PKCE, no client secret); its access token carries the odh-iam audience.",
       "enabled": true,
@@ -4857,7 +4857,7 @@
     },
     {
       "clientId": "it.bz.opendatahub.databrowser",
-      "name": "OpenDataHub databrowser",
+      "name": "Open Data Hub databrowser",
       "baseUrl": "http://localhost:3000/",
       "description": "Databrowser SPA (authorization code with PKCE, silent check-sso). Local vite dev server is on port 3000; 8080 is the catalog API here.",
       "enabled": true,
@@ -4880,7 +4880,7 @@
     },
     {
       "clientId": "opendatahub-catalog-pipelines",
-      "name": "OpenDataHub catalog step workers",
+      "name": "Open Data Hub catalog step workers",
       "description": "The step workers' builtin steps: the pipeline writes to metadata-api (client credentials through IAM).",
       "enabled": true,
       "publicClient": false,
@@ -4893,7 +4893,7 @@
     },
     {
       "clientId": "opendatahub-catalog-projection",
-      "name": "OpenDataHub catalog projection writer",
+      "name": "Open Data Hub catalog projection writer",
       "description": "The projection flow's identity: the only writer metadata-api accepts dataset projections and the timeseries index from (client credentials through IAM).",
       "enabled": true,
       "publicClient": false,
@@ -4906,7 +4906,7 @@
     },
     {
       "clientId": "opendatahub-catalog-orchestrator",
-      "name": "OpenDataHub catalog orchestrator",
+      "name": "Open Data Hub catalog orchestrator",
       "description": "The orchestrator's own reads of metadata-api, which are public reads: it holds no catalog role (client credentials through IAM).",
       "enabled": true,
       "publicClient": false,
@@ -4919,7 +4919,7 @@
     },
     {
       "clientId": "opendatahub-catalog-seed",
-      "name": "OpenDataHub catalog seed job",
+      "name": "Open Data Hub catalog seed job",
       "description": "`make seed`: replays the registrations as catalog-editor and imports the engine bundle as pipeline-author (client credentials through IAM).",
       "enabled": true,
       "publicClient": false,
@@ -5195,7 +5195,7 @@
       }
     }
   ],
-  "displayName": "OpenDataHub (local)",
+  "displayName": "Open Data Hub (local)",
   "loginTheme": "opendatahub",
   "registrationAllowed": true,
   "registrationEmailAsUsername": false,

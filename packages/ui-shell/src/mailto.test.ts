@@ -3,8 +3,8 @@ import { mailtoHref } from './mailto.ts'
 
 describe('mailtoHref', () => {
   it('writes to the address with the subject encoded', () => {
-    expect(mailtoHref('help@example.org', 'OpenDataHub request')).toBe(
-      'mailto:help@example.org?subject=OpenDataHub%20request',
+    expect(mailtoHref('help@example.org', 'Open Data Hub request')).toBe(
+      'mailto:help@example.org?subject=Open%20Data%20Hub%20request',
     )
   })
 

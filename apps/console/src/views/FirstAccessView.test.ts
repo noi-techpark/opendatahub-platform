@@ -31,7 +31,7 @@ describe('FirstAccessView', () => {
   it('welcomes the person in a dialog with what they can do now', async () => {
     await view()
     const dialog = document.body.querySelector('[role="dialog"]')!
-    expect(dialog.textContent).toContain('Welcome to OpenDataHub')
+    expect(dialog.textContent).toContain('Welcome to Open Data Hub')
     const hrefs = [...dialog.querySelectorAll('a')].map((link) =>
       link.getAttribute('href'),
     )

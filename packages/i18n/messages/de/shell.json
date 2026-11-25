@@ -1,5 +1,5 @@
 {
-  "brand": "OpenDataHub",
+  "brand": "Open Data Hub",
   "environment": {
     "label": "Umgebung"
   },
@@ -27,7 +27,7 @@
     "register": "Registrieren",
     "account": "Konto",
     "sendRequest": "Anfrage senden",
-    "requestSubject": "OpenDataHub-Anfrage",
+    "requestSubject": "Open-Data-Hub-Anfrage",
     "profile": "Profil"
   },
   "help": {

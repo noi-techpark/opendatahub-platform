@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The OpenDataHub console: the signed-in user's private area and their tools.",
+  "description": "The Open Data Hub console: the signed-in user's private area and their tools.",
   "engines": {
     "node": ">=22.18"
   },

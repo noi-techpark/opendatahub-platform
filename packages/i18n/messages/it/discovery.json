@@ -8,8 +8,8 @@
     "municipality": "Comune"
   },
   "standards": {
-    "opendatahub-content": "OpenDataHub content",
-    "opendatahub-timeseries": "OpenDataHub serie temporali",
+    "opendatahub-content": "Open Data Hub content",
+    "opendatahub-timeseries": "Open Data Hub serie temporali",
     "gtfs": "GTFS",
     "gtfs-rt": "GTFS-RT",
     "siri": "SIRI",
@@ -409,7 +409,7 @@
     }
   },
   "searchElement": {
-    "label": "Cerca nel catalogo OpenDataHub",
+    "label": "Cerca nel catalogo Open Data Hub",
     "placeholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
     "submit": "Cerca",
     "categories": "Sfoglia per categoria",

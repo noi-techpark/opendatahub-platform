@@ -1,6 +1,6 @@
 format: 1
 name: content
-description: Crawl an OpenDataHub content API endpoint, extract record geometry and schema, write the content slice.
+description: Crawl an Open Data Hub content API endpoint, extract record geometry and schema, write the content slice.
 target: distribution
 concurrency: {runs: 4, steps: 4}
 params:

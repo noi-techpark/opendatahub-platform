@@ -34,7 +34,7 @@ test.describe('accessibility of the private area', () => {
   test('the first-access page and the not-found page', async ({ page }) => {
     await signInAs(page, 'bob', '/first-access')
     await expect(
-      page.getByRole('dialog', { name: 'Welcome to OpenDataHub' }),
+      page.getByRole('dialog', { name: 'Welcome to Open Data Hub' }),
     ).toBeVisible()
     await scan(page, 'first-access')
 

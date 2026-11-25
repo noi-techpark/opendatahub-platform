@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: OpenDataHub Catalog Orchestrator API
+  title: Open Data Hub Catalog Orchestrator API
   version: 1.0.0
   description: >-
     The orchestrator is the catalog's pipeline flow engine (ADR 0027). It stores flows and

@@ -450,7 +450,7 @@ describe('positions', () => {
 
 describe('the trigger node', () => {
   const trigger = {
-    lines: ['Rule: OpenDataHub content, every day'],
+    lines: ['Rule: Open Data Hub content, every day'],
     empty: false,
   }
 
@@ -459,7 +459,7 @@ describe('the trigger node', () => {
     const nodes = canvasProp(wrapper, 'nodes') as { id: string }[]
     expect(nodes[0]!.id).toBe('@trigger')
     const node = stepNode(wrapper, '@trigger')
-    expect(node.text()).toContain('Rule: OpenDataHub content, every day')
+    expect(node.text()).toContain('Rule: Open Data Hub content, every day')
     expect(node.attributes('aria-label')).toContain('Trigger')
   })
 

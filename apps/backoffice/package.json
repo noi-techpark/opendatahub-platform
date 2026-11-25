@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The OpenDataHub backoffice: the operators' area, starting with the catalog module.",
+  "description": "The Open Data Hub backoffice: the operators' area, starting with the catalog module.",
   "engines": {
     "node": ">=22.18"
   },

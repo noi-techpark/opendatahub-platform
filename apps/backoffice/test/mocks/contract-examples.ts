@@ -193,7 +193,7 @@ export const catalogExamples = {
     dataServices: [
       {
         id: 'opendatahub-timeseries-api',
-        title: { en: 'OpenDataHub timeseries API' },
+        title: { en: 'Open Data Hub timeseries API' },
         endpointURL: 'https://mobility.api.opendatahub.com/v2',
         endpointDescription: 'https://mobility.api.opendatahub.com/v2/apispec',
       },
@@ -271,7 +271,7 @@ export const catalogExamples = {
     dataServices: [
       {
         id: 'opendatahub-timeseries-api',
-        title: { en: 'OpenDataHub timeseries API' },
+        title: { en: 'Open Data Hub timeseries API' },
         endpointURL: 'https://mobility.api.opendatahub.com/v2',
         endpointDescription: 'https://mobility.api.opendatahub.com/v2/apispec',
       },
@@ -549,11 +549,11 @@ export const catalogExamples = {
         id: 'opendatahub-timeseries-api',
         detail: {
           en: {
-            title: 'OpenDataHub timeseries API',
+            title: 'Open Data Hub timeseries API',
             description:
               'Stations and their measurements for mobility and environment data.',
           },
-          it: { title: 'API serie temporali OpenDataHub' },
+          it: { title: 'API serie temporali Open Data Hub' },
         },
         hasLanguage: ['en', 'it'],
         endpointURL: 'https://mobility.api.opendatahub.com/v2',
@@ -566,11 +566,11 @@ export const catalogExamples = {
     id: 'opendatahub-timeseries-api',
     detail: {
       en: {
-        title: 'OpenDataHub timeseries API',
+        title: 'Open Data Hub timeseries API',
         description:
           'Stations and their measurements for mobility and environment data.',
       },
-      it: { title: 'API serie temporali OpenDataHub' },
+      it: { title: 'API serie temporali Open Data Hub' },
     },
     hasLanguage: ['en', 'it'],
     endpointURL: 'https://mobility.api.opendatahub.com/v2',
@@ -581,11 +581,11 @@ export const catalogExamples = {
     id: 'opendatahub-timeseries-api',
     detail: {
       en: {
-        title: 'OpenDataHub timeseries API',
+        title: 'Open Data Hub timeseries API',
         description:
           'Stations and their measurements for mobility and environment data.',
       },
-      it: { title: 'API serie temporali OpenDataHub' },
+      it: { title: 'API serie temporali Open Data Hub' },
     },
     hasLanguage: ['en', 'it'],
     endpointURL: 'https://mobility.api.opendatahub.com/v2',

@@ -1,6 +1,6 @@
 # Local ecosystem
 
-One Keycloak, IAM and an nginx front for every OpenDataHub frontend and API, in compose
+One Keycloak, IAM and an nginx front for every Open Data Hub frontend and API, in compose
 (`docker-compose.yml`, project `opendatahub-platform`). Start it from the repository root
 with `make up`. Every credential here is a throwaway dev value.
 

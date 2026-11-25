@@ -330,7 +330,10 @@ describe('a forEach step', () => {
 
 describe('canvas model with a trigger and problems', () => {
   const extras = {
-    trigger: { lines: ['Rule: OpenDataHub content, every day'], empty: false },
+    trigger: {
+      lines: ['Rule: Open Data Hub content, every day'],
+      empty: false,
+    },
     problems: { tiles: 2 },
   }
   const withTrigger = buildCanvasModel(contentFlow(), stepTypes, [], extras)

@@ -112,7 +112,7 @@ describe('the dataset page', () => {
   it('shows the standard of a distribution with its version and entity', async () => {
     const { wrapper } = await open('/catalog/datasets/parking-stations')
     const section = wrapper.find('#distributions')
-    expect(section.text()).toContain('OpenDataHub timeseries · v2 · ')
+    expect(section.text()).toContain('Open Data Hub timeseries · v2 · ')
   })
 })
 

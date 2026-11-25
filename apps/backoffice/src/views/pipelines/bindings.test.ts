@@ -20,7 +20,7 @@ import { settle } from '../../../test/support.ts'
 const { open, requestsTo } = useBindingsHarness()
 
 const bindings = '/catalog/pipelines/bindings'
-const ruleStatic = 'Every distribution (OpenDataHub content, Static)'
+const ruleStatic = 'Every distribution (Open Data Hub content, Static)'
 const flowOf = (row: DOMWrapper<Element>) =>
   row.find('a[href^="/catalog/pipelines/flows/"]').text()
 const bulkBar = (wrapper: VueWrapper) =>
@@ -145,7 +145,7 @@ describe('bindings list', { timeout: 20_000 }, () => {
     expect(wrapper.find('h1').text()).toBe('Bindings of content')
     const rows = rowTexts(wrapper)
     expect(rows).toHaveLength(3)
-    expect(rows[0]).toContain('Every distribution (OpenDataHub content)')
+    expect(rows[0]).toContain('Every distribution (Open Data Hub content)')
     expect(rows[1]).toContain(ruleStatic)
     expect(rows[2]).toContain('museums.pois · own schedule')
     expect(

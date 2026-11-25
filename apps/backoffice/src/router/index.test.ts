@@ -101,7 +101,7 @@ describe('the backoffice router', () => {
 
   it('titles the document with the page and the app', async () => {
     await open('/catalog/distributions')
-    expect(document.title).toBe('Distributions · OpenDataHub Backoffice')
+    expect(document.title).toBe('Distributions · Open Data Hub Backoffice')
   })
 
   it('loads the target afresh when its route file could not be fetched, once', async () => {

@@ -57,7 +57,7 @@
     "tokens": {
       "title": "Tokens",
       "listLabel": "Your API tokens",
-      "notStored": "OpenDataHub does not store token values. A value is shown {once}, when the token is created; here you see only its name, permissions and expiry. Lost a token? Revoke it and create a new one.",
+      "notStored": "Open Data Hub does not store token values. A value is shown {once}, when the token is created; here you see only its name, permissions and expiry. Lost a token? Revoke it and create a new one.",
       "empty": "You have no tokens yet.",
       "loadFailed": "Your tokens could not be loaded.",
       "columns": {
@@ -131,7 +131,7 @@
   "reveal": {
     "title": "Save your token",
     "warningLead": "Copy it now. This is the only time it is shown.",
-    "warning": "OpenDataHub does not store the value. If you lose it, revoke the token and create a new one.",
+    "warning": "Open Data Hub does not store the value. If you lose it, revoke the token and create a new one.",
     "name": "Name",
     "access": "Access",
     "expires": "Expires",
@@ -149,15 +149,15 @@
     "username": "Username",
     "userId": "User ID",
     "language": "Language",
-    "languageHint": "The language of OpenDataHub for you, on every tool that follows your account.",
-    "languageNotSaved": "Your account holds no language yet, so OpenDataHub follows your browser.",
+    "languageHint": "The language of Open Data Hub for you, on every tool that follows your account.",
+    "languageNotSaved": "Your account holds no language yet, so Open Data Hub follows your browser.",
     "languageSave": "Save {language} to my account",
     "keycloak": "Manage your account at Keycloak",
     "keycloakHint": "Change your name, email or password there.",
     "loadFailed": "Your profile could not be loaded."
   },
   "firstAccess": {
-    "title": "Welcome to OpenDataHub",
+    "title": "Welcome to Open Data Hub",
     "description": "Here is what you can do now.",
     "explore": "Explore datasets",
     "exploreBody": "Open data needs no token to browse or download.",

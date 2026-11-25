@@ -62,7 +62,7 @@ test.describe('discovery on the local ecosystem', () => {
     await pick(page.getByLabel('Sort by'), 'modified')
     await expect(page).toHaveURL(/sort=modified/)
 
-    await tick(page, 'OpenDataHub time series')
+    await tick(page, 'Open Data Hub time series')
     await expect(page).toHaveURL(/standard=opendatahub-timeseries/)
     await expect(page.getByRole('link', { name: 'Air quality' })).toHaveCount(0)
 

@@ -1,4 +1,4 @@
-# OpenDataHub platform — engineering rules
+# Open Data Hub platform — engineering rules
 
 This file binds every contributor: the orchestrator, every implementing agent (Claude or Codex,
 which reads it as `AGENTS.md`), and humans. When this file and your task brief disagree, ask the
@@ -6,7 +6,7 @@ orchestrator; do not guess.
 
 - **What we build and why:** `opendatahub-catalog/docs/workpackages/frontend-integration/`
   (`analysis.md` holds the decisions, `plan.md` the steps and tasks `F<step>-<n>`).
-- **What this repository is:** the OpenDataHub frontends as one pnpm workspace, and the local
+- **What this repository is:** the Open Data Hub frontends as one pnpm workspace, and the local
   ecosystem they run in (`deploy/local/`). The APIs live in `opendatahub-catalog` and
   `opendatahub-iam`; the design system in `opendatahub-design`. Do not edit those from here.
 
@@ -34,7 +34,9 @@ orchestrator; do not guess.
 7. **No LLM-generated text** in the product.
 8. **Local secrets are throwaway.** Every credential in `deploy/local/` is a dev value and says so.
    Real secrets are never committed.
-9. Write **OpenDataHub** in full in prose, never "ODH"; identifiers use `opendatahub-`.
+9. Write **Open Data Hub** in full in prose (never "ODH" or "OpenDataHub"; in German compounds with
+   hyphens, "Open-Data-Hub-Konto"); identifiers keep `opendatahub-`, `OPENDATAHUB_*` and `@opendatahub/*`
+   (catalog ADR 0032).
 
 If a task seems to require breaking one of these, stop and report back.
 

@@ -183,7 +183,7 @@ async function backHome(page, app, label) {
   if (href !== `${app.origin}/`)
     throw new Error(`${label}: back link is ${href}`)
   const logo = await page
-    .getByRole('link', { name: 'OpenDataHub' })
+    .getByRole('link', { name: 'Open Data Hub' })
     .getAttribute('href')
   if (logo !== href) throw new Error(`${label}: logo links to ${logo}`)
   const visited = []

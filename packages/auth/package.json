@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "OIDC session of the OpenDataHub frontends: PKCE sign-in with Keycloak, tokens in memory, silent renew. The core is framework-free; the Vue bindings are under ./vue.",
+  "description": "OIDC session of the Open Data Hub frontends: PKCE sign-in with Keycloak, tokens in memory, silent renew. The core is framework-free; the Vue bindings are under ./vue.",
   "exports": {
     ".": "./src/core/index.ts",
     "./vue": "./src/vue/index.ts"

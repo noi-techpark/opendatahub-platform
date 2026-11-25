@@ -20,12 +20,12 @@ export const mockStepTypes: StepType[] = [
     uses: 'fetch.crawl',
     title: 'Download all pages',
     summary:
-      'Downloads every page of an OpenDataHub API and keeps the records as one file.',
+      'Downloads every page of an Open Data Hub API and keeps the records as one file.',
     category: 'fetch',
     kind: 'builtin',
     pool: 'builtin',
     description:
-      "Downloads all pages of an OpenDataHub content or timeseries API (the distribution's standard decides how the pages are walked) into one file of records, and keeps a copy of it. Also saves the source version itself on every attempt: OK with the version and last-change time, or failed with the error while keeping the last known version. A dry run reads the same data but saves nothing.",
+      "Downloads all pages of an Open Data Hub content or timeseries API (the distribution's standard decides how the pages are walked) into one file of records, and keeps a copy of it. Also saves the source version itself on every attempt: OK with the version and last-change time, or failed with the error while keeping the last known version. A dry run reads the same data but saves nothing.",
     inputs: {
       url: {
         type: 'string',

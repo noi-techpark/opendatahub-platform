@@ -57,7 +57,7 @@
     "tokens": {
       "title": "Token",
       "listLabel": "I tuoi token API",
-      "notStored": "OpenDataHub non conserva i valori dei token. Il valore viene mostrato {once}, quando il token viene creato; qui vedi solo nome, permessi e scadenza. Hai perso un token? Revocalo e creane uno nuovo.",
+      "notStored": "Open Data Hub non conserva i valori dei token. Il valore viene mostrato {once}, quando il token viene creato; qui vedi solo nome, permessi e scadenza. Hai perso un token? Revocalo e creane uno nuovo.",
       "empty": "Non hai ancora token.",
       "loadFailed": "Non è stato possibile caricare i tuoi token.",
       "columns": {
@@ -131,7 +131,7 @@
   "reveal": {
     "title": "Salva il tuo token",
     "warningLead": "Copialo adesso. Questa è l'unica volta in cui viene mostrato.",
-    "warning": "OpenDataHub non conserva il valore. Se lo perdi, revoca il token e creane uno nuovo.",
+    "warning": "Open Data Hub non conserva il valore. Se lo perdi, revoca il token e creane uno nuovo.",
     "name": "Nome",
     "access": "Accesso",
     "expires": "Scadenza",
@@ -149,15 +149,15 @@
     "username": "Nome utente",
     "userId": "ID utente",
     "language": "Lingua",
-    "languageHint": "La lingua di OpenDataHub per te, su tutti gli strumenti che seguono il tuo account.",
-    "languageNotSaved": "Il tuo account non ha ancora una lingua, quindi OpenDataHub segue il tuo browser.",
+    "languageHint": "La lingua di Open Data Hub per te, su tutti gli strumenti che seguono il tuo account.",
+    "languageNotSaved": "Il tuo account non ha ancora una lingua, quindi Open Data Hub segue il tuo browser.",
     "languageSave": "Salva {language} nel mio account",
     "keycloak": "Gestisci il tuo account su Keycloak",
     "keycloakHint": "Lì puoi cambiare nome, email e password.",
     "loadFailed": "Non è stato possibile caricare il tuo profilo."
   },
   "firstAccess": {
-    "title": "Benvenuto su OpenDataHub",
+    "title": "Benvenuto su Open Data Hub",
     "description": "Ecco cosa puoi fare adesso.",
     "explore": "Esplora i dataset",
     "exploreBody": "Per sfogliare e scaricare gli open data non serve nessun token.",

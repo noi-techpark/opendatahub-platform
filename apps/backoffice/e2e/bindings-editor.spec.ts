@@ -25,18 +25,20 @@ test.describe('the binding editor', () => {
       ).toBeChecked()
       await page.getByRole('radio', { name: 'One dataset' }).click()
       await page.getByLabel('Dataset', { exact: true }).fill('museums')
-      await pick(page.getByLabel('Standard'), { label: 'OpenDataHub content' })
+      await pick(page.getByLabel('Standard'), {
+        label: 'Open Data Hub content',
+      })
       await page.getByLabel('Every', { exact: true }).fill('5')
       await pick(page.getByLabel('Unit'), 'minutes')
       await page.getByRole('button', { name: 'Save binding' }).click()
       await expect(page).toHaveURL(new RegExp(`bindings/${datasetBinding}$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'probe · museums · OpenDataHub content only · own schedule',
+        'probe · museums · Open Data Hub content only · own schedule',
       )
 
       await page.goto('/catalog/pipelines/bindings?flow=probe')
       const row = page.getByRole('row').filter({
-        hasText: 'museums · OpenDataHub content only · own schedule',
+        hasText: 'museums · Open Data Hub content only · own schedule',
       })
       await expect(row).toContainText('every 5 minutes')
       await pick(page.getByLabel('Applies to'), 'dataset')
@@ -46,7 +48,7 @@ test.describe('the binding editor', () => {
       await page.goto('/catalog/distributions/museums.pois')
       const probe = page.locator('article[data-flow="probe"]')
       await expect(probe.getByTestId('decided-by')).toContainText(
-        "museums · OpenDataHub content only · own schedule (the dataset's settings",
+        "museums · Open Data Hub content only · own schedule (the dataset's settings",
       )
       await expect(probe).toContainText('every 5 minutes')
 
@@ -55,7 +57,7 @@ test.describe('the binding editor', () => {
         page
           .locator('article[data-distribution="museums.pois"]')
           .getByRole('link', {
-            name: 'museums · OpenDataHub content only · own schedule',
+            name: 'museums · Open Data Hub content only · own schedule',
           }),
       ).toBeVisible()
     } finally {
@@ -97,7 +99,7 @@ test.describe('the binding editor', () => {
         .getByLabel('Distribution', { exact: true })
         .fill('museums.pois')
       await pick(page.getByLabel('Start from the settings of'), {
-        label: 'Every distribution (OpenDataHub content, Static)',
+        label: 'Every distribution (Open Data Hub content, Static)',
       })
       await expectPicked(page.getByLabel('Unit'), 'days')
       await page.getByRole('button', { name: 'Save binding' }).click()

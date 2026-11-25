@@ -344,8 +344,8 @@ describe('binding editor', { timeout: 20_000 }, () => {
         .slice(0, 3),
     ).toEqual([
       "Nothing, use the flow's own settings",
-      'Every distribution (OpenDataHub content)',
-      'Every distribution (OpenDataHub content, Static)',
+      'Every distribution (Open Data Hub content)',
+      'Every distribution (Open Data Hub content, Static)',
     ])
     await start.setValue('distribution.content.museums.pois')
     await settle(4)

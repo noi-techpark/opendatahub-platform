@@ -23,9 +23,7 @@ test.describe('the console on the local ecosystem', () => {
     ).toBeVisible()
     await expect(page.getByTestId('environment-badge')).toHaveText(/local$/i)
     await expect(
-      page
-        .getByRole('main')
-        .getByRole('link', { name: 'Open Backoffice' }),
+      page.getByRole('main').getByRole('link', { name: 'Open Backoffice' }),
     ).toHaveAttribute('href', /backoffice\.localhost:8800/)
   })
 

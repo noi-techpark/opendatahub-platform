@@ -24,5 +24,5 @@ function formatIssues(
   const lines = issues.map(
     (issue) => `  ${nameOf(issue.key)}: ${issue.problem}`,
   )
-  return ['Invalid OpenDataHub configuration:', ...lines].join('\n')
+  return ['Invalid Open Data Hub configuration:', ...lines].join('\n')
 }

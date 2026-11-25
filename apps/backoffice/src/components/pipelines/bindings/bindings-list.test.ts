@@ -115,7 +115,7 @@ describe('what the engine is asked', () => {
       matchesFilter(t, binding({}), { ...empty, q }, flows)
     expect(found('STATIC')).toBe(true)
     expect(found('content')).toBe(true)
-    expect(found('opendatahub content')).toBe(true)
+    expect(found('open data hub content')).toBe(true)
     expect(found('gtfs')).toBe(false)
   })
 })
@@ -123,7 +123,7 @@ describe('what the engine is asked', () => {
 describe('what a binding applies to', () => {
   it('says it in words by scope and by the target of the flow', () => {
     expect(appliesTo(t, binding({}), flows)).toBe(
-      'Every distribution (OpenDataHub content, Static)',
+      'Every distribution (Open Data Hub content, Static)',
     )
     expect(
       appliesTo(

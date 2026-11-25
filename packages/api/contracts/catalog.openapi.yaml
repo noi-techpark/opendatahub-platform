@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: OpenDataHub Catalog API
+  title: Open Data Hub Catalog API
   version: 1.0.0
   description: >-
-    The OpenDataHub catalog: where developers, agents and chatbots find a dataset, judge whether it
+    The Open Data Hub catalog: where developers, agents and chatbots find a dataset, judge whether it
     fits and learn how to get it. The catalog describes data and points to it; it never serves or
     proxies data. Consumers fetch from a distribution's `accessURL`.
 
@@ -378,7 +378,7 @@ paths:
       operationId: getDistributionSchema
       summary: Get the field schema of a distribution
       description: >-
-        Returns the field tree of a distribution whose format has no spec (OpenDataHub content
+        Returns the field tree of a distribution whose format has no spec (Open Data Hub content
         records, timeseries station metadata): per field its path, type, description from the
         OpenAPI document, fill percentage, distinct count and at most 100 top values. Computed once
         per source version. Open standards (GTFS, GTFS-RT, NeTEx, SIRI, GBFS) declare their spec in
@@ -828,7 +828,7 @@ paths:
       operationId: listDataServices
       summary: List data services
       description: >-
-        Lists every registered data service (the OpenDataHub content and timeseries APIs and
+        Lists every registered data service (the Open Data Hub content and timeseries APIs and
         specialised APIs such as a journey planner), ordered by id. Anonymous.
       tags: [data-services]
       responses:
@@ -843,10 +843,10 @@ paths:
                   - id: opendatahub-timeseries-api
                     detail:
                       en:
-                        title: OpenDataHub timeseries API
+                        title: Open Data Hub timeseries API
                         description: Stations and their measurements for mobility and environment data.
                       it:
-                        title: API serie temporali OpenDataHub
+                        title: API serie temporali Open Data Hub
                     hasLanguage:
                       - en
                       - it
@@ -894,7 +894,7 @@ paths:
             example:
               detail:
                 en:
-                  title: OpenDataHub timeseries API
+                  title: Open Data Hub timeseries API
                   description: Stations and their measurements for mobility and environment data.
               hasLanguage: [en]
               endpointURL: https://mobility.api.opendatahub.com/v2
@@ -1677,7 +1677,7 @@ components:
         - netex
         - gbfs
       description: >-
-        Format a distribution is served in. Only formats OpenDataHub actually serves; a new one is
+        Format a distribution is served in. Only formats Open Data Hub actually serves; a new one is
         added together with a real distribution.
       example: opendatahub-timeseries
     Nature:
@@ -1775,7 +1775,7 @@ components:
       additionalProperties: false
       required: [en]
       description: >-
-        Text per language, as in the OpenDataHub content API. English is required; Italian and
+        Text per language, as in the Open Data Hub content API. English is required; Italian and
         German are optional. Its keys must equal `hasLanguage`.
       properties:
         en:
@@ -2268,7 +2268,7 @@ components:
           example:
             - id: opendatahub-timeseries-api
               title:
-                en: OpenDataHub timeseries API
+                en: Open Data Hub timeseries API
               endpointURL: https://mobility.api.opendatahub.com/v2
     DatasetSummary:
       type: object
@@ -4063,7 +4063,7 @@ components:
           description: Title and description per language.
           example:
             en:
-              title: OpenDataHub timeseries API
+              title: Open Data Hub timeseries API
         hasLanguage:
           $ref: '#/components/schemas/HasLanguage'
           description: Languages present in `detail`.
@@ -4100,7 +4100,7 @@ components:
           description: Title and description per language.
           example:
             en:
-              title: OpenDataHub timeseries API
+              title: Open Data Hub timeseries API
         hasLanguage:
           $ref: '#/components/schemas/HasLanguage'
           description: Languages present in `detail`.
@@ -4135,7 +4135,7 @@ components:
           $ref: '#/components/schemas/LocalizedLabel'
           description: Title per language.
           example:
-            en: OpenDataHub timeseries API
+            en: Open Data Hub timeseries API
         endpointURL:
           type: string
           format: uri
@@ -4161,10 +4161,10 @@ components:
             - id: opendatahub-timeseries-api
               detail:
                 en:
-                  title: OpenDataHub timeseries API
+                  title: Open Data Hub timeseries API
                   description: Stations and their measurements for mobility and environment data.
                 it:
-                  title: API serie temporali OpenDataHub
+                  title: API serie temporali Open Data Hub
               hasLanguage:
                 - en
                 - it
@@ -4421,7 +4421,7 @@ components:
         dataServices:
           - id: opendatahub-timeseries-api
             title:
-              en: OpenDataHub timeseries API
+              en: Open Data Hub timeseries API
             endpointURL: https://mobility.api.opendatahub.com/v2
             endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
     DatasetPage:
@@ -4550,21 +4550,21 @@ components:
                   - value: Parkplatz
                     count: 212
     DataService:
-      summary: The OpenDataHub timeseries API
+      summary: The Open Data Hub timeseries API
       value:
         id: opendatahub-timeseries-api
         detail:
           en:
-            title: OpenDataHub timeseries API
+            title: Open Data Hub timeseries API
             description: Stations and their measurements for mobility and environment data.
           it:
-            title: API serie temporali OpenDataHub
+            title: API serie temporali Open Data Hub
         hasLanguage: [en, it]
         endpointURL: https://mobility.api.opendatahub.com/v2
         endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
         servesDatasets: [parking-stations, e-charging-stations]
     Tool:
-      summary: The OpenDataHub databrowser
+      summary: The Open Data Hub databrowser
       value:
         id: databrowser
         detail:
