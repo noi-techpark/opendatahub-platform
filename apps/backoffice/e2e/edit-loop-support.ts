@@ -1,18 +1,72 @@
-import { expect, type Browser, type Page } from '@playwright/test'
+import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import { Engine, openEngine } from './flows-support.ts'
+import { scratchScript, sourceStamped } from './script-edit-support.ts'
 import { writer } from './support.ts'
 
-export const flowName = 'content'
-export const scriptName = 'content.geometry'
+/**
+ * The edit loops work on scratch artefacts so that the seeded `content` flow and its scripts get
+ * no new revisions. The engine cannot delete a revision, so the scratch flow and script are
+ * created when missing and only ever gain inactive revisions; a revision is active only inside a
+ * spec, and `restoreActive` puts back what was active before.
+ */
+export const flowName = 'e2e-backoffice-flow-edit'
+export const scriptName = scratchScript
 export const target = 'museums.pois'
 export const flowEdit = `/catalog/pipelines/flows/${flowName}/edit`
+
+const scratchFlow = `format: 1
+name: ${flowName}
+description: Scratch flow of the browser specs. It has no binding and is never left active.
+target: distribution
+steps:
+  - id: first
+    kind: script
+    uses: ${scriptName}
+    outputs:
+      note: {type: string, description: Always set by the scratch script.}
+  - id: last
+    kind: script
+    uses: ${scriptName}
+    outputs:
+      note: {type: string, description: Always set by the scratch script.}
+    after: [first]
+`
 
 // The canvas needs room: its connection handles are a few pixels wide at the zoom that fits.
 export const wideViewport = { width: 2400, height: 1400 }
 
 export interface Pointer {
-  active: number
+  /** Absent for a flow or script that was never activated. */
+  active?: number
   latest: number
+}
+
+/** Creates the scratch script and flow when an earlier run has not. */
+export async function ensureScratch(engine: Engine) {
+  const script = await engine.findPointers('scripts', scriptName)
+  if (!script) {
+    await engine.storeScript(
+      scriptName,
+      sourceStamped('created'),
+      'Scratch script of the browser specs',
+    )
+  } else if (
+    !(await engine.scriptSource(scriptName, script.latest)).includes('"note"')
+  ) {
+    await engine.storeScript(
+      scriptName,
+      sourceStamped('with an output'),
+      'Scratch script sets the output the scratch flow declares',
+      script.latest,
+    )
+  }
+  if (!(await engine.findPointers('flows', flowName))) {
+    await engine.storeFlow(
+      flowName,
+      scratchFlow,
+      'Scratch flow of the browser specs',
+    )
+  }
 }
 
 export async function openFlowEditor(page: Page) {
@@ -105,6 +159,22 @@ export async function openTestRun(page: Page) {
   return page.getByRole('form', { name: 'Test run' })
 }
 
+/**
+ * Chooses the revision of the scratch script a test run uses: the scratch script is never active,
+ * so a run has to name one.
+ */
+export async function chooseScript(form: Locator, match: RegExp) {
+  const select = form.locator(`[data-script="${scriptName}"] select`)
+  const labels = await select.locator('option').allTextContents()
+  const revisionOf = (label: string) => Number(/(\d+)/.exec(label)?.[1] ?? 0)
+  const found = labels
+    .map((label) => label.trim())
+    .filter((label) => match.test(label))
+    .sort((a, b) => revisionOf(b) - revisionOf(a))[0]
+  if (!found) throw new Error(`No script choice matches ${match}: ${labels}`)
+  await select.selectOption({ label: found })
+}
+
 /** The id of the run shown on the canvas, from the link to its page. */
 export async function runIdOf(page: Page) {
   const link = page
@@ -115,63 +185,42 @@ export async function runIdOf(page: Page) {
   return decodeURIComponent(id)
 }
 
-export async function bindingRevision(engine: Engine) {
-  const found = await engine.json<{
-    flows: { flow: string; revision: number }[]
-  }>(`/orchestrator/distributions/${target}/flows`)
-  return found.flows.find((entry) => entry.flow === flowName)?.revision
-}
-
-interface RunItem {
-  id: string
-  queuedAt: string
-  outputsExpired: boolean
-}
-
-/** The newest succeeded run of the content flow on the target whose outputs a test run can still reuse. */
-export async function reuseSource(engine: Engine) {
-  const found: RunItem[] = []
-  for (const trigger of ['', '&trigger=test']) {
-    const list = await engine.json<{ items: RunItem[] }>(
-      `/orchestrator/flow-runs?flow=${flowName}&distributionId=${target}&status=succeeded&limit=10${trigger}`,
-    )
-    found.push(...list.items)
-  }
-  const usable = found
-    .filter((run) => !run.outputsExpired)
-    .sort((a, b) => b.queuedAt.localeCompare(a.queuedAt))
-  return usable[0]?.id ?? (await engine.dryRun(flowName, target))
-}
-
 /**
- * Puts the active revision of a flow or script back as it was, from a page of its own, so a failed
- * spec cannot leave the stack on a revision it stored.
+ * Puts the active revision of the scratch flow back as it was (none, when it never had one), from
+ * a page of its own, so a failed spec cannot leave it on a revision it stored.
  */
 export async function restoreActive(
   browser: Browser,
   baseURL: string | undefined,
-  originals: { kind: 'flows' | 'scripts'; name: string; active: number }[],
+  original: Pointer | undefined,
 ) {
+  if (!original) return
   const context = await browser.newContext({ baseURL })
   try {
     const page = await context.newPage()
     const engine = await openEngine(page, writer, '/catalog/pipelines/flows')
-    for (const original of originals) {
-      const now = await engine.pointers(original.kind, original.name)
-      if (now.active !== original.active) {
+    const now = await engine.pointers('flows', flowName)
+    if (now.active !== original.active) {
+      if (original.active === undefined) {
+        await engine.deactivate(
+          'flows',
+          flowName,
+          'Restore after the browser e2e',
+        )
+      } else {
         await engine.activate(
-          original.kind,
-          original.name,
+          'flows',
+          flowName,
           original.active,
           'Restore after the browser e2e',
         )
       }
-      const restored = await engine.pointers(original.kind, original.name)
-      expect(
-        restored.active,
-        `the active revision of ${original.name} is restored`,
-      ).toBe(original.active)
     }
+    const restored = await engine.pointers('flows', flowName)
+    expect(
+      restored.active,
+      `the active revision of ${flowName} is restored`,
+    ).toBe(original.active)
   } finally {
     await context.close()
   }

@@ -11,6 +11,12 @@ on:
         type: string
         required: true
 
+# One run of an app per branch at a time, in order, covering the image and its deploy, so an older
+# run cannot deploy after a newer one.
+concurrency:
+  group: frontend-app-${{ inputs.app }}-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   DESIGN_REPOSITORY: noi-techpark/opendatahub-design
   TAG: ${{ github.sha }}
@@ -18,7 +24,7 @@ env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ inputs.app }}
 
 jobs:
-  # Bring the prod branch to a commit of main whose image was built.
+  # Fast-forward the prod branch to a commit of main whose image was built.
   image:
     runs-on: ubuntu-24.04
     if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/prod')
@@ -36,7 +42,7 @@ jobs:
         if: github.ref == 'refs/heads/prod'
         run: |
           docker manifest inspect "$IMAGE:$TAG" > /dev/null || {
-            echo "No image $IMAGE:$TAG: merge into prod a commit of main whose image was built." >&2
+            echo "No image $IMAGE:$TAG: fast-forward prod to a commit of main whose image was built." >&2
             exit 1
           }
       - uses: actions/checkout@v4
@@ -67,7 +73,6 @@ jobs:
     if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     needs: image
     environment: test
-    concurrency: deploy-test-${{ inputs.app }}
     steps:
       - uses: actions/checkout@v4
       - name: Set the image in test.yaml
@@ -91,7 +96,6 @@ jobs:
     if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/prod'
     needs: image
     environment: prod
-    concurrency: deploy-prod-${{ inputs.app }}
     steps:
       - uses: actions/checkout@v4
       - name: Set the image in prod.yaml

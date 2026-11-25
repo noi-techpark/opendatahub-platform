@@ -28,4 +28,4 @@ env:
   # The base map of the area filter.
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   # The live samples are read from the browser, from the catalog's OpenDataHub-served feeds.
-  OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
+  OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com,https://*.opendatahub.testingmachine.eu

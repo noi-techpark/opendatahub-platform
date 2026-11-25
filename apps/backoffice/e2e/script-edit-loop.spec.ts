@@ -1,13 +1,15 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
+  chooseScript,
   closeDetails,
   editorText,
+  ensureScratch,
+  flowEdit,
   flowName,
   openDetails,
   openFlowEditor,
   openTestRun,
   restoreActive,
-  reuseSource,
   runIdOf,
   scriptName,
   step,
@@ -19,49 +21,28 @@ import { openEngine, type Engine } from './flows-support.ts'
 import { replaceSource } from './script-edit-support.ts'
 import { writer } from './support.ts'
 
-// The edit loop of a script on the live engine: the geometry step of `content` runs with an unsaved
-// draft and then with a stored revision, both dry and reusing the outputs of an earlier run. The
-// revision is stored but never activated, so no flow gets a new revision from it.
+// The edit loop of a script on the live engine, on the scratch script and the scratch flow that
+// uses it: the flow runs dry with an unsaved draft and then with a stored revision. The revision is
+// stored but never activated, and `content` and its scripts are not touched.
 
 // Per run, so the edited source never equals a revision stored by an earlier run.
 const logLine = `e2e: harmless log line ${new Date().toISOString()}`
-const anchor = '    ctx.outputs.set("stats", stats)'
 
+let originalFlow: Pointer | undefined
 let originalScript: Pointer
-let originalFlow: Pointer
-let source = ''
 let stored = 0
 
-async function optionLabel(select: Locator, match: RegExp) {
-  const labels = await select.locator('option').allTextContents()
-  const found = labels.map((label) => label.trim()).find((l) => match.test(l))
-  if (!found) throw new Error(`No script choice matches ${match}: ${labels}`)
-  return found
-}
-
-// A test run that reuses the outputs of an earlier run, stops after the geometry step and runs it
-// again with the chosen script. The result is the panel of that step.
-async function reuseGeometry(page: Page, choice: RegExp) {
+// A dry test run of the scratch flow with the chosen script; the result is the panel of its first step.
+async function runWithScript(page: Page, choice: RegExp) {
   const form = await openTestRun(page)
   await form.getByLabel('Distribution').fill(target)
-  await form
-    .getByLabel('Reuse the outputs of an earlier run')
-    .selectOption(source)
-  await form.getByLabel('Stop after step').selectOption('geometry')
-  // The design system's checkbox is a hidden input under its label, which takes the click.
-  await form.getByLabel('geometry', { exact: true }).check({ force: true })
-  const script = form.locator(`[data-script="${scriptName}"] select`)
-  await script.selectOption({ label: await optionLabel(script, choice) })
+  await chooseScript(form, choice)
   await expect(form.getByRole('checkbox', { name: /^Dry run/ })).toBeChecked()
   await form.getByRole('button', { name: 'Start dry run' }).click()
   await expect(page.getByTestId('test-run-result')).toContainText('Succeeded', {
     timeout: 120_000,
   })
-  const result = await openDetails(page, 'geometry')
-  await expect(result.getByTestId('ndv-input-source')).toContainText(
-    'Values from run',
-  )
-  return result
+  return openDetails(page, 'first')
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -76,23 +57,20 @@ test.beforeAll(async ({ browser, baseURL }) => {
       writer,
       '/catalog/pipelines/flows',
     )
+    await ensureScratch(engine)
     originalScript = await engine.pointers('scripts', scriptName)
     originalFlow = await engine.pointers('flows', flowName)
-    source = await reuseSource(engine)
   } finally {
     await context.close()
   }
 })
 
 test.afterAll(async ({ browser, baseURL }) => {
-  await restoreActive(browser, baseURL, [
-    { kind: 'scripts', name: scriptName, active: originalScript.active },
-    { kind: 'flows', name: flowName, active: originalFlow.active },
-  ])
+  await restoreActive(browser, baseURL, originalFlow)
 })
 
 test.describe('the script editor and the edit loop on the live engine', () => {
-  test('runs the geometry step with the unsaved draft, reusing the other steps, and stores the script', async ({
+  test('runs the scratch flow with the unsaved draft and stores the script', async ({
     page,
   }) => {
     page.on('dialog', (dialog) => void dialog.accept())
@@ -104,35 +82,24 @@ test.describe('the script editor and the edit loop on the live engine', () => {
     await expect(page.locator('[data-test="base"]')).toContainText(
       'From revision',
     )
-    // Later revisions may be junk from earlier runs; the active one is the source to edit.
-    if (originalScript.latest !== originalScript.active) {
-      await page.getByRole('tab', { name: 'Revisions' }).click()
-      await page
-        .getByRole('button', {
-          name: `Load in editor, revision ${originalScript.active}`,
-        })
-        .click()
-      await page.getByRole('tab', { name: 'Source' }).click()
-    }
     const text = await editorText(page, '[data-test="code-editor"]')
-    expect(text).toContain(anchor)
     await replaceSource(
       page,
-      text.replace(anchor, `    ctx.log.info("${logLine}")\n${anchor}`),
+      `${text.trimEnd()}\n    ctx.log.info("${logLine}")\n`,
     )
     await expect(page.locator('[data-test="dirty"]')).toBeVisible()
 
-    await page.getByRole('link', { name: 'View script' }).click()
-    await page.getByRole('link', { name: flowName, exact: true }).click()
-    await page.getByRole('link', { name: 'Edit flow' }).click()
+    // The draft lives in the app, so the page is left through its router, not by a page load. The
+    // scratch flow is inactive, so no page links to it.
+    await page.evaluate((path) => {
+      history.pushState({}, '', path)
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    }, flowEdit)
     await expect(page.locator('.vue-flow__node').first()).toBeVisible()
 
-    const draftResult = await reuseGeometry(page, /^Unsaved draft/)
+    const draftResult = await runWithScript(page, /^Unsaved draft/)
     await draftResult.getByRole('tab', { name: 'Logs' }).click()
     await expect(draftResult.getByRole('log')).toContainText(logLine)
-    await draftResult.getByRole('tab', { name: 'Output' }).click()
-    await expect(draftResult.locator('[data-output="features"]')).toBeVisible()
-    await expect(draftResult.locator('[data-output="stats"]')).toBeVisible()
 
     await draftResult.getByRole('tab', { name: 'Script', exact: true }).click()
     await draftResult
@@ -143,7 +110,7 @@ test.describe('the script editor and the edit loop on the live engine', () => {
       logLine,
     )
 
-    await page.getByLabel('What changed').fill('e2e: log a line before stats')
+    await page.getByLabel('What changed').fill('e2e: log a line')
     await page.getByRole('button', { name: 'Store revision' }).click()
     const notice = page.locator('[data-test="notice"]')
     await expect(notice).toContainText(
@@ -155,33 +122,30 @@ test.describe('the script editor and the edit loop on the live engine', () => {
     expect(stored).toBeGreaterThan(originalScript.latest)
   })
 
-  test('runs the geometry step with the stored, inactive revision and compares the outputs', async ({
+  test('runs the scratch flow with the stored, inactive revision', async ({
     page,
   }) => {
     const engine = await openFlowEditor(page)
     expect((await engine.pointers('scripts', scriptName)).active).toBe(
       originalScript.active,
     )
-    const result = await reuseGeometry(page, new RegExp(`^Revision ${stored}:`))
+    const result = await runWithScript(page, new RegExp(`^Revision ${stored}:`))
     const run = await runIdOf(page)
     await result.getByRole('tab', { name: 'Logs' }).click()
     await expect(result.getByRole('log')).toContainText(logLine)
-    await result.getByRole('tab', { name: 'Output' }).click()
-    await expect(result.locator('[data-output="features"]')).toBeVisible()
     await closeDetails(page)
-    await expect(step(page, 'geometry').locator('.flow-node')).toHaveAttribute(
+    await expect(step(page, 'first').locator('.flow-node')).toHaveAttribute(
       'data-status',
       'succeeded',
     )
 
     const detail = await engine.json<{
-      run: { trigger: string; mode: string; reuseFrom: string }
+      run: { trigger: string; mode: string }
     }>(`/orchestrator/flow-runs/${run}`)
     expect(detail.run.trigger).toBe('test')
     expect(detail.run.mode).toBe('dry-run')
-    expect(detail.run.reuseFrom).toBe(source)
     expect((await engine.pointers('flows', flowName)).active).toBe(
-      originalFlow.active,
+      originalFlow!.active,
     )
   })
 })

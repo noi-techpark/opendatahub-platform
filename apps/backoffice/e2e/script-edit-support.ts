@@ -47,6 +47,7 @@ from opendatahub_flow import step
 @step
 def main(ctx):
     ctx.log.info("${tag} ${Date.now()}")
+    ctx.outputs.set("note", "ok")
 `
 }
 

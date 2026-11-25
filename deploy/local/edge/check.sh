@@ -47,9 +47,16 @@ not_unrouted "tiles are routed to geo-api" "$(routed "$base/tiles/layer/0/0/0.pb
 not_unrouted "the served bucket is routed to MinIO" "$(routed "$base/opendatahub-served/netex/")"
 not_unrouted "scratch objects are routed to MinIO" "$(routed "$base/catalog-internal/scratch/x")"
 not_unrouted "snapshots are routed to MinIO" "$(routed "$base/catalog-internal/snapshots/x")"
-bearer=$(status -H 'Authorization: Bearer nope' "$base/catalog-internal/scratch/x")
-[[ $bearer != 401 ]] || { echo "FAIL the IAM hook runs on scratch reads (401)" >&2; exit 1; }
-echo "ok   the IAM hook does not run on scratch reads: $bearer"
+for prefix in tiles opendatahub-served; do
+  for method in PUT POST DELETE; do
+    expect "$method on /$prefix/ is refused" "$(status -X "$method" "$base/$prefix/x")" 403
+  done
+done
+for path in /catalog-internal/scratch/x /tiles/x /opendatahub-served/x; do
+  bearer=$(status -H 'Authorization: Bearer nope' "$base$path")
+  [[ $bearer != 401 ]] || { echo "FAIL the IAM hook runs on $path (401)" >&2; exit 1; }
+  echo "ok   the IAM hook does not run on $path: $bearer"
+done
 
 for path in /catalog-internal /catalog-internal/ /catalog-internal/reports/x /catalog-internal/scratch /catalog-internal/snapshots; do
   expect "$path is not routed" "$(routed "$base$path")" unrouted

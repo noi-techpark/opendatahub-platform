@@ -76,14 +76,12 @@ An app runs in the dev server with `pnpm --filter @opendatahub/console dev` (por
 realm's redirect URIs allow; discovery is on 5181, `pnpm --filter @opendatahub/discovery dev`). `/config.js` is served from the `OPENDATAHUB_*` values of the app's
 `.env`, which point at the local ecosystem; `.env.local` overrides them. Browsers
 for the Playwright specs come with `pnpm --filter @opendatahub/console exec playwright install chromium`.
-`make e2e` runs the specs against the images at `console.localhost:8800`, `discovery.localhost:8800`
-and, for the backoffice, a build on 5183 (below); against the dev server run
+`make e2e` runs the specs against the images at `console.localhost:8800` and
+`discovery.localhost:8800` and, for the backoffice, a build on 5183 (below); against the dev server run
 `CONSOLE_URL=http://localhost:5182 pnpm --filter @opendatahub/console exec playwright test --project=app`.
 In every app the `image` project checks what only the nginx image does (CSP, 404s, `robots.txt`, the
 map's worker and the editors' style nonce) and always targets the local image. Each app also has an
-accessibility spec: `@axe-core/playwright` scans its pages for WCAG 2.1 A and AA violations. The
-avatar's initials (4.49:1) and two accessible names of the design system's header are exempted in
-`e2e/axe.ts` until the design system fixes them.
+accessibility spec: `@axe-core/playwright` scans its pages for WCAG 2.1 A and AA violations.
 
 ### The backoffice
 
@@ -103,9 +101,11 @@ Its Playwright specs run against a build served by `vite preview` on 5183 (`pnpm
 reload the page, and a lock serialises runs because the realm allows only that origin). They need
 the local ecosystem and the catalog stack up and seeded. The catalog specs register nothing (the
 catalog cannot delete datasets): they edit a seeded entity and save the original back. The flow and
-script edit loops (`flow-edit-loop`, `script-edit-loop`) store revisions of `content` and
-`content.geometry` (the engine cannot delete a revision) but never leave one active: they activate
-and roll back, and `afterAll` puts the original active revisions back. `BACKOFFICE_URL=http://backoffice.localhost:8800`
+script edit loops (`flow-edit-loop`, `script-edit-loop`) work on scratch artefacts, the flow
+`e2e-backoffice-flow-edit` and the script `e2e.backoffice-script-edit`, created when missing, so the
+seeded `content` flow and its scripts get no revisions. The scratch artefacts only gain inactive
+revisions (the engine cannot delete one); the flow is active only inside a spec, and `afterAll`
+returns it to what it was (inactive), or does nothing when `beforeAll` failed. `BACKOFFICE_URL=http://backoffice.localhost:8800`
 runs the specs against the image instead of the build.
 
 ### App images

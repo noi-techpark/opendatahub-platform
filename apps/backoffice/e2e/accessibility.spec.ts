@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { scan } from './axe.ts'
+import { openEngine } from './flows-support.ts'
 import { editPath } from './script-edit-support.ts'
 import {
   chooseFromMenu,
   closeDetails,
   closeModal,
+  ensureScratch,
   openDetails,
   openFlowEditor,
   step,
@@ -72,6 +74,18 @@ test.describe('accessibility of the catalog pages', () => {
 })
 
 test.describe('accessibility of the pipelines', () => {
+  test.beforeAll(async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL })
+    try {
+      const page = await context.newPage()
+      await ensureScratch(
+        await openEngine(page, writer, '/catalog/pipelines/flows'),
+      )
+    } finally {
+      await context.close()
+    }
+  })
+
   test('the lists of flows, bindings, distributions, runs and scripts', async ({
     page,
   }) => {
@@ -100,7 +114,7 @@ test.describe('accessibility of the pipelines', () => {
       await openFlowEditor(page)
       await scan(page, 'flow-edit')
 
-      await openDetails(page, 'fetch')
+      await openDetails(page, 'first')
       await scan(page, 'flow-step')
       await closeDetails(page)
 
@@ -110,8 +124,8 @@ test.describe('accessibility of the pipelines', () => {
       await closeModal(page)
 
       const broken = (await yamlText(page)).replace(
-        'uses: catalog.enhancement',
-        'uses: write.nothing',
+        'kind: script',
+        'kind: builtin',
       )
       await chooseFromMenu(page, 'Code')
       await page.getByRole('textbox', { name: /^YAML of/ }).click()
@@ -119,9 +133,7 @@ test.describe('accessibility of the pipelines', () => {
       await page.keyboard.insertText(broken)
       await closeModal(page)
       await chooseFromMenu(page, 'Problems')
-      await expect(
-        page.getByText('unknown step type "write.nothing"').first(),
-      ).toBeVisible()
+      await expect(page.getByText(/unknown step type/).first()).toBeVisible()
       await closeModal(page)
       await page.getByTestId('dirty').click()
       await expect(page.locator('[data-test="diff-pane"]')).toBeVisible()

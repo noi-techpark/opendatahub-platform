@@ -67,14 +67,77 @@ export class Engine {
     return (await response.json()) as T
   }
 
-  /** The active and the latest revision of a flow or a script. */
+  /** The active (none for a flow or script that was never activated) and the latest revision. */
   async pointers(kind: 'flows' | 'scripts', name: string) {
+    const found = await this.findPointers(kind, name)
+    if (!found) throw new Error(`${kind} ${name} is not registered`)
+    return found
+  }
+
+  /** `undefined` when the flow or script does not exist yet. */
+  async findPointers(kind: 'flows' | 'scripts', name: string) {
     const list = await this.json<
-      { name: string; activeRevision: number; latestRevision: number }[]
+      { name: string; activeRevision?: number | null; latestRevision: number }[]
     >(`/orchestrator/${kind}`)
     const item = list.find((entry) => entry.name === name)
-    if (!item) throw new Error(`${kind} ${name} is not registered`)
-    return { active: item.activeRevision, latest: item.latestRevision }
+    if (!item) return undefined
+    return {
+      active: item.activeRevision ?? undefined,
+      latest: item.latestRevision,
+    }
+  }
+
+  /** Stores a new revision of a flow, creating the flow when the name is new; never activates it. */
+  async storeFlow(name: string, content: string, message: string) {
+    const response = await this.send(
+      'post',
+      `/orchestrator/flows/${name}/revisions`,
+      { content, message, activate: false },
+    )
+    expect(
+      [200, 201],
+      `store flow ${name}: ${await response.text()}`,
+    ).toContain(response.status())
+  }
+
+  /** The source of a revision of a script. */
+  async scriptSource(name: string, revision: number) {
+    const found = await this.json<{ content: string }>(
+      `/orchestrator/scripts/${name}/revisions/${revision}`,
+    )
+    return found.content
+  }
+
+  /** Stores a revision of a script, creating it with the first one; never activates it. */
+  async storeScript(
+    name: string,
+    content: string,
+    message: string,
+    baseRevision?: number,
+  ) {
+    const response = await this.send(
+      'post',
+      `/orchestrator/scripts/${name}/revisions`,
+      {
+        language: 'python',
+        content,
+        message,
+        ...(baseRevision === undefined ? {} : { baseRevision }),
+      },
+    )
+    expect(
+      [200, 201],
+      `store script ${name}: ${await response.text()}`,
+    ).toContain(response.status())
+  }
+
+  async deactivate(kind: 'flows', name: string, message: string) {
+    const response = await this.send(
+      'post',
+      `/orchestrator/${kind}/${name}/deactivate`,
+      { message },
+    )
+    expect(response.status(), `deactivate ${name}`).toBe(200)
   }
 
   async activate(
