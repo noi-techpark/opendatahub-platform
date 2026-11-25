@@ -17,7 +17,7 @@
         "w": 4,
         "h": 4
       },
-      "integrity": "sha384-0iwoTtDDeceOxFaYYp9h+qmMt48Hw76crgfaJHENtWDxtUrIj9Rg3dOwqGl23jVa",
+      "integrity": "sha384-T2eNYK6tvXUoKw2Eoe8j9jMshQ9/1DXRGEU44EnpzdQJJSRDq38yomYOIhD8rn4V",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Map with dataset rail",
@@ -116,7 +116,7 @@
           }
         }
       },
-      "bytes": 2008384
+      "bytes": 2008387
     },
     {
       "source": "webcomponent",
