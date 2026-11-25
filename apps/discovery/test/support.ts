@@ -1,9 +1,32 @@
 import type { CatalogClient } from '@opendatahub/api'
+import type { AppConfig } from '@opendatahub/config'
 import { catalogPlugin } from '@opendatahub/catalog-ui/vue'
 import { createLocale } from '@opendatahub/i18n'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
 import { createMemoryHistory } from 'vue-router'
+import { configPlugin } from '../src/composables/use-app-config.ts'
 import { createAppRouter } from '../src/router/index.ts'
+
+export const config = {
+  environment: 'prod',
+  badge: null,
+  robots: 'index',
+  catalogApiUrl: 'https://catalog.example',
+  iamUrl: 'https://account.example',
+  keycloak: {
+    url: 'https://auth.example/auth',
+    realm: 'noi',
+    clientId: 'opendatahub-discovery',
+    issuer: 'https://auth.example/auth/realms/noi',
+  },
+  appUrls: {
+    discovery: 'https://discovery.example',
+    console: 'https://console.example',
+    backoffice: 'https://backoffice.example',
+  },
+  docsUrl: 'https://docs.example',
+  helpEmail: 'help@example.org',
+} as const satisfies AppConfig
 
 export function ok<T>(data: T) {
   return { data, response: new Response(null, { status: 200 }) }
@@ -34,6 +57,7 @@ export function appPlugins(
   return {
     router,
     plugins: [
+      configPlugin(config),
       createI18nPlugin(createLocale({ languages: [language], document: null })),
       catalogPlugin(client),
       router,

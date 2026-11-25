@@ -1,8 +1,5 @@
 {
   "appName": "Discovery",
-  "nav": {
-    "datasets": "Dataset"
-  },
   "categories": {
     "mobility": "Mobilità",
     "tourism": "Turismo",
@@ -60,7 +57,19 @@
     "browseAll": "Sfoglia tutti i dataset",
     "domains": "Esplora per ambito",
     "allDatasets": "Tutti i dataset",
-    "domainCount": "{count} dataset"
+    "domainCount": "{count} dataset",
+    "footer": {
+      "label": "Piè di pagina",
+      "tagline": "Un progetto di NOI Techpark",
+      "platform": "Piattaforma",
+      "tools": "Strumenti",
+      "support": "Supporto",
+      "datasets": "Dataset",
+      "apiDocs": "Documentazione API",
+      "console": "Console",
+      "website": "opendatahub.com",
+      "sendRequest": "Invia una richiesta"
+    }
   },
   "search": {
     "heading": "Dataset",

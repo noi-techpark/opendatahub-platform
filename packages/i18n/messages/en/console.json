@@ -6,11 +6,6 @@
     "profile": "Profile",
     "credentials": "Credentials & tokens"
   },
-  "header": {
-    "datasets": "Datasets",
-    "about": "About",
-    "apiDocs": "API docs"
-  },
   "overview": {
     "title": "Overview",
     "welcome": "Welcome back, {name}",

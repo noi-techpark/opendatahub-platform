@@ -150,7 +150,6 @@
       "aFlow": "einen Flow",
       "copyMessage": "Kopie von {name} für {flow}"
     },
-    "allFlows": "Alle Flows",
     "theNewFlow": "der neue Flow",
     "canvasOf": "Arbeitsfläche von {flow}",
     "runsCaption": "Läufe",

@@ -1,6 +1,6 @@
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import type { Extension } from '@codemirror/state'
-import { EditorView } from '@codemirror/view'
+import { EditorView, ViewPlugin } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { styleNonce } from './csp-nonce.ts'
 
@@ -159,6 +159,16 @@ const theme = EditorView.theme(
 )
 
 export const editorTheme: Extension = [theme, styleNonce()]
+
+// An editor with a capped height scrolls inside itself, and a scrollable region has to be reachable
+// from the keyboard; the editable content alone does not count as focusable for assistive checks.
+export const scrollerFocus = ViewPlugin.fromClass(
+  class {
+    constructor(view: EditorView) {
+      view.scrollDOM.tabIndex = 0
+    }
+  },
+)
 
 // Token colours pass 4.5:1 on the editor surface.
 export const highlighting = syntaxHighlighting(

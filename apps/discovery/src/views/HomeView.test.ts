@@ -37,6 +37,19 @@ describe('HomeView', () => {
     ])
     expect(links[0]?.attributes('href')).toBe('/datasets?category=mobility')
     expect(wrapper.text()).toContain('6 datasets')
+    expect(wrapper.text()).toContain('0 datasets')
+  })
+
+  it('ends with a footer of real links only', async () => {
+    const { wrapper } = await home()
+    const footer = wrapper.get('footer')
+    const links = footer.findAll('a').map((a) => a.attributes('href'))
+    expect(links).toContain('/datasets')
+    expect(links).toContain('https://docs.example')
+    expect(links).toContain('https://console.example')
+    expect(links).toContain('mailto:help@example.org')
+    expect(links.every((href) => href && href !== '#')).toBe(true)
+    expect(footer.text()).not.toMatch(/Privacy|Terms/)
   })
 
   it('sends the trimmed text of the search box to the datasets page', async () => {

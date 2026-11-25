@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { provideLinkComponent, type NavItem } from '@odh/design-system'
+import { provideLinkComponent } from '@odh/design-system'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { AppShell } from '@opendatahub/ui-shell'
-import { computed, watchEffect } from 'vue'
+import { AppShell, useSiteNav } from '@opendatahub/ui-shell'
+import { watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { pageTitle } from './composables/use-page-title.ts'
 
-defineProps<{ config: AppConfig }>()
+const props = defineProps<{ config: AppConfig }>()
 
 provideLinkComponent(RouterLink)
 
@@ -15,15 +15,12 @@ const { t } = useMessages()
 const route = useRoute()
 const appName = () => t('discovery.appName')
 
-const navItems = computed<NavItem[]>(() => [
-  {
-    label: t('discovery.nav.datasets'),
-    to: '/datasets',
-    current:
-      route.path.startsWith('/datasets') ||
-      route.path.startsWith('/distributions'),
-  },
-])
+const navItems = useSiteNav(props.config, () => ({
+  to: '/datasets',
+  current:
+    route.path.startsWith('/datasets') ||
+    route.path.startsWith('/distributions'),
+}))
 
 watchEffect(() => {
   const product = `${t('shell.brand')} ${appName()}`

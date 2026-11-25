@@ -2,7 +2,9 @@
 import {
   ActionMenu,
   Alert,
+  Breadcrumb,
   Button,
+  PageHeader,
   Tag,
   Toggle,
   type ActionMenuItem,
@@ -204,6 +206,13 @@ const yamlProblems = computed<ValidationProblem[]>(() =>
 const title = computed(() =>
   creating.value ? t('backoffice.pipelines.titles.newFlow') : name.value,
 )
+const trail = computed(() => [
+  {
+    label: t('backoffice.pipelines.titles.flows'),
+    href: '/catalog/pipelines/flows',
+  },
+  { label: title.value },
+])
 const flowLabel = computed(
   () => name.value || t('backoffice.pipelines.flowEditor.theNewFlow'),
 )
@@ -560,547 +569,560 @@ onBeforeRouteLeave(() => {
 </script>
 
 <template>
-  <div
-    ref="shell"
-    class="bg-surface flex min-h-0 flex-col"
-    :style="{ height }"
-    data-testid="flow-editor"
-  >
-    <div v-if="waiting || loadError" class="p-4">
-      <QueryState
-        :loading="waiting"
-        :error="loadError"
-        @retry="detail.refetch()"
-      />
-    </div>
-    <template v-else>
-      <header
-        class="border-line flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2"
-        data-testid="flow-toolbar"
-      >
-        <div class="flex min-w-0 items-center gap-3">
-          <RouterLink to="/catalog/pipelines/flows" class="text-body shrink-0">
-            {{ t('backoffice.pipelines.flowEditor.allFlows') }}
-          </RouterLink>
-          <h1 class="text-title-sm truncate font-mono">{{ title }}</h1>
-          <Button
-            v-if="!creating"
-            size="xs"
-            data-testid="revisions-button"
-            @click="openModal('revisions')"
-          >
-            <span data-testid="base">
-              <template v-if="editor.base.value.revision !== undefined">
-                {{
-                  t('backoffice.pipelines.flowEditor.base.from', {
-                    revision: editor.base.value.revision,
-                  })
-                }}
-              </template>
-              <template v-else>
-                {{ t('backoffice.pipelines.flowEditor.base.notStored') }}
-              </template>
-            </span>
-            <span class="sr-only">
-              {{ t('backoffice.pipelines.flowEditor.base.history') }}
-            </span>
-          </Button>
-          <button
-            v-if="editor.dirty.value"
-            type="button"
-            class="rounded-control"
-            data-testid="dirty"
-            @click="openModal('changes')"
-          >
-            <Tag tone="warning">
-              {{ t('backoffice.pipelines.flowEditor.unsaved') }}
-            </Tag>
-            <span class="sr-only">
-              {{ t('backoffice.pipelines.flowEditor.showChanges') }}
-            </span>
-          </button>
-          <button
-            v-if="problems.length"
-            type="button"
-            class="rounded-control"
-            data-testid="problems-button"
-            @click="openModal('problems')"
-          >
-            <Tag tone="danger">
-              {{
-                t(
-                  problems.length === 1
-                    ? 'backoffice.pipelines.flowEditor.problemsOne'
-                    : 'backoffice.pipelines.flowEditor.problems',
-                  { count: problems.length },
-                )
-              }}
-            </Tag>
-            <span class="sr-only">
-              {{ t('backoffice.pipelines.flowEditor.showProblems') }}
-            </span>
-          </button>
-        </div>
-        <div class="ml-auto flex flex-wrap items-center gap-3">
-          <span
-            v-if="!creating"
-            class="text-body inline-flex items-center gap-2 font-bold"
-            data-testid="active-state"
-          >
-            <span :title="activeTitle" class="inline-flex">
-              <Toggle
-                :model-value="isActive"
-                :label="t('backoffice.pipelines.flowEditor.active.label')"
-                :disabled="!canToggle"
-                data-testid="activate-toggle"
-                @update:model-value="toggleActive"
-              />
-            </span>
-            <span data-testid="active-badge">
-              <template v-if="isActive">
-                {{
-                  t('backoffice.pipelines.flowEditor.active.active', {
-                    revision: flow?.activeRevision ?? '',
-                  })
-                }}
-              </template>
-              <template v-else-if="flow?.activeRevision !== undefined">
-                {{
-                  t('backoffice.pipelines.flowEditor.active.activeIs', {
-                    revision: flow.activeRevision,
-                  })
-                }}
-              </template>
-              <template v-else>
-                {{ t('backoffice.pipelines.flowEditor.active.inactive') }}
-              </template>
-            </span>
-            <Button
-              v-if="canDeactivate && !isActive"
-              size="xs"
-              data-testid="deactivate-button"
-              @click="askToDeactivate"
-            >
-              {{ t('backoffice.pipelines.flowEditor.active.deactivate') }}
-            </Button>
-          </span>
-          <FlowPauseSwitch
-            v-if="!creating"
-            :flow="name"
-            :caption="t('backoffice.pipelines.flowEditor.runsCaption')"
-          />
-          <Button
-            v-if="canAuthor"
-            variant="primary"
-            size="sm"
-            :disabled="
-              editor.saving.value || (!editor.dirty.value && !creating)
-            "
-            data-testid="save-button"
-            @click="askToSave"
-          >
-            {{ t('common.save') }}
-          </Button>
-          <span data-testid="more-menu">
-            <ActionMenu
-              :label="t('backoffice.pipelines.flowEditor.menu.label')"
-              :items="menuItems"
-              orientation="horizontal"
-              @select="chooseMenu"
-            />
-          </span>
-        </div>
-      </header>
-
-      <div
-        class="border-line flex items-end justify-between gap-2 border-b px-4"
-      >
-        <PaneTabs
-          v-model="view"
-          :label="t('backoffice.pipelines.flowEditor.tabs.label')"
-          id-base="flow-view"
-          :tabs="creating ? tabs.slice(0, 1) : tabs"
+  <div class="flex flex-col gap-4">
+    <PageHeader :title="title">
+      <template #breadcrumb>
+        <Breadcrumb
+          :items="trail"
+          size="sm"
+          :label="t('backoffice.editor.breadcrumb')"
+        />
+      </template>
+    </PageHeader>
+    <div
+      ref="shell"
+      class="bg-surface flex min-h-0 flex-col"
+      :style="{ height }"
+      data-testid="flow-editor"
+    >
+      <div v-if="waiting || loadError" class="p-4">
+        <QueryState
+          :loading="waiting"
+          :error="loadError"
+          @retry="detail.refetch()"
         />
       </div>
-
-      <div class="flex flex-col gap-2 px-4 empty:hidden">
-        <Alert v-if="!canAuthor" class="mt-2" data-testid="read-only">
-          {{ t('backoffice.pipelines.flowEditor.readOnly') }}
-        </Alert>
-        <Alert
-          v-if="editor.stale.value"
-          tone="warning"
-          :title="t('backoffice.pipelines.flowEditor.stale.title')"
-          class="mt-2"
-          data-testid="stale"
+      <template v-else>
+        <header
+          class="border-line flex flex-wrap items-center gap-x-3 gap-y-2 border-b py-2"
+          data-testid="flow-toolbar"
         >
-          <p>
-            {{
-              t('backoffice.pipelines.flowEditor.stale.body', {
-                revision: editor.stale.value.revision,
-                author: editor.stale.value.author,
-                base: editor.base.value.revision ?? '',
-              })
-            }}
-          </p>
-          <div class="mt-2 flex flex-wrap gap-2">
+          <div class="flex min-w-0 items-center gap-3">
             <Button
+              v-if="!creating"
+              size="xs"
+              data-testid="revisions-button"
+              @click="openModal('revisions')"
+            >
+              <span data-testid="base">
+                <template v-if="editor.base.value.revision !== undefined">
+                  {{
+                    t('backoffice.pipelines.flowEditor.base.from', {
+                      revision: editor.base.value.revision,
+                    })
+                  }}
+                </template>
+                <template v-else>
+                  {{ t('backoffice.pipelines.flowEditor.base.notStored') }}
+                </template>
+              </span>
+              <span class="sr-only">
+                {{ t('backoffice.pipelines.flowEditor.base.history') }}
+              </span>
+            </Button>
+            <button
+              v-if="editor.dirty.value"
+              type="button"
+              class="rounded-control"
+              data-testid="dirty"
+              @click="openModal('changes')"
+            >
+              <Tag tone="warning">
+                {{ t('backoffice.pipelines.flowEditor.unsaved') }}
+              </Tag>
+              <span class="sr-only">
+                {{ t('backoffice.pipelines.flowEditor.showChanges') }}
+              </span>
+            </button>
+            <button
+              v-if="problems.length"
+              type="button"
+              class="rounded-control"
+              data-testid="problems-button"
+              @click="openModal('problems')"
+            >
+              <Tag tone="danger">
+                {{
+                  t(
+                    problems.length === 1
+                      ? 'backoffice.pipelines.flowEditor.problemsOne'
+                      : 'backoffice.pipelines.flowEditor.problems',
+                    { count: problems.length },
+                  )
+                }}
+              </Tag>
+              <span class="sr-only">
+                {{ t('backoffice.pipelines.flowEditor.showProblems') }}
+              </span>
+            </button>
+          </div>
+          <div class="ml-auto flex flex-wrap items-center gap-3">
+            <span
+              v-if="!creating"
+              class="text-body inline-flex items-center gap-2 font-bold"
+              data-testid="active-state"
+            >
+              <span :title="activeTitle" class="inline-flex">
+                <Toggle
+                  :model-value="isActive"
+                  :label="t('backoffice.pipelines.flowEditor.active.label')"
+                  :disabled="!canToggle"
+                  data-testid="activate-toggle"
+                  @update:model-value="toggleActive"
+                />
+              </span>
+              <span data-testid="active-badge">
+                <template v-if="isActive">
+                  {{
+                    t('backoffice.pipelines.flowEditor.active.active', {
+                      revision: flow?.activeRevision ?? '',
+                    })
+                  }}
+                </template>
+                <template v-else-if="flow?.activeRevision !== undefined">
+                  {{
+                    t('backoffice.pipelines.flowEditor.active.activeIs', {
+                      revision: flow.activeRevision,
+                    })
+                  }}
+                </template>
+                <template v-else>
+                  {{ t('backoffice.pipelines.flowEditor.active.inactive') }}
+                </template>
+              </span>
+              <Button
+                v-if="canDeactivate && !isActive"
+                size="xs"
+                data-testid="deactivate-button"
+                @click="askToDeactivate"
+              >
+                {{ t('backoffice.pipelines.flowEditor.active.deactivate') }}
+              </Button>
+            </span>
+            <FlowPauseSwitch
+              v-if="!creating"
+              :flow="name"
+              :caption="t('backoffice.pipelines.flowEditor.runsCaption')"
+            />
+            <Button
+              v-if="canAuthor"
               variant="primary"
               size="sm"
-              data-testid="reapply"
-              @click="editor.reapply()"
+              :disabled="
+                editor.saving.value || (!editor.dirty.value && !creating)
+              "
+              data-testid="save-button"
+              @click="askToSave"
             >
-              {{ t('backoffice.pipelines.flowEditor.stale.reapply') }}
+              {{ t('common.save') }}
             </Button>
-            <Button
-              size="sm"
-              data-testid="take-newer"
-              @click="editor.takeNewer()"
-            >
+            <span data-testid="more-menu">
+              <ActionMenu
+                :label="t('backoffice.pipelines.flowEditor.menu.label')"
+                :items="menuItems"
+                orientation="horizontal"
+                @select="chooseMenu"
+              />
+            </span>
+          </div>
+        </header>
+
+        <div class="border-line flex items-end justify-between gap-2 border-b">
+          <PaneTabs
+            v-model="view"
+            :label="t('backoffice.pipelines.flowEditor.tabs.label')"
+            id-base="flow-view"
+            :tabs="creating ? tabs.slice(0, 1) : tabs"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2 empty:hidden">
+          <Alert v-if="!canAuthor" class="mt-2" data-testid="read-only">
+            {{ t('backoffice.pipelines.flowEditor.readOnly') }}
+          </Alert>
+          <Alert
+            v-if="editor.stale.value"
+            tone="warning"
+            :title="t('backoffice.pipelines.flowEditor.stale.title')"
+            class="mt-2"
+            data-testid="stale"
+          >
+            <p>
               {{
-                t('backoffice.pipelines.flowEditor.stale.takeNewer', {
+                t('backoffice.pipelines.flowEditor.stale.body', {
                   revision: editor.stale.value.revision,
+                  author: editor.stale.value.author,
+                  base: editor.base.value.revision ?? '',
                 })
               }}
-            </Button>
-          </div>
-        </Alert>
-        <Alert
-          v-if="editor.notice.value"
-          :tone="editor.notice.value.tone === 'warning' ? 'warning' : 'success'"
-          class="mt-2"
-          data-testid="notice"
-        >
-          {{ t(editor.notice.value.key, editor.notice.value.params) }}
-        </Alert>
-        <Alert
-          v-if="editor.failure.value && !editor.stale.value"
-          tone="danger"
-          :title="
-            editor.rejected.value.length
-              ? t('backoffice.pipelines.flowEditor.notStored')
-              : undefined
-          "
-          class="mt-2"
-          data-testid="failure"
-        >
-          <p>{{ errorText(editor.failure.value, t) }}</p>
-          <p v-if="editor.rejected.value.length" class="mt-1">
-            {{ t('backoffice.pipelines.flowEditor.problemsListed') }}
-          </p>
-        </Alert>
-        <Alert
-          v-if="editor.broken.value"
-          tone="warning"
-          :title="t('backoffice.pipelines.flowEditor.broken.title')"
-          class="mt-2"
-          data-testid="broken"
-        >
-          <p>
-            {{
-              t('backoffice.pipelines.flowEditor.broken.body', {
-                detail: syntaxProblems[0]?.message ?? '',
-                line: editor.doc.value.syntaxProblems[0]?.line ?? '',
-              })
-            }}
-          </p>
-        </Alert>
-      </div>
-
-      <div
-        v-show="view === 'editor'"
-        id="flow-view-panel-editor"
-        role="tabpanel"
-        aria-labelledby="flow-view-tab-editor"
-        class="relative flex min-h-[24rem] min-w-0 flex-1"
-        data-testid="panes"
-      >
-        <div class="min-w-0 flex-1 p-3" data-testid="pane-canvas">
-          <FlowCanvas
-            ref="canvas"
-            fill
-            :flow="editor.shown.value"
-            :step-types="types"
-            :scripts="scripts"
-            :readonly="locked"
-            :statuses="statuses"
-            :selected="selected"
-            :trigger="trigger"
-            :problems="problemCounts"
-            :label="
-              t('backoffice.pipelines.flowEditor.canvasOf', { flow: flowLabel })
-            "
-            @update:flow="editor.setDoc($event)"
-            @select="select"
-            @open="openNode"
-          >
-            <template #overlay>
-              <div
-                v-if="run"
-                class="border-line bg-surface text-body rounded-control pointer-events-auto flex flex-wrap items-center gap-2 border px-3 py-1.5 shadow-[0_6px_16px_rgb(var(--color-ink)/0.12)]"
-                data-testid="run-overlay"
+            </p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                data-testid="reapply"
+                @click="editor.reapply()"
               >
-                <span
-                  data-testid="test-run-result"
-                  class="flex flex-wrap items-center gap-2"
-                >
-                  {{ t('backoffice.pipelines.flowEditor.overlay.run') }}
-                  <span class="font-mono">{{ shortId(run.id) }}</span>
-                  <Tag :tone="runTones[run.status]">{{
-                    runStatusText(t, run.status)
-                  }}</Tag>
-                  <Tag v-if="run.mode === 'dry-run'" tone="outline">
-                    {{ t('backoffice.pipelines.runs.tags.dryRun') }}
-                  </Tag>
-                </span>
-                <RouterLink :to="runLink(run.id)">
-                  {{ t('backoffice.pipelines.flowEditor.overlay.open')
-                  }}<span class="sr-only">
-                    {{
-                      t('backoffice.pipelines.flowEditor.overlay.openSuffix')
-                    }}</span
-                  >
-                </RouterLink>
-                <Button size="xs" data-testid="clear-run" @click="showRun('')">
-                  {{ t('backoffice.pipelines.flowEditor.overlay.clear')
-                  }}<span class="sr-only">
-                    {{
-                      t('backoffice.pipelines.flowEditor.overlay.clearSuffix')
-                    }}</span
-                  >
-                </Button>
-              </div>
-            </template>
-            <template #bottom>
-              <TestFlowButton
-                v-if="canAuthor && !creating"
-                :flow="name"
-                :target="target"
-                :doc="editor.doc.value"
-                :syntax-error="editor.broken.value"
-                :run="run"
-                @started="testStarted"
-                @more="openModal('test')"
-              />
-            </template>
-          </FlowCanvas>
+                {{ t('backoffice.pipelines.flowEditor.stale.reapply') }}
+              </Button>
+              <Button
+                size="sm"
+                data-testid="take-newer"
+                @click="editor.takeNewer()"
+              >
+                {{
+                  t('backoffice.pipelines.flowEditor.stale.takeNewer', {
+                    revision: editor.stale.value.revision,
+                  })
+                }}
+              </Button>
+            </div>
+          </Alert>
+          <Alert
+            v-if="editor.notice.value"
+            :tone="
+              editor.notice.value.tone === 'warning' ? 'warning' : 'success'
+            "
+            class="mt-2"
+            data-testid="notice"
+          >
+            {{ t(editor.notice.value.key, editor.notice.value.params) }}
+          </Alert>
+          <Alert
+            v-if="editor.failure.value && !editor.stale.value"
+            tone="danger"
+            :title="
+              editor.rejected.value.length
+                ? t('backoffice.pipelines.flowEditor.notStored')
+                : undefined
+            "
+            class="mt-2"
+            data-testid="failure"
+          >
+            <p>{{ errorText(editor.failure.value, t) }}</p>
+            <p v-if="editor.rejected.value.length" class="mt-1">
+              {{ t('backoffice.pipelines.flowEditor.problemsListed') }}
+            </p>
+          </Alert>
+          <Alert
+            v-if="editor.broken.value"
+            tone="warning"
+            :title="t('backoffice.pipelines.flowEditor.broken.title')"
+            class="mt-2"
+            data-testid="broken"
+          >
+            <p>
+              {{
+                t('backoffice.pipelines.flowEditor.broken.body', {
+                  detail: syntaxProblems[0]?.message ?? '',
+                  line: editor.doc.value.syntaxProblems[0]?.line ?? '',
+                })
+              }}
+            </p>
+          </Alert>
         </div>
-      </div>
-      <div
-        v-if="view === 'executions' && !creating"
-        id="flow-view-panel-executions"
-        role="tabpanel"
-        aria-labelledby="flow-view-tab-executions"
-        class="flex min-h-0 flex-1"
-      >
-        <ExecutionsView :flow="name" @debug="debugRun" />
-      </div>
 
-      <NodeDetails
-        v-if="ndvStep && editor.shown.value.graph.has(ndvStep)"
-        :flow="editor.shown.value"
-        :flow-name="name"
-        :step-id="ndvStep"
-        :step-types="types"
-        :scripts="scriptNames"
-        :problems="problems"
-        :readonly="locked"
-        :can-author="canAuthor"
-        :target="target"
-        :run="run"
-        :step-runs="runView.stepRuns.value"
-        :entries="stream.entries.value"
-        :state="stream.state.value"
-        :error="stream.error.value"
-        :dropped="stream.dropped.value"
-        :progress="stream.progress.value"
-        :can-download="can('pipeline-operator')"
-        :now="runView.now.value"
-        @update:flow="editor.setDoc($event)"
-        @select="openNode"
-        @tested="testStarted"
-        @close="ndvStep = ''"
-      />
+        <div
+          v-show="view === 'editor'"
+          id="flow-view-panel-editor"
+          role="tabpanel"
+          aria-labelledby="flow-view-tab-editor"
+          class="relative flex min-h-[24rem] min-w-0 flex-1"
+          data-testid="panes"
+        >
+          <div class="min-w-0 flex-1 py-3" data-testid="pane-canvas">
+            <FlowCanvas
+              ref="canvas"
+              fill
+              :flow="editor.shown.value"
+              :step-types="types"
+              :scripts="scripts"
+              :readonly="locked"
+              :statuses="statuses"
+              :selected="selected"
+              :trigger="trigger"
+              :problems="problemCounts"
+              :label="
+                t('backoffice.pipelines.flowEditor.canvasOf', {
+                  flow: flowLabel,
+                })
+              "
+              @update:flow="editor.setDoc($event)"
+              @select="select"
+              @open="openNode"
+            >
+              <template #overlay>
+                <div
+                  v-if="run"
+                  class="border-line bg-surface text-body rounded-control pointer-events-auto flex flex-wrap items-center gap-2 border px-3 py-1.5 shadow-[0_6px_16px_rgb(var(--color-ink)/0.12)]"
+                  data-testid="run-overlay"
+                >
+                  <span
+                    data-testid="test-run-result"
+                    class="flex flex-wrap items-center gap-2"
+                  >
+                    {{ t('backoffice.pipelines.flowEditor.overlay.run') }}
+                    <span class="font-mono">{{ shortId(run.id) }}</span>
+                    <Tag :tone="runTones[run.status]">{{
+                      runStatusText(t, run.status)
+                    }}</Tag>
+                    <Tag v-if="run.mode === 'dry-run'" tone="outline">
+                      {{ t('backoffice.pipelines.runs.tags.dryRun') }}
+                    </Tag>
+                  </span>
+                  <RouterLink :to="runLink(run.id)">
+                    {{ t('backoffice.pipelines.flowEditor.overlay.open')
+                    }}<span class="sr-only">
+                      {{
+                        t('backoffice.pipelines.flowEditor.overlay.openSuffix')
+                      }}</span
+                    >
+                  </RouterLink>
+                  <Button
+                    size="xs"
+                    data-testid="clear-run"
+                    @click="showRun('')"
+                  >
+                    {{ t('backoffice.pipelines.flowEditor.overlay.clear')
+                    }}<span class="sr-only">
+                      {{
+                        t('backoffice.pipelines.flowEditor.overlay.clearSuffix')
+                      }}</span
+                    >
+                  </Button>
+                </div>
+              </template>
+              <template #bottom>
+                <TestFlowButton
+                  v-if="canAuthor && !creating"
+                  :flow="name"
+                  :target="target"
+                  :doc="editor.doc.value"
+                  :syntax-error="editor.broken.value"
+                  :run="run"
+                  @started="testStarted"
+                  @more="openModal('test')"
+                />
+              </template>
+            </FlowCanvas>
+          </div>
+        </div>
+        <div
+          v-if="view === 'executions' && !creating"
+          id="flow-view-panel-executions"
+          role="tabpanel"
+          aria-labelledby="flow-view-tab-executions"
+          class="flex min-h-0 flex-1"
+        >
+          <ExecutionsView :flow="name" @debug="debugRun" />
+        </div>
 
-      <ModalPanel
-        v-if="modal === 'trigger'"
-        size="lg"
-        :title="t('backoffice.pipelines.flowEditor.trigger.title')"
-        :subtitle="t('backoffice.pipelines.flowEditor.trigger.subtitle')"
-        @close="closeModal"
-      >
-        <TriggerPanel
-          :flow="name"
-          :target="target"
-          :definition="editor.shown.value.definition"
+        <NodeDetails
+          v-if="ndvStep && editor.shown.value.graph.has(ndvStep)"
+          :flow="editor.shown.value"
+          :flow-name="name"
+          :step-id="ndvStep"
+          :step-types="types"
+          :scripts="scriptNames"
+          :problems="problems"
+          :readonly="locked"
           :can-author="canAuthor"
+          :target="target"
+          :run="run"
+          :step-runs="runView.stepRuns.value"
+          :entries="stream.entries.value"
+          :state="stream.state.value"
+          :error="stream.error.value"
+          :dropped="stream.dropped.value"
+          :progress="stream.progress.value"
+          :can-download="can('pipeline-operator')"
+          :now="runView.now.value"
+          @update:flow="editor.setDoc($event)"
+          @select="openNode"
+          @tested="testStarted"
+          @close="ndvStep = ''"
         />
-      </ModalPanel>
-      <ModalPanel
-        v-else-if="modal === 'settings'"
-        :title="t('backoffice.pipelines.flowEditor.menu.settings')"
-        :subtitle="t('backoffice.pipelines.flowEditor.settingsSubtitle')"
-        size="lg"
-        @close="closeModal"
-      >
-        <fieldset :disabled="locked" class="min-w-0">
-          <FlowSettingsForm
-            :flow="editor.shown.value"
-            :problems="problems"
-            @update:flow="editor.setDoc($event)"
+
+        <ModalPanel
+          v-if="modal === 'trigger'"
+          size="lg"
+          :title="t('backoffice.pipelines.flowEditor.trigger.title')"
+          :subtitle="t('backoffice.pipelines.flowEditor.trigger.subtitle')"
+          @close="closeModal"
+        >
+          <TriggerPanel
+            :flow="name"
+            :target="target"
+            :definition="editor.shown.value.definition"
+            :can-author="canAuthor"
           />
-        </fieldset>
-      </ModalPanel>
-      <ModalPanel
-        v-else-if="modal === 'code'"
-        size="full"
-        :title="t('backoffice.pipelines.flowEditor.menu.code')"
-        :subtitle="
-          t('backoffice.pipelines.flowEditor.code.subtitle', {
-            flow: flowLabel,
-          })
-        "
-        @close="closeModal"
-      >
-        <template #actions>
-          <Button size="sm" @click="yaml?.find()">
-            {{ t('backoffice.pipelines.flowEditor.code.find') }}
-          </Button>
-        </template>
-        <YamlPane
-          ref="yaml"
-          :model-value="editor.doc.value.text"
-          :label="
-            t('backoffice.pipelines.flowEditor.code.label', {
+        </ModalPanel>
+        <ModalPanel
+          v-else-if="modal === 'settings'"
+          :title="t('backoffice.pipelines.flowEditor.menu.settings')"
+          :subtitle="t('backoffice.pipelines.flowEditor.settingsSubtitle')"
+          size="lg"
+          @close="closeModal"
+        >
+          <fieldset :disabled="locked" class="min-w-0">
+            <FlowSettingsForm
+              :flow="editor.shown.value"
+              :problems="problems"
+              @update:flow="editor.setDoc($event)"
+            />
+          </fieldset>
+        </ModalPanel>
+        <ModalPanel
+          v-else-if="modal === 'code'"
+          size="full"
+          :title="t('backoffice.pipelines.flowEditor.menu.code')"
+          :subtitle="
+            t('backoffice.pipelines.flowEditor.code.subtitle', {
               flow: flowLabel,
             })
           "
-          :read-only="!canAuthor"
-          :problems="yamlProblems"
-          @update:model-value="editor.setText($event)"
-          @save="canAuthor && askToSave()"
-        />
-        <p class="text-ink-muted text-body mt-2">
-          {{ t('backoffice.pipelines.flowEditor.code.keysFind') }}
-          <template v-if="canAuthor">
-            {{ t('backoffice.pipelines.flowEditor.code.keysSave') }}
+          @close="closeModal"
+        >
+          <template #actions>
+            <Button size="sm" @click="yaml?.find()">
+              {{ t('backoffice.pipelines.flowEditor.code.find') }}
+            </Button>
           </template>
-          {{ t('backoffice.pipelines.flowEditor.code.keysLeave') }}
-          {{
-            t('backoffice.pipelines.flowEditor.code.layout', {
-              section: 'layout',
-            })
-          }}
-        </p>
-      </ModalPanel>
-      <ModalPanel
-        v-else-if="modal === 'revisions'"
-        size="lg"
-        :title="t('backoffice.pipelines.flowEditor.menu.revisions')"
-        :subtitle="t('backoffice.pipelines.flowEditor.revisions.subtitle')"
-        @close="closeModal"
-      >
-        <FlowRevisions
-          :name="name"
-          :can-author="canAuthor"
-          @restore="restore"
-          @activate="askToActivate"
-        />
-      </ModalPanel>
-      <ModalPanel
-        v-else-if="modal === 'changes'"
-        size="lg"
-        :title="t('backoffice.pipelines.flowEditor.changes.title')"
-        :subtitle="t('backoffice.pipelines.flowEditor.changes.subtitle')"
-        @close="closeModal"
-      >
-        <DiffPane
-          :original="editor.base.value.content"
-          :modified="editor.doc.value.text"
-          :original-label="
-            editor.base.value.revision !== undefined
-              ? t('backoffice.pipelines.words.revisionNumber', {
-                  revision: editor.base.value.revision,
-                })
-              : t('backoffice.pipelines.flowEditor.changes.template')
-          "
-          :modified-label="t('backoffice.pipelines.flowEditor.changes.yours')"
-        />
-        <div v-if="canAuthor" class="mt-3">
-          <Button
-            size="sm"
-            :disabled="!editor.dirty.value"
-            @click="editor.discard()"
-          >
-            {{ t('backoffice.editor.discard') }}
-          </Button>
-        </div>
-      </ModalPanel>
-      <ModalPanel
-        v-else-if="modal === 'problems'"
-        :title="t('backoffice.pipelines.flowEditor.menu.problems')"
-        :subtitle="t('backoffice.pipelines.flowEditor.problemsSubtitle')"
-        @close="closeModal"
-      >
-        <ProblemsList
-          :problems="problems"
-          :valid="editor.broken.value ? false : validation.valid.value"
-          :pending="validation.pending.value"
-          :stale="validation.stale.value"
-          :failure="validation.failure.value"
-          @select="pick"
-        />
-      </ModalPanel>
-      <ModalPanel
-        v-else-if="modal === 'test'"
-        size="lg"
-        :title="t('backoffice.pipelines.flowEditor.test.title')"
-        :subtitle="t('backoffice.pipelines.flowEditor.test.subtitle')"
-        @close="closeModal"
-      >
-        <TestRunPanel
-          :flow="name"
-          :target="target"
-          :doc="editor.doc.value"
-          :syntax-error="editor.broken.value"
-          :last="overlayRun || undefined"
-          @started="testStarted"
-        />
-      </ModalPanel>
+          <YamlPane
+            ref="yaml"
+            :model-value="editor.doc.value.text"
+            :label="
+              t('backoffice.pipelines.flowEditor.code.label', {
+                flow: flowLabel,
+              })
+            "
+            :read-only="!canAuthor"
+            :problems="yamlProblems"
+            @update:model-value="editor.setText($event)"
+            @save="canAuthor && askToSave()"
+          />
+          <p class="text-ink-muted text-body mt-2">
+            {{ t('backoffice.pipelines.flowEditor.code.keysFind') }}
+            <template v-if="canAuthor">
+              {{ t('backoffice.pipelines.flowEditor.code.keysSave') }}
+            </template>
+            {{ t('backoffice.pipelines.flowEditor.code.keysLeave') }}
+            {{
+              t('backoffice.pipelines.flowEditor.code.layout', {
+                section: 'layout',
+              })
+            }}
+          </p>
+        </ModalPanel>
+        <ModalPanel
+          v-else-if="modal === 'revisions'"
+          size="lg"
+          :title="t('backoffice.pipelines.flowEditor.menu.revisions')"
+          :subtitle="t('backoffice.pipelines.flowEditor.revisions.subtitle')"
+          @close="closeModal"
+        >
+          <FlowRevisions
+            :name="name"
+            :can-author="canAuthor"
+            @restore="restore"
+            @activate="askToActivate"
+          />
+        </ModalPanel>
+        <ModalPanel
+          v-else-if="modal === 'changes'"
+          size="lg"
+          :title="t('backoffice.pipelines.flowEditor.changes.title')"
+          :subtitle="t('backoffice.pipelines.flowEditor.changes.subtitle')"
+          @close="closeModal"
+        >
+          <DiffPane
+            :original="editor.base.value.content"
+            :modified="editor.doc.value.text"
+            :original-label="
+              editor.base.value.revision !== undefined
+                ? t('backoffice.pipelines.words.revisionNumber', {
+                    revision: editor.base.value.revision,
+                  })
+                : t('backoffice.pipelines.flowEditor.changes.template')
+            "
+            :modified-label="t('backoffice.pipelines.flowEditor.changes.yours')"
+          />
+          <div v-if="canAuthor" class="mt-3">
+            <Button
+              size="sm"
+              :disabled="!editor.dirty.value"
+              @click="editor.discard()"
+            >
+              {{ t('backoffice.editor.discard') }}
+            </Button>
+          </div>
+        </ModalPanel>
+        <ModalPanel
+          v-else-if="modal === 'problems'"
+          :title="t('backoffice.pipelines.flowEditor.menu.problems')"
+          :subtitle="t('backoffice.pipelines.flowEditor.problemsSubtitle')"
+          @close="closeModal"
+        >
+          <ProblemsList
+            :problems="problems"
+            :valid="editor.broken.value ? false : validation.valid.value"
+            :pending="validation.pending.value"
+            :stale="validation.stale.value"
+            :failure="validation.failure.value"
+            @select="pick"
+          />
+        </ModalPanel>
+        <ModalPanel
+          v-else-if="modal === 'test'"
+          size="lg"
+          :title="t('backoffice.pipelines.flowEditor.test.title')"
+          :subtitle="t('backoffice.pipelines.flowEditor.test.subtitle')"
+          @close="closeModal"
+        >
+          <TestRunPanel
+            :flow="name"
+            :target="target"
+            :doc="editor.doc.value"
+            :syntax-error="editor.broken.value"
+            :last="overlayRun || undefined"
+            @started="testStarted"
+          />
+        </ModalPanel>
 
-      <SaveDialog
-        ref="saveDialog"
-        :creating="creating"
-        :name="flowName"
-        :saving="editor.saving.value"
-        :message-error="messageError"
-        :name-error="nameError"
-        :base="editor.base.value.revision"
-        @submit="submit"
-      />
-      <FlowDeactivateDialog
-        v-if="flow"
-        ref="deactivateDialog"
-        :flow="name"
-        :active-revision="flow.activeRevision"
-        :pending="deactivate.isPending.value"
-        :error="deactivationError"
-        :done="deactivated"
-        @confirm="confirmDeactivation"
-      />
-      <FlowActivateDialog
-        v-if="flow"
-        ref="dialog"
-        :flow="name"
-        :revision="targetRevision"
-        :active-revision="flow.activeRevision"
-        :initial-message="targetMessage"
-        :pending="activate.isPending.value"
-        :error="activationError"
-        :problems="activationProblems"
-        :done="activationDone"
-        @confirm="confirmActivation"
-      />
-    </template>
+        <SaveDialog
+          ref="saveDialog"
+          :creating="creating"
+          :name="flowName"
+          :saving="editor.saving.value"
+          :message-error="messageError"
+          :name-error="nameError"
+          :base="editor.base.value.revision"
+          @submit="submit"
+        />
+        <FlowDeactivateDialog
+          v-if="flow"
+          ref="deactivateDialog"
+          :flow="name"
+          :active-revision="flow.activeRevision"
+          :pending="deactivate.isPending.value"
+          :error="deactivationError"
+          :done="deactivated"
+          @confirm="confirmDeactivation"
+        />
+        <FlowActivateDialog
+          v-if="flow"
+          ref="dialog"
+          :flow="name"
+          :revision="targetRevision"
+          :active-revision="flow.activeRevision"
+          :initial-message="targetMessage"
+          :pending="activate.isPending.value"
+          :error="activationError"
+          :problems="activationProblems"
+          :done="activationDone"
+          @confirm="confirmActivation"
+        />
+      </template>
+    </div>
   </div>
 </template>

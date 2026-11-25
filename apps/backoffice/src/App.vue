@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { provideLinkComponent, type NavItem } from '@odh/design-system'
+import { provideLinkComponent } from '@odh/design-system'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { AppShell, HelpLinks } from '@opendatahub/ui-shell'
+import { AppShell, HelpLinks, useSiteNav } from '@opendatahub/ui-shell'
 import { computed, watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useRoles } from './composables/use-roles.ts'
 import { navGroups } from './navigation/sections.ts'
 
-defineProps<{ config: AppConfig }>()
+const props = defineProps<{ config: AppConfig }>()
 
 const { t } = useMessages()
 const route = useRoute()
@@ -17,13 +17,7 @@ provideLinkComponent(RouterLink)
 
 const appName = () => t('backoffice.appName')
 
-const navItems = computed<NavItem[]>(() => [
-  {
-    label: t('backoffice.modules.catalog'),
-    to: '/catalog',
-    current: route.path.startsWith('/catalog'),
-  },
-])
+const navItems = useSiteNav(props.config)
 const groups = computed(() => navGroups(roles.value, route.path, t))
 const currentLabel = computed(
   () =>

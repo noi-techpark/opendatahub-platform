@@ -229,7 +229,7 @@ function scrollToTable() {
             size="sm"
             :label="t('discovery.dataset.breadcrumb')"
             :items="[
-              { label: t('discovery.nav.datasets'), href: '/datasets' },
+              { label: t('shell.nav.datasets'), href: '/datasets' },
               ...(firstCategory
                 ? [
                     {

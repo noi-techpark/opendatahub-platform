@@ -40,7 +40,7 @@ import type { ValidationProblem } from '../../../composables/engine-types.ts'
 import { diagnosticsFor, positionOf } from './problems.ts'
 import { phrasesIn } from './phrases.ts'
 import { sdkCompletionSource } from './sdk.ts'
-import { editorTheme, highlighting } from './theme.ts'
+import { editorTheme, highlighting, scrollerFocus } from './theme.ts'
 
 const props = withDefaults(
   defineProps<{
@@ -119,6 +119,7 @@ onMounted(() => {
         editorTheme,
         highlighting,
         EditorView.lineWrapping,
+        scrollerFocus,
         keymap.of([
           {
             key: 'Escape',
@@ -216,7 +217,7 @@ defineExpose({ focus, find, goTo })
 <template>
   <div
     ref="host"
-    class="[&_.cm-editor]:min-h-[16rem]"
+    class="[&_.cm-editor]:max-h-[min(70vh,48rem)] [&_.cm-editor]:min-h-[16rem] [&_.cm-scroller]:overflow-auto"
     data-test="code-editor"
   ></div>
 </template>

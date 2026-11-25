@@ -45,6 +45,13 @@ test.describe('accessibility of the private area', () => {
     await scan(page, 'not-found')
   })
 
+  test('the avatar menu', async ({ page }) => {
+    await signInAs(page, 'editor')
+    await page.getByRole('button', { name: /Account: Edda Editor/ }).click()
+    await expect(page.getByRole('menu')).toBeVisible()
+    await scan(page, 'avatar-menu')
+  })
+
   test('the sidebar drawer on a narrow screen', async ({ page }) => {
     await signInAs(page, 'editor')
     await page.setViewportSize({ width: 390, height: 800 })

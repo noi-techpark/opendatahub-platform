@@ -64,9 +64,9 @@ async function project() {
 </script>
 
 <template>
-  <div id="projection" class="scroll-mt-4">
+  <div id="projection" class="min-w-0 scroll-mt-4">
     <Panel :title="t(`${area}.title`)">
-      <div class="flex flex-col gap-4">
+      <div class="flex min-w-0 flex-col gap-4">
         <p class="text-ink-muted text-body-sm">
           {{ t(`${area}.description`) }}
         </p>
@@ -125,7 +125,9 @@ async function project() {
           <EmptyState v-if="!runItems.length">
             {{ t(`${area}.empty`) }}
           </EmptyState>
-          <RunsTable v-else :runs="runItems" :dismissable="false" />
+          <div v-else class="min-w-0 overflow-x-auto">
+            <RunsTable :runs="runItems" :dismissable="false" />
+          </div>
         </QueryState>
       </div>
     </Panel>

@@ -2,8 +2,8 @@
 import { provideLinkComponent } from '@odh/design-system'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { AppShell, HelpLinks } from '@opendatahub/ui-shell'
-import { computed, watchEffect } from 'vue'
+import { AppShell, HelpLinks, useSiteNav } from '@opendatahub/ui-shell'
+import { watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useAccountNav } from './nav/use-account-nav.ts'
 
@@ -15,11 +15,7 @@ const nav = useAccountNav()
 provideLinkComponent(RouterLink)
 const appName = () => t('shell.navigation.console')
 
-const navItems = computed(() => [
-  { label: t('console.header.datasets'), href: props.config.appUrls.discovery },
-  { label: t('console.header.about'), href: 'https://opendatahub.com' },
-  { label: t('console.header.apiDocs'), href: props.config.docsUrl },
-])
+const navItems = useSiteNav(props.config)
 
 watchEffect(() => {
   document.title = `${t('shell.brand')} ${appName()}`

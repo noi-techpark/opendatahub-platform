@@ -27,7 +27,7 @@ theme:
 
 e2e:
 	pnpm --filter @opendatahub/console run test:e2e
-	DISCOVERY_URL=http://discovery.localhost:8800 pnpm --filter @opendatahub/discovery run test:e2e
+	pnpm --filter @opendatahub/discovery run test:e2e
 	pnpm --filter @opendatahub/backoffice run test:e2e
 
 check:

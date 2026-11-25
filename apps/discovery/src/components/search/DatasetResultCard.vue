@@ -27,7 +27,7 @@ const tags = computed<DatasetTag[]>(() => [
       : t('discovery.access.open'),
     tone: props.dataset.closed ? 'warning' : 'success',
   },
-  ...(props.dataset.lifecycle
+  ...(props.dataset.lifecycle && props.dataset.lifecycle !== 'supported'
     ? [
         {
           label: labels.lifecycle(props.dataset.lifecycle),

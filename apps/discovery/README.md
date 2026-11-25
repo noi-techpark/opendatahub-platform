@@ -1,0 +1,20 @@
+# Discovery
+
+The public catalog (`discovery.opendatahub.com`): home, search with filters, dataset and
+distribution pages. Everything shown comes from the catalog API; the app has no data of its own.
+
+## Not built, on purpose
+
+The mockup's home page has blocks that no API backs, so they are left out until one does:
+
+- "Most used datasets" (no usage figures),
+- the platform numbers and the use cases,
+- the call-to-action (register, read the docs).
+
+The home page keeps the search, the domain tiles with their dataset counts and the footer with real
+links only (Platform, Tools, Support).
+
+## Dataset cards
+
+A card shows the lifecycle badge only when the dataset is not supported (R&D or deprecated), so the
+common case stays quiet; access and "Time series" are always shown.

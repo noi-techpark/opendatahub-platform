@@ -150,7 +150,6 @@
       "aFlow": "un flusso",
       "copyMessage": "Copia di {name} per {flow}"
     },
-    "allFlows": "Tutti i flussi",
     "theNewFlow": "il nuovo flusso",
     "canvasOf": "Tela di {flow}",
     "runsCaption": "Esecuzioni",

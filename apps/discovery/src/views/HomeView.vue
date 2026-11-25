@@ -3,7 +3,9 @@ import {
   CategoryTile,
   HeroSearch,
   SectionHeading,
+  SiteFooter,
   SmartLink,
+  type FooterGroup,
   container,
   type HeroTopic,
 } from '@odh/design-system'
@@ -11,8 +13,10 @@ import { categoryValues } from '@opendatahub/api'
 import { topicQueries, type TopicKey } from '@opendatahub/catalog-ui'
 import { useDatasetOverview } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
+import { mailtoHref } from '@opendatahub/ui-shell'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 
@@ -43,11 +47,55 @@ const domains = computed(() =>
     category,
     title: labels.category(category),
     href: `/datasets?category=${category}`,
-    count: overview.data.value?.facets.category.find(
-      (facet) => facet.value === category,
-    )?.count,
+    count:
+      overview.data.value === undefined
+        ? undefined
+        : (overview.data.value.facets.category.find(
+            (facet) => facet.value === category,
+          )?.count ?? 0),
   })),
 )
+
+const config = useAppConfig()
+const footerGroups = computed<FooterGroup[]>(() => [
+  {
+    title: t('discovery.home.footer.platform'),
+    links: [
+      { label: t('discovery.home.footer.datasets'), href: '/datasets' },
+      {
+        label: t('discovery.home.footer.apiDocs'),
+        href: config.docsUrl,
+        external: true,
+      },
+    ],
+  },
+  {
+    title: t('discovery.home.footer.tools'),
+    links: [
+      {
+        label: t('discovery.home.footer.console'),
+        href: config.appUrls.console,
+        external: true,
+      },
+      {
+        label: t('discovery.home.footer.website'),
+        href: 'https://opendatahub.com',
+        external: true,
+      },
+    ],
+  },
+  {
+    title: t('discovery.home.footer.support'),
+    links: [
+      {
+        label: t('discovery.home.footer.sendRequest'),
+        href: mailtoHref(config.helpEmail, t('shell.header.requestSubject')),
+        emphasis: true,
+      },
+      { label: config.helpEmail, href: `mailto:${config.helpEmail}` },
+    ],
+  },
+])
 
 function search(value: string) {
   const text = value.trim()
@@ -98,4 +146,10 @@ function search(value: string) {
       </ul>
     </section>
   </div>
+  <SiteFooter
+    :groups="footerGroups"
+    :tagline="t('discovery.home.footer.tagline')"
+    :logo-alt="t('shell.brand')"
+    :label="t('discovery.home.footer.label')"
+  />
 </template>

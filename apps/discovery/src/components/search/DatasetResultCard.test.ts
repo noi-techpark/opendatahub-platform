@@ -21,12 +21,19 @@ describe('DatasetResultCard', () => {
     const text = wrapper.text()
     expect(text).toContain('Mobility')
     expect(text).toContain('Open')
-    expect(text).toContain('Core')
+    expect(text).not.toContain('Core')
     expect(text).toContain('Time series')
     expect(text).toContain('4 distributions')
     expect(text).toContain('GTFS')
     expect(text).toContain('Updated 24 Nov 2026')
     expect(text).toContain('Data from 2019')
+  })
+
+  it('shows the lifecycle only when the dataset is not supported', () => {
+    expect(card({ lifecycle: 'supported' }).text()).not.toContain('Core')
+    const beta = card({ lifecycle: 'beta' }).text()
+    expect(beta).toMatch(/R&D|Beta|Experimental/i)
+    expect(card({ lifecycle: 'deprecated' }).text()).toMatch(/Deprecated/i)
   })
 
   it('has no bookmark, bell or preview, which this app leaves out', () => {

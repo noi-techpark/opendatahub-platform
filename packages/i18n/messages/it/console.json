@@ -6,11 +6,6 @@
     "profile": "Profilo",
     "credentials": "Credenziali e token"
   },
-  "header": {
-    "datasets": "Dataset",
-    "about": "Chi siamo",
-    "apiDocs": "Documentazione API"
-  },
   "overview": {
     "title": "Panoramica",
     "welcome": "Bentornato, {name}",

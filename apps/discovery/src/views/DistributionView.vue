@@ -188,7 +188,7 @@ const partItems = computed(
             size="sm"
             :label="t('discovery.distribution.breadcrumb')"
             :items="[
-              { label: t('discovery.nav.datasets'), href: '/datasets' },
+              { label: t('shell.nav.datasets'), href: '/datasets' },
               { label: datasetTitle, href: datasetHref },
               { label: text.title },
             ]"

@@ -33,5 +33,10 @@
   },
   "help": {
     "documentation": "Documentazione"
+  },
+  "nav": {
+    "datasets": "Dataset",
+    "about": "Chi siamo",
+    "apiDocs": "Documentazione API"
   }
 }

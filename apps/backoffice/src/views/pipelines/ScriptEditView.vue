@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ActionBar,
   Alert,
   Breadcrumb,
   Button,
@@ -472,46 +473,13 @@ onBeforeRouteLeave(() => {
             <form
               v-if="canAuthor"
               ref="storeForm"
-              class="rounded-control border-line bg-surface flex flex-col gap-4 border p-5"
               :aria-label="t('backoffice.pipelines.scriptEditor.store.label')"
               novalidate
               @submit.prevent="submit"
             >
-              <TextField
-                v-model="message"
-                :label="t('backoffice.pipelines.scriptEditor.store.message')"
-                required
-                :error="messageError"
-                :hint="t('backoffice.pipelines.scriptEditor.store.messageHint')"
-              />
-              <div class="flex flex-wrap gap-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  :loading="editor.saving.value"
-                  :disabled="!editor.dirty.value && !creating"
-                >
-                  {{
-                    editor.saving.value
-                      ? t('backoffice.pipelines.scriptEditor.store.storing')
-                      : t('backoffice.pipelines.scriptEditor.store.submit')
-                  }}
-                </Button>
-                <Button
-                  v-if="pendingActivation !== undefined && !editor.dirty.value"
-                  data-test="activate-latest"
-                  @click="askToActivate(pendingActivation)"
-                >
-                  {{
-                    t('backoffice.pipelines.scriptEditor.store.activate', {
-                      revision: pendingActivation,
-                    })
-                  }}
-                </Button>
-              </div>
               <p
                 v-if="pendingActivation !== undefined && !editor.dirty.value"
-                class="text-body-sm text-ink-muted"
+                class="text-body-sm text-ink-muted pb-3"
               >
                 {{
                   t('backoffice.pipelines.scriptEditor.store.pending', {
@@ -522,6 +490,44 @@ onBeforeRouteLeave(() => {
                   })
                 }}
               </p>
+              <ActionBar>
+                <TextField
+                  v-model="message"
+                  :label="t('backoffice.pipelines.scriptEditor.store.message')"
+                  required
+                  :error="messageError"
+                  :hint="
+                    t('backoffice.pipelines.scriptEditor.store.messageHint')
+                  "
+                />
+                <template #actions>
+                  <Button
+                    v-if="
+                      pendingActivation !== undefined && !editor.dirty.value
+                    "
+                    data-test="activate-latest"
+                    @click="askToActivate(pendingActivation)"
+                  >
+                    {{
+                      t('backoffice.pipelines.scriptEditor.store.activate', {
+                        revision: pendingActivation,
+                      })
+                    }}
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    :loading="editor.saving.value"
+                    :disabled="!editor.dirty.value && !creating"
+                  >
+                    {{
+                      editor.saving.value
+                        ? t('backoffice.pipelines.scriptEditor.store.storing')
+                        : t('backoffice.pipelines.scriptEditor.store.submit')
+                    }}
+                  </Button>
+                </template>
+              </ActionBar>
             </form>
           </div>
         </template>

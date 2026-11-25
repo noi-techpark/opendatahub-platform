@@ -31,7 +31,7 @@ function shell(
 }
 
 const accountLink = (wrapper: VueWrapper) =>
-  wrapper.find('button[aria-label^="Account: "]')
+  wrapper.find('button[aria-haspopup="menu"]')
 
 async function openAccountMenu(wrapper: VueWrapper) {
   await accountLink(wrapper).trigger('keydown', { key: 'Enter' })
@@ -92,9 +92,7 @@ describe('the frame', () => {
 
   it('names the app under the brand', () => {
     const { wrapper } = shell(harness())
-    expect(wrapper.get('header a').attributes('aria-label')).toBe(
-      'OpenDataHub Console',
-    )
+    expect(wrapper.get('header a').text()).toBe('OpenDataHubConsole')
   })
 
   it('renders its content in the main region', () => {
@@ -187,7 +185,7 @@ describe('a signed-in person', () => {
     const { wrapper } = shell(context)
     await context.signInAs(edda)
     await vi.waitFor(() =>
-      expect(accountLink(wrapper).attributes('aria-label')).toBe(
+      expect(accountLink(wrapper).get('.sr-only').text()).toBe(
         'Account: Edda Editor',
       ),
     )
@@ -221,9 +219,7 @@ describe('a signed-in person', () => {
     const context = harness()
     const { wrapper } = shell(context)
     await context.signInAs(edda)
-    expect(accountLink(wrapper).attributes('aria-label')).toBe(
-      'Account: editor',
-    )
+    expect(accountLink(wrapper).get('.sr-only').text()).toBe('Account: editor')
   })
 
   it('signs out from the avatar menu, which is the only Sign out of the header bar', async () => {

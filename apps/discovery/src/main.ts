@@ -13,6 +13,7 @@ import { createIdentity } from '@opendatahub/identity'
 import { identityPlugin } from '@opendatahub/identity/vue'
 import { createApp } from 'vue'
 import App from './App.vue'
+import { configPlugin } from './composables/use-app-config.ts'
 import { createAppRouter } from './router/index.ts'
 
 const config = getConfig()
@@ -28,6 +29,7 @@ const identity = createIdentity({ session, config })
 // True when the page is being left for Keycloak to re-establish a session; nothing to mount then.
 if (!(await session.restore())) {
   createApp(App, { config })
+    .use(configPlugin(config))
     .use(createI18nPlugin(controller))
     .use(sessionPlugin(session))
     .use(identityPlugin(identity))
