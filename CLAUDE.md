@@ -34,8 +34,9 @@ orchestrator; do not guess.
 7. **No LLM-generated text** in the product.
 8. **Local secrets are throwaway.** Every credential in `deploy/local/` is a dev value and says so.
    Real secrets are never committed.
-9. Write **Open Data Hub** in full in prose (never "ODH" or "OpenDataHub"; in German compounds with
-   hyphens, "Open-Data-Hub-Konto"); identifiers keep `opendatahub-`, `OPENDATAHUB_*` and `@opendatahub/*`
+9. Write **Open Data Hub** in full in prose (never "ODH" or "OpenDataHub"); the name stays whole in
+   every language, so German rewords instead of hyphenating ("Konto bei Open Data Hub", not
+   "Open-Data-Hub-Konto"); identifiers keep `opendatahub-`, `OPENDATAHUB_*` and `@opendatahub/*`
    (catalog ADR 0032).
 
 If a task seems to require breaking one of these, stop and report back.
