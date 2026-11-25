@@ -162,12 +162,11 @@
       "description": "One measurement for up to four stations over a period, from the timeseries API."
     },
     "link": {
-      "title": "Databrowser table link",
-      "description": "One button that opens a table, or a filtered view of one, in the Databrowser.",
-      "defaultLabel": "Open table",
-      "notSet": "Choose the table in the widget options.",
-      "noDatabrowser": "This environment does not say where the Databrowser is.",
-      "invalid": "The table address is not valid."
+      "title": "Link",
+      "description": "A title, an optional description and one button that opens any address.",
+      "defaultLabel": "Open",
+      "notSet": "Set the address in the widget options.",
+      "invalid": "The address is not valid. Use one that starts with https:// or mailto:."
     },
     "tokensEmpty": "You have no tokens yet."
   },
@@ -240,34 +239,9 @@
       "label": {
         "label": "Button label"
       },
-      "dataset": {
-        "label": "Table",
-        "hint": "A Databrowser path such as tourism/Accommodation, or a distribution id such as parking-stations.bolzano.inventory."
-      },
-      "filters": {
-        "label": "Filters"
-      },
-      "field": {
-        "label": "Field"
-      },
-      "operator": {
-        "label": "Operator"
-      },
-      "value": {
-        "label": "Value",
-        "hint": "For “is one of”, separate values with commas."
-      },
-      "rawFilter": {
-        "label": "Filter expression",
-        "hint": "A Databrowser rawfilter copied as is. Used only when there are no filters above."
-      },
-      "columns": {
-        "label": "Columns",
-        "hint": "Field names shown in the table, in order. Empty shows the default columns."
-      },
-      "sort": {
-        "label": "Sort by",
-        "hint": "A field name; start with - for descending."
+      "url": {
+        "label": "Address",
+        "hint": "Where the button leads: a web address starting with https://, or a mail address starting with mailto:."
       },
       "description": {
         "label": "Description",
@@ -277,9 +251,6 @@
         "label": "Text",
         "hint": "Plain text, shown as written; no formatting or links. Up to 600 characters."
       }
-    },
-    "items": {
-      "filters": "filter"
     },
     "values": {
       "rail": {
@@ -324,16 +295,6 @@
         "min": "Minimum",
         "max": "Maximum",
         "sum": "Sum"
-      },
-      "operator": {
-        "eq": "is",
-        "ne": "is not",
-        "gt": "greater than",
-        "ge": "at least",
-        "lt": "less than",
-        "le": "at most",
-        "in": "is one of",
-        "like": "contains"
       }
     }
   },

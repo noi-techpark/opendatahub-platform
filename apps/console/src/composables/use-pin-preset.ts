@@ -131,7 +131,6 @@ export function usePinPreset(dash: Dashboard) {
       ? pinFacts(pin.value, {
           fact: (name, values) =>
             t(`dashboard.pin.facts.${name}` as MessageKey, values),
-          databrowserOrigin: environment.toolOrigins.databrowser,
           optionValue: (name, value) =>
             option.value(
               name,

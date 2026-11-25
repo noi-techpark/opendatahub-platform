@@ -20,9 +20,12 @@ export function detailOf(type: string, options: Options): string {
       return clip(text(options.title))
     case 'console.text':
       return clip(text(options.text))
-    case 'console.databrowser-link':
-      return clip(text(options.title) || text(options.label))
     default:
       return ''
   }
+}
+
+/** The title a person gave a widget that is framed as a tile, shown in its title bar in place of the widget's own name. */
+export function titleOf(type: string, options: Options): string {
+  return type === 'console.link' ? text(options.title).trim() : ''
 }

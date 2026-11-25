@@ -109,9 +109,11 @@ export interface WebcomponentManifest extends ManifestBase {
   integrity: string
 }
 
-/** What the layout of some widgets depends on besides the widget: here, how many tools the person has. */
+/** What a dashboard depends on besides its widgets: how many tools the person has, and where the Databrowser is. */
 export interface LayoutContext {
   tools: number
+  /** Where the Databrowser is, when the environment says. The standard shortcuts and the table links of older dashboards open it; without it the shortcuts are left out and a table link keeps only the name of its table. */
+  databrowserOrigin?: string
 }
 
 export interface ConsoleManifest extends ManifestBase {

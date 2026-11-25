@@ -207,9 +207,7 @@ test.describe('pinning from another tool', () => {
       'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
     )
     const preview = rail.getByRole('group', { name: 'Live preview' })
-    await expect(
-      preview.getByRole('link', { name: /Hotels in Merano/ }),
-    ).toHaveAttribute(
+    await expect(preview.getByRole('link', { name: 'Open' })).toHaveAttribute(
       'href',
       'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
     )
@@ -226,7 +224,7 @@ test.describe('pinning from another tool', () => {
       (w) => w.type,
     )
     expect(
-      types.filter((type) => type === 'console.databrowser-link'),
+      types.filter((type) => type === 'console.link'),
       'two from the standard dashboard and one pinned',
     ).toHaveLength(3)
     expect(types).toContain('odh-map-view')

@@ -274,18 +274,11 @@ describe('saving', () => {
     await dash.load()
     dash.startEdit()
     for (let i = 0; i < MAX_WIDGETS; i++) {
-      dash.add('console.databrowser-link', {
+      dash.add('console.link', {
         title: 't'.repeat(60),
+        description: 'd'.repeat(240),
         label: 'x'.repeat(40),
-        dataset: 'd'.repeat(120),
-        filters: Array.from({ length: 6 }, () => ({
-          field: 'f'.repeat(60),
-          operator: 'in',
-          value: 'v'.repeat(120),
-        })),
-        rawFilter: 'f'.repeat(400),
-        columns: Array.from({ length: 12 }, () => 'c'.repeat(60)),
-        sort: 's'.repeat(60),
+        url: `https://example.org/${'u'.repeat(2028)}`,
       })
     }
     expect(await dash.save()).toBe(false)

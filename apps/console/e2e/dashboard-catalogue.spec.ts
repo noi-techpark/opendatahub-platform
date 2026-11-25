@@ -51,15 +51,13 @@ const entries: Entry[] = [
     },
   },
   {
-    title: 'Databrowser table link',
-    type: 'console.databrowser-link',
+    title: 'Link',
+    type: 'console.link',
     configures: true,
-    place: (page) => main(page).getByRole('link', { name: /Parking stations/ }),
-    renders: async (_page, link) => {
-      await expect(link).toHaveAttribute(
-        'href',
-        /^https:\/\/databrowser\.opendatahub\.com\/dataset\/table\/mobility\/ParkingStation/,
-      )
+    renders: async (_page, frame) => {
+      await expect(
+        frame.getByRole('link', { name: 'Open Data Hub' }),
+      ).toHaveAttribute('href', 'https://opendatahub.com')
     },
   },
   {

@@ -23,17 +23,14 @@ describe('parsePin', () => {
     const result = parsePin(search(link), origins)
     expect(result).toMatchObject({
       ok: true,
-      pin: { widget: 'console.databrowser-link', tool: 'databrowser' },
+      pin: { widget: 'console.link', tool: 'databrowser' },
     })
     if (!result.ok) return
     expect(result.pin.options).toEqual({
-      title: '',
-      label: 'Hotels in Merano',
-      dataset: 'tourism/Accommodation',
-      filters: [],
-      rawFilter: 'eq(Active,true)',
-      columns: ['Id', 'Shortname'],
-      sort: '-Shortname',
+      title: 'Hotels in Merano',
+      description: '',
+      label: '',
+      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
     })
   })
 
@@ -44,7 +41,7 @@ describe('parsePin', () => {
     })
     const result = parsePin(search(link), origins)
     expect(result.ok && result.pin.options).toMatchObject({
-      dataset: 'parking-stations.bolzano.inventory',
+      url: 'https://databrowser.opendatahub.com/catalog/distributions/parking-stations.bolzano.inventory',
     })
   })
 
@@ -85,7 +82,7 @@ describe('parsePin', () => {
     })
   })
 
-  it('maps a custom view with structured filters', () => {
+  it('builds the address of a custom view from its structured filters', () => {
     const link = pinLink(consoleUrl, 'databrowser', 'custom-view', {
       label: 'Big hotels',
       dataset: 'tourism/Accommodation',
@@ -95,14 +92,32 @@ describe('parsePin', () => {
     })
     const result = parsePin(search(link), origins)
     expect(result.ok && result.pin.options).toEqual({
-      title: '',
-      label: 'Big hotels',
-      dataset: 'tourism/Accommodation',
-      filters: [{ field: 'Beds', operator: 'ge', value: '100' }],
-      rawFilter: '',
-      columns: ['Id'],
-      sort: '',
+      title: 'Big hotels',
+      description: '',
+      label: '',
+      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=ge(Beds,100)&fields=Id',
     })
+  })
+
+  it('refuses a custom view of a table that is not one, and ignores filters that are not filters', () => {
+    const bad = pinLink(consoleUrl, 'databrowser', 'custom-view', {
+      label: 'x',
+      dataset: '../etc',
+    })
+    expect(parsePin(search(bad), origins)).toMatchObject({
+      ok: false,
+      failure: { reason: 'invalid-payload', detail: 'url-not-table' },
+    })
+    const odd = pinLink(consoleUrl, 'databrowser', 'custom-view', {
+      label: 'x',
+      dataset: 'a/b',
+      filters: [1, 'x', { field: 'Beds' }],
+      columns: [4, 'Id'],
+    } as never)
+    const result = parsePin(search(odd), origins)
+    expect(result.ok && result.pin.options.url).toBe(
+      'https://databrowser.opendatahub.com/dataset/table/a/b?fields=Id',
+    )
   })
 
   it('maps an analytics chart to the timeseries widget and corrects what does not fit', () => {
@@ -309,5 +324,11 @@ describe('withoutHidden', () => {
     } as never)
     const result = parsePin(search(link), origins)
     expect(result.ok && 'baseUrl' in result.pin.options).toBe(false)
+    expect(result.ok && Object.keys(result.pin.options).sort()).toEqual([
+      'description',
+      'label',
+      'title',
+      'url',
+    ])
   })
 })

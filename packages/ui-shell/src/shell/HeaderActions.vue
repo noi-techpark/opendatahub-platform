@@ -2,7 +2,7 @@
 import { Button } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useSession } from '@opendatahub/auth/vue'
-import LanguageSwitch from './LanguageSwitch.vue'
+import LanguagePicker from './LanguagePicker.vue'
 
 defineProps<{
   placement: 'bar' | 'menu'
@@ -16,7 +16,7 @@ const session = useSession()
 </script>
 
 <template>
-  <LanguageSwitch />
+  <LanguagePicker :block="placement === 'menu'" />
   <template v-if="placement === 'bar'">
     <a
       v-if="requestHref"

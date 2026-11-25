@@ -402,16 +402,15 @@ describe('OverviewView with a pin link', () => {
         url: 'https://databrowser.example/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)',
       }),
     })
-    expect(drawer()!.textContent).toContain('Databrowser table link')
     expect(drawer()!.textContent).toContain('From Databrowser.')
     const link = drawer()!.querySelector(
       'a[href^="https://databrowser.example/dataset/table/tourism/Accommodation"]',
     )
-    expect(link?.textContent).toContain('Hotels in Merano')
+    expect(link?.textContent).toContain('Open')
     drawerButton('Add to dashboard')!.click()
     await flushPromises()
     // The test page is as wide as a phone, so the draft is listed by name.
-    expect(wrapper.text()).toContain('Databrowser table link: Hotels in Merano')
+    expect(wrapper.text()).toContain('Hotels in Merano')
   })
 
   it.each([

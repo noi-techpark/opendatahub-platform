@@ -57,16 +57,15 @@ test.describe('the customisable dashboard', () => {
     for (const name of ['My tools', 'Your access', 'Tokens']) {
       await expect(frame(page, name)).toBeVisible()
     }
-    // Each shortcut is one widget with one button.
-    const main = page.getByRole('main')
+    // Each shortcut is one widget with a title and one button.
     await expect(
-      main.getByRole('link', { name: /Parking stations/ }),
+      frame(page, 'Parking stations').getByRole('link', { name: 'Open' }),
     ).toHaveAttribute(
       'href',
       /^https:\/\/databrowser\.opendatahub\.com\/dataset\/table\/mobility\/ParkingStation/,
     )
     await expect(
-      main.getByRole('link', { name: /Accommodation/ }),
+      frame(page, 'Accommodation').getByRole('link', { name: 'Open' }),
     ).toHaveAttribute(
       'href',
       /^https:\/\/databrowser\.opendatahub\.com\/dataset\/table\/tourism\/Accommodation/,
@@ -369,8 +368,8 @@ test.describe('the customisable dashboard', () => {
       'My tools',
       'Your access',
       'Tokens',
-      'Databrowser table link: Parking stations',
-      'Databrowser table link: Accommodation',
+      'Parking stations',
+      'Accommodation',
       'Time series chart',
     ]) {
       await page.getByRole('button', { name: `Remove ${name}` }).click()
@@ -436,7 +435,7 @@ test.describe('the customisable dashboard', () => {
     await customise(page)
     await page
       .getByRole('button', {
-        name: 'Remove Databrowser table link: Parking stations',
+        name: 'Remove Parking stations',
       })
       .click()
     let fail = true
@@ -459,7 +458,7 @@ test.describe('the customisable dashboard', () => {
     await expect(page.getByText('Dashboard saved.')).toBeVisible()
     expect(
       (await storedDashboard(page, await bearer))!.doc.widgets.filter(
-        (w) => w.type === 'console.databrowser-link',
+        (w) => w.type === 'console.link',
       ),
     ).toHaveLength(1)
   })

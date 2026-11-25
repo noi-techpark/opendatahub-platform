@@ -1,6 +1,5 @@
-import { filterExpression, tableUrl } from '@odh/widgets/core'
-import type { TableButton } from '@odh/widgets/core'
 import type { ResolvedPin } from './pin.ts'
+import { tableOfUrl } from './table.ts'
 
 export interface Fact {
   label: string
@@ -11,7 +10,6 @@ export interface Fact {
 export interface SummaryContext {
   /** Message lookup by name below `dashboard.pin.facts`. */
   fact: (name: string, values?: Record<string, string | number>) => string
-  databrowserOrigin: string | undefined
   /** The label of one value of an enumerated option, as the options form shows it. */
   optionValue: (name: string, value: string) => string
   /** Station names by code and dataset titles by id, where they are known; the code or id stands in otherwise. */
@@ -26,31 +24,22 @@ const list = (values: unknown, none: string) =>
 export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
   const options = pin.options
   const none = ctx.fact('none')
-  if (pin.widget === 'console.databrowser-link') {
-    const button = options as unknown as TableButton
-    const filters = (button.filters ?? [])
-      .map(filterExpression)
-      .filter((expression) => expression !== null)
+  if (pin.widget === 'console.link') {
+    const address = String(options.url ?? '')
+    const table = tableOfUrl(address)
     return [
-      { label: ctx.fact('opens'), value: button.dataset },
-      {
-        label: ctx.fact('filter'),
-        value: filters.length
-          ? filters.join(' and ')
-          : button.rawFilter || none,
-      },
-      { label: ctx.fact('columns'), value: list(button.columns, none) },
-      {
-        label: ctx.fact('sortedBy'),
-        value: button.sort || ctx.fact('defaultOrder'),
-      },
-      {
-        label: ctx.fact('address'),
-        value:
-          (ctx.databrowserOrigin && tableUrl(ctx.databrowserOrigin, button)) ||
-          '',
-        mono: true,
-      },
+      ...(table
+        ? [
+            { label: ctx.fact('opens'), value: table.dataset },
+            { label: ctx.fact('filter'), value: table.rawFilter || none },
+            { label: ctx.fact('columns'), value: list(table.columns, none) },
+            {
+              label: ctx.fact('sortedBy'),
+              value: table.sort || ctx.fact('defaultOrder'),
+            },
+          ]
+        : []),
+      { label: ctx.fact('address'), value: address, mono: true },
     ]
   }
   if (pin.widget === 'odh-timeseries-chart') {

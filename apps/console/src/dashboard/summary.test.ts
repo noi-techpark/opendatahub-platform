@@ -6,7 +6,6 @@ import { encodePayload } from '@opendatahub/pin'
 
 const ctx: SummaryContext = {
   fact: (name, values) => (values ? `${name}:${JSON.stringify(values)}` : name),
-  databrowserOrigin: 'https://databrowser.opendatahub.com',
   stationNames: new Map([['105', 'P05 - Laurin']]),
   datasetTitles: new Map([['museums', 'Museums']]),
   optionValue: (name, value) => `${name}=${value}`,
@@ -53,6 +52,18 @@ describe('pinFacts', () => {
       value:
         'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=ge(Beds,100)&fields=Id',
     })
+  })
+
+  it('reads the table out of a catalogue distribution address', () => {
+    const list = facts('databrowser', 'table-view', {
+      label: 'Sensors',
+      url: 'https://databrowser.opendatahub.com/catalog/distributions/parking-stations.bolzano.inventory',
+    })
+    expect(list[0]).toMatchObject({
+      label: 'opens',
+      value: 'parking-stations.bolzano.inventory',
+    })
+    expect(list.at(-1)).toMatchObject({ label: 'address', mono: true })
   })
 
   it('names the stations it knows and falls back to their code', () => {

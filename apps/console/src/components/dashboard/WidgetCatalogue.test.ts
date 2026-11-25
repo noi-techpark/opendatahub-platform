@@ -68,12 +68,17 @@ describe('WidgetCatalogue', () => {
         'My tools',
         'Your access',
         'Tokens',
-        'Databrowser table link',
+        'Link',
         'Map with dataset rail',
         'Time series chart',
       ]),
     )
     expect(wrapper.text()).not.toMatch(/usage|notifications|requests/i)
+  })
+
+  it('offers the link as a plain Link, not as a Databrowser widget', async () => {
+    const wrapper = await catalogue(false)
+    expect(wrapper.text()).not.toMatch(/databrowser/i)
   })
 
   it('lists the layout widgets first', async () => {

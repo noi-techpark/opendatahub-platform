@@ -1,18 +1,27 @@
+import { tableUrl } from '@odh/widgets/core'
+import { strings, tableFilters } from './table.ts'
 import { breakpointOrder } from './types.ts'
 import type { Breakpoint } from './types.ts'
 
 /** The widget that held several buttons, until a link became one widget of its own. */
 const OLD_LINKS = 'odh-databrowser-links'
-const LINK = 'console.databrowser-link'
+/** The link to a table, until a link could lead anywhere. */
+const TABLE_LINK = 'console.databrowser-link'
+const LINK = 'console.link'
 const HEADING = 'console.section-title'
 /** What the old widget was called until the person changed it. */
 const DEFAULT_TITLE = 'Databrowser'
 
 /** Cells a migrated link takes on each breakpoint: a quarter of the wide grid, half of the narrower ones. */
 const tile: Record<Breakpoint, { w: number; h: number }> = {
-  lg: { w: 4, h: 2 },
-  md: { w: 3, h: 2 },
-  xs: { w: 1, h: 2 },
+  lg: { w: 4, h: 3 },
+  md: { w: 3, h: 3 },
+  xs: { w: 1, h: 3 },
+}
+
+export interface MigrationContext {
+  /** Where the Databrowser is; a table is turned into its address with it. */
+  databrowserOrigin?: string
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -21,15 +30,34 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const text = (value: unknown): string =>
   typeof value === 'string' ? value : ''
 
-function linkOptions(button: Record<string, unknown>) {
+/**
+ * A table button as a link: the address of the table's view. What the button said becomes the
+ * title of the tile, unless the person gave it one, and the button then says what a link says by
+ * default. Where the environment does not say where the Databrowser is, the table's name goes into
+ * the description, so it is not lost.
+ */
+function linkOptions(
+  button: Record<string, unknown>,
+  context: MigrationContext,
+  title = '',
+) {
+  const dataset = text(button.dataset)
+  const url = context.databrowserOrigin
+    ? tableUrl(context.databrowserOrigin, {
+        label: text(button.label),
+        dataset,
+        filters: tableFilters(button.filters),
+        rawFilter: text(button.rawFilter),
+        columns: strings(button.columns),
+        sort: text(button.sort),
+      })
+    : null
+  const name = text(button.label)
   return {
-    title: '',
-    label: text(button.label),
-    dataset: text(button.dataset),
-    filters: Array.isArray(button.filters) ? button.filters : [],
-    rawFilter: text(button.rawFilter),
-    columns: Array.isArray(button.columns) ? button.columns : [],
-    sort: text(button.sort),
+    title: title || name,
+    description: url ? '' : dataset,
+    label: title ? name : '',
+    url: url ?? '',
   }
 }
 
@@ -69,7 +97,10 @@ function headingLayout(layout: Record<string, unknown>) {
  * The old widget's title is kept when the person changed it: on the link when there is one, and
  * as a section title over the links when there are several.
  */
-function split(entry: Record<string, unknown>): unknown[] {
+function split(
+  entry: Record<string, unknown>,
+  context: MigrationContext,
+): unknown[] {
   const options = isObject(entry.options) ? entry.options : {}
   const buttons = (Array.isArray(options.buttons) ? options.buttons : [])
     .filter(isObject)
@@ -82,10 +113,11 @@ function split(entry: Record<string, unknown>): unknown[] {
   const links = buttons.map((button, index) => ({
     id: index === 0 ? entry.id : `${id}-${index + 1}`,
     type: LINK,
-    options: {
-      ...linkOptions(button),
-      ...(named && !heading ? { title: title.slice(0, 60) } : {}),
-    },
+    options: linkOptions(
+      button,
+      context,
+      named && !heading ? title.slice(0, 60) : '',
+    ),
     layout: Object.fromEntries(
       breakpointOrder.flatMap((breakpoint) => {
         const cell = cellOf(
@@ -113,13 +145,33 @@ function split(entry: Record<string, unknown>): unknown[] {
   ]
 }
 
+/** A link to a table keeps its place, its title and what it opens; it only gains the address. */
+function relink(
+  entry: Record<string, unknown>,
+  context: MigrationContext,
+): unknown {
+  const options = isObject(entry.options) ? entry.options : {}
+  return {
+    ...entry,
+    type: LINK,
+    options: linkOptions(options, context, text(options.title).slice(0, 60)),
+  }
+}
+
 /**
  * Brings what an older console stored up to what this one reads. A Databrowser links widget held
  * a list of buttons; each button becomes a link widget in the place the old one had, the first
- * with its id; a title the person gave it is kept (see `split`). Nothing is written back until the person saves.
+ * with its id; a title the person gave it is kept (see `split`). A link to a table becomes a link
+ * to the table's address. Nothing is written back until the person saves.
  */
-export function migrateEntries(entries: unknown[]): unknown[] {
-  return entries.flatMap((entry) =>
-    isObject(entry) && entry.type === OLD_LINKS ? split(entry) : [entry],
-  )
+export function migrateEntries(
+  entries: unknown[],
+  context: MigrationContext = {},
+): unknown[] {
+  return entries.flatMap((entry) => {
+    if (!isObject(entry)) return [entry]
+    if (entry.type === OLD_LINKS) return split(entry, context)
+    if (entry.type === TABLE_LINK) return [relink(entry, context)]
+    return [entry]
+  })
 }

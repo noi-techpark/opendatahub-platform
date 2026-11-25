@@ -1,19 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { detailOf } from './labels.ts'
+import { detailOf, titleOf } from './labels.ts'
 
 describe('detailOf', () => {
-  it('names a heading by its title, a text by its first words and a link by its title or button', () => {
+  it('names a heading by its title and a text by its first words', () => {
     expect(detailOf('console.section-title', { title: 'Parking' })).toBe(
       'Parking',
     )
     expect(detailOf('console.text', { text: 'Open on weekdays.' })).toBe(
       'Open on weekdays.',
-    )
-    expect(
-      detailOf('console.databrowser-link', { title: 'Stays', label: 'Hotels' }),
-    ).toBe('Stays')
-    expect(detailOf('console.databrowser-link', { label: 'Hotels' })).toBe(
-      'Hotels',
     )
   })
 
@@ -30,5 +24,18 @@ describe('detailOf', () => {
     expect(detailOf('odh-map-view', { title: 'Parking' })).toBe('')
     expect(detailOf('console.text', {})).toBe('')
     expect(detailOf('console.text', { text: 4 })).toBe('')
+  })
+})
+
+describe('titleOf', () => {
+  it('is the title a person gave a link, without the spaces around it', () => {
+    expect(
+      titleOf('console.link', { title: '  Stays ', label: 'Hotels' }),
+    ).toBe('Stays')
+  })
+
+  it('is empty for a link without a title and for the other widgets', () => {
+    expect(titleOf('console.link', { label: 'Hotels' })).toBe('')
+    expect(titleOf('console.text', { title: 'Stays' })).toBe('')
   })
 })

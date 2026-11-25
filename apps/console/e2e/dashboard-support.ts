@@ -134,11 +134,12 @@ export const laidOut = [
   ),
   placed(
     'l1',
-    'console.databrowser-link',
+    'console.link',
     {
       title: 'Open the data',
+      description: 'Every parking station the sensors report.',
       label: 'Parking stations',
-      dataset: 'mobility/ParkingStation',
+      url: 'https://databrowser.opendatahub.com/dataset/table/mobility/ParkingStation',
     },
     { x: 8, y: 4, w: 4, h: 3 },
   ),
@@ -161,22 +162,22 @@ export const laidOut = [
   ),
   placed(
     'l2',
-    'console.databrowser-link',
+    'console.link',
     {
       title: 'Stays',
       label: 'Accommodation',
-      dataset: 'tourism/Accommodation',
+      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation',
     },
-    { x: 8, y: 8, w: 4, h: 2 },
+    { x: 8, y: 8, w: 4, h: 3 },
   ),
   placed(
     'l3',
-    'console.databrowser-link',
+    'console.link',
     {
-      title: '',
+      title: 'Charging',
       label: 'Charging stations',
-      dataset: 'mobility/EChargingStation',
+      url: 'https://databrowser.opendatahub.com/dataset/table/mobility/EChargingStation',
     },
-    { x: 8, y: 10, w: 4, h: 2 },
+    { x: 8, y: 11, w: 4, h: 3 },
   ),
 ]

@@ -102,7 +102,7 @@ export function parseDocument(
   }
   if (raw.schema !== 1) return { ok: false, reason: 'unsupported' }
   const seen = new Set<string>()
-  const drafts = migrateEntries(raw.widgets)
+  const drafts = migrateEntries(raw.widgets, context)
     .map((entry, index) => draftOf(entry, index, seen, lookup))
     .filter((draft): draft is Draft => draft !== undefined)
   const custom = (Array.isArray(raw.custom) ? raw.custom : []).filter(

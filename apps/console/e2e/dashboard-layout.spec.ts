@@ -103,7 +103,7 @@ test.describe('laying out the dashboard', () => {
     await expect(drawer.getByRole('group', { name: 'Preview' })).toBeVisible()
   })
 
-  test('lays out a dashboard with a section title, a text and Databrowser links, as text and with limits', async ({
+  test('lays out a dashboard with a section title, a text and a link, as text and with limits', async ({
     page,
   }) => {
     const token = await openEmpty(page)
@@ -126,18 +126,25 @@ test.describe('laying out the dashboard', () => {
       .fill('<b>Not bold</b> <img src=x onerror=alert(1)>')
     await text.getByRole('button', { name: 'Apply' }).click()
 
-    const link = await add(page, 'Databrowser table link')
+    const link = await add(page, 'Link')
     await expect(link.getByLabel('Button label')).toHaveAttribute(
       'maxlength',
       '40',
     )
+    await expect(link.getByLabel('Address')).toHaveAttribute(
+      'maxlength',
+      '2048',
+    )
     await link.getByLabel('Title').fill('Stays')
+    await link
+      .getByLabel('Description')
+      .fill('Hotels and guesthouses in Merano.')
     await link.getByLabel('Button label').fill('Hotels in Merano')
-    await link.getByLabel('Table').fill('tourism/Accommodation')
-    await link.getByRole('button', { name: 'Add filter' }).click()
-    await link.getByLabel('Field').fill('Active')
-    await link.getByLabel('Value').fill('true')
-    await link.getByLabel('Sort by').fill('-Shortname')
+    await link
+      .getByLabel('Address')
+      .fill(
+        'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
+      )
     await link.getByRole('button', { name: 'Apply' }).click()
     await shot(page, 'layout-edit-1280')
 
@@ -146,16 +153,17 @@ test.describe('laying out the dashboard', () => {
     expect(stored.map((w) => w.type)).toEqual([
       'console.section-title',
       'console.text',
-      'console.databrowser-link',
+      'console.link',
     ])
     expect(stored[0]!.options).toMatchObject({
       title: 'Parking in Bolzano',
       description: 'Free places, updated every few minutes.',
     })
-    expect(stored[2]!.options).toMatchObject({
-      dataset: 'tourism/Accommodation',
-      filters: [{ field: 'Active', operator: 'eq', value: 'true' }],
-      sort: '-Shortname',
+    expect(stored[2]!.options).toEqual({
+      title: 'Stays',
+      description: 'Hotels and guesthouses in Merano.',
+      label: 'Hotels in Merano',
+      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
     })
 
     await page.reload()
@@ -171,13 +179,46 @@ test.describe('laying out the dashboard', () => {
       'what is typed is shown as text, never read as markup',
     ).toBeVisible()
     await expect(view.locator('b, img')).toHaveCount(0)
-    const button = view.getByRole('link', { name: /Hotels in Merano/ })
+    const tile = view.getByRole('region', { name: 'Stays', exact: true })
+    await expect(
+      tile.getByRole('heading', { level: 3, name: 'Stays' }),
+      'a link has the title bar of the other widgets',
+    ).toBeVisible()
+    await expect(tile.getByText('Hotels and guesthouses in Merano.')).toBeVisible()
+    const button = tile.getByRole('link', { name: /Hotels in Merano/ })
     await expect(button).toHaveAttribute(
       'href',
       'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
     )
     await expect(button).toHaveAttribute('target', '_blank')
-    await expect(view.getByText('Stays')).toBeVisible()
+  })
+
+  test('shows a link without a description as a title and a button, with no placeholder', async ({
+    page,
+  }) => {
+    const token = await openEmpty(page)
+    await putDashboard(page, token, [
+      placed(
+        'l',
+        'console.link',
+        {
+          title: 'Support',
+          label: 'Write to us',
+          url: 'mailto:help@opendatahub.com',
+        },
+        { x: 0, y: 0, w: 4, h: 3 },
+      ),
+    ])
+    await page.reload()
+    const tile = main(page).getByRole('region', {
+      name: 'Support',
+      exact: true,
+    })
+    await expect(tile.getByRole('link', { name: 'Write to us' })).toHaveAttribute(
+      'href',
+      'mailto:help@opendatahub.com',
+    )
+    await expect(tile.locator('p')).toHaveCount(0)
   })
 
   test('sizes a section title full width and one or two rows high, and keeps it out of the way of a screen reader', async ({
@@ -250,16 +291,22 @@ test.describe('laying out the dashboard', () => {
     expect(response.ok()).toBe(true)
     await page.reload()
     const view = main(page)
-    await expect(
-      view.getByRole('link', { name: /Parking stations/ }),
-    ).toHaveAttribute('href', /mobility\/ParkingStation$/)
-    await expect(view.getByRole('link', { name: /Hotels/ })).toHaveAttribute(
+    const parking = view.getByRole('region', {
+      name: 'Parking stations',
+      exact: true,
+    })
+    const hotels = view.getByRole('region', { name: 'Hotels', exact: true })
+    await expect(parking.getByRole('link', { name: 'Open' })).toHaveAttribute(
+      'href',
+      /mobility\/ParkingStation$/,
+    )
+    await expect(hotels.getByRole('link', { name: 'Open' })).toHaveAttribute(
       'href',
       /tourism\/Accommodation\?rawfilter=eq\(Active,true\)$/,
     )
     const [first, second] = await Promise.all([
-      view.getByRole('link', { name: /Parking stations/ }).boundingBox(),
-      view.getByRole('link', { name: /Hotels/ }).boundingBox(),
+      parking.boundingBox(),
+      hotels.boundingBox(),
     ])
     expect(
       first!.y,
@@ -275,12 +322,12 @@ test.describe('laying out the dashboard', () => {
     const migrated = (await storedDashboard(page, token))!.doc.widgets
     expect(migrated.map((w) => w.type)).toEqual([
       'console.tools',
-      'console.databrowser-link',
-      'console.databrowser-link',
+      'console.link',
+      'console.link',
     ])
     expect(migrated[1]!.options).toMatchObject({
-      label: 'Parking stations',
-      dataset: 'mobility/ParkingStation',
+      title: 'Parking stations',
+      url: expect.stringMatching(/\/dataset\/table\/mobility\/ParkingStation$/),
     })
   })
 
@@ -303,9 +350,13 @@ test.describe('laying out the dashboard', () => {
       ),
       placed(
         'l',
-        'console.databrowser-link',
-        { title: 'Stays', label: 'Hotels', dataset: 'tourism/Accommodation' },
-        { x: 6, y: 2, w: 6, h: 2 },
+        'console.link',
+        {
+          title: 'Stays',
+          label: 'Hotels',
+          url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation',
+        },
+        { x: 6, y: 2, w: 6, h: 3 },
       ),
     ])
     await page.reload()

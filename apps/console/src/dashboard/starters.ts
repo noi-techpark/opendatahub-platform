@@ -2,8 +2,11 @@ import type { Options } from '@odh/widgets/core'
 import { normalizeOptions } from '@odh/widgets/core'
 import type { WidgetManifest } from './types.ts'
 
-/** Two real tables of the Databrowser, as the standard dashboard's shortcuts and as the catalogue's example. */
-export const linkExamples: Record<'parking' | 'accommodation', Options> = {
+/** Two real tables of the Databrowser, as the standard dashboard's shortcuts. */
+export const tableExamples: Record<
+  'parking' | 'accommodation',
+  { label: string; dataset: string }
+> = {
   parking: { label: 'Parking stations', dataset: 'mobility/ParkingStation' },
   accommodation: { label: 'Accommodation', dataset: 'tourism/Accommodation' },
 }
@@ -15,7 +18,7 @@ const examples: Record<string, Options> = {
     stations: ['105', '106'],
     dataType: 'free',
   },
-  'console.databrowser-link': linkExamples.parking,
+  'console.link': { label: 'Open Data Hub', url: 'https://opendatahub.com' },
 }
 
 /**

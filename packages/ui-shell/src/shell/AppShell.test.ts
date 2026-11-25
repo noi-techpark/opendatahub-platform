@@ -168,7 +168,7 @@ describe('an anonymous visitor', () => {
     expect(links[0]!.attributes('target')).toBeUndefined()
   })
 
-  it('gets a language switch, a designed list with a mouse', () => {
+  it('gets a language picker, a designed list with a mouse', () => {
     vi.unstubAllGlobals()
     const { wrapper } = shell(harness())
     expect(wrapper.find('header [role="combobox"]').exists()).toBe(true)
@@ -365,7 +365,7 @@ describe('the account frame', () => {
     )
   })
 
-  it('keeps the language switch and sign-out in the header', async () => {
+  it('keeps the language picker and sign-out in the header', async () => {
     const context = harness()
     const signOut = vi.spyOn(context.session, 'signOut')
     const wrapper = accountShell(context)
