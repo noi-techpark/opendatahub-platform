@@ -118,6 +118,8 @@ export interface ConsoleManifest extends ManifestBase {
   source: 'console'
   /** `narrow` computed from the context, for a widget whose content decides its height. */
   narrowFor?: (context: LayoutContext) => NonNullable<ManifestBase['narrow']>
+  /** The size a new widget starts with, for one whose content decides its height. */
+  defaultSizeFor?: (context: LayoutContext) => Size
 }
 
 export type WidgetManifest = WebcomponentManifest | ConsoleManifest

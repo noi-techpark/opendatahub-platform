@@ -7,6 +7,7 @@ import type {
   ConsoleManifest,
   LayoutContext,
   Holder,
+  Size,
   WebcomponentManifest,
   WidgetCategory,
   WidgetManifest,
@@ -67,6 +68,11 @@ export const consoleManifests: ConsoleManifest[] = [
     description: 'Links to the tools you may open.',
     category: 'account',
     defaultSize: { w: 8, h: 3 },
+    // Two cards fit a row of the wide grid, so the frame is as tall as its rows of cards.
+    defaultSizeFor: ({ tools }) => ({
+      w: 8,
+      h: cellsFor(Math.ceil(tools / 2)),
+    }),
     minSize: { w: 4, h: 3 },
     // Its cards stack where the grid is narrow, so the frame is as tall as they are.
     narrowFor: ({ tools }) => ({
@@ -147,6 +153,16 @@ export const manifests: WidgetManifest[] = [
 
 export const manifestById = (id: string): WidgetManifest | undefined =>
   manifests.find((manifest) => manifest.id === id)
+
+/** The size a new widget starts with: the manifest's, or what its content asks for. */
+export function sizeFor(
+  manifest: WidgetManifest,
+  context: LayoutContext = { tools: 3 },
+): Size {
+  return manifest.source === 'console' && manifest.defaultSizeFor
+    ? manifest.defaultSizeFor(context)
+    : manifest.defaultSize
+}
 
 export const hasAccess = (manifest: WidgetManifest, person: Holder): boolean =>
   !manifest.requiredRole || person.roles.has(manifest.requiredRole)

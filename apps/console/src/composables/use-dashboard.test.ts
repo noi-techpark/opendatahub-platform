@@ -371,3 +371,24 @@ describe('pinning', () => {
     expect(await dash.addAndSave('odh-map-view', {})).toBe(false)
   })
 })
+
+describe('the size a new widget starts with', () => {
+  it('fits the tools to how many the person has', async () => {
+    const iam = {
+      getData: vi.fn(async () => undefined),
+      putData: vi.fn(),
+    }
+    const dash = useDashboard({
+      iam,
+      defaults,
+      context: () => ({ tools: 5 }),
+    })
+    await dash.load()
+    dash.startEdit()
+    dash.add('console.tools', {})
+    dash.add('console.tokens', {})
+    const [tools, tokens] = dash.widgets.slice(-2)
+    expect(tools!.layout.lg).toMatchObject({ w: 8, h: 7 })
+    expect(tokens!.layout.lg.h).toBe(3)
+  })
+})

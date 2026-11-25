@@ -154,6 +154,27 @@ test.describe('pinning from another tool', () => {
     )
   })
 
+  test('opens the drawer straight away in a new tab of a person Keycloak already knows, without the sign-in step', async ({
+    page,
+    context,
+  }) => {
+    await stubTimeseriesApi(page)
+    await signInAs(page, persona)
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Welcome back/ }),
+    ).toBeVisible()
+    // A new tab has no session of its own and no marker to resume from: Keycloak is asked silently.
+    const tab = await context.newPage()
+    await stubTimeseriesApi(tab)
+    await tab.goto(links.chart)
+    await expect(drawer(tab)).toBeVisible()
+    await expect(drawer(tab)).toContainText('From Analytics.')
+    await expect(
+      tab.getByRole('heading', { name: 'Sign in to pin to your dashboard' }),
+    ).toHaveCount(0)
+    await tab.close()
+  })
+
   test('pins a map of the catalogue from the catalogue API, one Databrowser table as one link widget, and warns about a copy', async ({
     page,
   }) => {

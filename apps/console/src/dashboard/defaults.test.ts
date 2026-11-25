@@ -37,11 +37,12 @@ describe('defaultWidgets', () => {
       }
     }
     const at = (id: string) => widgets.find((w) => w.id === id)!.layout.lg
-    expect(at('w-tools')).toMatchObject({ x: 0, y: 0, w: 8 })
-    expect(at('w-tokens')).toMatchObject({ x: 8, y: 0, w: 4 })
-    expect(at('w-access')).toMatchObject({ x: 0, y: 3, w: 4 })
-    expect(at('w-link-parking')).toMatchObject({ x: 4, y: 3, w: 4, h: 3 })
-    expect(at('w-link-accommodation')).toMatchObject({ x: 8, y: 3, w: 4, h: 3 })
+    // Three tools are two rows of cards, so the tools are five rows high, and so is the tile beside them.
+    expect(at('w-tools')).toMatchObject({ x: 0, y: 0, w: 8, h: 5 })
+    expect(at('w-tokens')).toMatchObject({ x: 8, y: 0, w: 4, h: 5 })
+    expect(at('w-access')).toMatchObject({ x: 0, y: 5, w: 4 })
+    expect(at('w-link-parking')).toMatchObject({ x: 4, y: 5, w: 4, h: 3 })
+    expect(at('w-link-accommodation')).toMatchObject({ x: 8, y: 5, w: 4, h: 3 })
   })
 
   it('gives each shortcut one real table to open', () => {
@@ -63,7 +64,7 @@ describe('defaultWidgets', () => {
     const widgets = defaultWidgets({ newcomer: false, tools: 3 })
     const tools = widgets.find((widget) => widget.type === 'console.tools')!
     const tokens = widgets.find((widget) => widget.type === 'console.tokens')!
-    expect(tools.layout.lg.h).toBe(3)
+    expect(tools.layout.lg.h).toBe(5)
     expect(tools.layout.xs).toMatchObject({ w: 2, h: 7 })
     const few = defaultWidgets({ newcomer: false, tools: 1 }).find(
       (widget) => widget.type === 'console.tools',
@@ -77,5 +78,15 @@ describe('defaultWidgets', () => {
     expect(
       widgets.find((widget) => widget.id === 'w-link-parking')!.layout.xs.w,
     ).toBe(1)
+  })
+  it('sizes the tools to the number of tools: one row for one or two, more for more', () => {
+    const height = (count: number) =>
+      defaultWidgets({ newcomer: false, tools: count }).find(
+        (widget) => widget.type === 'console.tools',
+      )!.layout.lg.h
+    expect(height(1)).toBe(3)
+    expect(height(2)).toBe(3)
+    expect(height(4)).toBe(5)
+    expect(height(6)).toBeGreaterThan(height(4))
   })
 })

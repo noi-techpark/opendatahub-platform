@@ -105,6 +105,62 @@ describe('migrateEntries', () => {
   })
 })
 
+describe('migrateEntries and the title the person gave the old widget', () => {
+  const named = (title: string, count: number) =>
+    old({
+      options: {
+        title,
+        buttons: Array.from({ length: count }, (_, i) => ({
+          label: `b${i}`,
+          dataset: 'a/b',
+        })),
+      },
+    })
+
+  it('puts the title on the link when there is one button', () => {
+    const out = migrateEntries([named('Tables I open', 1)]) as {
+      type: string
+      options: Record<string, unknown>
+    }[]
+    expect(out).toHaveLength(1)
+    expect(out[0]!.options.title).toBe('Tables I open')
+  })
+
+  it('makes a section title over the links when there are several, and moves the links down a row', () => {
+    const out = migrateEntries([named('Tables I open', 3)]) as {
+      id: string
+      type: string
+      options: Record<string, unknown>
+      layout: Record<string, ReturnType<typeof cell>>
+    }[]
+    expect(out.map((entry) => entry.type)).toEqual([
+      'console.section-title',
+      'console.databrowser-link',
+      'console.databrowser-link',
+      'console.databrowser-link',
+    ])
+    expect(out[0]).toMatchObject({
+      id: 'links-title',
+      options: { title: 'Tables I open', description: '' },
+    })
+    expect(out[0]!.layout.lg).toEqual(cell(4, 3, 8, 1))
+    expect(out[0]!.layout.xs).toEqual(cell(0, 9, 2, 1))
+    expect(out[1]!.id).toBe('links')
+    expect(out[1]!.layout.lg).toEqual(cell(4, 4, 4, 2))
+    expect(out[1]!.options.title).toBe('')
+  })
+
+  it('drops the default title and an empty one', () => {
+    for (const title of ['Databrowser', '', '   ']) {
+      const out = migrateEntries([named(title, 2)]) as { type: string }[]
+      expect(out.map((entry) => entry.type)).toEqual([
+        'console.databrowser-link',
+        'console.databrowser-link',
+      ])
+    }
+  })
+})
+
 describe('parseDocument with a dashboard saved before links were widgets of their own', () => {
   const raw = (widgets: unknown[], custom: string[] = []) => ({
     schema: 1,

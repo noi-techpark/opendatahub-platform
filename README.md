@@ -261,8 +261,10 @@ what differs here is listed below.
   clamped to the grid and the widget's limits (a cell that is not believable, such as a row of 10^12, is
   placed again), the layouts not arranged by hand are derived again from `lg`, a widget the catalogue no
   longer lists is kept and shown as unavailable, and the old Databrowser links widget (a list of
-  buttons) is read as one link widget per button in the place it had (`migrate.ts`; nothing is
-  written until Save). A document of another schema is shown as read-only and
+  buttons) is read as one link widget per button in the place it had (`migrate.ts`; a title the person
+  gave it is kept, on the link or as a section title over several; nothing is written until Save;
+  up to 8 links per old widget can take a dashboard past 24 widgets, which is then read in full and
+  cannot be saved until trimmed). A document of another schema is shown as read-only and
   never offered for replacement; a damaged one offers to start again; one over 24 widgets is read in
   full and cannot be saved until it is trimmed.
 - _Layout._ `lg` 12 columns from 900 px of the grid's own width, `md` 6 from 560, `xs` 2; row height
@@ -302,8 +304,9 @@ what differs here is listed below.
   with `Access-Control-Allow-Origin` for the console origins and the same immutable paths, put the
   host in `script-src` of the console's policy, and set `url` in the generated catalogue to the
   host's address (the hash is unchanged); nothing else in the console changes.
-- _Pins._ A pin is a preset of Add widget. `/pin` is the dashboard's own route: open to a signed-out
-  visitor, who sees what is pinned and a Sign in that returns to the same link; signed in, the link is
+- _Pins._ A pin is a preset of Add widget. `/pin` is the dashboard's own route: a new tab asks Keycloak
+  once for a session without a page (back at the link signed out when there is none), then is open to
+  a signed-out visitor, who sees what is pinned and a Sign in that returns to the same link; signed in, the link is
   read once, the address is cleaned, and the dashboard opens in edit mode with the Add widget drawer at
   the widget's preview and options, filled in from the link and naming the tool (`PinPreset.vue`).
   Add puts the widget in the draft; nothing is saved before Save, and Cancel leaves the dashboard

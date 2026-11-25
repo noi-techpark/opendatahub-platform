@@ -59,7 +59,9 @@ const size = computed(() =>
         <p>{{ pin.problem.text }}</p>
       </Alert>
       <div class="flex flex-wrap gap-3">
-        <Button @click="emit('browse')">{{ t('dashboard.pin.browse') }}</Button>
+        <Button v-if="dash.status === 'ready'" @click="emit('browse')">{{
+          t('dashboard.pin.browse')
+        }}</Button>
         <Button variant="ghost" @click="emit('cancel')">{{
           t('dashboard.catalogue.cancel')
         }}</Button>
@@ -84,7 +86,9 @@ const size = computed(() =>
         </div>
       </Alert>
       <div class="flex flex-wrap gap-3">
-        <Button @click="emit('browse')">{{ t('dashboard.pin.browse') }}</Button>
+        <Button v-if="dash.status === 'ready'" @click="emit('browse')">{{
+          t('dashboard.pin.browse')
+        }}</Button>
         <Button variant="ghost" @click="emit('cancel')">{{
           t('dashboard.catalogue.cancel')
         }}</Button>

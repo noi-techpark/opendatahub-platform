@@ -22,6 +22,19 @@ declare module 'vue-router' {
   }
 }
 
+// Set while a silent sign-in for this pin link is out, so coming back signed out does not ask again.
+const pinResumeKey = 'opendatahub-pin-resume'
+
+function pinResumeTried(path: string): boolean {
+  try {
+    const tried = sessionStorage.getItem(pinResumeKey) === path
+    if (tried) sessionStorage.removeItem(pinResumeKey)
+    return tried
+  } catch {
+    return true
+  }
+}
+
 const meta = (section: Section) => ({ requiresSignIn: true, section })
 
 export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
@@ -67,8 +80,19 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
   // A person Keycloak already knows arrives signed in; otherwise the callback page starts the
   // sign-in. When Keycloak cannot be asked the page renders signed out, with the session's notice.
   router.beforeEach(async (to) => {
-    // A pin link is open to a signed-out visitor, who sees what is being pinned before signing in.
-    if (to.path === '/pin') return true
+    // A pin link is open to a signed-out visitor, who sees what is being pinned before signing in. A
+    // new tab holds no session of its own, so Keycloak is asked once, without a page, first.
+    if (to.path === '/pin') {
+      if (session.signedIn.get() || pinResumeTried(to.fullPath)) return true
+      try {
+        sessionStorage.setItem(pinResumeKey, to.fullPath)
+      } catch {
+        return true
+      }
+      const leaving = await session.resume(to.fullPath)
+      if (!leaving) pinResumeTried(to.fullPath)
+      return !leaving
+    }
     if (!to.meta.requiresSignIn || session.signedIn.get()) return true
     return !(await session.resume(to.fullPath))
   })

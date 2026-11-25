@@ -1,5 +1,5 @@
 import { flow, refreshDerived, withCells } from './layout.ts'
-import { hintsOf, manifestById } from './manifests.ts'
+import { hintsOf, manifestById, sizeFor } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { linkExamples, starterOptions } from './starters.ts'
 import type { LayoutContext, PlacedWidget, Size } from './types.ts'
@@ -52,9 +52,14 @@ export function defaultWidgets({
   const sizes = Object.fromEntries(
     entries.map((entry) => [
       entry.id,
-      entry.size ?? manifestById(entry.type)!.defaultSize,
+      entry.size ?? sizeFor(manifestById(entry.type)!, { tools: toolCount }),
     ]),
   )
+  // The tile beside the tools is as tall as the tools, so no gap is left under it.
+  const beside = entries[entries.findIndex((e) => e === tools) + 1]
+  if (beside && sizes[beside.id]!.w + sizes[tools.id]!.w <= 12) {
+    sizes[beside.id] = { ...sizes[beside.id]!, h: sizes[tools.id]!.h }
+  }
   const placed = flow(
     entries.map((entry) => entry.id),
     sizes,
