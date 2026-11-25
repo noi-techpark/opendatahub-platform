@@ -158,3 +158,45 @@ describe('coming back from a sign-in that was not completed', () => {
     expect(context.navigate).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('a tab that turned the sign-in down', () => {
+  async function declinedTab() {
+    const first = harness()
+    await first.session.signIn('/here')
+    expect(await first.session.resume('/here')).toBe(false)
+    return first
+  }
+
+  it('is not sent to Keycloak by a later resume, nor after a reload', async () => {
+    const context = await declinedTab()
+    context.navigate.mockClear()
+    context.network.mockResolvedValue(new Response(null))
+    expect(await context.session.resume('/here')).toBe(false)
+    expect(await context.session.resume('/other')).toBe(false)
+    const reloadedTab = harness()
+    reloadedTab.network.mockResolvedValue(new Response(null))
+    expect(await reloadedTab.session.resume('/here')).toBe(false)
+    expect(reloadedTab.navigate).not.toHaveBeenCalled()
+    expect(context.navigate).not.toHaveBeenCalled()
+  })
+
+  it('is asked again once the person signs in or registers', async () => {
+    for (const ask of ['signIn', 'register'] as const) {
+      sessionStorage.clear()
+      const context = await declinedTab()
+      await context.session[ask]('/here')
+      sessionStorage.removeItem('opendatahub-oidc-flow')
+      context.network.mockResolvedValue(new Response(null))
+      expect(await context.session.resume('/here')).toBe(true)
+    }
+  })
+
+  it('is asked again once a sign-in is adopted', async () => {
+    await declinedTab()
+    const context = harness()
+    await context.signInWith(tokenResponse(jwt()))
+    context.session.signOut()
+    context.network.mockResolvedValue(new Response(null))
+    expect(await context.session.resume('/here')).toBe(true)
+  })
+})

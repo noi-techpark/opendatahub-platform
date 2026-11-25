@@ -173,3 +173,83 @@ describe('the sign-in window', () => {
     Object.defineProperty(window, 'opener', { value: null, configurable: true })
   })
 })
+
+describe('answers this tab already dealt with', () => {
+  const answered = (entries: unknown) =>
+    sessionStorage.setItem('opendatahub-oidc-answered', JSON.stringify(entries))
+
+  it('makes no token request for a used answer, even with a code', async () => {
+    const context = harness()
+    answered([{ state: 'old', next: '/profile', kind: 'used' }])
+    await expect(
+      context.session.completeLogin(
+        new URLSearchParams({ code: 'c', state: 'old' }),
+      ),
+    ).rejects.toMatchObject({ name: 'NothingToComplete', next: '/profile' })
+    expect(context.network).not.toHaveBeenCalled()
+    expect(context.session.signedIn.get()).toBe(false)
+  })
+
+  it('sanitises a recorded next that was tampered with', async () => {
+    const context = harness()
+    answered([
+      { state: 'a', next: 'https://evil.example/x', kind: 'used' },
+      { state: 'b', next: '/.//evil.example', kind: 'used' },
+    ])
+    for (const state of ['a', 'b']) {
+      await expect(
+        context.session.completeLogin(new URLSearchParams({ state })),
+      ).rejects.toMatchObject({ name: 'NothingToComplete', next: '/' })
+    }
+  })
+
+  it('ignores entries that are not of the recorded shape', async () => {
+    const context = harness()
+    answered([
+      null,
+      5,
+      'x',
+      { state: 'odd' },
+      { state: 'odd', next: '/', kind: 'other' },
+    ])
+    await expect(
+      context.session.completeLogin(
+        new URLSearchParams({ code: 'c', state: 'odd' }),
+      ),
+    ).rejects.toMatchObject({ code: 'answer-mismatch' })
+    sessionStorage.setItem('opendatahub-oidc-answered', '{not json')
+    await expect(
+      context.session.completeLogin(
+        new URLSearchParams({ code: 'c', state: 'odd' }),
+      ),
+    ).rejects.toMatchObject({ code: 'answer-mismatch' })
+  })
+
+  it('starts a new sign-in when a code arrives for a request that was abandoned', async () => {
+    const context = harness()
+    await context.session.signIn('/profile')
+    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
+      'state',
+    )!
+    expect(await context.session.resume('/profile')).toBe(false)
+    context.network.mockClear()
+    await expect(
+      context.session.completeLogin(new URLSearchParams({ code: 'c', state })),
+    ).rejects.toMatchObject({ name: 'SignInRequired', next: '/profile' })
+    expect(context.network).not.toHaveBeenCalled()
+  })
+
+  it('is declined after a used answer is visited, until a sign-in is asked for', async () => {
+    const context = harness()
+    answered([{ state: 'old', next: '/', kind: 'used' }])
+    await expect(
+      context.session.completeLogin(new URLSearchParams({ state: 'old' })),
+    ).rejects.toBeInstanceOf(Error)
+    expect(await context.session.resume('/')).toBe(false)
+    expect(context.navigate).not.toHaveBeenCalled()
+    await context.session.signIn('/')
+    context.network.mockResolvedValue(new Response(null))
+    sessionStorage.removeItem('opendatahub-oidc-flow')
+    expect(await context.session.resume('/')).toBe(true)
+  })
+})

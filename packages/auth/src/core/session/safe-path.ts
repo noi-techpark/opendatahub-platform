@@ -8,7 +8,9 @@ export function safePath(path: string | null | undefined): string {
     return '/'
   }
   if (url.origin !== window.location.origin) return '/'
-  return `${url.pathname}${url.search}${url.hash}`
+  const local = `${url.pathname}${url.search}${url.hash}`
+  // A dot segment can leave `//` at the front, which a redirect reads as another host.
+  return local.startsWith('//') ? '/' : local
 }
 
 export function currentPath(): string {

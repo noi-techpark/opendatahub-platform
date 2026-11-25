@@ -1,6 +1,6 @@
 import { createState, derived, type State } from '../state/index.ts'
 import { decodeClaims, type TokenSet } from '../pkce/index.ts'
-import { remember } from './storage.ts'
+import { clearDeclined, remember } from './storage.ts'
 
 /** What the person should know about a sign-in they did not ask for. */
 export interface SessionNotice {
@@ -49,6 +49,7 @@ export function createSessionStore() {
     }
     held.set(next)
     remember(true)
+    clearDeclined()
     signInNeeded.set(false)
     notice.set(null)
     adoptedHooks.forEach((hook) => hook(tokens))

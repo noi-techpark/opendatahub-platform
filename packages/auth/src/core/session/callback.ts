@@ -4,11 +4,12 @@ import { AuthError } from '../errors.ts'
 import { signInMessage, signInWindow } from './constants.ts'
 import { safePath } from './safe-path.ts'
 import {
-  answeredNext,
+  answerFor,
+  decline,
   dropFlow,
   peekFlow,
   remember,
-  rememberAnswered,
+  rememberAnswer,
 } from './storage.ts'
 
 const loginRequired = ['login_required', 'interaction_required']
@@ -65,7 +66,7 @@ export function createCallback(
       throw refused(flow, query)
     }
     dropFlow()
-    rememberAnswered(flow.state, flow.next)
+    rememberAnswer(flow.state, flow.next, 'used')
     const next = safePath(flow.next)
     try {
       return await answer(flow, query, next)
@@ -78,16 +79,28 @@ export function createCallback(
     }
   }
 
-  // An answer this tab used, or an empty visit with no flow to answer, is no failure; anything
-  // else that does not belong to the stored flow may come from another tab and is refused.
+  // An answer this tab used or abandoned, or an empty visit with no flow to answer, is no failure;
+  // anything else that does not belong to the stored flow may come from another tab and is refused.
   function refused(
     flow: ReturnType<typeof peekFlow>,
     query: URLSearchParams,
   ): Error {
-    const used = answeredNext(query.get('state'))
-    if (used !== null) return new NothingToComplete(safePath(used))
+    const known = answerFor(query.get('state'))
+    if (known !== null) {
+      const next = safePath(known.next)
+      // The person signed in on the login they came back to, after leaving it: no verifier is left
+      // for the code, and Keycloak now has a session, so a new sign-in completes at once.
+      if (known.kind === 'abandoned' && query.has('code')) {
+        return new SignInRequired(next)
+      }
+      decline()
+      return new NothingToComplete(next)
+    }
     const empty = !query.has('code') && !query.has('error')
-    if (!flow && empty) return new NothingToComplete('/')
+    if (!flow && empty) {
+      decline()
+      return new NothingToComplete('/')
+    }
     return new AuthError('answer-mismatch')
   }
 

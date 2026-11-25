@@ -97,6 +97,13 @@ if (await review.isVisible({ timeout: 5000 }).catch(() => false)) {
 }
 await landsOnConsole(brokered, 'noi.user through NOI Techpark')
 
+// Playwright turns the back-forward cache off; the Back button must work with it on too, where
+// Chromium admits the callback page to it (it does not always, so this may run as the first case).
+const cached = await chromium.launch({
+  args: ['--disable-features=LocalNetworkAccessChecks'],
+  ignoreDefaultArgs: ['--disable-back-forward-cache'],
+})
+
 const apps = [
   {
     name: 'discovery',
@@ -148,8 +155,8 @@ async function serveBuild(context, origin, dist) {
   })
 }
 
-async function loginOf(app, width, height = 800) {
-  const context = await browser.newContext({
+async function loginOf(app, width, height = 800, engine = browser) {
+  const context = await engine.newContext({
     viewport: { width, height },
     locale: 'en',
   })
@@ -211,17 +218,32 @@ for (const app of apps) {
     }
     await backHome(page, app, `${app.name} ${width} from register or login`)
   }
-  const back = await loginOf(app, 1280)
-  await back.goBack()
-  await back.waitForTimeout(4000)
-  if (!back.url().startsWith(app.origin)) {
-    throw new Error(`${app.name} Back button: ended on ${back.url()}`)
+  for (const [label, engine] of [
+    ['', browser],
+    [' with the back-forward cache', cached],
+  ]) {
+    const back = await loginOf(app, 1280, 800, engine)
+    await back.goBack()
+    await back.waitForTimeout(4000)
+    if (!back.url().startsWith(app.origin)) {
+      throw new Error(`${app.name} Back button${label}: ended on ${back.url()}`)
+    }
+    if (await back.getByText('Sign-in failed').count()) {
+      throw new Error(
+        `${app.name} Back button${label}: shows a sign-in failure`,
+      )
+    }
+    await app.anonymous(back).waitFor({ state: 'attached', timeout: 5000 })
+    await back.reload()
+    await back.waitForTimeout(2500)
+    if (!back.url().startsWith(app.origin)) {
+      throw new Error(`${app.name} reload${label}: ended on ${back.url()}`)
+    }
+    await app.anonymous(back).waitFor({ state: 'attached', timeout: 5000 })
+    console.log(
+      `ok: ${app.name} Back button and reload${label} -> ${back.url()}`,
+    )
   }
-  if (await back.getByText('Sign-in failed').count()) {
-    throw new Error(`${app.name} Back button: shows a sign-in failure`)
-  }
-  await app.anonymous(back).waitFor({ state: 'attached', timeout: 5000 })
-  console.log(`ok: ${app.name} Back button from the login -> ${back.url()}`)
   const forgot = await loginOf(app, 1280)
   await forgot.getByRole('link', { name: 'Forgot password?' }).click()
   await forgot.getByRole('heading', { name: 'Forgot your password?' }).waitFor()
@@ -230,4 +252,5 @@ for (const app of apps) {
   await backHome(login, app, `${app.name} from login`)
 }
 
+await cached.close()
 await browser.close()

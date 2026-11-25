@@ -94,6 +94,15 @@ test('every client with a browser sign-in has a name and an absolute base URL fo
   }
 })
 
+test('the theme links back only to an http(s) base URL, and to the site otherwise', () => {
+  const template = readFileSync(
+    join(dir, '../../keycloak-theme/opendatahub/login/template.ftl'),
+    'utf8',
+  )
+  assert.match(template, /homeUrl\?matches\("https\?:\/\/\.\+"\)/)
+  assert.match(template, /homeUrl = "https:\/\/opendatahub\.com"/)
+})
+
 test('realm noi brokers the three identity providers', () => {
   const aliases = (noi.realm.identityProviders ?? []).map((idp) => idp.alias)
   for (const alias of ['noi-techpark', 'eurac-unibz', 'yanovis']) {

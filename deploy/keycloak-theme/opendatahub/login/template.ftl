@@ -91,9 +91,9 @@
     </#if>
 </head>
 
-<#-- Leaving the sign-in is always possible: pages reached without a client (an expired link) fall back to the site. -->
+<#-- Leaving the sign-in is always possible: pages reached without a client (an expired link), or with a base URL that is not http(s), fall back to the site. -->
 <#assign homeUrl = ((client.baseUrl)!'')?trim>
-<#if !homeUrl?has_content><#assign homeUrl = "https://opendatahub.com"></#if>
+<#if !homeUrl?matches("https?://.+")><#assign homeUrl = "https://opendatahub.com"></#if>
 <body class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">
 <main class="odh-main">
   <div class="odh-back">

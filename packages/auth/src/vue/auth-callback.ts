@@ -1,4 +1,4 @@
-import { onMounted, readonly, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, readonly, shallowRef } from 'vue'
 import {
   failureOf,
   NothingToComplete,
@@ -50,7 +50,18 @@ export function useAuthCallback(
     }
   }
 
-  onMounted(complete)
+  // A page restored from the back-forward cache keeps its first outcome and never mounts again.
+  function restored(event: PageTransitionEvent): void {
+    if (!event.persisted) return
+    outcome.value = { status: 'working' }
+    void complete()
+  }
+
+  onMounted(() => {
+    window.addEventListener('pageshow', restored)
+    void complete()
+  })
+  onBeforeUnmount(() => window.removeEventListener('pageshow', restored))
 
   return {
     outcome: readonly(outcome),

@@ -15,6 +15,8 @@ describe('safePath', () => {
     ['a protocol-relative URL', '//evil.example'],
     ['a protocol-relative URL with a path', '//evil.example/x'],
     ['a backslash after the slash', '/\\evil.example'],
+    ['a dot segment leaving two slashes', '/.//evil.example'],
+    ['a parent segment leaving two slashes', '/a/..//evil.example/x'],
     ['a tab after the slash', '/\t/evil.example'],
     ['a newline after the slash', '/\n/evil.example'],
     ['a carriage return after the slash', '/\r/evil.example'],
