@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { ids, mockRuns, type EngineMock } from './runs-support.ts'
 import { distributionWith, firstDataset, openAs, writer } from './support.ts'
+import { pick } from './select.ts'
 
 function mock(extra: Partial<EngineMock> = {}): EngineMock {
   return { recorded: { retries: [], dismissals: [] }, ...extra }
@@ -27,7 +28,7 @@ test.describe('the runs on the live engine', () => {
     ).toBeVisible()
 
     const form = page.getByRole('form', { name: 'Filter runs' })
-    await form.getByLabel('Flow', { exact: true }).selectOption('probe')
+    await pick(form.getByLabel('Flow', { exact: true }), 'probe')
     await form.getByRole('button', { name: 'Apply filters' }).click()
     await expect(page).toHaveURL(/flow=probe/)
     await expect(

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { signInAs, withLanguages } from './support.ts'
+import { expectPicked, pick } from './select.ts'
 
 test.describe('the private area', () => {
   withLanguages(test, ['anna', 'bob', 'editor', 'pipeline-viewer'])
@@ -171,7 +172,7 @@ test.describe('the private area', () => {
 
     await signInAs(page, 'pipeline-viewer', '/profile')
     const main = page.getByRole('main')
-    const language = main.locator('select:not([disabled])')
+    const language = main.getByRole('combobox', { disabled: false })
     await expect(main.getByLabel('Username', { exact: true })).toHaveValue(
       'pipeline-viewer',
     )
@@ -180,7 +181,7 @@ test.describe('the private area', () => {
     ).toBeVisible()
 
     const changed = saved(page)
-    await language.selectOption('de')
+    await pick(language, 'de')
     expect((await changed).ok()).toBe(true)
     await expect(
       main.getByRole('heading', { level: 1, name: 'Profil' }),
@@ -190,15 +191,16 @@ test.describe('the private area', () => {
     const second = await other.newPage()
     try {
       await signInAs(second, 'pipeline-viewer', '/profile')
-      await expect(
-        second.getByRole('main').locator('select:not([disabled])'),
-      ).toHaveValue('de')
+      await expectPicked(
+        second.getByRole('main').getByRole('combobox', { disabled: false }),
+        'de',
+      )
     } finally {
       const restored = saved(second)
-      await second
-        .getByRole('main')
-        .locator('select:not([disabled])')
-        .selectOption('en')
+      await pick(
+        second.getByRole('main').getByRole('combobox', { disabled: false }),
+        'en',
+      )
       expect((await restored).ok()).toBe(true)
       await expect(
         second.getByRole('heading', { level: 1, name: 'Profile' }),

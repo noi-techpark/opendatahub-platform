@@ -1,5 +1,6 @@
 import { createCatalogClient, type CatalogClient } from '@opendatahub/api'
 import { expect, type Page } from '@playwright/test'
+import { expectPicked, pick, picked } from './select.ts'
 
 export const catalogApi =
   process.env.CATALOG_API_URL ?? 'http://catalog.localhost:8800'
@@ -32,10 +33,10 @@ export async function openAs(page: Page, persona: Persona, path = '/') {
 
 /** A person's saved language wins over the browser's; the specs read English. */
 async function useEnglish(page: Page) {
-  const language = page.locator('header select')
+  const language = page.locator('header').getByRole('combobox')
   await expect(language).toBeVisible()
-  if ((await language.inputValue()) !== 'en') await language.selectOption('en')
-  await expect(language).toHaveValue('en')
+  if ((await picked(language)) !== 'en') await pick(language, 'en')
+  await expectPicked(language, 'en')
 }
 
 export function catalog(): CatalogClient {

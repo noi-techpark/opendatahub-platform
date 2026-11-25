@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { signInAtKeycloak, withLanguages } from './support.ts'
+import { pick } from './select.ts'
 
 test.describe('the console on the local ecosystem', () => {
   withLanguages(test, ['editor', 'user'])
@@ -58,7 +59,7 @@ test.describe('the console on the local ecosystem', () => {
         response.url().endsWith('/v1/me/preferences') &&
         response.request().method() === 'PUT',
     )
-    await page.getByLabel('Language').selectOption('it')
+    await pick(page.getByLabel('Language'), 'it')
     expect((await saved).ok()).toBe(true)
     await expect(
       page.getByRole('heading', { level: 1, name: 'Bentornato, Una' }),
@@ -73,7 +74,7 @@ test.describe('the console on the local ecosystem', () => {
         second.getByRole('heading', { level: 1, name: 'Bentornato, Una' }),
       ).toBeVisible()
     } finally {
-      await second.getByLabel('Lingua').selectOption('en')
+      await pick(second.getByLabel('Lingua'), 'en')
       await expect(
         second.getByRole('heading', { level: 1, name: 'Welcome back, Una' }),
       ).toBeVisible()

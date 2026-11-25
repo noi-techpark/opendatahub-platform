@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAs, writer } from './support.ts'
 import { openEngine, restoring } from './flows-support.ts'
+import { pick } from './select.ts'
 
 // Against the live stack: the distributions tab. The specs that pause a flow of a distribution
 // lift the pause and delete the binding the pause made.
@@ -50,22 +51,19 @@ test.describe('the distributions tab', () => {
     const all = await cards.count()
     expect(all).toBeGreaterThan(5)
 
-    await page.getByLabel('Flow', { exact: true }).selectOption('content')
+    await pick(page.getByLabel('Flow', { exact: true }), 'content')
     await expect(page).toHaveURL(/flow=content/)
     await expect(
       page.getByRole('heading', { name: 'Next runs of content' }),
     ).toBeVisible()
     await expect(rowOf(page, 'museums.pois')).toBeVisible()
-    await page.getByLabel('Flow', { exact: true }).selectOption('')
-
+    await pick(page.getByLabel('Flow', { exact: true }), '')
     await page.getByLabel('Search distributions').fill('museums')
     await expect(page).toHaveURL(/q=museums/)
     await expect(rowOf(page, 'museums.pois')).toBeVisible()
     await expect(cards).not.toHaveCount(all)
-    await page
-      .getByLabel('Standard')
-      .selectOption({ label: 'OpenDataHub content' })
-    await page.getByLabel('Nature').selectOption({ label: 'Static' })
+    await pick(page.getByLabel('Standard'), { label: 'OpenDataHub content' })
+    await pick(page.getByLabel('Nature'), { label: 'Static' })
     await expect(page).toHaveURL(/standard=opendatahub-content/)
     await page.reload()
     await expect(page.getByLabel('Search distributions')).toHaveValue('museums')
@@ -83,7 +81,7 @@ test.describe('the distributions tab', () => {
     await page.getByRole('button', { name: 'No pipeline applies' }).click()
 
     await page.getByLabel('Search distributions').fill('museums.pois')
-    await page.getByLabel('Last run').selectOption('succeeded')
+    await pick(page.getByLabel('Last run'), 'succeeded')
     await expect(page).toHaveURL(/status=succeeded/)
     await resolved(page)
     await expect(rowOf(page, 'museums.pois')).toBeVisible()
@@ -94,7 +92,7 @@ test.describe('the distributions tab', () => {
     await expect(
       page.getByTestId('next-runs').getByRole('listitem').first(),
     ).toBeVisible()
-    await page.getByLabel('Sort by').selectOption('next')
+    await pick(page.getByLabel('Sort by'), 'next')
     await expect(page).toHaveURL(/sort=next/)
     await resolved(page)
     await expect(

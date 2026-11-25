@@ -2,6 +2,7 @@ import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import { Engine, openEngine } from './flows-support.ts'
 import { scratchScript, sourceStamped } from './script-edit-support.ts'
 import { writer } from './support.ts'
+import { optionLabels, pick } from './select.ts'
 
 /**
  * The edit loops work on scratch artefacts so that the seeded `content` flow and its scripts get
@@ -164,15 +165,17 @@ export async function openTestRun(page: Page) {
  * so a run has to name one.
  */
 export async function chooseScript(form: Locator, match: RegExp) {
-  const select = form.locator(`[data-script="${scriptName}"] select`)
-  const labels = await select.locator('option').allTextContents()
+  const select = form
+    .locator(`[data-script="${scriptName}"]`)
+    .getByRole('combobox')
+  const labels = await optionLabels(select)
   const revisionOf = (label: string) => Number(/(\d+)/.exec(label)?.[1] ?? 0)
   const found = labels
     .map((label) => label.trim())
     .filter((label) => match.test(label))
     .sort((a, b) => revisionOf(b) - revisionOf(a))[0]
   if (!found) throw new Error(`No script choice matches ${match}: ${labels}`)
-  await select.selectOption({ label: found })
+  await pick(select, { label: found })
 }
 
 /** The id of the run shown on the canvas, from the link to its page. */

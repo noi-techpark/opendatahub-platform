@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAs, writer } from './support.ts'
 import { openEngine } from './flows-support.ts'
+import { expectPicked, pick } from './select.ts'
 
 // Against the live stack: creating, editing and deleting bindings. A binding of these specs has an
 // id the stack's own bindings never have; each spec deletes the ones it made, also when it fails.
@@ -24,11 +25,9 @@ test.describe('the binding editor', () => {
       ).toBeChecked()
       await page.getByRole('radio', { name: 'One dataset' }).click()
       await page.getByLabel('Dataset', { exact: true }).fill('museums')
-      await page
-        .getByLabel('Standard')
-        .selectOption({ label: 'OpenDataHub content' })
+      await pick(page.getByLabel('Standard'), { label: 'OpenDataHub content' })
       await page.getByLabel('Every', { exact: true }).fill('5')
-      await page.getByLabel('Unit').selectOption('minutes')
+      await pick(page.getByLabel('Unit'), 'minutes')
       await page.getByRole('button', { name: 'Save binding' }).click()
       await expect(page).toHaveURL(new RegExp(`bindings/${datasetBinding}$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -40,7 +39,7 @@ test.describe('the binding editor', () => {
         hasText: 'museums · OpenDataHub content only · own schedule',
       })
       await expect(row).toContainText('every 5 minutes')
-      await page.getByLabel('Applies to').selectOption('dataset')
+      await pick(page.getByLabel('Applies to'), 'dataset')
       await expect(page).toHaveURL(/scope=dataset/)
       await expect(page.getByTestId('summary')).toHaveText('1 binding.')
 
@@ -97,10 +96,10 @@ test.describe('the binding editor', () => {
       await page
         .getByLabel('Distribution', { exact: true })
         .fill('museums.pois')
-      await page.getByLabel('Start from the settings of').selectOption({
+      await pick(page.getByLabel('Start from the settings of'), {
         label: 'Every distribution (OpenDataHub content, Static)',
       })
-      await expect(page.getByLabel('Unit')).toHaveValue('days')
+      await expectPicked(page.getByLabel('Unit'), 'days')
       await page.getByRole('button', { name: 'Save binding' }).click()
       await expect(page).toHaveURL(new RegExp(`bindings/${ownBinding}$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -109,16 +108,16 @@ test.describe('the binding editor', () => {
 
       const pin = page.locator('[data-script-pin="content.geometry"]')
       await expect(pin).toContainText('Run by')
-      await pin.getByLabel('content.geometry').selectOption('1')
+      await pick(pin.getByLabel('content.geometry'), '1')
       await page.getByRole('button', { name: 'Save binding' }).click()
       await expect(page.getByText('Saved, now at version 2.')).toBeVisible()
-      await expect(pin.getByLabel('content.geometry')).toHaveValue('1')
-      await pin.getByLabel('content.geometry').selectOption('')
+      await expectPicked(pin.getByLabel('content.geometry'), '1')
+      await pick(pin.getByLabel('content.geometry'), '')
       await page.getByRole('button', { name: 'Save binding' }).click()
       await expect(page.getByText('Saved, now at version 3.')).toBeVisible()
 
       await page.getByLabel('Every', { exact: true }).fill('2')
-      await page.getByLabel('Unit').selectOption('hours')
+      await pick(page.getByLabel('Unit'), 'hours')
       await page.getByRole('button', { name: 'Save binding' }).click()
       await expect(page.getByText('Saved, now at version 4.')).toBeVisible()
       expect((await engine.binding(ownBinding))?.schedule).toEqual({
@@ -226,7 +225,7 @@ test.describe('the pipelines of one distribution', () => {
         name: 'Change the schedule of content for one distribution',
       })
       await schedule.getByLabel('Every', { exact: true }).fill('1')
-      await schedule.getByLabel('Unit').selectOption('hours')
+      await pick(schedule.getByLabel('Unit'), 'hours')
       await schedule.getByRole('button', { name: 'Save' }).click()
       await expect(content).toContainText('every hour')
     } finally {

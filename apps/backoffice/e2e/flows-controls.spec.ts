@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAs, writer } from './support.ts'
 import { openEngine, restoring } from './flows-support.ts'
+import { expectPicked } from './select.ts'
 
 // Against the live stack: the lists of flows and scripts, and the pause switch of a flow, which
 // every spec that pauses lifts again.
@@ -118,9 +119,7 @@ test.describe('the flow list', () => {
     const content = page.locator('article[data-flow="content"]')
     await content.getByRole('link', { name: /Distributions \(\d+\)/ }).click()
     await expect(page).toHaveURL(/\/pipelines\/distributions\?flow=content/)
-    await expect(page.getByLabel('Flow', { exact: true })).toHaveValue(
-      'content',
-    )
+    await expectPicked(page.getByLabel('Flow', { exact: true }), 'content')
     await page.goBack()
     await page
       .locator('article[data-flow="content"]')

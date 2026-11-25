@@ -1,5 +1,5 @@
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   anna,
   edda,
@@ -12,8 +12,25 @@ import {
 } from '../../test/support.ts'
 import AppShell from './AppShell.vue'
 
+// The language tests drive the native picker of a touch screen; the designed list has its own tests in the design system.
+function touchScreen(): void {
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: query.includes('pointer: coarse'),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  )
+}
+
+beforeEach(touchScreen)
+
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   document.body.innerHTML = ''
   localStorage.clear()
   sessionStorage.clear()
@@ -143,12 +160,18 @@ describe('an anonymous visitor', () => {
     )
   })
 
-  it('gets the link to the organisation site and a language switch', () => {
+  it('links the logo to the organisation site and has no such link among the header buttons', () => {
     const { wrapper } = shell(harness())
-    expect(wrapper.get('header a[href="https://opendatahub.com"]').text()).toBe(
-      'opendatahub.com ↗',
-    )
-    expect(wrapper.find('header select').exists()).toBe(true)
+    const links = wrapper.findAll('header a[href="https://opendatahub.com"]')
+    expect(links).toHaveLength(1)
+    expect(links[0]!.get('img').attributes('alt')).toBe('OpenDataHub')
+    expect(links[0]!.attributes('target')).toBeUndefined()
+  })
+
+  it('gets a language switch, a designed list with a mouse', () => {
+    vi.unstubAllGlobals()
+    const { wrapper } = shell(harness())
+    expect(wrapper.find('header [role="combobox"]').exists()).toBe(true)
   })
 
   it('switches language in the browser only', async () => {
@@ -318,7 +341,7 @@ describe('the account frame', () => {
     )
   })
 
-  it('puts the request, the organisation link and Sign out in that order in the small-screen menu', async () => {
+  it('puts the request and Sign out in that order in the small-screen menu', async () => {
     const context = harness()
     const wrapper = accountShell(context)
     await context.signInAs(edda)
@@ -328,12 +351,8 @@ describe('the account frame', () => {
     const dialog = document.body.querySelector('[role="dialog"]')!
     const order = [...dialog.querySelectorAll('a, button')]
       .map((element) => element.textContent?.trim())
-      .filter((text) =>
-        ['Send a request', 'opendatahub.com ↗', 'Sign out'].includes(
-          text ?? '',
-        ),
-      )
-    expect(order).toEqual(['Send a request', 'opendatahub.com ↗', 'Sign out'])
+      .filter((text) => ['Send a request', 'Sign out'].includes(text ?? ''))
+    expect(order).toEqual(['Send a request', 'Sign out'])
   })
 
   it('keeps the environment tag beside the wordmark', async () => {

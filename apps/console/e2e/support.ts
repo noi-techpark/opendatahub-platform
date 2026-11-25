@@ -6,6 +6,7 @@ import {
   type PlaywrightWorkerArgs,
   type TestType,
 } from '@playwright/test'
+import { pick, picked } from './select.ts'
 
 /** Personas of the local realm have the password of their username. */
 export async function signInAtKeycloak(page: Page, persona: string) {
@@ -55,11 +56,11 @@ export async function setLanguage(
           ),
       )
       .toBe(true)
-    const select = main.locator('select:not([disabled])')
-    const previous = await select.inputValue()
+    const select = main.getByRole('combobox', { disabled: false })
+    const previous = await picked(select)
     if (previous !== locale) {
       const saved = preferencesSaved(page)
-      await select.selectOption(locale)
+      await pick(select, locale)
       expect((await saved).ok()).toBe(true)
     }
     return previous

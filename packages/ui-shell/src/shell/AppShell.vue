@@ -35,8 +35,6 @@ const props = withDefaults(
     groups?: AccountNavGroup[]
     /** The `account` layout's current section, the label of the button that opens the sidebar. */
     currentLabel?: string
-    /** The link to the organisation's own site. */
-    externalHref?: string
     /**
      * Where the avatar menu's Profile leads; the console's profile page by default. The console
      * itself passes its own path, which its router follows without a page load.
@@ -49,7 +47,6 @@ const props = withDefaults(
     resetKey: undefined,
     groups: () => [],
     currentLabel: '',
-    externalHref: 'https://opendatahub.com',
     accountHref: undefined,
   },
 )
@@ -103,7 +100,6 @@ const useAccountFrame = computed(
       <HeaderActions
         :placement="placement"
         :signed-in="true"
-        :external-href="externalHref"
         :request-href="requestHref"
       />
     </template>
@@ -136,7 +132,6 @@ const useAccountFrame = computed(
     :menu-label="t('shell.navigation.menu')"
     :nav-label="t('shell.navigation.label')"
     :skip-label="t('shell.navigation.skipToContent')"
-    :external-link="{ label: t('shell.header.external'), href: externalHref }"
     :request-link="{
       label: t('shell.header.sendRequest'),
       href: requestHref,

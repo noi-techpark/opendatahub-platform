@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { pick } from './select.ts'
 
 // The line that counts the results.
 const results = (page: Page) => page.locator('p[aria-live="polite"]')
@@ -58,7 +59,7 @@ test.describe('discovery on the local ecosystem', () => {
       page.getByRole('group', { name: 'Active filters' }),
     ).toContainText('Mobility')
 
-    await page.getByLabel('Sort by').selectOption('modified')
+    await pick(page.getByLabel('Sort by'), 'modified')
     await expect(page).toHaveURL(/sort=modified/)
 
     await tick(page, 'OpenDataHub time series')
@@ -303,10 +304,10 @@ test.describe('discovery on the local ecosystem', () => {
     page,
   }) => {
     await page.goto('/datasets')
-    await page.getByLabel('Language').selectOption('de')
+    await pick(page.getByLabel('Language'), 'de')
     await expect(page.getByRole('heading', { name: 'Kategorie' })).toBeVisible()
     await expect(page.getByText(/\d+ Datensätze/)).toBeVisible()
-    await page.getByLabel('Sprache').selectOption('en')
+    await pick(page.getByLabel('Sprache'), 'en')
     await expect(page.getByRole('heading', { name: 'Category' })).toBeVisible()
   })
 

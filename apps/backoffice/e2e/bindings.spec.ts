@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAs, writer } from './support.ts'
 import { checkboxLabel, openEngine, restoring } from './flows-support.ts'
+import { pick } from './select.ts'
 
 // Against the live stack: the bindings tab. The one spec that pauses a binding lifts it again.
 
@@ -49,7 +50,7 @@ test.describe('the bindings tab', () => {
     await page.getByRole('button', { name: 'Clear filters' }).click()
     await expect(page).toHaveURL(/\/pipelines\/bindings$/)
 
-    await page.getByLabel('Applies to').selectOption('all')
+    await pick(page.getByLabel('Applies to'), 'all')
     await expect(page).toHaveURL(/scope=all/)
     await expect(
       page.getByRole('link', { name: 'projection', exact: true }),
@@ -57,8 +58,7 @@ test.describe('the bindings tab', () => {
     await expect(
       page.getByRole('link', { name: 'probe', exact: true }),
     ).toHaveCount(0)
-    await page.getByLabel('Applies to').selectOption('')
-
+    await pick(page.getByLabel('Applies to'), '')
     await page.getByLabel('Search bindings').fill('no-such-binding')
     await expect(page.getByText('No binding matches.')).toBeVisible()
   })
@@ -104,7 +104,7 @@ test.describe('the bindings tab', () => {
         page.getByText(/probe · Every distribution is paused since/),
       ).toBeVisible()
 
-      await page.getByLabel('Paused', { exact: true }).selectOption('yes')
+      await pick(page.getByLabel('Paused', { exact: true }), 'yes')
       await expect(page).toHaveURL(/paused=yes/)
       await checkboxLabel(page, 'Select all bindings on this page').click()
       await page.getByRole('button', { name: 'Resume selected' }).click()

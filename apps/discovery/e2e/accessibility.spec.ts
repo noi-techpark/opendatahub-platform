@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { scan } from './axe.ts'
+import { pick } from './select.ts'
 
 const dottedId = 'parking-stations.inventory'
 
@@ -21,7 +22,7 @@ test.describe('accessibility of the public catalog', () => {
     await expect(page.getByText(/\d+ datasets?/).first()).toBeVisible()
     await scan(page, 'search-filtered')
 
-    await page.getByLabel('Language').selectOption('de')
+    await pick(page.getByLabel('Language'), 'de')
     await expect(page.getByRole('heading', { name: 'Kategorie' })).toBeVisible()
     await scan(page, 'search-de')
   })

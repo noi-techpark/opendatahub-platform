@@ -1,4 +1,5 @@
 import './config.ts'
+import './touch-screen.ts'
 import { Socket } from 'node:net'
 import { createLocale } from '@opendatahub/i18n'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'

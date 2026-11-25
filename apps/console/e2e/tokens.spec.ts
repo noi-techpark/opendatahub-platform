@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { signInAs, withLanguages } from './support.ts'
+import { pick } from './select.ts'
 
 const prefix = 'e2e-'
 const name = `${prefix}${Date.now()}`
@@ -54,7 +55,7 @@ test.describe('personal API tokens', () => {
     await expect(page).toHaveURL(/\/credentials\/new$/)
 
     await main.getByLabel('Token name').fill(name)
-    await main.getByLabel('Expiration').selectOption('30')
+    await pick(main.getByLabel('Expiration'), '30')
     const catalog = main.getByRole('group', { name: 'Catalog' })
     await choose(catalog, 'Selected roles')
     await choose(catalog, 'catalog-editor')
