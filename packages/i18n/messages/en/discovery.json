@@ -220,7 +220,8 @@
       "east": "East",
       "north": "North",
       "label": "Bounding box of the dataset",
-      "caption": "Calculated from the geometry of the dataset's distributions."
+      "caption": "Calculated from the geometry of the dataset's distributions.",
+      "pin": "Pin map to my dashboard"
     },
     "keywords": "Keywords",
     "categories": "Categories",

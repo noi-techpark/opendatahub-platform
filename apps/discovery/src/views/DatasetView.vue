@@ -33,12 +33,14 @@ import {
 } from '@opendatahub/catalog-ui'
 import { useDataset, useTools } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
+import { pinLink } from '@opendatahub/pin'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import DistributionsTable from '../components/dataset/DistributionsTable.vue'
 import ExtentMap from '../components/dataset/ExtentMap.vue'
 import { lifecycleTones } from '../components/presentation.ts'
+import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
@@ -50,6 +52,7 @@ const route = useRoute()
 const id = computed(() => String(route.params.id))
 const dataset = useDataset(id)
 const tools = useTools()
+const config = useAppConfig()
 
 const item = computed(() => dataset.data.value)
 const missing = computed(() => isNotFound(dataset.error.value))
@@ -57,6 +60,15 @@ const text = computed(() =>
   item.value ? localized(item.value.detail, lang.value) : undefined,
 )
 usePageTitle(() => text.value?.title)
+
+// A dataset with a map preview can be pinned to the person's console dashboard as a map showing it.
+const pinMapHref = computed(() => {
+  if (!item.value?.preview || !text.value) return undefined
+  return pinLink(config.appUrls.console, 'catalog', 'map', {
+    title: text.value.title.slice(0, 80),
+    layers: [item.value.id],
+  })
+})
 
 const access = computed(() => accessOf(item.value?.distributions ?? []))
 const accessText = computed(() => {
@@ -422,6 +434,15 @@ function scrollToTable() {
             <p v-else class="text-body text-ink-muted">
               {{ t('discovery.dataset.extent.none') }}
             </p>
+            <Button
+              v-if="pinMapHref"
+              variant="secondary"
+              size="sm"
+              class="mt-4"
+              :href="pinMapHref"
+            >
+              {{ t('discovery.dataset.extent.pin') }}
+            </Button>
           </Panel>
         </aside>
       </div>

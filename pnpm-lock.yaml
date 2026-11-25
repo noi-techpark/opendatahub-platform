@@ -570,6 +570,9 @@ importers:
       '@opendatahub/identity':
         specifier: workspace:*
         version: link:../../packages/identity
+      '@opendatahub/pin':
+        specifier: workspace:*
+        version: link:../../packages/pin
       '@opendatahub/ui-shell':
         specifier: workspace:*
         version: link:../../packages/ui-shell

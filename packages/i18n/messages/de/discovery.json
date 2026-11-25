@@ -220,7 +220,8 @@
       "east": "Ost",
       "north": "Nord",
       "label": "Umgebende Box des Datensatzes",
-      "caption": "Berechnet aus der Geometrie der Distributionen des Datensatzes."
+      "caption": "Berechnet aus der Geometrie der Distributionen des Datensatzes.",
+      "pin": "Karte an mein Dashboard anheften"
     },
     "keywords": "Schlagwörter",
     "categories": "Kategorien",

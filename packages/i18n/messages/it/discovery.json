@@ -220,7 +220,8 @@
       "east": "Est",
       "north": "Nord",
       "label": "Riquadro di delimitazione del dataset",
-      "caption": "Calcolata dalla geometria delle distribuzioni del dataset."
+      "caption": "Calcolata dalla geometria delle distribuzioni del dataset.",
+      "pin": "Aggiungi la mappa alla mia dashboard"
     },
     "keywords": "Parole chiave",
     "categories": "Categorie",
