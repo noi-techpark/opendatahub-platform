@@ -21,11 +21,20 @@ describe('LinkWidget', () => {
     expect(anchor.text()).toBe('Read the guide')
   })
 
+  it('opens another site in a new tab that cannot reach back, with the arrow', () => {
+    const wrapper = link({ url: 'https://docs.opendatahub.com/guide' })
+    const anchor = wrapper.get('a')
+    expect(anchor.attributes('target')).toBe('_blank')
+    expect(anchor.attributes('rel')).toBe('noopener noreferrer')
+    expect(wrapper.find('svg').exists()).toBe(true)
+  })
+
   it('opens a mail address too', () => {
     const wrapper = link({ url: 'mailto:help@opendatahub.com' })
-    expect(wrapper.get('a').attributes('href')).toBe(
-      'mailto:help@opendatahub.com',
-    )
+    const anchor = wrapper.get('a')
+    expect(anchor.attributes('href')).toBe('mailto:help@opendatahub.com')
+    expect(anchor.attributes('target')).toBeUndefined()
+    expect(wrapper.find('svg').exists()).toBe(false)
   })
 
   it('says what a link says when the button has no label', () => {

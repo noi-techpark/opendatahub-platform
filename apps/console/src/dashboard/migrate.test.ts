@@ -69,16 +69,30 @@ describe('migrateEntries', () => {
     expect(JSON.stringify(first)).not.toContain('evil.example')
   })
 
-  it('keeps the table in the description where the environment does not say where the Databrowser is', () => {
-    const [first] = migrateEntries([old()]) as {
+  it('leaves an entry as it was where no address can be built, so a later read with an origin loses nothing', () => {
+    const entry = old()
+    expect(migrateEntries([entry])).toEqual([entry])
+    const hotels = {
+      id: 'hotels',
+      type: 'console.databrowser-link',
+      options: {
+        label: 'Hotels',
+        dataset: 'tourism/Accommodation',
+        filters: [{ field: 'Active', operator: 'eq', value: 'true' }],
+        columns: ['Id'],
+        sort: '-Id',
+      },
+      layout: {},
+    }
+    expect(migrateEntries([hotels])).toEqual([hotels])
+    const later = migrateEntries(migrateEntries([hotels]), context) as {
       options: Record<string, unknown>
     }[]
-    expect(first!.options).toEqual({
-      title: 'Parking',
-      description: 'mobility/ParkingStation',
-      label: '',
-      url: '',
-    })
+    expect(later[0]!.options.url).toBe(
+      'https://databrowser.example/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id&rawsort=-Id',
+    )
+    const notATable = { ...hotels, options: { label: 'x', dataset: '../etc' } }
+    expect(migrateEntries([notATable], context)).toEqual([notATable])
   })
 
   it('does not trip over filters and columns that are not what they should be', () => {
@@ -120,7 +134,9 @@ describe('migrateEntries', () => {
 
   it('keeps the pin record on the first link only', () => {
     const pinned = { tool: 'databrowser', kind: 'table-view', at: 'x' }
-    const out = migrateEntries([old({ pinned })]) as { pinned?: unknown }[]
+    const out = migrateEntries([old({ pinned })], context) as {
+      pinned?: unknown
+    }[]
     expect(out[0]!.pinned).toEqual(pinned)
     expect(out[1]).not.toHaveProperty('pinned')
   })
@@ -138,7 +154,9 @@ describe('migrateEntries', () => {
       label: `b${i}`,
       dataset: 'a/b',
     }))
-    expect(migrateEntries([old({ options: { buttons } })])).toHaveLength(8)
+    expect(
+      migrateEntries([old({ options: { buttons } })], context),
+    ).toHaveLength(8)
   })
 })
 
@@ -155,7 +173,7 @@ describe('migrateEntries and the title the person gave the old widget', () => {
     })
 
   it('puts the title on the link when there is one button', () => {
-    const out = migrateEntries([named('Tables I open', 1)]) as {
+    const out = migrateEntries([named('Tables I open', 1)], context) as {
       type: string
       options: Record<string, unknown>
     }[]
@@ -167,7 +185,7 @@ describe('migrateEntries and the title the person gave the old widget', () => {
   })
 
   it('makes a section title over the links when there are several, and moves the links down a row', () => {
-    const out = migrateEntries([named('Tables I open', 3)]) as {
+    const out = migrateEntries([named('Tables I open', 3)], context) as {
       id: string
       type: string
       options: Record<string, unknown>
@@ -192,7 +210,9 @@ describe('migrateEntries and the title the person gave the old widget', () => {
 
   it('drops the default title and an empty one', () => {
     for (const title of ['Databrowser', '', '   ']) {
-      const out = migrateEntries([named(title, 2)]) as { type: string }[]
+      const out = migrateEntries([named(title, 2)], context) as {
+        type: string
+      }[]
       expect(out.map((entry) => entry.type)).toEqual([
         'console.link',
         'console.link',
@@ -241,7 +261,10 @@ describe('parseDocument with a dashboard saved before links were widgets of thei
         xs: cell(0, 12, 1, 3),
       },
     }
-    const result = parseDocument(raw([old(), below]))
+    const result = parseDocument(raw([old(), below]), undefined, {
+      tools: 3,
+      databrowserOrigin,
+    })
     if (!result.ok) throw new Error(result.reason)
     const lg = result.doc.widgets.map((widget) => widget.layout.lg)
     for (const [i, a] of lg.entries()) {
@@ -259,7 +282,10 @@ describe('parseDocument with a dashboard saved before links were widgets of thei
   })
 
   it('keeps a layout the person arranged by hand on a narrower grid', () => {
-    const result = parseDocument(raw([old()], ['xs']))
+    const result = parseDocument(raw([old()], ['xs']), undefined, {
+      tools: 3,
+      databrowserOrigin,
+    })
     if (!result.ok) throw new Error(result.reason)
     expect(result.doc.custom).toEqual(['xs'])
     expect(result.doc.widgets.map((widget) => widget.layout.xs)).toEqual([

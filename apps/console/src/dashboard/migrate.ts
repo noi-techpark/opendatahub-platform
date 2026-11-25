@@ -33,8 +33,9 @@ const text = (value: unknown): string =>
 /**
  * A table button as a link: the address of the table's view. What the button said becomes the
  * title of the tile, unless the person gave it one, and the button then says what a link says by
- * default. Where the environment does not say where the Databrowser is, the table's name goes into
- * the description, so it is not lost.
+ * default. Null where no address can be built (the environment does not say where the Databrowser
+ * is, or the table is not one): the caller leaves the entry as it was, so the filters, columns and
+ * sort are not lost and a later read with an origin migrates it.
  */
 function linkOptions(
   button: Record<string, unknown>,
@@ -52,12 +53,13 @@ function linkOptions(
         sort: text(button.sort),
       })
     : null
+  if (!url) return null
   const name = text(button.label)
   return {
     title: title || name,
-    description: url ? '' : dataset,
+    description: '',
     label: title ? name : '',
-    url: url ?? '',
+    url,
   }
 }
 
@@ -110,14 +112,14 @@ function split(
   const title = text(options.title).trim().slice(0, 80)
   const named = title !== '' && title !== DEFAULT_TITLE
   const heading = named && buttons.length > 1
-  const links = buttons.map((button, index) => ({
+  const converted = buttons.map((button) =>
+    linkOptions(button, context, named && !heading ? title.slice(0, 60) : ''),
+  )
+  if (converted.some((options) => options === null)) return [entry]
+  const links = converted.map((options, index) => ({
     id: index === 0 ? entry.id : `${id}-${index + 1}`,
     type: LINK,
-    options: linkOptions(
-      button,
-      context,
-      named && !heading ? title.slice(0, 60) : '',
-    ),
+    options,
     layout: Object.fromEntries(
       breakpointOrder.flatMap((breakpoint) => {
         const cell = cellOf(
@@ -145,24 +147,25 @@ function split(
   ]
 }
 
-/** A link to a table keeps its place, its title and what it opens; it only gains the address. */
+/** A link to a table keeps its place, its title and what it opens; it only gains the address, and stays as it was where none can be built. */
 function relink(
   entry: Record<string, unknown>,
   context: MigrationContext,
 ): unknown {
   const options = isObject(entry.options) ? entry.options : {}
-  return {
-    ...entry,
-    type: LINK,
-    options: linkOptions(options, context, text(options.title).slice(0, 60)),
-  }
+  const converted = linkOptions(
+    options,
+    context,
+    text(options.title).slice(0, 60),
+  )
+  return converted ? { ...entry, type: LINK, options: converted } : entry
 }
 
 /**
  * Brings what an older console stored up to what this one reads. A Databrowser links widget held
  * a list of buttons; each button becomes a link widget in the place the old one had, the first
  * with its id; a title the person gave it is kept (see `split`). A link to a table becomes a link
- * to the table's address. Nothing is written back until the person saves.
+ * to the table's address; what cannot be given one is left as it was. Nothing is written back until the person saves.
  */
 export function migrateEntries(
   entries: unknown[],

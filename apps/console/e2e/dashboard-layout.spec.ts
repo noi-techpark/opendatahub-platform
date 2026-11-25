@@ -184,13 +184,16 @@ test.describe('laying out the dashboard', () => {
       tile.getByRole('heading', { level: 3, name: 'Stays' }),
       'a link has the title bar of the other widgets',
     ).toBeVisible()
-    await expect(tile.getByText('Hotels and guesthouses in Merano.')).toBeVisible()
+    await expect(
+      tile.getByText('Hotels and guesthouses in Merano.'),
+    ).toBeVisible()
     const button = tile.getByRole('link', { name: /Hotels in Merano/ })
     await expect(button).toHaveAttribute(
       'href',
       'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
     )
     await expect(button).toHaveAttribute('target', '_blank')
+    await expect(button).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
   test('shows a link without a description as a title and a button, with no placeholder', async ({
@@ -214,10 +217,12 @@ test.describe('laying out the dashboard', () => {
       name: 'Support',
       exact: true,
     })
-    await expect(tile.getByRole('link', { name: 'Write to us' })).toHaveAttribute(
-      'href',
-      'mailto:help@opendatahub.com',
-    )
+    const mail = tile.getByRole('link', { name: 'Write to us' })
+    await expect(mail).toHaveAttribute('href', 'mailto:help@opendatahub.com')
+    await expect(
+      mail,
+      'a mail address opens the mail program, not a new tab',
+    ).not.toHaveAttribute('target', '_blank')
     await expect(tile.locator('p')).toHaveCount(0)
   })
 

@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { scan } from './axe.ts'
-import { placed, stubBaseMap, stubTimeseriesApi } from './dashboard-support.ts'
+import {
+  laidOut,
+  placed,
+  stubBaseMap,
+  stubTimeseriesApi,
+} from './dashboard-support.ts'
 import {
   captureBearer,
   forgetDashboard,
@@ -200,6 +205,30 @@ test.describe('the customisable dashboard', () => {
       0,
     )
     await shot(page, 'saved-1280')
+  })
+
+  test('keeps the edit toolbar under the header while the page scrolls, never over it', async ({
+    page,
+  }) => {
+    await stubTimeseriesApi(page)
+    const bearer = await open(page)
+    await putDashboard(page, await bearer, laidOut)
+    await page.reload()
+    await customise(page)
+    const header = page.getByRole('banner')
+    await expect(toolbar(page)).toBeVisible()
+    for (const y of [200, 600, 100_000]) {
+      await page.evaluate((top) => window.scrollTo(0, top), y)
+      await page.waitForTimeout(150)
+      const bar = (await toolbar(page).boundingBox())!
+      const head = (await header.boundingBox())!
+      expect(
+        bar.y,
+        `scrolled to ${y}: the toolbar is not over the header`,
+      ).toBeGreaterThanOrEqual(head.y + head.height - 1)
+      expect(bar.y, 'and it stays in view').toBeLessThan(head.height + 2)
+    }
+    await toolbar(page).getByRole('button', { name: 'Cancel' }).click()
   })
 
   test('moves a widget from the keyboard, says where it is, and undoes it', async ({

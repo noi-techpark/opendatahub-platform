@@ -16,6 +16,7 @@ const label = computed(
 )
 const address = computed(() => text(props.options.url))
 const href = computed(() => linkUrl(address.value))
+const external = computed(() => !href.value?.startsWith('mailto:'))
 const note = computed(() => {
   if (!address.value) return t('dashboard.widgets.link.notSet')
   return href.value ? undefined : t('dashboard.widgets.link.invalid')
@@ -26,6 +27,7 @@ const note = computed(() => {
   <LinkBlock
     :label="label"
     :href="href ?? undefined"
+    :external="external"
     :description="text(options.description) || undefined"
     :note="note"
   />
