@@ -34,7 +34,6 @@ const features = computed(() => {
   ]
 })
 
-// The map's own fit keeps room for a toolbar this small map does not have.
 function collapseAttribution(map: MapLibreMap) {
   const attribution = map
     .getContainer()
@@ -43,6 +42,7 @@ function collapseAttribution(map: MapLibreMap) {
   attribution?.removeAttribute('open')
 }
 
+// The map's own fit keeps room for a toolbar this small map does not have.
 function fit(map: MapLibreMap) {
   map.resize()
   // The attribution stays one click away, so it does not cover this small map.

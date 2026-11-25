@@ -349,7 +349,7 @@ function scrollToTable() {
       </DatasetHeader>
 
       <div v-if="active === 'map'" class="py-6 sm:py-8">
-        <DatasetMap :dataset="item" :title="text.title" />
+        <DatasetMap :key="item.id" :dataset="item" :title="text.title" />
       </div>
 
       <div
