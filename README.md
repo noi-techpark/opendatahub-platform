@@ -340,11 +340,11 @@ opens.
 
 **`@opendatahub/search-element`** (version 0.1.0). The element `<odh-search>` for the Hugo site, one ES module
 (`pnpm --filter @opendatahub/search-element build`, then `dist/odh-search.js`, with `dist/demo.html`). Top to bottom it
-shows the hero writings (eyebrow, headline, and the count line with the number of datasets), the search box with its
+shows the hero writings (headline and the count line with the number of datasets), the search box with its
 Search button, and, when asked, a row of link buttons. Attributes: `discovery-url` (an http or https URL, default
 `https://discovery.opendatahub.com`); `api-url` (the catalog API the count is read from with `GET /v1/datasets?pagesize=1`,
 default `https://catalog.opendatahub.com`; when it fails, or the attribute is not an http(s) URL, the count line is
-shown without a number); `hide-hero` (boolean, so its presence alone counts, whatever its value: leaves out the three writings); `links` (a JSON array
+shown without a number); `hide-hero` (boolean, so its presence alone counts, whatever its value: leaves out the headline and the count line); `links` (a JSON array
 `[{"label":"Datasets","href":"https://…","variant":"primary"}]` of pill buttons under the box, no row without it;
 each button is `primary` (filled with the accent) or `secondary` (white, the default); malformed JSON and an href that
 is not http(s) or relative are ignored, labels are text); `q`; `url-prefix`; and the language of its `lang`

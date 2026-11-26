@@ -454,7 +454,6 @@
   },
   "searchElement": {
     "label": "Im Katalog von Open Data Hub suchen",
-    "eyebrow": "Open Data Hub · Datenplattform",
     "title": "Echte Daten.\nBereit zur Nutzung.",
     "description": "{count} Datensätze zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",
     "descriptionNoCount": "Datensätze zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",

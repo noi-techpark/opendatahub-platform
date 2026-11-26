@@ -31,9 +31,6 @@ test.describe('the odh-search element on its demo page', () => {
     await page.goto('/demo.html')
     const element = page.locator('#local')
     await expect(
-      element.getByText('Open Data Hub · Data platform'),
-    ).toBeVisible()
-    await expect(
       element.getByRole('heading', { name: 'Real data. Ready to use.' }),
     ).toBeVisible()
     await expect(element.getByText(/^37 datasets on mobility/)).toBeVisible()
@@ -80,9 +77,6 @@ test.describe('the odh-search element on its demo page', () => {
     const element = page.locator('#bare')
     await expect(element.getByRole('searchbox')).toBeVisible()
     await expect(element.getByRole('heading')).toHaveCount(0)
-    await expect(
-      element.getByText('Open Data Hub · Data platform'),
-    ).toHaveCount(0)
   })
 
   test('sends the visitor to the search at the root of discovery', async ({
@@ -156,7 +150,7 @@ test.describe('the odh-search element on its demo page', () => {
     await page.goto('/demo.html')
     const element = page.locator('#italian')
     await expect(
-      element.getByText('Open Data Hub · Piattaforma dati'),
+      element.getByRole('heading', { name: "Dati reali. Pronti all'uso." }),
     ).toBeVisible()
     await expect(element.getByText(/^37 dataset su mobilità/)).toBeVisible()
   })

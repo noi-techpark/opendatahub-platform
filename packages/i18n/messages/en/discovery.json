@@ -454,7 +454,6 @@
   },
   "searchElement": {
     "label": "Search the Open Data Hub catalog",
-    "eyebrow": "Open Data Hub · Data platform",
     "title": "Real data.\nReady to use.",
     "description": "{count} datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
     "descriptionNoCount": "Datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
