@@ -117,18 +117,16 @@ if (url) {
       if (!url.overflow.value) follow(state.q, state.category[0])
     },
   )
-  watch(query, (q) => {
-    if (q.length <= queryMaxLength) url.set({ q })
-  })
-  // The text the person typed goes with the category: a write that fitted without a refused text would
-  // clear the overflow and the address would hand its older text back to the input.
-  watch(category, (chosen) => {
+  // Every write carries both fields: a write that fitted without a refused one would clear the
+  // overflow, and the address would hand its older value back to the input or the chips.
+  const write = () => {
     const q = query.value
     url.set({
-      category: chosen ? [chosen] : [],
+      category: category.value ? [category.value] : [],
       ...(q.length <= queryMaxLength ? { q } : {}),
     })
-  })
+  }
+  watch([query, category], write)
 } else {
   watch(
     () => [props.q ?? '', props.category] as const,

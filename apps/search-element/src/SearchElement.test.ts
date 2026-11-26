@@ -285,6 +285,12 @@ describe('odh-search', () => {
       expect(chips(root)[1]!.getAttribute('aria-pressed')).toBe('true')
       expect(root.querySelector('.note')).not.toBeNull()
       expect(window.location.search).toBe('')
+      type(root, 'bus')
+      await vi.waitFor(() =>
+        expect(window.location.search).toBe('?s.q=bus&s.category=tourism'),
+      )
+      expect(root.querySelector('.note')).toBeNull()
+      expect(chips(root)[1]!.getAttribute('aria-pressed')).toBe('true')
     })
   })
 })
