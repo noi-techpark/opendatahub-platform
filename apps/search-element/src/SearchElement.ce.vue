@@ -120,7 +120,15 @@ if (url) {
   watch(query, (q) => {
     if (q.length <= queryMaxLength) url.set({ q })
   })
-  watch(category, (chosen) => url.set({ category: chosen ? [chosen] : [] }))
+  // The text the person typed goes with the category: a write that fitted without a refused text would
+  // clear the overflow and the address would hand its older text back to the input.
+  watch(category, (chosen) => {
+    const q = query.value
+    url.set({
+      category: chosen ? [chosen] : [],
+      ...(q.length <= queryMaxLength ? { q } : {}),
+    })
+  })
 } else {
   watch(
     () => [props.q ?? '', props.category] as const,

@@ -273,5 +273,18 @@ describe('odh-search', () => {
       await new Promise((resolve) => setTimeout(resolve, 100))
       expect(root.querySelector('input')!.value).toBe('y'.repeat(200))
     })
+
+    it('keeps a refused text when a category is chosen next', async () => {
+      const { root } = await mount({ 'url-prefix': 's.' })
+      window.history.replaceState(null, '', `/${'p'.repeat(8100)}`)
+      type(root, 'y'.repeat(200))
+      await vi.waitFor(() => expect(root.querySelector('.note')).not.toBeNull())
+      chips(root)[1]!.click()
+      await new Promise((resolve) => setTimeout(resolve, 350))
+      expect(root.querySelector('input')!.value).toBe('y'.repeat(200))
+      expect(chips(root)[1]!.getAttribute('aria-pressed')).toBe('true')
+      expect(root.querySelector('.note')).not.toBeNull()
+      expect(window.location.search).toBe('')
+    })
   })
 })
