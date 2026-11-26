@@ -9,15 +9,16 @@ with `make up`. Every credential here is a throwaway dev value.
 The browser uses `http://<name>.localhost:8800`. The port is fixed: the realm's redirect URIs
 and the identity providers' URLs name it.
 
-| Name            | Routed to                                                     | Notes                                                                                   |
-| --------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                         |
-| `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                 |
-| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec` |
-| `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                   |
-| `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                         |
-| `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                            |
-| `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                     |
+| Name            | Routed to                                                     | Notes                                                                                    |
+| --------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                          |
+| `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                  |
+| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`  |
+| `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                    |
+| `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                          |
+| `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                             |
+| `website`       | `website:1313`                                                | the Open Data Hub website, built from the `opendatahub-website` checkout (`WEBSITE_SRC`) |
+| `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                      |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
@@ -50,6 +51,28 @@ See it: sign in at `http://console.localhost:8800`, add "Map with dataset rail";
 `http://webcomponents.localhost:8800/dist/<id>/<tag>/odh-map-view.js`. The store lists no hidden widget,
 but `curl http://webcomponents.localhost:8800/webcomponent/odh-map-view` describes it.
 Test and prod set the same two values in `deploy/chart/console/test.yaml` and `prod.yaml`.
+
+`make search-element` (also run by `make up`) does the same for `apps/search-element`, the element
+`<odh-search>` of the website: `publish.sh search-element` pushes it as a hidden widget (its manifest
+and logo are in `webcomponents/search-element/` until the app carries its own; the store tells widgets
+apart by `repositoryUrl`, hence the `#search-element` fragment) and writes `SEARCH_ELEMENT_URL` and
+`SEARCH_ELEMENT_INTEGRITY` to `.env`. It then recreates the `website` service.
+
+## The website
+
+`website` is Hugo (the version of the website repository's `docker/dockerfile-hugo`, environment `local`)
+over the checkout `opendatahub-website` next to this repository (`WEBSITE_SRC` overrides it), copied into
+the image as the build context `site`: `make up` rebuilds it, and a change to the website needs
+`docker compose -f deploy/local/docker-compose.yml up -d --build --no-deps website`. `front` serves it at
+`http://website.localhost:8800`.
+
+Its `local` configuration (`src/config/local/` of the website) puts `<odh-search>` at the top of the
+home page, sending searches to `http://discovery.localhost:8800`; the website's other widgets stay on the
+testing store. The file of the element and its hash come from `SEARCH_ELEMENT_URL` and
+`SEARCH_ELEMENT_INTEGRITY` (passed as `HUGO_SEARCH_ELEMENT_URL` and `HUGO_SEARCH_ELEMENT_INTEGRITY`);
+while the URL is empty the home page keeps its mission section. The catalog's public reads answer
+`Access-Control-Allow-Origin: *`, so the element's dataset count needs no CORS setting; the edge's own
+answers (401 and the like) allow `website.localhost:8800`.
 
 ## Browser and containers
 
@@ -148,6 +171,7 @@ passkey sign-in is on.
   an oversized body gets a 413 with the CORS header, the routes above exist and refuse writes); run it after changing the edge config.
 - `front/nginx.conf`: the Host routing, the store's included.
 - `webcomponents/`: `ensure-client.sh` and `publish.sh`, see above.
+- `website/Dockerfile`: Hugo and the website's sources, see above.
 - `console`, `discovery` and `backoffice` services: the image of `apps/<name>`, built with the design system as the named build
   context `design` (`DESIGN_SRC`, default `../opendatahub-design`; its `dist/` must be built). Its
   `OPENDATAHUB_*` variables are the local `/config.js`; `make up` rebuilds it.
