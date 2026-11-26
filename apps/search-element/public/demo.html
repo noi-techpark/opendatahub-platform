@@ -22,8 +22,9 @@
       The element sends the visitor to discovery. It is configured by
       attributes:
       <code>discovery-url</code> (default
-      <code>https://discovery.opendatahub.com</code>). It speaks the language of
-      its <code>lang</code> attribute or of the page (<code>en</code>,
+      <code>https://discovery.opendatahub.com</code>), <code>url-prefix</code>,
+      <code>q</code> and <code>category</code>. It speaks the language of its
+      <code>lang</code> attribute or of the page (<code>en</code>,
       <code>it</code>, <code>de</code>).
     </p>
     <odh-search
@@ -34,6 +35,17 @@
     <odh-search
       id="italian"
       lang="it"
+      discovery-url="http://discovery.localhost:8800"
+    ></odh-search>
+    <p>
+      The same element on a page without a router, with
+      <code>url-prefix="s."</code>: its text and category are in this page's
+      address (<code>s.q</code>, <code>s.category</code>) and Back and a reload
+      bring them back.
+    </p>
+    <odh-search
+      id="linked"
+      url-prefix="s."
       discovery-url="http://discovery.localhost:8800"
     ></odh-search>
     <p id="log" aria-live="polite"></p>

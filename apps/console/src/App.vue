@@ -44,7 +44,7 @@ watchEffect(() => {
     :nav-items="navItems"
     :groups="nav.groups.value"
     :current-label="nav.currentLabel.value"
-    :reset-key="route.fullPath"
+    :reset-key="route.path"
   >
     <SignInRequiredPage
       v-if="route.meta.requiresSignIn && route.path !== '/pin' && !signedIn"

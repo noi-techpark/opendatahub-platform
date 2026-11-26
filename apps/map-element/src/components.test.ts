@@ -56,6 +56,12 @@ describe('LayerRail', () => {
     expect(view.text()).toContain('1 of 3 shown on the map')
   })
 
+  it('stops the search at the length the address holds', () => {
+    expect(rail(rows).get('input[type=search]').attributes('maxlength')).toBe(
+      '80',
+    )
+  })
+
   it('searches by title and by category, and keeps a dataset whose feed matches', async () => {
     const view = rail(rows)
     await view.get('input[type=search]').setValue('environ')

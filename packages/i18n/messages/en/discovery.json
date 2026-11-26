@@ -479,7 +479,8 @@
     "placeholder": "Search datasets, e.g. parking, trails, air quality…",
     "submit": "Search",
     "categories": "Browse by category",
-    "suggestions": "Popular searches"
+    "suggestions": "Popular searches",
+    "urlOverflow": "The search is too long for the address of this page, so the address no longer follows it. Shorten the text."
   },
   "url": {
     "overflow": "This view is too detailed to share as a link. Remove some filters, layers or areas to get a link that opens it again."

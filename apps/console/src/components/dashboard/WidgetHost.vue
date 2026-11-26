@@ -3,8 +3,15 @@ import { Lock } from '@lucide/vue'
 import { Button, InlineNotice, SmartLink } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { mailtoHref } from '@opendatahub/ui-shell'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, toRef, watch } from 'vue'
+import type { MapFlyTarget } from '@odh/design-system/url-state/vue'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
+import { useMapWidgetUrl } from '../../composables/use-map-widget-url.ts'
+import type { MapErrorEvent } from '@odh/design-system/map'
+import type {
+  MapElementState,
+  MapReady,
+} from '../../composables/use-map-widget-url.ts'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
 import { useAppContext } from '../../context.ts'
 import { loadWidget, WidgetLoadError } from '../../dashboard/loader.ts'
@@ -15,6 +22,8 @@ import ConsoleWidget from './ConsoleWidget.vue'
 
 const props = defineProps<{
   widget: Pick<PlacedWidget, 'type' | 'options'>
+  /** The id of the placed widget, for a widget that keeps its state in the dashboard's address; a preview has none. */
+  linkId?: string
 }>()
 
 const { t } = useMessages()
@@ -22,7 +31,7 @@ const { config } = useAppContext()
 const text = useManifestText()
 const environment = useWidgetEnvironment()
 
-type Element = HTMLElement & { config: unknown }
+type Element = HTMLElement & { config: unknown } & Partial<MapFlyTarget>
 
 const manifest = computed(() => manifestById(props.widget.type))
 const title = computed(() => (manifest.value ? text.title(manifest.value) : ''))
@@ -47,8 +56,20 @@ const state = ref<'loading' | 'ready' | 'error'>('loading')
 const retryable = ref(true)
 let element: Element | undefined
 
+// The map widget's state is in the dashboard's address, a prefix of its own id apart from the others.
+const flyTarget = shallowRef<MapFlyTarget>()
+const mapUrl =
+  props.linkId && props.widget.type === 'odh-map-view'
+    ? useMapWidgetUrl(
+        props.linkId,
+        toRef(() => props.widget.options),
+        flyTarget,
+      )
+    : undefined
+
 const configFor = () => ({
   ...props.widget.options,
+  ...mapUrl?.overrides.value,
   ...environment.embedderOptions(props.widget.type),
 })
 
@@ -69,6 +90,23 @@ async function mountElement() {
   element = document.createElement(current.tag) as Element
   element.setAttribute('lang', environment.lang.value)
   element.config = configFor()
+  if (mapUrl) {
+    const mounted = element
+    // An element of before the address was kept has no `flyTo`: it stays where it is.
+    flyTarget.value = { flyTo: (target) => mounted.flyTo?.(target) }
+    mounted.addEventListener('odh-map-state', (event) =>
+      mapUrl.onState((event as CustomEvent<MapElementState>).detail),
+    )
+    // The element passes the map's `error` on with its `code`, which a stale `sel` needs to be dropped by replacing.
+    mounted.addEventListener('odh-widget-ready', (event) =>
+      mapUrl.onReady(
+        (event as CustomEvent<MapReady | null>).detail ?? undefined,
+      ),
+    )
+    mounted.addEventListener('odh-widget-error', (event) =>
+      mapUrl.onError((event as CustomEvent<MapErrorEvent>).detail),
+    )
+  }
   host.value.replaceChildren(element)
   state.value = 'ready'
 }
@@ -87,11 +125,21 @@ watch(
   { deep: true },
 )
 
+watch(
+  () => mapUrl?.overrides.value,
+  () => {
+    if (element) element.config = configFor()
+  },
+)
+
 watch(environment.lang, (lang) => element?.setAttribute('lang', lang))
 
 const reloadPage = () => window.location.reload()
 
-onBeforeUnmount(() => element?.remove())
+onBeforeUnmount(() => {
+  flyTarget.value = undefined
+  element?.remove()
+})
 
 const requestHref = computed(() =>
   mailtoHref(
@@ -154,6 +202,13 @@ const requestHref = computed(() =>
 
   <div v-else class="relative h-full">
     <div ref="host" class="h-full" />
+    <InlineNotice
+      v-if="mapUrl?.overflow.value"
+      tone="sunken"
+      class="absolute inset-x-3 bottom-3 z-10"
+    >
+      {{ t('dashboard.host.urlOverflow') }}
+    </InlineNotice>
     <div
       v-if="state === 'loading'"
       class="text-body-sm text-ink-muted absolute inset-0 flex items-center justify-center"

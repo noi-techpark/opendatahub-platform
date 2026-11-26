@@ -252,3 +252,201 @@ test.describe('the odh-map-view element on its demo page', () => {
     expect(errors.map((error) => error.code)).toContain('base-map')
   })
 })
+
+test.describe('the state of the element in the address of its page', () => {
+  test('with url-prefix, writes the layers and the search, and reads them back after a reload', async ({
+    page,
+  }) => {
+    await stubWorld(page)
+    await page.goto('/demo-url.html')
+    const map = page.locator('#linked')
+    const rail = map.getByRole('complementary', { name: 'Datasets' })
+    await expect(
+      rail.getByRole('checkbox', { name: /Public transport/ }),
+    ).toBeChecked()
+    expect(new URL(page.url()).search).toBe('')
+
+    await rail.getByText('Parking stations', { exact: true }).click()
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('m.layers'))
+      .toBe('sta-public-transport,parking-stations')
+    await rail.getByRole('searchbox').fill('park')
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('m.q'))
+      .toBe('park')
+
+    await page.reload()
+    const again = page
+      .locator('#linked')
+      .getByRole('complementary', { name: 'Datasets' })
+    await expect(again.getByRole('searchbox')).toHaveValue('park')
+    await expect(
+      again.getByRole('checkbox', { name: /Parking stations/ }),
+    ).toBeChecked()
+  })
+
+  test('with url-prefix, opens on the view of the address and keeps the other parameters', async ({
+    page,
+  }) => {
+    await stubWorld(page)
+    await page.addInitScript(() => {
+      document.addEventListener('odh-map-state', (event) => {
+        ;(window as { __states?: unknown[] }).__states ??= []
+        ;(window as { __states?: unknown[] }).__states!.push(
+          (event as CustomEvent).detail,
+        )
+      })
+    })
+    await page.goto('/demo-url.html?utm_source=mail&m.map=12/46.25/11.5#top')
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as { __states?: { zoom: number }[] }).__states?.at(-1)
+              ?.zoom,
+        ),
+      )
+      .toBeCloseTo(12, 1)
+    const last = await page.evaluate(
+      () =>
+        (window as { __states?: { center: number[] }[] }).__states?.at(-1)
+          ?.center,
+    )
+    expect(last?.[0]).toBeCloseTo(11.5, 2)
+    expect(last?.[1]).toBeCloseTo(46.25, 2)
+
+    await page
+      .locator('#linked')
+      .getByRole('complementary', { name: 'Datasets' })
+      .getByText('Parking stations', { exact: true })
+      .click()
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('m.layers'))
+      .toBe('sta-public-transport,parking-stations')
+    const url = new URL(page.url())
+    expect(url.searchParams.get('utm_source')).toBe('mail')
+    expect(url.searchParams.get('m.map')).toBe('12/46.25/11.5')
+    expect(url.hash).toBe('#top')
+  })
+
+  test('with url-prefix, a chosen place is in the address, Back closes it and a reload brings it back', async ({
+    page,
+  }) => {
+    await stubWorld(page)
+    await page.goto(
+      `/demo-url.html?m.layers=${encodeURIComponent('sta-public-transport,' + live)}`,
+    )
+    const map = page.locator('#linked')
+    await expect(map.getByText(/3 vehicles/)).toBeVisible()
+    await map.getByRole('button', { name: 'Places' }).click()
+    await map
+      .getByRole('searchbox', { name: 'Search places in view' })
+      .fill('213')
+    await map
+      .getByRole('list', { name: 'Matching places' })
+      .getByRole('button', { name: '213' })
+      .click()
+    await expect(
+      map.getByRole('dialog').getByRole('heading', { name: '213' }),
+    ).toBeVisible()
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('m.sel'))
+      .toMatch(/^[^:]+:\d+$/)
+    const chosen = new URL(page.url()).searchParams.get('m.sel')!
+
+    await page.reload()
+    await expect(
+      page
+        .locator('#linked')
+        .getByRole('dialog')
+        .getByRole('heading', { name: '213' }),
+    ).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('m.sel')).toBe(chosen)
+
+    await page.goBack()
+    await expect(page.locator('#linked').getByRole('dialog')).toBeHidden()
+    expect(new URL(page.url()).searchParams.get('m.sel')).toBeNull()
+  })
+
+  test('without url-prefix, writes nothing to the address and tells the page its state', async ({
+    page,
+  }) => {
+    await stubWorld(page)
+    await page.addInitScript(() => {
+      document.addEventListener('odh-map-state', (event) => {
+        ;(window as { __states?: unknown[] }).__states ??= []
+        ;(window as { __states?: unknown[] }).__states!.push(
+          (event as CustomEvent).detail,
+        )
+      })
+    })
+    await page.goto('/demo.html')
+    const rail = page
+      .locator('#local')
+      .getByRole('complementary', { name: 'Datasets' })
+    await rail.getByText('Parking stations', { exact: true }).click()
+    await rail.getByRole('searchbox').fill('park')
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (
+            window as {
+              __states?: { active: string[]; query: string }[]
+            }
+          ).__states?.at(-1),
+        ),
+      )
+      .toMatchObject({
+        active: ['sta-public-transport', live, 'parking-stations'],
+        query: 'park',
+      })
+    await page.waitForTimeout(600)
+    expect(new URL(page.url()).search).toBe('')
+    expect(page.url()).toMatch(/\/demo\.html$/)
+  })
+  test('for a host with a router, takes the search from its options and moves with flyTo', async ({
+    page,
+  }) => {
+    await stubWorld(page)
+    await page.addInitScript(() => {
+      document.addEventListener('odh-map-state', (event) => {
+        ;(window as { __states?: unknown[] }).__states ??= []
+        ;(window as { __states?: unknown[] }).__states!.push(
+          (event as CustomEvent).detail,
+        )
+      })
+    })
+    await page.goto('/demo.html')
+    const rail = page
+      .locator('#local')
+      .getByRole('complementary', { name: 'Datasets' })
+    await expect(rail.getByRole('searchbox')).toHaveValue('')
+    await page.evaluate(() => {
+      const element = document.getElementById('local') as HTMLElement & {
+        config: unknown
+      }
+      element.config = { query: 'park' }
+    })
+    await expect(rail.getByRole('searchbox')).toHaveValue('park')
+    await expect(
+      rail.getByRole('checkbox', { name: /Public transport/ }),
+    ).toHaveCount(0)
+
+    await page.evaluate(() =>
+      (
+        document.getElementById('local') as HTMLElement & {
+          flyTo(target: { center: [number, number]; zoom: number }): void
+        }
+      ).flyTo({ center: [11.9, 46.9], zoom: 10 }),
+    )
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (
+            window as { __states?: { zoom: number; query: string }[] }
+          ).__states?.at(-1),
+        ),
+      )
+      .toMatchObject({ zoom: 10, query: 'park' })
+  })
+})

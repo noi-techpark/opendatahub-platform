@@ -37,7 +37,6 @@ async function start() {
       layers: ref([]),
       changes,
       text: ref(mapElementMessages.en),
-      emit: (name, detail) => events.push([name, detail]) > 0,
       widgetEvent: (name, detail) => events.push([name, detail]) > 0,
     }),
   )

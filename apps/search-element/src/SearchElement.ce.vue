@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { categoryValues } from '@opendatahub/api'
 import {
   topicQueries,
@@ -6,19 +7,48 @@ import {
   type TopicKey,
 } from '@opendatahub/catalog-ui'
 import { discoveryMessages } from '@opendatahub/i18n'
-import { computed, onBeforeUnmount, onMounted, ref, useHost, useId } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useHost,
+  useId,
+  watch,
+} from 'vue'
 import { resolveLanguage } from './language.ts'
 import { resolveDiscoveryUrl, searchUrl } from './search-url.ts'
+import {
+  categoryOf,
+  queryMaxLength,
+  searchElementUrl,
+  urlPrefixOf,
+} from './search-state.ts'
 
 const props = defineProps<{
   /** Where discovery is served; the default is the production site. */
   discoveryUrl?: string
+  /**
+   * For a page without a router: the element keeps the text and the category in the page's address,
+   * as parameters that start with this prefix. Read once, when the element starts.
+   */
+  urlPrefix?: string
+  /** The text of the search, for a host that keeps it in its own address. */
+  q?: string
+  /** The category chosen, for a host that keeps it in its own address. */
+  category?: string
 }>()
 
 const host = useHost()
 const inputId = useId()
-const query = ref('')
-const category = ref<Category>()
+const prefix = urlPrefixOf(props.urlPrefix)
+const url = prefix
+  ? useUrlState(searchElementUrl.withPrefix(prefix))
+  : undefined
+const query = ref(url?.state.value.q ?? props.q ?? '')
+const category = ref<Category | undefined>(
+  url ? url.state.value.category[0] : categoryOf(props.category),
+)
 
 const discovery = computed(() => resolveDiscoveryUrl(props.discoveryUrl))
 // The element's own `lang`, or the nearest ancestor's, as for any element; followed when it changes.
@@ -62,6 +92,42 @@ function submit() {
   go({ q: query.value, category: category.value })
 }
 
+function emitState() {
+  host?.dispatchEvent(
+    new CustomEvent('odh-search-state', {
+      detail: { q: query.value.trim(), category: category.value },
+      bubbles: true,
+      composed: true,
+    }),
+  )
+}
+watch([query, category], emitState)
+
+// The host's address, or the page's, is followed; what the person typed keeps its spaces.
+function follow(q: string, chosen: Category | undefined) {
+  if (q !== query.value.trim()) query.value = q
+  if (chosen !== category.value) category.value = chosen
+}
+if (url) {
+  // Over the budget the address stops following the element, not the element the address: the
+  // text and the category the person set stay, though a refused write has left `url.state`.
+  watch(
+    () => url.state.value,
+    (state) => {
+      if (!url.overflow.value) follow(state.q, state.category[0])
+    },
+  )
+  watch(query, (q) => {
+    if (q.length <= queryMaxLength) url.set({ q })
+  })
+  watch(category, (chosen) => url.set({ category: chosen ? [chosen] : [] }))
+} else {
+  watch(
+    () => [props.q ?? '', props.category] as const,
+    ([q, chosen]) => follow(q, categoryOf(chosen)),
+  )
+}
+
 const topics = Object.keys(topicQueries) as TopicKey[]
 const topicUrl = (key: TopicKey) =>
   searchUrl(discovery.value, { q: topicQueries[key] })
@@ -77,6 +143,7 @@ const topicUrl = (key: TopicKey) =>
         type="search"
         enterkeyhint="search"
         autocomplete="off"
+        :maxlength="queryMaxLength"
         :placeholder="text.searchElement.placeholder"
       />
       <button type="submit">{{ text.searchElement.submit }}</button>
@@ -93,6 +160,9 @@ const topicUrl = (key: TopicKey) =>
         {{ text.categories[value] }}
       </button>
     </div>
+    <p v-if="url?.overflow.value" class="note" role="status">
+      {{ text.searchElement.urlOverflow }}
+    </p>
     <p class="suggestions">
       <span>{{ text.searchElement.suggestions }}</span>
       <a
@@ -190,6 +260,12 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: var(--odh-search-muted);
+  font-size: 0.875rem;
+}
+
+.note {
   margin: 0;
   color: var(--odh-search-muted);
   font-size: 0.875rem;

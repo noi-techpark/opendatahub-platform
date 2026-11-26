@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { focusRing } from '@odh/design-system'
 import { MapView } from '@odh/design-system/map'
-import { computed, ref } from 'vue'
+import { computed, ref, useHost } from 'vue'
 import ClusterDetail from './ClusterDetail.vue'
 import LayerRail from './LayerRail.vue'
 import LiveStatusLines from './LiveStatus.vue'
@@ -14,8 +14,11 @@ import { useElementEnvironment } from './use-element-environment.ts'
 import { useLiveLayers } from './use-live-layers.ts'
 import { useMapData } from './use-map-data.ts'
 import { useMapState } from './use-map-state.ts'
+import { useMapUrl } from './use-map-url.ts'
 import type { MapHandle } from './use-map-state.ts'
 import { useRail } from './use-rail.ts'
+import { useRestoredState } from './use-restored-state.ts'
+import { useStateReport } from './use-state-report.ts'
 
 const props = defineProps<{
   config?: unknown
@@ -35,6 +38,9 @@ const props = defineProps<{
   attribution?: unknown
   area?: unknown
   catalogSite?: unknown
+  selected?: unknown
+  query?: unknown
+  urlPrefix?: unknown
   apiBase?: unknown
   styleUrl?: unknown
 }>()
@@ -45,8 +51,16 @@ const frame = ref<HTMLElement>()
 const map = ref<MapHandle>()
 const selectedKey = ref<string>()
 
-const { language, text, options, fetcher, emit, widgetEvent } =
-  useElementEnvironment(props)
+const {
+  language,
+  text,
+  options: hostOptions,
+  fetcher,
+  emit,
+  widgetEvent,
+} = useElementEnvironment(props)
+const urlState = useMapUrl(hostOptions)
+const options = urlState.options
 
 const data = useMapData({
   options,
@@ -67,7 +81,6 @@ const state = useMapState({
   layers: live.mapLayers,
   changes: live.positions,
   text,
-  emit,
   widgetEvent,
 })
 const details = useDetails({
@@ -87,9 +100,47 @@ const sidebar = useRail({
     [
       baseMap.failed.value ? text.value.notes.noBaseMap : '',
       state.failure.value,
+      urlState.overflow.value ? text.value.notes.urlOverflow : '',
     ].filter(Boolean),
   ),
 })
+const report = useStateReport({
+  active: data.active,
+  selected: selectedKey,
+  query: sidebar.query,
+  emit,
+})
+urlState.mirror({
+  active: data.active,
+  selected: selectedKey,
+  query: sidebar.query,
+  map,
+})
+
+useRestoredState({ options, selected: selectedKey, query: sidebar.query })
+
+// A host with a router moves the map to a view of its own address with `element.flyTo({ center, zoom })`.
+Object.assign(useHost() ?? {}, {
+  flyTo: (target: { center: [number, number]; zoom?: number }) =>
+    map.value?.flyTo(target),
+})
+
+function onState(event: Parameters<typeof state.onState>[0]) {
+  state.onState(event)
+  urlState.onState(event)
+  report.onState(event)
+}
+
+function onError(event: Parameters<typeof state.onError>[0]) {
+  state.onError(event)
+  urlState.onError(event)
+}
+
+function onReady(instance: Parameters<typeof urlState.onReady>[0]) {
+  const { lng, lat } = instance.getCenter()
+  widgetEvent('ready', { center: [lng, lat], zoom: instance.getZoom() })
+  urlState.onReady(instance)
+}
 
 const labels = computed(() => ({
   ...text.value.view,
@@ -166,11 +217,11 @@ defineExpose({ map })
         :feature-style="live.featureStyle"
         :labels="labels"
         :control-labels="controlLabels"
-        @ready="widgetEvent('ready')"
+        @ready="onReady"
         @select="details.onSelect"
         @selectcluster="details.onCluster"
-        @state="state.onState"
-        @error="state.onError"
+        @state="onState"
+        @error="onError"
       >
         <template #toolbar>
           <h2

@@ -131,7 +131,8 @@
     "revokedBody": "{title} needs the role {role}. Your access changed after you added it; the widget keeps its place but shows no data.",
     "requestAccess": "Request access",
     "requestSubject": "Access to the widget {title}",
-    "unavailable": "This map is not available in this environment. It stays on your dashboard with its options until you remove it."
+    "unavailable": "This map is not available in this environment. It stays on your dashboard with its options until you remove it.",
+    "urlOverflow": "The address would grow too long to share, so it no longer follows this map. Switch a dataset off to share the view again."
   },
   "widgets": {
     "tools": {

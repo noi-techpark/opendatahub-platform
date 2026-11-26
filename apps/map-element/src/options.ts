@@ -25,6 +25,9 @@ export interface MapOptions {
   marker: 'pin' | 'compact' | 'dot'
   attribution: 'auto' | 'full' | 'compact'
   area: string
+  selected: string
+  query: string
+  urlPrefix: string
   catalogSite: string
   apiBase: string
   styleUrl: string

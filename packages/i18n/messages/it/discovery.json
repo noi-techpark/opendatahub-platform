@@ -479,7 +479,8 @@
     "placeholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
     "submit": "Cerca",
     "categories": "Sfoglia per categoria",
-    "suggestions": "Ricerche frequenti"
+    "suggestions": "Ricerche frequenti",
+    "urlOverflow": "La ricerca è troppo lunga per l'indirizzo di questa pagina, quindi l'indirizzo non la segue più. Accorcia il testo."
   },
   "url": {
     "overflow": "Questa vista è troppo dettagliata per essere condivisa come link. Rimuovi alcuni filtri, livelli o aree per ottenere un link che la riapra."

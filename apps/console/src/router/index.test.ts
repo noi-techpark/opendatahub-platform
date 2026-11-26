@@ -118,4 +118,53 @@ describe('the console router', () => {
     expect(router.currentRoute.value.matched).toHaveLength(1)
     expect(router.currentRoute.value.path).toBe('/no/such/page')
   })
+
+  describe('the address of a view', () => {
+    it('writes the query as the design system does, so a link reads the same under a router and without one', () => {
+      const { router } = setup(true, false)
+      expect(
+        router.resolve({
+          path: '/',
+          query: {
+            'w-1.layers': 'a,b',
+            'w-1.map': '11/46.5/11.35',
+            'w-1.sel': 'a:1',
+          },
+        }).fullPath,
+      ).toBe('/?w-1.layers=a,b&w-1.map=11/46.5/11.35&w-1.sel=a:1')
+    })
+
+    it('carries the query to the sign-in and back, so a dashboard link lands on the same maps', async () => {
+      const link = '/?w-1.layers=a,b&w-1.map=11/46.5/11.35'
+      const { router, resume } = setup(false, false)
+      await router.push(link)
+      expect(resume).toHaveBeenCalledExactlyOnceWith(link)
+      expect(router.currentRoute.value.query).toEqual({
+        'w-1.layers': 'a,b',
+        'w-1.map': '11/46.5/11.35',
+      })
+    })
+
+    it('leaves the scroll alone for a change of the query only, and restores it on Back', async () => {
+      const { router } = setup(true, false)
+      await router.push('/credentials')
+      const from = router.currentRoute.value
+      const resolved = (path: string) =>
+        router.resolve(path) as unknown as typeof from
+      const same = resolved('/credentials?x=1')
+      const other = resolved('/profile')
+      const scroll = router.options.scrollBehavior!
+      expect(await scroll(same, from, null)).toBe(false)
+      expect(await scroll(other, from, null)).toEqual({ top: 0 })
+      expect(await scroll(other, from, { left: 0, top: 120 })).toEqual({
+        left: 0,
+        top: 120,
+      })
+      expect(
+        await scroll(resolved('/credentials#tokens'), other, null),
+      ).toEqual({
+        el: '#tokens',
+      })
+    })
+  })
 })
