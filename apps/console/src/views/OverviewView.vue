@@ -17,12 +17,14 @@ import DashboardGrid from '../components/dashboard/DashboardGrid.vue'
 import EditToolbar from '../components/dashboard/EditToolbar.vue'
 import SaveNotices from '../components/dashboard/SaveNotices.vue'
 import { useDashboard } from '../composables/use-dashboard.ts'
+import { useWidgetUrlCleanup } from '../composables/use-widget-url-cleanup.ts'
 import { usePinPreset } from '../composables/use-pin-preset.ts'
 import { useOverview } from '../composables/use-overview.ts'
 import { useStarterOptions } from '../composables/use-starter-options.ts'
 import { useWidgetEnvironment } from '../composables/use-widget-environment.ts'
 import { useAppContext } from '../context.ts'
 import { defaultWidgets } from '../dashboard/defaults.ts'
+import { mapWidgetUrl } from './overview.url.ts'
 import { hasAccess, hasOptions, manifestById } from '../dashboard/manifests.ts'
 import type { Breakpoint } from '../dashboard/types.ts'
 
@@ -46,6 +48,7 @@ const dash = useDashboard({
   }),
 })
 
+useWidgetUrlCleanup(() => dash.widgets.map((widget) => widget.id), mapWidgetUrl)
 const pin = usePinPreset(dash)
 const starterOptions = useStarterOptions()
 

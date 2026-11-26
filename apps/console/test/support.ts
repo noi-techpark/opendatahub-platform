@@ -16,6 +16,7 @@ import { createResource, type Identity } from '@opendatahub/identity'
 import { identityPlugin } from '@opendatahub/identity/vue'
 import { vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { urlQuery } from '@odh/design-system/url-state'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import type { Component } from 'vue'
 import { appContextPlugin } from '../src/context.ts'
@@ -147,6 +148,7 @@ export function appPlugins(options: PluginOptions, page?: Component) {
   const router = page
     ? createRouter({
         history: createMemoryHistory(),
+        ...urlQuery,
         routes: [{ path: '/:path(.*)*', component: page }],
       })
     : undefined

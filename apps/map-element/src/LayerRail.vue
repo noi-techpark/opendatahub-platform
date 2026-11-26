@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button, Checkbox, focusRing, TextInput } from '@odh/design-system'
 import { computed } from 'vue'
+import { queryMaxLength } from './map-url.ts'
 import { fill } from './text.ts'
 import type { MapText } from './text.ts'
 import type { RailRow, RailState } from './use-map-data.ts'
@@ -79,6 +80,7 @@ const swatch = (row: RailRow) => ({
         hide-label
         :placeholder="text.rail.search"
         autocomplete="off"
+        :maxlength="queryMaxLength"
       />
     </div>
     <ul class="min-h-0 flex-1 overflow-auto px-2">

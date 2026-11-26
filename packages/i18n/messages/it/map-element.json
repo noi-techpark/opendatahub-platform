@@ -26,7 +26,8 @@
     "noBaseMap": "Non è stato possibile caricare la mappa di base; i dataset sono disegnati senza.",
     "zoomNote": "Ingrandisci per vedere {layer}.",
     "nothingOn": "Attiva un dataset per vederlo sulla mappa.",
-    "layerFailed": "Non è stato possibile caricare {layer}."
+    "layerFailed": "Non è stato possibile caricare {layer}.",
+    "urlOverflow": "L'indirizzo diventerebbe troppo lungo da condividere, quindi non segue più questa mappa. Disattiva un dataset per poter condividere di nuovo la vista."
   },
   "view": {
     "map": "Mappa",

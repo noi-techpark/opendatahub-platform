@@ -131,7 +131,8 @@
     "revokedBody": "{title} richiede il ruolo {role}. Il tuo accesso è cambiato dopo l'aggiunta; il widget mantiene il suo posto ma non mostra dati.",
     "requestAccess": "Richiedi accesso",
     "requestSubject": "Accesso al widget {title}",
-    "unavailable": "Questa mappa non è disponibile in questo ambiente. Resta nella dashboard con le sue opzioni finché non la rimuovi."
+    "unavailable": "Questa mappa non è disponibile in questo ambiente. Resta nella dashboard con le sue opzioni finché non la rimuovi.",
+    "urlOverflow": "L'indirizzo diventerebbe troppo lungo da condividere, quindi non segue più questa mappa. Disattiva un dataset per poter condividere di nuovo la vista."
   },
   "widgets": {
     "tools": {

@@ -26,7 +26,8 @@
     "noBaseMap": "The base map could not be loaded; datasets are drawn without it.",
     "zoomNote": "Zoom in to see {layer}.",
     "nothingOn": "Switch a dataset on to see it on the map.",
-    "layerFailed": "{layer} could not be loaded."
+    "layerFailed": "{layer} could not be loaded.",
+    "urlOverflow": "The address would grow too long to share, so it no longer follows this map. Switch a dataset off to share the view again."
   },
   "view": {
     "map": "Map",

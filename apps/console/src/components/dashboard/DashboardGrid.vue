@@ -266,7 +266,7 @@ const listItems = computed(() =>
           @configure="emit('configure', item.i)"
           @remove="emit('remove', item.i)"
         >
-          <WidgetHost :widget="byId.get(item.i)!" />
+          <WidgetHost :widget="byId.get(item.i)!" :link-id="item.i" />
         </WidgetFrame>
       </GridItem>
     </GridLayout>

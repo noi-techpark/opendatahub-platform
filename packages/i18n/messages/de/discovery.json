@@ -473,6 +473,7 @@
     "placeholder": "Datensätze suchen, z. B. Parkplätze, Wanderwege, Luftqualität …",
     "submit": "Suchen",
     "categories": "Nach Kategorie durchsuchen",
-    "suggestions": "Beliebte Suchen"
+    "suggestions": "Beliebte Suchen",
+    "urlOverflow": "Die Suche ist zu lang für die Adresse dieser Seite, deshalb folgt die Adresse ihr nicht mehr. Kürzen Sie den Text."
   }
 }

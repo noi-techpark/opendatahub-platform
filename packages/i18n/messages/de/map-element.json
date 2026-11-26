@@ -26,7 +26,8 @@
     "noBaseMap": "Die Basiskarte konnte nicht geladen werden; die Datensätze werden ohne sie gezeichnet.",
     "zoomNote": "Zoomen Sie hinein, um {layer} zu sehen.",
     "nothingOn": "Schalten Sie einen Datensatz ein, um ihn auf der Karte zu sehen.",
-    "layerFailed": "{layer} konnte nicht geladen werden."
+    "layerFailed": "{layer} konnte nicht geladen werden.",
+    "urlOverflow": "Die Adresse würde zu lang zum Teilen und folgt dieser Karte deshalb nicht mehr. Schalten Sie einen Datensatz aus, um die Ansicht wieder teilen zu können."
   },
   "view": {
     "map": "Karte",

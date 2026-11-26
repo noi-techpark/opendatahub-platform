@@ -21,7 +21,6 @@ interface Inputs {
   /** Anything that moves the places in view without the view moving, such as new positions. */
   changes: Ref<unknown>
   text: Ref<MapText>
-  emit: (name: string, detail?: unknown, cancelable?: boolean) => boolean
   widgetEvent: (name: string, detail?: unknown) => boolean
 }
 
@@ -35,7 +34,6 @@ export function useMapState({
   layers,
   changes,
   text,
-  emit,
   widgetEvent,
 }: Inputs) {
   const view = computed(() => ({
@@ -80,7 +78,6 @@ export function useMapState({
       event.center[1] !== current.center[1] ||
       event.zoom !== current.zoom
     current = event
-    emit('odh-map-state', event)
     if (moved) {
       widgetEvent('change', {
         lng: +event.center[0].toFixed(4),
@@ -93,7 +90,11 @@ export function useMapState({
 
   const failure = ref('')
   function onError(event: MapErrorEvent) {
-    widgetEvent('error', { message: event.message, layerId: event.layerId })
+    widgetEvent('error', {
+      code: event.code,
+      message: event.message,
+      layerId: event.layerId,
+    })
     if (event.code === 'layer-failed') {
       failure.value = fill(text.value.notes.layerFailed, {
         layer: event.layerId ?? '',

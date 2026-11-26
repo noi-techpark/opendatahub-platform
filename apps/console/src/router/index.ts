@@ -1,3 +1,4 @@
+import { isQueryOnlyChange, urlQuery } from '@odh/design-system/url-state'
 import type { Session } from '@opendatahub/auth'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { Section } from '../nav/sections.ts'
@@ -40,6 +41,14 @@ const meta = (section: Section) => ({ requiresSignIn: true, section })
 export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
   const router = createRouter({
     history: createWebHistory(),
+    ...urlQuery,
+    scrollBehavior: (to, from, saved) =>
+      saved ??
+      (isQueryOnlyChange(to, from)
+        ? false
+        : to.hash
+          ? { el: to.hash }
+          : { top: 0 }),
     routes: [
       // A pin link is "Add widget" with a widget already chosen, so it is the dashboard under another
       // address (one route, so the page is not mounted again when the address is cleaned).

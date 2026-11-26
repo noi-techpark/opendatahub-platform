@@ -135,6 +135,30 @@
       "maxLength": 200,
       "x-hidden": true
     },
+    "selected": {
+      "type": "string",
+      "title": "Selected place",
+      "description": "The place the map has chosen, as layer:id. A host that keeps the map's state in its own address sets it, and follows the odh-map-state events.",
+      "default": "",
+      "maxLength": 300,
+      "x-hidden": true
+    },
+    "query": {
+      "type": "string",
+      "title": "Dataset search",
+      "description": "The text typed in the rail's search. A host that keeps the map's state in its own address sets it.",
+      "default": "",
+      "maxLength": 80,
+      "x-hidden": true
+    },
+    "urlPrefix": {
+      "type": "string",
+      "title": "Address prefix",
+      "description": "For a page without a router: the element then keeps its layers, view, selected place and search in the page's address, in parameters that start with this prefix (letters, digits, dots, dashes, up to 32), for example map. Read once, when the element starts. A page with a router leaves it empty and follows the odh-map-state events.",
+      "default": "",
+      "maxLength": 32,
+      "x-hidden": true
+    },
     "styleUrl": {
       "type": "string",
       "title": "Base map style",

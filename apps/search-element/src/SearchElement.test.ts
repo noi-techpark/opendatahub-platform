@@ -5,6 +5,7 @@ import { cspNonce } from './main.ts'
 afterEach(() => {
   document.body.replaceChildren()
   document.documentElement.lang = 'en'
+  window.history.replaceState(null, '', '/')
 })
 
 async function mount(attributes: Record<string, string> = {}) {
@@ -179,5 +180,98 @@ describe('odh-search', () => {
     document.head.append(meta)
     expect(cspNonce()).toBe('abc123')
     meta.remove()
+  })
+
+  describe('the state of the search', () => {
+    const chips = (root: ShadowRoot) =>
+      root.querySelectorAll<HTMLButtonElement>('.chip')
+
+    it('tells the page the text and the category as they change', async () => {
+      const { element, root } = await mount()
+      const states: unknown[] = []
+      element.addEventListener('odh-search-state', (event) =>
+        states.push((event as CustomEvent).detail),
+      )
+      type(root, ' hiking ')
+      await nextTick()
+      chips(root)[1]!.click()
+      await nextTick()
+      expect(states).toEqual([
+        { q: 'hiking', category: undefined },
+        { q: 'hiking', category: 'tourism' },
+      ])
+    })
+
+    it('starts from the q and category a host sets, and follows them', async () => {
+      const { element, root } = await mount({
+        q: 'parking',
+        category: 'mobility',
+      })
+      expect(root.querySelector('input')!.value).toBe('parking')
+      expect(chips(root)[0]!.getAttribute('aria-pressed')).toBe('true')
+      element.setAttribute('q', 'trails')
+      element.setAttribute('category', 'nonsense')
+      await vi.waitFor(() =>
+        expect(root.querySelector('input')!.value).toBe('trails'),
+      )
+      expect(chips(root)[0]!.getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('without url-prefix writes nothing to the address and reads nothing from it', async () => {
+      window.history.replaceState(null, '', '/?q=park&category=tourism')
+      const { root } = await mount()
+      expect(root.querySelector('input')!.value).toBe('')
+      type(root, 'bus')
+      chips(root)[2]!.click()
+      await new Promise((resolve) => setTimeout(resolve, 350))
+      expect(window.location.search).toBe('?q=park&category=tourism')
+    })
+
+    it('with url-prefix writes the text and the category, and keeps the other parameters', async () => {
+      window.history.replaceState(null, '', '/?utm_source=mail#top')
+      const { root } = await mount({ 'url-prefix': 's.' })
+      type(root, 'bus')
+      chips(root)[1]!.click()
+      await vi.waitFor(() =>
+        expect(window.location.search).toBe(
+          '?utm_source=mail&s.q=bus&s.category=tourism',
+        ),
+      )
+      expect(window.location.hash).toBe('#top')
+    })
+
+    it('with url-prefix starts from the address and follows Back', async () => {
+      window.history.replaceState(null, '', '/?s.q=park&s.category=mobility')
+      const { root } = await mount({ 'url-prefix': 's.' })
+      expect(root.querySelector('input')!.value).toBe('park')
+      expect(chips(root)[0]!.getAttribute('aria-pressed')).toBe('true')
+      window.history.replaceState(null, '', '/?s.q=trails&s.category=tourism')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      await vi.waitFor(() =>
+        expect(root.querySelector('input')!.value).toBe('trails'),
+      )
+      expect(chips(root)[1]!.getAttribute('aria-pressed')).toBe('true')
+      expect(chips(root)[0]!.getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('stops the input at the length the address holds, and writes no longer text', async () => {
+      const { root } = await mount({ 'url-prefix': 's.' })
+      expect(root.querySelector('input')!.maxLength).toBe(200)
+      type(root, 'x'.repeat(201))
+      await new Promise((resolve) => setTimeout(resolve, 350))
+      expect(window.location.search).toBe('')
+      expect(root.querySelector('input')!.value).toHaveLength(201)
+    })
+
+    it('with url-prefix says when the address would grow too long', async () => {
+      const { root } = await mount({ 'url-prefix': 's.' })
+      window.history.replaceState(null, '', `/${'p'.repeat(8100)}`)
+      type(root, 'y'.repeat(200))
+      await vi.waitFor(() =>
+        expect(root.querySelector('.note')?.textContent).toContain('too long'),
+      )
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(root.querySelector('input')!.value).toBe('y'.repeat(200))
+    })
   })
 })

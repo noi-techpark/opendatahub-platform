@@ -131,7 +131,8 @@
     "revokedBody": "{title} benötigt die Rolle {role}. Ihr Zugriff wurde nach dem Hinzufügen geändert; das Widget behält seinen Platz, zeigt aber keine Daten.",
     "requestAccess": "Zugriff anfordern",
     "requestSubject": "Zugriff auf das Widget {title}",
-    "unavailable": "Diese Karte ist in dieser Umgebung nicht verfügbar. Sie bleibt mit ihren Optionen auf Ihrem Dashboard, bis Sie sie entfernen."
+    "unavailable": "Diese Karte ist in dieser Umgebung nicht verfügbar. Sie bleibt mit ihren Optionen auf Ihrem Dashboard, bis Sie sie entfernen.",
+    "urlOverflow": "Die Adresse würde zu lang zum Teilen und folgt dieser Karte deshalb nicht mehr. Schalten Sie einen Datensatz aus, um die Ansicht wieder teilen zu können."
   },
   "widgets": {
     "tools": {

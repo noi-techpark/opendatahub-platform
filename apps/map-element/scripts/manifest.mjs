@@ -9,7 +9,7 @@ const schema = JSON.parse(readFileSync(`${root}src/schema.json`, 'utf8'))
 const check = process.argv.includes('--check')
 
 // Set by the host that embeds the element, not by someone configuring it in the store.
-const embedderOnly = new Set(['styleUrl', 'area'])
+const embedderOnly = new Set(['styleUrl', 'area', 'selected', 'query'])
 
 const fallback = { string: '', number: 0, array: '', boolean: false }
 

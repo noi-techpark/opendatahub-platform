@@ -343,9 +343,13 @@ speaks the language of its `lang` attribute or of the page. It sends the visitor
 (`detail.url`). The website copies the file into its own assets, so no CORS or image is involved. A page with a
 Content-Security-Policy on `style-src` names its nonce in `<meta name="csp-nonce" content="…">`
 before the module loads, and the element's styles carry it. The language follows `lang` when it
-changes, and a suggestion link goes through the same event as the search.
+changes, and a suggestion link goes through the same event as the search. Its state is the registry's `q` and
+`category` (docs/url-state.md of the design system): the element tells the page with `odh-search-state`
+(`detail: { q, category }`) and takes `q` and `category` as attributes, which is how a page with a router mirrors it into
+its own address. A page without a router sets `url-prefix` (for example `s.`), and the element then keeps both in the
+address as `s.q` and `s.category`, reads them back on a reload and follows Back; without the attribute it writes nothing.
 
-**`@opendatahub/map-element`.** The element `<odh-map-view>` (version 1.0.0), a Vue `defineCustomElement` over the
+**`@opendatahub/map-element`.** The element `<odh-map-view>` (version 1.1.0), a Vue `defineCustomElement` over the
 design system's `MapView`, built to one ES module with no imports (`pnpm --filter @opendatahub/map-element build`,
 then `dist/odh-map-view.js` and `dist/demo.html`). It is published to the webcomponent store as a hidden
 widget (`wcs-manifest.json`, written from `src/schema.json` by the build) and the console loads it by the exact
@@ -363,7 +367,16 @@ while the tab is hidden, with a backoff after a failure (20, 40, 80 s, at most 5
 interval counted as a failure and a 3 MB cap (catalog ADR 0019); a base map that cannot be loaded is replaced by an
 empty one, so the layers are still drawn, and the page is told with an `odh-widget-error` (`code: 'base-map'`). The helper is
 `createLivePoller` in `@opendatahub/catalog-ui`. Events (composed): `odh-widget-ready`, `-error`, `-change`, `-navigate`
-(cancelable, for the links of the details), `odh-map-select` and `odh-map-state`. CSP of a host: `script-src` the file's whole address,
+(cancelable, for the links of the details), `odh-map-select` and `odh-map-state`. The state of the map is the registry's `layers`, `map` and `sel`, and `q` for the
+rail's search. `odh-map-state` carries the design system's state of the map (`center`, `zoom`, `bounds`, `selected`,
+`layers`, the ids the map draws) and `active`, the ids switched on in the rail, and `query`; `odh-widget-ready` carries the
+map's start view (`center`, `zoom`) and `odh-widget-error` the map's error `code`. A page without a router sets `url-prefix` (for example `m.`, read once when the element starts) and the
+element keeps the four in the address (`m.layers`, `m.map`, `m.sel`, `m.q`), reads them back on a reload and follows Back;
+without the attribute it writes nothing. A page with a router sets no prefix and mirrors the events through its own
+`useUrlState` (`mapUrlState`, with `onError` fed from `odh-widget-error`), giving the address back through the options
+`layers`, `selected`, `query` and `lng`, `lat`, `zoom` (at start) and `element.flyTo({ center, zoom })` (when the view
+changes): the console does this, per widget, under the prefix of the widget's id (`<widget id>.layers`, `.map`, `.sel`,
+`.q`). CSP of a host: `script-src` the file's whole address,
 `worker-src blob:`, `connect-src` the catalog, its tile origin and the live feed hosts, `img-src` `blob:` and the hosts of
 the tool icons.
 

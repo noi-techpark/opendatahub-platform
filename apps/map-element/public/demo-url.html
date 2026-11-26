@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>odh-map-view demo with its state in the address</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 72rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      odh-map-view {
+        display: block;
+        height: 560px;
+        border: 1px solid #ccc;
+      }
+    </style>
+    <script type="module" src="./odh-map-view.js"></script>
+  </head>
+  <body>
+    <h1>The map with its state in the address</h1>
+    <p>
+      This page has no router, so the element keeps its layers, view, selected
+      place and search in the address itself: <code>url-prefix="m."</code> makes
+      the parameters <code>m.layers</code>, <code>m.map</code>,
+      <code>m.sel</code> and <code>m.q</code>. A page with a router leaves the
+      attribute out and follows the <code>odh-map-state</code> events instead.
+    </p>
+    <odh-map-view
+      id="linked"
+      url-prefix="m."
+      title="Public transport"
+      api-base="http://catalog.localhost:8800/v1"
+      catalog-site="http://discovery.localhost:8800"
+      layers='["sta-public-transport"]'
+    ></odh-map-view>
+  </body>
+</html>
