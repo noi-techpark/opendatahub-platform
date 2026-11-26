@@ -10,11 +10,25 @@ vi.mock('../components/map/map-view.ts', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     MapView: defineComponent({
-      props: { tiles: { type: Array, default: () => [] } },
+      props: {
+        layers: { type: Array, default: () => [] },
+        selected: { type: String, default: undefined },
+        center: { type: Array, default: undefined },
+        zoom: { type: Number, default: undefined },
+      },
+      emits: ['state', 'ready', 'update:visible', 'update:selected'],
       render() {
         return h(
           'div',
-          { 'data-test': 'map', 'data-tiles': JSON.stringify(this.tiles) },
+          {
+            'data-test': 'map',
+            'data-layers': JSON.stringify(this.layers),
+            'data-selected': this.selected ?? '',
+            'data-view': JSON.stringify([
+              this.center ?? null,
+              this.zoom ?? null,
+            ]),
+          },
           'map',
         )
       },
@@ -221,6 +235,43 @@ describe('DistributionView redirect', () => {
   })
 })
 
+describe('DistributionView schema filter in the URL', () => {
+  const two = {
+    ...schema,
+    fields: [
+      { ...schema.fields[0], path: 'scode' },
+      { ...schema.fields[0], path: 'sname' },
+    ],
+  }
+  const path = '/distributions/parking.inventory/schema'
+  const rowsOf = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('tbody th, tbody td').map((cell) => cell.text())
+
+  it('opens the filter of the link', async () => {
+    const { wrapper } = await open(`${path}?q=sname`, {
+      schema: () => ok(two),
+    })
+    const input = wrapper.get('input[type="text"], input[type="search"]')
+    expect((input.element as HTMLInputElement).value).toBe('sname')
+    expect(wrapper.text()).toContain('sname')
+    expect(wrapper.text()).not.toContain('scode')
+  })
+
+  it('writes what is typed into the URL after a pause and replaces the entry', async () => {
+    const { wrapper, router } = await open(path, { schema: () => ok(two) })
+    const length = window.history.length
+    await wrapper
+      .get('input[type="text"], input[type="search"]')
+      .setValue('scode')
+    expect(wrapper.text()).not.toContain('sname')
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query.q).toBe('scode'),
+    )
+    expect(window.history.length).toBe(length)
+    expect(rowsOf(wrapper).length).toBeGreaterThan(0)
+  })
+})
+
 describe('DistributionView overview', () => {
   const extent = [11.1, 46.4, 11.6, 46.7]
 
@@ -286,18 +337,33 @@ describe('DistributionView map', () => {
     await vi.waitFor(() =>
       expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
     )
-    const tiles = JSON.parse(
-      wrapper.get('[data-test="map"]').attributes('data-tiles')!,
+    const layers = JSON.parse(
+      wrapper.get('[data-test="map"]').attributes('data-layers')!,
     )
-    expect(tiles).toEqual([
-      {
+    expect(layers).toHaveLength(1)
+    expect(layers[0]).toMatchObject({
+      id: 'parking.inventory',
+      source: {
+        type: 'tiles',
         url: preview.tiles,
         layers: ['stations'],
         minzoom: 8,
         maxzoom: 18,
-        kind: 'parking.inventory',
       },
-    ])
+    })
+  })
+
+  it('opens the record and the view of the link', async () => {
+    const { wrapper } = await open(
+      '/distributions/parking.inventory/map?map=14/46.5/11.35&sel=parking.inventory:12',
+      { distribution: tiled },
+    )
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+    )
+    const map = wrapper.get('[data-test="map"]')
+    expect(map.attributes('data-selected')).toBe('parking.inventory:12')
+    expect(map.attributes('data-view')).toBe('[[11.35,46.5],14]')
   })
 
   it('has no map tab without tiles, and sends its path to the overview', async () => {

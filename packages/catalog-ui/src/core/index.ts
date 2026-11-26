@@ -53,20 +53,18 @@ export {
   usesWildcards,
   type SchemaRow,
 } from './schema.ts'
-export { parseShape, shapeBounds } from './search/shape.ts'
+export { searchQuerySerializer } from './search/query.ts'
+export { shapeBounds } from './search/shape.ts'
 export {
   activeFilterCount,
   effectiveSort,
   emptySearch,
   facetKeys,
-  parseSearch,
+  isCoverageDate,
   temporalInterval,
   toFacetsRequest,
-  toQuery,
   toRequest,
   type FacetKey,
-  type QueryInput,
-  type QueryOutput,
   type SearchState,
 } from './search/state.ts'
 export {

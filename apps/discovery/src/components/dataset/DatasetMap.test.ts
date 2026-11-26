@@ -7,7 +7,11 @@ vi.mock('../map/map-view.ts', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     MapView: defineComponent({
-      props: { tiles: { type: Array, default: () => [] } },
+      props: {
+        layers: { type: Array, default: () => [] },
+        visible: { type: Array, default: undefined },
+      },
+      emits: ['state', 'ready', 'update:visible', 'update:selected'],
       render() {
         return h('div', { 'data-test': 'map' })
       },
@@ -115,5 +119,45 @@ describe('DatasetMap', () => {
     )
     expect(labels(wrapper)).toEqual(['Title aStatic'])
     expect(wrapper.find('[data-test="map"]').exists()).toBe(true)
+  })
+
+  it('leaves the rail alone while a distribution has still to answer, then takes a change', async () => {
+    let release: () => void = () => {}
+    const slow = new Promise((resolve) => {
+      release = () => resolve(answer('b')())
+    })
+    const answers: Record<string, Answer> = { a: answer('a'), b: () => slow }
+    const client = fakeCatalog({
+      '/v1/distributions/{id}': (init) =>
+        answers[
+          (init as { params: { path: { id: string } } }).params.path.id
+        ]!(),
+    })
+    const { plugins, router } = appPlugins(client)
+    await router.push('/datasets/d/map')
+    const wrapper = mount(DatasetMap, {
+      props: { dataset: dataset(['a', 'b']), title: 'D' },
+      global: { plugins },
+    })
+    await flushPromises()
+    expect(
+      wrapper.get('fieldset').element.closest('[aria-busy="true"]'),
+    ).not.toBeNull()
+    const box = () => wrapper.findAll('input[type="checkbox"]')[0]!
+    await box().setValue(false)
+    await flushPromises()
+    expect(router.currentRoute.value.query.layers).toBeUndefined()
+    expect(wrapper.get('fieldset').element.inert).toBe(true)
+
+    release()
+    await flushPromises()
+    expect(wrapper.find('[aria-busy="true"]').exists()).toBe(false)
+    expect(wrapper.get('fieldset').element.inert).toBe(false)
+    const after = wrapper.findAll('input[type="checkbox"]')[0]!
+    await after.setValue(true)
+    await after.setValue(false)
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query.layers).toBe('b'),
+    )
   })
 })

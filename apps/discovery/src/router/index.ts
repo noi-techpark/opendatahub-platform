@@ -1,3 +1,4 @@
+import { isQueryOnlyChange, urlQuery } from '@odh/design-system/url-state'
 import { NotFoundPage } from '@opendatahub/ui-shell'
 import { createRouter, createWebHistory } from 'vue-router'
 import CallbackView from '../views/CallbackView.vue'
@@ -10,10 +11,11 @@ import HomeView from '../views/HomeView.vue'
 export function createAppRouter(history = createWebHistory()) {
   return createRouter({
     history,
+    ...urlQuery,
     scrollBehavior: (to, from, saved) => {
       if (saved) return saved
-      if (to.path === from.path) return false
-      return { top: 0 }
+      if (isQueryOnlyChange(to, from)) return false
+      return to.hash ? { el: to.hash } : { top: 0 }
     },
     routes: [
       { path: '/', component: HomeView },

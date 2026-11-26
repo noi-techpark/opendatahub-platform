@@ -116,11 +116,12 @@
       "deprecated": "No longer maintained; archived 12 months after the announcement"
     },
     "coverage": {
-      "from": "From year",
-      "to": "To year",
+      "from": "From (year, year-month or date)",
+      "to": "To (year, year-month or date)",
       "fromPlaceholder": "From 2015",
-      "toPlaceholder": "To 2026",
-      "invalid": "The first year must not be after the last."
+      "toPlaceholder": "To 2026-06",
+      "invalid": "The first date must not be after the last.",
+      "notADate": "Enter a year (2020), a month (2020-03) or a date (2020-03-15) that exists."
     },
     "geospatial": {
       "label": "Has a geographic extent",
@@ -133,7 +134,8 @@
       "lifecycle": "Lifecycle: {value}",
       "geospatial": "Geospatial: {value}",
       "coverage": "Time coverage: {range}",
-      "area": "Area: {bounds}"
+      "area": "Area: {bounds}",
+      "bbox": "Bounding box: {bounds}"
     },
     "area": {
       "title": "Filter by area",
@@ -206,7 +208,6 @@
     "railTitle": "Distributions on the map",
     "showAll": "Show all",
     "hideAll": "Hide all",
-    "zoomNote": "Zoom in to see the data.",
     "nothingOn": "Turn on a distribution to see it on the map.",
     "loading": "Loading the maps of the distributions…",
     "loadingMore": "Loading more distributions…",
@@ -228,7 +229,12 @@
       "back": "Back to the list",
       "showMore": "Show more",
       "clusterPartial": "This list shows only some of the places. Zoom in to see them all.",
-      "chosen": "{label} selected"
+      "chosen": "{label} selected",
+      "inClusters": "and {count} more in clusters: zoom in",
+      "zoomTo": "Zoom in to see {layer}",
+      "perLayer": "Places per layer",
+      "showPlaces": "Show {count} places",
+      "zoomed": "Zoomed to {count} places"
     },
     "controls": {
       "zoomIn": "Zoom in",
@@ -474,5 +480,8 @@
     "submit": "Search",
     "categories": "Browse by category",
     "suggestions": "Popular searches"
+  },
+  "url": {
+    "overflow": "This view is too detailed to share as a link. Remove some filters, layers or areas to get a link that opens it again."
   }
 }

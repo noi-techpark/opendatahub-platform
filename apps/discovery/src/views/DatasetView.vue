@@ -18,6 +18,7 @@ import {
   type MetadataSection,
   type TabNavItem,
 } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { natureValues } from '@opendatahub/api'
 import {
   accessOf,
@@ -31,11 +32,12 @@ import {
   sortDistributions,
   toolsFor,
   validBbox,
+  type Nature,
 } from '@opendatahub/catalog-ui'
 import { useDataset, useTools } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { pinLink } from '@opendatahub/pin'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import DistributionsTable from '../components/dataset/DistributionsTable.vue'
@@ -45,6 +47,7 @@ import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
+import { datasetUrl } from './dataset.url.ts'
 
 const { t } = useMessages()
 const { lang, date, coverage } = useContentLanguage()
@@ -99,9 +102,11 @@ const accessRequest = computed(() => {
 const distributions = computed(() =>
   sortDistributions(item.value?.distributions ?? [], lang.value),
 )
-const type = ref('all')
-watch(id, () => {
-  type.value = 'all'
+const url = useUrlState(datasetUrl, { router })
+const type = computed({
+  get: () => url.state.value.nature ?? 'all',
+  set: (value) =>
+    url.set({ nature: value === 'all' ? undefined : (value as Nature) }),
 })
 const typeOptions = computed(() => [
   { value: 'all', label: t('discovery.dataset.allTypes') },

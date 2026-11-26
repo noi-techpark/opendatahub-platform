@@ -116,11 +116,12 @@
       "deprecated": "Nicht mehr gepflegt; 12 Monate nach der Ankündigung archiviert"
     },
     "coverage": {
-      "from": "Ab Jahr",
-      "to": "Bis Jahr",
+      "from": "Ab (Jahr, Jahr-Monat oder Datum)",
+      "to": "Bis (Jahr, Jahr-Monat oder Datum)",
       "fromPlaceholder": "Ab 2015",
-      "toPlaceholder": "Bis 2026",
-      "invalid": "Das erste Jahr darf nicht nach dem letzten liegen."
+      "toPlaceholder": "Bis 2026-06",
+      "invalid": "Das erste Datum darf nicht nach dem letzten liegen.",
+      "notADate": "Geben Sie ein Jahr (2020), einen Monat (2020-03) oder ein Datum (2020-03-15) ein, das es gibt."
     },
     "geospatial": {
       "label": "Hat eine geografische Ausdehnung",
@@ -133,7 +134,8 @@
       "lifecycle": "Lebenszyklus: {value}",
       "geospatial": "Georeferenziert: {value}",
       "coverage": "Zeitliche Abdeckung: {range}",
-      "area": "Gebiet: {bounds}"
+      "area": "Gebiet: {bounds}",
+      "bbox": "Rahmen: {bounds}"
     },
     "area": {
       "title": "Nach Gebiet filtern",
@@ -206,7 +208,6 @@
     "railTitle": "Distributionen auf der Karte",
     "showAll": "Alle anzeigen",
     "hideAll": "Alle ausblenden",
-    "zoomNote": "Zoomen Sie hinein, um die Daten zu sehen.",
     "nothingOn": "Schalten Sie eine Distribution ein, um sie auf der Karte zu sehen.",
     "loading": "Die Karten der Distributionen werden geladen…",
     "loadingMore": "Weitere Distributionen werden geladen…",
@@ -228,7 +229,12 @@
       "back": "Zurück zur Liste",
       "showMore": "Mehr anzeigen",
       "clusterPartial": "Diese Liste zeigt nur einige der Orte. Zoomen Sie hinein, um alle zu sehen.",
-      "chosen": "{label} ausgewählt"
+      "chosen": "{label} ausgewählt",
+      "inClusters": "und {count} weitere in Gruppen: Zoomen Sie hinein",
+      "zoomTo": "Zoomen Sie hinein, um {layer} zu sehen",
+      "perLayer": "Orte pro Ebene",
+      "showPlaces": "{count} Orte anzeigen",
+      "zoomed": "Auf {count} Orte gezoomt"
     },
     "controls": {
       "zoomIn": "Hineinzoomen",
@@ -474,5 +480,8 @@
     "submit": "Suchen",
     "categories": "Nach Kategorie durchsuchen",
     "suggestions": "Beliebte Suchen"
+  },
+  "url": {
+    "overflow": "Diese Ansicht ist zu detailliert, um sie als Link zu teilen. Entfernen Sie einige Filter, Ebenen oder Bereiche, damit ein Link sie wieder öffnet."
   }
 }

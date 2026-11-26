@@ -189,11 +189,11 @@ test.describe('discovery on the local ecosystem', () => {
     page,
   }) => {
     await page.goto('/datasets')
-    await page.getByLabel('From year').fill('2022')
-    await page.getByLabel('To year').fill('2019')
-    await page.getByLabel('To year').blur()
+    await page.getByLabel('From (year, year-month or date)').fill('2022')
+    await page.getByLabel('To (year, year-month or date)').fill('2019')
+    await page.getByLabel('To (year, year-month or date)').blur()
     await expect(
-      page.getByText('The first year must not be after the last.'),
+      page.getByText('The first date must not be after the last.'),
     ).toBeVisible()
     await expect(page).not.toHaveURL(/to=2019/)
   })

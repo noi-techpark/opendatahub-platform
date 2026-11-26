@@ -1,17 +1,10 @@
-import {
-  categoryValues,
-  datasetLifecycleValues,
-  natureValues,
-  searchSortValues,
-  standardNameValues,
-} from '@opendatahub/api'
 import type {
   FacetsRequest,
   Language,
   SearchRequest,
   SearchSort,
 } from '../types.ts'
-import { parseShape } from './shape.ts'
+import type { BBox } from '../geo.ts'
 
 export const facetKeys = [
   'category',
@@ -29,94 +22,15 @@ export interface SearchState {
   /** `false` is open data only, `true` includes datasets with a closed provider. */
   closed?: boolean
   geospatial?: boolean
-  /** Four-digit years of the time coverage. */
+  /** ISO 8601 dates of the time coverage, as precise as the link gave them (`2020`, `2020-03`, `2020-03-15`); empty is open. */
   from: string
   to: string
   /** The drawn area as WKT, already within the API's limits; the design system's shape module makes it. */
   shape?: string
+  bbox?: BBox
   sort?: SearchSort
   /** The page of results, from 1; it is the `pagenumber` of the list request, not of the filters. */
   page: number
-}
-
-/** The shape of a vue-router `LocationQuery`, without depending on the router. */
-export type QueryInput = Record<
-  string,
-  string | null | undefined | (string | null)[]
->
-
-export type QueryOutput = Record<string, string | string[]>
-
-const allowed: Record<FacetKey, readonly string[] | undefined> = {
-  category: categoryValues,
-  standard: standardNameValues,
-  nature: natureValues,
-  lifecycle: datasetLifecycleValues,
-  license: undefined,
-}
-
-const yearPattern = /^\d{4}$/
-const pagePattern = /^[1-9]\d{0,3}$/
-
-function list(value: QueryInput[string]): string[] {
-  if (value === undefined || value === null) return []
-  const values = Array.isArray(value) ? value : [value]
-  return values.filter((item): item is string => Boolean(item))
-}
-
-function single(value: QueryInput[string]) {
-  return list(value)[0] ?? ''
-}
-
-function flag(value: string): boolean | undefined {
-  if (value === 'true') return true
-  if (value === 'false') return false
-  return undefined
-}
-
-function facetValues(key: FacetKey, query: QueryInput) {
-  const values = [...new Set(list(query[key]))]
-  const known = allowed[key]
-  return known ? values.filter((value) => known.includes(value)) : values
-}
-
-export function parseSearch(query: QueryInput): SearchState {
-  const facets = Object.fromEntries(
-    facetKeys.map((key) => [key, facetValues(key, query)]),
-  ) as Record<FacetKey, string[]>
-  const from = single(query.from)
-  const to = single(query.to)
-  const sort = single(query.sort) as SearchSort
-  const page = single(query.page)
-  return {
-    q: single(query.q).trim(),
-    facets,
-    closed: flag(single(query.closed)),
-    geospatial: flag(single(query.geospatial)),
-    from: yearPattern.test(from) ? from : '',
-    to: yearPattern.test(to) ? to : '',
-    shape: parseShape(single(query.shape)),
-    sort: searchSortValues.includes(sort) ? sort : undefined,
-    page: pagePattern.test(page) ? Number(page) : 1,
-  }
-}
-
-export function toQuery(state: SearchState): QueryOutput {
-  const query: QueryOutput = {}
-  if (state.q) query.q = state.q
-  for (const key of facetKeys) {
-    if (state.facets[key].length) query[key] = [...state.facets[key]]
-  }
-  if (state.closed !== undefined) query.closed = String(state.closed)
-  if (state.geospatial !== undefined) {
-    query.geospatial = String(state.geospatial)
-  }
-  if (state.from) query.from = state.from
-  if (state.to) query.to = state.to
-  if (state.shape) query.shape = state.shape
-  if (state.sort) query.sort = state.sort
-  if (state.page > 1) query.page = String(state.page)
-  return query
 }
 
 /** The order the page shows: relevance only means something with a text or a drawn area. */
@@ -126,9 +40,42 @@ export function effectiveSort(state: SearchState): SearchSort {
   return state.sort ?? (ranked ? 'relevance' : 'title')
 }
 
+const coveragePattern = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/
+
+/** Whether `text` is an ISO 8601 calendar date of year, month or day precision. */
+export function isCoverageDate(text: string): boolean {
+  const found = coveragePattern.exec(text)
+  if (!found) return false
+  const [, year, month, day] = found
+  if (month === undefined) return true
+  const m = Number(month)
+  if (m < 1 || m > 12) return false
+  return (
+    day === undefined ||
+    (Number(day) >= 1 && Number(day) <= daysIn(Number(year), m))
+  )
+}
+
+function daysIn(year: number, month: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+
+/** The first day a coverage date names: `2020` is 2020-01-01. */
+function startOf(date: string) {
+  const [year = '', month = '01', day = '01'] = date.split('-')
+  return `${year}-${month}-${day}`
+}
+
+/** The last day a coverage date names: `2020` is 2020-12-31. */
+function endOf(date: string) {
+  const [year = '', month = '12', day] = date.split('-')
+  const last = String(daysIn(Number(year), Number(month))).padStart(2, '0')
+  return `${year}-${month}-${day ?? last}`
+}
+
 export function temporalInterval(from: string, to: string) {
   if (!from && !to) return undefined
-  return `${from ? `${from}-01-01` : '..'}/${to ? `${to}-12-31` : '..'}`
+  return `${from ? startOf(from) : '..'}/${to ? endOf(to) : '..'}`
 }
 
 export function toRequest(state: SearchState, lang: Language): SearchRequest {
@@ -152,6 +99,7 @@ export function toRequest(state: SearchState, lang: Language): SearchRequest {
   const temporal = temporalInterval(state.from, state.to)
   if (temporal) request.temporal = temporal
   if (state.shape) request.shape = state.shape
+  if (state.bbox) request.bbox = state.bbox
   return request
 }
 
@@ -173,10 +121,23 @@ export function activeFilterCount(state: SearchState) {
     (state.closed === undefined ? 0 : 1) +
     (state.geospatial === undefined ? 0 : 1) +
     (state.from || state.to ? 1 : 0) +
-    (state.shape ? 1 : 0)
+    (state.shape ? 1 : 0) +
+    (state.bbox ? 1 : 0)
   )
 }
 
 export function emptySearch(): SearchState {
-  return parseSearch({})
+  return {
+    q: '',
+    facets: {
+      category: [],
+      standard: [],
+      nature: [],
+      lifecycle: [],
+      license: [],
+    },
+    from: '',
+    to: '',
+    page: 1,
+  }
 }

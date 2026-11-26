@@ -1,9 +1,9 @@
-import { useSearchState } from '@opendatahub/catalog-ui/vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { appPlugins, fakeCatalog } from '../../test/support.ts'
 import { useActiveFilters } from './use-active-filters.ts'
+import { useSearchState } from './use-search-state.ts'
 
 async function setup(path: string) {
   const { plugins, router } = appPlugins(fakeCatalog({}))
@@ -58,12 +58,28 @@ describe('useActiveFilters', () => {
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({
       q: 'x',
-      category: ['tourism'],
+      category: 'tourism',
     })
   })
 
   it('shows no chip for the text of the search or the order', async () => {
     const { filters } = await setup('/datasets?q=bike&sort=modified')
     expect(filters.chips.value).toEqual([])
+  })
+
+  it('gives a box its own chip beside the area, and takes either off alone', async () => {
+    const shape =
+      'POLYGON ((11.2 46.4, 11.6 46.4, 11.6 46.6, 11.2 46.6, 11.2 46.4))'
+    const { filters, router } = await setup(
+      `/datasets?shape=${encodeURIComponent(shape)}&bbox=10,45,12,47`,
+    )
+    expect(filters.chips.value).toEqual([
+      { id: 'area', label: 'Area: 11.20, 46.40, 11.60, 46.60' },
+      { id: 'bbox', label: 'Bounding box: 10.00, 45.00, 12.00, 47.00' },
+    ])
+    await filters.remove('bbox')
+    await flushPromises()
+    expect(router.currentRoute.value.query.bbox).toBeUndefined()
+    expect(router.currentRoute.value.query.shape).toBeDefined()
   })
 })

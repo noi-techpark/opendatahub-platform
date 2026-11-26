@@ -1,11 +1,14 @@
 import type { ActiveFilter } from '@odh/design-system'
 import { facetKeys, shapeBounds, type FacetKey } from '@opendatahub/catalog-ui'
-import type { useSearchState } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useLabels } from './use-labels.ts'
+import type { useSearchState } from './use-search-state.ts'
 
 type Search = ReturnType<typeof useSearchState>
+
+const edges = (bounds: number[]) =>
+  bounds.map((edge) => edge.toFixed(2)).join(', ')
 
 /** The chips under the search box, one per active filter, and the way to take each one off. */
 export function useActiveFilters(search: Search) {
@@ -54,12 +57,18 @@ export function useActiveFilters(search: Search) {
         }),
       })
     }
-    const bounds = state.value.shape && shapeBounds(state.value.shape)
-    if (bounds) {
+    const shape = state.value.shape && shapeBounds(state.value.shape)
+    if (shape) {
       list.push({
         id: 'area',
-        label: t('discovery.search.chips.area', {
-          bounds: bounds.map((edge) => edge.toFixed(2)).join(', '),
+        label: t('discovery.search.chips.area', { bounds: edges(shape) }),
+      })
+    }
+    if (state.value.bbox) {
+      list.push({
+        id: 'bbox',
+        label: t('discovery.search.chips.bbox', {
+          bounds: edges(state.value.bbox),
         }),
       })
     }
@@ -76,6 +85,7 @@ export function useActiveFilters(search: Search) {
     if (kind === 'geospatial') return search.setGeospatial(undefined)
     if (kind === 'coverage') return search.setCoverage('', '')
     if (kind === 'area') return search.setShape(undefined)
+    if (kind === 'bbox') return search.setBbox(undefined)
   }
 
   return { chips, remove }

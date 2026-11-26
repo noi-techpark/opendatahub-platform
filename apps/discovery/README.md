@@ -31,3 +31,23 @@ catalog's own origin (already allowed for the API) and is also named in `OPENDAT
 (`deploy/chart/discovery/*.yaml`, `deploy/local/docker-compose.yml`). A catalog that serves tiles
 from another host needs that host added there. The coverage panel of both pages draws the extent and keeps
 the coordinates behind "Show coordinates"; it is left out when there is no extent.
+
+## URL state
+
+Every view keeps its state in the URL, so a link opens the same view: the path names the resource and
+the tab (`/datasets/:id`, `/datasets/:id/map`, `/distributions/:id/schema`), the query holds the rest.
+The schemas sit next to the routes in `src/views/*.url.ts` and use `@odh/design-system/url-state`
+(names, codecs and the registry: `opendatahub-design/docs/url-state.md`).
+
+| View                                                         | Parameters                                                                                                                                            |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/datasets` (`search.url.ts`)                                | `q`, `category`, `standard`, `nature`, `lifecycle`, `license` (repeated), `closed`, `geospatial`, `from`, `to`, `sort`, `page`, `shape` (WKT), `bbox` |
+| `/datasets/:id` (`dataset.url.ts`)                           | `nature`, the data type the table of distributions is narrowed to                                                                                     |
+| `/distributions/:id` and `/schema` (`distribution.url.ts`)   | `q`, the words that narrow the time series or the schema fields                                                                                       |
+| `/datasets/:id/map`, `/distributions/:id/map` (`map.url.ts`) | `layers`, `map` (`zoom/lat/lon`), `sel` (`layer:id`)                                                                                                  |
+
+A submitted search, a facet, a sort, a page and a chosen record push a history entry; typing in a
+filter box and moving the map replace it. Defaults are left out, invalid values are dropped, other
+parameters and the `#fragment` are kept, and a view whose link would pass 8 KB is not written and
+says so. Open or closed disclosures, the "show all" of a table and the dialogs that ask (the area
+filter) are not state. Links of earlier versions of the parameters are not read.
