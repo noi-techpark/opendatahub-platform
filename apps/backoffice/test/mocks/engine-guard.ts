@@ -81,13 +81,3 @@ export function actorOf(request: Request) {
   if (token.split('.').length !== 3) return 'alice'
   return String(decodeClaims(token).preferred_username ?? 'alice')
 }
-
-export function paged<T>(items: T[], cursor: string | null, limit: number) {
-  const start = cursor ? Number(atob(cursor)) : 0
-  const slice = items.slice(start, start + limit)
-  const next = start + limit
-  return {
-    items: slice,
-    ...(next < items.length ? { nextCursor: btoa(String(next)) } : {}),
-  }
-}

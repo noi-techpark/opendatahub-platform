@@ -1,13 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import { orchestratorExamples } from './contract-examples.ts'
-import {
-  actorOf,
-  guard,
-  holds,
-  paged,
-  problem,
-  typedProblem,
-} from './engine-guard.ts'
+import { actorOf, guard, holds, problem, typedProblem } from './engine-guard.ts'
 import {
   checkFlowDraft,
   holdingPauses,
@@ -18,6 +11,7 @@ import {
 } from './engine-setup.ts'
 import { loadFlow } from '../../src/flowdoc/index.ts'
 import { mockStepTypes } from './step-types.ts'
+import { numberedResponse } from './paging.ts'
 import { catalogClientId, type Role } from '../../src/access/roles.ts'
 import type {
   FlowRun,
@@ -1341,6 +1335,7 @@ export const engineHandlers: HttpHandler[] = [
     const dataset = url.searchParams.get('datasetId')
     const dismissedFilter = url.searchParams.get('dismissed')
     const trigger = url.searchParams.get('trigger')
+    const queuedAfter = url.searchParams.get('queuedAfter')
     const items = state
       .map((item) => item.run)
       .filter((run) => !hiddenFlows.includes(run.flow) || flow === run.flow)
@@ -1353,16 +1348,12 @@ export const engineHandlers: HttpHandler[] = [
           (!flow || run.flow === flow) &&
           (!distribution || run.distributionId === distribution) &&
           (!dataset || run.datasetId === dataset) &&
+          (queuedAfter === null ||
+            Date.parse(run.queuedAt) >= Date.parse(queuedAfter)) &&
           (dismissedFilter === null ||
             run.dismissed === (dismissedFilter === 'true')),
       )
-    return HttpResponse.json(
-      paged(
-        items,
-        url.searchParams.get('cursor'),
-        Number(url.searchParams.get('limit') ?? 50),
-      ),
-    )
+    return numberedResponse(items, url)
   }),
   http.post('*/orchestrator/flow-runs', async ({ request }) => {
     const denied = guard(request, 'pipeline-operator')

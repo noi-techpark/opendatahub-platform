@@ -176,7 +176,6 @@ const scripts = computed(() =>
             :against="url.state.value.against"
             :page="url.state.value.page"
             @update:page="url.set({ page: $event })"
-            @clamp="url.set({ page: $event }, { history: 'replace' })"
             @show="
               (number, panel) =>
                 url.set({

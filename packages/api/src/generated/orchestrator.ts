@@ -679,7 +679,7 @@ export interface paths {
         };
         /**
          * List flow runs
-         * @description Lists flow runs newest first, filtered by target, flow, status, trigger and dismissal. Each run carries its trace id and the summary of its steps. Requires role `pipeline-viewer`.
+         * @description Lists flow runs newest first (by `queuedAt`, then id), filtered by target, flow, status, trigger, dismissal and queue time. Each run carries its trace id and the summary of its steps. Pages by `pagenumber` and `pagesize`; a run that arrives between two page requests moves the following runs one place down, so a client that walks the pages can see a run twice, or miss one when runs leave the list meanwhile (a status change, a dismissal, the retention purge). `queuedAfter` bounds the window the pages and the total cover. `limit` and `cursor` are answered with 400. Requires role `pipeline-viewer`.
          */
         get: operations["listFlowRuns"];
         put?: never;
@@ -3483,10 +3483,26 @@ export interface components {
              */
             items: components["schemas"]["FlowRun"][];
             /**
-             * @description Cursor of the next page; absent on the last page.
-             * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+             * Format: int64
+             * @description Number of runs over every page that match the filters.
+             * @example 1
              */
-            nextCursor?: string;
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` items that `total` makes; 0 when there are none.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
         };
         /** @description A manual run; the target must match the flow's `target`. */
         FlowRunRequest: {
@@ -7278,15 +7294,20 @@ export interface operations {
                  */
                 dismissed?: boolean;
                 /**
-                 * @description Maximum number of items in one page.
-                 * @example 50
+                 * @description Only runs queued at or after this time (inclusive), RFC 3339 UTC. The count and the pages cover the same window, so `total` is exact for it.
+                 * @example 2026-11-22T00:00:00Z
                  */
-                limit?: components["parameters"]["Limit"];
+                queuedAfter?: string;
                 /**
-                 * @description Opaque cursor from the previous page's `nextCursor`; only valid with the same filters.
-                 * @example eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
                  */
-                cursor?: components["parameters"]["Cursor"];
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
+                 * @example 20
+                 */
+                pagesize?: components["parameters"]["PageSize"];
             };
             header?: never;
             path?: never;
@@ -7345,7 +7366,10 @@ export interface operations {
                      *           ]
                      *         }
                      *       ],
-                     *       "nextCursor": "eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9"
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50
                      *     }
                      */
                     "application/json": components["schemas"]["FlowRunPage"];

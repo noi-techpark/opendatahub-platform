@@ -8,12 +8,7 @@ import { server } from '../../test/mocks/server.ts'
 import { settle } from '../../test/support.ts'
 import type { RunListFilter } from './engine-filters.ts'
 import { useAdminDatasets, useAdminDistributions } from './use-admin.ts'
-import {
-  readRunPage,
-  useAllRevisions,
-  useFlowRuns,
-  useRevisions,
-} from './use-engine.ts'
+import { useAllRevisions, useFlowRuns, useRevisions } from './use-engine.ts'
 
 const seen: URL[] = []
 let unmount: (() => void) | undefined
@@ -118,7 +113,7 @@ describe('the numbered lists', () => {
   })
 })
 
-describe('the runs, read by cursor', () => {
+describe('the runs, paged by number', () => {
   const filter: RunListFilter = {
     flow: '',
     distributionId: '',
@@ -129,66 +124,63 @@ describe('the runs, read by cursor', () => {
     since: 'any',
   }
   const run = orchestratorExamples.listFlowRuns.items[0]!
+  const answer = (items: unknown[], pagenumber = 1) =>
+    http.get('*/orchestrator/flow-runs', () =>
+      HttpResponse.json({
+        items,
+        total: 90,
+        totalPages: 5,
+        pagenumber,
+        pagesize: 20,
+      }),
+    )
 
-  it('send the cursor and the limit of the page and no page number', async () => {
-    const cursor = ref('c2')
-    const limit = ref(50)
-    inSetup(() => useFlowRuns(filter, true, { cursor, limit }))
+  it('ask for the page and page size and no cursor or limit', async () => {
+    const page = ref(2)
+    const pagesize = ref(50)
+    inSetup(() => useFlowRuns(filter, true, { page, pagesize }))
     await settle()
     const request = asked('/orchestrator/flow-runs')[0]!
-    expect(request.searchParams.get('cursor')).toBe('c2')
-    expect(request.searchParams.get('limit')).toBe('50')
-    expect(request.searchParams.has('pagenumber')).toBe(false)
+    expect(request.searchParams.get('pagenumber')).toBe('2')
+    expect(request.searchParams.get('pagesize')).toBe('50')
+    expect(request.searchParams.has('limit')).toBe(false)
+    expect(request.searchParams.has('cursor')).toBe(false)
   })
 
-  it('send no cursor for the first page', async () => {
+  it('ask for the first page of 20 by default', async () => {
     inSetup(() => useFlowRuns(filter))
     await settle()
     const request = asked('/orchestrator/flow-runs')[0]!
-    expect(request.searchParams.has('cursor')).toBe(false)
-    expect(request.searchParams.get('limit')).toBe('20')
+    expect(request.searchParams.get('pagenumber')).toBe('1')
+    expect(request.searchParams.get('pagesize')).toBe('20')
   })
 
-  it('end the list at a page that reaches behind the time window', async () => {
-    const old = { ...run, queuedAt: '2000-01-01T00:00:00Z' }
-    server.use(
-      http.get('*/orchestrator/flow-runs', () =>
-        HttpResponse.json({ items: [run, old], nextCursor: 'more' }),
-      ),
-    )
-    const runs = inSetup(() =>
-      useFlowRuns({ ...filter, since: '24h' }, true, {}),
-    )
+  it('ask for the time window as queuedAfter, from the moment of the request', async () => {
+    const before = Date.now()
+    inSetup(() => useFlowRuns({ ...filter, since: '24h' }))
     await settle()
-    expect(runs.data.value?.nextCursor).toBeUndefined()
+    const after = asked('/orchestrator/flow-runs')[0]!.searchParams.get(
+      'queuedAfter',
+    )!
+    expect(Math.abs(Date.parse(after) - (before - 86_400_000))).toBeLessThan(
+      60_000,
+    )
   })
 
-  it('hand on the cursor of a page that stays inside the window', async () => {
-    server.use(
-      http.get('*/orchestrator/flow-runs', () =>
-        HttpResponse.json({ items: [run], nextCursor: 'more' }),
-      ),
-    )
-    const runs = inSetup(() => useFlowRuns(filter))
+  it('send no queuedAfter for any time', async () => {
+    inSetup(() => useFlowRuns(filter))
     await settle()
-    expect(runs.data.value?.nextCursor).toBe('more')
+    expect(
+      asked('/orchestrator/flow-runs')[0]!.searchParams.has('queuedAfter'),
+    ).toBe(false)
   })
 
-  it('read a page for a walk through the cache, cut at the window like the list', async () => {
-    const client = new QueryClient()
-    const old = { ...run, queuedAt: '2000-01-01T00:00:00Z' }
-    server.use(
-      http.get('*/orchestrator/flow-runs', () =>
-        HttpResponse.json({ items: [run, old], nextCursor: 'more' }),
-      ),
-    )
-    const paging = { cursor: 'c2', limit: 20 }
-    const first = await readRunPage(client, { ...filter, since: '24h' }, paging)
-    expect(first.nextCursor).toBeUndefined()
-    const unbounded = await readRunPage(client, filter, paging)
-    expect(unbounded.nextCursor).toBe('more')
-    await readRunPage(client, filter, paging)
-    expect(asked('/orchestrator/flow-runs')).toHaveLength(2)
+  it('hand on the pages and the total of the engine as they are', async () => {
+    server.use(answer([run]))
+    const runs = inSetup(() => useFlowRuns({ ...filter, since: '24h' }))
+    await settle()
+    expect(runs.data.value?.totalPages).toBe(5)
+    expect(runs.data.value?.total).toBe(90)
   })
 })
 

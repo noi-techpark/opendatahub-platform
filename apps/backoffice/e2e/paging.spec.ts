@@ -7,8 +7,6 @@ import { openAs, writer } from './support.ts'
 const query = (page: Page) =>
   Object.fromEntries(new URL(page.url()).searchParams)
 
-const cursorOf = (offset: number) => encodeURIComponent(btoa(String(offset)))
-
 const above = (page: Page, list: string) =>
   page.getByRole('navigation', {
     name: `Pagination of ${list}, above the list`,
@@ -62,9 +60,12 @@ test.describe('paging the lists of the catalog module', () => {
     await expectPicked(size, '100')
   })
 
-  test('takes a page past the last one to the last page', async ({ page }) => {
+  test('shows the last page for a page past it and leaves the address', async ({
+    page,
+  }) => {
     await openAs(page, 'editor', '/catalog/datasets?pagesize=20&page=99')
-    await expect.poll(() => query(page)).toEqual({ pagesize: '20', page: '2' })
+    await expect(above(page, 'Datasets')).toContainText(/^21–\d+ of \d+/)
+    expect(query(page)).toEqual({ pagesize: '20', page: '99' })
   })
 
   test('turns the page with the keyboard and announces the range', async ({
@@ -133,7 +134,7 @@ test.describe('paging the lists of the catalog module', () => {
   })
 })
 
-test.describe('paging the runs, which the engine pages by cursor', () => {
+test.describe('paging the runs', () => {
   async function engineRuns(page: Page, total: number) {
     const runs = Array.from({ length: total }, (_, index) => ({
       ...failedRun,
@@ -142,75 +143,102 @@ test.describe('paging the runs, which the engine pages by cursor', () => {
     }))
     await page.route(/\/orchestrator\/flow-runs\?/, async (route) => {
       const params = new URL(route.request().url()).searchParams
-      const from = params.get('cursor')
-        ? Number(atob(params.get('cursor')!))
-        : 0
-      const limit = Number(params.get('limit'))
+      const pagenumber = Number(params.get('pagenumber'))
+      const pagesize = Number(params.get('pagesize'))
+      const refused =
+        params.has('limit') ||
+        params.has('cursor') ||
+        !(pagenumber >= 1 && pagesize >= 1)
       const origin = route.request().headers()['origin'] ?? '*'
       await route.fulfill({
-        status: 200,
+        status: refused ? 400 : 200,
         headers: {
-          'content-type': 'application/json',
+          'content-type': refused
+            ? 'application/problem+json'
+            : 'application/json',
           'access-control-allow-origin': origin,
           vary: 'Origin',
         },
-        body: JSON.stringify({
-          items: runs.slice(from, from + limit),
-          ...(from + limit < total
-            ? { nextCursor: btoa(String(from + limit)) }
-            : {}),
-        }),
+        body: JSON.stringify(
+          refused
+            ? {
+                title: 'Bad Request',
+                status: 400,
+                detail: 'page with pagenumber and pagesize',
+              }
+            : {
+                items: runs.slice(
+                  (pagenumber - 1) * pagesize,
+                  pagenumber * pagesize,
+                ),
+                total,
+                totalPages: Math.ceil(total / pagesize),
+                pagenumber,
+                pagesize,
+              },
+        ),
       })
     })
   }
 
-  test('walks the pages forward and back, with page and cursor in the address', async ({
+  test('pages the runs forward and back, with the page in the address', async ({
     page,
   }) => {
     await engineRuns(page, 45)
     await openAs(page, writer, '/catalog/pipelines/runs?status=&dismissed=all')
     await expect(page.locator('tbody tr')).toHaveCount(20)
-    await expect(above(page, 'Runs')).toContainText('Page 1')
+    await expect(above(page, 'Runs')).toContainText('1–20 of 45')
+    await expect(below(page, 'Runs')).toContainText('1–20 of 45')
     await expect(
       above(page, 'Runs').getByRole('button', { name: 'Previous page' }),
     ).toBeDisabled()
 
     await below(page, 'Runs').getByRole('button', { name: 'Next page' }).click()
-    await expect(page).toHaveURL(
-      new RegExp(`status=&dismissed=all&page=2&cursor=${cursorOf(20)}$`),
-    )
+    await expect
+      .poll(() => query(page))
+      .toEqual({ status: '', dismissed: 'all', page: '2' })
     await expect(page.locator('tbody tr')).toHaveCount(20)
     await below(page, 'Runs').getByRole('button', { name: 'Next page' }).click()
     await expect(page.locator('tbody tr')).toHaveCount(5)
-    await expect(above(page, 'Runs')).toContainText('Page 3')
+    await expect(above(page, 'Runs')).toContainText('41–45 of 45')
     await expect(
       below(page, 'Runs').getByRole('button', { name: 'Next page' }),
     ).toBeDisabled()
 
-    await above(page, 'Runs')
-      .getByRole('button', { name: 'Previous page' })
-      .click()
-    await expect(page).toHaveURL(new RegExp(`page=2&cursor=${cursorOf(20)}$`))
     await page.goBack()
-    await expect(page).toHaveURL(new RegExp(`page=3&cursor=${cursorOf(40)}$`))
-    await expect(page.locator('tbody tr')).toHaveCount(5)
-    await page.goForward()
+    await expect(page).toHaveURL(/page=2$/)
     await expect(page.locator('tbody tr')).toHaveCount(20)
   })
 
-  test('opens the page a link names and finds the pages before it', async ({
+  test('opens the page a link names and starts again at the first on a page size', async ({
     page,
   }) => {
     await engineRuns(page, 45)
     await openAs(
       page,
       writer,
-      `/catalog/pipelines/runs?status=&dismissed=all&page=3&cursor=${cursorOf(40)}`,
+      '/catalog/pipelines/runs?status=&dismissed=all&page=3',
     )
     await expect(page.locator('tbody tr')).toHaveCount(5)
-    await expect(above(page, 'Runs')).toContainText('Page 3')
-    await above(page, 'Runs').getByRole('button', { name: 'Page 2' }).click()
-    await expect(page).toHaveURL(new RegExp(`page=2&cursor=${cursorOf(20)}$`))
-    await expect(page.locator('tbody tr')).toHaveCount(20)
+    await expect(above(page, 'Runs')).toContainText('41–45 of 45')
+    const size = page.getByRole('combobox', { name: 'Rows per page' }).first()
+    await pick(size, '50')
+    await expect(page).toHaveURL(/status=&dismissed=all&pagesize=50$/)
+    await expect(page.locator('tbody tr')).toHaveCount(45)
+    await expect(above(page, 'Runs')).toContainText('1–45 of 45')
+  })
+
+  test('shows the last page for a link past it and leaves the address', async ({
+    page,
+  }) => {
+    await engineRuns(page, 45)
+    await openAs(
+      page,
+      writer,
+      '/catalog/pipelines/runs?status=&dismissed=all&page=99',
+    )
+    await expect(page.locator('tbody tr')).toHaveCount(5)
+    await expect(above(page, 'Runs')).toContainText('41–45 of 45')
+    expect(query(page).page).toBe('99')
   })
 })

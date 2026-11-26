@@ -179,8 +179,32 @@ export async function mockRuns(page: Page, options: EngineMock) {
       return json(route, options.pauses ?? [])
     if (!pathname.startsWith('/orchestrator/flow-runs')) return route.fallback()
     const rest = pathname.slice('/orchestrator/flow-runs'.length)
-    if (rest === '' && method === 'GET')
-      return json(route, { items: dismissed ? [] : [failedRun] })
+    if (rest === '' && method === 'GET') {
+      const params = new URL(request.url()).searchParams
+      const pagenumber = Number(params.get('pagenumber'))
+      const pagesize = Number(params.get('pagesize'))
+      if (
+        params.has('limit') ||
+        params.has('cursor') ||
+        !(pagenumber >= 1 && pagesize >= 1)
+      )
+        return route.fulfill({
+          status: 400,
+          headers: cors(route, { 'content-type': 'application/problem+json' }),
+          body: JSON.stringify({
+            title: 'Bad Request',
+            status: 400,
+            detail: 'page with pagenumber and pagesize',
+          }),
+        })
+      return json(route, {
+        items: dismissed || pagenumber > 1 ? [] : [failedRun],
+        total: dismissed ? 0 : 1,
+        totalPages: dismissed ? 0 : 1,
+        pagenumber,
+        pagesize,
+      })
+    }
     if (rest === `/${ids.failed}` && method === 'GET')
       return json(route, detail(failedRun))
     if (rest === `/${ids.retried}` && method === 'GET')

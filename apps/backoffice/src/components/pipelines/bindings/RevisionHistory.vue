@@ -8,7 +8,7 @@ import {
   type DataTableColumn,
 } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   useFlowRevision,
   useRevisionDiff,
@@ -22,7 +22,7 @@ import { isPastTheEnd } from '../../../api/paging.ts'
 import QueryState from '../../QueryState.vue'
 import SelectField from '../../form/SelectField.vue'
 import CodeView from './CodeView.vue'
-import { useLastPageGuard } from '../../../composables/use-paging.ts'
+import { useShownPage } from '../../../composables/use-paging.ts'
 import { useTimes } from './times.ts'
 import UnifiedDiff from './UnifiedDiff.vue'
 
@@ -33,26 +33,32 @@ const props = defineProps<{
   mode: 'diff' | 'source'
   against?: number
 }>()
-const page = defineModel<number>('page', { default: 1 })
+const asked = defineModel<number>('page', { default: 1 })
 const emit = defineEmits<{
   show: [revision: number, mode: 'diff' | 'source']
   'update:against': [revision: number | undefined]
-  // The page asked for is past the last one; the host replaces it in its address.
-  clamp: [page: number]
 }>()
 
 const { t } = useMessages()
 const { when } = useTimes()
+const last = ref<number>()
+const page = useShownPage({
+  page: asked,
+  last,
+  identity: () => [props.kind, props.name],
+})
 const history = useRevisions(props.kind, () => props.name, true, page)
 const items = computed(() => history.data.value?.items ?? [])
-useLastPageGuard({
-  page,
-  last: () =>
+watch(
+  () =>
     history.data.value && !history.isPlaceholderData.value
       ? Math.max(1, history.data.value.totalPages)
       : undefined,
-  goTo: (last) => emit('clamp', last),
-})
+  (pages) => {
+    last.value = pages
+  },
+  { immediate: true, flush: 'sync' },
+)
 
 const againstChoice = computed({
   get: () => (props.against ? String(props.against) : ''),
@@ -146,12 +152,13 @@ function show(revision: number, next: 'diff' | 'source') {
     </EmptyState>
     <PagedList
       v-else
-      v-model:page="page"
+      :page="page"
       :page-count="history.data.value?.totalPages ?? 1"
       :total="history.data.value?.total"
       :page-size="revisionPage"
       :name="t('backoffice.pipelines.revisions.caption', { name })"
       :busy="history.isPlaceholderData.value"
+      @update:page="asked = $event"
     >
       <DataTable
         :columns="columns"

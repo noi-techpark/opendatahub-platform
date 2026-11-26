@@ -14,7 +14,7 @@ export function useLastRun(flow: MaybeRefOrGetter<string>) {
     queryFn: async ({ signal }) => {
       const page = result(
         await engine.GET('/orchestrator/flow-runs', {
-          params: { query: { flow: toValue(flow), limit: 1 } },
+          params: { query: { flow: toValue(flow), pagesize: 1 } },
           signal,
         }),
       )

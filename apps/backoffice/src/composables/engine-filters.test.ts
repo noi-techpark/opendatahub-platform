@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   defaultFilter,
-  inWindow,
   isDefaultFilter,
   sinceCutoff,
 } from './engine-filters.ts'
-import type { FlowRun } from './engine-types.ts'
 
 describe('run filters', () => {
   it('default to failed runs nobody dismissed', () => {
@@ -17,14 +15,10 @@ describe('run filters', () => {
     expect(isDefaultFilter({ ...defaultFilter(), status: [] })).toBe(false)
   })
 
-  it('cuts runs at the time window', () => {
+  it('opens the time window at a cutoff before now, and none for any time', () => {
     const now = Date.parse('2026-11-22T12:00:00Z')
-    const cutoff = sinceCutoff('1h', now)
-    const run = (queuedAt: string) => ({ queuedAt }) as FlowRun
-    expect(inWindow(run('2026-11-22T11:30:00Z'), cutoff)).toBe(true)
-    expect(inWindow(run('2026-11-22T10:59:00Z'), cutoff)).toBe(false)
-    expect(inWindow(run('2020-01-01T00:00:00Z'), sinceCutoff('any', now))).toBe(
-      true,
-    )
+    expect(sinceCutoff('1h', now)).toBe(Date.parse('2026-11-22T11:00:00Z'))
+    expect(sinceCutoff('7d', now)).toBe(Date.parse('2026-11-15T12:00:00Z'))
+    expect(sinceCutoff('any', now)).toBe(0)
   })
 })

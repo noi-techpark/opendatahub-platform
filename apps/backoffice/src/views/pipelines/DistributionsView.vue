@@ -38,7 +38,7 @@ import {
 } from '../../composables/use-engine.ts'
 import { lastPage, pageSizes, slicePage } from '../../api/paging.ts'
 import { natureKeys, standardKeys } from '../../catalog/labels.ts'
-import { useLastPageGuard } from '../../composables/use-paging.ts'
+import { useShownPage } from '../../composables/use-paging.ts'
 import {
   distributionFilter,
   distributionsUrl,
@@ -54,7 +54,6 @@ function key(name: string) {
 
 const url = useUrlState(distributionsUrl, { router: useRouter() })
 const filter = computed(() => distributionFilter(url.state.value))
-const page = computed(() => url.state.value.page)
 const pageSize = computed(() => pageSizeOf(url.state.value))
 
 const list = useAllDistributions(() => ({
@@ -122,9 +121,6 @@ const matching = computed(() =>
     filter.value,
   ),
 )
-const visibleRows = computed(() =>
-  slicePage(matching.value, page.value, pageSize.value),
-)
 const pending = computed(
   () => rows.value.filter((row) => row.state === 'pending').length,
 )
@@ -132,14 +128,16 @@ const resolving = computed(
   () => needsResolution(filter.value) && pending.value > 0,
 )
 
-useLastPageGuard({
-  page,
+const page = useShownPage({
+  page: () => url.state.value.page,
   last: () =>
     list.data.value && !resolving.value
       ? lastPage(matching.value.length, pageSize.value)
       : undefined,
-  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
 })
+const visibleRows = computed(() =>
+  slicePage(matching.value, page.value, pageSize.value),
+)
 
 // A change of what the list shows starts it again at the first page.
 function change(patch: Partial<DistributionsUrlState>) {

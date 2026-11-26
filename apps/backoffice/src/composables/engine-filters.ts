@@ -1,5 +1,5 @@
 import type { MessageKey } from '@opendatahub/i18n'
-import type { FlowRun, FlowRunStatus, FlowRunTrigger } from './engine-types.ts'
+import type { FlowRunStatus, FlowRunTrigger } from './engine-types.ts'
 
 export type SincePreset = 'any' | '1h' | '24h' | '7d'
 
@@ -58,10 +58,6 @@ export function defaultFilter(): RunListFilter {
 
 export function sinceCutoff(since: SincePreset, now = Date.now()) {
   return windows[since] ? now - windows[since] : 0
-}
-
-export function inWindow(run: FlowRun, cutoff: number) {
-  return cutoff === 0 || Date.parse(run.queuedAt) >= cutoff
 }
 
 export function isDefaultFilter(filter: RunListFilter) {

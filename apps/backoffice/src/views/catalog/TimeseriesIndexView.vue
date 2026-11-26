@@ -17,7 +17,6 @@ import RunStatus from '../../components/pipelines/RunStatus.vue'
 import RunsTable from '../../components/pipelines/RunsTable.vue'
 import { useRunFormat } from '../../components/pipelines/use-run-format.ts'
 import ListPage from '../../components/ListPage.vue'
-import CursorNotices from '../../components/paging/CursorNotices.vue'
 import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
 import {
@@ -46,12 +45,12 @@ const {
   runs,
   items: runItems,
   page,
-  limit,
+  pageSize,
   pageCount,
-  walking,
-  walkError,
-  select,
+  total,
+  pastTheEnd,
   firstPage,
+  setPage,
   setPageSize,
 } = useFlowRunPages(url, timeseriesIndexRuns, canSeeRuns)
 const newest = useNewestTimeseriesIndexRun(
@@ -163,7 +162,7 @@ async function rebuildNow() {
 
     <Panel v-if="canSeeRuns" :title="t(`${area}.historyHeading`)">
       <QueryState
-        :loading="runs.isPending.value"
+        :loading="runs.isPending.value || pastTheEnd"
         :error="runs.error.value"
         @retry="runs.refetch()"
       >
@@ -178,23 +177,18 @@ async function rebuildNow() {
         <PagedList
           v-else
           :page="page"
-          :page-size="limit"
+          :page-size="pageSize"
           :page-count="pageCount"
+          :total="total"
           :size-choices="pageSizes"
           :name="t(`${area}.historyHeading`)"
-          :busy="runs.isPlaceholderData.value || walking"
-          @update:page="select($event)"
+          :busy="runs.isPlaceholderData.value"
+          @update:page="setPage($event)"
           @update:page-size="setPageSize($event)"
         >
           <RunsTable :runs="runItems" :dismissable="false" />
         </PagedList>
       </QueryState>
-      <CursorNotices
-        :walk-error="walkError"
-        :failed="Boolean(runs.error.value)"
-        :page="page"
-        @first="firstPage()"
-      />
     </Panel>
   </ListPage>
 </template>

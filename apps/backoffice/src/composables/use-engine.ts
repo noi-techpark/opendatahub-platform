@@ -1,10 +1,5 @@
 import { computed, onScopeDispose, toValue, type MaybeRefOrGetter } from 'vue'
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from '@tanstack/vue-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { OrchestratorClient } from '@opendatahub/api'
 import { orchestrator } from '../api/client.ts'
 import { readAllPages } from '../api/paging.ts'
@@ -12,7 +7,7 @@ import { ApiError, result, retryRead, succeeded } from '../api/result.ts'
 import { useSessionState } from '@opendatahub/auth/vue'
 import { config, session } from '../session.ts'
 import { runActive } from '../components/pipelines/engine.ts'
-import { inWindow, sinceCutoff, type RunListFilter } from './engine-filters.ts'
+import { sinceCutoff, type RunListFilter } from './engine-filters.ts'
 import { keepWithinList } from './use-paging.ts'
 
 import { problemResult } from './engine-problems.ts'
@@ -25,7 +20,6 @@ import type {
   FlowRevision,
   FlowRevisionInput,
   FlowRun,
-  FlowRunPage,
   FlowValidation,
   Script,
   ScriptRevision,
@@ -80,9 +74,20 @@ const pauseInterval = 30_000
 
 export const runPageSize = 20
 
+interface RunPaging {
+  page: number
+  pagesize: number
+}
+
+// The window runs from the moment of the request, not of the page that was opened.
+function queuedAfter(since: RunListFilter['since']) {
+  const cutoff = sinceCutoff(since)
+  return cutoff ? { queuedAfter: new Date(cutoff).toISOString() } : {}
+}
+
 async function fetchFlowRuns(
   current: RunListFilter,
-  paging: { cursor: string; limit: number },
+  paging: RunPaging,
   signal?: AbortSignal,
 ) {
   return result(
@@ -97,8 +102,9 @@ async function fetchFlowRuns(
           ...(current.trigger ? { trigger: current.trigger } : {}),
           ...(current.status.length ? { status: current.status } : {}),
           ...(current.hideDismissed ? { dismissed: false } : {}),
-          limit: paging.limit,
-          ...(paging.cursor ? { cursor: paging.cursor } : {}),
+          ...queuedAfter(current.since),
+          pagenumber: paging.page,
+          pagesize: paging.pagesize,
         },
       },
       signal,
@@ -106,72 +112,26 @@ async function fetchFlowRuns(
   )
 }
 
-function runsKey(
-  filter: RunListFilter,
-  paging: { cursor?: string; limit?: number },
-) {
-  return [
-    ...engineKeys.runs(filter),
-    { cursor: paging.cursor ?? '', limit: paging.limit ?? runPageSize },
-  ] as const
-}
-
-// The contract has no time filter: a page is cut at the window and the cursor of the page that
-// reaches behind it is dropped, so the list ends there.
-function cutAtWindow(page: FlowRunPage, since: RunListFilter['since']) {
-  const cutoff = sinceCutoff(since)
-  const last = page.items[page.items.length - 1]
-  const reachesBehind = last !== undefined && !inWindow(last, cutoff)
-  return {
-    ...page,
-    items: page.items.filter((run) => inWindow(run, cutoff)),
-    nextCursor: reachesBehind ? undefined : page.nextCursor,
-  }
-}
-
-/** The page of runs that `cursor` opens, as the list shows it, read through the query cache. */
-export async function readRunPage(
-  client: QueryClient,
-  filter: RunListFilter,
-  paging: { cursor: string; limit: number },
-) {
-  const page = await client.fetchQuery({
-    queryKey: runsKey(filter, paging),
-    queryFn: ({ signal }) => fetchFlowRuns(filter, paging, signal),
-    staleTime: 60_000,
-    retry: retryRead,
-  })
-  return cutAtWindow(page, filter.since)
-}
-
 // One page of the runs.
 export function useFlowRuns(
   filter: MaybeRefOrGetter<RunListFilter>,
   enabled: MaybeRefOrGetter<boolean> = true,
   paging: {
-    cursor?: MaybeRefOrGetter<string>
-    limit?: MaybeRefOrGetter<number>
+    page?: MaybeRefOrGetter<number>
+    pagesize?: MaybeRefOrGetter<number>
   } = {},
 ) {
-  const key = computed(() =>
-    runsKey(toValue(filter), {
-      cursor: toValue(paging.cursor),
-      limit: toValue(paging.limit),
-    }),
+  const asked = () => ({
+    page: toValue(paging.page) ?? 1,
+    pagesize: toValue(paging.pagesize) ?? runPageSize,
+  })
+  const key = computed(
+    () => [...engineKeys.runs(toValue(filter)), asked()] as const,
   )
   return useQuery({
     enabled: computed(() => toValue(enabled)),
     queryKey: key,
-    queryFn: ({ signal }) =>
-      fetchFlowRuns(
-        toValue(filter),
-        {
-          cursor: toValue(paging.cursor) ?? '',
-          limit: toValue(paging.limit) ?? runPageSize,
-        },
-        signal,
-      ),
-    select: (page: FlowRunPage) => cutAtWindow(page, toValue(filter).since),
+    queryFn: ({ signal }) => fetchFlowRuns(toValue(filter), asked(), signal),
     placeholderData: keepWithinList(() => key.value),
     retry: retryRead,
     refetchInterval: listInterval,
@@ -293,16 +253,15 @@ export function useRetriedAs(run: MaybeRefOrGetter<FlowRun | undefined>) {
     ),
     queryFn: async ({ signal }): Promise<FlowRun | null> => {
       const source = toValue(run)!
-      let cursor: string | undefined
-      do {
-        const page = result(
+      for (let page = 1; ; page++) {
+        const read = result(
           await engine.GET('/orchestrator/flow-runs', {
             params: {
               query: {
                 flow: source.flow,
                 trigger: 'retry',
-                limit: 50,
-                ...(cursor ? { cursor } : {}),
+                pagenumber: page,
+                pagesize: 50,
                 ...(source.distributionId
                   ? { distributionId: source.distributionId }
                   : {}),
@@ -312,13 +271,12 @@ export function useRetriedAs(run: MaybeRefOrGetter<FlowRun | undefined>) {
             signal,
           }),
         )
-        const found = page.items.find((item) => item.reuseFrom === source.id)
+        const found = read.items.find((item) => item.reuseFrom === source.id)
         if (found) return found
-        const oldest = page.items.at(-1)
+        const oldest = read.items.at(-1)
         if (oldest && oldest.queuedAt < source.queuedAt) return null
-        cursor = page.nextCursor
-      } while (cursor)
-      return null
+        if (page >= read.totalPages) return null
+      }
     },
     enabled: computed(() => {
       const source = toValue(run)

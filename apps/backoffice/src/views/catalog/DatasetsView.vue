@@ -19,7 +19,7 @@ import UrlOverflow from '../../components/UrlOverflow.vue'
 import QueryState from '../../components/QueryState.vue'
 import { isPastTheEnd, pageSizes } from '../../api/paging.ts'
 import { useAdminDatasets } from '../../composables/use-admin.ts'
-import { useLastPageGuard } from '../../composables/use-paging.ts'
+import { useShownPage } from '../../composables/use-paging.ts'
 import { pageSizeOf } from '../paging.url.ts'
 import { datasetsUrl } from './datasets.url.ts'
 
@@ -32,19 +32,27 @@ const text = ref(q.value)
 watch(q, (applied) => {
   text.value = applied
 })
-const page = computed(() => url.state.value.page)
+const asked = computed(() => url.state.value.page)
 const pageSize = computed(() => pageSizeOf(url.state.value))
+const last = ref<number>()
+const page = useShownPage({
+  page: asked,
+  last,
+  identity: () => [q.value, pageSize.value],
+})
 const datasets = useAdminDatasets(q, page, pageSize)
-const items = computed(() => datasets.data.value?.items ?? [])
-const total = computed(() => datasets.data.value?.total ?? 0)
-useLastPageGuard({
-  page,
-  last: () =>
+watch(
+  () =>
     datasets.data.value && !datasets.isPlaceholderData.value
       ? Math.max(1, datasets.data.value.totalPages)
       : undefined,
-  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
-})
+  (pages) => {
+    last.value = pages
+  },
+  { immediate: true, flush: 'sync' },
+)
+const items = computed(() => datasets.data.value?.items ?? [])
+const total = computed(() => datasets.data.value?.total ?? 0)
 
 const columns = computed<DataTableColumn[]>(() => [
   {
