@@ -182,7 +182,7 @@ if (url) {
       </p>
       <ul v-if="linkButtons.length" class="links">
         <li v-for="(link, index) in linkButtons" :key="index">
-          <a :href="link.href">{{ link.label }}</a>
+          <a :href="link.href" :class="link.variant">{{ link.label }}</a>
         </li>
       </ul>
     </div>
@@ -200,6 +200,9 @@ if (url) {
  *   --odh-search-box-background  the search box               (#fff)
  *   --odh-search-box-text     text and icon in the box        (#1f2125)
  *   --odh-search-max-width    width of the content column     (54rem)
+ *   --odh-search-primary-background / -text / -hover   primary link buttons (the accent colours)
+ *   --odh-search-secondary-background / -text / -border / -hover   secondary link buttons
+ *                             (#fff / #1f2125 / #e3e4e7 / #f3f3f3)
  */
 :host {
   display: block;
@@ -327,17 +330,47 @@ button:hover {
 .links a {
   display: inline-flex;
   align-items: center;
-  min-height: 2.5rem;
-  padding: 0.375rem 1rem;
-  border: 1.5px solid currentColor;
-  border-radius: 4px;
-  color: inherit;
-  font-weight: 700;
+  min-height: 2rem;
+  padding: 0.25rem 15px;
+  border: 1px solid;
+  border-radius: 9999px;
+  font-size: 14px;
+  line-height: 1.43;
   text-decoration: none;
 }
 
-.links a:hover {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+.links a.secondary {
+  border-color: var(--odh-search-secondary-border, #e3e4e7);
+  background: var(--odh-search-secondary-background, #fff);
+  color: var(--odh-search-secondary-text, #1f2125);
+}
+
+.links a.secondary:hover {
+  background: var(--odh-search-secondary-hover, #f3f3f3);
+}
+
+.links a.primary {
+  border-color: var(
+    --odh-search-primary-background,
+    var(--odh-search-accent, #50742f)
+  );
+  background: var(
+    --odh-search-primary-background,
+    var(--odh-search-accent, #50742f)
+  );
+  color: var(--odh-search-primary-text, var(--odh-search-accent-text, #fff));
+  font-weight: 700;
+}
+
+.links a.primary:hover {
+  border-color: var(
+    --odh-search-primary-hover,
+    var(--odh-search-accent-hover, #3d5a23)
+  );
+  background: var(
+    --odh-search-primary-hover,
+    var(--odh-search-accent-hover, #3d5a23)
+  );
 }
 
 .note {

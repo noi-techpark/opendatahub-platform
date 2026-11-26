@@ -26,8 +26,8 @@ describe('parseLinks', () => {
         '[{"label":"Datasets","href":"https://d.example/"},{"label":" Docs ","href":"/docs"}]',
       ),
     ).toEqual([
-      { label: 'Datasets', href: 'https://d.example/' },
-      { label: 'Docs', href: '/docs' },
+      { label: 'Datasets', href: 'https://d.example/', variant: 'secondary' },
+      { label: 'Docs', href: '/docs', variant: 'secondary' },
     ])
   })
 
@@ -57,6 +57,21 @@ describe('parseLinks', () => {
           { label: 'Ok', href: 'https://d.example' },
         ]),
       ),
-    ).toEqual([{ label: 'Ok', href: 'https://d.example' }])
+    ).toEqual([
+      { label: 'Ok', href: 'https://d.example', variant: 'secondary' },
+    ])
+  })
+
+  it("takes each button's variant, secondary unless it says primary", () => {
+    expect(
+      parseLinks(
+        JSON.stringify([
+          { label: 'A', href: '/a', variant: 'primary' },
+          { label: 'B', href: '/b', variant: 'secondary' },
+          { label: 'C', href: '/c' },
+          { label: 'D', href: '/d', variant: 'loud' },
+        ]),
+      ).map((link) => link.variant),
+    ).toEqual(['primary', 'secondary', 'secondary', 'secondary'])
   })
 })

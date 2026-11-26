@@ -345,13 +345,14 @@ Search button, and, when asked, a row of link buttons. Attributes: `discovery-ur
 `https://discovery.opendatahub.com`); `api-url` (the catalog API the count is read from with `GET /v1/datasets?pagesize=1`,
 default `https://catalog.opendatahub.com`; when it fails, or the attribute is not an http(s) URL, the count line is
 shown without a number); `hide-hero` (boolean, so its presence alone counts, whatever its value: leaves out the three writings); `links` (a JSON array
-`[{"label":"Datasets","href":"https://…"}]` of link buttons under the box, no row without it; malformed JSON and an
-href that is not http(s) or relative are ignored, labels are text); `q`; `url-prefix`; and the language of its `lang`
+`[{"label":"Datasets","href":"https://…","variant":"primary"}]` of pill buttons under the box, no row without it;
+each button is `primary` (filled with the accent) or `secondary` (white, the default); malformed JSON and an href that
+is not http(s) or relative are ignored, labels are text); `q`; `url-prefix`; and the language of its `lang`
 attribute or of the page (`en`, `it`, `de`). Fonts are the host's. It looks like the hero of discovery and is restyled
 with CSS custom properties set on the element or an ancestor: `--odh-search-background` (`#000`),
 `--odh-search-text` (`#fff`), `--odh-search-accent` (the Search button and the focus ring, `#50742f`),
 `--odh-search-accent-text` (`#fff`), `--odh-search-accent-hover` (`#3d5a23`), `--odh-search-box-background` (`#fff`),
-`--odh-search-box-text` (`#1f2125`) and `--odh-search-max-width` (`54rem`, the width of the content column).
+`--odh-search-box-text` (`#1f2125`), `--odh-search-max-width` (`54rem`, the width of the content column), for the primary buttons `--odh-search-primary-background`, `-text` and `-hover` (the accent colours by default), and for the secondary ones `--odh-search-secondary-background` (`#fff`), `-text` (`#1f2125`), `-border` (`#e3e4e7`) and `-hover` (`#f3f3f3`).
 It sends the visitor to `<discovery-url>/?q=`, the search at the root of discovery; the page may take over by cancelling
 the `odh-search` event (`detail: { url, q }`). The website loads it from the webcomponent store by its URL. A page with a Content-Security-Policy on `style-src` names its nonce in
 `<meta name="csp-nonce" content="…">` before the module loads, and the element's styles carry it; one with a
