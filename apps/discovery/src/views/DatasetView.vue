@@ -4,7 +4,6 @@ import {
   Banner,
   Breadcrumb,
   Button,
-  ChoiceChipGroup,
   DatasetHeader,
   EmptyState,
   FactList,
@@ -18,8 +17,6 @@ import {
   type MetadataSection,
   type TabNavItem,
 } from '@odh/design-system'
-import { useUrlState } from '@odh/design-system/url-state/vue'
-import { natureValues } from '@opendatahub/api'
 import {
   accessOf,
   accessRequestFor,
@@ -32,7 +29,6 @@ import {
   sortDistributions,
   toolsFor,
   validBbox,
-  type Nature,
 } from '@opendatahub/catalog-ui'
 import { useDataset, useTools } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -40,14 +36,13 @@ import { pinLink } from '@opendatahub/pin'
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
-import DistributionsTable from '../components/dataset/DistributionsTable.vue'
+import DistributionExplorer from '../components/dataset/DistributionExplorer.vue'
 import CoveragePanel from '../components/extent/CoveragePanel.vue'
 import { lifecycleTones } from '../components/presentation.ts'
 import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
-import { datasetUrl } from './dataset.url.ts'
 
 const { t } = useMessages()
 const { lang, date, coverage } = useContentLanguage()
@@ -101,24 +96,6 @@ const accessRequest = computed(() => {
 
 const distributions = computed(() =>
   sortDistributions(item.value?.distributions ?? [], lang.value),
-)
-const url = useUrlState(datasetUrl, { router })
-const type = computed({
-  get: () => url.state.value.nature ?? 'all',
-  set: (value) =>
-    url.set({ nature: value === 'all' ? undefined : (value as Nature) }),
-})
-const typeOptions = computed(() => [
-  { value: 'all', label: t('discovery.dataset.allTypes') },
-  ...natureValues.map((nature) => ({
-    value: nature,
-    label: labels.nature(nature),
-  })),
-])
-const shown = computed(() =>
-  distributions.value.filter(
-    (d) => type.value === 'all' || d.nature === type.value,
-  ),
 )
 const formats = computed(() => [
   ...new Set(distributions.value.map((d) => labels.standard(d.standard.name))),
@@ -363,12 +340,6 @@ function scrollToTable() {
               >
                 {{ t('discovery.dataset.requestAccess') }}
               </a>
-              <ChoiceChipGroup
-                v-else-if="distributions.length > 2"
-                v-model="type"
-                :label="t('discovery.dataset.filterByType')"
-                :options="typeOptions"
-              />
             </div>
             <p
               v-if="!item.distributions.length"
@@ -376,7 +347,7 @@ function scrollToTable() {
             >
               {{ t('discovery.dataset.noDistributions') }}
             </p>
-            <DistributionsTable v-else :distributions="shown" />
+            <DistributionExplorer v-else :distributions="item.distributions" />
           </section>
 
           <div class="mt-8">

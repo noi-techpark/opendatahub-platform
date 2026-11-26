@@ -8,6 +8,27 @@ export {
   sortDistributions,
 } from './distributions.ts'
 export {
+  distinctProviders,
+  distinctValues,
+  distributionCounts,
+  distributionFacets,
+  distributionPageSizes,
+  distributionSorts,
+  emptyDistributionFilters,
+  filterDistributions,
+  licenseOf,
+  noLicense,
+  orderDistributions,
+  pageWindow,
+  providersOf,
+  type DistributionCounts,
+  type DistributionFacet,
+  type DistributionFilters,
+  type DistributionSort,
+  type PageWindow,
+  type ProviderEntry,
+} from './distribution-filters.ts'
+export {
   coverageYears,
   formatBytes,
   formatDate,

@@ -110,6 +110,14 @@ export const catalogExamples = {
         mediaType: 'application/json',
         nature: 'static',
         lifecycle: 'supported',
+        providers: [
+          {
+            name: 'Municipality of Bolzano',
+            technicalProvider: 'NOI Techpark',
+            license: 'CC0-1.0',
+            closed: false,
+          },
+        ],
         closed: false,
         accessURL:
           'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',
@@ -127,6 +135,14 @@ export const catalogExamples = {
         mediaType: 'application/json',
         nature: 'realtime',
         lifecycle: 'supported',
+        providers: [
+          {
+            name: 'Municipality of Bolzano',
+            technicalProvider: 'NOI Techpark',
+            license: 'CC0-1.0',
+            closed: false,
+          },
+        ],
         closed: false,
         accessURL:
           'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/occupied/latest',
@@ -188,6 +204,14 @@ export const catalogExamples = {
         mediaType: 'application/json',
         nature: 'static',
         lifecycle: 'supported',
+        providers: [
+          {
+            name: 'Municipality of Bolzano',
+            technicalProvider: 'NOI Techpark',
+            license: 'CC0-1.0',
+            closed: false,
+          },
+        ],
         closed: false,
         accessURL:
           'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',
@@ -205,6 +229,14 @@ export const catalogExamples = {
         mediaType: 'application/json',
         nature: 'realtime',
         lifecycle: 'supported',
+        providers: [
+          {
+            name: 'Municipality of Bolzano',
+            technicalProvider: 'NOI Techpark',
+            license: 'CC0-1.0',
+            closed: false,
+          },
+        ],
         closed: false,
         accessURL:
           'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/occupied/latest',
@@ -234,6 +266,14 @@ export const catalogExamples = {
         mediaType: 'application/json',
         nature: 'static',
         lifecycle: 'supported',
+        providers: [
+          {
+            name: 'Municipality of Bolzano',
+            technicalProvider: 'NOI Techpark',
+            license: 'CC0-1.0',
+            closed: false,
+          },
+        ],
         closed: false,
         accessURL:
           'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',

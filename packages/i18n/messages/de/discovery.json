@@ -27,6 +27,11 @@
     "deprecated": "Veraltet",
     "retired": "Archiviert"
   },
+  "healths": {
+    "reachable": "Erreichbar",
+    "unreachable": "Nicht erreichbar",
+    "unknown": "Noch nicht geprüft"
+  },
   "access": {
     "open": "Offen",
     "partly": "Teilweise auf Anfrage",
@@ -232,17 +237,14 @@
     "distributions": "Distributionen",
     "distributionsLabel": "Distributionen dieses Datensatzes",
     "noDistributions": "Es ist noch keine Distribution registriert.",
-    "filterByType": "Nach Datentyp filtern",
-    "allTypes": "Alle",
     "columns": {
-      "name": "Name / Version",
+      "name": "Distribution",
       "format": "Format",
       "type": "Typ",
-      "lifecycle": "Status",
-      "actions": "Aktionen",
-      "updated": "Zuletzt aktualisiert"
+      "provider": "Anbieter",
+      "license": "Lizenz",
+      "status": "Status"
     },
-    "openDistribution": "{name} öffnen",
     "services": "Datendienste",
     "noServices": "Für diesen Datensatz ist keine API registriert.",
     "documentation": "API-Dokumentation",
@@ -281,6 +283,77 @@
     "tabs": {
       "overview": "Überblick",
       "map": "Karte"
+    },
+    "table": {
+      "searchLabel": "Distributionen durchsuchen",
+      "searchPlaceholder": "Nach Titel, ID oder Anbieter suchen",
+      "filters": "Filter",
+      "filtersActive": "Filter ({count})",
+      "filtersLabel": "Filter der Distributionen",
+      "sheetTitle": "Filter",
+      "showCount": "{count} Distributionen anzeigen",
+      "showOne": "1 Distribution anzeigen",
+      "count": "{count} Distributionen",
+      "countOne": "1 Distribution",
+      "matching": "{count} von {total} Distributionen passen",
+      "matchingOne": "1 von {total} Distributionen passt",
+      "filteredBy": "Gefiltert nach",
+      "clearAll": "Alle löschen",
+      "removeFilter": "Filter entfernen",
+      "empty": "Keine Distribution passt zu diesen Filtern.",
+      "clearFilters": "Filter löschen",
+      "sortLabel": "Distributionen sortieren",
+      "sortPrefix": "Sortierung:",
+      "sort": {
+        "title": "Titel",
+        "provider": "Anbieter",
+        "modified": "Zuletzt aktualisiert"
+      },
+      "sizeLabel": "Distributionen pro Seite",
+      "sizePrefix": "Pro Seite:",
+      "pagination": {
+        "labelTop": "Distributionen, oben",
+        "labelBottom": "Distributionen, unten",
+        "previous": "Vorherige Seite",
+        "next": "Nächste Seite",
+        "page": "Seite {page}",
+        "range": "{from}–{to} von {total}"
+      },
+      "groups": {
+        "format": "Format",
+        "formatHint": "Standard",
+        "mediaType": "Medientyp",
+        "anyMediaType": "Beliebiger Medientyp",
+        "type": "Typ",
+        "typeHint": "Datentyp",
+        "status": "Status",
+        "statusHint": "Lebenszyklus und Erreichbarkeit",
+        "lifecycle": "Lebenszyklus",
+        "health": "Erreichbarkeit",
+        "provider": "Anbieter",
+        "providerTotal": "{count} Anbieter",
+        "providerTotalOne": "1 Anbieter",
+        "providerSelected": "{count} ausgewählt",
+        "findProvider": "Anbieter suchen",
+        "providerList": "Anbieter",
+        "noProvider": "Kein Anbieter mit dem Namen „{query}“.",
+        "license": "Lizenz",
+        "licenseHint": "Eines Anbieters"
+      },
+      "chips": {
+        "search": "Suche: „{value}“",
+        "standard": "Format: {value}",
+        "media": "Medientyp: {value}",
+        "nature": "Typ: {value}",
+        "lifecycle": "Lebenszyklus: {value}",
+        "health": "Erreichbarkeit: {value}",
+        "provider": "Anbieter: {value}",
+        "license": "Lizenz: {value}"
+      },
+      "noLicense": "Keine Lizenz",
+      "closed": "Geschlossen",
+      "providerCount": "{count} Anbieter",
+      "via": "über {name}"
     }
   },
   "distribution": {

@@ -1,0 +1,302 @@
+import type {
+  DistributionSummary,
+  Health,
+  Language,
+  Lifecycle,
+  Nature,
+  Provider,
+} from './types.ts'
+import { labelIn } from './text.ts'
+
+/** The `license` value that stands for a provider with no license. */
+export const noLicense = 'none'
+
+export const distributionPageSizes = [10, 20, 50] as const
+export const distributionSorts = ['title', 'provider', 'modified'] as const
+export type DistributionSort = (typeof distributionSorts)[number]
+
+export const distributionFacets = [
+  'standard',
+  'media',
+  'nature',
+  'lifecycle',
+  'health',
+  'provider',
+  'license',
+] as const
+export type DistributionFacet = (typeof distributionFacets)[number]
+
+/** The filters a person has set over a dataset's distributions. */
+export interface DistributionFilters {
+  q: string
+  standard: string[]
+  /** One media type, or empty for any. */
+  media: string
+  nature: Nature[]
+  lifecycle: Lifecycle[]
+  health: Health[]
+  /** Provider names. */
+  provider: string[]
+  /** SPDX ids or URIs as the providers wrote them, and `noLicense`. */
+  license: string[]
+}
+
+export const emptyDistributionFilters: DistributionFilters = {
+  q: '',
+  standard: [],
+  media: '',
+  nature: [],
+  lifecycle: [],
+  health: [],
+  provider: [],
+  license: [],
+}
+
+export type DistributionCounts = Record<DistributionFacet, Map<string, number>>
+
+/** The providers a summary lists; an older catalog sends none. */
+export function providersOf(distribution: {
+  providers?: Provider[]
+}): Provider[] {
+  return distribution.providers ?? []
+}
+
+/** Provider names are compared trimmed: a URL cannot carry the padding. */
+export const nameOf = (provider: Pick<Provider, 'name'>) => provider.name.trim()
+
+export const licenseOf = (provider: Pick<Provider, 'license'>) =>
+  provider.license || noLicense
+
+function valuesOf(
+  distribution: DistributionSummary,
+  facet: DistributionFacet,
+): string[] {
+  switch (facet) {
+    case 'standard':
+      return [distribution.standard.name]
+    case 'media':
+      return [distribution.mediaType]
+    case 'nature':
+      return [distribution.nature]
+    case 'lifecycle':
+      return [distribution.lifecycle]
+    case 'health':
+      return [distribution.health]
+    case 'provider':
+      return providersOf(distribution).map(nameOf)
+    case 'license':
+      return providersOf(distribution).map(licenseOf)
+  }
+}
+
+function selectedOf(filters: DistributionFilters, facet: DistributionFacet) {
+  const value = filters[facet]
+  if (typeof value === 'string') return value ? [value] : []
+  return value as string[]
+}
+
+function matchesText(
+  distribution: DistributionSummary,
+  q: string,
+  lang: Language,
+) {
+  const needle = q.trim().toLowerCase()
+  if (!needle) return true
+  return [
+    labelIn(distribution.title, lang),
+    distribution.id,
+    ...providersOf(distribution).flatMap((provider) => [
+      provider.name,
+      provider.technicalProvider,
+    ]),
+  ].some((text) => text?.toLowerCase().includes(needle))
+}
+
+/**
+ * A license belongs to its provider (ADR 0021), so a provider and a license that are both chosen must
+ * be found on one provider entry, not on two different ones.
+ */
+function entryMatches(
+  distribution: DistributionSummary,
+  names: string[],
+  licenses: string[],
+) {
+  if (!names.length && !licenses.length) return true
+  return providersOf(distribution).some(
+    (provider) =>
+      (!names.length || names.includes(nameOf(provider))) &&
+      (!licenses.length || licenses.includes(licenseOf(provider))),
+  )
+}
+
+function matches(
+  distribution: DistributionSummary,
+  filters: DistributionFilters,
+  lang: Language,
+  skip?: DistributionFacet,
+) {
+  if (!matchesText(distribution, filters.q, lang)) return false
+  const plain = distributionFacets.every((facet) => {
+    const selected = selectedOf(filters, facet)
+    if (facet === 'provider' || facet === 'license') return true
+    if (facet === skip || selected.length === 0) return true
+    return valuesOf(distribution, facet).some((value) =>
+      selected.includes(value),
+    )
+  })
+  return (
+    plain &&
+    entryMatches(
+      distribution,
+      skip === 'provider' ? [] : filters.provider,
+      skip === 'license' ? [] : filters.license,
+    )
+  )
+}
+
+export function filterDistributions(
+  all: DistributionSummary[],
+  filters: DistributionFilters,
+  lang: Language,
+) {
+  return all.filter((distribution) => matches(distribution, filters, lang))
+}
+
+/**
+ * How many distributions each value of each facet would show with every other filter kept, so a count
+ * never promises an empty result. A value of a selected facet is counted as if its own facet were open.
+ */
+export function distributionCounts(
+  all: DistributionSummary[],
+  filters: DistributionFilters,
+  lang: Language,
+): DistributionCounts {
+  const counts = Object.fromEntries(
+    distributionFacets.map((facet) => [facet, new Map<string, number>()]),
+  ) as DistributionCounts
+  for (const facet of distributionFacets) {
+    for (const distribution of all) {
+      if (!matches(distribution, filters, lang, facet)) continue
+      for (const value of countedValues(distribution, facet, filters)) {
+        counts[facet].set(value, (counts[facet].get(value) ?? 0) + 1)
+      }
+    }
+  }
+  return counts
+}
+
+/** The values a distribution counts for; a provider or a license counts only through an entry the other of the two admits. */
+function countedValues(
+  distribution: DistributionSummary,
+  facet: DistributionFacet,
+  filters: DistributionFilters,
+) {
+  if (facet !== 'provider' && facet !== 'license') {
+    return new Set(valuesOf(distribution, facet))
+  }
+  const other = facet === 'provider' ? filters.license : filters.provider
+  const entries = providersOf(distribution).filter(
+    (provider) =>
+      !other.length ||
+      other.includes(
+        facet === 'provider' ? licenseOf(provider) : nameOf(provider),
+      ),
+  )
+  return new Set(
+    entries.map((provider) =>
+      facet === 'provider' ? nameOf(provider) : licenseOf(provider),
+    ),
+  )
+}
+
+/** Every value of a facet the dataset's distributions have, sorted. */
+export function distinctValues(
+  all: DistributionSummary[],
+  facet: DistributionFacet,
+  locale?: string,
+) {
+  const seen = new Set(all.flatMap((item) => valuesOf(item, facet)))
+  return [...seen].sort((a, b) => a.localeCompare(b, locale))
+}
+
+export interface ProviderEntry {
+  name: string
+  closed: boolean
+  technicalProviders: string[]
+}
+
+/** The distinct providers by name over all distributions, for a filter that lists them. */
+export function distinctProviders(
+  all: DistributionSummary[],
+  locale?: string,
+): ProviderEntry[] {
+  const byName = new Map<string, ProviderEntry>()
+  for (const provider of all.flatMap(providersOf)) {
+    const name = nameOf(provider)
+    const entry = byName.get(name) ?? {
+      name,
+      closed: false,
+      technicalProviders: [],
+    }
+    entry.closed ||= provider.closed
+    const technical = provider.technicalProvider
+    if (technical && !entry.technicalProviders.includes(technical)) {
+      entry.technicalProviders.push(technical)
+    }
+    byName.set(name, entry)
+  }
+  return [...byName.values()].sort((a, b) =>
+    a.name.localeCompare(b.name, locale),
+  )
+}
+
+const titleOf = (distribution: DistributionSummary, lang: Language) =>
+  labelIn(distribution.title, lang) ?? distribution.id
+
+export function orderDistributions(
+  rows: DistributionSummary[],
+  sort: DistributionSort,
+  lang: Language,
+) {
+  const byTitle = (a: DistributionSummary, b: DistributionSummary) =>
+    titleOf(a, lang).localeCompare(titleOf(b, lang), lang) ||
+    a.id.localeCompare(b.id)
+  const compare: Record<
+    DistributionSort,
+    (a: DistributionSummary, b: DistributionSummary) => number
+  > = {
+    title: byTitle,
+    provider: (a, b) =>
+      (providersOf(a)[0]?.name.trim() ?? '').localeCompare(
+        providersOf(b)[0]?.name.trim() ?? '',
+        lang,
+      ) || byTitle(a, b),
+    modified: (a, b) =>
+      (b.modified ?? '').localeCompare(a.modified ?? '') || byTitle(a, b),
+  }
+  return [...rows].sort(compare[sort])
+}
+
+export interface PageWindow {
+  /** The requested page, held within the pages there are. */
+  page: number
+  pageCount: number
+  /** 1-based position of the first and last row on the page; 0 and 0 when there are none. */
+  from: number
+  to: number
+  /** Slice bounds of the rows on the page. */
+  start: number
+  end: number
+}
+
+export function pageWindow(
+  total: number,
+  requested: number,
+  size: number,
+): PageWindow {
+  const pageCount = Math.max(1, Math.ceil(total / size))
+  const page = Math.min(Math.max(1, requested), pageCount)
+  const start = (page - 1) * size
+  const end = Math.min(start + size, total)
+  return { page, pageCount, from: total ? start + 1 : 0, to: end, start, end }
+}

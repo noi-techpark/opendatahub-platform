@@ -40,12 +40,12 @@ the tab (`/datasets/:id`, `/datasets/:id/map`, `/distributions/:id/schema`), the
 The schemas sit next to the routes in `src/views/*.url.ts` and use `@odh/design-system/url-state`
 (names, codecs and the registry: `opendatahub-design/docs/url-state.md`).
 
-| View                                                         | Parameters                                                                                                                                            |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/` (`search.url.ts`)                                        | `q`, `category`, `standard`, `nature`, `lifecycle`, `license` (repeated), `closed`, `geospatial`, `from`, `to`, `sort`, `page`, `shape` (WKT), `bbox` |
-| `/datasets/:id` (`dataset.url.ts`)                           | `nature`, the data type the table of distributions is narrowed to                                                                                     |
-| `/distributions/:id` and `/schema` (`distribution.url.ts`)   | `q`, the words that narrow the time series or the schema fields                                                                                       |
-| `/datasets/:id/map`, `/distributions/:id/map` (`map.url.ts`) | `layers`, `map` (`zoom/lat/lon`), `sel` (`layer:id`)                                                                                                  |
+| View                                                         | Parameters                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` (`search.url.ts`)                                        | `q`, `category`, `standard`, `nature`, `lifecycle`, `license` (repeated), `closed`, `geospatial`, `from`, `to`, `sort`, `page`, `shape` (WKT), `bbox`                                                                                                             |
+| `/datasets/:id` (`dataset.url.ts`)                           | `q`, `standard`, `media`, `nature`, `lifecycle`, `health`, `provider`, `license` (repeated, except `q` and `media`), `sort` (`title`, `provider`, `modified`), `page`, `pagesize` (10, 20, 50): the search, filters, order and page of the table of distributions |
+| `/distributions/:id` and `/schema` (`distribution.url.ts`)   | `q`, the words that narrow the time series or the schema fields                                                                                                                                                                                                   |
+| `/datasets/:id/map`, `/distributions/:id/map` (`map.url.ts`) | `layers`, `map` (`zoom/lat/lon`), `sel` (`layer:id`)                                                                                                                                                                                                              |
 
 A submitted search, a facet, a sort, a page and a chosen record push a history entry; typing in a
 filter box and moving the map replace it. Defaults are left out, invalid values are dropped, other
