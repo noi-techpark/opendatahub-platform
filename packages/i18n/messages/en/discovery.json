@@ -36,39 +36,17 @@
     "back": "All datasets"
   },
   "loadFailed": "The data could not be loaded.",
-  "home": {
-    "eyebrow": "Data platform",
-    "title": "Real data.\nReady to use.",
-    "description": "{count} datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
-    "descriptionNoCount": "Datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
-    "searchLabel": "Search datasets",
-    "searchPlaceholder": "Search datasets, e.g. parking, trails, air quality…",
-    "searchSubmit": "Search",
-    "topicsLabel": "Popular topics",
-    "topics": {
-      "parking": "Parking occupancy",
-      "charging": "E-charging",
-      "bikes": "Bike sharing",
-      "hiking": "Hiking trails",
-      "transport": "Public transport",
-      "air": "Air quality"
-    },
-    "browseAll": "Browse all datasets",
-    "domains": "Explore by domain",
-    "allDatasets": "All datasets",
-    "domainCount": "{count} datasets",
-    "footer": {
-      "label": "Footer",
-      "tagline": "A project by NOI Techpark",
-      "platform": "Platform",
-      "tools": "Tools",
-      "support": "Support",
-      "datasets": "Datasets",
-      "apiDocs": "API docs",
-      "console": "Console",
-      "website": "opendatahub.com",
-      "sendRequest": "Send a request"
-    }
+  "footer": {
+    "label": "Footer",
+    "tagline": "A project by NOI Techpark",
+    "platform": "Platform",
+    "tools": "Tools",
+    "support": "Support",
+    "datasets": "Datasets",
+    "apiDocs": "API docs",
+    "console": "Console",
+    "website": "opendatahub.com",
+    "sendRequest": "Send a request"
   },
   "search": {
     "heading": "Datasets",
@@ -476,10 +454,12 @@
   },
   "searchElement": {
     "label": "Search the Open Data Hub catalog",
+    "eyebrow": "Open Data Hub · Data platform",
+    "title": "Real data.\nReady to use.",
+    "description": "{count} datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
+    "descriptionNoCount": "Datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
     "placeholder": "Search datasets, e.g. parking, trails, air quality…",
     "submit": "Search",
-    "categories": "Browse by category",
-    "suggestions": "Popular searches",
     "urlOverflow": "The search is too long for the address of this page, so the address no longer follows it. Shorten the text."
   },
   "url": {

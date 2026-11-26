@@ -17,8 +17,7 @@ const results = (page: Page) => page.locator('p[aria-live="polite"]')
 const query = (page: Page) => new URL(page.url()).searchParams
 
 test.describe('the search keeps its state in the URL', () => {
-  const link =
-    '/datasets?q=parking&category=mobility&sort=modified&utm_source=mail'
+  const link = '/?q=parking&category=mobility&sort=modified&utm_source=mail'
 
   test('opens a link and shows its state, as a person would have left it', async ({
     page,
@@ -59,7 +58,7 @@ test.describe('the search keeps its state in the URL', () => {
   test('Back undoes a facet, a sort, a submitted search and a page, one step each', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await expect(results(page)).toBeVisible()
 
     await searchBox(page).fill('parking')
@@ -85,7 +84,7 @@ test.describe('the search keeps its state in the URL', () => {
     ).toHaveCount(0)
 
     await page.goBack()
-    await expect(page).toHaveURL(/\/datasets$/)
+    await expect(page).toHaveURL('/')
     await expect(searchBox(page)).toHaveValue('')
 
     await page.goForward()
@@ -97,7 +96,7 @@ test.describe('the search keeps its state in the URL', () => {
   test('a page is an entry of its own and starts again when the search changes', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
     await page
       .getByRole('navigation', { name: 'Pages of results', exact: true })
@@ -117,17 +116,17 @@ test.describe('the search keeps its state in the URL', () => {
   test('a default is not written: taking the filters off leaves a bare URL', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await tick(page, 'Mobility')
     await expect(page).toHaveURL(/category=mobility/)
     await page.getByRole('button', { name: 'Clear all' }).click()
-    await expect(page).toHaveURL(/\/datasets$/)
+    await expect(page).toHaveURL('/')
   })
 
   test('drops what is invalid without rewriting the link, and keeps what it does not know', async ({
     page,
   }) => {
-    await page.goto('/datasets?page=0&sort=nonsense&category=weather&ref=a')
+    await page.goto('/?page=0&sort=nonsense&category=weather&ref=a')
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
     await expect(chips(page)).toHaveCount(0)
     expect(page.url()).toContain('page=0&sort=nonsense&category=weather&ref=a')
@@ -140,7 +139,7 @@ test.describe('the search keeps its state in the URL', () => {
     page,
   }) => {
     await page.goto(
-      `/datasets?shape=${encodeURIComponent('POLYGON ((11.2 46.4, 11.6 46.4, 11.6 46.6, 11.2 46.6, 11.2 46.4))')}`,
+      `/?shape=${encodeURIComponent('POLYGON ((11.2 46.4, 11.6 46.4, 11.6 46.6, 11.2 46.6, 11.2 46.4))')}`,
     )
     await expect(chips(page)).toContainText('Area: 11.20, 46.40, 11.60, 46.60')
     await expect(results(page)).toBeVisible()
@@ -151,7 +150,7 @@ test.describe('the search keeps its state in the URL', () => {
   test('takes a box and a time range of the catalog’s names', async ({
     page,
   }) => {
-    await page.goto('/datasets?bbox=11.2,46.4,11.6,46.6&from=2019&to=2021-06')
+    await page.goto('/?bbox=11.2,46.4,11.6,46.6&from=2019&to=2021-06')
     await expect(chips(page)).toContainText(
       'Bounding box: 11.20, 46.40, 11.60, 46.60',
     )

@@ -25,10 +25,7 @@ const square = 'POLYGON ((11 46, 12 46, 12 47, 11 47, 11 46))'
 
 describe('useSearchState', () => {
   it('turns the URL into a request in the language of the page', async () => {
-    const { search } = await setup(
-      '/datasets?q=parking&category=mobility',
-      'de',
-    )
+    const { search } = await setup('/?q=parking&category=mobility', 'de')
     expect(search.request.value).toMatchObject({
       q: 'parking',
       category: ['mobility'],
@@ -39,7 +36,7 @@ describe('useSearchState', () => {
 
   it('sends the area of the link as WKT and the box as it is', async () => {
     const { search } = await setup(
-      `/datasets?shape=${encodeURIComponent(square)}&bbox=11,46,12,47&from=2020&to=2021-03`,
+      `/?shape=${encodeURIComponent(square)}&bbox=11,46,12,47&from=2020&to=2021-03`,
     )
     expect(search.request.value).toMatchObject({
       shape: square,
@@ -49,7 +46,7 @@ describe('useSearchState', () => {
   })
 
   it('writes a change into the URL and keeps the rest, parameters of other tools included', async () => {
-    const { search, query } = await setup('/datasets?utm_source=mail&q=bike')
+    const { search, query } = await setup('/?utm_source=mail&q=bike')
     search.toggle('nature', 'realtime')
     search.setSort('modified')
     await flushPromises()
@@ -65,7 +62,7 @@ describe('useSearchState', () => {
   })
 
   it('shows a change at once, before the URL has it', async () => {
-    const { search, query } = await setup('/datasets')
+    const { search, query } = await setup('/')
     search.toggle('category', 'mobility', true)
     expect(search.state.value.facets.category).toEqual(['mobility'])
     expect(search.activeCount.value).toBe(1)
@@ -74,7 +71,7 @@ describe('useSearchState', () => {
   })
 
   it('starts again at the first page when the search changes, and keeps the page for a page', async () => {
-    const { search, query } = await setup('/datasets?q=bike&page=3')
+    const { search, query } = await setup('/?q=bike&page=3')
     expect(search.state.value.page).toBe(3)
     search.setPage(4)
     await flushPromises()
@@ -86,7 +83,7 @@ describe('useSearchState', () => {
   })
 
   it('adds a history entry for a submitted search, a filter, a sort and a page, so Back undoes each', async () => {
-    const { search, router, query } = await setup('/datasets')
+    const { search, router, query } = await setup('/')
     search.setQuery(' bike ')
     await flushPromises()
     search.toggle('category', 'mobility', true)
@@ -119,7 +116,7 @@ describe('useSearchState', () => {
   })
 
   it('replaces the entry for a correction of the page', async () => {
-    const { search, router, query } = await setup('/datasets?q=bike')
+    const { search, router, query } = await setup('/?q=bike')
     search.setPage(9)
     await flushPromises()
     search.correctPage(3)
@@ -132,7 +129,7 @@ describe('useSearchState', () => {
 
   it('takes the filters off in one step and keeps the text and the order', async () => {
     const { search, router, query } = await setup(
-      '/datasets?q=x&sort=title&category=mobility&category=tourism&closed=true&from=2020&page=2',
+      '/?q=x&sort=title&category=mobility&category=tourism&closed=true&from=2020&page=2',
     )
     search.clearFilters()
     await flushPromises()
@@ -144,7 +141,7 @@ describe('useSearchState', () => {
   })
 
   it('takes a drawn area as WKT into the URL and out of it', async () => {
-    const { search, query } = await setup('/datasets')
+    const { search, query } = await setup('/')
     search.setShape(square)
     await flushPromises()
     expect(query().shape).toBe('POLYGON((11 46,12 46,12 47,11 47,11 46))')
@@ -155,9 +152,7 @@ describe('useSearchState', () => {
   })
 
   it('drops an invalid value from the state and leaves the URL as it is until the next change', async () => {
-    const { search, query } = await setup(
-      '/datasets?page=abc&sort=nonsense&q=a',
-    )
+    const { search, query } = await setup('/?page=abc&sort=nonsense&q=a')
     expect(search.state.value.page).toBe(1)
     expect(search.state.value.sort).toBeUndefined()
     expect(query().page).toBe('abc')
@@ -177,7 +172,7 @@ describe('useSearchState', () => {
       (_, index) =>
         `license=${String(index).padStart(3, '0')}${'x'.repeat(96)}`,
     )
-    const { search, query } = await setup(`/datasets?${licenses.join('&')}`)
+    const { search, query } = await setup(`/?${licenses.join('&')}`)
     expect(search.overflow.value).toBe(false)
     const before = query()
     search.toggle('category', 'mobility', true)

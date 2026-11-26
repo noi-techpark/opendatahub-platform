@@ -2,7 +2,7 @@ import { isQueryOnlyChange, urlQuery } from '@odh/design-system/url-state'
 import { NotFoundPage } from '@opendatahub/ui-shell'
 import { createRouter, createWebHistory } from 'vue-router'
 import CallbackView from '../views/CallbackView.vue'
-import HomeView from '../views/HomeView.vue'
+import SearchView from '../views/SearchView.vue'
 
 /**
  * Distribution ids contain dots (`parking-stations.bolzano.inventory`); the route takes the whole
@@ -18,11 +18,7 @@ export function createAppRouter(history = createWebHistory()) {
       return to.hash ? { el: to.hash } : { top: 0 }
     },
     routes: [
-      { path: '/', component: HomeView },
-      {
-        path: '/datasets',
-        component: () => import('../views/SearchView.vue'),
-      },
+      { path: '/', component: SearchView },
       {
         path: '/datasets/:id',
         component: () => import('../views/DatasetView.vue'),

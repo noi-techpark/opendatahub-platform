@@ -36,39 +36,17 @@
     "back": "Tutti i dataset"
   },
   "loadFailed": "Non è stato possibile caricare i dati.",
-  "home": {
-    "eyebrow": "Piattaforma dati",
-    "title": "Dati reali.\nPronti all'uso.",
-    "description": "{count} dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
-    "descriptionNoCount": "Dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
-    "searchLabel": "Cerca dataset",
-    "searchPlaceholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
-    "searchSubmit": "Cerca",
-    "topicsLabel": "Argomenti frequenti",
-    "topics": {
-      "parking": "Occupazione parcheggi",
-      "charging": "Ricarica elettrica",
-      "bikes": "Bike sharing",
-      "hiking": "Sentieri escursionistici",
-      "transport": "Trasporto pubblico",
-      "air": "Qualità dell'aria"
-    },
-    "browseAll": "Sfoglia tutti i dataset",
-    "domains": "Esplora per ambito",
-    "allDatasets": "Tutti i dataset",
-    "domainCount": "{count} dataset",
-    "footer": {
-      "label": "Piè di pagina",
-      "tagline": "Un progetto di NOI Techpark",
-      "platform": "Piattaforma",
-      "tools": "Strumenti",
-      "support": "Supporto",
-      "datasets": "Dataset",
-      "apiDocs": "Documentazione API",
-      "console": "Console",
-      "website": "opendatahub.com",
-      "sendRequest": "Invia una richiesta"
-    }
+  "footer": {
+    "label": "Piè di pagina",
+    "tagline": "Un progetto di NOI Techpark",
+    "platform": "Piattaforma",
+    "tools": "Strumenti",
+    "support": "Supporto",
+    "datasets": "Dataset",
+    "apiDocs": "Documentazione API",
+    "console": "Console",
+    "website": "opendatahub.com",
+    "sendRequest": "Invia una richiesta"
   },
   "search": {
     "heading": "Dataset",
@@ -476,10 +454,12 @@
   },
   "searchElement": {
     "label": "Cerca nel catalogo Open Data Hub",
+    "eyebrow": "Open Data Hub · Piattaforma dati",
+    "title": "Dati reali.\nPronti all'uso.",
+    "description": "{count} dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
+    "descriptionNoCount": "Dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
     "placeholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
     "submit": "Cerca",
-    "categories": "Sfoglia per categoria",
-    "suggestions": "Ricerche frequenti",
     "urlOverflow": "La ricerca è troppo lunga per l'indirizzo di questa pagina, quindi l'indirizzo non la segue più. Accorcia il testo."
   },
   "url": {

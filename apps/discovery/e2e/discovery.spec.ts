@@ -17,37 +17,37 @@ const pagesBottom = (page: Page) =>
 const dottedId = 'parking-stations.inventory'
 
 test.describe('discovery on the local ecosystem', () => {
-  test('home sends a search to the datasets page', async ({ page }) => {
+  test('the root is the search: a typed text goes into the address and narrows the results', async ({
+    page,
+  }) => {
     await page.goto('/')
-    await expect(
-      page.getByRole('heading', { level: 1, name: /Real data/ }),
-    ).toBeVisible()
-    await expect(page.getByText(/\d+ datasets on mobility/)).toBeVisible()
-    await page
-      .getByRole('searchbox')
-      .or(page.getByRole('textbox'))
-      .first()
-      .fill('parking')
+    await expect(results(page)).toBeVisible()
+    await page.getByPlaceholder('Search datasets').fill('parking')
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\/datasets\?q=parking/)
+    await expect(page).toHaveURL(/\/\?q=parking/)
     await expect(
       page.getByRole('link', { name: 'Parking stations' }),
     ).toBeVisible()
   })
 
-  test('a topic link opens the search with that text', async ({ page }) => {
-    await page.goto('/')
-    await page.getByRole('link', { name: 'Hiking trails' }).click()
-    await expect(page).toHaveURL(/q=hiking/)
+  test('has no search page of its own at /datasets', async ({ page }) => {
+    await page.goto('/datasets')
     await expect(
-      page.getByRole('link', { name: 'Hiking trails' }),
+      page.getByRole('heading', { name: 'Page not found' }),
+    ).toBeVisible()
+  })
+
+  test('the search ends with the site footer', async ({ page }) => {
+    await page.goto('/')
+    await expect(
+      page.locator('footer').getByRole('link', { name: 'API docs' }),
     ).toBeVisible()
   })
 
   test('search narrows by category, sorts and clears its filters', async ({
     page,
   }) => {
-    await page.goto('/datasets?category=mobility')
+    await page.goto('/?category=mobility')
     await expect(results(page)).toBeVisible()
     await expect(
       page.getByRole('link', { name: 'Parking stations' }),
@@ -74,7 +74,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('sorting by name lists the datasets alphabetically', async ({
     page,
   }) => {
-    await page.goto('/datasets?sort=title')
+    await page.goto('/?sort=title')
     await expect(page.locator('article h3').first()).toBeVisible()
     const titles = await page.locator('article h3').allInnerTexts()
     expect(titles.length).toBeGreaterThan(5)
@@ -87,7 +87,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('the lifecycle and data type filters reach the API', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     const request = page.waitForRequest(
       (r) =>
         r.url().includes('/v1/datasets') && r.url().includes('lifecycle=beta'),
@@ -102,7 +102,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('paginates through the results, from the bottom or the top', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await expect(page.getByText(/Showing 1–20 of \d+/)).toBeVisible()
     await pagesBottom(page).getByRole('button', { name: 'Next page' }).click()
     await expect(page).toHaveURL(/page=2/)
@@ -116,7 +116,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('states the total and the page count, and back returns to the page before', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await expect(results(page)).toContainText(
       /\d+ (of \d+ )?datasets · Page 1 of \d+/,
     )
@@ -131,7 +131,7 @@ test.describe('discovery on the local ecosystem', () => {
   })
 
   test('the top pagination sits above the first result', async ({ page }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await expect(pagesTop(page)).toBeVisible()
     const top = await pagesTop(page).boundingBox()
     const first = await page.locator('article').first().boundingBox()
@@ -144,7 +144,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('the geospatial filter works with a typed area, without a pointer', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await page.getByRole('button', { name: 'Filter by area' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('West').fill('11.2')
@@ -168,7 +168,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('opens a deep link to a later page, and the back button returns to the first', async ({
     page,
   }) => {
-    await page.goto('/datasets?page=2')
+    await page.goto('/?page=2')
     await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
     await pagesBottom(page)
       .getByRole('button', { name: 'Previous page' })
@@ -180,7 +180,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('a page beyond the last is replaced by the last one', async ({
     page,
   }) => {
-    await page.goto('/datasets?page=40')
+    await page.goto('/?page=40')
     await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
     await expect(page).toHaveURL(/page=2/)
   })
@@ -188,7 +188,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('refuses a time coverage that ends before it starts', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await page.getByLabel('From (year, year-month or date)').fill('2022')
     await page.getByLabel('To (year, year-month or date)').fill('2019')
     await page.getByLabel('To (year, year-month or date)').blur()
@@ -201,7 +201,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('the geospatial yes and no switch filters by extent', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await page.getByRole('button', { name: 'Yes', exact: true }).click()
     await expect(page).toHaveURL(/geospatial=true/)
     await expect(
@@ -364,7 +364,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('an archive distribution is not an archived one: nature and lifecycle differ', async ({
     page,
   }) => {
-    await page.goto('/datasets?nature=archive')
+    await page.goto('/?nature=archive')
     await expect(
       page.getByRole('group', { name: 'Active filters' }),
     ).toContainText('Archive')
@@ -376,7 +376,7 @@ test.describe('discovery on the local ecosystem', () => {
   test('the language switch translates the page and the catalog texts', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await pick(page.getByLabel('Language'), 'de')
     await expect(page.getByRole('heading', { name: 'Kategorie' })).toBeVisible()
     await expect(page.getByText(/\d+ Datensätze/)).toBeVisible()
@@ -387,10 +387,10 @@ test.describe('discovery on the local ecosystem', () => {
   test('is anonymous: no sign-in is asked, the shell offers one', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Register' })).toBeVisible()
-    await expect(page).toHaveURL(/\/datasets$/)
+    await expect(page).toHaveURL('/')
   })
 
   test('offers to pin the map of a dataset to the console dashboard', async ({
