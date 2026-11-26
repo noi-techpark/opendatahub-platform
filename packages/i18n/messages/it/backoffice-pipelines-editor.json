@@ -60,7 +60,6 @@
       "load": "Carica nell'editor",
       "loadAria": "Carica nell'editor, revisione {revision}",
       "activateAria": "Attiva la revisione {revision}",
-      "older": "Mostra le revisioni più vecchie",
       "compareTitle": "Confronta due revisioni",
       "olderLabel": "Più vecchia",
       "newerLabel": "Più recente",

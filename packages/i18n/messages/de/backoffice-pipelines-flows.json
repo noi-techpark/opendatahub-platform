@@ -152,8 +152,7 @@
       "tooShort": "Das Intervall beträgt mindestens eine Minute."
     },
     "revision": {
-      "label": "Revision",
-      "older": "Ältere Revisionen anzeigen"
+      "label": "Revision"
     },
     "pins": {
       "runBy": "Ausgeführt von {steps}.",
@@ -254,7 +253,6 @@
       "countOne": "{count} Bindung.",
       "countMany": "{count} Bindungen.",
       "noMatch": "Keine Bindung passt.",
-      "showMore": "Weitere Bindungen anzeigen",
       "pausedOne": "{count} Bindung pausiert.",
       "pausedMany": "{count} Bindungen pausiert.",
       "resumedOne": "{count} Bindung fortgesetzt.",
@@ -529,7 +527,6 @@
     "requestsMany": "Die Engine hat sie mit {count} Anfragen ermittelt.",
     "noMatch": "Keine Distribution passt zu diesen Filtern.",
     "noneRegistered": "Noch keine Distribution registriert.",
-    "showMore": "Weitere Distributionen anzeigen",
     "nextRuns": "Nächste Läufe",
     "nextRunsOf": "Nächste Läufe von {flow}",
     "nothingScheduled": "Nichts ist geplant.",

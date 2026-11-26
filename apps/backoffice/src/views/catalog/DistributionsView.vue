@@ -24,9 +24,12 @@ import {
 import { labelIn } from '../../catalog/text.ts'
 import ListPage from '../../components/ListPage.vue'
 import UrlOverflow from '../../components/UrlOverflow.vue'
-import LoadMore from '../../components/LoadMore.vue'
+import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
+import { isPastTheEnd, pageSizes } from '../../api/paging.ts'
 import { useAdminDistributions } from '../../composables/use-admin.ts'
+import { useLastPageGuard } from '../../composables/use-paging.ts'
+import { pageSizeOf } from '../paging.url.ts'
 import { distributionsUrl } from './distributions.url.ts'
 
 const { t } = useMessages()
@@ -39,10 +42,18 @@ const text = ref(datasetId.value)
 watch(datasetId, (applied) => {
   text.value = applied
 })
-const distributions = useAdminDistributions(datasetId)
-const items = computed(
-  () => distributions.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
+const page = computed(() => url.state.value.page)
+const pageSize = computed(() => pageSizeOf(url.state.value))
+const distributions = useAdminDistributions(datasetId, page, pageSize)
+const items = computed(() => distributions.data.value?.items ?? [])
+useLastPageGuard({
+  page,
+  last: () =>
+    distributions.data.value && !distributions.isPlaceholderData.value
+      ? Math.max(1, distributions.data.value.totalPages)
+      : undefined,
+  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
+})
 
 const columns = computed<DataTableColumn[]>(() => [
   {
@@ -74,7 +85,7 @@ const createTarget = computed(() =>
     <UrlOverflow :overflow="url.overflow.value" />
     <form
       class="flex flex-wrap items-end gap-3"
-      @submit.prevent="url.set({ dataset: text })"
+      @submit.prevent="url.set({ dataset: text, page: 1 })"
     >
       <div class="w-72 max-w-full">
         <TextInput
@@ -87,12 +98,25 @@ const createTarget = computed(() =>
       <Button type="submit">{{ t(`${area}.filter`) }}</Button>
     </form>
     <QueryState
-      :loading="distributions.isPending.value"
+      :loading="
+        distributions.isPending.value || isPastTheEnd(distributions.data.value)
+      "
       :error="distributions.error.value"
       @retry="distributions.refetch()"
     >
       <EmptyState v-if="!items.length">{{ t(`${area}.empty`) }}</EmptyState>
-      <template v-else>
+      <PagedList
+        v-else
+        :page="page"
+        :page-size="pageSize"
+        :page-count="distributions.data.value?.totalPages ?? 1"
+        :total="distributions.data.value?.total"
+        :size-choices="pageSizes"
+        :name="t(`${area}.title`)"
+        :busy="distributions.isPlaceholderData.value"
+        @update:page="url.set({ page: $event })"
+        @update:page-size="url.set({ pagesize: String($event), page: 1 })"
+      >
         <DataTable
           :columns="columns"
           :rows="rows"
@@ -136,12 +160,7 @@ const createTarget = computed(() =>
             </StatusIndicator>
           </template>
         </DataTable>
-        <LoadMore
-          :has-more="Boolean(distributions.hasNextPage.value)"
-          :loading="distributions.isFetchingNextPage.value"
-          @more="distributions.fetchNextPage()"
-        />
-      </template>
+      </PagedList>
     </QueryState>
   </ListPage>
 </template>

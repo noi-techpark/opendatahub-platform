@@ -14,6 +14,8 @@ export const revisionsUrl = defineUrlSchema({
   panel: oneOf(['diff', 'source'], { default: 'diff' }),
   // The revision a diff compares with; absent, the parent.
   against: int({ min: 1 }),
+  // The page of the revision history.
+  page: int({ min: 1, default: 1 }),
 })
 
 export type RevisionsUrlState = UrlStateOf<typeof revisionsUrl.fields>

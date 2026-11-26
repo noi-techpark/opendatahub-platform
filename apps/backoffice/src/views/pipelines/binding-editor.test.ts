@@ -163,7 +163,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
     expect(requestsTo('PUT', /bindings/)).toHaveLength(0)
   })
 
-  it('offers older revisions of the flow to pin', async () => {
+  it('offers every revision of the flow to pin, without a pager', async () => {
     const page = (from: number, to: number, pagenumber: number) => ({
       items: Array.from({ length: from - to + 1 }, (_, index) => ({
         flow: 'content',
@@ -188,12 +188,13 @@ describe('binding editor', { timeout: 20_000 }, () => {
       ),
     )
     const { wrapper } = await open(overridePath)
-    expect(fieldOf(wrapper, 'Revision').findAll('option')).toHaveLength(7)
-    await button(wrapper, 'Show older revisions').trigger('click')
-    await settle(6)
     expect(fieldOf(wrapper, 'Revision').findAll('option')).toHaveLength(31)
     expect(valueOf(fieldOf(wrapper, 'Revision'))).toBe('6')
-    expect(hasButton(wrapper, 'Show older revisions')).toBe(false)
+    expect(wrapper.find('nav[aria-label^="Pagination"]').exists()).toBe(false)
+    const asked = requestsTo('GET', /flows\/content\/revisions$/)
+    expect(asked.some((item) => item.search.get('pagesize') === '200')).toBe(
+      true,
+    )
   })
 
   it('creates a rule that matches a standard and a nature', async () => {

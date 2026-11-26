@@ -15,9 +15,7 @@ const choice = defineModel<ScriptChoice>({ required: true })
 
 const { t } = useMessages()
 const history = useRevisions('scripts', () => props.script.name)
-const revisions = computed(
-  () => history.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
+const revisions = computed(() => history.data.value?.items ?? [])
 
 const value = computed(() => {
   if (choice.value.kind === 'revision') return `r${choice.value.revision}`

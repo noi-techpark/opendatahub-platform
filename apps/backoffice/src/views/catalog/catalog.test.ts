@@ -1,7 +1,13 @@
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '../../../test/mocks/server.ts'
-import { button, field, option } from '../../../test/queries.ts'
+import {
+  button,
+  field,
+  option,
+  pagerButton,
+  pagerSummary,
+} from '../../../test/queries.ts'
 import { mountApp, settle } from '../../../test/support.ts'
 
 let cleanup: (() => void) | undefined
@@ -34,47 +40,132 @@ async function open(path: string) {
   return mounted
 }
 
+function datasetsPaged(asked: string[], totalPages = 2) {
+  server.use(
+    http.get('*/v1/datasets', ({ request }) => {
+      const params = new URL(request.url).searchParams
+      asked.push(`${params.get('pagenumber')}/${params.get('pagesize')}`)
+      const pagenumber = Number(params.get('pagenumber'))
+      const id = pagenumber === 1 ? 'first-dataset' : 'second-dataset'
+      return HttpResponse.json({
+        items:
+          pagenumber > totalPages
+            ? []
+            : [{ ...datasetItem, id, detail: { en: { title: id } } }],
+        total: 80,
+        totalPages,
+        pagenumber,
+        pagesize: Number(params.get('pagesize')),
+      })
+    }),
+  )
+}
+
+const datasetItem = {
+  hasLanguage: ['en'],
+  categories: ['mobility'],
+  tags: [],
+  owners: [],
+  licenses: [],
+  standards: [],
+  natures: [],
+  closed: false,
+  distributionCount: 0,
+}
+
 describe('the catalog lists', () => {
-  it('page by page number and ask for the next page on request', async () => {
+  it('pages the datasets with a pager above and below that stay in step', async () => {
     const asked: string[] = []
+    datasetsPaged(asked)
+    const { wrapper, router } = await open('/catalog/datasets')
+    expect(asked).toEqual(['1/50'])
+    expect(pagerSummary(wrapper, 'above')).toBe('1–50 of 80')
+    expect(pagerSummary(wrapper, 'below')).toBe('1–50 of 80')
+    expect(
+      pagerButton(wrapper, 'Previous page').attributes('disabled'),
+    ).toBeDefined()
+
+    await pagerButton(wrapper, 'Next page').trigger('click')
+    await settle(6)
+    expect(asked).toEqual(['1/50', '2/50'])
+    expect(router.currentRoute.value.query).toEqual({ page: '2' })
+    expect(wrapper.text()).toContain('second-dataset')
+    expect(wrapper.text()).not.toContain('first-dataset')
+    expect(pagerSummary(wrapper, 'above')).toBe('51–80 of 80')
+    expect(
+      pagerButton(wrapper, 'Page 2', 'above').attributes('aria-current'),
+    ).toBe('page')
+    expect(
+      pagerButton(wrapper, 'Next page', 'above').attributes('disabled'),
+    ).toBeDefined()
+
+    router.go(-1)
+    await settle(6)
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(wrapper.text()).toContain('first-dataset')
+  })
+
+  it('opens the page and page size of the link', async () => {
+    const asked: string[] = []
+    datasetsPaged(asked)
+    await open('/catalog/datasets?page=2&pagesize=20')
+    expect(asked).toEqual(['2/20'])
+  })
+
+  it('goes back to page one when the search changes', async () => {
+    const asked: string[] = []
+    datasetsPaged(asked)
+    const { wrapper, router } = await open('/catalog/datasets?q=bike&page=2')
+    await wrapper.find('input[type="text"]').setValue('park')
+    await wrapper.find('form[role="search"]').trigger('submit')
+    await settle(6)
+    expect(router.currentRoute.value.query).toEqual({ q: 'park' })
+    expect(asked.at(-1)).toBe('1/50')
+  })
+
+  it('takes a page past the last one to the last page, without a history entry', async () => {
+    const asked: string[] = []
+    datasetsPaged(asked)
+    const { router } = await open('/catalog/datasets?page=9')
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toEqual({ page: '2' }),
+    )
+    await settle(6)
+    expect(asked).toEqual(['9/50', '2/50'])
+    router.go(-1)
+    await settle(6)
+    expect(router.currentRoute.value.query).not.toEqual({ page: '9' })
+  })
+
+  it('shows no empty list for a page past the last one while it is taken to the last', async () => {
     server.use(
-      http.get('*/v1/datasets', ({ request }) => {
+      http.get('*/v1/datasets', async ({ request }) => {
         const params = new URL(request.url).searchParams
-        asked.push(`${params.get('pagenumber')}/${params.get('pagesize')}`)
-        const pagenumber = Number(params.get('pagenumber'))
-        const id = pagenumber === 1 ? 'first-dataset' : 'second-dataset'
+        const page = Number(params.get('pagenumber'))
+        if (page === 2) await delay(1500)
         return HttpResponse.json({
-          items: [
-            {
-              id,
-              detail: { en: { title: id } },
-              hasLanguage: ['en'],
-              categories: ['mobility'],
-              tags: [],
-              owners: [],
-              licenses: [],
-              standards: [],
-              natures: [],
-              closed: false,
-              distributionCount: 0,
-            },
-          ],
-          total: 2,
+          items:
+            page > 2
+              ? []
+              : [{ ...datasetItem, id: 'x', detail: { en: { title: 'x' } } }],
+          total: 80,
           totalPages: 2,
-          pagenumber,
-          pagesize: 1,
+          pagenumber: page,
+          pagesize: 50,
         })
       }),
     )
-    const { wrapper } = await open('/catalog/datasets')
+    const { wrapper } = await open('/catalog/datasets?page=9')
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    expect(wrapper.text()).not.toContain('No dataset matches.')
+    expect(wrapper.text()).toContain('Loading')
+  })
+
+  it('reads a page size that is not offered as the default', async () => {
+    const asked: string[] = []
+    datasetsPaged(asked)
+    await open('/catalog/datasets?pagesize=7')
     expect(asked).toEqual(['1/50'])
-    await button(wrapper, 'Show more').trigger('click')
-    await settle(6)
-    expect(asked).toEqual(['1/50', '2/50'])
-    expect(wrapper.text()).toContain('second-dataset')
-    expect(
-      wrapper.findAll('button').some((item) => item.text() === 'Show more'),
-    ).toBe(false)
   })
 })
 

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
-import { useRevisions } from '../../../composables/use-engine.ts'
-import LoadMore from '../../LoadMore.vue'
+import { useAllRevisions } from '../../../composables/use-engine.ts'
 import SelectField from '../../form/SelectField.vue'
 import { pinOptions } from './binding-text.ts'
 
@@ -14,34 +13,22 @@ const props = defineProps<{
 }>()
 
 const { t } = useMessages()
-const revisions = useRevisions(
+const revisions = useAllRevisions(
   'flows',
   () => props.flow,
   () => Boolean(props.flow),
 )
 const options = computed(() =>
-  pinOptions(
-    t,
-    revisions.data.value?.pages.flatMap((page) => page.items) ?? [],
-    model.value,
-  ),
+  pinOptions(t, revisions.data.value ?? [], model.value),
 )
 </script>
 
 <template>
-  <div class="flex flex-col gap-1">
-    <SelectField
-      v-model="model"
-      :label="t('backoffice.pipelines.bindings.revision.label')"
-      :options="options"
-      :disabled="disabled"
-      :hint="hint"
-    />
-    <LoadMore
-      :has-more="Boolean(revisions.hasNextPage.value)"
-      :loading="revisions.isFetchingNextPage.value"
-      :label="t('backoffice.pipelines.bindings.revision.older')"
-      @more="revisions.fetchNextPage()"
-    />
-  </div>
+  <SelectField
+    v-model="model"
+    :label="t('backoffice.pipelines.bindings.revision.label')"
+    :options="options"
+    :disabled="disabled"
+    :hint="hint"
+  />
 </template>

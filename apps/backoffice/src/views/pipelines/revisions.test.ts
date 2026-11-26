@@ -7,6 +7,7 @@ import {
   hasButton,
   useBindingsHarness,
 } from '../../../test/bindings-support.ts'
+import { pager } from '../../../test/queries.ts'
 import { settle } from '../../../test/support.ts'
 
 const { open, requestsTo } = useBindingsHarness()
@@ -32,6 +33,12 @@ describe('flows', { timeout: 20_000 }, () => {
     ).toBe(true)
     expect(wrapper.text()).toContain('follows its active revision')
     expect(hasButton(wrapper, 'Activate')).toBe(false)
+  })
+
+  it('pages the history with a pager above and below the table', async () => {
+    const { wrapper } = await open('/catalog/pipelines/flows/content')
+    expect(pager(wrapper, 'above').exists()).toBe(true)
+    expect(pager(wrapper, 'below').exists()).toBe(true)
   })
 
   it('shows the diff of a revision against its parent', async () => {

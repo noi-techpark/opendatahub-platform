@@ -3,8 +3,8 @@ import { Button, ChoiceChip, EmptyState, SearchBar } from '@odh/design-system'
 import { useUrlState } from '@odh/design-system/url-state/vue'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import ListPage from '../../components/ListPage.vue'
 import UrlOverflow from '../../components/UrlOverflow.vue'
 import SelectField from '../../components/form/SelectField.vue'
@@ -25,7 +25,7 @@ import {
   type DistributionRow,
 } from '../../components/pipelines/distributions/distributions.ts'
 import AllPipelinesSwitch from '../../components/pipelines/pause/AllPipelinesSwitch.vue'
-import LoadMore from '../../components/LoadMore.vue'
+import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
 import {
   useAllDistributions,
@@ -36,14 +36,15 @@ import {
   useFlows,
   usePauses,
 } from '../../composables/use-engine.ts'
+import { lastPage, pageSizes, slicePage } from '../../api/paging.ts'
 import { natureKeys, standardKeys } from '../../catalog/labels.ts'
+import { useLastPageGuard } from '../../composables/use-paging.ts'
 import {
   distributionFilter,
   distributionsUrl,
   type DistributionsUrlState,
 } from './distributions.url.ts'
-
-const pageSize = 25
+import { pageSizeOf } from '../paging.url.ts'
 
 const { t } = useMessages()
 
@@ -51,11 +52,10 @@ function key(name: string) {
   return `backoffice.pipelines.engineDistributions.${name}` as MessageKey
 }
 
-const route = useRoute()
-const router = useRouter()
-const url = useUrlState(distributionsUrl, { router })
+const url = useUrlState(distributionsUrl, { router: useRouter() })
 const filter = computed(() => distributionFilter(url.state.value))
-const shown = ref(pageSize)
+const page = computed(() => url.state.value.page)
+const pageSize = computed(() => pageSizeOf(url.state.value))
 
 const list = useAllDistributions(() => ({
   standard: filter.value.standard,
@@ -122,7 +122,9 @@ const matching = computed(() =>
     filter.value,
   ),
 )
-const visibleRows = computed(() => matching.value.slice(0, shown.value))
+const visibleRows = computed(() =>
+  slicePage(matching.value, page.value, pageSize.value),
+)
 const pending = computed(
   () => rows.value.filter((row) => row.state === 'pending').length,
 )
@@ -130,15 +132,22 @@ const resolving = computed(
   () => needsResolution(filter.value) && pending.value > 0,
 )
 
-watch(
-  () => route.fullPath,
-  () => {
-    shown.value = pageSize
-  },
-)
+useLastPageGuard({
+  page,
+  last: () =>
+    list.data.value && !resolving.value
+      ? lastPage(matching.value.length, pageSize.value)
+      : undefined,
+  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
+})
+
+// A change of what the list shows starts it again at the first page.
+function change(patch: Partial<DistributionsUrlState>) {
+  url.set({ ...patch, page: 1 })
+}
 
 function choose(key: 'standard' | 'nature' | 'status', value: string) {
-  url.set({ [key]: value || undefined } as Partial<DistributionsUrlState>)
+  change({ [key]: value || undefined } as Partial<DistributionsUrlState>)
 }
 
 function openTest(target: TestRunTarget) {
@@ -174,7 +183,7 @@ const requestNote = computed(() => {
         :placeholder="t(key('searchPlaceholder'))"
         :input-label="t(key('search'))"
         :submit-label="t('backoffice.list.search')"
-        @update:query="url.set({ q: $event })"
+        @update:query="change({ q: $event })"
       />
       <div class="grid items-end gap-4 md:grid-cols-3 xl:grid-cols-5">
         <SelectField
@@ -193,7 +202,7 @@ const requestNote = computed(() => {
           :model-value="filter.flow"
           :label="t(key('flow'))"
           :options="flowOptions"
-          @update:model-value="url.set({ flow: $event })"
+          @update:model-value="change({ flow: $event })"
         />
         <SelectField
           :model-value="filter.status"
@@ -206,20 +215,20 @@ const requestNote = computed(() => {
           :label="t(key('sortBy'))"
           :options="sortOptions"
           @update:model-value="
-            url.set({ sort: $event === 'next' ? 'next' : 'id' })
+            change({ sort: $event === 'next' ? 'next' : 'id' })
           "
         />
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <ChoiceChip
           :selected="filter.pausedOnly"
-          @update:selected="url.set({ paused: $event })"
+          @update:selected="change({ paused: $event })"
         >
           {{ t(key('pausedOnly')) }}
         </ChoiceChip>
         <ChoiceChip
           :selected="filter.withoutFlows"
-          @update:selected="url.set({ none: $event })"
+          @update:selected="change({ none: $event })"
         >
           {{ t(key('noPipeline')) }}
         </ChoiceChip>
@@ -249,26 +258,31 @@ const requestNote = computed(() => {
           list.data.value?.length ? t(key('noMatch')) : t(key('noneRegistered'))
         }}
       </EmptyState>
-      <ul
+      <PagedList
         v-else
-        class="flex flex-col gap-4"
-        :aria-label="t('backoffice.pipelines.titles.distributions')"
+        :page="page"
+        :page-size="pageSize"
+        :page-count="lastPage(matching.length, pageSize)"
+        :total="matching.length"
+        :size-choices="pageSizes"
+        :name="t('backoffice.pipelines.titles.distributions')"
+        @update:page="url.set({ page: $event })"
+        @update:page-size="url.set({ pagesize: String($event), page: 1 })"
       >
-        <li v-for="row in visibleRows" :key="row.summary.id">
-          <DistributionRowCard
-            :row="row"
-            :filter="filter"
-            :bindings="bindings.data.value ?? []"
-            @test-run="openTest"
-          />
-        </li>
-      </ul>
-      <LoadMore
-        :has-more="matching.length > shown"
-        :loading="false"
-        :label="t(key('showMore'))"
-        @more="shown += pageSize"
-      />
+        <ul
+          class="flex flex-col gap-4"
+          :aria-label="t('backoffice.pipelines.titles.distributions')"
+        >
+          <li v-for="row in visibleRows" :key="row.summary.id">
+            <DistributionRowCard
+              :row="row"
+              :filter="filter"
+              :bindings="bindings.data.value ?? []"
+              @test-run="openTest"
+            />
+          </li>
+        </ul>
+      </PagedList>
     </QueryState>
     <TestRunDialog ref="dialog" />
   </ListPage>

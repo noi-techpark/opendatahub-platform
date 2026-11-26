@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import {
+  revisionPage,
   useRevisions,
   useScriptRevisionSource,
 } from '../../../composables/use-engine.ts'
@@ -13,7 +14,7 @@ import {
   type DataTableColumn,
 } from '@odh/design-system'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
-import LoadMore from '../../LoadMore.vue'
+import PagedList from '../../paging/PagedList.vue'
 import QueryState from '../../QueryState.vue'
 import SelectField from '../../form/SelectField.vue'
 import DiffPane from './DiffPane.vue'
@@ -27,10 +28,15 @@ const emit = defineEmits<{
 const { t } = useMessages()
 const { current } = useLocale()
 
-const history = useRevisions('scripts', () => props.name)
-const items = computed(
-  () => history.data.value?.pages.flatMap((page) => page.items) ?? [],
+const page = ref(1)
+watch(
+  () => props.name,
+  () => {
+    page.value = 1
+  },
 )
+const history = useRevisions('scripts', () => props.name, true, page)
+const items = computed(() => history.data.value?.items ?? [])
 
 const from = ref('')
 const to = ref('')
@@ -45,6 +51,13 @@ const comparing = computed(
     fromNumber.value !== toNumber.value,
 )
 
+// A revision picked on another page stays in the choices.
+const chosenElsewhere = computed(() => {
+  const listed = new Set(items.value.map((item) => String(item.revision)))
+  return [...new Set([from.value, to.value])].filter(
+    (value) => value && !listed.has(value),
+  )
+})
 const options = computed(() => [
   {
     value: '',
@@ -56,6 +69,10 @@ const options = computed(() => [
       revision: item.revision,
       message: item.message,
     }),
+  })),
+  ...chosenElsewhere.value.map((revision) => ({
+    value: revision,
+    label: t('backoffice.pipelines.words.revisionNumber', { revision }),
   })),
 ])
 
@@ -136,92 +153,101 @@ watch(
     <EmptyState v-if="!items.length">
       {{ t('backoffice.pipelines.scriptEditor.revisions.empty') }}
     </EmptyState>
-    <div v-else data-test="revisions">
-      <DataTable
-        :columns="columns"
-        :rows="rows"
-        row-key="revision"
-        :caption="
-          t('backoffice.pipelines.scriptEditor.revisions.caption', { name })
-        "
-        :actions-label="
-          t('backoffice.pipelines.scriptEditor.revisions.actions')
-        "
-        actions-class="w-72"
-        min-width="min-w-[56rem]"
-      >
-        <template #cell-revision="{ row }">
-          <span :data-revision="row.revision" class="flex flex-col gap-1">
-            <span class="font-mono font-bold">r{{ row.revision }}</span>
-            <StatusIndicator v-if="row.active" tone="success">
-              {{ t('backoffice.pipelines.scriptEditor.revisions.active') }}
-            </StatusIndicator>
-          </span>
-        </template>
-        <template #cell-message="{ row }">
-          <span class="break-words">{{ row.message }}</span>
-        </template>
-        <template #cell-author="{ row }">
-          {{ row.author }}
-          <span class="text-caption text-ink-muted block">
-            {{ row.writerKind }}
-          </span>
-        </template>
-        <template #cell-createdAt="{ row }">
-          {{ stored(row.createdAt as string) }}
-        </template>
-        <template #actions="{ row }">
-          <div class="flex flex-wrap justify-end gap-2">
-            <Button
-              size="xs"
-              :aria-label="
-                t('backoffice.pipelines.scriptEditor.revisions.compareLabel', {
-                  revision: row.revision,
-                })
-              "
-              @click="
-                compare(row.revision as number, row.parentRevision as number)
-              "
-            >
-              {{ t('backoffice.pipelines.scriptEditor.revisions.compare') }}
-            </Button>
-            <template v-if="canAuthor">
+    <PagedList
+      v-else
+      v-model:page="page"
+      :page-count="history.data.value?.totalPages ?? 1"
+      :total="history.data.value?.total"
+      :page-size="revisionPage"
+      :name="t('backoffice.pipelines.scriptEditor.revisions.caption', { name })"
+      :busy="history.isPlaceholderData.value"
+    >
+      <div data-test="revisions">
+        <DataTable
+          :columns="columns"
+          :rows="rows"
+          row-key="revision"
+          :caption="
+            t('backoffice.pipelines.scriptEditor.revisions.caption', { name })
+          "
+          :actions-label="
+            t('backoffice.pipelines.scriptEditor.revisions.actions')
+          "
+          actions-class="w-72"
+          min-width="min-w-[56rem]"
+        >
+          <template #cell-revision="{ row }">
+            <span :data-revision="row.revision" class="flex flex-col gap-1">
+              <span class="font-mono font-bold">r{{ row.revision }}</span>
+              <StatusIndicator v-if="row.active" tone="success">
+                {{ t('backoffice.pipelines.scriptEditor.revisions.active') }}
+              </StatusIndicator>
+            </span>
+          </template>
+          <template #cell-message="{ row }">
+            <span class="break-words">{{ row.message }}</span>
+          </template>
+          <template #cell-author="{ row }">
+            {{ row.author }}
+            <span class="text-caption text-ink-muted block">
+              {{ row.writerKind }}
+            </span>
+          </template>
+          <template #cell-createdAt="{ row }">
+            {{ stored(row.createdAt as string) }}
+          </template>
+          <template #actions="{ row }">
+            <div class="flex flex-wrap justify-end gap-2">
               <Button
-                size="xs"
-                :aria-label="
-                  t('backoffice.pipelines.scriptEditor.revisions.loadLabel', {
-                    revision: row.revision,
-                  })
-                "
-                :disabled="restoring === row.revision"
-                @click="restoring = row.revision as number"
-              >
-                {{ t('backoffice.pipelines.scriptEditor.revisions.load') }}
-              </Button>
-              <Button
-                v-if="!row.active"
                 size="xs"
                 :aria-label="
                   t(
-                    'backoffice.pipelines.scriptEditor.revisions.activateLabel',
-                    { revision: row.revision },
+                    'backoffice.pipelines.scriptEditor.revisions.compareLabel',
+                    {
+                      revision: row.revision,
+                    },
                   )
                 "
-                @click="emit('activate', row.revision as number)"
+                @click="
+                  compare(row.revision as number, row.parentRevision as number)
+                "
               >
-                {{ t('backoffice.pipelines.scriptEditor.revisions.activate') }}
+                {{ t('backoffice.pipelines.scriptEditor.revisions.compare') }}
               </Button>
-            </template>
-          </div>
-        </template>
-      </DataTable>
-    </div>
-    <LoadMore
-      :has-more="Boolean(history.hasNextPage.value)"
-      :loading="history.isFetchingNextPage.value"
-      :label="t('backoffice.pipelines.scriptEditor.revisions.older')"
-      @more="history.fetchNextPage()"
-    />
+              <template v-if="canAuthor">
+                <Button
+                  size="xs"
+                  :aria-label="
+                    t('backoffice.pipelines.scriptEditor.revisions.loadLabel', {
+                      revision: row.revision,
+                    })
+                  "
+                  :disabled="restoring === row.revision"
+                  @click="restoring = row.revision as number"
+                >
+                  {{ t('backoffice.pipelines.scriptEditor.revisions.load') }}
+                </Button>
+                <Button
+                  v-if="!row.active"
+                  size="xs"
+                  :aria-label="
+                    t(
+                      'backoffice.pipelines.scriptEditor.revisions.activateLabel',
+                      { revision: row.revision },
+                    )
+                  "
+                  @click="emit('activate', row.revision as number)"
+                >
+                  {{
+                    t('backoffice.pipelines.scriptEditor.revisions.activate')
+                  }}
+                </Button>
+              </template>
+            </div>
+          </template>
+        </DataTable>
+      </div>
+    </PagedList>
 
     <Panel
       v-if="items.length"

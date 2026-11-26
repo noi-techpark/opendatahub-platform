@@ -26,8 +26,18 @@
     "failed": "Impossibile caricare i dati"
   },
   "list": {
-    "showMore": "Mostra altro",
-    "search": "Cerca"
+    "search": "Cerca",
+    "pager": {
+      "navTop": "Paginazione di {list}, sopra l'elenco",
+      "navBottom": "Paginazione di {list}, sotto l'elenco",
+      "previous": "Pagina precedente",
+      "next": "Pagina successiva",
+      "page": "Pagina {page}",
+      "range": "{from}–{to} di {total}",
+      "pageSize": "Righe per pagina",
+      "announce": "Elementi {from}–{to} di {total}",
+      "first": "Torna alla prima pagina"
+    }
   },
   "editor": {
     "optional": "facoltativo",

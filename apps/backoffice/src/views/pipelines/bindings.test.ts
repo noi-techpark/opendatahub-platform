@@ -15,6 +15,7 @@ import {
   useBindingsHarness,
   viewer,
 } from '../../../test/bindings-support.ts'
+import { pagerButton, pagerSummary } from '../../../test/queries.ts'
 import { afterDebounce, settle } from '../../../test/support.ts'
 
 const { open, requestsTo } = useBindingsHarness()
@@ -304,7 +305,7 @@ describe('bindings list', { timeout: 20_000 }, () => {
     expect(bulkBar(wrapper).exists()).toBe(false)
   })
 
-  it('shows at most one page and loads more', async () => {
+  it('shows one page at a time and turns pages', async () => {
     const items = Array.from({ length: 30 }, (_, index) => ({
       id: `rule.probe.bulk-${String(index).padStart(2, '0')}.static`,
       scope: 'rule',
@@ -322,10 +323,49 @@ describe('bindings list', { timeout: 20_000 }, () => {
     server.use(
       http.get('*/orchestrator/bindings', () => HttpResponse.json(items)),
     )
-    const { wrapper } = await open(bindings)
-    expect(rowTexts(wrapper)).toHaveLength(25)
-    await button(wrapper, 'Show more bindings').trigger('click')
-    expect(rowTexts(wrapper)).toHaveLength(30)
+    const { wrapper, router } = await open(`${bindings}?pagesize=20`)
+    expect(rowTexts(wrapper)).toHaveLength(20)
+    expect(pagerSummary(wrapper, 'above')).toBe('1–20 of 30')
+    await pagerButton(wrapper, 'Next page').trigger('click')
+    await settle(4)
+    expect(rowTexts(wrapper)).toHaveLength(10)
+    expect(pagerSummary(wrapper, 'below')).toBe('21–30 of 30')
+    expect(router.currentRoute.value.query).toEqual({
+      pagesize: '20',
+      page: '2',
+    })
+  })
+
+  it('keeps only the selected rows that are still on screen', async () => {
+    const items = Array.from({ length: 30 }, (_, index) => ({
+      id: `rule.probe.bulk-${String(index).padStart(2, '0')}.static`,
+      scope: 'rule',
+      flow: 'probe',
+      match: {},
+      params: {},
+      schedule: null,
+      enabled: true,
+      version: 1,
+      writtenBy: 'alice',
+      writerKind: 'human',
+      writtenAt: '2026-11-22T08:00:00Z',
+      paused: null,
+    }))
+    server.use(
+      http.get('*/orchestrator/bindings', () => HttpResponse.json(items)),
+    )
+    const { wrapper, router } = await open(bindings)
+    const boxes = wrapper.findAll('tbody input[type="checkbox"]')
+    await boxes.at(-1)!.setValue(true)
+    expect(bulkBar(wrapper).exists()).toBe(true)
+    await router.push(`${bindings}?pagesize=20`)
+    await settle(4)
+    expect(bulkBar(wrapper).exists()).toBe(false)
+    await boxes.at(0)!.setValue(true)
+    expect(bulkBar(wrapper).exists()).toBe(true)
+    await pagerButton(wrapper, 'Next page').trigger('click')
+    await settle(4)
+    expect(bulkBar(wrapper).exists()).toBe(false)
   })
 
   it('shows an operator the pause controls but no edit, delete or per-row override', async () => {

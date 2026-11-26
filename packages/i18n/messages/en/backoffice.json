@@ -26,8 +26,18 @@
     "failed": "Could not load this"
   },
   "list": {
-    "showMore": "Show more",
-    "search": "Search"
+    "search": "Search",
+    "pager": {
+      "navTop": "Pagination of {list}, above the list",
+      "navBottom": "Pagination of {list}, below the list",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}",
+      "range": "{from}–{to} of {total}",
+      "pageSize": "Rows per page",
+      "announce": "Showing {from}–{to} of {total}",
+      "first": "Back to the first page"
+    }
   },
   "editor": {
     "optional": "optional",

@@ -13,11 +13,14 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { standardKeys, natureKeys, natureTones } from '../../catalog/labels.ts'
 import { localized } from '../../catalog/text.ts'
-import LoadMore from '../../components/LoadMore.vue'
+import PagedList from '../../components/paging/PagedList.vue'
 import ListPage from '../../components/ListPage.vue'
 import UrlOverflow from '../../components/UrlOverflow.vue'
 import QueryState from '../../components/QueryState.vue'
+import { isPastTheEnd, pageSizes } from '../../api/paging.ts'
 import { useAdminDatasets } from '../../composables/use-admin.ts'
+import { useLastPageGuard } from '../../composables/use-paging.ts'
+import { pageSizeOf } from '../paging.url.ts'
 import { datasetsUrl } from './datasets.url.ts'
 
 const { t } = useMessages()
@@ -29,11 +32,19 @@ const text = ref(q.value)
 watch(q, (applied) => {
   text.value = applied
 })
-const datasets = useAdminDatasets(q)
-const items = computed(
-  () => datasets.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
-const total = computed(() => datasets.data.value?.pages[0]?.total ?? 0)
+const page = computed(() => url.state.value.page)
+const pageSize = computed(() => pageSizeOf(url.state.value))
+const datasets = useAdminDatasets(q, page, pageSize)
+const items = computed(() => datasets.data.value?.items ?? [])
+const total = computed(() => datasets.data.value?.total ?? 0)
+useLastPageGuard({
+  page,
+  last: () =>
+    datasets.data.value && !datasets.isPlaceholderData.value
+      ? Math.max(1, datasets.data.value.totalPages)
+      : undefined,
+  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
+})
 
 const columns = computed<DataTableColumn[]>(() => [
   {
@@ -75,18 +86,29 @@ const rows = computed(() =>
         :placeholder="t('backoffice.catalog.datasets.searchPlaceholder')"
         :input-label="t('backoffice.catalog.datasets.searchLabel')"
         :submit-label="t('backoffice.list.search')"
-        @submit="url.set({ q: text })"
+        @submit="url.set({ q: text, page: 1 })"
       />
     </div>
     <QueryState
-      :loading="datasets.isPending.value"
+      :loading="datasets.isPending.value || isPastTheEnd(datasets.data.value)"
       :error="datasets.error.value"
       @retry="datasets.refetch()"
     >
       <EmptyState v-if="!items.length">
         {{ t('backoffice.catalog.datasets.empty') }}
       </EmptyState>
-      <template v-else>
+      <PagedList
+        v-else
+        :page="page"
+        :page-size="pageSize"
+        :page-count="datasets.data.value?.totalPages ?? 1"
+        :total="total"
+        :size-choices="pageSizes"
+        :name="t('backoffice.catalog.datasets.title')"
+        :busy="datasets.isPlaceholderData.value"
+        @update:page="url.set({ page: $event })"
+        @update:page-size="url.set({ pagesize: String($event), page: 1 })"
+      >
         <DataTable
           :columns="columns"
           :rows="rows"
@@ -127,12 +149,7 @@ const rows = computed(() =>
             </span>
           </template>
         </DataTable>
-        <LoadMore
-          :has-more="Boolean(datasets.hasNextPage.value)"
-          :loading="datasets.isFetchingNextPage.value"
-          @more="datasets.fetchNextPage()"
-        />
-      </template>
+      </PagedList>
     </QueryState>
   </ListPage>
 </template>

@@ -96,7 +96,6 @@
       "loadLabel": "In den Editor laden, Revision {revision}",
       "activate": "Aktivieren",
       "activateLabel": "Revision {revision} aktivieren",
-      "older": "Ältere Revisionen anzeigen",
       "compareHeading": "Zwei Revisionen vergleichen",
       "from": "Älter",
       "to": "Neuer",

@@ -6,24 +6,31 @@ import {
   EmptyState,
   Panel,
 } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { pageSizes } from '../../api/paging.ts'
 import { errorText } from '../../api/error-text.ts'
 import { runActive } from '../../components/pipelines/engine.ts'
 import RunStatus from '../../components/pipelines/RunStatus.vue'
 import RunsTable from '../../components/pipelines/RunsTable.vue'
 import { useRunFormat } from '../../components/pipelines/use-run-format.ts'
 import ListPage from '../../components/ListPage.vue'
-import LoadMore from '../../components/LoadMore.vue'
+import CursorNotices from '../../components/paging/CursorNotices.vue'
+import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
 import {
+  timeseriesIndexRuns,
+  useNewestTimeseriesIndexRun,
   useRebuildTimeseriesIndex,
   useTimeseriesCount,
-  useTimeseriesIndexRuns,
   useTimeseriesIndexStatus,
 } from '../../composables/use-admin.ts'
+import { useFlowRunPages } from '../../composables/use-flow-run-pages.ts'
 import { useRoles } from '../../composables/use-roles.ts'
 import { shortHash } from '../../format.ts'
+import { timeseriesIndexUrl } from './timeseries-index.url.ts'
 
 const { t } = useMessages()
 const { dateTime, number } = useRunFormat()
@@ -34,16 +41,30 @@ const count = useTimeseriesCount()
 const { can } = useRoles()
 const canSeeRuns = computed(() => can('pipeline-viewer'))
 const canRebuild = computed(() => can('pipeline-operator'))
-const runs = useTimeseriesIndexRuns(canSeeRuns)
+const url = useUrlState(timeseriesIndexUrl, { router: useRouter() })
+const {
+  runs,
+  items: runItems,
+  page,
+  limit,
+  pageCount,
+  walking,
+  walkError,
+  select,
+  firstPage,
+  setPageSize,
+} = useFlowRunPages(url, timeseriesIndexRuns, canSeeRuns)
+const newest = useNewestTimeseriesIndexRun(
+  () => (runs.isPlaceholderData.value ? [] : runItems.value),
+  page,
+  canSeeRuns,
+)
 const rebuild = useRebuildTimeseriesIndex()
 const message = ref('')
 const failure = ref('')
 
-const runItems = computed(
-  () => runs.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
 const activeRun = computed(() =>
-  runActive(runItems.value[0]) ? runItems.value[0] : undefined,
+  runActive(newest.value) ? newest.value : undefined,
 )
 
 async function rebuildNow() {
@@ -148,15 +169,32 @@ async function rebuildNow() {
       >
         <EmptyState v-if="!runItems.length">
           {{ t(`${area}.empty`) }}
+          <template v-if="page > 1" #action>
+            <Button @click="firstPage()">
+              {{ t('backoffice.list.pager.first') }}
+            </Button>
+          </template>
         </EmptyState>
-        <RunsTable v-else :runs="runItems" :dismissable="false" />
-        <LoadMore
-          :has-more="Boolean(runs.hasNextPage.value)"
-          :loading="runs.isFetchingNextPage.value"
-          :label="t(`${area}.olderRuns`)"
-          @more="runs.fetchNextPage()"
-        />
+        <PagedList
+          v-else
+          :page="page"
+          :page-size="limit"
+          :page-count="pageCount"
+          :size-choices="pageSizes"
+          :name="t(`${area}.historyHeading`)"
+          :busy="runs.isPlaceholderData.value || walking"
+          @update:page="select($event)"
+          @update:page-size="setPageSize($event)"
+        >
+          <RunsTable :runs="runItems" :dismissable="false" />
+        </PagedList>
       </QueryState>
+      <CursorNotices
+        :walk-error="walkError"
+        :failed="Boolean(runs.error.value)"
+        :page="page"
+        @first="firstPage()"
+      />
     </Panel>
   </ListPage>
 </template>

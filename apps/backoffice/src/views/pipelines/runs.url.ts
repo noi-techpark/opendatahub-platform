@@ -13,6 +13,7 @@ import {
   type RunListFilter,
 } from '../../composables/engine-filters.ts'
 import type { FlowRunStatus } from '../../composables/engine-types.ts'
+import { cursorFields } from '../paging.url.ts'
 
 const failedOnly: FlowRunStatus[] = ['failed']
 const statusList = list(oneOf(runStatuses), { default: failedOnly })
@@ -38,6 +39,7 @@ export const runsUrl = defineUrlSchema({
   dataset: text({ history: 'push' }),
   trigger: oneOf(runTriggers),
   since: oneOf(windows, { default: 'any' }),
+  ...cursorFields(),
 })
 
 export type RunsUrlState = UrlStateOf<typeof runsUrl.fields>
@@ -63,6 +65,8 @@ export function runsPatch(filter: RunListFilter): Partial<RunsUrlState> {
     status: filter.status,
     dismissed: filter.hideDismissed ? 'hide' : 'all',
     since: filter.since,
+    page: 1,
+    cursor: '',
   }
 }
 

@@ -60,7 +60,6 @@
       "load": "Load in editor",
       "loadAria": "Load in editor, revision {revision}",
       "activateAria": "Activate revision {revision}",
-      "older": "Show older revisions",
       "compareTitle": "Compare two revisions",
       "olderLabel": "Older",
       "newerLabel": "Newer",

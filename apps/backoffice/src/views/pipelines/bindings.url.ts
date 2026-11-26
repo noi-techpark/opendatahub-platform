@@ -11,6 +11,7 @@ import {
   type BindingsFilter,
 } from '../../components/pipelines/bindings/bindings-list.ts'
 import { runStatuses } from '../../composables/engine-filters.ts'
+import { pagingFields } from '../paging.url.ts'
 
 // URL schema of /catalog/pipelines/bindings
 export const bindingsUrl = defineUrlSchema({
@@ -21,6 +22,7 @@ export const bindingsUrl = defineUrlSchema({
   paused: flag(),
   // The status of the last run, status=failed&status=running.
   status: list(oneOf(runStatuses), { style: 'repeat' }),
+  ...pagingFields(),
 })
 
 export type BindingsUrlState = UrlStateOf<typeof bindingsUrl.fields>

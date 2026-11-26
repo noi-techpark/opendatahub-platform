@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, EmptyState } from '@odh/design-system'
+import { Alert, Button, EmptyState } from '@odh/design-system'
 import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
@@ -12,11 +12,8 @@ import {
   type RunListFilter,
 } from '../../composables/engine-filters.ts'
 import type { FlowRun } from '../../composables/engine-types.ts'
-import {
-  useDismissRun,
-  useFlowNames,
-  useFlowRuns,
-} from '../../composables/use-engine.ts'
+import { useDismissRun, useFlowNames } from '../../composables/use-engine.ts'
+import { useFlowRunPages } from '../../composables/use-flow-run-pages.ts'
 import ListPage from '../../components/ListPage.vue'
 import UrlOverflow from '../../components/UrlOverflow.vue'
 import PauseBanner from '../../components/pipelines/PauseBanner.vue'
@@ -24,8 +21,10 @@ import ReasonDialog from '../../components/pipelines/ReasonDialog.vue'
 import RunFilters from '../../components/pipelines/RunFilters.vue'
 import RunViews from '../../components/pipelines/RunViews.vue'
 import RunsTable from '../../components/pipelines/RunsTable.vue'
-import LoadMore from '../../components/LoadMore.vue'
+import CursorNotices from '../../components/paging/CursorNotices.vue'
+import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
+import { pageSizes } from '../../api/paging.ts'
 import { runFilter, runsPatch, runsUrl } from './runs.url.ts'
 
 const { t } = useMessages()
@@ -34,16 +33,24 @@ const area = 'backoffice.pipelines.runs'
 
 const url = useUrlState(runsUrl, { router: useRouter() })
 const filter = computed(() => runFilter(url.state.value))
-const runs = useFlowRuns(filter)
+const {
+  runs,
+  items,
+  page,
+  limit,
+  pageCount,
+  walking,
+  walkError,
+  select,
+  firstPage,
+  setPageSize,
+} = useFlowRunPages(url, filter)
 const flows = useFlowNames()
 const dismiss = useDismissRun()
 const dialog = ref<InstanceType<typeof ReasonDialog>>()
 const dismissing = ref<FlowRun>()
 const message = ref('')
 
-const items = computed(
-  () => runs.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
 const views = computed(() => [
   {
     id: 'attention',
@@ -120,14 +127,32 @@ async function confirm(reason: string) {
             ? t(`${area}.empty.attention`)
             : t(`${area}.empty.filtered`)
         }}
+        <template v-if="page > 1" #action>
+          <Button @click="firstPage()">
+            {{ t('backoffice.list.pager.first') }}
+          </Button>
+        </template>
       </EmptyState>
-      <RunsTable v-else :runs="items" @dismiss="ask" />
-      <LoadMore
-        :has-more="Boolean(runs.hasNextPage.value)"
-        :loading="runs.isFetchingNextPage.value"
-        @more="runs.fetchNextPage()"
-      />
+      <PagedList
+        v-else
+        :page="page"
+        :page-size="limit"
+        :page-count="pageCount"
+        :size-choices="pageSizes"
+        :name="t('backoffice.pipelines.titles.runs')"
+        :busy="runs.isPlaceholderData.value || walking"
+        @update:page="select($event)"
+        @update:page-size="setPageSize($event)"
+      >
+        <RunsTable :runs="items" @dismiss="ask" />
+      </PagedList>
     </QueryState>
+    <CursorNotices
+      :walk-error="walkError"
+      :failed="Boolean(runs.error.value)"
+      :page="page"
+      @first="firstPage()"
+    />
     <ReasonDialog
       v-if="can('pipeline-operator')"
       ref="dialog"

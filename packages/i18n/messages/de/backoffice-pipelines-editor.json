@@ -60,7 +60,6 @@
       "load": "In den Editor laden",
       "loadAria": "In den Editor laden, Revision {revision}",
       "activateAria": "Revision {revision} aktivieren",
-      "older": "Ältere Revisionen anzeigen",
       "compareTitle": "Zwei Revisionen vergleichen",
       "olderLabel": "Älter",
       "newerLabel": "Neuer",

@@ -133,8 +133,8 @@ describe('reads', () => {
     expect(
       requests('GET', '/orchestrator/scripts/content.geometry/revisions'),
     ).toHaveLength(1)
-    expect(flow.value.data.value?.pages[0]?.items[0]?.revision).toBe(8)
-    expect(script.value.data.value?.pages[0]?.items[0]?.revision).toBe(4)
+    expect(flow.value.data.value?.items[0]?.revision).toBe(8)
+    expect(script.value.data.value?.items[0]?.revision).toBe(4)
   })
 
   it('diffs against the parent unless told otherwise', async () => {

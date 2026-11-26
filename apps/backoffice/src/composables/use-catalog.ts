@@ -1,18 +1,15 @@
 import { computed, type Ref } from 'vue'
-import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/vue-query'
+import { useQueries, useQuery } from '@tanstack/vue-query'
 import { catalog } from '../api/client.ts'
-import { nextPageNumber } from '../api/paging.ts'
 import { isNotFound, result, retryRead } from '../api/result.ts'
 
 export const keys = {
   dataset: (id: string) => ['dataset', id] as const,
   distribution: (id: string) => ['distribution', id] as const,
   schema: (id: string) => ['distribution', id, 'schema'] as const,
-  parts: (id: string) => ['distribution', id, 'parts'] as const,
   tools: ['tools'] as const,
   dataServices: ['data-services'] as const,
   dataService: (id: string) => ['data-services', id] as const,
-  timeseriesList: (q: string) => ['timeseries', 'list', q] as const,
   timeseries: (name: string) => ['timeseries', 'item', name] as const,
 }
 
@@ -86,26 +83,6 @@ export function useSchema(id: Ref<string>) {
   })
 }
 
-export function useParts(id: Ref<string>, enabled: Ref<boolean>) {
-  return useInfiniteQuery({
-    queryKey: computed(() => keys.parts(id.value)),
-    queryFn: async ({ pageParam, signal }) =>
-      result(
-        await catalog.GET('/v1/distributions/{id}/parts', {
-          params: {
-            path: { id: id.value },
-            query: { pagenumber: pageParam, pagesize: 50 },
-          },
-          signal,
-        }),
-      ),
-    initialPageParam: 1,
-    getNextPageParam: nextPageNumber,
-    enabled,
-    retry: retryRead,
-  })
-}
-
 export function useTools() {
   return useQuery({
     queryKey: keys.tools,
@@ -121,28 +98,6 @@ export function useDataServices() {
     queryKey: keys.dataServices,
     queryFn: async ({ signal }) =>
       result(await catalog.GET('/v1/data-services', { signal })).items,
-    retry: retryRead,
-  })
-}
-
-export function useTimeseriesList(q: Ref<string>) {
-  return useInfiniteQuery({
-    queryKey: computed(() => keys.timeseriesList(q.value)),
-    queryFn: async ({ pageParam, signal }) =>
-      result(
-        await catalog.GET('/v1/timeseries', {
-          params: {
-            query: {
-              pagenumber: pageParam,
-              pagesize: 50,
-              ...(q.value ? { q: q.value } : {}),
-            },
-          },
-          signal,
-        }),
-      ),
-    initialPageParam: 1,
-    getNextPageParam: nextPageNumber,
     retry: retryRead,
   })
 }

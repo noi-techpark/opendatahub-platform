@@ -96,7 +96,6 @@
       "loadLabel": "Carica nell'editor, revisione {revision}",
       "activate": "Attiva",
       "activateLabel": "Attiva la revisione {revision}",
-      "older": "Mostra le revisioni precedenti",
       "compareHeading": "Confronta due revisioni",
       "from": "Meno recente",
       "to": "Più recente",

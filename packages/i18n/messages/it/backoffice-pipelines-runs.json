@@ -298,8 +298,7 @@
     "queued": "Ricostruzione messa in coda.",
     "alreadyRunning": "Una ricostruzione è già in corso; si trova nell'elenco qui sotto.",
     "historyHeading": "Cronologia delle esecuzioni",
-    "empty": "Nessuna esecuzione di timeseries-index registrata finora.",
-    "olderRuns": "Mostra le esecuzioni meno recenti"
+    "empty": "Nessuna esecuzione di timeseries-index registrata finora."
   },
   "panels": {
     "copied": "Copiato",
