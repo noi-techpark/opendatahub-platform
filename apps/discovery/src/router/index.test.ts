@@ -51,4 +51,42 @@ describe('the discovery router', () => {
       expect((await resolve(path)).meta).not.toHaveProperty('requiresSignIn')
     }
   })
+
+  it('writes a query as the URL schemas do, with commas, slashes and colons readable', () => {
+    const router = createAppRouter(createMemoryHistory())
+    const location = router.resolve({
+      path: '/datasets/a/map',
+      query: { layers: 'x,y', map: '13/46.5/11.3', sel: 'x:1' },
+    })
+    expect(location.fullPath).toBe(
+      '/datasets/a/map?layers=x,y&map=13/46.5/11.3&sel=x:1',
+    )
+  })
+
+  describe('scrolling', () => {
+    const at = (path: string, hash = '') => ({ path, hash }) as never
+    const scroll = (to: unknown, from: unknown, saved: unknown = null) => {
+      const router = createAppRouter(createMemoryHistory())
+      const behavior = router.options.scrollBehavior!
+      return behavior(to as never, from as never, saved as never)
+    }
+
+    it('leaves the page alone when only the query changed', () => {
+      expect(scroll(at('/datasets'), at('/datasets'))).toBe(false)
+    })
+
+    it('goes to the top of another page and to the anchor of a link that has one', () => {
+      expect(scroll(at('/datasets/a/map'), at('/datasets/a'))).toEqual({
+        top: 0,
+      })
+      expect(scroll(at('/datasets/a', '#distributions'), at('/'))).toEqual({
+        el: '#distributions',
+      })
+    })
+
+    it('restores the position of Back', () => {
+      const saved = { left: 0, top: 400 }
+      expect(scroll(at('/datasets'), at('/datasets/a'), saved)).toBe(saved)
+    })
+  })
 })

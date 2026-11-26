@@ -13,7 +13,6 @@ import {
   pageSize,
   useDatasetOverview,
   useSearch,
-  useSearchState,
 } from '@opendatahub/catalog-ui/vue'
 import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -21,9 +20,11 @@ import AreaFilterDialog from '../components/search/AreaFilterDialog.vue'
 import DatasetResultCard from '../components/search/DatasetResultCard.vue'
 import FilterSidebar from '../components/search/FilterSidebar.vue'
 import QueryState from '../components/QueryState.vue'
+import UrlOverflow from '../components/UrlOverflow.vue'
 import ResultsPagination from '../components/search/ResultsPagination.vue'
 import { useActiveFilters } from '../composables/use-active-filters.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
+import { useSearchState } from '../composables/use-search-state.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
 
 const { t } = useMessages()
@@ -136,6 +137,7 @@ const settled = computed(() => !results.query.isPending.value)
         @remove="remove"
         @clear="search.clearFilters"
       />
+      <UrlOverflow :overflow="search.overflow.value" />
     </div>
   </section>
 

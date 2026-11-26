@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { HelpPopover, SchemaTable, TextInput } from '@odh/design-system'
 import {
   filterRows,
@@ -8,8 +9,10 @@ import {
   type DistributionSchema,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
+import { distributionUrl } from '../../views/distribution.url.ts'
 
 const props = defineProps<{ schema: DistributionSchema }>()
 
@@ -18,7 +21,8 @@ const visibleRows = 40
 
 const { t } = useMessages()
 const { number } = useContentLanguage()
-const query = ref('')
+const url = useUrlState(distributionUrl, { router: useRouter() })
+const query = url.model('q')
 
 const rows = computed(() => schemaRows(props.schema.fields))
 const shown = computed(() => filterRows(rows.value, query.value))

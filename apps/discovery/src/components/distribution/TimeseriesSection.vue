@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import {
   Button,
   DataTable,
@@ -12,7 +13,9 @@ import {
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
+import { distributionUrl } from '../../views/distribution.url.ts'
 import SeriesUrlActions from './SeriesUrlActions.vue'
 
 const props = defineProps<{ series: TimeseriesObservation[] }>()
@@ -22,7 +25,8 @@ const preview = 8
 const { t } = useMessages()
 const { number } = useContentLanguage()
 
-const query = ref('')
+const url = useUrlState(distributionUrl, { router: useRouter() })
+const query = url.model('q')
 const all = ref(false)
 const filtering = computed(() => query.value.trim() !== '')
 

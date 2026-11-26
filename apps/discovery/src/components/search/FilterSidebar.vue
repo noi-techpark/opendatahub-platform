@@ -13,7 +13,13 @@ import {
   natureValues,
   standardNameValues,
 } from '@opendatahub/api'
-import type { FacetKey, Facets, SearchState } from '@opendatahub/catalog-ui'
+import {
+  isCoverageDate,
+  temporalInterval,
+  type FacetKey,
+  type Facets,
+  type SearchState,
+} from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { useLabels } from '../../composables/use-labels.ts'
@@ -70,14 +76,22 @@ watch(
   },
 )
 
-const coverageInvalid = ref(false)
+const coverageError = ref<'order' | 'date' | undefined>()
+const coverageInvalid = computed(() => coverageError.value !== undefined)
 
 function applyCoverage() {
-  const year = /^\d{4}$/
-  const first = year.test(from.value.trim()) ? from.value.trim() : ''
-  const last = year.test(to.value.trim()) ? to.value.trim() : ''
-  coverageInvalid.value = first !== '' && last !== '' && first > last
-  if (coverageInvalid.value) return
+  const first = from.value.trim()
+  const last = to.value.trim()
+  const real = (date: string) => date === '' || isCoverageDate(date)
+  if (!real(first) || !real(last)) {
+    coverageError.value = 'date'
+    return
+  }
+  const [start = '', end = ''] = (temporalInterval(first, last) ?? '').split(
+    '/',
+  )
+  coverageError.value = first && last && start > end ? 'order' : undefined
+  if (coverageError.value) return
   emit('coverage', first, last)
 }
 
@@ -189,8 +203,7 @@ const selected = (key: FacetKey, value: string) =>
         v-model="from"
         :label="t('discovery.search.coverage.from')"
         hide-label
-        inputmode="numeric"
-        maxlength="4"
+        maxlength="10"
         :placeholder="t('discovery.search.coverage.fromPlaceholder')"
         :invalid="coverageInvalid"
         @change="applyCoverage"
@@ -200,8 +213,7 @@ const selected = (key: FacetKey, value: string) =>
         v-model="to"
         :label="t('discovery.search.coverage.to')"
         hide-label
-        inputmode="numeric"
-        maxlength="4"
+        maxlength="10"
         :placeholder="t('discovery.search.coverage.toPlaceholder')"
         :invalid="coverageInvalid"
         @change="applyCoverage"
@@ -212,7 +224,11 @@ const selected = (key: FacetKey, value: string) =>
       role="alert"
       class="text-body-sm text-danger mt-2"
     >
-      {{ t('discovery.search.coverage.invalid') }}
+      {{
+        coverageError === 'date'
+          ? t('discovery.search.coverage.notADate')
+          : t('discovery.search.coverage.invalid')
+      }}
     </p>
   </FilterGroup>
 

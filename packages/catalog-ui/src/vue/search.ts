@@ -1,6 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
-import { result, retryRead, toFacetsRequest } from '../core/index.ts'
+import {
+  result,
+  retryRead,
+  searchQuerySerializer,
+  toFacetsRequest,
+} from '../core/index.ts'
 import type { SearchRequest } from '../core/index.ts'
 import { useCatalogClient } from './client.ts'
 
@@ -24,6 +29,7 @@ export function useSearch(request: Ref<SearchRequest>, page: Ref<number>) {
               pagesize: pageSize,
             },
           },
+          querySerializer: searchQuerySerializer,
           signal,
         }),
       ),
@@ -40,6 +46,7 @@ export function useSearch(request: Ref<SearchRequest>, page: Ref<number>) {
       result(
         await client.GET('/v1/datasets/facets', {
           params: { query: toFacetsRequest(request.value) },
+          querySerializer: searchQuerySerializer,
           signal,
         }),
       ),

@@ -153,3 +153,74 @@ describe('SearchView paging through the API', () => {
     expect(facets[0]?.shape).toBe(shape)
   })
 })
+
+describe('SearchView URL state', () => {
+  it('pushes a submitted search and a facet, so back undoes them', async () => {
+    const { wrapper, router } = await open(12)
+    await wrapper
+      .get('input[type="search"], input[type="text"]')
+      .setValue('bike')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ q: 'bike' })
+    await wrapper
+      .findAll('label')
+      .find((label) => label.text().startsWith('Mobility'))!
+      .get('input')
+      .setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({
+      q: 'bike',
+      category: 'mobility',
+    })
+    router.back()
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ q: 'bike' })
+    router.back()
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(
+      (
+        wrapper.get('input[type="search"], input[type="text"]')
+          .element as HTMLInputElement
+      ).value,
+    ).toBe('')
+  })
+
+  it('renders from the URL: the box, the chips and the page', async () => {
+    const { wrapper } = await open(
+      45,
+      '/datasets?q=park&category=tourism&page=2',
+    )
+    expect(
+      (
+        wrapper.get('input[type="search"], input[type="text"]')
+          .element as HTMLInputElement
+      ).value,
+    ).toBe('park')
+    expect(wrapper.text()).toContain('Tourism')
+    expect(wrapper.text()).toContain('Page 2 of 3')
+  })
+
+  it('says a view is too detailed to share as a link instead of writing it', async () => {
+    const licenses = Array.from(
+      { length: 90 },
+      (_, index) =>
+        `license=${String(index).padStart(3, '0')}${'x'.repeat(96)}`,
+    )
+    const { wrapper, router } = await open(
+      12,
+      `/datasets?${licenses.join('&')}`,
+    )
+    expect(wrapper.text()).not.toContain('too detailed to share')
+    const before = router.currentRoute.value.fullPath
+    await wrapper
+      .findAll('label')
+      .find((label) => label.text().startsWith('Mobility'))!
+      .get('input')
+      .setValue(true)
+    await flushPromises()
+    expect(wrapper.text()).toContain('too detailed to share as a link')
+    expect(router.currentRoute.value.fullPath).toBe(before)
+  })
+})

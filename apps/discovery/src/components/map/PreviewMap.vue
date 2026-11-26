@@ -1,62 +1,44 @@
 <script setup lang="ts">
-import type { MapFeature, MapTileSource } from '@odh/design-system/map'
-import type { BBox, Preview } from '@opendatahub/catalog-ui'
+import type {
+  MapErrorEvent,
+  MapLayerSpec,
+  MapStateEvent,
+  Position,
+} from '@odh/design-system/map'
+import type { BBox } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { computed, ref, shallowRef, watch } from 'vue'
 import FeatureDetail from './FeatureDetail.vue'
 import { MapView } from './map-view.ts'
-
-export interface MapSource {
-  id: string
-  title: string
-  /** The colour token the source is drawn in, such as `map-kind-1`. */
-  color: string
-  /** A letter in the pins and the swatch, for layers whose colour repeats another's. */
-  initial?: string
-  preview: Preview
-  /** Where the distribution of the source is, for the link in a feature's details. */
-  href: string
-}
+import { tileZooms, type PreviewLayerMeta } from './preview-layers.ts'
 
 const props = defineProps<{
-  sources: MapSource[]
+  layers: MapLayerSpec[]
   bbox: BBox | undefined
   label: string
-  /** Names the distribution of a feature in its details; off when the map has only one. */
+  /** Names the distribution of a record in its details; off when the map has only one. */
   showSource?: boolean
+  /** The view the URL gave, which the map starts at instead of fitting the extent. */
+  initial?: { center?: Position; zoom?: number }
 }>()
 
+const emit = defineEmits<{
+  state: [event: MapStateEvent]
+  error: [event: MapErrorEvent]
+  ready: [map: MapLibreMap]
+}>()
+
+/** Ids of the layers that are on; undefined is all of them. */
+const visible = defineModel<string[] | undefined>('visible')
+/** The selected record, `<layer id>:<record id>`. */
+const selected = defineModel<string | undefined>('selected')
+
 const { t } = useMessages()
+const view = ref<{
+  flyTo(target: { center: Position; zoom?: number }): void
+} | null>(null)
 const map = shallowRef<MapLibreMap>()
-const zoom = ref(0)
-const selected = ref<string>()
-
-const tiles = computed<MapTileSource[]>(() =>
-  props.sources.map((source) => ({
-    url: source.preview.tiles,
-    layers: source.preview.layers,
-    minzoom: source.preview.minzoom,
-    maxzoom: source.preview.maxzoom,
-    kind: source.id,
-    initial: source.initial,
-  })),
-)
-const kinds = computed(() =>
-  Object.fromEntries(
-    props.sources.map((source) => [source.id, { color: source.color }]),
-  ),
-)
-const tooFar = computed(
-  () =>
-    props.sources.length > 0 &&
-    zoom.value < Math.min(...props.sources.map((s) => s.preview.minzoom)),
-)
-
-const note = computed(() => {
-  if (props.sources.length === 0) return t('discovery.map.nothingOn')
-  return tooFar.value ? t('discovery.map.zoomNote') : ''
-})
 
 const labels = computed(() => ({
   map: props.label,
@@ -76,6 +58,12 @@ const labels = computed(() => ({
   showMore: t('discovery.map.view.showMore'),
   clusterPartial: t('discovery.map.view.clusterPartial'),
   chosen: t('discovery.map.view.chosen'),
+  inClusters: t('discovery.map.view.inClusters'),
+  zoomTo: t('discovery.map.view.zoomTo'),
+  perLayer: t('discovery.map.view.perLayer'),
+  showPlaces: t('discovery.map.view.showPlaces'),
+  zoomed: t('discovery.map.view.zoomed'),
+  nothingOn: t('discovery.map.nothingOn'),
 }))
 const controlLabels = computed(() => ({
   'NavigationControl.ZoomIn': t('discovery.map.controls.zoomIn'),
@@ -88,7 +76,7 @@ const controlLabels = computed(() => ({
 function fit(target: MapLibreMap, box: BBox | undefined) {
   if (!box) return
   const [west, south, east, north] = box
-  const deepest = Math.max(...props.sources.map((s) => s.preview.maxzoom), 12)
+  const { lowest, deepest } = tileZooms(props.layers)
   target.fitBounds(
     [
       [west, south],
@@ -97,31 +85,34 @@ function fit(target: MapLibreMap, box: BBox | undefined) {
     { padding: 40, maxZoom: Math.min(deepest, 15), duration: 0 },
   )
   // A wide extent on a narrow screen fits below the lowest zoom with tiles, where nothing is drawn.
-  const lowest = Math.min(...props.sources.map((s) => s.preview.minzoom))
-  if (props.sources.length > 0 && target.getZoom() < lowest) {
+  if (props.layers.length > 0 && target.getZoom() < lowest) {
     target.setZoom(lowest)
   }
 }
 
 function ready(target: MapLibreMap) {
   map.value = target
-  zoom.value = target.getZoom()
-  target.on('zoom', () => (zoom.value = target.getZoom()))
-  fit(target, props.bbox)
+  if (!props.initial?.center) fit(target, props.bbox)
+  emit('ready', target)
 }
 
 watch(
   () => props.bbox,
   (box) => {
-    if (map.value) fit(map.value, box)
+    if (map.value && !props.initial?.center) fit(map.value, box)
   },
 )
 
-function sourceOf(feature: MapFeature) {
-  if (!props.showSource) return undefined
-  const source = props.sources.find((entry) => entry.id === feature.kind)
-  return source && { title: source.title, href: source.href }
+function sourceOf(layer: MapLayerSpec | undefined) {
+  if (!props.showSource || !layer) return undefined
+  const meta = layer.meta as PreviewLayerMeta
+  return { title: layer.title, href: meta.href }
 }
+
+defineExpose({
+  flyTo: (target: { center: Position; zoom?: number }) =>
+    view.value?.flyTo(target),
+})
 </script>
 
 <template>
@@ -129,31 +120,25 @@ function sourceOf(feature: MapFeature) {
     class="rounded-control border-line bg-surface-muted relative h-[60vh] min-h-[360px] overflow-hidden border lg:h-[70vh]"
   >
     <MapView
+      ref="view"
+      v-model:visible="visible"
       v-model:selected="selected"
-      :tiles="tiles"
-      :kinds="kinds"
+      :layers="layers"
+      :center="initial?.center"
+      :zoom="initial?.zoom"
       :labels="labels"
       :control-labels="controlLabels"
+      @state="emit('state', $event)"
+      @error="emit('error', $event)"
       @ready="ready"
     >
-      <template #detail="{ feature }">
+      <template #detail="{ record, layer }">
         <FeatureDetail
-          :title="feature.label"
-          :properties="feature.properties"
-          :source="sourceOf(feature)"
+          :title="record.title"
+          :properties="record.properties"
+          :source="sourceOf(layer)"
         />
       </template>
     </MapView>
-    <div
-      role="status"
-      class="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2"
-    >
-      <p
-        v-if="map && note"
-        class="bg-surface text-body-sm rounded-control border-line border px-3 py-1.5"
-      >
-        {{ note }}
-      </p>
-    </div>
   </div>
 </template>

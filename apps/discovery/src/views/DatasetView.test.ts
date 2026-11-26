@@ -9,11 +9,21 @@ vi.mock('../components/map/map-view.ts', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     MapView: defineComponent({
-      props: { tiles: { type: Array, default: () => [] } },
+      props: {
+        layers: { type: Array, default: () => [] },
+        visible: { type: Array, default: undefined },
+        selected: { type: String, default: undefined },
+        center: { type: Array, default: undefined },
+        zoom: { type: Number, default: undefined },
+      },
+      emits: ['state', 'ready', 'update:visible', 'update:selected'],
       render() {
         return h('div', {
           'data-test': 'map',
-          'data-tiles': JSON.stringify(this.tiles),
+          'data-layers': JSON.stringify(this.layers),
+          'data-visible': JSON.stringify(this.visible ?? null),
+          'data-selected': this.selected ?? '',
+          'data-view': JSON.stringify([this.center ?? null, this.zoom ?? null]),
         })
       },
     }),
@@ -144,6 +154,46 @@ describe('DatasetView facts and coverage', () => {
   })
 })
 
+describe('DatasetView data type in the URL', () => {
+  const three = [
+    summary('parking-stations.inventory'),
+    summary('parking-stations.latest', 'realtime'),
+    summary('parking-stations.snapshots', 'archive'),
+  ]
+  const rows = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('tbody tr').length
+
+  it('narrows the table to the data type of the link', async () => {
+    const { wrapper } = await open(
+      { distributions: three },
+      '/datasets/parking-stations?nature=realtime',
+    )
+    expect(rows(wrapper)).toBe(1)
+    expect(wrapper.text()).toContain('Title of parking-stations.latest')
+  })
+
+  it('writes the chosen type into the URL as a history entry, and all is no parameter', async () => {
+    const { wrapper, router } = await open(
+      { distributions: three },
+      '/datasets/parking-stations',
+    )
+    expect(rows(wrapper)).toBe(3)
+    const chip = (name: string) =>
+      wrapper.findAll('button, label').find((el) => el.text() === name)!
+    await chip('Archive').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.nature).toBe('archive')
+    expect(rows(wrapper)).toBe(1)
+    await chip('All').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.nature).toBeUndefined()
+    router.back()
+    await flushPromises()
+    expect(router.currentRoute.value.query.nature).toBe('archive')
+    expect(rows(wrapper)).toBe(1)
+  })
+})
+
 describe('DatasetView map tab', () => {
   const distributions = [
     summary('parking-stations.inventory'),
@@ -174,45 +224,96 @@ describe('DatasetView map tab', () => {
     expect(open_?.attributes('href')).toBe('/datasets/parking-stations/map')
   })
 
-  it('lists the distributions that have tiles, all on, and draws each one', async () => {
-    const { wrapper } = await open(
-      { ...withMap, distributions },
-      '/datasets/parking-stations/map',
-      known,
-    )
+  const drawn = (wrapper: ReturnType<typeof mount>) =>
+    (
+      JSON.parse(
+        wrapper.get('[data-test="map"]').attributes('data-layers')!,
+      ) as { id: string; source: { url: string } }[]
+    ).map((layer) => layer.id)
+
+  const mapOf = async (path: string) => {
+    const opened = await open({ ...withMap, distributions }, path, known)
     await vi.waitFor(() =>
-      expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+      expect(opened.wrapper.find('[data-test="map"]').exists()).toBe(true),
     )
+    return opened
+  }
+
+  it('lists the distributions that have tiles, all on, and draws each one', async () => {
+    const { wrapper } = await mapOf('/datasets/parking-stations/map')
     const boxes = wrapper.findAll('input[type="checkbox"]')
     expect(boxes).toHaveLength(2)
     expect(
       boxes.every((box) => (box.element as HTMLInputElement).checked),
     ).toBe(true)
-    const drawn = JSON.parse(
-      wrapper.get('[data-test="map"]').attributes('data-tiles')!,
-    )
-    expect(drawn.map((tile: { kind: string }) => tile.kind)).toEqual([
+    expect(drawn(wrapper)).toEqual([
       'parking-stations.facilities',
       'parking-stations.inventory',
     ])
+    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
+      'null',
+    )
+  })
+
+  it('writes a distribution the person turns off into the URL, and all on is no parameter', async () => {
+    const { wrapper, router } = await mapOf('/datasets/parking-stations/map')
+    await wrapper.findAll('input[type="checkbox"]')[0]!.setValue(false)
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query.layers).toBe(
+        'parking-stations.inventory',
+      ),
+    )
+    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
+      '["parking-stations.inventory"]',
+    )
+    await wrapper.findAll('input[type="checkbox"]')[0]!.setValue(true)
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query.layers).toBeUndefined(),
+    )
+  })
+
+  it('opens the layers, the view and the record of the link', async () => {
+    const { wrapper } = await mapOf(
+      '/datasets/parking-stations/map?layers=parking-stations.facilities&map=13/46.5/11.35&sel=parking-stations.facilities:7',
+    )
+    const map = wrapper.get('[data-test="map"]')
+    expect(map.attributes('data-visible')).toBe(
+      '["parking-stations.facilities"]',
+    )
+    expect(map.attributes('data-selected')).toBe(
+      'parking-stations.facilities:7',
+    )
+    expect(map.attributes('data-view')).toBe('[[11.35,46.5],13]')
+    const boxes = wrapper.findAll('input[type="checkbox"]')
+    expect(
+      boxes.map((box) => (box.element as HTMLInputElement).checked),
+    ).toEqual([true, false])
+  })
+
+  it('follows Back to the layers of the entry before', async () => {
+    const { wrapper, router } = await mapOf('/datasets/parking-stations/map')
+    await router.push({
+      path: '/datasets/parking-stations/map',
+      query: { layers: 'parking-stations.facilities' },
+    })
+    await flushPromises()
+    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
+      '["parking-stations.facilities"]',
+    )
+    router.back()
+    await flushPromises()
+    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
+      'null',
+    )
   })
 
   it('stops drawing a distribution the person turns off', async () => {
-    const { wrapper } = await open(
-      { ...withMap, distributions },
-      '/datasets/parking-stations/map',
-      known,
-    )
-    await vi.waitFor(() =>
-      expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
-    )
+    const { wrapper } = await mapOf('/datasets/parking-stations/map')
     await wrapper.findAll('input[type="checkbox"]')[0]!.setValue(false)
-    const drawn = JSON.parse(
-      wrapper.get('[data-test="map"]').attributes('data-tiles')!,
-    )
-    expect(drawn.map((tile: { kind: string }) => tile.kind)).toEqual([
-      'parking-stations.inventory',
-    ])
+    await flushPromises()
+    expect(
+      JSON.parse(wrapper.get('[data-test="map"]').attributes('data-visible')!),
+    ).toEqual(['parking-stations.inventory'])
   })
 
   it('draws the dataset’s own tiles when no distribution has any', async () => {
@@ -224,9 +325,10 @@ describe('DatasetView map tab', () => {
       expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
     )
     expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(0)
-    const drawn = JSON.parse(
-      wrapper.get('[data-test="map"]').attributes('data-tiles')!,
+    expect(drawn(wrapper)).toEqual(['parking-stations'])
+    const [layer] = JSON.parse(
+      wrapper.get('[data-test="map"]').attributes('data-layers')!,
     )
-    expect(drawn[0].url).toBe(tiles('all').tiles)
+    expect(layer.source.url).toBe(tiles('all').tiles)
   })
 })

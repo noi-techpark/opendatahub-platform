@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { parseSearch } from '@opendatahub/catalog-ui'
+import { emptySearch, type SearchState } from '@opendatahub/catalog-ui'
 import { appPlugins, fakeCatalog } from '../../../test/support.ts'
 import FilterSidebar from './FilterSidebar.vue'
 
@@ -16,11 +16,11 @@ const facets = {
   license: [{ value: 'CC0-1.0', count: 35 }],
 }
 
-function sidebar(query: Record<string, string> = {}, loaded = true) {
+function sidebar(change: Partial<SearchState> = {}, loaded = true) {
   const { plugins } = appPlugins(fakeCatalog({}))
   return mount(FilterSidebar, {
     props: {
-      state: parseSearch(query),
+      state: { ...emptySearch(), ...change },
       facets: loaded ? (facets as never) : undefined,
     },
     global: { plugins },
@@ -50,7 +50,9 @@ describe('FilterSidebar', () => {
   })
 
   it('checks what the URL selects and reports a change with the key and the new state', async () => {
-    const wrapper = sidebar({ category: 'mobility' })
+    const wrapper = sidebar({
+      facets: { ...emptySearch().facets, category: ['mobility'] },
+    })
     const inputs = wrapper.findAll('input[type="checkbox"]')
     expect((inputs[0]!.element as HTMLInputElement).checked).toBe(true)
     await inputs[1]!.setValue(true)
@@ -58,14 +60,16 @@ describe('FilterSidebar', () => {
   })
 
   it('offers the licences of the facets, with a selected one that the facets no longer list', () => {
-    const wrapper = sidebar({ license: 'ODbL-1.0' })
+    const wrapper = sidebar({
+      facets: { ...emptySearch().facets, license: ['ODbL-1.0'] },
+    })
     const chips = wrapper.findAll('button[aria-pressed]').map((b) => b.text())
     expect(chips).toEqual(expect.arrayContaining(['CC0-1.0', 'ODbL-1.0']))
   })
 
   it('reports a time coverage once both years are valid and in order', async () => {
     const wrapper = sidebar()
-    const [from, to] = wrapper.findAll('input[inputmode="numeric"]')
+    const [from, to] = wrapper.findAll('input[maxlength="10"]')
     await from!.setValue('2015')
     await to!.setValue('2020')
     expect(wrapper.emitted('coverage')).toEqual([
@@ -77,12 +81,12 @@ describe('FilterSidebar', () => {
 
   it('refuses a first year after the last, with a message at the fields', async () => {
     const wrapper = sidebar()
-    const [from, to] = wrapper.findAll('input[inputmode="numeric"]')
+    const [from, to] = wrapper.findAll('input[maxlength="10"]')
     await from!.setValue('2022')
     await to!.setValue('2019')
     expect(wrapper.emitted('coverage')).toEqual([['2022', '']])
     expect(wrapper.get('[role="alert"]').text()).toBe(
-      'The first year must not be after the last.',
+      'The first date must not be after the last.',
     )
     expect(from!.attributes('aria-invalid')).toBe('true')
     await to!.setValue('2023')
@@ -91,6 +95,32 @@ describe('FilterSidebar', () => {
       ['2022', ''],
       ['2022', '2023'],
     ])
+  })
+
+  it('keeps a date of the link that has a month, and checks the order on the whole period', async () => {
+    const wrapper = sidebar({ from: '2019', to: '2021-06' })
+    const [from, to] = wrapper.findAll('input[maxlength="10"]')
+    expect((to!.element as HTMLInputElement).value).toBe('2021-06')
+    await from!.setValue('2018')
+    expect(wrapper.emitted('coverage')).toEqual([['2018', '2021-06']])
+    await from!.setValue('2021-06-15')
+    expect(wrapper.emitted('coverage')).toHaveLength(2)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    await from!.setValue('2021-07')
+    expect(wrapper.emitted('coverage')).toHaveLength(2)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+  })
+
+  it('says so for a date that does not exist, and sends nothing', async () => {
+    const wrapper = sidebar()
+    const [from] = wrapper.findAll('input[maxlength="10"]')
+    await from!.setValue('2021-02-30')
+    expect(wrapper.emitted('coverage')).toBeUndefined()
+    expect(wrapper.get('[role="alert"]').text()).toContain('a date')
+    expect(from!.attributes('aria-invalid')).toBe('true')
+    await from!.setValue('2021-02-28')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.emitted('coverage')).toEqual([['2021-02-28', '']])
   })
 
   it('switches the geospatial filter and opens the area dialog', async () => {

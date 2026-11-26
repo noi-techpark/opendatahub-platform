@@ -116,11 +116,12 @@
       "deprecated": "Non più mantenuto; archiviato 12 mesi dopo l'annuncio"
     },
     "coverage": {
-      "from": "Dall'anno",
-      "to": "All'anno",
+      "from": "Da (anno, anno-mese o data)",
+      "to": "A (anno, anno-mese o data)",
       "fromPlaceholder": "Dal 2015",
-      "toPlaceholder": "Al 2026",
-      "invalid": "Il primo anno non può essere successivo all'ultimo."
+      "toPlaceholder": "Al 2026-06",
+      "invalid": "La prima data non può essere successiva all'ultima.",
+      "notADate": "Inserisci un anno (2020), un mese (2020-03) o una data (2020-03-15) che esista."
     },
     "geospatial": {
       "label": "Ha un'estensione geografica",
@@ -133,7 +134,8 @@
       "lifecycle": "Ciclo di vita: {value}",
       "geospatial": "Geospaziale: {value}",
       "coverage": "Copertura temporale: {range}",
-      "area": "Area: {bounds}"
+      "area": "Area: {bounds}",
+      "bbox": "Riquadro: {bounds}"
     },
     "area": {
       "title": "Filtra per area",
@@ -206,7 +208,6 @@
     "railTitle": "Distribuzioni sulla mappa",
     "showAll": "Mostra tutte",
     "hideAll": "Nascondi tutte",
-    "zoomNote": "Ingrandisci per vedere i dati.",
     "nothingOn": "Attiva una distribuzione per vederla sulla mappa.",
     "loading": "Caricamento delle mappe delle distribuzioni…",
     "loadingMore": "Caricamento di altre distribuzioni…",
@@ -228,7 +229,12 @@
       "back": "Torna all’elenco",
       "showMore": "Mostra altri",
       "clusterPartial": "Questo elenco mostra solo alcuni luoghi. Ingrandisci per vederli tutti.",
-      "chosen": "{label} selezionato"
+      "chosen": "{label} selezionato",
+      "inClusters": "e altri {count} in gruppi: ingrandisci",
+      "zoomTo": "Ingrandisci per vedere {layer}",
+      "perLayer": "Luoghi per livello",
+      "showPlaces": "Mostra {count} luoghi",
+      "zoomed": "Ingrandito su {count} luoghi"
     },
     "controls": {
       "zoomIn": "Ingrandisci",
@@ -474,5 +480,8 @@
     "submit": "Cerca",
     "categories": "Sfoglia per categoria",
     "suggestions": "Ricerche frequenti"
+  },
+  "url": {
+    "overflow": "Questa vista è troppo dettagliata per essere condivisa come link. Rimuovi alcuni filtri, livelli o aree per ottenere un link che la riapra."
   }
 }
