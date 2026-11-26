@@ -67,12 +67,9 @@ describe('odh-search', () => {
   })
 
   describe('the hero', () => {
-    it('shows the eyebrow, the headline and the count of datasets, above the box', async () => {
+    it('shows the headline and the count of datasets, above the box', async () => {
       const { root } = await mount({ 'api-url': 'https://c.example' })
       await vi.waitFor(() => expect(description(root)).toContain('37 datasets'))
-      expect(root.querySelector('.eyebrow')!.textContent).toBe(
-        'Open Data Hub · Data platform',
-      )
       const title = root.querySelector('h1')!
       expect(title.textContent).toBe('Real data.\nReady to use.')
       expect(description(root)).toBe(
@@ -128,7 +125,6 @@ describe('odh-search', () => {
 
     it('with hide-hero leaves the box alone and asks for no count', async () => {
       const { root } = await mount({ 'hide-hero': '' })
-      expect(root.querySelector('.eyebrow')).toBeNull()
       expect(root.querySelector('h1')).toBeNull()
       expect(root.querySelector('.description')).toBeNull()
       expect(root.querySelector('input')).not.toBeNull()
@@ -230,8 +226,8 @@ describe('odh-search', () => {
     expect(
       italian.root.querySelector('button[type="submit"]')!.textContent,
     ).toBe('Cerca')
-    expect(italian.root.querySelector('.eyebrow')!.textContent).toBe(
-      'Open Data Hub · Piattaforma dati',
+    expect(italian.root.querySelector('h1')!.textContent).toBe(
+      "Dati reali.\nPronti all'uso.",
     )
     document.body.replaceChildren()
     document.documentElement.lang = 'de'

@@ -26,7 +26,7 @@ const props = defineProps<{
   discoveryUrl?: string
   /** The catalog API the count of datasets is read from; the default is the production one. */
   apiUrl?: string
-  /** Leaves out the eyebrow, the headline and the count line, so the box (and the links) remain. */
+  /** Leaves out the headline and the count line, so the box (and the links) remain. */
   hideHero?: boolean
   /** Link buttons under the box, as a JSON array of `{ "label": "…", "href": "…" }`. */
   links?: string
@@ -147,7 +147,6 @@ if (url) {
   <section class="band" :class="{ bare: hideHero }">
     <div class="inner">
       <template v-if="!hideHero">
-        <p class="eyebrow">{{ text.eyebrow }}</p>
         <h1 class="title">{{ text.title }}</h1>
         <p class="description">{{ description }}</p>
       </template>
@@ -228,17 +227,8 @@ if (url) {
   margin-inline: auto;
 }
 
-.eyebrow {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.42;
-  text-transform: uppercase;
-}
-
 .title {
-  margin: 1.5rem 0 0;
+  margin: 0;
   font-size: 32px;
   font-weight: 700;
   line-height: 1.15;
