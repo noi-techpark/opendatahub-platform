@@ -1,4 +1,5 @@
-import { defineUrlSchema, mapUrlFields } from '@odh/design-system/url-state'
+import { defineUrlSchema } from '@odh/design-system/url-state'
+import { mapUrlFields } from '@opendatahub/catalog-ui'
 
 /** URL schema of /datasets/:id/map and /distributions/:id/map: the layers on, the view and the selected record. */
-export const mapUrl = defineUrlSchema({ ...mapUrlFields() })
+export const mapUrl = defineUrlSchema({ ...mapUrlFields })

@@ -1,4 +1,5 @@
 import { mapUrlState, useUrlState } from '@odh/design-system/url-state/vue'
+import { mapUrlNames } from '@opendatahub/catalog-ui'
 import type { MapFlyTarget } from '@odh/design-system/url-state/vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -11,7 +12,11 @@ import { mapUrl } from '../views/map.url.ts'
  */
 export function useMapUrl(allLayers: () => readonly string[], framed: boolean) {
   const url = useUrlState(mapUrl, { router: useRouter() })
-  const binding = mapUrlState(url, { allLayers, fit: framed })
+  const binding = mapUrlState(url, {
+    fields: mapUrlNames,
+    allLayers,
+    fit: framed,
+  })
   const map = ref<MapFlyTarget | null>(null)
   binding.follow(map)
   return { binding, map, overflow: url.overflow }

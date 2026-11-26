@@ -1,8 +1,5 @@
-import {
-  defineUrlSchema,
-  mapUrlFields,
-  text,
-} from '@odh/design-system/url-state'
+import { defineUrlSchema, text } from '@odh/design-system/url-state'
+import { mapUrlFields } from '@opendatahub/catalog-ui'
 
 /**
  * URL schema of `/`, the dashboard: each map widget keeps its layers, view, selected place and the
@@ -15,6 +12,6 @@ export const queryMaxLength = 80
 
 export const mapWidgetUrl = (widgetId: string) =>
   defineUrlSchema(
-    { ...mapUrlFields(), q: text({ maxLength: queryMaxLength }) },
+    { ...mapUrlFields, q: text({ maxLength: queryMaxLength }) },
     { prefix: `${widgetId}.` },
   )

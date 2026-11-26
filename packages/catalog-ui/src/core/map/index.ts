@@ -1,3 +1,4 @@
+export { mapUrlFields, mapUrlNames } from './url.ts'
 export { decodeGtfsRtJson, decodeSiriVm } from './live-decode.ts'
 export {
   areaActions,

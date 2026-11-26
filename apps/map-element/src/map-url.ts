@@ -1,19 +1,16 @@
-import {
-  defineUrlSchema,
-  mapUrlFields,
-  text,
-} from '@odh/design-system/url-state'
+import { defineUrlSchema, text } from '@odh/design-system/url-state'
+import { mapUrlFields } from '@opendatahub/catalog-ui'
 
-/**
- * The parameters of the element in a page's address (`layers`, `map`, `sel` of the design system,
- * and `q`, the text of the rail's search). They carry the host's prefix, so two maps on a page
- * do not meet.
- */
 /** The longest rail search the address holds; the rail's input stops there, so a value never fails to read back. */
 export const queryMaxLength = 80
 
+/**
+ * The parameters of the element in a page's address (`layers`, `map`, `sel` of the platform's
+ * `mapUrlNames`, and `q`, the text of the rail's search). They carry the host's prefix, so two maps on a page
+ * do not meet.
+ */
 export const mapElementUrl = defineUrlSchema({
-  ...mapUrlFields(),
+  ...mapUrlFields,
   q: text({ maxLength: queryMaxLength }),
 })
 

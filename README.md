@@ -395,7 +395,8 @@ rail's search. `odh-map-state` carries the design system's state of the map (`ce
 `layers`, the ids the map draws) and `active`, the ids switched on in the rail, and `query`; `odh-widget-ready` carries the
 map's start view (`center`, `zoom`) and `odh-widget-error` the map's error `code`. A page without a router sets `url-prefix` (for example `m.`, read once when the element starts) and the
 element keeps the four in the address (`m.layers`, `m.map`, `m.sel`, `m.q`), reads them back on a reload and follows Back;
-without the attribute it writes nothing. A page with a router sets no prefix and mirrors the events through its own
+without the attribute it writes nothing. `mapUrlNames` and `mapUrlFields` from `@opendatahub/catalog-ui` are the
+shared definition of the map names. A page with a router sets no prefix and mirrors the events through its own
 `useUrlState` (`mapUrlState`, with `onError` fed from `odh-widget-error`), giving the address back through the options
 `layers`, `selected`, `query` and `lng`, `lat`, `zoom` (at start) and `element.flyTo({ center, zoom })` (when the view
 changes): the console does this, per widget, under the prefix of the widget's id (`<widget id>.layers`, `.map`, `.sel`,

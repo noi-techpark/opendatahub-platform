@@ -1,6 +1,7 @@
 import { selectionKey } from '@odh/design-system/url-state'
 import type { MapErrorEvent, MapStateEvent } from '@odh/design-system/map'
 import { mapUrlState, useUrlState } from '@odh/design-system/url-state/vue'
+import { mapUrlNames } from '@opendatahub/catalog-ui'
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { mapElementUrl, queryMaxLength, urlPrefixOf } from './map-url.ts'
@@ -56,7 +57,7 @@ export function useMapUrl(base: Ref<MapOptions>): MapUrl {
   }
 
   const url = useUrlState(mapElementUrl.withPrefix(prefix))
-  const binding = mapUrlState(url)
+  const binding = mapUrlState(url, { fields: mapUrlNames })
   const { initial } = binding
 
   // Over the budget the address stops following the element, not the element the address: what

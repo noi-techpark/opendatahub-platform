@@ -24,6 +24,7 @@
     "@odh/widgets": "file:../../../opendatahub-design/packages/widgets",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/auth": "workspace:*",
+    "@opendatahub/catalog-ui": "workspace:*",
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
     "@opendatahub/identity": "workspace:*",

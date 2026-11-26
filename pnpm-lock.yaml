@@ -479,6 +479,9 @@ importers:
       '@opendatahub/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@opendatahub/catalog-ui':
+        specifier: workspace:*
+        version: link:../../packages/catalog-ui
       '@opendatahub/config':
         specifier: workspace:*
         version: link:../../packages/config

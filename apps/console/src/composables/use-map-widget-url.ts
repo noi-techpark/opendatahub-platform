@@ -3,6 +3,7 @@ import { selectionKey } from '@odh/design-system/url-state'
 import type { MapFlyTarget } from '@odh/design-system/url-state/vue'
 import { mapUrlState, useUrlState } from '@odh/design-system/url-state/vue'
 import type { Options } from '@odh/widgets/core'
+import { mapUrlNames } from '@opendatahub/catalog-ui'
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -40,7 +41,7 @@ export function useMapWidgetUrl(
   element: Ref<MapFlyTarget | null | undefined>,
 ) {
   const url = useUrlState(mapWidgetUrl(id), { router: useRouter() })
-  const binding = mapUrlState(url)
+  const binding = mapUrlState(url, { fields: mapUrlNames })
   binding.follow(element)
 
   const start = ref(binding.initial)
