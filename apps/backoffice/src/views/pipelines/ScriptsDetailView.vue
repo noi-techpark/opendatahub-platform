@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Alert, Button, Panel } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useRoles } from '../../composables/use-roles.ts'
 import { useScript } from '../../composables/use-engine.ts'
 import ListPage from '../../components/ListPage.vue'
@@ -10,12 +11,19 @@ import CodeView from '../../components/pipelines/bindings/CodeView.vue'
 import RevisionHistory from '../../components/pipelines/bindings/RevisionHistory.vue'
 import { useTimes } from '../../components/pipelines/bindings/times.ts'
 import QueryState from '../../components/QueryState.vue'
+import {
+  revisionSelection,
+  revisionsUrl,
+  selectedRevision,
+} from './revisions.url.ts'
 
 const { can } = useRoles()
 const { t } = useMessages()
 const { when } = useTimes()
 
 const route = useRoute()
+const url = useUrlState(revisionsUrl, { router: useRouter() })
+const revision = computed(() => selectedRevision(url.state.value))
 const name = computed(() => String(route.params.script))
 const detail = useScript(name)
 const script = computed(() => detail.data.value?.script)
@@ -124,7 +132,22 @@ const canAuthor = computed(() => can('pipeline-author'))
           <h2 id="history-heading" class="text-title-sm font-bold">
             {{ t('backoffice.pipelines.flowDetail.revisions') }}
           </h2>
-          <RevisionHistory kind="scripts" :name="name" />
+          <RevisionHistory
+            kind="scripts"
+            :name="name"
+            :selected="revision"
+            :mode="url.state.value.panel"
+            :against="url.state.value.against"
+            @show="
+              (number, panel) =>
+                url.set({
+                  sel: revisionSelection(number),
+                  panel,
+                  against: undefined,
+                })
+            "
+            @update:against="url.set({ against: $event })"
+          />
         </section>
       </template>
     </QueryState>

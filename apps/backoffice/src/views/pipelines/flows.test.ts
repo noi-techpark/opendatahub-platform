@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { engine } from '../../composables/use-engine.ts'
 import { server } from '../../../test/mocks/server.ts'
-import { mountApp, settle } from '../../../test/support.ts'
+import { afterDebounce, mountApp, settle } from '../../../test/support.ts'
 import type { Role } from '../../access/roles.ts'
 
 interface Seen {
@@ -265,6 +265,8 @@ describe('flows list', () => {
     ])
     const search = wrapper.find('input[type="search"], input[type="text"]')
     await search.setValue('prob')
+    expect(wrapper.findAll('article')).toHaveLength(1)
+    await afterDebounce()
     await settle(4)
     expect(router.currentRoute.value.query.q).toBe('prob')
     expect(wrapper.findAll('article')).toHaveLength(1)

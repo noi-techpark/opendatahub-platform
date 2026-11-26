@@ -10,6 +10,7 @@ import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, reactive, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { bindingNewUrl } from './bindings-edit.url.ts'
 import { natureValues, standardNameValues } from '../../api/catalog.ts'
 import { useRoles } from '../../composables/use-roles.ts'
 import { useAdminDatasets } from '../../composables/use-admin.ts'
@@ -92,10 +93,6 @@ const save = useSaveBinding()
 const remove = useDeleteBinding()
 const deleteDialog = ref<InstanceType<typeof ConfirmDialog>>()
 
-function text(value: unknown) {
-  return typeof value === 'string' ? value : ''
-}
-
 const form = reactive({
   scope: 'rule' as BindingScope,
   flow: '',
@@ -164,20 +161,14 @@ watch(
   { immediate: true },
 )
 
+const prefill = bindingNewUrl.read(route.query)
 if (creating.value) {
-  const scope = text(route.query.scope)
-  if (
-    scope === 'rule' ||
-    scope === 'dataset' ||
-    scope === 'distribution' ||
-    scope === 'all'
-  )
-    form.scope = scope
-  form.flow = text(route.query.flow)
-  form.datasetId = text(route.query.datasetId)
-  form.distributionId = text(route.query.distributionId)
-  form.standard = text(route.query.standard)
-  form.nature = text(route.query.nature)
+  if (prefill.scope) form.scope = prefill.scope
+  form.flow = prefill.flow
+  form.datasetId = prefill.dataset
+  form.distributionId = prefill.distribution
+  form.standard = prefill.standard
+  form.nature = prefill.nature
 }
 
 const flowOptions = computed(() => [
@@ -362,9 +353,7 @@ async function submit() {
   }
 }
 
-const ownFlow = computed(
-  () => existing.data.value?.flow ?? text(route.query.flow),
-)
+const ownFlow = computed(() => existing.data.value?.flow ?? prefill.flow)
 const bindingsList = computed(() => ({
   path: '/catalog/pipelines/bindings',
   ...(ownFlow.value ? { query: { flow: ownFlow.value } } : {}),

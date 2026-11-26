@@ -8,7 +8,7 @@ import {
   type DataTableColumn,
 } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import {
   useFlowRevision,
   useRevisionDiff,
@@ -23,7 +23,17 @@ import CodeView from './CodeView.vue'
 import { useTimes } from './times.ts'
 import UnifiedDiff from './UnifiedDiff.vue'
 
-const props = defineProps<{ kind: RevisionKind; name: string }>()
+const props = defineProps<{
+  kind: RevisionKind
+  name: string
+  selected?: number
+  mode: 'diff' | 'source'
+  against?: number
+}>()
+const emit = defineEmits<{
+  show: [revision: number, mode: 'diff' | 'source']
+  'update:against': [revision: number | undefined]
+}>()
 
 const { t } = useMessages()
 const { when } = useTimes()
@@ -32,41 +42,39 @@ const items = computed(
   () => history.data.value?.pages.flatMap((page) => page.items) ?? [],
 )
 
-const mode = ref<'diff' | 'source'>('diff')
-const selected = ref<number>()
-const against = ref('')
-const againstNumber = computed(() =>
-  against.value ? Number(against.value) : undefined,
-)
+const againstChoice = computed({
+  get: () => (props.against ? String(props.against) : ''),
+  set: (value) => emit('update:against', value ? Number(value) : undefined),
+})
 
-const parentless = computed(
-  () =>
-    mode.value === 'diff' &&
-    items.value.find((item) => item.revision === selected.value)
-      ?.parentRevision === undefined &&
-    !againstNumber.value,
-)
+// A revision the history does not list (yet) is asked for, not taken for the first one.
+const parentless = computed(() => {
+  if (props.mode !== 'diff' || props.against) return false
+  if (props.selected === 1) return true
+  const listed = items.value.find((item) => item.revision === props.selected)
+  return listed !== undefined && listed.parentRevision === undefined
+})
 
 const diff = useRevisionDiff(
   props.kind,
   () => props.name,
   () =>
-    mode.value === 'diff' && !parentless.value ? selected.value : undefined,
-  againstNumber,
+    props.mode === 'diff' && !parentless.value ? props.selected : undefined,
+  () => props.against,
 )
 const flowSource = useFlowRevision(
   () => props.name,
-  () => selected.value,
+  () => props.selected,
   () =>
     props.kind === 'flows' &&
-    mode.value === 'source' &&
-    Boolean(selected.value),
+    props.mode === 'source' &&
+    Boolean(props.selected),
 )
 const scriptSource = useScriptRevisionSource(
   () => props.name,
   () =>
-    props.kind === 'scripts' && mode.value === 'source'
-      ? selected.value
+    props.kind === 'scripts' && props.mode === 'source'
+      ? props.selected
       : undefined,
 )
 const source = computed(() =>
@@ -81,7 +89,7 @@ const sourceQuery = computed(() =>
 const againstOptions = computed(() => [
   { value: '', label: t('backoffice.pipelines.revisions.parent') },
   ...items.value
-    .filter((item) => item.revision !== selected.value)
+    .filter((item) => item.revision !== props.selected)
     .map((item) => ({
       value: String(item.revision),
       label: t('backoffice.pipelines.words.revisionNumber', {
@@ -105,9 +113,7 @@ const rows = computed(() =>
 )
 
 function show(revision: number, next: 'diff' | 'source') {
-  selected.value = revision
-  mode.value = next
-  against.value = ''
+  emit('show', revision, next)
 }
 </script>
 
@@ -193,7 +199,7 @@ function show(revision: number, next: 'diff' | 'source') {
         <template v-if="mode === 'diff'">
           <div class="max-w-xs">
             <SelectField
-              v-model="against"
+              v-model="againstChoice"
               :label="t('backoffice.pipelines.revisions.compareWith')"
               :options="againstOptions"
             />

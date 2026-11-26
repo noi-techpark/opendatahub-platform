@@ -21,6 +21,7 @@
     },
     "console": "Go to the console"
   },
+  "urlOverflow": "This view is too detailed to share as a link. Remove a filter to get a link that opens it again.",
   "queryState": {
     "failed": "Could not load this"
   },

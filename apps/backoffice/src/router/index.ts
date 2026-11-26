@@ -1,3 +1,4 @@
+import { isQueryOnlyChange, urlQuery } from '@odh/design-system/url-state'
 import type { Session } from '@opendatahub/auth'
 import type { Identity } from '@opendatahub/identity'
 import {
@@ -11,6 +12,7 @@ import CallbackView from '../views/CallbackView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import { firstSection } from '../navigation/sections.ts'
 import { catalogRoutes } from './catalog.ts'
+import { denialOf, type Denial } from './denial.ts'
 import './meta.ts'
 import { pipelinesRoutes } from './pipelines.ts'
 import { forgetReload, reloadOnce } from './reload.ts'
@@ -34,6 +36,14 @@ export function createAppRouter(
 ) {
   const router = createRouter({
     history,
+    ...urlQuery,
+    scrollBehavior: (to, from, saved) =>
+      saved ??
+      (isQueryOnlyChange(to, from)
+        ? false
+        : to.hash
+          ? { el: to.hash }
+          : { top: 0 }),
     routes: [
       { path: '/', redirect: '/catalog' },
       {
@@ -48,11 +58,6 @@ export function createAppRouter(
           ...catalogRoutes,
           ...pipelinesRoutes,
         ],
-      },
-      {
-        path: '/no-access',
-        component: () => import('../views/NoAccessView.vue'),
-        meta: { requiresSignIn: true, titleKey: 'backoffice.noAccess.title' },
       },
       {
         path: '/auth/callback',
@@ -75,27 +80,36 @@ export function createAppRouter(
     if (!failure) forgetReload(to.fullPath)
   })
 
+  // A decision belongs to the navigation that made it: one that is replaced while it waits for
+  // the access must not publish its denial for the page the next one opens.
+  const decisions = new WeakMap<object, Denial | null>()
+  const denial = denialOf(router)
+  router.afterEach((to, _from, failure) => {
+    if (!failure) denial.value = decisions.get(to) ?? null
+  })
+
   router.beforeEach(async (to) => {
     if (!to.meta.requiresSignIn) return true
     if (!session.signedIn.get()) return !(await session.resume(to.fullPath))
-    if (to.path === '/no-access') return true
     if (identity.access.status.get() !== 'ready') await identity.access.load()
     if (identity.access.status.get() === 'error') {
-      return {
-        path: '/no-access',
-        query: { reason: 'unavailable', from: to.fullPath },
-      }
+      decisions.set(to, { reason: 'unavailable' })
+      return true
     }
     const held = catalogRoles(identity.access.data.get())
-    if (!held.length)
-      return { path: '/no-access', query: { from: to.fullPath } }
+    if (!held.length) {
+      decisions.set(to, { reason: 'none' })
+      return true
+    }
     if (to.name === 'catalog') {
       const landing = firstSection(held)
-      return landing ? landing.path : { path: '/no-access' }
+      if (landing) return landing.path
+      decisions.set(to, { reason: 'none' })
+      return true
     }
     const needed = to.meta.role
     if (needed && !allows(held, needed)) {
-      return { path: '/no-access', query: { role: needed, from: to.fullPath } }
+      decisions.set(to, { reason: 'role', role: needed })
     }
     return true
   })

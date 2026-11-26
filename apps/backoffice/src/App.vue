@@ -10,14 +10,17 @@ import {
   useSiteNav,
 } from '@opendatahub/ui-shell'
 import { computed, watchEffect } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useRoles } from './composables/use-roles.ts'
 import { navGroups } from './navigation/sections.ts'
+import { denialOf } from './router/denial.ts'
+import NoAccessView from './views/NoAccessView.vue'
 
 const props = defineProps<{ config: AppConfig }>()
 
 const { t } = useMessages()
 const route = useRoute()
+const denial = denialOf(useRouter())
 const { signedIn } = useSessionState()
 const { roles } = useRoles()
 provideLinkComponent(RouterLink)
@@ -33,7 +36,10 @@ const currentLabel = computed(
 )
 
 watchEffect(() => {
-  const page = route.meta.titleKey ? `${t(route.meta.titleKey)} · ` : ''
+  const titleKey = denial.value
+    ? 'backoffice.noAccess.title'
+    : route.meta.titleKey
+  const page = titleKey ? `${t(titleKey)} · ` : ''
   document.title = `${page}${t('shell.brand')} ${appName()}`
 })
 </script>
@@ -49,6 +55,7 @@ watchEffect(() => {
     :reset-key="route.fullPath"
   >
     <SignInRequiredPage v-if="route.meta.requiresSignIn && !signedIn" />
+    <NoAccessView v-else-if="denial" :denial="denial" />
     <RouterView v-else />
     <template #nav-footer>
       <HelpLinks :docs-url="config.docsUrl" :help-email="config.helpEmail" />

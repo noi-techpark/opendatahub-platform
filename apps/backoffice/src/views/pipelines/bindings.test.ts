@@ -15,7 +15,7 @@ import {
   useBindingsHarness,
   viewer,
 } from '../../../test/bindings-support.ts'
-import { settle } from '../../../test/support.ts'
+import { afterDebounce, settle } from '../../../test/support.ts'
 
 const { open, requestsTo } = useBindingsHarness()
 
@@ -157,11 +157,14 @@ describe('bindings list', { timeout: 20_000 }, () => {
     const { wrapper, router } = await open(bindings)
     await fieldOf(wrapper, 'Applies to').setValue('rule')
     await settle(6)
-    await fieldOf(wrapper, 'Paused').setValue('yes')
+    await wrapper
+      .findAll('button[aria-pressed]')
+      .find((item) => item.text() === 'Paused only')!
+      .trigger('click')
     await settle(8)
     expect(router.currentRoute.value.query).toEqual({
       scope: 'rule',
-      paused: 'yes',
+      paused: '1',
     })
     const request = requestsTo('GET', '/orchestrator/bindings').at(-1)!
     expect(request.search.get('scope')).toBe('rule')
@@ -201,6 +204,7 @@ describe('bindings list', { timeout: 20_000 }, () => {
   it('searches the id, the flow and what the binding applies to', async () => {
     const { wrapper, router } = await open(bindings)
     await wrapper.find('input[type="text"]').setValue('museums')
+    await afterDebounce()
     await settle(6)
     expect(router.currentRoute.value.query).toEqual({ q: 'museums' })
     const rows = rowTexts(wrapper)

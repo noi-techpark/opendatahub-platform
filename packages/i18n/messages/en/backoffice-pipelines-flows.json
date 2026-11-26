@@ -200,11 +200,6 @@
       "openOne": "Open binding {name}",
       "deleteOne": "Delete binding {name}"
     },
-    "list": {
-      "pausedAny": "Paused or not",
-      "pausedYes": "Paused",
-      "pausedNo": "Not paused"
-    },
     "form": {
       "newLabel": "New binding",
       "editLabel": "Edit binding",
@@ -246,7 +241,7 @@
       "search": "Search bindings",
       "searchPlaceholder": "Search bindings by flow or what they apply to",
       "scope": "Applies to",
-      "paused": "Paused",
+      "pausedOnly": "Paused only",
       "flows": "Flows",
       "lastRun": "Last run",
       "clear": "Clear filters",

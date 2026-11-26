@@ -2,19 +2,19 @@
 import { Alert, Button, PageHeader } from '@odh/design-system'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { config } from '../session.ts'
 import { useRoles } from '../composables/use-roles.ts'
+import type { Denial } from '../router/denial.ts'
+
+const props = defineProps<{ denial: Denial }>()
 
 const { t } = useMessages()
-const route = useRoute()
 const { roles } = useRoles()
 
-const reason = computed(() => {
-  if (route.query.reason === 'unavailable') return 'unavailable'
-  return typeof route.query.role === 'string' ? 'role' : 'none'
-})
-const needed = computed(() => String(route.query.role ?? ''))
+const reason = computed(() => props.denial.reason)
+const needed = computed(() =>
+  props.denial.reason === 'role' ? props.denial.role : '',
+)
 const held = computed(() => roles.value.join(', '))
 </script>
 

@@ -3,6 +3,7 @@ import { Alert } from '@odh/design-system'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { distributionNewUrl } from './distribution-edit.url.ts'
 import {
   lifecycleValues,
   natureValues,
@@ -55,7 +56,7 @@ const services = useDataServices()
 const saveDistribution = useSaveDistribution()
 const { can } = useRoles()
 const showPipelines = computed(() => !creating.value && can('pipeline-viewer'))
-const initialDataset = String(route.query.datasetId ?? '')
+const initialDataset = distributionNewUrl.read(route.query).dataset
 
 const editor = useEditor({
   source: computed(() => distribution.data.value),

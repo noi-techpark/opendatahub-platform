@@ -21,6 +21,7 @@
     },
     "console": "Zur Konsole"
   },
+  "urlOverflow": "Diese Ansicht ist zu detailliert, um sie als Link zu teilen. Entfernen Sie einen Filter, um einen Link zu erhalten, der sie wieder öffnet.",
   "queryState": {
     "failed": "Die Daten konnten nicht geladen werden"
   },

@@ -10,6 +10,7 @@ import {
   Tag,
   type TabItem,
 } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
@@ -32,6 +33,7 @@ import {
   wholeProblems,
 } from '../../components/pipelines/script/problems.ts'
 import QueryState from '../../components/QueryState.vue'
+import { scriptEditUrl } from './script-edit.url.ts'
 
 const { t } = useMessages()
 const { can } = useRoles()
@@ -121,7 +123,14 @@ const trail = computed(() => [
       : name.value,
   },
 ])
-const tab = ref('source')
+const url = useUrlState(scriptEditUrl, { router })
+const tab = computed({
+  get: () =>
+    creating.value && url.state.value.view === 'revisions'
+      ? 'source'
+      : url.state.value.view,
+  set: (value) => url.set({ view: value }),
+})
 const tabs = computed<TabItem[]>(() => [
   {
     value: 'source',

@@ -8,11 +8,11 @@ import {
 } from './support.ts'
 
 test.describe('the catalog module', () => {
-  test('sends a visitor to Keycloak, and a person without a role to the no-access page', async ({
+  test('sends a visitor to Keycloak, and shows a person without a role no-access at the URL asked for', async ({
     page,
   }) => {
-    await openAs(page, 'user', '/catalog/datasets')
-    await expect(page).toHaveURL(/\/no-access/)
+    await openAs(page, 'user', '/catalog/datasets?q=park')
+    await expect(page).toHaveURL(/\/catalog\/datasets\?q=park$/)
     await expect(
       page.getByRole('heading', {
         level: 1,
@@ -26,13 +26,34 @@ test.describe('the catalog module', () => {
     ).toHaveCount(0)
   })
 
-  test('explains a page that needs another role and opens the one a person may use', async ({
+  test('explains a page that needs another role, in place, and opens the one a person may use', async ({
     page,
   }) => {
-    await openAs(page, 'pipeline-viewer', '/catalog/datasets')
-    await expect(page).toHaveURL(/\/no-access/)
+    await openAs(page, 'pipeline-viewer', '/catalog/datasets?q=park')
+    await expect(page).toHaveURL(/\/catalog\/datasets\?q=park$/)
     await expect(page.getByText('It needs catalog-editor')).toBeVisible()
     await expect(page.getByText('pipeline-viewer')).toBeVisible()
+    await page.reload()
+    await expect(page).toHaveURL(/\/catalog\/datasets\?q=park$/)
+    await expect(page.getByText('It needs catalog-editor')).toBeVisible()
+    await page.getByRole('link', { name: 'Open a page you may use' }).click()
+    await expect(page).toHaveURL(/\/catalog\/pipelines\/flows$/)
+  })
+
+  test('shows no-access at its own URL to a viewer who opens an author-only page', async ({
+    page,
+  }) => {
+    const url = '/catalog/pipelines/bindings/new?flow=probe'
+    await openAs(page, 'pipeline-viewer', url)
+    await expect(page).toHaveURL(/\/bindings\/new\?flow=probe$/)
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'This page needs a role you do not hold',
+      }),
+    ).toBeVisible()
+    await expect(page.getByText('It needs pipeline-author')).toBeVisible()
+    expect(page.url()).not.toContain('from=')
   })
 
   test('shows an editor the catalog sections', async ({ page }) => {

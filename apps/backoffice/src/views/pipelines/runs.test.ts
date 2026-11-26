@@ -192,6 +192,36 @@ describe('flow runs list', () => {
     expect(rows(wrapper).length).toBeGreaterThan(3)
   })
 
+  it('switches the views through the address and keeps the parameters of other tools', async () => {
+    const { wrapper, router } = await open(
+      '/catalog/pipelines/runs?utm_source=mail',
+    )
+    const views = () =>
+      wrapper
+        .findAll('[aria-label="Run views"] button')
+        .find((item) => item.text() === 'All runs')!
+    await views().trigger('click')
+    await settle(8)
+    expect(router.currentRoute.value.query).toEqual({
+      utm_source: 'mail',
+      status: '',
+      dismissed: 'all',
+    })
+    await wrapper
+      .findAll('[aria-label="Run views"] button')
+      .find((item) => item.text() === 'Needs attention')!
+      .trigger('click')
+    await settle(8)
+    expect(router.currentRoute.value.query).toEqual({ utm_source: 'mail' })
+  })
+
+  it('reads a status that is no status as the default list', async () => {
+    const { router } = await open('/catalog/pipelines/runs?status=bogus')
+    const last = requestsTo('GET', '/orchestrator/flow-runs').at(-1)!
+    expect(last.search.getAll('status')).toEqual(['failed'])
+    expect(router.currentRoute.value.query).toEqual({ status: 'bogus' })
+  })
+
   it('applies filters to the query and the request', async () => {
     const { wrapper, router } = await open('/catalog/pipelines/runs')
     await field(wrapper, 'Flow').setValue('probe')
@@ -209,10 +239,9 @@ describe('flow runs list', () => {
     await succeeded.setValue(true)
     await wrapper.find('form[aria-label="Filter runs"]').trigger('submit')
     await settle(8)
-    expect(router.currentRoute.value.query).toMatchObject({
+    expect(router.currentRoute.value.query).toEqual({
       status: 'succeeded',
       flow: 'probe',
-      dismissed: 'hide',
     })
     const last = requestsTo('GET', '/orchestrator/flow-runs').at(-1)!
     expect(last.search.getAll('status')).toEqual(['succeeded'])
@@ -355,6 +384,51 @@ describe('flow run detail', () => {
     await button(wrapper, 'Show details of step fetch').trigger('click')
     expect(wrapper.find('[data-test="step-panel"] h2').text()).toBe(
       'Step fetch',
+    )
+  })
+
+  it('keeps the selected step and the panel in the address, and opens a link on them', async () => {
+    const { wrapper, router } = await open(detailPath(mockRunIds.failedScript))
+    await button(wrapper, 'Show details of step fetch').trigger('click')
+    await settle(4)
+    expect(router.currentRoute.value.query).toEqual({
+      view: 'list',
+      sel: 'step:fetch',
+    })
+    const tab = wrapper
+      .findAll('[role="tab"]')
+      .find((item) => item.text().includes('Inputs'))!
+    await tab.trigger('mousedown')
+    await settle(4)
+    expect(router.currentRoute.value.query.panel).toBe('io')
+    router.go(-1)
+    await settle(6)
+    expect(router.currentRoute.value.query.panel).toBeUndefined()
+    cleanup?.()
+    const reopened = await open(
+      `${detailPath(mockRunIds.failedScript)}?view=list&sel=step:geometry&panel=io`,
+      8,
+      'graph',
+    )
+    expect(reopened.wrapper.find('[data-test="step-panel"] h2').text()).toBe(
+      'Step geometry',
+    )
+    expect(
+      reopened.wrapper
+        .findAll('[role="tab"]')
+        .find((item) => item.text().includes('Inputs'))!
+        .attributes('aria-selected'),
+    ).toBe('true')
+  })
+
+  it('ignores a selected step the run does not have', async () => {
+    const { wrapper } = await open(
+      `${detailPath(mockRunIds.failedScript)}?sel=step:nothing&view=list`,
+      8,
+      'graph',
+    )
+    expect(wrapper.find('[data-test="step-panel"] h2').text()).not.toBe(
+      'Step nothing',
     )
   })
 
@@ -1028,6 +1102,22 @@ describe('items of a forEach step', () => {
     expect(itemRow(items, 3).text()).toContain('Failed')
     expect(itemRow(items, 3).text()).toContain('503')
     expect(itemRow(items, 4).text()).toContain('Skipped: not-reached')
+  })
+
+  it('opens the failed item when the link names an item the step does not have', async () => {
+    const { wrapper } = await open(
+      `${failedFeeds()}?item=99&view=list`,
+      8,
+      'graph',
+    )
+    expect(wrapper.find('[data-test="step-panel"]').text()).toContain('Item 3')
+    expect(wrapper.find('[data-test="step-panel"]').text()).not.toContain(
+      'Item 99',
+    )
+    const named = await open(`${failedFeeds()}?item=1&view=list`, 8, 'graph')
+    expect(named.wrapper.find('[data-test="step-panel"]').text()).toContain(
+      'Item 1',
+    )
   })
 
   it('opens the failed item first, with its error and its own logs', async () => {

@@ -3,8 +3,6 @@ import { english as t } from '../../../../test/english.ts'
 import type { Binding, Flow } from '../../../composables/engine-types.ts'
 import {
   appliesTo,
-  filterFromQuery,
-  filterToQuery,
   isFiltered,
   matchesFilter,
   serverFilter,
@@ -35,45 +33,22 @@ function binding(extra: Partial<Binding>): Binding {
 const empty: BindingsFilter = {
   flows: [],
   scope: '',
-  paused: '',
+  paused: false,
   status: [],
   q: '',
 }
 
-describe('the filters in the address', () => {
-  it('reads one value or several for a flow and a status', () => {
-    expect(
-      filterFromQuery({
-        flow: ['content', 'probe'],
-        status: ['failed', 'bogus', 'running'],
-        scope: 'rule',
-        paused: 'yes',
-        q: 'museums',
-      }),
-    ).toEqual({
-      flows: ['content', 'probe'],
-      status: ['failed', 'running'],
-      scope: 'rule',
-      paused: 'yes',
-      q: 'museums',
-    })
-    expect(filterFromQuery({ flow: 'content' }).flows).toEqual(['content'])
-    expect(filterFromQuery({ scope: 'x', paused: 'maybe' })).toEqual(empty)
-  })
-
-  it('writes only what is set', () => {
-    expect(filterToQuery(empty)).toEqual({})
+describe('the filters set', () => {
+  it('tells a filter from none', () => {
     expect(isFiltered(empty)).toBe(false)
-    expect(filterToQuery({ ...empty, flows: ['a'], paused: 'no' })).toEqual({
-      flow: ['a'],
-      paused: 'no',
-    })
     expect(isFiltered({ ...empty, q: 'x' })).toBe(true)
+    expect(isFiltered({ ...empty, paused: true })).toBe(true)
+    expect(isFiltered({ ...empty, flows: ['a'] })).toBe(true)
   })
 })
 
 describe('what the engine is asked', () => {
-  it('sends a single flow or status and the paused choice, never a list', () => {
+  it('sends a single flow or status, the scope and paused, never a list', () => {
     expect(serverFilter(empty)).toEqual({})
     expect(
       serverFilter({
@@ -81,13 +56,13 @@ describe('what the engine is asked', () => {
         flows: ['content'],
         status: ['failed'],
         scope: 'rule',
-        paused: 'no',
+        paused: true,
       }),
     ).toEqual({
       flow: 'content',
       lastStatus: 'failed',
       scope: 'rule',
-      paused: false,
+      paused: true,
     })
     expect(
       serverFilter({

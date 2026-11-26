@@ -131,3 +131,8 @@ export async function settle(times = 6) {
     await new Promise((resolve) => setTimeout(resolve, 0))
   }
 }
+
+/** Waits for a URL write that replaces the entry after typing, which the view debounces. */
+export function afterDebounce() {
+  return new Promise((resolve) => setTimeout(resolve, 300))
+}

@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { errorText } from '../../api/error-text.ts'
-import { Alert, Button, EmptyState, SearchBar } from '@odh/design-system'
+import {
+  Alert,
+  Button,
+  ChoiceChip,
+  EmptyState,
+  SearchBar,
+} from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
@@ -14,21 +21,18 @@ import {
   useResumeBindings,
 } from '../../composables/use-engine.ts'
 import ListPage from '../../components/ListPage.vue'
+import UrlOverflow from '../../components/UrlOverflow.vue'
 import CheckboxGroup from '../../components/form/CheckboxGroup.vue'
 import SelectField from '../../components/form/SelectField.vue'
 import BindingsTable from '../../components/pipelines/bindings/BindingsTable.vue'
 import ConfirmDialog from '../../components/pipelines/bindings/ConfirmDialog.vue'
 import {
-  filterFromQuery,
-  filterToQuery,
   bindingName,
   isFiltered,
   matchesFilter,
-  pausedChoices,
   scopeChoices,
   serverFilter,
   sortBindings,
-  type BindingsFilter,
 } from '../../components/pipelines/bindings/bindings-list.ts'
 import PauseBanner from '../../components/pipelines/PauseBanner.vue'
 import ReasonDialog from '../../components/pipelines/ReasonDialog.vue'
@@ -37,6 +41,7 @@ import { runStatuses } from '../../composables/engine-filters.ts'
 import type { Binding } from '../../composables/engine-types.ts'
 import LoadMore from '../../components/LoadMore.vue'
 import QueryState from '../../components/QueryState.vue'
+import { bindingsFilter, bindingsUrl } from './bindings.url.ts'
 
 const { can } = useRoles()
 const { t } = useMessages()
@@ -56,7 +61,8 @@ const router = useRouter()
 const canAuthor = computed(() => can('pipeline-author'))
 const canOperate = computed(() => can('pipeline-operator'))
 
-const filter = computed(() => filterFromQuery(route.query))
+const url = useUrlState(bindingsUrl, { router })
+const filter = computed(() => bindingsFilter(url.state.value))
 const flows = useFlows()
 const bindings = useBindings(() => serverFilter(filter.value))
 const pause = usePauseBindings()
@@ -92,7 +98,6 @@ const statusOptions = computed(() =>
   })),
 )
 const scopes = computed(() => scopeChoices(t))
-const pausedStates = computed(() => pausedChoices(t))
 const title = computed(() =>
   filter.value.flows.length === 1
     ? t(key('titleOf'), { flow: filter.value.flows[0] })
@@ -121,10 +126,6 @@ const selectedTitle = computed(() =>
     count: selected.value.length,
   }),
 )
-
-function setFilter(change: Partial<BindingsFilter>) {
-  void router.replace({ query: filterToQuery({ ...filter.value, ...change }) })
-}
 
 function note(text: string) {
   message.value = text
@@ -206,6 +207,7 @@ async function confirmDelete() {
       </Button>
     </template>
     <PauseBanner manage />
+    <UrlOverflow :overflow="url.overflow.value" />
     <p class="text-body-sm text-ink-muted" data-testid="precedence">
       {{ t(key('precedence')) }}
     </p>
@@ -219,38 +221,40 @@ async function confirmDelete() {
         :placeholder="t(key('searchPlaceholder'))"
         :input-label="t(key('search'))"
         :submit-label="t('backoffice.list.search')"
-        @update:query="setFilter({ q: $event })"
+        @update:query="url.set({ q: $event })"
       />
       <div class="grid items-start gap-4 md:grid-cols-2">
         <SelectField
           :model-value="filter.scope"
           :label="t(key('scope'))"
           :options="scopes"
-          @update:model-value="setFilter({ scope: $event })"
+          @update:model-value="url.set({ scope: $event || undefined })"
         />
-        <SelectField
-          :model-value="filter.paused"
-          :label="t(key('paused'))"
-          :options="pausedStates"
-          @update:model-value="setFilter({ paused: $event })"
-        />
+        <div class="flex md:pt-7">
+          <ChoiceChip
+            :selected="filter.paused"
+            @update:selected="url.set({ paused: $event })"
+          >
+            {{ t(key('pausedOnly')) }}
+          </ChoiceChip>
+        </div>
       </div>
       <div class="grid gap-4 md:grid-cols-2">
         <CheckboxGroup
           :model-value="filter.flows"
           :legend="t(key('flows'))"
           :options="flowOptions"
-          @update:model-value="setFilter({ flows: $event })"
+          @update:model-value="url.set({ flow: $event })"
         />
         <CheckboxGroup
           :model-value="filter.status"
           :legend="t(key('lastRun'))"
           :options="statusOptions"
-          @update:model-value="setFilter({ status: $event })"
+          @update:model-value="url.set({ status: $event })"
         />
       </div>
       <div v-if="isFiltered(filter)">
-        <Button size="sm" @click="router.replace({ query: {} })">
+        <Button size="sm" @click="url.reset()">
           {{ t(key('clear')) }}
         </Button>
       </div>

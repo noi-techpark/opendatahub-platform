@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Alert, EmptyState } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { errorText } from '../../api/error-text.ts'
 import { useRoles } from '../../composables/use-roles.ts'
 import {
-  filterFromQuery,
-  filterToQuery,
+  defaultFilter,
   isDefaultFilter,
   type RunListFilter,
 } from '../../composables/engine-filters.ts'
@@ -18,6 +18,7 @@ import {
   useFlowRuns,
 } from '../../composables/use-engine.ts'
 import ListPage from '../../components/ListPage.vue'
+import UrlOverflow from '../../components/UrlOverflow.vue'
 import PauseBanner from '../../components/pipelines/PauseBanner.vue'
 import ReasonDialog from '../../components/pipelines/ReasonDialog.vue'
 import RunFilters from '../../components/pipelines/RunFilters.vue'
@@ -25,14 +26,14 @@ import RunViews from '../../components/pipelines/RunViews.vue'
 import RunsTable from '../../components/pipelines/RunsTable.vue'
 import LoadMore from '../../components/LoadMore.vue'
 import QueryState from '../../components/QueryState.vue'
+import { runFilter, runsPatch, runsUrl } from './runs.url.ts'
 
 const { t } = useMessages()
 const { can } = useRoles()
 const area = 'backoffice.pipelines.runs'
 
-const route = useRoute()
-const router = useRouter()
-const filter = computed(() => filterFromQuery(route.query))
+const url = useUrlState(runsUrl, { router: useRouter() })
+const filter = computed(() => runFilter(url.state.value))
 const runs = useFlowRuns(filter)
 const flows = useFlowNames()
 const dismiss = useDismissRun()
@@ -47,26 +48,28 @@ const views = computed(() => [
   {
     id: 'attention',
     label: t(`${area}.views.attention`),
-    to: { path: '/catalog/pipelines/runs' },
   },
   {
     id: 'all',
     label: t(`${area}.views.all`),
-    to: {
-      path: '/catalog/pipelines/runs',
-      query: filterToQuery({
-        ...filterFromQuery({ status: '' }),
-        hideDismissed: false,
-      }),
-    },
   },
 ])
 const activeView = computed(() =>
   isDefaultFilter(filter.value) ? 'attention' : 'all',
 )
 
+function showView(id: string) {
+  if (id === 'attention') {
+    url.set(runsPatch(defaultFilter()), { history: 'push' })
+    return
+  }
+  url.set(runsPatch({ ...defaultFilter(), status: [], hideDismissed: false }), {
+    history: 'push',
+  })
+}
+
 function apply(next: RunListFilter) {
-  void router.replace({ query: filterToQuery(next) })
+  url.set(runsPatch(next), { history: 'push' })
 }
 
 function ask(run: FlowRun) {
@@ -93,10 +96,12 @@ async function confirm(reason: string) {
     :description="t(`${area}.description`)"
   >
     <PauseBanner />
+    <UrlOverflow :overflow="url.overflow.value" />
     <RunViews
       :label="t(`${area}.views.label`)"
       :views="views"
       :active="activeView"
+      @choose="showView"
     />
     <RunFilters
       :model-value="filter"

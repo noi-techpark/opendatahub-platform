@@ -6,6 +6,8 @@ import {
   PageHeader,
   SegmentedControl,
 } from '@odh/design-system'
+import { toQueryRecord } from '@odh/design-system/url-state'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -38,6 +40,7 @@ import {
 } from '../../components/pipelines/engine.ts'
 import QueryState from '../../components/QueryState.vue'
 import { errorText } from '../../api/error-text.ts'
+import { runDetailUrl } from './runs-detail.url.ts'
 import { isNotFound, isPaused } from '../../api/result.ts'
 
 const { t } = useMessages()
@@ -87,8 +90,16 @@ const actions = computed(() =>
 // retry or new run then carries force. Any other conflict, an active run for instance, is only shown.
 const needsForce = ref(false)
 const heldBy = ref<string[]>([])
-const selected = ref('')
-const view = ref<'graph' | 'list'>('graph')
+const url = useUrlState(runDetailUrl, { router })
+const view = url.model('view')
+const panel = url.model('panel')
+const item = url.model('item')
+const firstStep = ref('')
+const selected = computed(() => {
+  const chosen = url.state.value.sel
+  const known = run.value?.steps.some((step) => step.stepId === chosen?.id)
+  return chosen?.layer === 'step' && known ? chosen.id : firstStep.value
+})
 const viewOptions = computed(() => [
   { value: 'graph', label: t(`${area}.graph`) },
   { value: 'list', label: t(`${area}.list`) },
@@ -96,6 +107,10 @@ const viewOptions = computed(() => [
 
 function showAs(value: string | undefined) {
   if (value === 'graph' || value === 'list') view.value = value
+}
+
+function selectStep(stepId: string) {
+  url.set({ sel: { layer: 'step', id: stepId }, item: undefined })
 }
 
 const now = ref(Date.now())
@@ -129,13 +144,13 @@ onScopeDispose(() => clearInterval(timer))
 watch(
   run,
   (value) => {
-    if (value && !selected.value) selected.value = defaultStep(value)
+    if (value && !firstStep.value) firstStep.value = defaultStep(value)
   },
   { immediate: true },
 )
 
 watch(runId, () => {
-  selected.value = ''
+  firstStep.value = ''
   message.value = ''
   failure.value = ''
   needsForce.value = false
@@ -158,8 +173,16 @@ async function attempt(work: () => Promise<string>, overridable = false) {
   }
 }
 
+// The run that follows is shown the way this one is, graph or list.
+function openRun(id: string) {
+  return router.push({
+    path: runLink(id),
+    query: toQueryRecord(runDetailUrl.write({ view: view.value })),
+  })
+}
+
 function pickStep(stepId: string) {
-  if (stepId) selected.value = stepId
+  if (stepId) selectStep(stepId)
 }
 
 function openCancel() {
@@ -180,7 +203,7 @@ function retryFrom(stepId?: string) {
       ...(stepId ? { fromStep: stepId } : {}),
       force: needsForce.value,
     })
-    await router.push(runLink(queued.id))
+    await openRun(queued.id)
     return ''
   }, true)
 }
@@ -232,7 +255,7 @@ function testFrom(stepId?: string) {
       ...(stepId ? { untilStep: stepId, rerunSteps: [stepId] } : {}),
       dryRun: true,
     })
-    await router.push(runLink(queued.id))
+    await openRun(queued.id)
     return ''
   })
 }
@@ -381,13 +404,15 @@ function testFrom(stepId?: string) {
           :can-test="Boolean(actions?.testRun)"
           :finally-steps="finallySteps"
           :now="now"
-          @select="selected = $event"
+          @select="selectStep"
           @retry="retryFrom"
           @test="testFrom"
         />
         <StepPanel
           v-if="selected"
           :key="selected"
+          v-model:panel="panel"
+          v-model:item="item"
           :run="run"
           :step-id="selected"
           :step-runs="detail.data.value.stepRuns"

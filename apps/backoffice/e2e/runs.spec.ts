@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { ids, mockRuns, type EngineMock } from './runs-support.ts'
 import { distributionWith, firstDataset, openAs, writer } from './support.ts'
-import { pick } from './select.ts'
+import { expectPicked, pick } from './select.ts'
 
 function mock(extra: Partial<EngineMock> = {}): EngineMock {
   return { recorded: { retries: [], dismissals: [] }, ...extra }
@@ -37,6 +37,82 @@ test.describe('the runs on the live engine', () => {
         .or(page.getByText('No run matches these filters.')),
     ).toBeVisible()
     await expect(page.locator('tbody')).not.toContainText('content')
+  })
+
+  test('keeps its filters in the address: opened by link, changed, reloaded and walked back', async ({
+    page,
+  }) => {
+    const link =
+      '/catalog/pipelines/runs?status=failed,succeeded&dismissed=all&flow=probe&since=7d'
+    await openAs(page, 'pipeline-viewer', link)
+    const form = page.getByRole('form', { name: 'Filter runs' })
+    const flow = form.getByLabel('Flow', { exact: true })
+    await expectPicked(flow, 'probe')
+    await expectPicked(form.getByRole('combobox', { name: 'Queued' }), '7d')
+    await expect(form.getByLabel('Failed')).toBeChecked()
+    await expect(form.getByLabel('Succeeded')).toBeChecked()
+    await expect(form.getByLabel('Running')).not.toBeChecked()
+    await expect(form.getByLabel('Hide dismissed runs')).not.toBeChecked()
+
+    await pick(flow, 'content')
+    await form.getByRole('button', { name: 'Apply filters' }).click()
+    await expect(page).toHaveURL(
+      /\/runs\?status=failed,succeeded&dismissed=all&flow=content&since=7d$/,
+    )
+
+    await page.goBack()
+    await expect(page).toHaveURL(/flow=probe/)
+    await expectPicked(
+      page.getByRole('form', { name: 'Filter runs' }).getByLabel('Flow', {
+        exact: true,
+      }),
+      'probe',
+    )
+
+    await page.goForward()
+    await expect(page).toHaveURL(/flow=content/)
+    // The sign-in round trip of a reload adds a history entry, so Back comes before it.
+    await page.reload()
+    await expectPicked(
+      page.getByRole('form', { name: 'Filter runs' }).getByLabel('Flow', {
+        exact: true,
+      }),
+      'content',
+    )
+    await expect(page).toHaveURL(
+      /\/runs\?status=failed,succeeded&dismissed=all&flow=content&since=7d$/,
+    )
+  })
+
+  test('writes no query for the default list and leaves the links of other tools alone', async ({
+    page,
+  }) => {
+    await openAs(
+      page,
+      'pipeline-viewer',
+      '/catalog/pipelines/runs?utm_source=mail',
+    )
+    await expect(
+      page
+        .getByRole('group', { name: 'Run views' })
+        .getByRole('button', { name: 'Needs attention', pressed: true }),
+    ).toBeVisible()
+    await page
+      .getByRole('group', { name: 'Run views' })
+      .getByRole('button', { name: 'All runs' })
+      .click()
+    await expect(page).toHaveURL(
+      /\/runs\?utm_source=mail&status=&dismissed=all$/,
+    )
+    await page
+      .getByRole('group', { name: 'Run views' })
+      .getByRole('button', { name: 'Needs attention' })
+      .click()
+    await expect(page).toHaveURL(/\/runs\?utm_source=mail$/)
+    await page.goBack()
+    await expect(page).toHaveURL(
+      /\/runs\?utm_source=mail&status=&dismissed=all$/,
+    )
   })
 
   test('opens the newest run and shows its summary', async ({ page }) => {
@@ -146,6 +222,39 @@ test.describe('a failed run', () => {
       page.getByText('Compared with the last succeeded run'),
     ).toBeVisible()
     await expect(page.getByText('replace /none = 513')).toBeVisible()
+  })
+
+  test('opens on the step and the tab its link names, and writes them when they change', async ({
+    page,
+  }) => {
+    await mockRuns(page, mock())
+    await openAs(
+      page,
+      'pipeline-operator',
+      `/catalog/pipelines/runs/${ids.failed}?view=list&sel=step:geometry&panel=io`,
+    )
+    await expect(
+      page.getByRole('heading', { name: 'Step geometry' }),
+    ).toBeVisible()
+    await expect(page.getByRole('tab', { name: /Inputs/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await page.getByRole('tab', { name: 'Logs' }).click()
+    await expect(page).toHaveURL(/\?view=list&sel=step:geometry$/)
+    await page
+      .getByRole('button', { name: 'Show details of step fetch' })
+      .click()
+    await expect(page).toHaveURL(/\?view=list&sel=step:fetch$/)
+    await page.goBack()
+    await expect(
+      page.getByRole('heading', { name: 'Step geometry' }),
+    ).toBeVisible()
+    await page.goForward()
+    await page.reload()
+    await expect(
+      page.getByRole('heading', { name: 'Step fetch' }),
+    ).toBeVisible()
   })
 
   test('is retried behind a pause only when forced, and the new run reuses what it can', async ({

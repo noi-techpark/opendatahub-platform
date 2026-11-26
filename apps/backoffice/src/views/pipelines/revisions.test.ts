@@ -63,6 +63,53 @@ describe('flows', { timeout: 20_000 }, () => {
     expect(wrapper.text()).toContain('Revision 8 compared with revision 6.')
   })
 
+  it('keeps the revision, the panel and the comparison in the address', async () => {
+    const { wrapper, router } = await open('/catalog/pipelines/flows/content')
+    await button(wrapper, 'Show the source of revision 6').trigger('click')
+    await settle(8)
+    expect(router.currentRoute.value.query).toEqual({
+      sel: 'revision:6',
+      panel: 'source',
+    })
+    await button(wrapper, 'Show the diff of revision 8').trigger('click')
+    await settle(8)
+    expect(router.currentRoute.value.query).toEqual({ sel: 'revision:8' })
+    await fieldOf(wrapper, 'Compare with').setValue('6')
+    await settle(8)
+    expect(router.currentRoute.value.query).toEqual({
+      sel: 'revision:8',
+      against: '6',
+    })
+    router.go(-1)
+    await settle(8)
+    expect(router.currentRoute.value.query).toEqual({ sel: 'revision:8' })
+  })
+
+  it('opens the panel a link names', async () => {
+    const { wrapper } = await open(
+      '/catalog/pipelines/flows/content?sel=revision:6&panel=source',
+    )
+    expect(
+      wrapper.find('pre[aria-label="Source of revision 6"]').text(),
+    ).toContain('default: 100')
+    const diff = await open(
+      '/catalog/pipelines/flows/content?sel=revision:8&against=6',
+    )
+    expect(diff.wrapper.text()).toContain(
+      'Revision 8 compared with revision 6.',
+    )
+  })
+
+  it('does not take a revision the flow does not have for the first one', async () => {
+    const { wrapper } = await open(
+      '/catalog/pipelines/flows/content?sel=revision:9999',
+    )
+    expect(wrapper.text()).not.toContain('This is the first revision')
+    expect(
+      requestsTo('GET', '/orchestrator/flows/content/revisions/9999/diff'),
+    ).toHaveLength(1)
+  })
+
   it('says when there is no parent revision to compare with', async () => {
     const { wrapper } = await open('/catalog/pipelines/flows/probe')
     await button(wrapper, 'Show the diff of revision 1').trigger('click')

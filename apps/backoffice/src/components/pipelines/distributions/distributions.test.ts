@@ -11,8 +11,6 @@ import {
   decidedBy,
   distributionCount,
   emptyFilter,
-  filterFromQuery,
-  filterToQuery,
   heldBy,
   matchesRow,
   nextRunOf,
@@ -67,29 +65,6 @@ function row(
 }
 
 const none: Pause[] = []
-
-describe('filters in the address', () => {
-  it('round-trips every field and leaves the defaults out', () => {
-    const filter = {
-      q: 'park',
-      standard: 'gtfs',
-      nature: 'realtime' as const,
-      flow: 'probe',
-      status: 'failed' as const,
-      pausedOnly: true,
-      withoutFlows: true,
-      sort: 'next' as const,
-    }
-    expect(filterFromQuery(filterToQuery(filter) as never)).toEqual(filter)
-    expect(filterToQuery(emptyFilter())).toEqual({})
-  })
-
-  it('ignores a nature or status it does not know', () => {
-    expect(
-      filterFromQuery({ nature: 'weird', status: 'odd', sort: 'x' }),
-    ).toEqual(emptyFilter())
-  })
-})
 
 describe('matching rows', () => {
   const rows = [

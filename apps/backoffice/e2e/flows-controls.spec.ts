@@ -58,7 +58,7 @@ test.describe('the flow list', () => {
       await expect(banner).toContainText('bindings of probe are paused')
       await banner.getByRole('link', { name: /Show/ }).click()
       await expect(page).toHaveURL(/\/bindings\?.*flow=probe/)
-      await expect(page).toHaveURL(/paused=yes/)
+      await expect(page).toHaveURL(/paused=1/)
       await page.goBack()
 
       const chip = page.getByRole('button', { name: /Paused only/ })
