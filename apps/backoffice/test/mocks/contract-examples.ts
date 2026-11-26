@@ -155,6 +155,9 @@ export const catalogExamples = {
         title: { en: 'Open Data Hub timeseries API' },
         endpointURL: 'https://mobility.api.opendatahub.com/v2',
         endpointDescription: 'https://mobility.api.opendatahub.com/v2/apispec',
+        authentication: 'optional',
+        documentation:
+          'https://docs.opendatahub.com/use-data/time-series-api/reference/',
       },
     ],
   } satisfies catalogValues.operations['getDataset']['responses'][200]['content']['application/json'],
@@ -249,6 +252,9 @@ export const catalogExamples = {
         title: { en: 'Open Data Hub timeseries API' },
         endpointURL: 'https://mobility.api.opendatahub.com/v2',
         endpointDescription: 'https://mobility.api.opendatahub.com/v2/apispec',
+        authentication: 'optional',
+        documentation:
+          'https://docs.opendatahub.com/use-data/time-series-api/reference/',
       },
     ],
   } satisfies catalogValues.operations['putDataset']['responses'][200]['content']['application/json'],
@@ -551,6 +557,9 @@ export const catalogExamples = {
         hasLanguage: ['en', 'it'],
         endpointURL: 'https://mobility.api.opendatahub.com/v2',
         endpointDescription: 'https://mobility.api.opendatahub.com/v2/apispec',
+        authentication: 'optional',
+        documentation:
+          'https://docs.opendatahub.com/use-data/time-series-api/reference/',
         servesDatasets: ['parking-stations', 'e-charging-stations'],
       },
     ],
@@ -568,6 +577,9 @@ export const catalogExamples = {
     hasLanguage: ['en', 'it'],
     endpointURL: 'https://mobility.api.opendatahub.com/v2',
     endpointDescription: 'https://mobility.api.opendatahub.com/v2/apispec',
+    authentication: 'optional',
+    documentation:
+      'https://docs.opendatahub.com/use-data/time-series-api/reference/',
     servesDatasets: ['parking-stations', 'e-charging-stations'],
   } satisfies catalogValues.operations['getDataService']['responses'][200]['content']['application/json'],
   putDataService: {
@@ -583,6 +595,9 @@ export const catalogExamples = {
     hasLanguage: ['en', 'it'],
     endpointURL: 'https://mobility.api.opendatahub.com/v2',
     endpointDescription: 'https://mobility.api.opendatahub.com/v2/apispec',
+    authentication: 'optional',
+    documentation:
+      'https://docs.opendatahub.com/use-data/time-series-api/reference/',
     servesDatasets: ['parking-stations', 'e-charging-stations'],
   } satisfies catalogValues.operations['putDataService']['responses'][200]['content']['application/json'],
   listTools: {

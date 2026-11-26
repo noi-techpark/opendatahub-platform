@@ -3,6 +3,7 @@ export { loadContentSample, useContentSample } from './content-sample.ts'
 export { FeedError, loadSample, useLiveFeed } from './live-feed.ts'
 export { usePolling, type Polling } from './polling.ts'
 export {
+  useDataService,
   useDataset,
   useDatasetOverview,
   useDistribution,

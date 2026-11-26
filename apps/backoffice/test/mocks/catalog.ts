@@ -90,6 +90,11 @@ function fullDataset(id: string): Dataset | undefined {
       ...(service.endpointDescription
         ? { endpointDescription: service.endpointDescription }
         : {}),
+      authentication: service.authentication,
+      ...(service.documentation
+        ? { documentation: service.documentation }
+        : {}),
+      ...(service.maxPageSize ? { maxPageSize: service.maxPageSize } : {}),
     })),
   }
 }
@@ -339,7 +344,11 @@ export const catalogHandlers: HttpHandler[] = [
     if (missing)
       return problem(409, 'Conflict', `dataset ${missing} is not registered`)
     const existing = state.dataServices.has(id)
-    const stored = { ...body, id }
+    const stored = {
+      ...body,
+      authentication: body.authentication ?? 'none',
+      id,
+    }
     state.dataServices.set(id, stored)
     for (const dataset of state.datasets.values()) {
       const serves = body.servesDatasets.includes(dataset.id)

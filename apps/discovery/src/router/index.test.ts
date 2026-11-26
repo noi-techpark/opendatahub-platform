@@ -24,6 +24,13 @@ describe('the discovery router', () => {
     expect((await resolve('/distributions/a.b/sample')).meta.tab).toBe('sample')
   })
 
+  it('has the API & download tab at get-data', async () => {
+    const route = await resolve('/distributions/a.b/get-data?view=python')
+    expect(route.params.id).toBe('a.b')
+    expect(route.meta.tab).toBe('getData')
+    expect(route.query.view).toBe('python')
+  })
+
   it('sends the old live path to the sample', async () => {
     const route = await resolve('/distributions/a.b/live')
     expect(route.path).toBe('/distributions/a.b/sample')

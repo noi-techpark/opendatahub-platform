@@ -64,7 +64,8 @@
     "templateNeeds": "Includi {placeholder}, oppure lascia vuoto.",
     "templateNeedsEither": "Includi {first} oppure {second}, oppure lascia vuoto.",
     "templatePlaceholders": "Solo {placeholders} sono segnaposto.",
-    "templateUrl": "Il modello deve essere un URL http o https."
+    "templateUrl": "Il modello deve essere un URL http o https.",
+    "positiveInteger": "Inserisci un numero intero di almeno 1."
   },
   "datasets": {
     "title": "Dataset",
@@ -197,18 +198,30 @@
     "sections": {
       "identity": "Identità",
       "texts": "Testi",
-      "endpoint": "Endpoint"
+      "endpoint": "Endpoint",
+      "access": "Accesso"
     },
     "fields": {
       "id": "Id",
       "endpointURL": "URL dell'endpoint",
       "endpointDescription": "Descrizione dell'endpoint",
-      "servesDatasets": "Dataset serviti"
+      "servesDatasets": "Dataset serviti",
+      "authentication": "Autenticazione",
+      "documentation": "URL della documentazione",
+      "maxPageSize": "Dimensione massima della pagina"
     },
     "hints": {
       "endpointURL": "URL radice dell'API.",
       "endpointDescription": "URL del documento OpenAPI dell'API.",
-      "servesDatasets": "Id dei dataset, uno per riga."
+      "servesDatasets": "Id dei dataset, uno per riga.",
+      "access": "Ciò che un client deve sapere prima di chiamare l'API. La scheda API e download di una distribuzione li legge da qui.",
+      "authentication": "Se l'API accetta un token di Open Data Hub. Una distribuzione con un fornitore riservato ne richiede uno per i suoi record riservati, qualunque sia il valore qui.",
+      "documentation": "Una pagina per le persone sull'API, distinta dal documento OpenAPI.",
+      "maxPageSize": "Il numero massimo di record che una richiesta può chiedere; il codice generato non ne chiede mai di più. Impostalo se l'API limita le pagine: senza, i cicli generati si fermano presto su una pagina corta e restituiscono troppo poco. Lascia vuoto se l'API non pone un limite."
+    },
+    "authentication": {
+      "none": "Nessuna: l'API non accetta token",
+      "optional": "Facoltativa: dati aperti senza token, di più con un token"
     }
   },
   "tools": {

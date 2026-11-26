@@ -1,0 +1,27 @@
+import { serialize } from '@odh/design-system/url-state'
+import { describe, expect, it } from 'vitest'
+import { getDataUrl } from './get-data.url.ts'
+
+describe('the URL of the API & download tab', () => {
+  it('reads the language of the code', () => {
+    expect(getDataUrl.read('?view=python').view).toBe('python')
+    expect(getDataUrl.read('?view=java&utm_source=mail').view).toBe('java')
+  })
+
+  it('has none for a missing or an unknown language, so the memory can answer', () => {
+    expect(getDataUrl.read('').view).toBeUndefined()
+    expect(getDataUrl.read('?view=ruby').view).toBeUndefined()
+  })
+
+  it('writes the language and keeps every other parameter', () => {
+    expect(
+      serialize(getDataUrl.write({ view: 'go' }, '?utm_source=mail')),
+    ).toBe('utm_source=mail&view=go')
+  })
+
+  it('replaces the entry when the language changes', () => {
+    expect(
+      getDataUrl.diff({ view: undefined }, { view: 'python' }).history,
+    ).toBe('replace')
+  })
+})

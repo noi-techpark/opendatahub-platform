@@ -2319,6 +2319,7 @@ components:
               title:
                 en: Open Data Hub timeseries API
               endpointURL: https://mobility.api.opendatahub.com/v2
+              authentication: optional
     DatasetSummary:
       type: object
       additionalProperties: false
@@ -4105,6 +4106,15 @@ components:
           $ref: '#/components/schemas/JobId'
           description: The run that wrote it.
           example: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
+    DataServiceAuthentication:
+      type: string
+      enum: [none, optional]
+      description: >-
+        Whether a data service takes an Open Data Hub token from IAM. `none`: the API takes no token.
+        `optional`: the API serves open data anonymously and more (closed records, higher limits)
+        with a bearer token. That a distribution with a closed provider needs a token for its closed
+        records is not stored here; clients derive it from the providers.
+      example: optional
     DataServiceInput:
       type: object
       additionalProperties: false
@@ -4131,6 +4141,29 @@ components:
           format: uri
           description: URL of the API's OpenAPI document.
           example: https://mobility.api.opendatahub.com/v2/apispec
+        authentication:
+          $ref: '#/components/schemas/DataServiceAuthentication'
+          description: >-
+            Whether the API takes an Open Data Hub token. Absent on write means `none`; a write
+            replaces the stored value, so an absent field resets it.
+          example: optional
+        documentation:
+          type: string
+          format: uri
+          description: >-
+            Page for people that documents the API, distinct from `endpointDescription`, the
+            machine-readable OpenAPI document. A write replaces the stored value, so an absent field
+            resets it.
+          example: https://docs.opendatahub.com/use-data/time-series-api/reference/
+        maxPageSize:
+          type: integer
+          format: int32
+          minimum: 1
+          description: >-
+            Largest page size the API accepts; clients never ask for more. Absent when the API
+            states no cap: a client then uses its own default page size for the protocol. A write
+            replaces the stored value, so an absent field resets it.
+          example: 200
         servesDatasets:
           type: array
           items:
@@ -4141,7 +4174,7 @@ components:
     DataService:
       type: object
       additionalProperties: false
-      required: [id, detail, hasLanguage, endpointURL, servesDatasets]
+      required: [id, detail, hasLanguage, endpointURL, authentication, servesDatasets]
       description: An API that serves datasets.
       properties:
         id:
@@ -4168,6 +4201,23 @@ components:
           format: uri
           description: URL of the API's OpenAPI document.
           example: https://mobility.api.opendatahub.com/v2/apispec
+        authentication:
+          $ref: '#/components/schemas/DataServiceAuthentication'
+          description: Whether the API takes an Open Data Hub token from IAM, always present.
+          example: optional
+        documentation:
+          type: string
+          format: uri
+          description: Page for people that documents the API, distinct from `endpointDescription`, the machine-readable OpenAPI document.
+          example: https://docs.opendatahub.com/use-data/time-series-api/reference/
+        maxPageSize:
+          type: integer
+          format: int32
+          minimum: 1
+          description: >-
+            Largest page size the API accepts; clients never ask for more. Absent when the API
+            states no cap: a client then uses its own default page size for the protocol.
+          example: 200
         servesDatasets:
           type: array
           items:
@@ -4177,7 +4227,7 @@ components:
     DataServiceSummary:
       type: object
       additionalProperties: false
-      required: [id, title, endpointURL]
+      required: [id, title, endpointURL, authentication]
       description: A data service as embedded in a dataset.
       properties:
         id:
@@ -4199,6 +4249,23 @@ components:
           format: uri
           description: URL of the API's OpenAPI document.
           example: https://mobility.api.opendatahub.com/v2/apispec
+        authentication:
+          $ref: '#/components/schemas/DataServiceAuthentication'
+          description: Whether the API takes an Open Data Hub token from IAM, always present.
+          example: optional
+        documentation:
+          type: string
+          format: uri
+          description: Page for people that documents the API, distinct from `endpointDescription`, the machine-readable OpenAPI document.
+          example: https://docs.opendatahub.com/use-data/time-series-api/reference/
+        maxPageSize:
+          type: integer
+          format: int32
+          minimum: 1
+          description: >-
+            Largest page size the API accepts; clients never ask for more. Absent when the API
+            states no cap: a client then uses its own default page size for the protocol.
+          example: 200
     DataServiceList:
       type: object
       additionalProperties: false
@@ -4223,6 +4290,8 @@ components:
                 - it
               endpointURL: https://mobility.api.opendatahub.com/v2
               endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
+              authentication: optional
+              documentation: https://docs.opendatahub.com/use-data/time-series-api/reference/
               servesDatasets:
                 - parking-stations
                 - e-charging-stations
@@ -4495,6 +4564,8 @@ components:
               en: Open Data Hub timeseries API
             endpointURL: https://mobility.api.opendatahub.com/v2
             endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
+            authentication: optional
+            documentation: https://docs.opendatahub.com/use-data/time-series-api/reference/
     DatasetPage:
       summary: A page of a search
       value:
@@ -4638,6 +4709,8 @@ components:
         hasLanguage: [en, it]
         endpointURL: https://mobility.api.opendatahub.com/v2
         endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
+        authentication: optional
+        documentation: https://docs.opendatahub.com/use-data/time-series-api/reference/
         servesDatasets: [parking-stations, e-charging-stations]
     Tool:
       summary: The Open Data Hub databrowser

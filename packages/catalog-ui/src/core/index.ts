@@ -1,3 +1,4 @@
+export { summaryOf } from './data-services.ts'
 export { ApiError, isNotFound, result, retryRead } from './errors.ts'
 export { FeedError, readCapped, type FeedFailure } from './feed.ts'
 export * from './map/index.ts'
@@ -98,4 +99,5 @@ export {
 export { groupTimeseries, type TimeseriesRow } from './timeseries.ts'
 export { accessRequestUrl, httpUrl } from './url.ts'
 export { accessPath, toolApplies, toolsFor, toolUrl } from './tools.ts'
+export * from './snippets/index.ts'
 export type * from './types.ts'

@@ -35,6 +35,11 @@ export function createAppRouter(history = createWebHistory()) {
         meta: { tab: 'overview' },
       },
       {
+        path: '/distributions/:id/get-data',
+        component: () => import('../views/DistributionView.vue'),
+        meta: { tab: 'getData' },
+      },
+      {
         path: '/distributions/:id/map',
         component: () => import('../views/DistributionView.vue'),
         meta: { tab: 'map' },

@@ -1,0 +1,131 @@
+=== feed / curl ===
+save as: get-data.sh
+install: jq
+run: bash get-data.sh > sample-dataset-sample-distribution.ndjson
+
+curl -g -fsS -H "Accept: application/json" 'https://rt.example.test/trip-updates' | jq -c '.entity[]'
+
+=== feed / python ===
+save as: get_data.py
+run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+
+import json
+import urllib.request
+
+HEADERS = {"Accept": "application/json"}
+
+URL = "https://rt.example.test/trip-updates"
+
+with urllib.request.urlopen(urllib.request.Request(URL, headers=HEADERS)) as response:
+    feed = json.load(response)
+
+for entity in feed["entity"]:
+    print(json.dumps(entity, ensure_ascii=False))
+
+=== feed / javascript ===
+save as: get-data.mjs
+run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+
+const headers = { Accept: "application/json" };
+
+const url = "https://rt.example.test/trip-updates";
+
+const res = await fetch(url, { headers });
+if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}`);
+const feed = await res.json();
+for (const entity of feed.entity) console.log(JSON.stringify(entity));
+
+=== feed / go ===
+save as: main.go
+run: go run main.go > sample-dataset-sample-distribution.ndjson
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+)
+
+const address = "https://rt.example.test/trip-updates"
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/json")
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	res, err := get(address)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer res.Body.Close()
+
+	var feed struct {
+		Entity []json.RawMessage `json:"entity"`
+	}
+	if err := json.NewDecoder(res.Body).Decode(&feed); err != nil {
+		log.Fatal(err)
+	}
+	for _, entity := range feed.Entity {
+		var line bytes.Buffer
+		if err := json.Compact(&line, entity); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(line.String())
+	}
+}
+
+=== feed / java ===
+save as: GetData.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" GetData.java
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GetData {
+    static final String URL = "https://rt.example.test/trip-updates";
+
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        builder.header("Accept", "application/json");
+        return builder.build();
+    }
+
+    public static void main(String[] args) throws Exception {
+        var response = CLIENT.send(request(URL), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new IOException(URL + ": HTTP " + response.statusCode());
+            }
+            var feed = new ObjectMapper().readTree(body);
+            for (JsonNode entity : feed.get("entity")) {
+                System.out.println(entity);
+            }
+        }
+    }
+}

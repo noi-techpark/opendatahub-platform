@@ -33,6 +33,16 @@ catalog's own origin (already allowed for the API) and is also named in `OPENDAT
 from another host needs that host added there. The coverage panel of both pages draws the extent and keeps
 the coordinates behind "Show coordinates"; it is left out when there is no extent.
 
+## API & download
+
+The second tab of a distribution (`/distributions/:id/get-data`, shown for every distribution) holds code that
+fetches its data in curl, Python, JavaScript, Go and Java: "Try it", then the loop that gets every record or the
+download of the file. The generators are pure functions of `@opendatahub/catalog-ui` (`core/snippets`, chosen by the
+distribution's standard); every address comes from the catalog (the distribution's `accessURL`, its data service's
+`documentation`, `endpointDescription`, `authentication` and `maxPageSize`) and the console's token page from
+`appUrls.console`. A distribution with a closed provider needs a token for its closed records whatever its data
+service says; one without a data service has no token block and no links.
+
 ## URL state
 
 Every view keeps its state in the URL, so a link opens the same view: the path names the resource and
@@ -45,6 +55,7 @@ The schemas sit next to the routes in `src/views/*.url.ts` and use `@odh/design-
 | `/` (`search.url.ts`)                                        | `q`, `category`, `standard`, `nature`, `lifecycle`, `license` (repeated), `closed`, `geospatial`, `from`, `to`, `sort`, `page`, `shape` (WKT), `bbox`                                                                                                             |
 | `/datasets/:id` (`dataset.url.ts`)                           | `q`, `standard`, `media`, `nature`, `lifecycle`, `health`, `provider`, `license` (repeated, except `q` and `media`), `sort` (`title`, `provider`, `modified`), `page`, `pagesize` (10, 20, 50): the search, filters, order and page of the table of distributions |
 | `/distributions/:id` and `/schema` (`distribution.url.ts`)   | `q`, the words that narrow the time series or the schema fields                                                                                                                                                                                                   |
+| `/distributions/:id/get-data` (`get-data.url.ts`)            | `view`: the language of the code (`curl`, `python`, `javascript`, `go`, `java`); absent, the browser's last choice or curl                                                                                                                                        |
 | `/datasets/:id/map`, `/distributions/:id/map` (`map.url.ts`) | `layers`, `map` (`zoom/lat/lon`), `sel` (`layer:id`)                                                                                                                                                                                                              |
 
 A submitted search, a facet, a sort, a page and a chosen record push a history entry; typing in a

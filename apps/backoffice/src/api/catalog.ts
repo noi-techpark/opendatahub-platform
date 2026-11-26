@@ -5,6 +5,7 @@ export type paths = catalogValues.paths
 
 export const {
   categoryValues,
+  dataServiceAuthenticationValues,
   languageValues,
   lifecycleValues,
   natureValues,

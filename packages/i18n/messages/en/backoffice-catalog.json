@@ -64,7 +64,8 @@
     "templateNeeds": "Include {placeholder}, or leave this empty.",
     "templateNeedsEither": "Include {first} or {second}, or leave this empty.",
     "templatePlaceholders": "Only {placeholders} are placeholders.",
-    "templateUrl": "The template must be an http or https URL."
+    "templateUrl": "The template must be an http or https URL.",
+    "positiveInteger": "Enter a whole number of at least 1."
   },
   "datasets": {
     "title": "Datasets",
@@ -197,18 +198,30 @@
     "sections": {
       "identity": "Identity",
       "texts": "Texts",
-      "endpoint": "Endpoint"
+      "endpoint": "Endpoint",
+      "access": "Access"
     },
     "fields": {
       "id": "Id",
       "endpointURL": "Endpoint URL",
       "endpointDescription": "Endpoint description",
-      "servesDatasets": "Serves datasets"
+      "servesDatasets": "Serves datasets",
+      "authentication": "Authentication",
+      "documentation": "Documentation URL",
+      "maxPageSize": "Largest page size"
     },
     "hints": {
       "endpointURL": "Root URL of the API.",
       "endpointDescription": "URL of the API's OpenAPI document.",
-      "servesDatasets": "Dataset ids, one per line."
+      "servesDatasets": "Dataset ids, one per line.",
+      "access": "What a client needs to know before it calls the API. The API & download tab of a distribution reads these.",
+      "authentication": "Whether the API takes an Open Data Hub token. A distribution with a closed provider needs one for its closed records whatever is set here.",
+      "documentation": "A page for people about the API, distinct from the OpenAPI document.",
+      "maxPageSize": "The most records one request may ask for; the generated code never asks for more. Set it when the API caps its pages: without it the generated loops stop early on a capped, short page and return too little. Leave empty when the API sets no cap."
+    },
+    "authentication": {
+      "none": "None: the API takes no token",
+      "optional": "Optional: open data without a token, more with one"
     }
   },
   "tools": {
