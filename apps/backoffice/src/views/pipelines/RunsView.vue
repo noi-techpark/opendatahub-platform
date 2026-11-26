@@ -21,7 +21,6 @@ import ReasonDialog from '../../components/pipelines/ReasonDialog.vue'
 import RunFilters from '../../components/pipelines/RunFilters.vue'
 import RunViews from '../../components/pipelines/RunViews.vue'
 import RunsTable from '../../components/pipelines/RunsTable.vue'
-import CursorNotices from '../../components/paging/CursorNotices.vue'
 import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
 import { pageSizes } from '../../api/paging.ts'
@@ -37,12 +36,12 @@ const {
   runs,
   items,
   page,
-  limit,
+  pageSize,
   pageCount,
-  walking,
-  walkError,
-  select,
+  total,
+  pastTheEnd,
   firstPage,
+  setPage,
   setPageSize,
 } = useFlowRunPages(url, filter)
 const flows = useFlowNames()
@@ -117,7 +116,7 @@ async function confirm(reason: string) {
     />
     <Alert v-if="message" tone="success">{{ message }}</Alert>
     <QueryState
-      :loading="runs.isPending.value"
+      :loading="runs.isPending.value || pastTheEnd"
       :error="runs.error.value"
       @retry="runs.refetch()"
     >
@@ -136,23 +135,18 @@ async function confirm(reason: string) {
       <PagedList
         v-else
         :page="page"
-        :page-size="limit"
+        :page-size="pageSize"
         :page-count="pageCount"
+        :total="total"
         :size-choices="pageSizes"
         :name="t('backoffice.pipelines.titles.runs')"
-        :busy="runs.isPlaceholderData.value || walking"
-        @update:page="select($event)"
+        :busy="runs.isPlaceholderData.value"
+        @update:page="setPage($event)"
         @update:page-size="setPageSize($event)"
       >
         <RunsTable :runs="items" @dismiss="ask" />
       </PagedList>
     </QueryState>
-    <CursorNotices
-      :walk-error="walkError"
-      :failed="Boolean(runs.error.value)"
-      :page="page"
-      @first="firstPage()"
-    />
     <ReasonDialog
       v-if="can('pipeline-operator')"
       ref="dialog"

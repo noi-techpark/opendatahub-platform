@@ -23,7 +23,7 @@ export function useReuseRuns(
               params: {
                 query: {
                   flow: name,
-                  limit: perKind,
+                  pagesize: perKind,
                   ...(trigger ? { trigger } : {}),
                 },
               },

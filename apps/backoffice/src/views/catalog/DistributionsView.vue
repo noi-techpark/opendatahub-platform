@@ -28,7 +28,7 @@ import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
 import { isPastTheEnd, pageSizes } from '../../api/paging.ts'
 import { useAdminDistributions } from '../../composables/use-admin.ts'
-import { useLastPageGuard } from '../../composables/use-paging.ts'
+import { useShownPage } from '../../composables/use-paging.ts'
 import { pageSizeOf } from '../paging.url.ts'
 import { distributionsUrl } from './distributions.url.ts'
 
@@ -42,18 +42,26 @@ const text = ref(datasetId.value)
 watch(datasetId, (applied) => {
   text.value = applied
 })
-const page = computed(() => url.state.value.page)
+const asked = computed(() => url.state.value.page)
 const pageSize = computed(() => pageSizeOf(url.state.value))
+const last = ref<number>()
+const page = useShownPage({
+  page: asked,
+  last,
+  identity: () => [datasetId.value, pageSize.value],
+})
 const distributions = useAdminDistributions(datasetId, page, pageSize)
 const items = computed(() => distributions.data.value?.items ?? [])
-useLastPageGuard({
-  page,
-  last: () =>
+watch(
+  () =>
     distributions.data.value && !distributions.isPlaceholderData.value
       ? Math.max(1, distributions.data.value.totalPages)
       : undefined,
-  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
-})
+  (pages) => {
+    last.value = pages
+  },
+  { immediate: true, flush: 'sync' },
+)
 
 const columns = computed<DataTableColumn[]>(() => [
   {

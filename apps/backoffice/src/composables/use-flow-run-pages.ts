@@ -1,77 +1,70 @@
-import { useQueryClient } from '@tanstack/vue-query'
-import { computed, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
+import {
+  computed,
+  ref,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+} from 'vue'
 import type { RunListFilter } from './engine-filters.ts'
-import { readRunPage, useFlowRuns } from './use-engine.ts'
-import { useCursorPages } from './use-paging.ts'
+import { useFlowRuns } from './use-engine.ts'
+import { useShownPage } from './use-paging.ts'
+import { pageSizeOf } from '../views/paging.url.ts'
 
-interface CursorUrl {
-  state: Ref<{ page: number; pagesize: string; cursor: string }>
+interface PagingUrl {
+  state: Ref<{ page: number; pagesize: string }>
   set(
-    patch: { page?: number; pagesize?: string; cursor?: string },
+    patch: { page?: number; pagesize?: string },
     options?: { history?: 'push' | 'replace' },
   ): void
 }
 
-/** One page of runs, numbered, with the page, page size and cursor kept in the URL. */
+/** One numbered page of runs, with the page and page size kept in the URL. */
 export function useFlowRunPages(
-  url: CursorUrl,
+  url: PagingUrl,
   filter: MaybeRefOrGetter<RunListFilter>,
   enabled: MaybeRefOrGetter<boolean> = true,
 ) {
-  const client = useQueryClient()
-  const page = computed(() => url.state.value.page)
-  const cursor = computed(() => url.state.value.cursor)
-  const limit = computed(() => Number(url.state.value.pagesize))
-
-  // A page without its cursor, or a cursor on page 1, is a link that lost one of the two.
-  const consistent = computed(() =>
-    page.value === 1 ? cursor.value === '' : cursor.value !== '',
+  const asked = computed(() => url.state.value.page)
+  const pageSize = computed(() => pageSizeOf(url.state.value))
+  const last = ref<number>()
+  const page = useShownPage({
+    page: asked,
+    last,
+    identity: () => [toValue(filter), pageSize.value],
+  })
+  const runs = useFlowRuns(filter, enabled, { page, pagesize: pageSize })
+  const items = computed(() => runs.data.value?.items ?? [])
+  const pageCount = computed(() =>
+    Math.max(1, runs.data.value?.totalPages ?? 1),
   )
   watch(
-    consistent,
-    (ok) => {
-      if (!ok) url.set({ page: 1, cursor: '' }, { history: 'replace' })
+    () =>
+      runs.data.value && !runs.isPlaceholderData.value
+        ? pageCount.value
+        : undefined,
+    (pages) => {
+      last.value = pages
     },
     { immediate: true },
   )
-
-  const runs = useFlowRuns(filter, () => toValue(enabled) && consistent.value, {
-    cursor,
-    limit,
+  const total = computed(() => runs.data.value?.total)
+  // The answer is for a page beyond the last one; the shown page is on its way.
+  const pastTheEnd = computed(() => {
+    const data = runs.data.value
+    return data !== undefined && data.pagenumber > Math.max(1, data.totalPages)
   })
-  const pages = useCursorPages({
-    page,
-    cursor,
-    next: () =>
-      runs.isPlaceholderData.value ? undefined : runs.data.value?.nextCursor,
-    identity: () => [toValue(filter), limit.value],
-    readNext: async (from) =>
-      (
-        await readRunPage(client, toValue(filter), {
-          cursor: from,
-          limit: limit.value,
-        })
-      ).nextCursor,
-    go: (target, to) => url.set({ page: target, cursor: to }),
-  })
-  const items = computed(() => runs.data.value?.items ?? [])
-
-  function firstPage() {
-    url.set({ page: 1, cursor: '' })
-  }
-
-  function setPageSize(size: number) {
-    url.set({ pagesize: String(size), page: 1, cursor: '' })
-  }
 
   return {
     runs,
     items,
     page,
-    cursor,
-    limit,
-    firstPage,
-    setPageSize,
-    ...pages,
+    pageSize,
+    pageCount,
+    total,
+    pastTheEnd,
+    firstPage: () => url.set({ page: 1 }),
+    setPage: (target: number) => url.set({ page: target }),
+    setPageSize: (size: number) => url.set({ pagesize: String(size), page: 1 }),
   }
 }

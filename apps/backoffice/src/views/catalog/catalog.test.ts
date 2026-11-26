@@ -123,21 +123,22 @@ describe('the catalog lists', () => {
     expect(asked.at(-1)).toBe('1/50')
   })
 
-  it('takes a page past the last one to the last page, without a history entry', async () => {
+  it('shows the last page for a page past it and leaves the address as it is', async () => {
     const asked: string[] = []
     datasetsPaged(asked)
-    const { router } = await open('/catalog/datasets?page=9')
-    await vi.waitFor(() =>
-      expect(router.currentRoute.value.query).toEqual({ page: '2' }),
-    )
+    const { wrapper, router } = await open('/catalog/datasets?page=9')
     await settle(6)
     expect(asked).toEqual(['9/50', '2/50'])
-    router.go(-1)
+    expect(router.currentRoute.value.query).toEqual({ page: '9' })
+    expect(wrapper.text()).toContain('second-dataset')
+    expect(pagerSummary(wrapper, 'above')).toBe('51–80 of 80')
+    await pagerButton(wrapper, 'Previous page').trigger('click')
     await settle(6)
-    expect(router.currentRoute.value.query).not.toEqual({ page: '9' })
+    expect(router.currentRoute.value.query).toEqual({})
+    expect(wrapper.text()).toContain('first-dataset')
   })
 
-  it('shows no empty list for a page past the last one while it is taken to the last', async () => {
+  it('shows no empty list for a page past the last one while the last is loading', async () => {
     server.use(
       http.get('*/v1/datasets', async ({ request }) => {
         const params = new URL(request.url).searchParams

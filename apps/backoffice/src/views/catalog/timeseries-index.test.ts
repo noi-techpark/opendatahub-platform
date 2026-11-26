@@ -2,6 +2,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { delay, http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { orchestratorExamples } from '../../../test/mocks/contract-examples.ts'
+import { numberedResponse } from '../../../test/mocks/paging.ts'
 import { server } from '../../../test/mocks/server.ts'
 import { pagerButton, pagerSummary } from '../../../test/queries.ts'
 import { mountApp, settle } from '../../../test/support.ts'
@@ -145,54 +146,48 @@ describe('the timeseries index by role', () => {
 describe('the build history of the timeseries index', () => {
   function history(total: number) {
     const base = orchestratorExamples.listFlowRuns.items[0]!
+    const all = Array.from({ length: total }, (_, index) => ({
+      ...base,
+      id: `0193a4c2-7d1e-7b3a-9c41-${String(index).padStart(12, '0')}`,
+    }))
     server.use(
-      http.get('*/orchestrator/flow-runs', ({ request }) => {
-        const params = new URL(request.url).searchParams
-        const from = params.get('cursor')
-          ? Number(atob(params.get('cursor')!))
-          : 0
-        const limit = Number(params.get('limit'))
-        const items = Array.from(
-          { length: Math.min(limit, total - from) },
-          (_, index) => ({
-            ...base,
-            id: `0193a4c2-7d1e-7b3a-9c41-${String(from + index).padStart(12, '0')}`,
-          }),
-        )
-        return HttpResponse.json({
-          items,
-          ...(from + limit < total
-            ? { nextCursor: btoa(String(from + limit)) }
-            : {}),
-        })
-      }),
+      http.get('*/orchestrator/flow-runs', ({ request }) =>
+        numberedResponse(all, new URL(request.url)),
+      ),
     )
   }
 
-  it('turns pages by cursor and keeps the page in the address', async () => {
+  it('turns numbered pages and keeps the page in the address', async () => {
     history(30)
     const { wrapper, router } = await open('/catalog/timeseries')
     expect(wrapper.findAll('tbody tr')).toHaveLength(20)
-    expect(pagerSummary(wrapper, 'above')).toBe('Page 1')
+    expect(pagerSummary(wrapper, 'above')).toBe('1–20 of 30')
     await pagerButton(wrapper, 'Next page').trigger('click')
     await settle(8)
     expect(wrapper.findAll('tbody tr')).toHaveLength(10)
-    expect(router.currentRoute.value.query).toEqual({
-      page: '2',
-      cursor: btoa('20'),
-    })
+    expect(pagerSummary(wrapper, 'above')).toBe('21–30 of 30')
+    expect(router.currentRoute.value.query).toEqual({ page: '2' })
+    const asked = requests.filter((r) => r.url === '/orchestrator/flow-runs')
+    expect(asked.at(-1)!.search).toContain('pagenumber=2&pagesize=20')
   })
 
   it('opens the page of the link and changes the page size from the first page', async () => {
     history(30)
-    const { wrapper } = await open(
-      `/catalog/timeseries?page=2&cursor=${btoa('20')}`,
-    )
+    const { wrapper, router } = await open('/catalog/timeseries?page=2')
     expect(wrapper.findAll('tbody tr')).toHaveLength(10)
-    expect(pagerSummary(wrapper, 'below')).toBe('Page 2')
+    expect(pagerSummary(wrapper, 'below')).toBe('21–30 of 30')
     await pagerButton(wrapper, 'Page 1').trigger('click')
     await settle(8)
     expect(wrapper.findAll('tbody tr')).toHaveLength(20)
+    expect(router.currentRoute.value.query).toEqual({})
+  })
+
+  it('shows the last page for a link past it and leaves the address as it is', async () => {
+    history(30)
+    const { wrapper, router } = await open('/catalog/timeseries?page=9')
+    await settle(8)
+    expect(wrapper.findAll('tbody tr')).toHaveLength(10)
+    expect(router.currentRoute.value.query).toEqual({ page: '9' })
   })
 
   it('asks for the newest run on its own only away from the first page', async () => {
@@ -202,7 +197,7 @@ describe('the build history of the timeseries index', () => {
       requests.filter(
         (request) =>
           request.url === '/orchestrator/flow-runs' &&
-          /[?&]limit=1(&|$)/.test(request.search),
+          /[?&]pagesize=1(&|$)/.test(request.search),
       ).length
     expect(single()).toBe(0)
     await pagerButton(wrapper, 'Next page').trigger('click')
@@ -217,17 +212,21 @@ describe('the build history of the timeseries index', () => {
     server.use(
       http.get('*/orchestrator/flow-runs', async ({ request }) => {
         const params = new URL(request.url).searchParams
-        if (params.has('cursor'))
-          return HttpResponse.json({ items: [running, done] })
-        if (params.get('limit') === '1')
-          return HttpResponse.json({ items: [done] })
+        const rows = (items: unknown[]) =>
+          HttpResponse.json({
+            items,
+            total: 30,
+            totalPages: 2,
+            pagenumber: Number(params.get('pagenumber')),
+            pagesize: Number(params.get('pagesize')),
+          })
+        if (params.get('pagenumber') === '2') return rows([running, done])
+        if (params.get('pagesize') === '1') return rows([done])
         await delay(800)
-        return HttpResponse.json({ items: [done] })
+        return rows([done])
       }),
     )
-    const { wrapper } = await open(
-      `/catalog/timeseries?page=2&cursor=${btoa('20')}`,
-    )
+    const { wrapper } = await open('/catalog/timeseries?page=2')
     expect(wrapper.text()).not.toContain('is in progress')
     await pagerButton(wrapper, 'Page 1').trigger('click')
     await settle(4)

@@ -1640,9 +1640,13 @@ paths:
       operationId: listFlowRuns
       summary: List flow runs
       description: >-
-        Lists flow runs newest first, filtered by target, flow, status, trigger and dismissal.
-        Each run carries its trace id and the summary of its steps. Requires role
-        `pipeline-viewer`.
+        Lists flow runs newest first (by `queuedAt`, then id), filtered by target, flow, status,
+        trigger, dismissal and queue time. Each run carries its trace id and the summary of its
+        steps. Pages by `pagenumber` and `pagesize`; a run that arrives between two page requests
+        moves the following runs one place down, so a client that walks the pages can see a run
+        twice, or miss one when runs leave the list meanwhile (a status change, a dismissal, the
+        retention purge). `queuedAfter` bounds the window the pages and the total cover. `limit`
+        and `cursor` are answered with 400. Requires role `pipeline-viewer`.
       x-required-role: pipeline-viewer
       tags: [flow-runs]
       parameters:
@@ -1692,8 +1696,18 @@ paths:
           schema:
             type: boolean
           example: false
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/Cursor'
+        - name: queuedAfter
+          in: query
+          required: false
+          description: >-
+            Only runs queued at or after this time (inclusive), RFC 3339 UTC. The count and the
+            pages cover the same window, so `total` is exact for it.
+          schema:
+            type: string
+            format: date-time
+          example: '2026-11-22T00:00:00Z'
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
           description: One page of runs, newest first.
@@ -1731,7 +1745,10 @@ paths:
                       - stepId: write
                         status: failed
                         attempts: 3
-                nextCursor: eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+                total: 1
+                totalPages: 1
+                pagenumber: 1
+                pagesize: 50
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5386,7 +5403,7 @@ components:
     FlowRunPage:
       type: object
       additionalProperties: false
-      required: [items]
+      required: [items, total, totalPages, pagenumber, pagesize]
       description: One page of runs.
       properties:
         items:
@@ -5412,10 +5429,28 @@ components:
                 - stepId: probe
                   status: succeeded
                   attempts: 1
-        nextCursor:
-          type: string
-          description: Cursor of the next page; absent on the last page.
-          example: eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of runs over every page that match the filters.
+          example: 1
+        totalPages:
+          type: integer
+          minimum: 0
+          description: Number of pages of `pagesize` items that `total` makes; 0 when there are none.
+          example: 1
+        pagenumber:
+          type: integer
+          minimum: 1
+          description: The number of this page, as requested.
+          example: 1
+        pagesize:
+          type: integer
+          minimum: 1
+          maximum: 200
+          description: The size of a page, as requested or the default.
+          example: 50
     FlowRunRequest:
       type: object
       additionalProperties: false

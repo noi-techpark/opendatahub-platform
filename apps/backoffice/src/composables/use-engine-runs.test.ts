@@ -166,35 +166,37 @@ describe('finding the retry of a run', () => {
       queuedAt: '2030-01-01T00:00:00Z',
       ...(reuseFrom ? { reuseFrom } : {}),
     })
-    const pages: Record<string, { items: FlowRun[]; nextCursor?: string }> = {
-      first: {
-        items: [retry('a', 'other-1'), retry('b', 'other-2')],
-        nextCursor: 'second',
-      },
-      second: { items: [retry('c', 'other-3')], nextCursor: 'third' },
-      third: { items: [retry('d', source.id)] },
+    const pages: Record<string, FlowRun[]> = {
+      '1': [retry('a', 'other-1'), retry('b', 'other-2')],
+      '2': [retry('c', 'other-3')],
+      '3': [retry('d', source.id)],
     }
-    const cursors: (string | null)[] = []
+    const asked: (string | null)[] = []
     server.use(
       http.get('*/orchestrator/flow-runs', ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get('cursor')
-        cursors.push(cursor)
-        return HttpResponse.json(pages[cursor ?? 'first'])
+        const number = new URL(request.url).searchParams.get('pagenumber')
+        asked.push(number)
+        return HttpResponse.json({
+          items: pages[number ?? '1'],
+          total: 5,
+          totalPages: 3,
+          pagenumber: Number(number),
+          pagesize: 50,
+        })
       }),
     )
     const found = inSetup(() => useRetriedAs(ref<FlowRun | undefined>(source)))
     await settle(6)
     expect(found.data.value?.id).toBe('d')
-    expect(cursors).toEqual([null, 'second', 'third'])
+    expect(asked).toEqual(['1', '2', '3'])
   })
 
   it('stops paging at runs older than the one asked about', async () => {
     const source = await load(mockRunIds.failedScript)
-    const cursors: (string | null)[] = []
+    const asked: (string | null)[] = []
     server.use(
       http.get('*/orchestrator/flow-runs', ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get('cursor')
-        cursors.push(cursor)
+        asked.push(new URL(request.url).searchParams.get('pagenumber'))
         return HttpResponse.json({
           items: [
             {
@@ -204,14 +206,17 @@ describe('finding the retry of a run', () => {
               queuedAt: '2000-01-01T00:00:00Z',
             },
           ],
-          nextCursor: 'more',
+          total: 500,
+          totalPages: 10,
+          pagenumber: 1,
+          pagesize: 50,
         })
       }),
     )
     const found = inSetup(() => useRetriedAs(ref<FlowRun | undefined>(source)))
     await settle(6)
     expect(found.data.value).toBeNull()
-    expect(cursors).toEqual([null])
+    expect(asked).toEqual(['1'])
   })
 
   it('does not ask while the run is active or still unknown', async () => {

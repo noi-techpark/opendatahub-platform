@@ -1235,7 +1235,10 @@ export const orchestratorExamples = {
         ],
       },
     ],
-    nextCursor: 'eyJpZCI6IjAxOTNhNGMyLTdkMWUtN2IzYS05YzQxLTVlMmY4YTZiMWQwNyJ9',
+    total: 1,
+    totalPages: 1,
+    pagenumber: 1,
+    pagesize: 50,
   } satisfies orchestratorValues.operations['listFlowRuns']['responses'][200]['content']['application/json'],
   createFlowRun: {
     id: '0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44',

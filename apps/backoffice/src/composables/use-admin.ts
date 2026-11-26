@@ -304,7 +304,7 @@ export function useNewestTimeseriesIndexRun(
   const elsewhere = useFlowRuns(
     timeseriesIndexRuns,
     () => toValue(enabled) && toValue(page) > 1,
-    { limit: 1 },
+    { pagesize: 1 },
   )
   const newest = computed(() =>
     toValue(page) === 1

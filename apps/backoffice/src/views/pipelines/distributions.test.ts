@@ -349,7 +349,7 @@ describe('a long catalog', () => {
     )
   })
 
-  it('starts again at the first page when a filter changes and when the page is past the end', async () => {
+  it('starts again at the first page when a filter changes, and shows the last page for a page past the end', async () => {
     many()
     const { wrapper, router } = await open(`${path}?pagesize=20&page=3`)
     await wrapper
@@ -360,9 +360,9 @@ describe('a long catalog', () => {
     )
     expect(router.currentRoute.value.query).not.toHaveProperty('page')
     await router.push(`${path}?pagesize=20&page=9`)
-    await vi.waitFor(() =>
-      expect(router.currentRoute.value.query).toMatchObject({ page: '3' }),
-    )
+    await settle(6)
+    expect(router.currentRoute.value.query).toMatchObject({ page: '9' })
+    expect(rowIds(wrapper)).not.toHaveLength(0)
   })
 
   it('needs no more requests when a filter reads what the engine says', async () => {

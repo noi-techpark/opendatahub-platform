@@ -250,29 +250,31 @@ describe('flow runs list', () => {
     expect(wrapper.find('tbody').text()).not.toContain('content')
   })
 
-  it('pages through all runs by cursor, with the page and cursor in the address', async () => {
+  it('pages through all runs by number, with the page in the address', async () => {
     const { wrapper, router } = await open(
       '/catalog/pipelines/runs?status=&dismissed=all',
     )
     expect(rows(wrapper)).toHaveLength(20)
-    expect(pagerSummary(wrapper, 'above')).toBe('Page 1')
+    expect(pagerSummary(wrapper, 'above')).toBe('1–20 of 32')
     expect(
       pagerButton(wrapper, 'Previous page').attributes('disabled'),
     ).toBeDefined()
-    expect(
-      requestsTo('GET', '/orchestrator/flow-runs')[0]!.search.get('limit'),
-    ).toBe('20')
+    const first = requestsTo('GET', '/orchestrator/flow-runs')[0]!
+    expect(first.search.get('pagenumber')).toBe('1')
+    expect(first.search.get('pagesize')).toBe('20')
+    expect(first.search.has('limit')).toBe(false)
 
     await pagerButton(wrapper, 'Next page').trigger('click')
     await settle(8)
     expect(rows(wrapper)).toHaveLength(12)
-    const query = router.currentRoute.value.query
-    expect(query).toMatchObject({ page: '2' })
-    expect(query.cursor).toBeTruthy()
+    expect(router.currentRoute.value.query).toMatchObject({ page: '2' })
+    expect(router.currentRoute.value.query).not.toHaveProperty('cursor')
     expect(
-      requestsTo('GET', '/orchestrator/flow-runs').at(-1)!.search.get('cursor'),
-    ).toBe(query.cursor)
-    expect(pagerSummary(wrapper, 'below')).toBe('Page 2')
+      requestsTo('GET', '/orchestrator/flow-runs')
+        .at(-1)!
+        .search.get('pagenumber'),
+    ).toBe('2')
+    expect(pagerSummary(wrapper, 'below')).toBe('21–32 of 32')
     expect(
       pagerButton(wrapper, 'Next page').attributes('disabled'),
     ).toBeDefined()
@@ -280,7 +282,7 @@ describe('flow runs list', () => {
     await pagerButton(wrapper, 'Previous page').trigger('click')
     await settle(8)
     expect(rows(wrapper)).toHaveLength(20)
-    expect(router.currentRoute.value.query).not.toHaveProperty('cursor')
+    expect(router.currentRoute.value.query).not.toHaveProperty('page')
 
     router.go(-1)
     await settle(8)
@@ -289,12 +291,11 @@ describe('flow runs list', () => {
   })
 
   it('opens the page a link names and can go back to the first', async () => {
-    const cursor = btoa('20')
     const { wrapper, router } = await open(
-      `/catalog/pipelines/runs?status=&dismissed=all&page=2&cursor=${cursor}`,
+      '/catalog/pipelines/runs?status=&dismissed=all&page=2',
     )
     expect(rows(wrapper)).toHaveLength(12)
-    expect(pagerSummary(wrapper, 'above')).toBe('Page 2')
+    expect(pagerSummary(wrapper, 'above')).toBe('21–32 of 32')
     await pagerButton(wrapper, 'Page 1').trigger('click')
     await settle(8)
     expect(rows(wrapper)).toHaveLength(20)
@@ -304,131 +305,124 @@ describe('flow runs list', () => {
     })
   })
 
+  it('keeps the page size of the link', async () => {
+    const { wrapper } = await open(
+      '/catalog/pipelines/runs?status=&dismissed=all&pagesize=50',
+    )
+    expect(rows(wrapper)).toHaveLength(32)
+    expect(pagerSummary(wrapper, 'above')).toBe('1–32 of 32')
+    expect(
+      requestsTo('GET', '/orchestrator/flow-runs')[0]!.search.get('pagesize'),
+    ).toBe('50')
+  })
+
   it('starts again at the first page when a filter changes', async () => {
-    const cursor = btoa('20')
     const { wrapper, router } = await open(
-      `/catalog/pipelines/runs?status=&dismissed=all&page=2&cursor=${cursor}`,
+      '/catalog/pipelines/runs?status=&dismissed=all&page=2',
     )
     await field(wrapper, 'Flow').setValue('probe')
     await wrapper.find('form[aria-label="Filter runs"]').trigger('submit')
     await settle(8)
     const query = router.currentRoute.value.query
     expect(query).not.toHaveProperty('page')
-    expect(query).not.toHaveProperty('cursor')
     expect(query).toMatchObject({ flow: 'probe' })
   })
 
-  it('offers the first page when a cursor leads past the last run', async () => {
-    const cursor = btoa('500')
+  it('shows the last page for a link past it and leaves the address as it is', async () => {
     const { wrapper, router } = await open(
-      `/catalog/pipelines/runs?status=&dismissed=all&page=9&cursor=${cursor}`,
+      '/catalog/pipelines/runs?status=&dismissed=all&page=9',
     )
-    expect(rows(wrapper)).toHaveLength(0)
-    await button(wrapper, 'Back to the first page').trigger('click')
     await settle(8)
-    expect(rows(wrapper)).toHaveLength(20)
-    expect(router.currentRoute.value.query).not.toHaveProperty('cursor')
+    expect(rows(wrapper)).toHaveLength(12)
+    expect(pagerSummary(wrapper, 'above')).toBe('21–32 of 32')
+    expect(router.currentRoute.value.query).toMatchObject({ page: '9' })
   })
 
-  it('repairs a link whose page and cursor disagree, and shows the first page meanwhile', async () => {
-    const lost = await open(
+  it('shows the first page for a page past an empty list', async () => {
+    server.use(
+      http.get('*/orchestrator/flow-runs', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        return HttpResponse.json({
+          items: [],
+          total: 0,
+          totalPages: 0,
+          pagenumber: Number(params.get('pagenumber')),
+          pagesize: Number(params.get('pagesize')),
+        })
+      }),
+    )
+    const { wrapper, router } = await open(
+      '/catalog/pipelines/runs?status=&dismissed=all&page=2',
+    )
+    await settle(8)
+    expect(router.currentRoute.value.query).toMatchObject({ page: '2' })
+    expect(rows(wrapper)).toHaveLength(0)
+    expect(wrapper.text()).toContain('No run matches these filters.')
+  })
+
+  it('says so when the page that is open cannot be read, with a retry', async () => {
+    server.use(
+      http.get('*/orchestrator/flow-runs', () =>
+        HttpResponse.json(
+          {
+            type: 'https://opendatahub.com/problems/invalid-request',
+            title: 'Bad Request',
+            status: 400,
+            detail: 'the engine refuses this read',
+          },
+          {
+            status: 400,
+            headers: { 'Content-Type': 'application/problem+json' },
+          },
+        ),
+      ),
+    )
+    const { wrapper, router } = await open(
       '/catalog/pipelines/runs?status=&dismissed=all&page=3',
     )
-    await vi.waitFor(() =>
-      expect(lost.router.currentRoute.value.query).not.toHaveProperty('page'),
-    )
-    await settle(8)
-    expect(rows(lost.wrapper)).toHaveLength(20)
-    expect(pagerSummary(lost.wrapper, 'above')).toBe('Page 1')
-    lost.cleanup()
-
-    const cursorOnly = await open(
-      `/catalog/pipelines/runs?status=&dismissed=all&cursor=${btoa('20')}`,
-    )
-    await vi.waitFor(() =>
-      expect(cursorOnly.router.currentRoute.value.query).not.toHaveProperty(
-        'cursor',
-      ),
-    )
-    await settle(8)
-    expect(rows(cursorOnly.wrapper)).toHaveLength(20)
-    expect(
-      requestsTo('GET', '/orchestrator/flow-runs').every(
-        (request) => !request.search.has('cursor'),
-      ),
-    ).toBe(true)
-  })
-
-  it('offers the first page when the page that is open fails to load', async () => {
-    server.use(
-      http.get('*/orchestrator/flow-runs', ({ request }) =>
-        new URL(request.url).searchParams.has('cursor')
-          ? HttpResponse.json(
-              {
-                type: 'https://opendatahub.com/problems/invalid-request',
-                title: 'Bad Request',
-                status: 400,
-                detail: 'the cursor is not valid',
-              },
-              {
-                status: 400,
-                headers: { 'Content-Type': 'application/problem+json' },
-              },
-            )
-          : HttpResponse.json({ items: [] }),
-      ),
-    )
-    const { wrapper, router } = await open(
-      '/catalog/pipelines/runs?status=&dismissed=all&page=2&cursor=garbled',
-    )
-    await button(wrapper, 'Back to the first page').trigger('click')
-    await settle(8)
-    expect(router.currentRoute.value.query).not.toHaveProperty('cursor')
-  })
-
-  it('says so when a page asked for by number cannot be read, and stays', async () => {
-    const run = orchestratorExamples.listFlowRuns.items[0]!
-    server.use(
-      http.get('*/orchestrator/flow-runs', ({ request }) =>
-        new URL(request.url).searchParams.has('cursor')
-          ? HttpResponse.json({ items: [run] })
-          : HttpResponse.json(
-              {
-                type: 'https://opendatahub.com/problems/invalid-request',
-                title: 'Bad Request',
-                status: 400,
-                detail: 'the engine refuses this read',
-              },
-              {
-                status: 400,
-                headers: { 'Content-Type': 'application/problem+json' },
-              },
-            ),
-      ),
-    )
-    const { wrapper, router } = await open(
-      `/catalog/pipelines/runs?status=&dismissed=all&page=3&cursor=${btoa('40')}`,
-    )
-    await pagerButton(wrapper, 'Page 2').trigger('click')
-    await settle(8)
     expect(wrapper.text()).toContain('the engine refuses this read')
     expect(router.currentRoute.value.query).toMatchObject({ page: '3' })
   })
 
-  it('cuts the list at the time window', async () => {
+  it('asks the engine for the time window and counts it exactly', async () => {
+    const before = Date.now()
     const { wrapper } = await open(
       '/catalog/pipelines/runs?status=&dismissed=all&since=1h',
+    )
+    const asked = requestsTo('GET', '/orchestrator/flow-runs')[0]!.search.get(
+      'queuedAfter',
+    )!
+    expect(Math.abs(Date.parse(asked) - (before - 3_600_000))).toBeLessThan(
+      60_000,
     )
     const text = wrapper.find('tbody').text()
     expect(text).toContain('parking-stations.bolzano.inventory')
     expect(text).not.toContain('archive.example')
     expect(text).not.toContain('activities-and-pois.content')
+    const count = rows(wrapper).length
+    expect(count).toBeLessThan(32)
+    expect(pagerSummary(wrapper, 'above')).toBe(`1–${count} of ${count}`)
+  })
+
+  it('asks for no window when the list is not limited in time', async () => {
+    await open('/catalog/pipelines/runs?status=&dismissed=all')
+    expect(
+      requestsTo('GET', '/orchestrator/flow-runs')[0]!.search.has(
+        'queuedAfter',
+      ),
+    ).toBe(false)
   })
 
   it('says so when nothing needs attention', async () => {
     server.use(
       http.get('*/orchestrator/flow-runs', () =>
-        HttpResponse.json({ items: [] }),
+        HttpResponse.json({
+          items: [],
+          total: 0,
+          totalPages: 0,
+          pagenumber: 1,
+          pagesize: 20,
+        }),
       ),
     )
     const { wrapper } = await open('/catalog/pipelines/runs')

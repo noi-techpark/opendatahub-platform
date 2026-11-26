@@ -42,7 +42,7 @@ import type { Binding } from '../../composables/engine-types.ts'
 import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
 import { lastPage, pageSizes, slicePage } from '../../api/paging.ts'
-import { useLastPageGuard } from '../../composables/use-paging.ts'
+import { useShownPage } from '../../composables/use-paging.ts'
 import { pageSizeOf } from '../paging.url.ts'
 import {
   bindingsFilter,
@@ -87,19 +87,17 @@ const rows = computed(() =>
     ),
   ),
 )
-const page = computed(() => url.state.value.page)
 const pageSize = computed(() => pageSizeOf(url.state.value))
-const visible = computed(() =>
-  slicePage(rows.value, page.value, pageSize.value),
-)
-useLastPageGuard({
-  page,
+const page = useShownPage({
+  page: () => url.state.value.page,
   last: () =>
     bindings.data.value
       ? lastPage(rows.value.length, pageSize.value)
       : undefined,
-  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
 })
+const visible = computed(() =>
+  slicePage(rows.value, page.value, pageSize.value),
+)
 
 // A change of what the list shows starts it again at the first page.
 function change(patch: Partial<BindingsUrlState>) {

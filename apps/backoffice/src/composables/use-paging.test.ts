@@ -1,10 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import {
-  keepWithinList,
-  useCursorPages,
-  useLastPageGuard,
-} from './use-paging.ts'
+import { keepWithinList, useShownPage } from './use-paging.ts'
 
 describe('keepWithinList', () => {
   const keep = (current: readonly unknown[]) => keepWithinList(() => current)
@@ -31,175 +27,72 @@ describe('keepWithinList', () => {
   })
 })
 
-describe('useLastPageGuard', () => {
-  function guarded(page: number, last: number | undefined) {
+describe('useShownPage', () => {
+  function shown(page: number, last: number | undefined) {
     const state = reactive({ page, last })
-    const goTo = vi.fn()
-    useLastPageGuard({ page: () => state.page, last: () => state.last, goTo })
-    return { state, goTo }
+    const shownPage = useShownPage({
+      page: () => state.page,
+      last: () => state.last,
+    })
+    return { state, shownPage }
   }
 
-  it('takes a page past the last one to the last page', () => {
-    expect(guarded(9, 4).goTo).toHaveBeenCalledWith(4)
+  it('shows the last page for a page past it', () => {
+    expect(shown(9, 4).shownPage.value).toBe(4)
   })
 
-  it('leaves a page that exists and waits for the answer', () => {
-    expect(guarded(4, 4).goTo).not.toHaveBeenCalled()
-    expect(guarded(9, undefined).goTo).not.toHaveBeenCalled()
+  it('shows the page asked for while it exists or the answer is not in', () => {
+    expect(shown(4, 4).shownPage.value).toBe(4)
+    expect(shown(9, undefined).shownPage.value).toBe(9)
   })
 
-  it('acts when the answer arrives', async () => {
-    const { state, goTo } = guarded(9, undefined)
+  it('acts when the answer arrives and keeps the last page while the next answer loads', async () => {
+    const { state, shownPage } = shown(9, undefined)
     state.last = 2
     await nextTick()
-    expect(goTo).toHaveBeenCalledWith(2)
+    expect(shownPage.value).toBe(2)
+    state.last = undefined
+    await nextTick()
+    expect(shownPage.value).toBe(2)
   })
-})
 
-describe('useCursorPages', () => {
-  const chain: Record<string, string | undefined> = {
-    '': 'c2',
-    c2: 'c3',
-    c3: 'c4',
-    c4: undefined,
-  }
+  it('follows the page a person turns to, whatever the last page was', async () => {
+    const { state, shownPage } = shown(9, 2)
+    state.last = undefined
+    state.page = 1
+    await nextTick()
+    expect(shownPage.value).toBe(1)
+    state.page = 5
+    await nextTick()
+    expect(shownPage.value).toBe(5)
+  })
 
-  function paged(start: { page: number; cursor: string }) {
+  it('forgets the last page of another list that is asked for the same page', async () => {
     const state = reactive({
-      ...start,
-      next: chain[start.cursor],
-      filter: 'all',
+      page: 3,
+      last: 2 as number | undefined,
+      list: 'a',
     })
-    const readNext = vi.fn(async (cursor: string) => chain[cursor])
-    const go = vi.fn((page: number, cursor: string) => {
-      state.page = page
-      state.cursor = cursor
-      state.next = chain[cursor]
-    })
-    const pages = useCursorPages({
+    const shownPage = useShownPage({
       page: () => state.page,
-      cursor: () => state.cursor,
-      next: () => state.next,
-      identity: () => state.filter,
-      readNext,
-      go,
+      last: () => state.last,
+      identity: () => state.list,
     })
-    return { state, pages, readNext, go }
-  }
-
-  it('counts the pages walked and a page ahead', async () => {
-    const { pages } = paged({ page: 1, cursor: '' })
-    expect(pages.pageCount.value).toBe(2)
-    await pages.select(2)
+    expect(shownPage.value).toBe(2)
+    state.list = 'b'
+    state.last = undefined
     await nextTick()
-    expect(pages.pageCount.value).toBe(3)
+    expect(shownPage.value).toBe(3)
   })
 
-  it('goes back to a page walked past without asking the API', async () => {
-    const { pages, go, readNext } = paged({ page: 1, cursor: '' })
-    await pages.select(2)
-    await nextTick()
-    await pages.select(3)
-    await nextTick()
-    await pages.select(2)
-    expect(go).toHaveBeenLastCalledWith(2, 'c2')
-    await pages.select(1)
-    expect(go).toHaveBeenLastCalledWith(1, '')
-    expect(readNext).not.toHaveBeenCalled()
-  })
-
-  it('finds the pages before the one a link opens by reading on from the first', async () => {
-    const { pages, go, readNext } = paged({ page: 4, cursor: 'c4' })
-    await pages.select(3)
-    expect(readNext.mock.calls.map(([cursor]) => cursor)).toEqual(['', 'c2'])
-    expect(go).toHaveBeenCalledWith(3, 'c3')
-  })
-
-  it('goes to the last page it reached when the walk runs out of pages, and offers no more', async () => {
-    const { pages, go } = paged({ page: 6, cursor: 'c6' })
-    await pages.select(5)
-    expect(go).toHaveBeenCalledWith(4, 'c4')
-    await nextTick()
-    expect(pages.pageCount.value).toBe(4)
-  })
-
-  it('lets only the latest choice move the person', async () => {
-    const { pages, go, readNext } = paged({ page: 4, cursor: 'c4' })
-    let finish!: (cursor: string | undefined) => void
-    readNext.mockImplementationOnce(
-      () => new Promise<string | undefined>((resolve) => (finish = resolve)),
-    )
-    const slow = pages.select(3)
-    await pages.select(1)
-    expect(go).toHaveBeenCalledTimes(1)
-    expect(pages.walking.value).toBe(false)
-    finish('c2')
-    await slow
-    expect(go).toHaveBeenCalledTimes(1)
-    expect(go).toHaveBeenCalledWith(1, '')
-  })
-
-  it('drops the error of a walk when the filter changes', async () => {
-    const { state, pages, readNext } = paged({ page: 4, cursor: 'c4' })
-    readNext.mockRejectedValueOnce(new Error('the engine is down'))
-    await pages.select(3)
-    expect(pages.walkError.value).not.toBeNull()
-    state.filter = 'failed'
-    await nextTick()
-    expect(pages.walkError.value).toBeNull()
-  })
-
-  it('forgets the cursors when the filter changes', async () => {
-    const { state, pages } = paged({ page: 1, cursor: '' })
-    await pages.select(2)
-    await nextTick()
-    expect(pages.pageCount.value).toBe(3)
-    state.filter = 'failed'
-    state.page = 1
-    state.cursor = ''
-    state.next = undefined
-    await nextTick()
-    expect(pages.pageCount.value).toBe(1)
-  })
-
-  it('learns the next page again for a filter whose first page ends on the same cursor', async () => {
-    const { state, pages } = paged({ page: 1, cursor: '' })
-    expect(pages.pageCount.value).toBe(2)
-    state.filter = 'last-week'
-    await nextTick()
-    expect(pages.pageCount.value).toBe(2)
-    state.filter = 'all'
-    await nextTick()
-    expect(pages.pageCount.value).toBe(2)
-  })
-
-  it('drops a walk the filter outlived', async () => {
-    const { state, pages, readNext, go } = paged({ page: 4, cursor: 'c4' })
-    let finish!: (cursor: string | undefined) => void
-    readNext.mockImplementationOnce(
-      () => new Promise<string | undefined>((resolve) => (finish = resolve)),
-    )
-    const walk = pages.select(3)
-    state.filter = 'failed'
-    state.page = 1
-    state.cursor = ''
-    state.next = undefined
-    await nextTick()
-    finish('c2')
-    await walk
-    expect(go).not.toHaveBeenCalled()
-    expect(pages.pageCount.value).toBe(1)
-    expect(pages.walking.value).toBe(false)
-  })
-
-  it('reports a failed read and stays on the page', async () => {
-    const { pages, readNext, go } = paged({ page: 4, cursor: 'c4' })
-    readNext.mockRejectedValueOnce(new Error('the engine is down'))
-    await pages.select(3)
-    expect(pages.walkError.value?.message).toBe('the engine is down')
-    expect(go).not.toHaveBeenCalled()
-    await pages.select(3)
-    expect(pages.walkError.value).toBeNull()
-    expect(go).toHaveBeenCalledWith(3, 'c3')
+  it('remembers a last page that is gone again before the next flush', () => {
+    const state = reactive({ page: 9, last: undefined as number | undefined })
+    const shownPage = useShownPage({
+      page: () => state.page,
+      last: () => state.last,
+    })
+    state.last = 3
+    state.last = undefined
+    expect(shownPage.value).toBe(3)
   })
 })

@@ -1,7 +1,7 @@
 import { defineUrlSchema } from '@odh/design-system/url-state'
-import { cursorFields } from '../paging.url.ts'
+import { pagingFields } from '../paging.url.ts'
 
-// URL schema of /catalog/timeseries: the page of the build history that is open.
+// URL schema of /catalog/timeseries: the numbered page of the build history.
 export const timeseriesIndexUrl = defineUrlSchema({
-  ...cursorFields(),
+  ...pagingFields(20),
 })
