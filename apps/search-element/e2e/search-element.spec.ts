@@ -118,6 +118,21 @@ test.describe('the odh-search element on its demo page', () => {
       'API docs',
       'Console',
     ])
+    const look = (name: string) =>
+      element.getByRole('link', { name }).evaluate((link) => {
+        const style = getComputedStyle(link)
+        return [style.backgroundColor, style.color, style.borderTopLeftRadius]
+      })
+    expect(await look('Datasets')).toEqual([
+      'rgb(80, 116, 47)',
+      'rgb(255, 255, 255)',
+      '9999px',
+    ])
+    expect(await look('API docs')).toEqual([
+      'rgb(255, 255, 255)',
+      'rgb(31, 33, 37)',
+      '9999px',
+    ])
     await element.getByRole('link', { name: 'Console' }).click()
     await expect(page).toHaveURL('http://console.localhost:8800/')
   })
