@@ -127,7 +127,6 @@ const formats = computed(() => [
 const categories = computed(() =>
   (item.value?.categories ?? []).map(labels.category),
 )
-const firstCategory = computed(() => item.value?.categories[0])
 const keywords = computed(() => (item.value?.tags ?? []).map(humanize))
 const bbox = computed(() =>
   validBbox(item.value?.bbox) ? item.value?.bbox : undefined,
@@ -279,14 +278,6 @@ function scrollToTable() {
             :label="t('discovery.dataset.breadcrumb')"
             :items="[
               { label: t('shell.nav.datasets'), href: '/' },
-              ...(firstCategory
-                ? [
-                    {
-                      label: labels.category(firstCategory),
-                      href: `/?category=${firstCategory}`,
-                    },
-                  ]
-                : []),
               { label: text.title },
             ]"
           />

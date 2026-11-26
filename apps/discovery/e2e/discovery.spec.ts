@@ -227,8 +227,10 @@ test.describe('discovery on the local ecosystem', () => {
     ).toBeVisible()
     await expect(page.getByText('Geographic coverage')).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'Mobility' }).first(),
-    ).toHaveAttribute('href', /category=mobility/)
+      page
+        .getByRole('navigation', { name: 'Breadcrumb' })
+        .getByRole('listitem'),
+    ).toHaveText([/^Datasets/, 'Parking stations'])
 
     await page.getByRole('radio', { name: 'Realtime' }).click()
     await expect(
