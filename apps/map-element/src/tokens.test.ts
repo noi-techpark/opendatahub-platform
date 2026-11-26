@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { missingTokens, tokenDefaults } from './tokens.ts'
+import { missingTokens, refreshTokens, tokenDefaults } from './tokens.ts'
 
 const css = `
   /* comment: with a colon; and a semicolon */
@@ -61,5 +61,47 @@ describe('missingTokens', () => {
     expect(missingTokens(inside, css)).not.toContain('--color-ink')
     expect(missingTokens(inside, css)).toContain('--color-map-kind-1')
     inside.remove()
+  })
+})
+
+describe('refreshTokens', () => {
+  const host = document.createElement('div')
+
+  /** A page that sets one token, and an element whose own rule is part of what its computed style says. */
+  function setup() {
+    let rule = ''
+    const target = { set: (css: string) => (rule = css) }
+    const computed = () =>
+      ({
+        getPropertyValue: (name: string) => {
+          if (name === '--color-ink') return '1 2 3'
+          return new RegExp(`${name}: ([^;]+);`).exec(rule)?.[1] ?? ''
+        },
+      }) as unknown as CSSStyleDeclaration
+    return { target, computed, rule: () => rule }
+  }
+
+  it('keeps the same rule when the element connects again', () => {
+    const { target, computed, rule } = setup()
+    refreshTokens(host, target, css, computed)
+    const first = rule()
+    expect(first).toContain('--color-map-kind-1: 237 97 97;')
+    expect(first).not.toContain('--color-ink')
+    refreshTokens(host, target, css, computed)
+    expect(rule()).toBe(first)
+    refreshTokens(host, target, css, computed)
+    expect(rule()).toBe(first)
+  })
+
+  it('measures the page without the element’s own rule', () => {
+    const { target, computed } = setup()
+    const seen: string[] = []
+    const measured = () => {
+      seen.push(computed().getPropertyValue('--color-map-kind-1'))
+      return computed()
+    }
+    refreshTokens(host, target, css, measured)
+    refreshTokens(host, target, css, measured)
+    expect(seen).toEqual(['', ''])
   })
 })

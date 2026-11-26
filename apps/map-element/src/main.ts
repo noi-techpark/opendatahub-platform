@@ -3,7 +3,8 @@ import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
 import { defineCustomElement } from 'vue'
 import styles from './element.css?inline'
 import MapElement from './MapElement.vue'
-import { missingTokens } from './tokens.ts'
+import { refreshTokens } from './tokens.ts'
+import type { TokenTarget } from './tokens.ts'
 
 export const tagName = 'odh-map-view'
 
@@ -41,29 +42,17 @@ function adopt(root: ShadowRoot, css: string) {
 
 const Base = defineCustomElement(MapElement)
 
-const tokenSheets = new WeakMap<Element, CSSStyleSheet | HTMLStyleElement>()
+const tokenTargets = new WeakMap<Element, TokenTarget>()
 
-/** Sets, in the shadow root, the design tokens the page left unset where this element sits. */
-function adoptTokens(element: HTMLElement) {
+/** The element's own token rule, made once: a constructable sheet, else a <style> element. */
+function tokenTarget(element: HTMLElement): TokenTarget | undefined {
   const root = element.shadowRoot
-  if (!root) return
-  const css = missingTokens(element)
-  const known = tokenSheets.get(element)
-  if (known instanceof CSSStyleSheet) {
-    known.replaceSync(css)
-    return
-  }
-  if (known) {
-    known.textContent = css
-    return
-  }
+  if (!root) return undefined
   if ('adoptedStyleSheets' in root && typeof CSSStyleSheet !== 'undefined') {
     try {
       const sheet = new CSSStyleSheet()
-      sheet.replaceSync(css)
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
-      tokenSheets.set(element, sheet)
-      return
+      return { set: (css) => sheet.replaceSync(css) }
     } catch {
       // Falls through to the <style> element.
     }
@@ -71,9 +60,19 @@ function adoptTokens(element: HTMLElement) {
   const style = document.createElement('style')
   const nonce = cspNonce()
   if (nonce) style.setAttribute('nonce', nonce)
-  style.textContent = css
   root.prepend(style)
-  tokenSheets.set(element, style)
+  return { set: (css) => (style.textContent = css) }
+}
+
+/** Sets, in the shadow root, the design tokens the page left unset where this element sits. */
+function adoptTokens(element: HTMLElement) {
+  let target = tokenTargets.get(element)
+  if (!target) {
+    target = tokenTarget(element)
+    if (!target) return
+    tokenTargets.set(element, target)
+  }
+  refreshTokens(element, target)
 }
 
 export class OdhMapView extends Base {

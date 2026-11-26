@@ -23,3 +23,23 @@ export function missingTokens(
   if (unset.length === 0) return ''
   return `:host { ${unset.map(([name, value]) => `${name}: ${value};`).join(' ')} }`
 }
+
+/** Where the element's own token rule lives: a constructable sheet or a <style> element. */
+export interface TokenTarget {
+  set: (css: string) => void
+}
+
+/**
+ * Sets the element's token rule from what the page left unset. The element's own rule is emptied
+ * first: measured with it in place, every token the rule sets would look set by the page, and the
+ * next connection would write an empty rule.
+ */
+export function refreshTokens(
+  host: Element,
+  target: TokenTarget,
+  css: string = tokens,
+  computed: () => CSSStyleDeclaration = () => getComputedStyle(host),
+) {
+  target.set('')
+  target.set(missingTokens(host, css, computed()))
+}

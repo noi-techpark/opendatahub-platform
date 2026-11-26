@@ -35,7 +35,7 @@ env:
   # The map is a hidden widget of the webcomponent store, loaded by exact version and hash. Set both
   # to the dist path and the SHA-384 `webcompstore-cli --push` prints and `openssl dgst -sha384 -binary
   # dist/odh-map-view.js | openssl base64 -A` gives, e.g. https://cdn.webcomponents.opendatahub.com/dist/<id>/<version>/odh-map-view.js
-  # and `sha384-…`; the Content-Security-Policy then allows scripts from that origin. While they are
+  # and `sha384-…`; the Content-Security-Policy then allows that one file as a script, by its whole address, and nothing else of the store. While they are
   # empty the console does not offer the map and a dashboard that holds one says it is unavailable.
   OPENDATAHUB_MAP_ELEMENT_URL: ''
   OPENDATAHUB_MAP_ELEMENT_INTEGRITY: ''
