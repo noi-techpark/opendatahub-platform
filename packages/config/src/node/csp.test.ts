@@ -37,6 +37,12 @@ describe('contentSecurityPolicy', () => {
     expect(directive(policy, 'object-src')).toBe("'none'")
   })
 
+  it('frames itself and Keycloak only', () => {
+    expect(directive(policy, 'frame-src')).toBe(
+      "'self' https://auth.opendatahub.testingmachine.eu",
+    )
+  })
+
   it('allows scripts and styles from the app itself, nothing inline', () => {
     expect(directive(policy, 'script-src')).toBe("'self'")
     expect(directive(policy, 'style-src')).toBe("'self'")

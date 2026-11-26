@@ -4,6 +4,8 @@ export interface Flow {
   verifier: string
   next: string
   silent?: boolean
+  /** The redirect URI the request was sent with, when it is not the callback page. */
+  redirectUri?: string
 }
 
 const flowKey = 'opendatahub-oidc-flow'

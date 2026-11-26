@@ -1,5 +1,5 @@
 import type { SessionContext } from './context.ts'
-import { currentPath, safePath } from './safe-path.ts'
+import { currentPath, onCallbackPath, safePath } from './safe-path.ts'
 import {
   decline,
   declined,
@@ -13,10 +13,6 @@ import {
 // How long a reload waits for Keycloak to answer before the tab goes on without it.
 const reachWindow = 4_000
 
-function trimmed(path: string): string {
-  return path.replace(/\/+$/, '')
-}
-
 /** Re-establishing, after a reload, the session Keycloak may still hold for this tab. */
 export function createRestore(
   { oidc, store, send, callbackPath }: SessionContext,
@@ -25,12 +21,6 @@ export function createRestore(
   /** After a reload: a Keycloak session of this tab may be alive although the page holds no tokens. */
   function canResume(): boolean {
     return remembered() && store.held.get() === null
-  }
-
-  // The callback page is where a sign-in is completed; leaving it for a new one would start the
-  // sign-in over for ever.
-  function onCallbackPath(): boolean {
-    return trimmed(window.location.pathname) === trimmed(callbackPath)
   }
 
   // Any HTTP answer counts: a navigation to a Keycloak that is down would strand the tab on the
@@ -61,7 +51,7 @@ export function createRestore(
    * asks to sign in: the page renders signed out and they choose.
    */
   async function resume(next: string = currentPath()): Promise<boolean> {
-    if (store.held.get() !== null || onCallbackPath()) return false
+    if (store.held.get() !== null || onCallbackPath(callbackPath)) return false
     const shown = peekFlow()
     if (shown && !shown.silent) {
       dropFlow()

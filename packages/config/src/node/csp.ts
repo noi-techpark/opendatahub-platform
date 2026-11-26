@@ -72,7 +72,8 @@ export interface CspOptions {
  * An app with a map also names its map servers (the origin of `mapStyleUrl` and any in
  * `mapUrls`), for data and images, and may start map workers from blobs. `imgUrls` and
  * `connectUrls` add hosts for images and fetches. Every list is validated the same way: an
- * origin, or a wildcard under a domain of its own.
+ * origin, or a wildcard under a domain of its own. The page may frame Keycloak and itself, for the
+ * hidden frame of the single sign-on check, and nothing may frame the page.
  */
 export function contentSecurityPolicy(
   config: Pick<
@@ -120,6 +121,7 @@ export function contentSecurityPolicy(
     "object-src 'none'",
     "base-uri 'self'",
     `form-action 'self' ${keycloak}`,
+    `frame-src 'self' ${keycloak}`,
     "frame-ancestors 'none'",
   ].join('; ')
 }

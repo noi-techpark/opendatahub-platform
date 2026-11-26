@@ -17,3 +17,15 @@ export function currentPath(): string {
   const { pathname, search, hash } = window.location
   return `${pathname}${search}${hash}`
 }
+
+function trimmed(path: string): string {
+  return path.replace(/\/+$/, '')
+}
+
+/**
+ * Whether the page is the callback page, where a sign-in is completed; leaving it for a new one
+ * would start the sign-in over for ever.
+ */
+export function onCallbackPath(callbackPath: string): boolean {
+  return trimmed(window.location.pathname) === trimmed(callbackPath)
+}

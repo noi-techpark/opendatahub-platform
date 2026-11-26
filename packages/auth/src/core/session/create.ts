@@ -6,6 +6,7 @@ import { createPopup } from './popup.ts'
 import { createRenewal } from './renewal.ts'
 import { createRestore } from './restore.ts'
 import { createSignIn } from './signin.ts'
+import { createSilentCheck } from './silent.ts'
 import { peekFlow } from './storage.ts'
 import { createSessionStore } from './store.ts'
 
@@ -30,6 +31,7 @@ export function createSession(options: SessionOptions) {
   const signing = createSignIn(context)
   const restoring = createRestore(context, signing.beginLogin)
   const callback = createCallback(context, renewal.forgetRecoveries)
+  const silent = createSilentCheck(context, callback.completeLogin)
   const popup = createPopup(context, renewal.forgetRecoveries)
   const authFetch = createAuthFetch({
     fetch: context.send,
@@ -61,6 +63,11 @@ export function createSession(options: SessionOptions) {
     signInPending: () => peekFlow() !== null,
     restore: restoring.restore,
     resume: restoring.resume,
+    /**
+     * Signs in with the session Keycloak holds for another app of the domain, asked in a hidden
+     * iframe. Quiet when there is none; call it after mounting, it does not block.
+     */
+    checkSso: silent.check,
     completeLogin: callback.completeLogin,
     answerOpener: callback.answerOpener,
     signInInPlace: popup.signInInPlace,
