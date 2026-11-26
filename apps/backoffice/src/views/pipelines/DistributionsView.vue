@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Button, ChoiceChip, EmptyState, SearchBar } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ListPage from '../../components/ListPage.vue'
+import UrlOverflow from '../../components/UrlOverflow.vue'
 import SelectField from '../../components/form/SelectField.vue'
 import PauseBanner from '../../components/pipelines/PauseBanner.vue'
 import DistributionRowCard from '../../components/pipelines/distributions/DistributionRowCard.vue'
@@ -14,7 +16,6 @@ import TestRunDialog, {
 } from '../../components/pipelines/distributions/TestRunDialog.vue'
 import {
   emptyResolution,
-  filterFromQuery,
   isFiltered,
   matchesQuery,
   matchesRow,
@@ -36,6 +37,11 @@ import {
   usePauses,
 } from '../../composables/use-engine.ts'
 import { natureKeys, standardKeys } from '../../catalog/labels.ts'
+import {
+  distributionFilter,
+  distributionsUrl,
+  type DistributionsUrlState,
+} from './distributions.url.ts'
 
 const pageSize = 25
 
@@ -47,7 +53,8 @@ function key(name: string) {
 
 const route = useRoute()
 const router = useRouter()
-const filter = computed(() => filterFromQuery(route.query))
+const url = useUrlState(distributionsUrl, { router })
+const filter = computed(() => distributionFilter(url.state.value))
 const shown = ref(pageSize)
 
 const list = useAllDistributions(() => ({
@@ -130,15 +137,8 @@ watch(
   },
 )
 
-function setQuery(change: Partial<Record<string, string>>) {
-  const next: Record<string, string> = {}
-  for (const [key, value] of Object.entries({ ...route.query, ...change }))
-    if (typeof value === 'string' && value) next[key] = value
-  void router.replace({ query: next })
-}
-
-function clear() {
-  void router.replace({ query: {} })
+function choose(key: 'standard' | 'nature' | 'status', value: string) {
+  url.set({ [key]: value || undefined } as Partial<DistributionsUrlState>)
 }
 
 function openTest(target: TestRunTarget) {
@@ -162,6 +162,7 @@ const requestNote = computed(() => {
       <AllPipelinesSwitch />
     </template>
     <PauseBanner manage />
+    <UrlOverflow :overflow="url.overflow.value" />
     <NextRunsPanel :flow="filter.flow" />
     <div
       class="flex flex-col gap-3"
@@ -173,56 +174,56 @@ const requestNote = computed(() => {
         :placeholder="t(key('searchPlaceholder'))"
         :input-label="t(key('search'))"
         :submit-label="t('backoffice.list.search')"
-        @update:query="setQuery({ q: $event })"
+        @update:query="url.set({ q: $event })"
       />
       <div class="grid items-end gap-4 md:grid-cols-3 xl:grid-cols-5">
         <SelectField
           :model-value="filter.standard"
           :label="t(key('standard'))"
           :options="standardOptions"
-          @update:model-value="setQuery({ standard: $event })"
+          @update:model-value="choose('standard', $event)"
         />
         <SelectField
           :model-value="filter.nature"
           :label="t(key('nature'))"
           :options="natureOptions"
-          @update:model-value="setQuery({ nature: $event })"
+          @update:model-value="choose('nature', $event)"
         />
         <SelectField
           :model-value="filter.flow"
           :label="t(key('flow'))"
           :options="flowOptions"
-          @update:model-value="setQuery({ flow: $event })"
+          @update:model-value="url.set({ flow: $event })"
         />
         <SelectField
           :model-value="filter.status"
           :label="t(key('lastRun'))"
           :options="statusOptions"
-          @update:model-value="setQuery({ status: $event })"
+          @update:model-value="choose('status', $event)"
         />
         <SelectField
           :model-value="filter.sort"
           :label="t(key('sortBy'))"
           :options="sortOptions"
           @update:model-value="
-            setQuery({ sort: $event === 'next' ? 'next' : '' })
+            url.set({ sort: $event === 'next' ? 'next' : 'id' })
           "
         />
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <ChoiceChip
           :selected="filter.pausedOnly"
-          @update:selected="setQuery({ paused: $event ? '1' : '' })"
+          @update:selected="url.set({ paused: $event })"
         >
           {{ t(key('pausedOnly')) }}
         </ChoiceChip>
         <ChoiceChip
           :selected="filter.withoutFlows"
-          @update:selected="setQuery({ none: $event ? '1' : '' })"
+          @update:selected="url.set({ none: $event })"
         >
           {{ t(key('noPipeline')) }}
         </ChoiceChip>
-        <Button v-if="isFiltered(filter)" size="sm" @click="clear">
+        <Button v-if="isFiltered(filter)" size="sm" @click="url.reset()">
           {{ t(key('clear')) }}
         </Button>
       </div>

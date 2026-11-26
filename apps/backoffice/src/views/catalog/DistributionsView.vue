@@ -8,9 +8,10 @@ import {
   TextInput,
   type DataTableColumn,
 } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   healthKeys,
   healthTones,
@@ -22,16 +23,22 @@ import {
 } from '../../catalog/labels.ts'
 import { labelIn } from '../../catalog/text.ts'
 import ListPage from '../../components/ListPage.vue'
+import UrlOverflow from '../../components/UrlOverflow.vue'
 import LoadMore from '../../components/LoadMore.vue'
 import QueryState from '../../components/QueryState.vue'
 import { useAdminDistributions } from '../../composables/use-admin.ts'
+import { distributionsUrl } from './distributions.url.ts'
 
 const { t } = useMessages()
 const { current } = useLocale()
 const area = 'backoffice.catalog.distributions'
 
-const text = ref('')
-const datasetId = ref('')
+const url = useUrlState(distributionsUrl, { router: useRouter() })
+const datasetId = computed(() => url.state.value.dataset)
+const text = ref(datasetId.value)
+watch(datasetId, (applied) => {
+  text.value = applied
+})
 const distributions = useAdminDistributions(datasetId)
 const items = computed(
   () => distributions.data.value?.pages.flatMap((page) => page.items) ?? [],
@@ -52,7 +59,7 @@ const rows = computed(() =>
 )
 const createTarget = computed(() =>
   datasetId.value
-    ? `/catalog/distributions/new?datasetId=${encodeURIComponent(datasetId.value)}`
+    ? `/catalog/distributions/new?dataset=${encodeURIComponent(datasetId.value)}`
     : '/catalog/distributions/new',
 )
 </script>
@@ -64,9 +71,10 @@ const createTarget = computed(() =>
         t(`${area}.new`)
       }}</Button>
     </template>
+    <UrlOverflow :overflow="url.overflow.value" />
     <form
       class="flex flex-wrap items-end gap-3"
-      @submit.prevent="datasetId = text.trim()"
+      @submit.prevent="url.set({ dataset: text })"
     >
       <div class="w-72 max-w-full">
         <TextInput

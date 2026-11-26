@@ -11,7 +11,9 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { Distribution } from '../../api/types.ts'
 import { enhancementKeys, enhancementTones } from '../../catalog/labels.ts'
+import { defaultFilter } from '../../composables/engine-filters.ts'
 import { useEnhancements } from '../../composables/use-admin.ts'
+import { runsQuery } from '../../views/pipelines/runs.url.ts'
 import { shortHash } from '../../format.ts'
 import { useRunFormat } from '../pipelines/use-run-format.ts'
 import QueryState from '../QueryState.vue'
@@ -40,7 +42,12 @@ const columns = computed<DataTableColumn[]>(() => [
 ])
 const runsLink = computed(() => ({
   path: '/catalog/pipelines/runs',
-  query: { status: '', dismissed: 'all', distribution: id.value },
+  query: runsQuery({
+    ...defaultFilter(),
+    distributionId: id.value,
+    status: [],
+    hideDismissed: false,
+  }),
 }))
 </script>
 

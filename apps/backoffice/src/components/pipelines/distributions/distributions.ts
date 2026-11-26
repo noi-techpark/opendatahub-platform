@@ -1,5 +1,4 @@
 import type { MessageKey } from '@opendatahub/i18n'
-import type { LocationQuery, LocationQueryRaw } from 'vue-router'
 import type { DistributionSummary, Nature } from '../../../api/types.ts'
 import type {
   Binding,
@@ -47,10 +46,6 @@ export function statusChoices(t: Translate) {
   ]
 }
 
-function text(value: LocationQuery[string] | undefined) {
-  return typeof value === 'string' ? value : ''
-}
-
 export function emptyFilter(): DistributionFilter {
   return {
     q: '',
@@ -64,40 +59,18 @@ export function emptyFilter(): DistributionFilter {
   }
 }
 
-export function filterFromQuery(query: LocationQuery): DistributionFilter {
-  const nature = text(query.nature)
-  const status = text(query.status)
-  return {
-    q: text(query.q),
-    standard: text(query.standard),
-    nature: ['static', 'realtime', 'archive'].includes(nature)
-      ? (nature as Nature)
-      : '',
-    flow: text(query.flow),
-    status: [...runStatuses, 'none'].includes(status as LastStatus)
-      ? (status as LastStatus)
-      : '',
-    pausedOnly: text(query.paused) === '1',
-    withoutFlows: text(query.none) === '1',
-    sort: text(query.sort) === 'next' ? 'next' : 'id',
-  }
-}
-
-export function filterToQuery(filter: DistributionFilter): LocationQueryRaw {
-  return {
-    ...(filter.q ? { q: filter.q } : {}),
-    ...(filter.standard ? { standard: filter.standard } : {}),
-    ...(filter.nature ? { nature: filter.nature } : {}),
-    ...(filter.flow ? { flow: filter.flow } : {}),
-    ...(filter.status ? { status: filter.status } : {}),
-    ...(filter.pausedOnly ? { paused: '1' } : {}),
-    ...(filter.withoutFlows ? { none: '1' } : {}),
-    ...(filter.sort === 'next' ? { sort: 'next' } : {}),
-  }
-}
-
 export function isFiltered(filter: DistributionFilter) {
-  return Object.keys(filterToQuery({ ...filter, sort: 'id' })).length > 0
+  return (
+    Boolean(
+      filter.q ||
+      filter.standard ||
+      filter.nature ||
+      filter.flow ||
+      filter.status,
+    ) ||
+    filter.pausedOnly ||
+    filter.withoutFlows
+  )
 }
 
 export interface DistributionRow {

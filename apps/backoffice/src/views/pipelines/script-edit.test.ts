@@ -171,11 +171,25 @@ describe('role gating', () => {
     expect(hasButton(wrapper, 'Activate revision 3')).toBe(true)
   })
 
+  it('keeps the tab in the address and opens a link on it', async () => {
+    const { wrapper, router } = await open(edit)
+    await showTab(wrapper, 'Revisions')
+    expect(router.currentRoute.value.query).toEqual({ view: 'revisions' })
+    await showTab(wrapper, 'Source')
+    expect(router.currentRoute.value.query).toEqual({})
+    cleanup?.()
+    const linked = await open(`${edit}?view=revisions`)
+    expect(hasButton(linked.wrapper, 'Load in editor')).toBe(true)
+  })
+
   it('refuses a new script to someone who is not an author', async () => {
     const { wrapper, router } = await open('/catalog/pipelines/scripts/new', [
       'pipeline-operator',
     ])
-    expect(router.currentRoute.value.path).toBe('/no-access')
+    expect(router.currentRoute.value.path).toBe(
+      '/catalog/pipelines/scripts/new',
+    )
+    expect(wrapper.text()).toContain('pipeline-author')
     expect(storeFormExists(wrapper)).toBe(false)
   })
 })

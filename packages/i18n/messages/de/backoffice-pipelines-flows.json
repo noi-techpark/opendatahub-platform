@@ -200,11 +200,6 @@
       "openOne": "Bindung {name} öffnen",
       "deleteOne": "Bindung {name} löschen"
     },
-    "list": {
-      "pausedAny": "Pausiert oder nicht",
-      "pausedYes": "Pausiert",
-      "pausedNo": "Nicht pausiert"
-    },
     "form": {
       "newLabel": "Neue Bindung",
       "editLabel": "Bindung bearbeiten",
@@ -246,7 +241,7 @@
       "search": "Bindungen suchen",
       "searchPlaceholder": "Bindungen nach Flow oder Geltungsbereich suchen",
       "scope": "Gilt für",
-      "paused": "Pausiert",
+      "pausedOnly": "Nur pausierte",
       "flows": "Flows",
       "lastRun": "Letzter Lauf",
       "clear": "Filter zurücksetzen",

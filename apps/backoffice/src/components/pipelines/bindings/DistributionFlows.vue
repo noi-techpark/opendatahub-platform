@@ -5,10 +5,8 @@ import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useRoles } from '../../../composables/use-roles.ts'
-import {
-  defaultFilter,
-  filterToQuery,
-} from '../../../composables/engine-filters.ts'
+import { defaultFilter } from '../../../composables/engine-filters.ts'
+import { runsQuery } from '../../../views/pipelines/runs.url.ts'
 import {
   useBindings,
   useDistributionFlows,
@@ -74,7 +72,7 @@ const runs = computed(
 )
 const allRuns = computed(() => ({
   path: '/catalog/pipelines/runs',
-  query: filterToQuery({
+  query: runsQuery({
     ...defaultFilter(),
     distributionId: props.distributionId,
     status: [],

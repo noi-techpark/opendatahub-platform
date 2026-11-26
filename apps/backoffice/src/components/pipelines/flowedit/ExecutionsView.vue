@@ -44,7 +44,7 @@ const list = computed(
 const stepTypes = useStepTypes()
 const scriptList = useScripts()
 
-const chosen = ref('')
+const chosen = defineModel<string>('execution', { default: '' })
 const selected = computed(() => chosen.value || list.value[0]?.id || '')
 const view = useRunView(selected)
 const run = computed(() => view.run.value)

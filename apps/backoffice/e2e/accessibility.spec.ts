@@ -60,7 +60,7 @@ test.describe('accessibility of the catalog pages', () => {
     await scan(page, 'distribution-providers')
   })
 
-  test('the no-access page of a person without a role', async ({ page }) => {
+  test('the no-access screen of a person without a role', async ({ page }) => {
     await openAs(page, 'user', '/catalog/datasets')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await scan(page, 'no-access')

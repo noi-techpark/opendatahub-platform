@@ -1,5 +1,4 @@
 import type { MessageKey } from '@opendatahub/i18n'
-import type { LocationQuery, LocationQueryRaw } from 'vue-router'
 import type { FlowRun, FlowRunStatus, FlowRunTrigger } from './engine-types.ts'
 
 export type SincePreset = 'any' | '1h' | '24h' | '7d'
@@ -54,46 +53,6 @@ export function defaultFilter(): RunListFilter {
     status: ['failed'],
     hideDismissed: true,
     since: 'any',
-  }
-}
-
-function text(value: LocationQuery[string] | undefined) {
-  return typeof value === 'string' ? value : ''
-}
-
-export function filterFromQuery(query: LocationQuery): RunListFilter {
-  if (!('status' in query)) return defaultFilter()
-  const status = text(query.status)
-    .split(',')
-    .filter((value): value is FlowRunStatus =>
-      runStatuses.includes(value as FlowRunStatus),
-    )
-  const since = text(query.since)
-  const trigger = text(query.trigger)
-  return {
-    flow: text(query.flow),
-    distributionId: text(query.distribution),
-    datasetId: text(query.dataset),
-    trigger: runTriggers.includes(trigger as FlowRunTrigger)
-      ? (trigger as FlowRunTrigger)
-      : '',
-    status,
-    hideDismissed: text(query.dismissed) === 'hide',
-    since: sincePresets.some((preset) => preset.value === since)
-      ? (since as SincePreset)
-      : 'any',
-  }
-}
-
-export function filterToQuery(filter: RunListFilter): LocationQueryRaw {
-  return {
-    status: filter.status.join(','),
-    dismissed: filter.hideDismissed ? 'hide' : 'all',
-    ...(filter.flow ? { flow: filter.flow } : {}),
-    ...(filter.distributionId ? { distribution: filter.distributionId } : {}),
-    ...(filter.datasetId ? { dataset: filter.datasetId } : {}),
-    ...(filter.trigger ? { trigger: filter.trigger } : {}),
-    ...(filter.since !== 'any' ? { since: filter.since } : {}),
   }
 }
 

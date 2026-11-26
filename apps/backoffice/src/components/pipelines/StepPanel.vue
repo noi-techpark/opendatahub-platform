@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Panel, Tabs, Tag } from '@odh/design-system'
 import { I18nT, useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type {
   FlowRun,
@@ -42,13 +42,15 @@ const tabs = computed(() => [
   { value: 'io', label: t(`${area}.io`) },
   { value: 'compare', label: t(`${area}.compare`) },
 ])
-const active = ref('logs')
+const active = defineModel<string>('panel', { default: 'logs' })
 const items = computed(() => itemRows(props.stepRuns, props.stepId))
-const chosen = ref<number>()
+const chosen = defineModel<number | undefined>('item')
 // A forEach step opens on the entry that needs a look: the first that failed.
-const item = computed(() =>
-  items.value.length ? (chosen.value ?? defaultItem(items.value)) : undefined,
-)
+const item = computed(() => {
+  if (!items.value.length) return undefined
+  const known = items.value.some((row) => row.item === chosen.value)
+  return known ? chosen.value : defaultItem(items.value)
+})
 const latest = computed(() =>
   stepRunOf(props.stepRuns, props.stepId, item.value),
 )

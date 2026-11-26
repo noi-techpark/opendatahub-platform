@@ -6,35 +6,35 @@ import {
   EmptyState,
   SearchBar,
 } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useRoles } from '../../composables/use-roles.ts'
 import { useBindings, useFlows } from '../../composables/use-engine.ts'
 import { useAllDistributions } from '../../composables/use-engine-distributions.ts'
 import { distributionCount } from '../../components/pipelines/distributions/distributions.ts'
 import ListPage from '../../components/ListPage.vue'
+import UrlOverflow from '../../components/UrlOverflow.vue'
 import PauseBanner from '../../components/pipelines/PauseBanner.vue'
 import FlowListItem from '../../components/pipelines/flows/FlowListItem.vue'
 import AllPipelinesSwitch from '../../components/pipelines/pause/AllPipelinesSwitch.vue'
 import QueryState from '../../components/QueryState.vue'
+import { flowsUrl } from './flows.url.ts'
 
 const { can } = useRoles()
 const { t } = useMessages()
 
-const route = useRoute()
-const router = useRouter()
+const url = useUrlState(flowsUrl, { router: useRouter() })
 const canAuthor = computed(() => can('pipeline-author'))
 const flows = useFlows()
 const bindings = useBindings({})
 const catalog = useAllDistributions(() => ({ standard: '', nature: '' }))
 const message = ref('')
 
-const search = computed(() =>
-  typeof route.query.q === 'string' ? route.query.q : '',
-)
-const pausedOnly = computed(() => route.query.paused === '1')
-const inactiveOnly = computed(() => route.query.inactive === '1')
+const search = computed(() => url.state.value.q)
+const pausedOnly = computed(() => url.state.value.paused)
+const inactiveOnly = computed(() => url.state.value.inactive)
 
 const items = computed(() => {
   const needle = search.value.trim().toLowerCase()
@@ -56,12 +56,6 @@ const inactiveCount = computed(
     (flows.data.value ?? []).filter((flow) => flow.activeRevision === undefined)
       .length,
 )
-
-function setQuery(change: Record<string, string>) {
-  const next = { ...route.query, ...change }
-  for (const key of Object.keys(next)) if (!next[key]) delete next[key]
-  void router.replace({ query: next })
-}
 </script>
 
 <template>
@@ -80,6 +74,7 @@ function setQuery(change: Record<string, string>) {
       </Button>
     </template>
     <PauseBanner manage />
+    <UrlOverflow :overflow="url.overflow.value" />
     <div
       class="flex flex-col gap-3"
       role="search"
@@ -90,12 +85,12 @@ function setQuery(change: Record<string, string>) {
         :placeholder="t('backoffice.pipelines.flows.searchPlaceholder')"
         :input-label="t('backoffice.pipelines.flows.search')"
         :submit-label="t('backoffice.list.search')"
-        @update:query="setQuery({ q: $event })"
+        @update:query="url.set({ q: $event })"
       />
       <div class="flex flex-wrap gap-2">
         <ChoiceChip
           :selected="pausedOnly"
-          @update:selected="setQuery({ paused: $event ? '1' : '' })"
+          @update:selected="url.set({ paused: $event })"
         >
           {{
             t('backoffice.pipelines.flows.pausedOnly', { count: pausedCount })
@@ -103,7 +98,7 @@ function setQuery(change: Record<string, string>) {
         </ChoiceChip>
         <ChoiceChip
           :selected="inactiveOnly"
-          @update:selected="setQuery({ inactive: $event ? '1' : '' })"
+          @update:selected="url.set({ inactive: $event })"
         >
           {{
             t('backoffice.pipelines.flows.inactiveOnly', {

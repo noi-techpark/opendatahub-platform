@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { engine } from '../../composables/use-engine.ts'
 import { server } from '../../../test/mocks/server.ts'
-import { mountApp, settle } from '../../../test/support.ts'
+import { afterDebounce, mountApp, settle } from '../../../test/support.ts'
 import type { Role } from '../../access/roles.ts'
 
 interface Seen {
@@ -418,6 +418,7 @@ describe('filters in the address', () => {
     const { wrapper, router } = await open(path)
     const search = wrapper.find('input[type="search"], input[type="text"]')
     await search.setValue('bike')
+    await afterDebounce()
     await settle(4)
     expect(router.currentRoute.value.query).toEqual({ q: 'bike' })
     await chip(wrapper, 'Paused only').trigger('click')

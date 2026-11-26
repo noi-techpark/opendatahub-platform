@@ -224,6 +224,7 @@ async function openScriptTab(wrapper: VueWrapper) {
 }
 
 async function connectAfter(wrapper: VueWrapper, from: string, to: string) {
+  const reopenCode = wrapper.find('[data-testid="yaml-editor"]').exists()
   wrapper.findComponent(VueFlow).vm.$emit('connect', {
     source: from,
     sourceHandle: 'out',
@@ -237,6 +238,8 @@ async function connectAfter(wrapper: VueWrapper, from: string, to: string) {
     await details.trigger('click')
     await settle(3)
   }
+  // The details and the code are panels of one parameter, so the details closed the code.
+  if (reopenCode) await openCode(wrapper)
 }
 
 async function moveNode(wrapper: VueWrapper, id: string, x: number, y: number) {
@@ -387,6 +390,123 @@ describe('loading', () => {
     const viewer = await open('/catalog/pipelines/flows/content', 12, false)
     expect(viewer.wrapper.find('a[href$="/edit"]').exists()).toBe(false)
     expect(viewer.wrapper.text()).toContain('Only authors change flows')
+  })
+})
+
+describe('the view in the address', () => {
+  it('opens the panel, the step and the tab a link names', async () => {
+    const code = await open(`${edit}?panel=code`, 12, false)
+    expect(code.wrapper.find('[data-testid="yaml-editor"]').exists()).toBe(true)
+    code.cleanup()
+    const node = await open(`${edit}?sel=step:fetch&panel=node`, 12, false)
+    expect(node.wrapper.find('[data-testid="node-details"]').exists()).toBe(
+      true,
+    )
+    expect(nameOfStep(node.wrapper)).toBe('Download all pages')
+    node.cleanup()
+    const runs = await open(`${edit}?view=executions`, 12, false)
+    expect(runs.wrapper.find('[data-testid="executions"]').exists()).toBe(true)
+  })
+
+  it('writes the panel and the selected step, and Back closes the panel', async () => {
+    const { wrapper, router } = await open(edit, 12, false)
+    await selectStep(wrapper, 'fetch')
+    expect(router.currentRoute.value.query).toEqual({
+      sel: 'step:fetch',
+      panel: 'node',
+    })
+    await wrapper.find('[data-testid="ndv-close"]').trigger('click')
+    await settle(4)
+    expect(router.currentRoute.value.query).toEqual({ sel: 'step:fetch' })
+    await openCode(wrapper)
+    expect(router.currentRoute.value.query.panel).toBe('code')
+    router.go(-1)
+    await settle(6)
+    expect(wrapper.find('[data-testid="yaml-editor"]').exists()).toBe(false)
+  })
+
+  it('keeps the step a link names when a run loads, and shows the failed one otherwise', async () => {
+    const failedWrite = '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07'
+    const other = '0193a4d0-0000-7000-8000-000000000002'
+    const { router } = await open(
+      `${edit}?run=${failedWrite}&sel=step:fetch`,
+      16,
+      false,
+    )
+    expect(router.currentRoute.value.query).toEqual({
+      run: failedWrite,
+      sel: 'step:fetch',
+    })
+    await router.push({ query: { run: other, sel: 'step:geometry' } })
+    await settle(12)
+    await router.push({ query: { run: failedWrite, sel: 'step:fetch' } })
+    await settle(12)
+    router.go(-1)
+    await settle(12)
+    expect(router.currentRoute.value.query).toEqual({
+      run: other,
+      sel: 'step:geometry',
+    })
+    router.go(1)
+    await settle(12)
+    expect(router.currentRoute.value.query).toEqual({
+      run: failedWrite,
+      sel: 'step:fetch',
+    })
+    await router.push({ query: { run: failedWrite } })
+    await settle(12)
+    expect(router.currentRoute.value.query).toEqual({ run: failedWrite })
+  })
+
+  it('highlights the step of the run a link names, until the canvas is deselected', async () => {
+    const failedWrite = '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07'
+    const { wrapper, router } = await open(
+      `${edit}?run=${failedWrite}`,
+      16,
+      false,
+    )
+    const node = () =>
+      wrapper
+        .find('[data-testid="pane-canvas"] .vue-flow__node[data-id="write"]')
+        .find('.flow-node')
+    expect(node().classes()).toContain('is-selected')
+    expect(router.currentRoute.value.query).toEqual({ run: failedWrite })
+    wrapper
+      .findComponent(VueFlow)
+      .vm.$emit('paneClick', new MouseEvent('click'))
+    await settle(6)
+    expect(node().classes()).not.toContain('is-selected')
+    expect(router.currentRoute.value.query).toEqual({ run: failedWrite })
+  })
+
+  it('has no revisions panel on a flow that is not stored yet', async () => {
+    const { wrapper } = await open(
+      '/catalog/pipelines/flows/new?panel=revisions',
+      12,
+      false,
+    )
+    expect(wrapper.find('[data-testid="modal-panel"]').exists()).toBe(false)
+    expect(requestsTo('GET', /\/revisions/)).toHaveLength(0)
+  })
+
+  it('keeps the changes and the problems out of the address', async () => {
+    const { wrapper, router } = await open(edit, 12, false)
+    await chooseFromMenu(wrapper, 'problems')
+    expect(panelOf(wrapper).text()).toContain('Problems')
+    expect(router.currentRoute.value.query).toEqual({})
+    const linked = await open(`${edit}?panel=changes`, 12, false)
+    expect(linked.wrapper.find('[data-testid="modal-panel"]').exists()).toBe(
+      false,
+    )
+  })
+
+  it('keeps the forms that ask out of the address', async () => {
+    const { wrapper, router } = await open(edit, 12, false)
+    await chooseFromMenu(wrapper, 'settings')
+    expect(panelOf(wrapper).text()).toContain('Flow settings')
+    expect(router.currentRoute.value.query).toEqual({})
+    const linked = await open(`${edit}?panel=settings`, 12, false)
+    expect(linked.wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
 })
 
@@ -1236,7 +1356,7 @@ describe('role gating', () => {
       12,
       false,
     )
-    expect(router.currentRoute.value.path).toBe('/no-access')
+    expect(router.currentRoute.value.path).toBe('/catalog/pipelines/flows/new')
     expect(wrapper.text()).toContain('pipeline-author')
     expect(wrapper.find('[data-testid="save-button"]').exists()).toBe(false)
   })
@@ -1769,12 +1889,12 @@ describe('the node details', () => {
       'Map steps.fetch.outputs.records to features',
     ).trigger('click')
     await settle(3)
+    expect(wrapper.find('[data-testid="ndv-message"]').text()).toBe(
+      'Mapped steps.fetch.outputs.records to features.',
+    )
     await openCode(wrapper)
     expect(yamlText(wrapper)).toMatch(
       /features: "?\$\{steps\.fetch\.outputs\.records\}"?/,
-    )
-    expect(wrapper.find('[data-testid="ndv-message"]').text()).toBe(
-      'Mapped steps.fetch.outputs.records to features.',
     )
   })
 

@@ -200,11 +200,6 @@
       "openOne": "Apri l'associazione {name}",
       "deleteOne": "Elimina l'associazione {name}"
     },
-    "list": {
-      "pausedAny": "In pausa o no",
-      "pausedYes": "In pausa",
-      "pausedNo": "Non in pausa"
-    },
     "form": {
       "newLabel": "Nuova associazione",
       "editLabel": "Modifica associazione",
@@ -246,7 +241,7 @@
       "search": "Cerca associazioni",
       "searchPlaceholder": "Cerca associazioni per flusso o per ciò a cui si applicano",
       "scope": "Si applica a",
-      "paused": "In pausa",
+      "pausedOnly": "Solo in pausa",
       "flows": "Flussi",
       "lastRun": "Ultima esecuzione",
       "clear": "Azzera i filtri",

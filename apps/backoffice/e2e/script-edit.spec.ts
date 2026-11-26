@@ -231,8 +231,11 @@ test.describe('the script editor', () => {
     ).toBeVisible()
   })
 
-  test('sends an operator away from the new script page', async ({ page }) => {
+  test('shows an operator who opens the new script page no-access, at the same URL', async ({
+    page,
+  }) => {
     await openAs(page, 'pipeline-operator', '/catalog/pipelines/scripts/new')
-    await expect(page).toHaveURL(/\/no-access/)
+    await expect(page).toHaveURL(/\/catalog\/pipelines\/scripts\/new$/)
+    await expect(page.getByText('It needs pipeline-author')).toBeVisible()
   })
 })

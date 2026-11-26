@@ -169,11 +169,12 @@ test.describe('the binding editor', () => {
     ).toHaveCount(0)
   })
 
-  test('sends a viewer who opens the new binding page away from it', async ({
+  test('shows a viewer who opens the new binding page no-access, at the same URL', async ({
     page,
   }) => {
     await openAs(page, 'pipeline-viewer', '/catalog/pipelines/bindings/new')
-    await expect(page).toHaveURL(/\/no-access\?role=pipeline-author/)
+    await expect(page).toHaveURL(/\/catalog\/pipelines\/bindings\/new$/)
+    await expect(page.getByText('It needs pipeline-author')).toBeVisible()
   })
 })
 

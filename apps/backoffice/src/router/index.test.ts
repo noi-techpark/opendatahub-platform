@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mountApp, settle } from '../../test/support.ts'
-import { isNavigating } from './index.ts'
+import { createState } from '@opendatahub/auth'
+import { createMemoryHistory } from 'vue-router'
+import { mountApp, settle, stubs } from '../../test/support.ts'
+import { denialOf } from './denial.ts'
+import { createAppRouter, isNavigating } from './index.ts'
 
 let cleanup: (() => void) | undefined
 const reload = vi.fn()
@@ -65,9 +68,9 @@ describe('the backoffice router', () => {
     ])
   })
 
-  it('sends a person without any catalog role to the no-access page', async () => {
-    const { wrapper, router } = await open('/catalog/datasets', [])
-    expect(router.currentRoute.value.path).toBe('/no-access')
+  it('shows no-access in place to a person without any catalog role', async () => {
+    const { wrapper, router } = await open('/catalog/datasets?q=park', [])
+    expect(router.currentRoute.value.fullPath).toBe('/catalog/datasets?q=park')
     expect(wrapper.find('h1').text()).toBe('You have no role in the catalog')
     expect(navLinks(wrapper)).toEqual([])
     expect(wrapper.find('a[href="https://console.example"]').exists()).toBe(
@@ -75,22 +78,109 @@ describe('the backoffice router', () => {
     )
   })
 
-  it('names the missing role and what the person holds', async () => {
-    const { wrapper, router } = await open('/catalog/datasets', [
+  it('names the missing role and what the person holds, at the URL asked for', async () => {
+    const { wrapper, router } = await open('/catalog/datasets?q=park#top', [
       'pipeline-operator',
     ])
-    expect(router.currentRoute.value.path).toBe('/no-access')
-    expect(router.currentRoute.value.query).toMatchObject({
-      role: 'catalog-editor',
-    })
+    expect(router.currentRoute.value.fullPath).toBe(
+      '/catalog/datasets?q=park#top',
+    )
+    expect(wrapper.find('h1').text()).toBe(
+      'This page needs a role you do not hold',
+    )
     expect(wrapper.text()).toContain('It needs catalog-editor')
     expect(wrapper.text()).toContain('pipeline-operator')
+    expect(document.title).toBe('No access · Open Data Hub Backoffice')
+  })
+
+  it('leaves the query as it was and has no no-access route', async () => {
+    const { router } = await open('/catalog/pipelines/runs?flow=probe', [
+      'catalog-editor',
+    ])
+    expect(router.currentRoute.value.query).toEqual({ flow: 'probe' })
+    expect(
+      router.getRoutes().some((route) => route.path === '/no-access'),
+    ).toBe(false)
+    expect(router.resolve('/no-access').matched.at(-1)?.path).toBe(
+      '/:path(.*)*',
+    )
+  })
+
+  it('drops the no-access screen on the next page the person may open', async () => {
+    const { wrapper, router } = await open('/catalog/pipelines/runs', [
+      'catalog-editor',
+    ])
+    expect(wrapper.find('h1').text()).toBe(
+      'This page needs a role you do not hold',
+    )
+    await router.push('/catalog/datasets')
+    await settle(4)
+    expect(wrapper.find('h1').text()).toContain('Datasets')
   })
 
   it('says so when the access cannot be read, instead of claiming there is none', async () => {
-    const { wrapper, router } = await open('/catalog/datasets', undefined, true)
-    expect(router.currentRoute.value.path).toBe('/no-access')
+    const { wrapper, router } = await open(
+      '/catalog/datasets?q=park',
+      undefined,
+      true,
+    )
+    expect(router.currentRoute.value.fullPath).toBe('/catalog/datasets?q=park')
     expect(wrapper.find('h1').text()).toBe('Your access could not be checked')
+  })
+
+  it('shows no-access at the landing URL itself when no section is open to the person', async () => {
+    const { wrapper, router } = await open('/catalog', [])
+    expect(router.currentRoute.value.path).toBe('/catalog')
+    expect(wrapper.find('h1').text()).toBe('You have no role in the catalog')
+  })
+
+  it('writes the query the way a link reads, without scrolling to the top', async () => {
+    const { router } = await open('/catalog/pipelines/bindings')
+    await router.push({ query: { flow: ['a', 'b'], status: 'failed,running' } })
+    expect(router.resolve(router.currentRoute.value).fullPath).toBe(
+      '/catalog/pipelines/bindings?flow=a&flow=b&status=failed,running',
+    )
+  })
+
+  it('publishes the denial of the navigation that ended, not of one replaced while it waited', async () => {
+    const { session } = stubs({ roles: ['catalog-editor'] })
+    let release: () => void = () => undefined
+    const held = [
+      {
+        clientId: 'opendatahub-catalog',
+        label: 'Catalog',
+        roles: [{ name: 'catalog-editor', inherited: false }],
+      },
+    ]
+    const status = createState<'idle' | 'ready'>('idle')
+    const slow = {
+      status,
+      data: { get: () => held },
+      load: () =>
+        new Promise<void>((resolve) => {
+          release = () => {
+            status.set('ready')
+            resolve()
+          }
+        }),
+    }
+    const router = createAppRouter(
+      session,
+      { access: slow } as never,
+      createMemoryHistory(),
+    )
+    const denied = router.push('/catalog/pipelines/runs').catch(() => undefined)
+    const allowed = router.push('/catalog/datasets')
+    await settle(2)
+    release()
+    await Promise.all([denied, allowed])
+    expect(router.currentRoute.value.path).toBe('/catalog/datasets')
+    expect(denialOf(router).value).toBeNull()
+    await router.push('/catalog/pipelines/runs')
+    expect(denialOf(router).value).toEqual({
+      reason: 'role',
+      role: 'pipeline-viewer',
+    })
   })
 
   it('shows the not-found page for an unknown path without asking for roles', async () => {

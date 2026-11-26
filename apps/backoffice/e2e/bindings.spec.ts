@@ -104,8 +104,8 @@ test.describe('the bindings tab', () => {
         page.getByText(/probe · Every distribution is paused since/),
       ).toBeVisible()
 
-      await pick(page.getByLabel('Paused', { exact: true }), 'yes')
-      await expect(page).toHaveURL(/paused=yes/)
+      await page.getByRole('button', { name: 'Paused only' }).click()
+      await expect(page).toHaveURL(/paused=1/)
       await checkboxLabel(page, 'Select all bindings on this page').click()
       await page.getByRole('button', { name: 'Resume selected' }).click()
       await page

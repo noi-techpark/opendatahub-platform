@@ -210,7 +210,7 @@ const trail = computed(() => [
       <div>
         <Button
           size="sm"
-          :href="`/catalog/distributions/new?datasetId=${encodeURIComponent(id)}`"
+          :href="`/catalog/distributions/new?dataset=${encodeURIComponent(id)}`"
         >
           {{ t(`${area}.addDistribution`) }}
         </Button>

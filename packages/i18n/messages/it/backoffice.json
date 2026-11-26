@@ -21,6 +21,7 @@
     },
     "console": "Vai alla console"
   },
+  "urlOverflow": "Questa vista è troppo dettagliata per essere condivisa come link. Togli un filtro per ottenere un link che la riapra.",
   "queryState": {
     "failed": "Impossibile caricare i dati"
   },

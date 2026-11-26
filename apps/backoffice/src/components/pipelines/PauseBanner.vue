@@ -102,7 +102,7 @@ async function confirm() {
           v-if="group.flow"
           :to="{
             path: '/catalog/pipelines/bindings',
-            query: { flow: group.flow, paused: 'yes' },
+            query: { flow: group.flow, paused: '1' },
           }"
           class="text-body-sm font-semibold underline"
         >

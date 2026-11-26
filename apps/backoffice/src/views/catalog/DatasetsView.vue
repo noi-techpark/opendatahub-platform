@@ -7,21 +7,28 @@ import {
   Tag,
   type DataTableColumn,
 } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { standardKeys, natureKeys, natureTones } from '../../catalog/labels.ts'
 import { localized } from '../../catalog/text.ts'
 import LoadMore from '../../components/LoadMore.vue'
 import ListPage from '../../components/ListPage.vue'
+import UrlOverflow from '../../components/UrlOverflow.vue'
 import QueryState from '../../components/QueryState.vue'
 import { useAdminDatasets } from '../../composables/use-admin.ts'
+import { datasetsUrl } from './datasets.url.ts'
 
 const { t } = useMessages()
 const { current } = useLocale()
 
-const text = ref('')
-const q = ref('')
+const url = useUrlState(datasetsUrl, { router: useRouter() })
+const q = computed(() => url.state.value.q)
+const text = ref(q.value)
+watch(q, (applied) => {
+  text.value = applied
+})
 const datasets = useAdminDatasets(q)
 const items = computed(
   () => datasets.data.value?.pages.flatMap((page) => page.items) ?? [],
@@ -61,13 +68,14 @@ const rows = computed(() =>
         {{ t('backoffice.catalog.datasets.new') }}
       </Button>
     </template>
+    <UrlOverflow :overflow="url.overflow.value" />
     <div role="search" :aria-label="t('backoffice.catalog.datasets.filter')">
       <SearchBar
         v-model:query="text"
         :placeholder="t('backoffice.catalog.datasets.searchPlaceholder')"
         :input-label="t('backoffice.catalog.datasets.searchLabel')"
         :submit-label="t('backoffice.list.search')"
-        @submit="q = text.trim()"
+        @submit="url.set({ q: text })"
       />
     </div>
     <QueryState

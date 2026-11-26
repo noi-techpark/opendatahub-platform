@@ -78,6 +78,63 @@ describe('the catalog lists', () => {
   })
 })
 
+describe('the catalog lists in the address', () => {
+  function datasetsAsked(asked: (string | null)[]) {
+    server.use(
+      http.get('*/v1/datasets', ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('q'))
+        return HttpResponse.json({
+          items: [],
+          total: 0,
+          totalPages: 0,
+          pagenumber: 1,
+          pagesize: 50,
+        })
+      }),
+    )
+  }
+
+  it('searches the datasets by the text of the link, and writes a submitted search', async () => {
+    const asked: (string | null)[] = []
+    datasetsAsked(asked)
+    const { wrapper, router } = await open('/catalog/datasets?q=bike')
+    expect(asked).toEqual(['bike'])
+    expect(wrapper.find('input[type="text"]').element).toHaveProperty(
+      'value',
+      'bike',
+    )
+    await wrapper.find('input[type="text"]').setValue('park')
+    await wrapper.find('form[role="search"]').trigger('submit')
+    await settle(6)
+    expect(router.currentRoute.value.query).toEqual({ q: 'park' })
+    expect(asked.at(-1)).toBe('park')
+    router.go(-1)
+    await settle(6)
+    expect(router.currentRoute.value.query).toEqual({ q: 'bike' })
+    expect(wrapper.find('input[type="text"]').element).toHaveProperty(
+      'value',
+      'bike',
+    )
+  })
+
+  it('filters the distributions by the dataset of the link', async () => {
+    const { wrapper, router } = await open(
+      '/catalog/distributions?dataset=bike-sharing',
+    )
+    const input = wrapper.find('input.font-mono')
+    expect(input.element).toHaveProperty('value', 'bike-sharing')
+    expect(
+      wrapper
+        .find('a[href="/catalog/distributions/new?dataset=bike-sharing"]')
+        .exists(),
+    ).toBe(true)
+    await input.setValue('')
+    await wrapper.find('form').trigger('submit')
+    await settle(6)
+    expect(router.currentRoute.value.query).toEqual({})
+  })
+})
+
 describe('dataset editing', () => {
   it('lists the datasets with a link to each', async () => {
     const { wrapper } = await open('/catalog/datasets')
@@ -219,7 +276,7 @@ describe('distribution editing', () => {
 
   it('prefills a new distribution with its dataset', async () => {
     const { wrapper } = await open(
-      '/catalog/distributions/new?datasetId=bike-sharing',
+      '/catalog/distributions/new?dataset=bike-sharing',
     )
     expect((field(wrapper, 'Dataset').element as HTMLInputElement).value).toBe(
       'bike-sharing',

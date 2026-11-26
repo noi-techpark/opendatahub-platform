@@ -9,6 +9,7 @@ import {
   Toggle,
   type ActionMenuItem,
 } from '@odh/design-system'
+import { useUrlState } from '@odh/design-system/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
@@ -65,19 +66,24 @@ import FlowPauseSwitch from '../../components/pipelines/pause/FlowPauseSwitch.vu
 import DiffPane from '../../components/pipelines/script/DiffPane.vue'
 import TestRunPanel from '../../components/pipelines/testrun/TestRunPanel.vue'
 import QueryState from '../../components/QueryState.vue'
+import {
+  flowEditUrl,
+  nodeSelection,
+  selectedNode,
+  type FlowEditPanel,
+} from './flow-edit.url.ts'
 
 const { can } = useRoles()
 const { t } = useMessages()
 
 type Modal =
   | ''
+  | Exclude<FlowEditPanel, 'node'>
   | 'settings'
-  | 'code'
-  | 'revisions'
+  | 'test'
   | 'changes'
   | 'problems'
-  | 'trigger'
-  | 'test'
+const localModals: Modal[] = ['settings', 'test', 'changes', 'problems']
 
 const tabs = computed(() => [
   { id: 'editor', label: t('backoffice.pipelines.flowEditor.tabs.editor') },
@@ -227,10 +233,41 @@ const loadError = computed(
 )
 const locked = computed(() => !canAuthor.value || editor.broken.value)
 
-const selected = ref('')
-const view = ref<'editor' | 'executions'>('editor')
-const modal = ref<Modal>('')
-const ndvStep = ref('')
+const url = useUrlState(flowEditUrl, { router })
+const runStepCleared = ref(false)
+const selected = computed(() => selectedNode(url.state.value) || runStep.value)
+const view = computed({
+  get: () =>
+    creating.value && url.state.value.view === 'executions'
+      ? 'editor'
+      : url.state.value.view,
+  set: (value) => url.set({ view: value }),
+})
+const execution = url.model('execution')
+const localModal = ref<Modal>('')
+const modal = computed<Modal>({
+  get() {
+    const panel = url.state.value.panel
+    // A flow that is not stored yet has no revisions.
+    const shown = panel === 'revisions' && creating.value ? undefined : panel
+    return localModal.value || (shown && shown !== 'node' ? shown : '')
+  },
+  set(next) {
+    localModal.value = localModals.includes(next) ? next : ''
+    if (next && !localModals.includes(next)) {
+      url.set({ panel: next as FlowEditPanel })
+    } else if (url.state.value.panel && url.state.value.panel !== 'node') {
+      url.set({ panel: undefined })
+    }
+  },
+})
+const ndvStep = computed({
+  get: () => (url.state.value.panel === 'node' ? selected.value : ''),
+  set(id) {
+    if (id) url.set({ sel: nodeSelection(id), panel: 'node' })
+    else if (url.state.value.panel === 'node') url.set({ panel: undefined })
+  },
+})
 const yaml = ref<InstanceType<typeof YamlPane>>()
 const canvas = ref<InstanceType<typeof FlowCanvas>>()
 const saveDialog = ref<InstanceType<typeof SaveDialog>>()
@@ -272,17 +309,21 @@ onBeforeUnmount(() => {
 })
 
 function select(id: string) {
-  selected.value = id
+  if (!id) runStepCleared.value = true
+  url.set({ sel: nodeSelection(id) })
 }
 
 // A double click or Enter: a step opens the node details, the trigger its bindings.
 function openNode(id: string) {
-  selected.value = id
   if (id === TRIGGER_ID) {
-    modal.value = 'trigger'
+    url.set({ sel: nodeSelection(id), panel: 'trigger' })
     return
   }
-  if (editor.shown.value.graph.has(id)) ndvStep.value = id
+  if (editor.shown.value.graph.has(id)) {
+    url.set({ sel: nodeSelection(id), panel: 'node' })
+    return
+  }
+  select(id)
 }
 
 function openModal(next: Modal) {
@@ -340,9 +381,12 @@ function download() {
 
 async function pick(problem: MappedProblem) {
   if (problem.line === null) {
-    modal.value = ''
-    if (problem.stepId && editor.shown.value.graph.has(problem.stepId))
+    if (problem.stepId && editor.shown.value.graph.has(problem.stepId)) {
+      localModal.value = ''
       openNode(problem.stepId)
+    } else {
+      modal.value = ''
+    }
     return
   }
   modal.value = 'code'
@@ -354,13 +398,18 @@ async function pick(problem: MappedProblem) {
 watch(
   () => editor.shown.value,
   (shown) => {
-    if (ndvStep.value && !shown.graph.has(ndvStep.value)) ndvStep.value = ''
     if (
       selected.value &&
       selected.value !== TRIGGER_ID &&
       !shown.graph.has(selected.value)
     )
-      selected.value = ''
+      url.set(
+        {
+          sel: undefined,
+          ...(url.state.value.panel === 'node' ? { panel: undefined } : {}),
+        },
+        { history: 'replace' },
+      )
   },
 )
 
@@ -524,22 +573,28 @@ function toggleActive() {
     void askToActivate(shownRevision.value)
 }
 
-const overlayRun = ref(
-  typeof route.query.run === 'string' ? route.query.run : '',
-)
+const overlayRun = url.model('run')
 const runView = useRunView(overlayRun)
 const stream = runView.stream
 const run = runView.run
 const statuses = runView.statuses
 
-// A run put on the canvas highlights the step that needs a look: the first that failed.
+// A run put on the canvas highlights the step that needs a look: the first that failed. It is
+// shown, not written, so the step a link names stays selected, and a deselect on the canvas
+// clears it until another run arrives.
+const runStep = computed(() => {
+  const value = run.value
+  const step = value && !runStepCleared.value ? defaultStep(value) : ''
+  return step &&
+    editor.shown.value.graph.has(step) &&
+    url.state.value.panel !== 'node'
+    ? step
+    : ''
+})
 watch(
   () => run.value?.id,
   () => {
-    const value = run.value
-    if (!value) return
-    const step = defaultStep(value)
-    if (step && editor.shown.value.graph.has(step)) selected.value = step
+    runStepCleared.value = false
   },
 )
 
@@ -548,13 +603,16 @@ function showRun(id: string) {
 }
 
 function testStarted(started: { id: string }) {
-  overlayRun.value = started.id
-  modal.value = ''
+  const panel = url.state.value.panel
+  localModal.value = ''
+  url.set({
+    run: started.id,
+    ...(panel && panel !== 'node' ? { panel: undefined } : {}),
+  })
 }
 
 function debugRun(id: string) {
-  overlayRun.value = id
-  view.value = 'editor'
+  url.set({ run: id, view: 'editor' })
 }
 
 function leaving(event: BeforeUnloadEvent) {
@@ -914,7 +972,11 @@ onBeforeRouteLeave(() => {
           aria-labelledby="flow-view-tab-executions"
           class="flex min-h-0 flex-1"
         >
-          <ExecutionsView :flow="name" @debug="debugRun" />
+          <ExecutionsView
+            v-model:execution="execution"
+            :flow="name"
+            @debug="debugRun"
+          />
         </div>
 
         <NodeDetails
