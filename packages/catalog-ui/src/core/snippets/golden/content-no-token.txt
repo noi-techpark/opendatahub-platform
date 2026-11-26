@@ -1,0 +1,264 @@
+=== try / curl ===
+save as: sample-dataset-sample-distribution-try.sh
+install: jq
+run: bash sample-dataset-sample-distribution-try.sh
+
+curl -g -sS --fail-with-body 'https://content.example.test/v1/Event?pagenumber=1&pagesize=10' | jq '.Items[]'
+
+=== try / python ===
+save as: try_it.py
+run: python3 try_it.py
+
+import json
+import urllib.request
+
+with urllib.request.urlopen("https://content.example.test/v1/Event?pagenumber=1&pagesize=10") as response:
+    page = json.load(response)
+print(json.dumps(page["Items"], indent=2, ensure_ascii=False))
+
+=== try / javascript ===
+save as: try-it.mjs
+run: node try-it.mjs
+
+const res = await fetch("https://content.example.test/v1/Event?pagenumber=1&pagesize=10");
+if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+console.log(JSON.stringify((await res.json()).Items, null, 2));
+
+=== try / go ===
+save as: main.go
+run: go run main.go
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+)
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	res, err := get("https://content.example.test/v1/Event?pagenumber=1&pagesize=10")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer res.Body.Close()
+
+	var page map[string]json.RawMessage
+	if err := json.NewDecoder(res.Body).Decode(&page); err != nil {
+		log.Fatal(err)
+	}
+	shown, err := json.MarshalIndent(page["Items"], "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(shown))
+}
+
+=== try / java ===
+save as: TryIt.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" TryIt.java
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class TryIt {
+    static final String URL = "https://content.example.test/v1/Event?pagenumber=1&pagesize=10";
+
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        return builder.build();
+    }
+
+    public static void main(String[] args) throws Exception {
+        var response = CLIENT.send(request(URL), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() / 100 != 2) {
+                throw new IOException(URL + ": HTTP " + response.statusCode());
+            }
+            var json = new ObjectMapper();
+            var shown = json.readTree(body).get("Items");
+            System.out.println(json.writerWithDefaultPrettyPrinter().writeValueAsString(shown));
+        }
+    }
+}
+
+=== all / curl ===
+save as: sample-dataset-sample-distribution.sh
+install: jq
+run: bash sample-dataset-sample-distribution.sh > sample-dataset-sample-distribution.ndjson
+
+set -e
+url='https://content.example.test/v1/Event?pagenumber=1&pagesize=100'
+while [ -n "$url" ]; do
+  page=$(curl -g -sS --fail-with-body "$url") || { echo "$page" >&2; exit 1; }
+  jq -c '.Items[]' <<<"$page"
+  url=$(jq -r '.NextPage // empty' <<<"$page")
+done
+
+=== all / python ===
+save as: get_data.py
+run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+
+import json
+import urllib.request
+
+
+
+def get(url):
+    with urllib.request.urlopen(url) as response:
+        return json.load(response)
+
+
+url = "https://content.example.test/v1/Event?pagenumber=1&pagesize=100"
+while url:
+    page = get(url)
+    for item in page["Items"]:
+        print(json.dumps(item, ensure_ascii=False))
+    url = page["NextPage"]
+
+=== all / javascript ===
+save as: get-data.mjs
+run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+
+
+let url = "https://content.example.test/v1/Event?pagenumber=1&pagesize=100";
+while (url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}`);
+  const page = await res.json();
+  for (const item of page.Items) console.log(JSON.stringify(item));
+  url = page.NextPage;
+}
+
+=== all / go ===
+save as: main.go
+run: go run main.go > sample-dataset-sample-distribution.ndjson
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+)
+
+type page struct {
+	Items    []json.RawMessage `json:"Items"`
+	NextPage string            `json:"NextPage"`
+}
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	address := "https://content.example.test/v1/Event?pagenumber=1&pagesize=100"
+	for address != "" {
+		res, err := get(address)
+		if err != nil {
+			log.Fatal(err)
+		}
+		var p page
+		err = json.NewDecoder(res.Body).Decode(&p)
+		res.Body.Close()
+		if err != nil {
+			log.Fatal(err)
+		}
+		for _, item := range p.Items {
+			var line bytes.Buffer
+			if err := json.Compact(&line, item); err != nil {
+				log.Fatal(err)
+			}
+			fmt.Println(line.String())
+		}
+		address = p.NextPage
+	}
+}
+
+=== all / java ===
+save as: GetData.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" GetData.java
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GetData {
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        return builder.build();
+    }
+
+    static final ObjectMapper JSON = new ObjectMapper();
+
+    static JsonNode get(String url) throws Exception {
+        var response = CLIENT.send(request(url), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new IOException(url + ": HTTP " + response.statusCode());
+            }
+            return JSON.readTree(body);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        String url = "https://content.example.test/v1/Event?pagenumber=1&pagesize=100";
+        while (url != null) {
+            var page = get(url);
+            for (JsonNode item : page.get("Items")) {
+                System.out.println(item);
+            }
+            var next = page.get("NextPage");
+            url = next == null || next.isNull() ? null : next.asText();
+        }
+    }
+}

@@ -64,7 +64,8 @@
     "templateNeeds": "Fügen Sie {placeholder} ein oder lassen Sie das Feld leer.",
     "templateNeedsEither": "Fügen Sie {first} oder {second} ein oder lassen Sie das Feld leer.",
     "templatePlaceholders": "Nur {placeholders} sind Platzhalter.",
-    "templateUrl": "Die Vorlage muss eine http- oder https-URL sein."
+    "templateUrl": "Die Vorlage muss eine http- oder https-URL sein.",
+    "positiveInteger": "Geben Sie eine ganze Zahl ab 1 ein."
   },
   "datasets": {
     "title": "Datensätze",
@@ -197,18 +198,30 @@
     "sections": {
       "identity": "Identität",
       "texts": "Texte",
-      "endpoint": "Endpunkt"
+      "endpoint": "Endpunkt",
+      "access": "Zugang"
     },
     "fields": {
       "id": "ID",
       "endpointURL": "Endpunkt-URL",
       "endpointDescription": "Endpunktbeschreibung",
-      "servesDatasets": "Stellt Datensätze bereit"
+      "servesDatasets": "Stellt Datensätze bereit",
+      "authentication": "Authentifizierung",
+      "documentation": "URL der Dokumentation",
+      "maxPageSize": "Größte Seitengröße"
     },
     "hints": {
       "endpointURL": "Stamm-URL der API.",
       "endpointDescription": "URL des OpenAPI-Dokuments der API.",
-      "servesDatasets": "Datensatz-IDs, eine pro Zeile."
+      "servesDatasets": "Datensatz-IDs, eine pro Zeile.",
+      "access": "Was ein Client wissen muss, bevor er die API aufruft. Der Reiter API & Download einer Distribution liest diese Angaben.",
+      "authentication": "Ob die API ein Token von Open Data Hub annimmt. Eine Distribution mit geschlossenem Anbieter braucht für ihre geschlossenen Datensätze eines, was auch immer hier steht.",
+      "documentation": "Eine Seite für Menschen über die API, getrennt vom OpenAPI-Dokument.",
+      "maxPageSize": "Die größte Zahl an Datensätzen, die eine Anfrage verlangen darf; der erzeugte Code fragt nie mehr ab. Setzen Sie sie, wenn die API ihre Seiten begrenzt: Ohne sie enden die erzeugten Schleifen früh auf einer begrenzten, kurzen Seite und liefern zu wenig. Leer lassen, wenn die API keine Grenze setzt."
+    },
+    "authentication": {
+      "none": "Keine: Die API nimmt kein Token an",
+      "optional": "Optional: offene Daten ohne Token, mehr mit Token"
     }
   },
   "tools": {

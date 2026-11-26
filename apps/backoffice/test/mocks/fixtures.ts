@@ -699,6 +699,7 @@ const datasetSeeds: DatasetSeed[] = [
 export const dataServiceFixtures: DataService[] = [
   {
     ...catalogExamples.getDataService,
+    maxPageSize: 200,
     servesDatasets: [
       'parking-stations',
       'parking-sensors',
@@ -720,6 +721,9 @@ export const dataServiceFixtures: DataService[] = [
     endpointURL: 'https://tourism.api.opendatahub.com/v1',
     endpointDescription:
       'https://tourism.api.opendatahub.com/swagger/v1/swagger.json',
+    authentication: 'optional',
+    documentation:
+      'https://docs.opendatahub.com/use-data/content-api/reference',
     servesDatasets: ['activities-and-pois', 'museums'],
   },
   {
@@ -727,6 +731,7 @@ export const dataServiceFixtures: DataService[] = [
     detail: { en: { title: 'STA journey planner (EFA)' } },
     hasLanguage: ['en'],
     endpointURL: 'https://efa.sta.bz.it/apb',
+    authentication: 'none',
     servesDatasets: ['sta-public-transport'],
   },
 ]

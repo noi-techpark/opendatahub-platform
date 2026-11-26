@@ -364,6 +364,7 @@
     "tabsLabel": "Distribution sections",
     "tabs": {
       "overview": "Overview",
+      "getData": "API & download",
       "schema": "Schema",
       "sample": "Sample",
       "map": "Map"
@@ -523,6 +524,129 @@
       "none": "No timeseries matches “{query}”.",
       "showAll": "Show all {count}",
       "showLess": "Show less"
+    },
+    "getData": {
+      "title": "Get this data in your code",
+      "token": {
+        "none": "No token needed",
+        "optional": "Token optional",
+        "required": "Token needed for closed records"
+      },
+      "notice": {
+        "requiredTitle": "This distribution has closed data",
+        "optionalTitle": "A token gives you greater quotas",
+        "requiredOne": "{providers} restricts some of what this address returns. Without a token the API returns the open part only, so this code asks for one.",
+        "requiredMany": "{providers} restrict some of what this address returns. Without a token the API returns the open part only, so this code asks for one.",
+        "optional": "Without a token the code uses the anonymous quota. Register and create a token to get greater quotas and the access granted to you; the code sends it only when {env} is set, as `Authorization: Bearer …`.",
+        "stepsLabel": "How to get a token",
+        "stepCreate": "Sign in or register, then open Credentials & tokens in the console and choose Create token.",
+        "stepPick": "Name it, pick the access it needs and an expiry, then copy the value: it is shown once.",
+        "stepExport": "Run `export {env}=odh_pat_…` where the code runs.",
+        "createToken": "Create a token",
+        "requestAccess": "Request access",
+        "requestAccessFor": "Request access: {provider}",
+        "none": "The code here needs no token. A token still gives you greater quotas and the access granted to you: register, create one and send it as `Authorization: Bearer …` with your requests."
+      },
+      "address": "Address",
+      "copyAddress": "Copy address",
+      "languageLabel": "Language of the code",
+      "copyCode": "Copy code",
+      "saveAs": "Save as",
+      "install": "Install",
+      "needs": "Needs",
+      "run": "Run",
+      "requestPanel": "What this request does",
+      "knowPanel": "Good to know",
+      "facts": {
+        "request": "Request",
+        "paging": "Paging",
+        "response": "Response",
+        "authentication": "Authentication",
+        "format": "Format"
+      },
+      "links": {
+        "documentation": "{service}: documentation",
+        "description": "{service}: OpenAPI description",
+        "label": "About the API"
+      },
+      "plan": {
+        "recipe": {
+          "try": "Try it",
+          "allRecords": "Fetch every record",
+          "allRows": "Fetch every row"
+        },
+        "content": {
+          "returns": "One JSON object per page: `Items` holds up to {pageSize} records, `NextPage` is the address of the next page and is null on the last. The code follows it and prints one record per line.",
+          "returnsEntity": "One JSON object per page: `Items` holds up to {pageSize} {entity} records, `NextPage` is the address of the next page and is null on the last. The code follows it and prints one record per line.",
+          "paging": "pagenumber from 1 and pagesize ({pageSize} here, default 10); stop when NextPage is null",
+          "noteFirstPage": "`pagenumber` is always sent: without it some endpoints answer a bare array instead of the page object.",
+          "noteFields": "Add `fields=Id,Shortname` to the address to get only those fields, and `language=en` for one language.",
+          "noteAll": "`pagesize=-1` returns everything in one response; for a large distribution, page instead.",
+          "noteClosed": "Closed records come only with a token that carries the right roles; without one the API leaves them out.",
+          "trySummary": "Asks for the first {count} records and prints them.",
+          "allSummary": "Follows NextPage from the first page to the last."
+        },
+        "timeseries": {
+          "returnsLatest": "A JSON object with `offset`, `limit` and `data`, an array of rows: the latest measurement of each station and data type. There is no total and no next link, so the code asks for {pageSize} rows at a time and stops at the first page with fewer. It prints one row per line.",
+          "returnsStations": "A JSON object with `offset`, `limit` and `data`, an array of rows: the stations of this type. There is no total and no next link, so the code asks for {pageSize} rows at a time and stops at the first page with fewer. It prints one row per line.",
+          "paging": "limit ({pageSize} here, default 200) and offset; stop when a page has fewer than limit rows",
+          "responseFlat": "application/json: offset, limit, data[] (flat representation)",
+          "noteSelect": "Add `select=scode,sname,scoordinate` to the address to get only those fields, and `where=sactive.eq.true` to filter.",
+          "noteQuote": "In a shell, quote the address: it contains `*` or quotes that the shell would read.",
+          "noteClosed": "Closed stations come only with a token that carries the right roles.",
+          "trySummary": "Asks for the first {count} rows and prints them.",
+          "allSummary": "Asks for one page after the other with limit and offset."
+        },
+        "file": {
+          "paging": "none: one file",
+          "title": "Download {file}",
+          "summary": "Streams the response to a file; nothing is held in memory."
+        },
+        "gtfs": {
+          "returns": "The whole GTFS feed as one zip: agency, stops, routes, trips, stop times and calendars as CSV files.",
+          "noteSize": "A feed can be large, so the code writes it to disk as it arrives.",
+          "noteUnzip": "`unzip -l` shows what is inside; most GTFS tools read the zip as it is."
+        },
+        "gtfsRt": {
+          "returnsProtobuf": "A GTFS Realtime FeedMessage in protobuf. The code decodes it with the official bindings and prints one entity per line as JSON.",
+          "returnsJson": "A GTFS Realtime FeedMessage as JSON: `header` and `entity[]`. The code prints one entity per line.",
+          "format": "the Accept header picks it: {mediaType}",
+          "paging": "none: the whole feed each time (FULL_DATASET)",
+          "noteJsonToo": "The same address answers JSON when the `Accept` header is `application/json`; the catalog lists that as its own distribution.",
+          "noteProtobufToo": "The same address answers protobuf when the `Accept` header is `application/x-protobuf`; the catalog lists that as its own distribution.",
+          "noteSnapshot": "The feed is a snapshot: poll again to follow it, and no faster than `header.timestamp` changes.",
+          "noteBindings": "The bindings are named above each snippet: `gtfs-realtime-bindings` for Python and JavaScript, the MobilityData module for Go, `com.google.transit` for Java.",
+          "feedProtobuf": "Fetch and decode the feed",
+          "feedJson": "Fetch the feed",
+          "feedSummary": "Requests the feed in the format of this distribution."
+        },
+        "siri": {
+          "returns": "A SIRI document: XML with a ServiceDelivery element. The code saves it as it arrives.",
+          "returnsEntity": "A SIRI {entity} document: XML with a ServiceDelivery element. The code saves it as it arrives.",
+          "noteSize": "A SIRI document can be large, so the code writes it to disk as it arrives.",
+          "noteDataset": "`datasetId` in the address selects the operator."
+        },
+        "netex": {
+          "returns": "The NeTEx export of the operator as one zip of XML files, mirrored by Open Data Hub.",
+          "noteSize": "The file can be large, so the code writes it to disk as it arrives.",
+          "noteEtag": "The response carries `ETag` and `Last-Modified`, so a later download can send `If-None-Match` and skip an unchanged file."
+        },
+        "gbfs": {
+          "returns": "The discovery file gbfs.json lists the feeds of the system, each with its address. The code reads it, picks {feed} and prints that feed, which has last_updated, ttl, version and data.",
+          "request": "GET {url}, then the feed address it lists",
+          "paging": "none: one file per feed",
+          "noteFeeds": "Other feeds of this system are listed in `gbfs.json`: `station_information`, `vehicle_types`, `system_information` and more.",
+          "noteTtl": "`ttl` is the number of seconds a file stays fresh; do not poll faster.",
+          "trySummary": "Fetches gbfs.json, the list of the feeds of this system with their addresses.",
+          "feedTitle": "Read the {feed} feed",
+          "feedSummary": "Reads gbfs.json first, because feed addresses are not fixed."
+        },
+        "auth": {
+          "none": "none",
+          "optional": "optional",
+          "required": "required for closed records"
+        }
+      }
     }
   },
   "searchElement": {

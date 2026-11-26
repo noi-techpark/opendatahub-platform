@@ -1221,7 +1221,8 @@ export interface components {
              *         "title": {
              *           "en": "Open Data Hub timeseries API"
              *         },
-             *         "endpointURL": "https://mobility.api.opendatahub.com/v2"
+             *         "endpointURL": "https://mobility.api.opendatahub.com/v2",
+             *         "authentication": "optional"
              *       }
              *     ]
              */
@@ -3282,6 +3283,12 @@ export interface components {
              */
             jobId: components["schemas"]["JobId"];
         };
+        /**
+         * @description Whether a data service takes an Open Data Hub token from IAM. `none`: the API takes no token. `optional`: the API serves open data anonymously and more (closed records, higher limits) with a bearer token. That a distribution with a closed provider needs a token for its closed records is not stored here; clients derive it from the providers.
+         * @example optional
+         * @enum {string}
+         */
+        DataServiceAuthentication: "none" | "optional";
         /** @description The fields of a data service, as written from the backoffice. */
         DataServiceInput: {
             /**
@@ -3312,6 +3319,23 @@ export interface components {
              * @example https://mobility.api.opendatahub.com/v2/apispec
              */
             endpointDescription?: string;
+            /**
+             * @description Whether the API takes an Open Data Hub token. Absent on write means `none`; a write replaces the stored value, so an absent field resets it.
+             * @example optional
+             */
+            authentication?: components["schemas"]["DataServiceAuthentication"];
+            /**
+             * Format: uri
+             * @description Page for people that documents the API, distinct from `endpointDescription`, the machine-readable OpenAPI document. A write replaces the stored value, so an absent field resets it.
+             * @example https://docs.opendatahub.com/use-data/time-series-api/reference/
+             */
+            documentation?: string;
+            /**
+             * Format: int32
+             * @description Largest page size the API accepts; clients never ask for more. Absent when the API states no cap: a client then uses its own default page size for the protocol. A write replaces the stored value, so an absent field resets it.
+             * @example 200
+             */
+            maxPageSize?: number;
             /**
              * @description Datasets the API serves.
              * @example [
@@ -3357,6 +3381,23 @@ export interface components {
              */
             endpointDescription?: string;
             /**
+             * @description Whether the API takes an Open Data Hub token from IAM, always present.
+             * @example optional
+             */
+            authentication: components["schemas"]["DataServiceAuthentication"];
+            /**
+             * Format: uri
+             * @description Page for people that documents the API, distinct from `endpointDescription`, the machine-readable OpenAPI document.
+             * @example https://docs.opendatahub.com/use-data/time-series-api/reference/
+             */
+            documentation?: string;
+            /**
+             * Format: int32
+             * @description Largest page size the API accepts; clients never ask for more. Absent when the API states no cap: a client then uses its own default page size for the protocol.
+             * @example 200
+             */
+            maxPageSize?: number;
+            /**
              * @description Datasets the API serves.
              * @example [
              *       "parking-stations",
@@ -3391,6 +3432,23 @@ export interface components {
              * @example https://mobility.api.opendatahub.com/v2/apispec
              */
             endpointDescription?: string;
+            /**
+             * @description Whether the API takes an Open Data Hub token from IAM, always present.
+             * @example optional
+             */
+            authentication: components["schemas"]["DataServiceAuthentication"];
+            /**
+             * Format: uri
+             * @description Page for people that documents the API, distinct from `endpointDescription`, the machine-readable OpenAPI document.
+             * @example https://docs.opendatahub.com/use-data/time-series-api/reference/
+             */
+            documentation?: string;
+            /**
+             * Format: int32
+             * @description Largest page size the API accepts; clients never ask for more. Absent when the API states no cap: a client then uses its own default page size for the protocol.
+             * @example 200
+             */
+            maxPageSize?: number;
         };
         /** @description Every data service. */
         DataServiceList: {
@@ -3414,6 +3472,8 @@ export interface components {
              *         ],
              *         "endpointURL": "https://mobility.api.opendatahub.com/v2",
              *         "endpointDescription": "https://mobility.api.opendatahub.com/v2/apispec",
+             *         "authentication": "optional",
+             *         "documentation": "https://docs.opendatahub.com/use-data/time-series-api/reference/",
              *         "servesDatasets": [
              *           "parking-stations",
              *           "e-charging-stations"
@@ -5689,3 +5749,4 @@ export const multiPolygonTypeValues: ReadonlyArray<FlattenedDeepRequired<compone
 export const healthValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Health"]> = ["reachable", "unreachable", "unknown"];
 export const schemaFieldTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SchemaFieldType"]> = ["string", "number", "integer", "boolean", "object", "array", "mixed"];
 export const distributionSchemaTopValuesLimitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DistributionSchema"]["topValuesLimit"]> = [100];
+export const dataServiceAuthenticationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DataServiceAuthentication"]> = ["none", "optional"];

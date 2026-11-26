@@ -1,0 +1,392 @@
+=== try / curl ===
+save as: sample-dataset-sample-distribution-try.sh
+install: jq
+run: bash sample-dataset-sample-distribution-try.sh
+
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+auth=(); [ -n "$OPENDATAHUB_TOKEN" ] && auth=(-H "Authorization: Bearer $OPENDATAHUB_TOKEN")
+
+curl -g -sS --fail-with-body "${auth[@]}" 'https://content.example.test/v1/Poi?rawfilter=in(TagIds.[],'\''lifts'\'')&filter={a|b}&language=en%20US&pagenumber=1&pagesize=10' | jq '.Items[]'
+
+=== try / python ===
+save as: try_it.py
+run: python3 try_it.py
+
+import json
+import os
+import urllib.request
+
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+TOKEN = os.environ.get("OPENDATAHUB_TOKEN")
+HEADERS = {"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}
+ORIGIN = "https://content.example.test"  # the token goes to this origin only
+
+
+class KeepTokenHome(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and not newurl.startswith(ORIGIN + "/"):
+            redirected.remove_header("Authorization")
+        return redirected
+
+
+OPEN = urllib.request.build_opener(KeepTokenHome).open
+
+with OPEN(urllib.request.Request("https://content.example.test/v1/Poi?rawfilter=in(TagIds.%5B%5D,'lifts')&filter=%7Ba%7Cb%7D&language=en%20US&pagenumber=1&pagesize=10", headers=HEADERS)) as response:
+    page = json.load(response)
+print(json.dumps(page["Items"], indent=2, ensure_ascii=False))
+
+=== try / javascript ===
+save as: try-it.mjs
+run: node try-it.mjs
+
+// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+const token = process.env.OPENDATAHUB_TOKEN;
+const headers = { ...(token && { Authorization: `Bearer ${token}` }) };
+
+const res = await fetch("https://content.example.test/v1/Poi?rawfilter=in(TagIds.[],'lifts')&filter={a|b}&language=en%20US&pagenumber=1&pagesize=10", { headers });
+if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+console.log(JSON.stringify((await res.json()).Items, null, 2));
+
+=== try / go ===
+save as: main.go
+run: go run main.go
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+)
+
+const origin = "https://content.example.test" // the token goes to this origin only
+
+func sameOrigin(target string) bool {
+	next, err := url.Parse(target)
+	home, _ := url.Parse(origin)
+	return err == nil && next.Scheme == home.Scheme && strings.EqualFold(next.Host, home.Host)
+}
+
+var client = &http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return http.ErrUseLastResponse
+		}
+		if !sameOrigin(req.URL.String()) {
+			req.Header.Del("Authorization")
+		}
+		return nil
+	},
+}
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+	if token := os.Getenv("OPENDATAHUB_TOKEN"); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	res, err := get("https://content.example.test/v1/Poi?rawfilter=in(TagIds.[],'lifts')&filter={a|b}&language=en%20US&pagenumber=1&pagesize=10")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer res.Body.Close()
+
+	var page map[string]json.RawMessage
+	if err := json.NewDecoder(res.Body).Decode(&page); err != nil {
+		log.Fatal(err)
+	}
+	shown, err := json.MarshalIndent(page["Items"], "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(shown))
+}
+
+=== try / java ===
+save as: TryIt.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" TryIt.java
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class TryIt {
+    static final String URL = "https://content.example.test/v1/Poi?rawfilter=in(TagIds.%5B%5D,'lifts')&filter=%7Ba%7Cb%7D&language=en%20US&pagenumber=1&pagesize=10";
+
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        // Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+        var token = System.getenv("OPENDATAHUB_TOKEN");
+        if (token != null && !token.isBlank()) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return builder.build();
+    }
+
+    public static void main(String[] args) throws Exception {
+        var response = CLIENT.send(request(URL), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() / 100 != 2) {
+                throw new IOException(URL + ": HTTP " + response.statusCode());
+            }
+            var json = new ObjectMapper();
+            var shown = json.readTree(body).get("Items");
+            System.out.println(json.writerWithDefaultPrettyPrinter().writeValueAsString(shown));
+        }
+    }
+}
+
+=== all / curl ===
+save as: sample-dataset-sample-distribution.sh
+install: jq
+run: bash sample-dataset-sample-distribution.sh > sample-dataset-sample-distribution.ndjson
+
+set -e
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+auth=(); [ -n "$OPENDATAHUB_TOKEN" ] && auth=(-H "Authorization: Bearer $OPENDATAHUB_TOKEN")
+origin='https://content.example.test'
+
+url='https://content.example.test/v1/Poi?rawfilter=in(TagIds.[],'\''lifts'\'')&filter={a|b}&language=en%20US&pagenumber=1&pagesize=100'
+while [ -n "$url" ]; do
+  scope=(); [[ "$url" == "$origin"/* ]] && scope=("${auth[@]}")
+  page=$(curl -g -sS --fail-with-body "${scope[@]}" "$url") || { echo "$page" >&2; exit 1; }
+  jq -c '.Items[]' <<<"$page"
+  url=$(jq -r '.NextPage // empty' <<<"$page")
+done
+
+=== all / python ===
+save as: get_data.py
+run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+
+import json
+import os
+import urllib.request
+
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+TOKEN = os.environ.get("OPENDATAHUB_TOKEN")
+HEADERS = {"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}
+ORIGIN = "https://content.example.test"  # the token goes to this origin only
+
+
+class KeepTokenHome(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and not newurl.startswith(ORIGIN + "/"):
+            redirected.remove_header("Authorization")
+        return redirected
+
+
+OPEN = urllib.request.build_opener(KeepTokenHome).open
+
+
+def headers_for(url):
+    if url.startswith(ORIGIN + "/"):
+        return HEADERS
+    return {name: value for name, value in HEADERS.items() if name != "Authorization"}
+
+
+def get(url):
+    with OPEN(urllib.request.Request(url, headers=headers_for(url))) as response:
+        return json.load(response)
+
+
+url = "https://content.example.test/v1/Poi?rawfilter=in(TagIds.%5B%5D,'lifts')&filter=%7Ba%7Cb%7D&language=en%20US&pagenumber=1&pagesize=100"
+while url:
+    page = get(url)
+    for item in page["Items"]:
+        print(json.dumps(item, ensure_ascii=False))
+    url = page["NextPage"]
+
+=== all / javascript ===
+save as: get-data.mjs
+run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+
+// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+const token = process.env.OPENDATAHUB_TOKEN;
+const headers = { ...(token && { Authorization: `Bearer ${token}` }) };
+const origin = new URL("https://content.example.test").origin; // the token goes to this origin only
+const { Authorization, ...anonymous } = headers;
+const headersFor = (url) => (new URL(url).origin === origin ? headers : anonymous);
+
+let url = "https://content.example.test/v1/Poi?rawfilter=in(TagIds.[],'lifts')&filter={a|b}&language=en%20US&pagenumber=1&pagesize=100";
+while (url) {
+  const res = await fetch(url, { headers: headersFor(url) });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}`);
+  const page = await res.json();
+  for (const item of page.Items) console.log(JSON.stringify(item));
+  url = page.NextPage;
+}
+
+=== all / go ===
+save as: main.go
+run: go run main.go > sample-dataset-sample-distribution.ndjson
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+)
+
+type page struct {
+	Items    []json.RawMessage `json:"Items"`
+	NextPage string            `json:"NextPage"`
+}
+
+const origin = "https://content.example.test" // the token goes to this origin only
+
+func sameOrigin(target string) bool {
+	next, err := url.Parse(target)
+	home, _ := url.Parse(origin)
+	return err == nil && next.Scheme == home.Scheme && strings.EqualFold(next.Host, home.Host)
+}
+
+var client = &http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return http.ErrUseLastResponse
+		}
+		if !sameOrigin(req.URL.String()) {
+			req.Header.Del("Authorization")
+		}
+		return nil
+	},
+}
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+	if token := os.Getenv("OPENDATAHUB_TOKEN"); token != "" && sameOrigin(target) {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	address := "https://content.example.test/v1/Poi?rawfilter=in(TagIds.[],'lifts')&filter={a|b}&language=en%20US&pagenumber=1&pagesize=100"
+	for address != "" {
+		res, err := get(address)
+		if err != nil {
+			log.Fatal(err)
+		}
+		var p page
+		err = json.NewDecoder(res.Body).Decode(&p)
+		res.Body.Close()
+		if err != nil {
+			log.Fatal(err)
+		}
+		for _, item := range p.Items {
+			var line bytes.Buffer
+			if err := json.Compact(&line, item); err != nil {
+				log.Fatal(err)
+			}
+			fmt.Println(line.String())
+		}
+		address = p.NextPage
+	}
+}
+
+=== all / java ===
+save as: GetData.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" GetData.java
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GetData {
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static final URI ORIGIN = URI.create("https://content.example.test"); // the token goes to this origin only
+
+    static boolean sameOrigin(URI next) {
+        return ORIGIN.getScheme().equalsIgnoreCase(next.getScheme())
+                && ORIGIN.getAuthority().equalsIgnoreCase(next.getAuthority());
+    }
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        // Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+        var token = System.getenv("OPENDATAHUB_TOKEN");
+        if (token != null && !token.isBlank() && sameOrigin(uri)) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return builder.build();
+    }
+
+    static final ObjectMapper JSON = new ObjectMapper();
+
+    static JsonNode get(String url) throws Exception {
+        var response = CLIENT.send(request(url), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new IOException(url + ": HTTP " + response.statusCode());
+            }
+            return JSON.readTree(body);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        String url = "https://content.example.test/v1/Poi?rawfilter=in(TagIds.%5B%5D,'lifts')&filter=%7Ba%7Cb%7D&language=en%20US&pagenumber=1&pagesize=100";
+        while (url != null) {
+            var page = get(url);
+            for (JsonNode item : page.get("Items")) {
+                System.out.println(item);
+            }
+            var next = page.get("NextPage");
+            url = next == null || next.isNull() ? null : next.asText();
+        }
+    }
+}

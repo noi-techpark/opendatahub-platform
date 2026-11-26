@@ -11,6 +11,7 @@ export const keys = {
   distribution: (id: string) => ['distribution', id] as const,
   schema: (id: string) => ['distribution', id, 'schema'] as const,
   parts: (id: string) => ['distribution', id, 'parts'] as const,
+  dataService: (id: string) => ['data-service', id] as const,
   tools: ['tools'] as const,
 }
 
@@ -41,6 +42,23 @@ export function useDataset(id: Ref<string>, enabled?: Ref<boolean>) {
     queryFn: async ({ signal }) =>
       result(
         await client.GET('/v1/datasets/{id}', {
+          params: { path: { id: id.value } },
+          signal,
+        }),
+      ),
+    retry: retryRead,
+  })
+}
+
+/** One data service by id, for a distribution whose dataset does not list it among the services it embeds. */
+export function useDataService(id: Ref<string>, enabled: Ref<boolean>) {
+  const client = useCatalogClient()
+  return useQuery({
+    enabled,
+    queryKey: computed(() => keys.dataService(id.value)),
+    queryFn: async ({ signal }) =>
+      result(
+        await client.GET('/v1/data-services/{id}', {
           params: { path: { id: id.value } },
           signal,
         }),

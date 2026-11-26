@@ -93,12 +93,21 @@ async function open(
   options: {
     distribution?: object
     dataset?: object
+    datasetAnswer?: () => unknown
+    service?: (id: string) => unknown
     schema?: () => unknown
   } = {},
 ) {
   const client = fakeCatalog({
     '/v1/distributions/{id}': () => ok({ ...base, ...options.distribution }),
-    '/v1/datasets/{id}': () => ok({ ...dataset, ...options.dataset }),
+    '/v1/datasets/{id}':
+      options.datasetAnswer ?? (() => ok({ ...dataset, ...options.dataset })),
+    '/v1/data-services/{id}': (init) =>
+      options.service
+        ? options.service(
+            (init as { params: { path: { id: string } } }).params.path.id,
+          )
+        : problem(404),
     '/v1/distributions/{id}/schema': options.schema ?? (() => ok(schema)),
     '/v1/tools': () => ok({ items: [] }),
   })
@@ -106,11 +115,14 @@ async function open(
   const empty = defineComponent({ render: () => h('div') })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['', '/map', '/schema', '/sample']
+    routes: ['', '/get-data', '/map', '/schema', '/sample']
       .map((suffix) => ({
         path: `/distributions/:id${suffix}`,
         component: DistributionView,
-        meta: { tab: suffix.slice(1) || 'overview' },
+        meta: {
+          tab:
+            suffix === '/get-data' ? 'getData' : suffix.slice(1) || 'overview',
+        },
       }))
       .concat([{ path: '/:p(.*)*', component: empty, meta: { tab: '' } }]),
   })
@@ -135,14 +147,14 @@ const tabNames = (wrapper: ReturnType<typeof mount>) =>
 describe('DistributionView tabs', () => {
   it('offers the overview and the schema when the schema exists', async () => {
     const { wrapper } = await open('/distributions/parking.inventory')
-    expect(tabNames(wrapper)).toEqual(['Overview', 'Schema'])
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
   })
 
   it('offers no schema tab when the API says there is none', async () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       schema: () => problem(404),
     })
-    expect(tabNames(wrapper)).toEqual(['Overview'])
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download'])
   })
 
   it('offers the sample for a JSON GTFS-RT feed, and only for one', async () => {
@@ -154,12 +166,16 @@ describe('DistributionView tabs', () => {
       distribution: feed,
       schema: () => problem(404),
     })
-    expect(tabNames(live.wrapper)).toEqual(['Overview', 'Sample'])
+    expect(tabNames(live.wrapper)).toEqual([
+      'Overview',
+      'API & download',
+      'Sample',
+    ])
     const refused = await open('/distributions/parking.inventory', {
       distribution: { ...feed, accessURL: 'javascript:alert(1)' },
       schema: () => problem(404),
     })
-    expect(tabNames(refused.wrapper)).toEqual(['Overview'])
+    expect(tabNames(refused.wrapper)).toEqual(['Overview', 'API & download'])
   })
 })
 
@@ -190,7 +206,7 @@ describe('DistributionView redirect', () => {
     expect(router.currentRoute.value.path).toBe(
       '/distributions/parking.inventory/schema',
     )
-    expect(tabNames(wrapper)).toEqual(['Overview', 'Schema'])
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
     expect(wrapper.text()).toContain('The data could not be loaded.')
     expect(
       wrapper.findAll('button').some((b) => b.text() === 'Try again'),
@@ -323,7 +339,12 @@ describe('DistributionView map', () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       distribution: tiled,
     })
-    expect(tabNames(wrapper)).toEqual(['Overview', 'Map', 'Schema'])
+    expect(tabNames(wrapper)).toEqual([
+      'Overview',
+      'API & download',
+      'Map',
+      'Schema',
+    ])
     const link = wrapper.findAll('a').find((a) => a.text() === 'Open the map')
     expect(link?.attributes('href')).toBe(
       '/distributions/parking.inventory/map',
@@ -370,7 +391,7 @@ describe('DistributionView map', () => {
     const { wrapper, router } = await open(
       '/distributions/parking.inventory/map',
     )
-    expect(tabNames(wrapper)).toEqual(['Overview', 'Schema'])
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
     expect(router.currentRoute.value.path).toBe(
       '/distributions/parking.inventory',
     )
@@ -547,7 +568,7 @@ describe('DistributionView content sample', () => {
       distribution: content,
       schema: () => problem(404),
     })
-    expect(tabNames(wrapper)).toEqual(['Overview', 'Sample'])
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Sample'])
     expect(fetcher).not.toHaveBeenCalled()
   })
 
@@ -613,7 +634,7 @@ describe('DistributionView content sample', () => {
       },
       schema: () => problem(404),
     })
-    expect(tabNames(wrapper)).toEqual(['Overview'])
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download'])
   })
 })
 
@@ -645,5 +666,191 @@ describe('DistributionView timeseries', () => {
   it('draws no section for a distribution without series', async () => {
     const { wrapper } = await open('/distributions/parking.inventory')
     expect(wrapper.find('h2#timeseries').exists()).toBe(false)
+  })
+})
+
+describe('DistributionView API & download', () => {
+  const path = '/distributions/parking.inventory/get-data'
+  const service = {
+    id: 'timeseries-api',
+    title: { en: 'Timeseries API' },
+    endpointURL: 'https://api.example/v2',
+    authentication: 'optional',
+    documentation: 'https://docs.example/timeseries',
+    maxPageSize: 200,
+  }
+
+  it('is the second tab, with a path of its own', async () => {
+    const { wrapper, router } = await open(path)
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
+    const link = wrapper
+      .findAll('nav[aria-label="Distribution sections"] a')
+      .find((a) => a.text() === 'API & download')
+    expect(link?.attributes('href')).toBe(path)
+    expect(router.currentRoute.value.path).toBe(path)
+    expect(
+      wrapper
+        .get('nav[aria-label="Distribution sections"] [aria-current="page"]')
+        .text(),
+    ).toBe('API & download')
+  })
+
+  it('reads the data service from the dataset the distribution names', async () => {
+    const { wrapper } = await open(path, {
+      distribution: { accessService: 'timeseries-api' },
+      dataset: { dataServices: [service] },
+    })
+    const text = wrapper.text()
+    expect(text).toContain('Token optional')
+    expect(text).toContain('limit (200 here, default 200)')
+    const links = wrapper
+      .findAll('a[target="_blank"]')
+      .map((a) => a.attributes('href'))
+    expect(links).toEqual(['https://docs.example/timeseries'])
+    expect(
+      wrapper
+        .findAll('a')
+        .find((a) => a.text() === 'Create a token')
+        ?.attributes('href'),
+    ).toBe('https://console.example/credentials/new')
+  })
+
+  it('needs no token but offers one, with no links, for a distribution without a data service', async () => {
+    const { wrapper } = await open(path)
+    expect(wrapper.text()).toContain('No token needed')
+    expect(wrapper.find('[data-test="token-notice"]').exists()).toBe(true)
+    expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
+  })
+
+  it('needs a token for closed records whatever the data service says', async () => {
+    const { wrapper } = await open(path, {
+      distribution: {
+        accessService: 'timeseries-api',
+        providers: [
+          {
+            name: 'A22',
+            closed: true,
+            accessRequest: 'mailto:ask@example.org',
+          },
+        ],
+      },
+      dataset: { dataServices: [{ ...service, authentication: 'none' }] },
+    })
+    expect(wrapper.text()).toContain('Token needed for closed records')
+    expect(
+      wrapper
+        .findAll('a')
+        .find((a) => a.text() === 'Request access')
+        ?.attributes('href'),
+    ).toBe('mailto:ask@example.org')
+  })
+
+  it('keeps the language of the link', async () => {
+    const { wrapper } = await open(`${path}?view=python`)
+    expect(
+      wrapper
+        .findAll('[role="tab"][aria-selected="true"]')
+        .map((tab) => tab.text()),
+    ).toEqual(['Python', 'Python'])
+  })
+
+  describe('while the data service is not known yet', () => {
+    const named = { accessService: 'timeseries-api' }
+    const never = () => new Promise(() => {})
+
+    it('waits for the dataset instead of saying no token is needed', async () => {
+      const { wrapper } = await open(path, {
+        distribution: named,
+        datasetAnswer: never,
+      })
+      expect(wrapper.text()).toContain('Loading')
+      expect(wrapper.text()).not.toContain('No token needed')
+      expect(wrapper.find('[data-test="get-data"]').exists()).toBe(false)
+    })
+
+    it('shows the error with a way to try again when the dataset fails, and then the tab', async () => {
+      let failing = true
+      const { wrapper } = await open(path, {
+        distribution: named,
+        datasetAnswer: () =>
+          failing ? problem(400) : ok({ ...dataset, dataServices: [service] }),
+      })
+      expect(wrapper.text()).toContain('The data could not be loaded.')
+      expect(wrapper.text()).not.toContain('No token needed')
+      expect(wrapper.find('[data-test="get-data"]').exists()).toBe(false)
+      failing = false
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text() === 'Try again')!
+        .trigger('click')
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-test="get-data"]').exists()).toBe(true),
+      )
+      expect(wrapper.text()).toContain('Token optional')
+    })
+
+    it('does not wait for the dataset when the distribution names no service', async () => {
+      const { wrapper } = await open(path, { datasetAnswer: never })
+      expect(wrapper.find('[data-test="get-data"]').exists()).toBe(true)
+      expect(wrapper.text()).toContain('No token needed')
+    })
+
+    it('reads a service the dataset does not list by its id', async () => {
+      const asked: string[] = []
+      const { wrapper } = await open(path, {
+        distribution: named,
+        dataset: { dataServices: [] },
+        service: (id) => {
+          asked.push(id)
+          return ok({
+            id,
+            detail: { en: { title: 'Timeseries API' } },
+            hasLanguage: ['en'],
+            endpointURL: 'https://api.example/v2',
+            authentication: 'optional',
+            documentation: 'https://docs.example/timeseries',
+            maxPageSize: 200,
+            servesDatasets: [],
+          })
+        },
+      })
+      expect(asked).toEqual(['timeseries-api'])
+      const text = wrapper.text()
+      expect(text).toContain('Token optional')
+      expect(text).not.toContain('No token needed')
+      expect(text).toContain('limit (200 here, default 200)')
+      expect(
+        wrapper
+          .findAll('a[target="_blank"]')
+          .map((link) => link.attributes('href')),
+      ).toEqual(['https://docs.example/timeseries'])
+    })
+
+    it('shows the error with retry, never a token claim, when that service cannot be read', async () => {
+      let failing = true
+      const { wrapper } = await open(path, {
+        distribution: named,
+        dataset: { dataServices: [] },
+        service: (id) =>
+          failing
+            ? problem(400)
+            : ok({
+                id,
+                detail: { en: { title: 'Timeseries API' } },
+                hasLanguage: ['en'],
+                endpointURL: 'https://api.example/v2',
+                authentication: 'optional',
+                servesDatasets: [],
+              }),
+      })
+      expect(wrapper.text()).toContain('The data could not be loaded.')
+      expect(wrapper.text()).not.toContain('No token needed')
+      failing = false
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text() === 'Try again')!
+        .trigger('click')
+      await vi.waitFor(() => expect(wrapper.text()).toContain('Token optional'))
+    })
   })
 })

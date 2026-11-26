@@ -364,6 +364,7 @@
     "tabsLabel": "Sezioni della distribuzione",
     "tabs": {
       "overview": "Panoramica",
+      "getData": "API e download",
       "schema": "Schema",
       "sample": "Esempio",
       "map": "Mappa"
@@ -523,6 +524,129 @@
       "none": "Nessuna serie temporale corrisponde a “{query}”.",
       "showAll": "Mostra tutte ({count})",
       "showLess": "Mostra meno"
+    },
+    "getData": {
+      "title": "Usa questi dati nel tuo codice",
+      "token": {
+        "none": "Nessun token necessario",
+        "optional": "Token facoltativo",
+        "required": "Token necessario per i dati riservati"
+      },
+      "notice": {
+        "requiredTitle": "Questa distribuzione ha dati riservati",
+        "optionalTitle": "Con un token hai quote più alte",
+        "requiredOne": "{providers} limita una parte di ciò che questo indirizzo restituisce. Senza token l'API restituisce solo la parte aperta, perciò questo codice ne richiede uno.",
+        "requiredMany": "{providers} limitano una parte di ciò che questo indirizzo restituisce. Senza token l'API restituisce solo la parte aperta, perciò questo codice ne richiede uno.",
+        "optional": "Senza token il codice usa la quota anonima. Registrati e crea un token per avere quote più alte e gli accessi che ti sono concessi; il codice lo invia solo se {env} è impostata, come `Authorization: Bearer …`.",
+        "stepsLabel": "Come ottenere un token",
+        "stepCreate": "Accedi o registrati, poi apri Credenziali e token nella console e scegli Crea token.",
+        "stepPick": "Dagli un nome, scegli l'accesso che serve e una scadenza, poi copia il valore: viene mostrato una sola volta.",
+        "stepExport": "Esegui `export {env}=odh_pat_…` dove gira il codice.",
+        "createToken": "Crea un token",
+        "requestAccess": "Richiedi l'accesso",
+        "requestAccessFor": "Richiedi l'accesso: {provider}",
+        "none": "Questo codice non richiede un token. Un token ti dà comunque quote più alte e gli accessi che ti sono concessi: registrati, creane uno e invialo come `Authorization: Bearer …` con le tue richieste."
+      },
+      "address": "Indirizzo",
+      "copyAddress": "Copia indirizzo",
+      "languageLabel": "Linguaggio del codice",
+      "copyCode": "Copia codice",
+      "saveAs": "Salva come",
+      "install": "Installa",
+      "needs": "Richiede",
+      "run": "Esegui",
+      "requestPanel": "Cosa fa questa richiesta",
+      "knowPanel": "Da sapere",
+      "facts": {
+        "request": "Richiesta",
+        "paging": "Paginazione",
+        "response": "Risposta",
+        "authentication": "Autenticazione",
+        "format": "Formato"
+      },
+      "links": {
+        "documentation": "{service}: documentazione",
+        "description": "{service}: descrizione OpenAPI",
+        "label": "Sull'API"
+      },
+      "plan": {
+        "recipe": {
+          "try": "Provalo",
+          "allRecords": "Scarica tutti i record",
+          "allRows": "Scarica tutte le righe"
+        },
+        "content": {
+          "returns": "Un oggetto JSON per pagina: `Items` contiene fino a {pageSize} record, `NextPage` è l'indirizzo della pagina successiva ed è null nell'ultima. Il codice lo segue e stampa un record per riga.",
+          "returnsEntity": "Un oggetto JSON per pagina: `Items` contiene fino a {pageSize} record {entity}, `NextPage` è l'indirizzo della pagina successiva ed è null nell'ultima. Il codice lo segue e stampa un record per riga.",
+          "paging": "pagenumber da 1 e pagesize ({pageSize} qui, predefinito 10); ci si ferma quando NextPage è null",
+          "noteFirstPage": "`pagenumber` viene sempre inviato: senza, alcuni endpoint rispondono con un array semplice invece dell'oggetto pagina.",
+          "noteFields": "Aggiungi `fields=Id,Shortname` all'indirizzo per ottenere solo quei campi e `language=en` per una sola lingua.",
+          "noteAll": "`pagesize=-1` restituisce tutto in una sola risposta; per una distribuzione grande, usa invece le pagine.",
+          "noteClosed": "I record riservati arrivano solo con un token che porta i ruoli giusti; senza, l'API li esclude.",
+          "trySummary": "Chiede i primi {count} record e li stampa.",
+          "allSummary": "Segue NextPage dalla prima all'ultima pagina."
+        },
+        "timeseries": {
+          "returnsLatest": "Un oggetto JSON con `offset`, `limit` e `data`, un array di righe: l'ultima misura di ogni stazione e tipo di dato. Non ci sono né un totale né un link alla pagina successiva: il codice chiede {pageSize} righe alla volta e si ferma alla prima pagina con meno righe. Stampa una riga per volta.",
+          "returnsStations": "Un oggetto JSON con `offset`, `limit` e `data`, un array di righe: le stazioni di questo tipo. Non ci sono né un totale né un link alla pagina successiva: il codice chiede {pageSize} righe alla volta e si ferma alla prima pagina con meno righe. Stampa una riga per volta.",
+          "paging": "limit ({pageSize} qui, predefinito 200) e offset; ci si ferma quando una pagina ha meno righe di limit",
+          "responseFlat": "application/json: offset, limit, data[] (rappresentazione piatta)",
+          "noteSelect": "Aggiungi `select=scode,sname,scoordinate` all'indirizzo per ottenere solo quei campi e `where=sactive.eq.true` per filtrare.",
+          "noteQuote": "In una shell metti l'indirizzo tra virgolette: contiene `*` o apici che la shell leggerebbe.",
+          "noteClosed": "Le stazioni riservate arrivano solo con un token che porta i ruoli giusti.",
+          "trySummary": "Chiede le prime {count} righe e le stampa.",
+          "allSummary": "Chiede una pagina dopo l'altra con limit e offset."
+        },
+        "file": {
+          "paging": "nessuna: un solo file",
+          "title": "Scarica {file}",
+          "summary": "Scrive la risposta su file mentre arriva; nulla resta in memoria."
+        },
+        "gtfs": {
+          "returns": "L'intero feed GTFS in un unico zip: agenzia, fermate, linee, corse, orari e calendari come file CSV.",
+          "noteSize": "Un feed può essere grande, perciò il codice lo scrive su disco mentre arriva.",
+          "noteUnzip": "`unzip -l` mostra il contenuto; la maggior parte degli strumenti GTFS legge lo zip così com'è."
+        },
+        "gtfsRt": {
+          "returnsProtobuf": "Un FeedMessage GTFS Realtime in protobuf. Il codice lo decodifica con le librerie ufficiali e stampa un'entità per riga come JSON.",
+          "returnsJson": "Un FeedMessage GTFS Realtime in JSON: `header` e `entity[]`. Il codice stampa un'entità per riga.",
+          "format": "lo sceglie l'header Accept: {mediaType}",
+          "paging": "nessuna: ogni volta l'intero feed (FULL_DATASET)",
+          "noteJsonToo": "Lo stesso indirizzo risponde in JSON quando l'header `Accept` è `application/json`; il catalogo lo elenca come distribuzione a parte.",
+          "noteProtobufToo": "Lo stesso indirizzo risponde in protobuf quando l'header `Accept` è `application/x-protobuf`; il catalogo lo elenca come distribuzione a parte.",
+          "noteSnapshot": "Il feed è un'istantanea: richiedilo di nuovo per seguirlo, e non più spesso di quanto cambia `header.timestamp`.",
+          "noteBindings": "Le librerie sono indicate sopra ogni esempio: `gtfs-realtime-bindings` per Python e JavaScript, il modulo MobilityData per Go, `com.google.transit` per Java.",
+          "feedProtobuf": "Scarica e decodifica il feed",
+          "feedJson": "Scarica il feed",
+          "feedSummary": "Richiede il feed nel formato di questa distribuzione."
+        },
+        "siri": {
+          "returns": "Un documento SIRI: XML con un elemento ServiceDelivery. Il codice lo salva mentre arriva.",
+          "returnsEntity": "Un documento SIRI {entity}: XML con un elemento ServiceDelivery. Il codice lo salva mentre arriva.",
+          "noteSize": "Un documento SIRI può essere grande, perciò il codice lo scrive su disco mentre arriva.",
+          "noteDataset": "`datasetId` nell'indirizzo seleziona l'operatore."
+        },
+        "netex": {
+          "returns": "L'esportazione NeTEx dell'operatore come unico zip di file XML, replicata da Open Data Hub.",
+          "noteSize": "Il file può essere grande, perciò il codice lo scrive su disco mentre arriva.",
+          "noteEtag": "La risposta porta `ETag` e `Last-Modified`, così un download successivo può inviare `If-None-Match` e saltare un file invariato."
+        },
+        "gbfs": {
+          "returns": "Il file di scoperta gbfs.json elenca i feed del sistema, ciascuno con il suo indirizzo. Il codice lo legge, sceglie {feed} e stampa quel feed, che contiene last_updated, ttl, version e data.",
+          "request": "GET {url}, poi l'indirizzo del feed che elenca",
+          "paging": "nessuna: un file per feed",
+          "noteFeeds": "Gli altri feed di questo sistema sono elencati in `gbfs.json`: `station_information`, `vehicle_types`, `system_information` e altri.",
+          "noteTtl": "`ttl` è il numero di secondi per cui un file resta aggiornato; non richiederlo più spesso.",
+          "trySummary": "Scarica gbfs.json, l'elenco dei feed di questo sistema con i loro indirizzi.",
+          "feedTitle": "Leggi il feed {feed}",
+          "feedSummary": "Legge prima gbfs.json, perché gli indirizzi dei feed non sono fissi."
+        },
+        "auth": {
+          "none": "nessuna",
+          "optional": "facoltativa",
+          "required": "necessaria per i dati riservati"
+        }
+      }
     }
   },
   "searchElement": {

@@ -1,8 +1,8 @@
 import { flushPromises } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { fakeClient, ok, problem, withComposable } from '../../test/support.ts'
-import { useDistributions } from './queries.ts'
+import { useDataService, useDistributions } from './queries.ts'
 
 const idOf = (init: unknown) =>
   (init as { params: { path: { id: string } } }).params.path.id
@@ -75,5 +75,36 @@ describe('useDistributions', () => {
     expect(calls).toEqual(['a', 'b', 'c'])
     expect(value.value[0]?.data?.id).toBe('a')
     expect(value.value[0]?.isPending).toBe(false)
+  })
+})
+
+describe('useDataService', () => {
+  it('reads nothing until it is enabled, then the service by id', async () => {
+    const calls: string[] = []
+    const client = fakeClient({
+      GET: (path, init) => {
+        calls.push(`${path} ${idOf(init)}`)
+        return ok({ id: idOf(init) })
+      },
+    })
+    const id = ref('content-api')
+    const enabled = ref(false)
+    const { value } = await withComposable(client, () =>
+      useDataService(id, enabled),
+    )
+    await flushPromises()
+    expect(calls).toEqual([])
+    enabled.value = true
+    await flushPromises()
+    expect(calls).toEqual(['/v1/data-services/{id} content-api'])
+    expect(value.data.value).toEqual({ id: 'content-api' })
+  })
+
+  it('reports a failed read', async () => {
+    const client = fakeClient({ GET: () => problem(404, 'no such service') })
+    const { value } = await withComposable(client, () =>
+      useDataService(ref('gone'), ref(true)),
+    )
+    await vi.waitFor(() => expect(value.isError.value).toBe(true))
   })
 })

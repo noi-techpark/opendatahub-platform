@@ -1,0 +1,294 @@
+=== try / curl ===
+save as: sample-dataset-sample-distribution-try.sh
+install: jq
+run: bash sample-dataset-sample-distribution-try.sh
+
+curl -g -sS --fail-with-body 'https://share.example.test/gbfs/gbfs.json' | jq '.'
+
+=== try / python ===
+save as: try_it.py
+run: python3 try_it.py
+
+import json
+import urllib.request
+
+with urllib.request.urlopen("https://share.example.test/gbfs/gbfs.json") as response:
+    page = json.load(response)
+print(json.dumps(page, indent=2, ensure_ascii=False))
+
+=== try / javascript ===
+save as: try-it.mjs
+run: node try-it.mjs
+
+const res = await fetch("https://share.example.test/gbfs/gbfs.json");
+if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+console.log(JSON.stringify(await res.json(), null, 2));
+
+=== try / go ===
+save as: main.go
+run: go run main.go
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+)
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	res, err := get("https://share.example.test/gbfs/gbfs.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer res.Body.Close()
+
+	var page json.RawMessage
+	if err := json.NewDecoder(res.Body).Decode(&page); err != nil {
+		log.Fatal(err)
+	}
+	shown, err := json.MarshalIndent(page, "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(shown))
+}
+
+=== try / java ===
+save as: TryIt.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" TryIt.java
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class TryIt {
+    static final String URL = "https://share.example.test/gbfs/gbfs.json";
+
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        return builder.build();
+    }
+
+    public static void main(String[] args) throws Exception {
+        var response = CLIENT.send(request(URL), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() / 100 != 2) {
+                throw new IOException(URL + ": HTTP " + response.statusCode());
+            }
+            var json = new ObjectMapper();
+            var shown = json.readTree(body);
+            System.out.println(json.writerWithDefaultPrettyPrinter().writeValueAsString(shown));
+        }
+    }
+}
+
+=== feed / curl ===
+save as: get-data.sh
+install: jq
+run: bash get-data.sh > sample-dataset-sample-distribution.json
+
+feed='station_status'
+url=$(curl -g -fsS 'https://share.example.test/gbfs/gbfs.json' \
+  | jq -r --arg feed "$feed" '(.data.feeds // (.data | to_entries[0].value.feeds))[] | select(.name == $feed) | .url')
+curl -g -fsS "$url"
+
+=== feed / python ===
+save as: get_data.py
+run: python3 get_data.py > sample-dataset-sample-distribution.json
+
+import json
+import urllib.request
+
+DISCOVERY = "https://share.example.test/gbfs/gbfs.json"
+FEED = "station_status"
+
+
+def get(url):
+    with urllib.request.urlopen(url) as response:
+        return json.load(response)
+
+
+data = get(DISCOVERY)["data"]
+feeds = data.get("feeds") or next(iter(data.values()))["feeds"]
+urls = {feed["name"]: feed["url"] for feed in feeds}
+print(json.dumps(get(urls[FEED]), ensure_ascii=False))
+
+=== feed / javascript ===
+save as: get-data.mjs
+run: node get-data.mjs > sample-dataset-sample-distribution.json
+
+const discovery = "https://share.example.test/gbfs/gbfs.json";
+const feedName = "station_status";
+
+async function get(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}`);
+  return res.json();
+}
+
+const { data } = await get(discovery);
+const feeds = data.feeds ?? Object.values(data)[0].feeds;
+const feed = feeds.find((f) => f.name === feedName);
+console.log(JSON.stringify(await get(feed.url)));
+
+=== feed / go ===
+save as: main.go
+run: go run main.go > sample-dataset-sample-distribution.json
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+)
+
+const (
+	discovery = "https://share.example.test/gbfs/gbfs.json"
+	feedName  = "station_status"
+)
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func getJSON(url string, v any) error {
+	res, err := get(url)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	return json.NewDecoder(res.Body).Decode(v)
+}
+
+type feeds struct {
+	Feeds []struct {
+		Name string `json:"name"`
+		URL  string `json:"url"`
+	} `json:"feeds"`
+}
+
+func main() {
+	var doc struct {
+		Data json.RawMessage `json:"data"`
+	}
+	if err := getJSON(discovery, &doc); err != nil {
+		log.Fatal(err)
+	}
+
+	// 3.x: data.feeds. 2.x: data.<language>.feeds.
+	var list feeds
+	var byLanguage map[string]feeds
+	if json.Unmarshal(doc.Data, &list) != nil || len(list.Feeds) == 0 {
+		if err := json.Unmarshal(doc.Data, &byLanguage); err != nil {
+			log.Fatal(err)
+		}
+		for _, l := range byLanguage {
+			list = l
+			break
+		}
+	}
+
+	for _, f := range list.Feeds {
+		if f.Name != feedName {
+			continue
+		}
+		var feed json.RawMessage
+		if err := getJSON(f.URL, &feed); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(string(feed))
+		return
+	}
+	log.Fatalf("feed %q not listed in %s", feedName, discovery)
+}
+
+=== feed / java ===
+save as: GetData.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" GetData.java
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GetData {
+    static final String DISCOVERY = "https://share.example.test/gbfs/gbfs.json";
+    static final String FEED = "station_status";
+
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        return builder.build();
+    }
+
+    static final ObjectMapper JSON = new ObjectMapper();
+
+    static JsonNode get(String url) throws Exception {
+        var response = CLIENT.send(request(url), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new IOException(url + ": HTTP " + response.statusCode());
+            }
+            return JSON.readTree(body);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        var data = get(DISCOVERY).get("data");
+        var feeds = data.has("feeds") ? data.get("feeds") : data.elements().next().get("feeds");
+        for (JsonNode feed : feeds) {
+            if (FEED.equals(feed.get("name").asText())) {
+                System.out.println(get(feed.get("url").asText()));
+                return;
+            }
+        }
+        throw new IllegalStateException("feed " + FEED + " is not listed in " + DISCOVERY);
+    }
+}

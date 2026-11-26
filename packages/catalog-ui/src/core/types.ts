@@ -2,6 +2,7 @@ import type { CatalogPaths, CatalogSchemas } from '@opendatahub/api'
 
 export type Area = CatalogSchemas['Area']
 export type Category = CatalogSchemas['Category']
+export type DataService = CatalogSchemas['DataService']
 export type DataServiceSummary = CatalogSchemas['DataServiceSummary']
 export type Dataset = CatalogSchemas['Dataset']
 export type DatasetLifecycle = CatalogSchemas['DatasetLifecycle']

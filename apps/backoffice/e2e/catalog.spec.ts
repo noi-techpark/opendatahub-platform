@@ -204,7 +204,19 @@ test.describe('the catalog module', () => {
     if (!service || !tool)
       throw new Error('The stack has no data service or tool.')
     await openAs(page, writer, `/catalog/data-services/${service.id}`)
+    await expect(page.getByLabel('Documentation URL')).toHaveValue(
+      service.documentation ?? '',
+    )
+    await expect(page.getByLabel('Largest page size')).toHaveValue(
+      String(service.maxPageSize ?? ''),
+    )
     await restoring(page, service.detail.en.description ?? '')
+    const { data: saved } = await client.GET('/v1/data-services/{id}', {
+      params: { path: { id: service.id } },
+    })
+    expect(saved?.authentication).toBe(service.authentication)
+    expect(saved?.documentation).toBe(service.documentation)
+    expect(saved?.maxPageSize).toBe(service.maxPageSize)
     await page.goto(`/catalog/tools/${tool.id}`)
     await restoring(page, tool.detail.en.description ?? '')
   })

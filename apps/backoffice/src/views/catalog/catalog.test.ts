@@ -415,6 +415,86 @@ describe('data services and tools', () => {
     )
   })
 
+  describe('the access fields of a data service', () => {
+    const path = '/catalog/data-services/opendatahub-timeseries-api'
+    const put = () => requests.find((request) => request.method === 'PUT')
+
+    it('shows what the catalog stores', async () => {
+      const { wrapper } = await open(path)
+      expect(
+        (field(wrapper, 'Documentation URL').element as HTMLInputElement).value,
+      ).toBe('https://docs.opendatahub.com/use-data/time-series-api/reference/')
+      expect(
+        (field(wrapper, 'Largest page size').element as HTMLInputElement).value,
+      ).toBe('200')
+      expect(
+        (field(wrapper, 'Authentication').element as HTMLSelectElement).value,
+      ).toBe('optional')
+    })
+
+    it('writes them back as they were, so saving the form resets nothing', async () => {
+      const { wrapper } = await open(path)
+      await field(wrapper, 'Endpoint description').setValue(
+        'https://api.example/apispec',
+      )
+      await wrapper.find('form').trigger('submit')
+      await settle(8)
+      expect(put()!.body).toMatchObject({
+        authentication: 'optional',
+        documentation:
+          'https://docs.opendatahub.com/use-data/time-series-api/reference/',
+        maxPageSize: 200,
+      })
+    })
+
+    it('saves a changed documentation and page size, and drops an emptied one', async () => {
+      const { wrapper } = await open(path)
+      await field(wrapper, 'Documentation URL').setValue(
+        'https://docs.example/api',
+      )
+      await field(wrapper, 'Largest page size').setValue('50')
+      await wrapper.find('form').trigger('submit')
+      await settle(8)
+      expect(put()!.body).toMatchObject({
+        documentation: 'https://docs.example/api',
+        maxPageSize: 50,
+      })
+
+      requests.length = 0
+      await field(wrapper, 'Documentation URL').setValue('')
+      await field(wrapper, 'Largest page size').setValue('')
+      await wrapper.find('form').trigger('submit')
+      await settle(8)
+      expect(put()!.body).not.toHaveProperty('documentation')
+      expect(put()!.body).not.toHaveProperty('maxPageSize')
+      expect(put()!.body).toMatchObject({ authentication: 'optional' })
+    })
+
+    it('refuses a page size that is not a whole number of at least 1, and a documentation that is not a web address', async () => {
+      const { wrapper } = await open(path)
+      await field(wrapper, 'Largest page size').setValue('0')
+      await field(wrapper, 'Documentation URL').setValue('docs')
+      await wrapper.find('form').trigger('submit')
+      await settle(4)
+      expect(put()).toBeUndefined()
+      expect(wrapper.text()).toContain('Enter a whole number of at least 1.')
+      expect(wrapper.text()).toContain('Enter an http or https URL.')
+    })
+
+    it('changes the authentication from the select', async () => {
+      const { wrapper } = await open(path)
+      await field(wrapper, 'Authentication').setValue('none')
+      await wrapper.find('form').trigger('submit')
+      await settle(8)
+      expect(put()!.body).toMatchObject({ authentication: 'none' })
+    })
+
+    it('starts a new data service without a token', async () => {
+      const { wrapper } = await open('/catalog/data-services/new')
+      expect(wrapper.text()).toContain('None: the API takes no token')
+    })
+  })
+
   it('deletes a tool and returns to the list', async () => {
     const { wrapper, router } = await open('/catalog/tools/gtfs-viewer')
     expect(wrapper.text()).toContain('Example:')

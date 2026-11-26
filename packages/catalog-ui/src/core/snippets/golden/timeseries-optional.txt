@@ -1,0 +1,391 @@
+=== try / curl ===
+save as: sample-dataset-sample-distribution-try.sh
+install: jq
+run: bash sample-dataset-sample-distribution-try.sh
+
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+auth=(); [ -n "$OPENDATAHUB_TOKEN" ] && auth=(-H "Authorization: Bearer $OPENDATAHUB_TOKEN")
+
+curl -g -sS --fail-with-body "${auth[@]}" 'https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=10&offset=0' | jq '.data[]'
+
+=== try / python ===
+save as: try_it.py
+run: python3 try_it.py
+
+import json
+import os
+import urllib.request
+
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+TOKEN = os.environ.get("OPENDATAHUB_TOKEN")
+HEADERS = {"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}
+ORIGIN = "https://series.example.test"  # the token goes to this origin only
+
+
+class KeepTokenHome(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and not newurl.startswith(ORIGIN + "/"):
+            redirected.remove_header("Authorization")
+        return redirected
+
+
+OPEN = urllib.request.build_opener(KeepTokenHome).open
+
+with OPEN(urllib.request.Request("https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=10&offset=0", headers=HEADERS)) as response:
+    page = json.load(response)
+print(json.dumps(page["data"], indent=2, ensure_ascii=False))
+
+=== try / javascript ===
+save as: try-it.mjs
+run: node try-it.mjs
+
+// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+const token = process.env.OPENDATAHUB_TOKEN;
+const headers = { ...(token && { Authorization: `Bearer ${token}` }) };
+
+const res = await fetch("https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=10&offset=0", { headers });
+if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+console.log(JSON.stringify((await res.json()).data, null, 2));
+
+=== try / go ===
+save as: main.go
+run: go run main.go
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+)
+
+const origin = "https://series.example.test" // the token goes to this origin only
+
+func sameOrigin(target string) bool {
+	next, err := url.Parse(target)
+	home, _ := url.Parse(origin)
+	return err == nil && next.Scheme == home.Scheme && strings.EqualFold(next.Host, home.Host)
+}
+
+var client = &http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return http.ErrUseLastResponse
+		}
+		if !sameOrigin(req.URL.String()) {
+			req.Header.Del("Authorization")
+		}
+		return nil
+	},
+}
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+	if token := os.Getenv("OPENDATAHUB_TOKEN"); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	res, err := get("https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=10&offset=0")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer res.Body.Close()
+
+	var page map[string]json.RawMessage
+	if err := json.NewDecoder(res.Body).Decode(&page); err != nil {
+		log.Fatal(err)
+	}
+	shown, err := json.MarshalIndent(page["data"], "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(shown))
+}
+
+=== try / java ===
+save as: TryIt.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" TryIt.java
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class TryIt {
+    static final String URL = "https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=10&offset=0";
+
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        // Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+        var token = System.getenv("OPENDATAHUB_TOKEN");
+        if (token != null && !token.isBlank()) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return builder.build();
+    }
+
+    public static void main(String[] args) throws Exception {
+        var response = CLIENT.send(request(URL), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() / 100 != 2) {
+                throw new IOException(URL + ": HTTP " + response.statusCode());
+            }
+            var json = new ObjectMapper();
+            var shown = json.readTree(body).get("data");
+            System.out.println(json.writerWithDefaultPrettyPrinter().writeValueAsString(shown));
+        }
+    }
+}
+
+=== all / curl ===
+save as: sample-dataset-sample-distribution.sh
+install: jq
+run: bash sample-dataset-sample-distribution.sh > sample-dataset-sample-distribution.ndjson
+
+set -e
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+auth=(); [ -n "$OPENDATAHUB_TOKEN" ] && auth=(-H "Authorization: Bearer $OPENDATAHUB_TOKEN")
+
+base='https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true'
+limit=200; offset=0
+while :; do
+  page=$(curl -g -sS --fail-with-body "${auth[@]}" "$base&limit=$limit&offset=$offset") || { echo "$page" >&2; exit 1; }
+  jq -c '.data[]' <<<"$page"
+  [ "$(jq '.data | length' <<<"$page")" -lt "$limit" ] && break
+  offset=$((offset + limit))
+done
+
+=== all / python ===
+save as: get_data.py
+run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+
+import json
+import os
+import urllib.request
+
+# Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+TOKEN = os.environ.get("OPENDATAHUB_TOKEN")
+HEADERS = {"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}
+ORIGIN = "https://series.example.test"  # the token goes to this origin only
+
+
+class KeepTokenHome(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and not newurl.startswith(ORIGIN + "/"):
+            redirected.remove_header("Authorization")
+        return redirected
+
+
+OPEN = urllib.request.build_opener(KeepTokenHome).open
+
+URL = "https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=200&offset="
+LIMIT = 200
+
+
+def get(address):
+    with OPEN(urllib.request.Request(url, headers=HEADERS)) as response:
+        return json.load(response)
+
+
+offset = 0
+while True:
+    rows = get(f"{URL}{offset}")["data"]
+    for row in rows:
+        print(json.dumps(row, ensure_ascii=False))
+    if len(rows) < LIMIT:
+        break
+    offset += LIMIT
+
+=== all / javascript ===
+save as: get-data.mjs
+run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+
+// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+const token = process.env.OPENDATAHUB_TOKEN;
+const headers = { ...(token && { Authorization: `Bearer ${token}` }) };
+
+const url = "https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=200&offset=";
+const limit = 200;
+
+for (let offset = 0; ; offset += limit) {
+  const res = await fetch(`${url}${offset}`, { headers });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}${offset}`);
+  const { data } = await res.json();
+  for (const row of data) console.log(JSON.stringify(row));
+  if (data.length < limit) break;
+}
+
+=== all / go ===
+save as: main.go
+run: go run main.go > sample-dataset-sample-distribution.ndjson
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+)
+
+const (
+	address = "https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=200&offset="
+	limit   = 200
+)
+
+type page struct {
+	Data []json.RawMessage `json:"data"`
+}
+
+const origin = "https://series.example.test" // the token goes to this origin only
+
+func sameOrigin(target string) bool {
+	next, err := url.Parse(target)
+	home, _ := url.Parse(origin)
+	return err == nil && next.Scheme == home.Scheme && strings.EqualFold(next.Host, home.Host)
+}
+
+var client = &http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return http.ErrUseLastResponse
+		}
+		if !sameOrigin(req.URL.String()) {
+			req.Header.Del("Authorization")
+		}
+		return nil
+	},
+}
+
+func get(target string) (*http.Response, error) {
+	req, err := http.NewRequest(http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	// Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+	if token := os.Getenv("OPENDATAHUB_TOKEN"); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, fmt.Errorf("%s: %s", target, res.Status)
+	}
+	return res, nil
+}
+
+func main() {
+	for offset := 0; ; offset += limit {
+		res, err := get(fmt.Sprintf("%s%d", address, offset))
+		if err != nil {
+			log.Fatal(err)
+		}
+		var p page
+		err = json.NewDecoder(res.Body).Decode(&p)
+		res.Body.Close()
+		if err != nil {
+			log.Fatal(err)
+		}
+		for _, row := range p.Data {
+			var line bytes.Buffer
+			if err := json.Compact(&line, row); err != nil {
+				log.Fatal(err)
+			}
+			fmt.Println(line.String())
+		}
+		if len(p.Data) < limit {
+			break
+		}
+	}
+}
+
+=== all / java ===
+save as: GetData.java
+install: for m in databind core annotations; do mvn -q dependency:copy -Dartifact=com.fasterxml.jackson.core:jackson-$m:2.18.2 -DoutputDirectory=.; done
+run: java -cp "jackson-databind-2.18.2.jar:jackson-core-2.18.2.jar:jackson-annotations-2.18.2.jar" GetData.java
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class GetData {
+    static final String URL = "https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=200&offset=";
+    static final int LIMIT = 200;
+
+    static final HttpClient CLIENT =
+            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+
+    static HttpRequest request(String url) {
+        var uri = URI.create(url);
+        var builder = HttpRequest.newBuilder(uri);
+        // Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
+        var token = System.getenv("OPENDATAHUB_TOKEN");
+        if (token != null && !token.isBlank()) {
+            builder.header("Authorization", "Bearer " + token);
+        }
+        return builder.build();
+    }
+
+    static final ObjectMapper JSON = new ObjectMapper();
+
+    static JsonNode get(String url) throws Exception {
+        var response = CLIENT.send(request(url), HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new IOException(url + ": HTTP " + response.statusCode());
+            }
+            return JSON.readTree(body);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        for (int offset = 0; ; offset += LIMIT) {
+            var rows = get(URL + offset).get("data");
+            for (JsonNode row : rows) {
+                System.out.println(row);
+            }
+            if (rows.size() < LIMIT) {
+                break;
+            }
+        }
+    }
+}

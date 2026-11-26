@@ -202,6 +202,9 @@ describe('data service form', () => {
       hasLanguage: service.hasLanguage,
       endpointURL: service.endpointURL,
       endpointDescription: service.endpointDescription,
+      authentication: service.authentication,
+      documentation: service.documentation,
+      maxPageSize: service.maxPageSize,
       servesDatasets: service.servesDatasets,
     })
     const draft = dataServiceDraft()
@@ -212,6 +215,69 @@ describe('data service form', () => {
     expect(Object.keys(validateDataService(draft, true)).sort()).toEqual([
       'endpointURL',
       'servesDatasets',
+    ])
+  })
+})
+
+describe('data service access fields', () => {
+  it('start as none, with no documentation and no page size', () => {
+    const draft = dataServiceDraft()
+    expect(draft).toMatchObject({
+      authentication: 'none',
+      documentation: '',
+      maxPageSize: '',
+    })
+    draft.endpointURL = 'https://api.example'
+    const input = dataServiceInput(draft)
+    expect(input.authentication).toBe('none')
+    expect(input).not.toHaveProperty('documentation')
+    expect(input).not.toHaveProperty('maxPageSize')
+  })
+
+  it('read a service that has none of them as none', () => {
+    const bare = {
+      ...service,
+      authentication: undefined,
+      documentation: undefined,
+      maxPageSize: undefined,
+    }
+    expect(dataServiceDraft(bare as unknown as DataService)).toMatchObject({
+      authentication: 'none',
+      documentation: '',
+      maxPageSize: '',
+    })
+  })
+
+  it('send the page size as a number and trim the documentation', () => {
+    const draft = dataServiceDraft(service)
+    draft.maxPageSize = ' 50 '
+    draft.documentation = ' https://docs.example/api '
+    expect(dataServiceInput(draft)).toMatchObject({
+      maxPageSize: 50,
+      documentation: 'https://docs.example/api',
+    })
+  })
+
+  it.each(['0', '-1', '1.5', 'many', '1e3', '12345678901'])(
+    'refuse a page size of %s',
+    (maxPageSize) => {
+      const draft = dataServiceDraft(service)
+      draft.maxPageSize = maxPageSize
+      expect(Object.keys(validateDataService(draft, false))).toEqual([
+        'maxPageSize',
+      ])
+    },
+  )
+
+  it('accept a whole page size, or none, and refuse a documentation that is not a web address', () => {
+    const draft = dataServiceDraft(service)
+    for (const size of ['1', '500', '']) {
+      draft.maxPageSize = size
+      expect(validateDataService(draft, false)).toEqual({})
+    }
+    draft.documentation = 'ftp://docs.example'
+    expect(Object.keys(validateDataService(draft, false))).toEqual([
+      'documentation',
     ])
   })
 })

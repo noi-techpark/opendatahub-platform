@@ -21,9 +21,11 @@ import {
   providerLicenses,
   sortDistributions,
   summarize,
+  summaryOf,
   toolsFor,
 } from '@opendatahub/catalog-ui'
 import {
+  useDataService,
   useDataset,
   useDistribution,
   useParts,
@@ -35,21 +37,32 @@ import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import ContentSampleTab from '../components/distribution/ContentSampleTab.vue'
+import GetDataTab from '../components/distribution/GetDataTab.vue'
 import LiveTab from '../components/distribution/LiveTab.vue'
 import OverviewTab from '../components/distribution/OverviewTab.vue'
 import SchemaTab from '../components/distribution/SchemaTab.vue'
 import { lifecycleTones } from '../components/presentation.ts'
+import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
 
-type TabName = 'overview' | 'map' | 'schema' | 'sample'
+type TabName = 'overview' | 'getData' | 'map' | 'schema' | 'sample'
+
+const tabPaths: Record<TabName, string> = {
+  overview: '',
+  getData: '/get-data',
+  map: '/map',
+  schema: '/schema',
+  sample: '/sample',
+}
 
 const DistributionMap = defineAsyncComponent(
   () => import('../components/distribution/DistributionMap.vue'),
 )
 
 const { t } = useMessages()
+const config = useAppConfig()
 const { lang, date } = useContentLanguage()
 const labels = useLabels()
 const route = useRoute()
@@ -86,6 +99,7 @@ const noSchema = computed(
 )
 const available = computed<TabName[]>(() => [
   'overview',
+  'getData',
   ...(item.value?.enhancement.preview ? (['map'] as const) : []),
   ...(schema.data.value || schema.isError.value ? (['schema'] as const) : []),
   ...(live.value || contentSample.value ? (['sample'] as const) : []),
@@ -109,7 +123,7 @@ watch([settled, requested, available, noSchema], () => {
 const tabs = computed<TabNavItem[]>(() =>
   available.value.map((name) => ({
     label: t(`discovery.distribution.tabs.${name}`),
-    href: name === 'overview' ? base.value : `${base.value}/${name}`,
+    href: `${base.value}${tabPaths[name]}`,
     current: name === active.value,
   })),
 )
@@ -134,11 +148,37 @@ const datasetHref = computed(
   () => `/datasets/${encodeURIComponent(datasetId.value)}`,
 )
 
-const service = computed(() =>
+// The data service comes from the dataset's embed; one the dataset does not list is read by its id. A
+// distribution that names none needs no wait, and one that names a service never shows as having none.
+const serviceId = computed(() => item.value?.accessService ?? '')
+const embedded = computed(() =>
   dataset.data.value?.dataServices.find(
-    (entry) => entry.id === item.value?.accessService,
+    (entry) => entry.id === serviceId.value,
   ),
 )
+const unlisted = computed(
+  () => serviceId.value !== '' && dataset.isSuccess.value && !embedded.value,
+)
+const readService = useDataService(serviceId, unlisted)
+const service = computed(() =>
+  embedded.value
+    ? embedded.value
+    : readService.data.value
+      ? summaryOf(readService.data.value)
+      : undefined,
+)
+const serviceError = computed(() =>
+  serviceId.value === '' || service.value
+    ? null
+    : (dataset.error.value ?? readService.error.value),
+)
+const serviceLoading = computed(
+  () => serviceId.value !== '' && !service.value && !serviceError.value,
+)
+function retryService() {
+  if (dataset.error.value) void dataset.refetch()
+  else void readService.refetch()
+}
 
 const closed = computed(
   () => item.value?.providers.some((provider) => provider.closed) ?? false,
@@ -265,6 +305,18 @@ const partItems = computed(
           :loading-parts="parts.isFetchingNextPage.value"
           @more-parts="parts.fetchNextPage()"
         />
+        <QueryState
+          v-else-if="active === 'getData'"
+          :loading="serviceLoading"
+          :error="serviceError"
+          @retry="retryService"
+        >
+          <GetDataTab
+            :distribution="item"
+            :service="service"
+            :console-url="config.appUrls.console"
+          />
+        </QueryState>
         <DistributionMap v-else-if="active === 'map'" :distribution="item" />
         <QueryState
           v-else-if="active === 'schema'"

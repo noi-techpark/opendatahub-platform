@@ -2,6 +2,7 @@
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { dataServiceAuthenticationValues } from '../../api/catalog.ts'
 import { errorText } from '../../api/error-text.ts'
 import {
   dataServiceDraft,
@@ -14,6 +15,7 @@ import ConfirmDelete from '../../components/editor/ConfirmDelete.vue'
 import DetailEditor from '../../components/editor/DetailEditor.vue'
 import EditorLayout from '../../components/editor/EditorLayout.vue'
 import EditorSection from '../../components/editor/EditorSection.vue'
+import SelectField from '../../components/form/SelectField.vue'
 import TextField from '../../components/form/TextField.vue'
 import QueryState from '../../components/QueryState.vue'
 import {
@@ -59,7 +61,14 @@ const sections = computed(() => [
   { id: 'identity', label: t(`${area}.sections.identity`) },
   { id: 'texts', label: t(`${area}.sections.texts`) },
   { id: 'endpoint', label: t(`${area}.sections.endpoint`) },
+  { id: 'access', label: t(`${area}.sections.access`) },
 ])
+const authenticationOptions = computed(() =>
+  dataServiceAuthenticationValues.map((value) => ({
+    value,
+    label: t(`${area}.authentication.${value}`),
+  })),
+)
 const title = computed(() =>
   creating.value
     ? t(`${area}.newTitle`)
@@ -135,6 +144,15 @@ async function remove() {
         :hint="t(`${area}.hints.endpointDescription`)"
       />
       <TextField
+        v-model="draft.documentation"
+        :label="t(`${area}.fields.documentation`)"
+        type="url"
+        mono
+        optional
+        :error="errors.documentation"
+        :hint="t(`${area}.hints.documentation`)"
+      />
+      <TextField
         v-model="draft.servesDatasets"
         :label="t(`${area}.fields.servesDatasets`)"
         multiline
@@ -142,6 +160,26 @@ async function remove() {
         optional
         :error="errors.servesDatasets"
         :hint="t(`${area}.hints.servesDatasets`)"
+      />
+    </EditorSection>
+    <EditorSection
+      id="access"
+      :title="t(`${area}.sections.access`)"
+      :description="t(`${area}.hints.access`)"
+    >
+      <SelectField
+        v-model="draft.authentication"
+        :label="t(`${area}.fields.authentication`)"
+        :options="authenticationOptions"
+        :hint="t(`${area}.hints.authentication`)"
+      />
+      <TextField
+        v-model="draft.maxPageSize"
+        :label="t(`${area}.fields.maxPageSize`)"
+        mono
+        optional
+        :error="errors.maxPageSize"
+        :hint="t(`${area}.hints.maxPageSize`)"
       />
     </EditorSection>
     <template #side>

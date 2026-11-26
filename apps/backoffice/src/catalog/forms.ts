@@ -3,6 +3,7 @@ import { languageValues } from '../api/catalog.ts'
 import type {
   Category,
   DataService,
+  DataServiceAuthentication,
   DataServiceInput,
   Dataset,
   DatasetInput,
@@ -72,6 +73,9 @@ export interface DataServiceDraft {
   detail: DetailDraft
   endpointURL: string
   endpointDescription: string
+  documentation: string
+  authentication: DataServiceAuthentication
+  maxPageSize: string
   servesDatasets: string
 }
 
@@ -98,6 +102,7 @@ function problem(name: string, values?: FormError['values']): FormError {
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const distributionIdPattern =
   /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$/
+const positiveInteger = /^[1-9]\d{0,8}$/
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function lines(value: string) {
@@ -349,6 +354,10 @@ export function dataServiceDraft(service?: DataService): DataServiceDraft {
     detail: detailDraft(service?.detail),
     endpointURL: service?.endpointURL ?? '',
     endpointDescription: service?.endpointDescription ?? '',
+    documentation: service?.documentation ?? '',
+    authentication: service?.authentication ?? 'none',
+    maxPageSize:
+      service?.maxPageSize === undefined ? '' : String(service.maxPageSize),
     servesDatasets: joinLines(service?.servesDatasets),
   }
 }
@@ -357,8 +366,15 @@ export function dataServiceInput(draft: DataServiceDraft): DataServiceInput {
   return {
     ...detailInput(draft.detail),
     endpointURL: draft.endpointURL.trim(),
+    authentication: draft.authentication,
     servesDatasets: lines(draft.servesDatasets),
-    ...optional({ endpointDescription: draft.endpointDescription.trim() }),
+    ...optional({
+      endpointDescription: draft.endpointDescription.trim(),
+      documentation: draft.documentation.trim(),
+    }),
+    ...(draft.maxPageSize.trim()
+      ? { maxPageSize: Number(draft.maxPageSize.trim()) }
+      : {}),
   }
 }
 
@@ -372,6 +388,12 @@ export function validateDataService(
   checkDetail(errors, draft.detail)
   checkUrl(errors, 'endpointURL', draft.endpointURL, true)
   checkUrl(errors, 'endpointDescription', draft.endpointDescription)
+  checkUrl(errors, 'documentation', draft.documentation)
+  if (
+    draft.maxPageSize.trim() &&
+    !positiveInteger.test(draft.maxPageSize.trim())
+  )
+    errors.maxPageSize = problem('positiveInteger')
   const badIds = lines(draft.servesDatasets).filter(
     (id) => !slugPattern.test(id),
   )

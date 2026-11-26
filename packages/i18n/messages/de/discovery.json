@@ -364,6 +364,7 @@
     "tabsLabel": "Abschnitte der Distribution",
     "tabs": {
       "overview": "Überblick",
+      "getData": "API & Download",
       "schema": "Schema",
       "sample": "Beispiel",
       "map": "Karte"
@@ -523,6 +524,129 @@
       "none": "Keine Zeitreihe passt zu „{query}“.",
       "showAll": "Alle {count} anzeigen",
       "showLess": "Weniger anzeigen"
+    },
+    "getData": {
+      "title": "Diese Daten in Ihrem Code nutzen",
+      "token": {
+        "none": "Kein Token nötig",
+        "optional": "Token optional",
+        "required": "Token für geschlossene Daten nötig"
+      },
+      "notice": {
+        "requiredTitle": "Diese Distribution enthält geschlossene Daten",
+        "optionalTitle": "Mit einem Token erhältst du höhere Kontingente",
+        "requiredOne": "{providers} schränkt einen Teil dessen ein, was diese Adresse liefert. Ohne Token liefert die API nur den offenen Teil, deshalb verlangt dieser Code eines.",
+        "requiredMany": "{providers} schränken einen Teil dessen ein, was diese Adresse liefert. Ohne Token liefert die API nur den offenen Teil, deshalb verlangt dieser Code eines.",
+        "optional": "Ohne Token nutzt der Code das anonyme Kontingent. Registriere dich und erstelle ein Token für höhere Kontingente und die dir gewährten Zugriffe; der Code sendet es nur, wenn {env} gesetzt ist, als `Authorization: Bearer …`.",
+        "stepsLabel": "So erhalten Sie ein Token",
+        "stepCreate": "Melde dich an oder registriere dich, öffne dann Zugangsdaten und Token in der Konsole und wähle Token erstellen.",
+        "stepPick": "Geben Sie ihm einen Namen, wählen Sie den nötigen Zugang und ein Ablaufdatum und kopieren Sie dann den Wert: Er wird nur einmal angezeigt.",
+        "stepExport": "Führen Sie `export {env}=odh_pat_…` dort aus, wo der Code läuft.",
+        "createToken": "Token erstellen",
+        "requestAccess": "Zugang anfragen",
+        "requestAccessFor": "Zugang anfragen: {provider}",
+        "none": "Dieser Code braucht kein Token. Ein Token gibt dir trotzdem höhere Kontingente und die dir gewährten Zugriffe: Registriere dich, erstelle eines und sende es als `Authorization: Bearer …` mit deinen Anfragen."
+      },
+      "address": "Adresse",
+      "copyAddress": "Adresse kopieren",
+      "languageLabel": "Sprache des Codes",
+      "copyCode": "Code kopieren",
+      "saveAs": "Speichern als",
+      "install": "Installieren",
+      "needs": "Benötigt",
+      "run": "Ausführen",
+      "requestPanel": "Was diese Anfrage tut",
+      "knowPanel": "Gut zu wissen",
+      "facts": {
+        "request": "Anfrage",
+        "paging": "Seitenweise Abruf",
+        "response": "Antwort",
+        "authentication": "Authentifizierung",
+        "format": "Format"
+      },
+      "links": {
+        "documentation": "{service}: Dokumentation",
+        "description": "{service}: OpenAPI-Beschreibung",
+        "label": "Zur API"
+      },
+      "plan": {
+        "recipe": {
+          "try": "Ausprobieren",
+          "allRecords": "Alle Datensätze abrufen",
+          "allRows": "Alle Zeilen abrufen"
+        },
+        "content": {
+          "returns": "Ein JSON-Objekt pro Seite: `Items` enthält bis zu {pageSize} Datensätze, `NextPage` ist die Adresse der nächsten Seite und auf der letzten null. Der Code folgt ihr und gibt einen Datensatz pro Zeile aus.",
+          "returnsEntity": "Ein JSON-Objekt pro Seite: `Items` enthält bis zu {pageSize} Datensätze vom Typ {entity}, `NextPage` ist die Adresse der nächsten Seite und auf der letzten null. Der Code folgt ihr und gibt einen Datensatz pro Zeile aus.",
+          "paging": "pagenumber ab 1 und pagesize ({pageSize} hier, Standard 10); Ende, wenn NextPage null ist",
+          "noteFirstPage": "`pagenumber` wird immer gesendet: Ohne antworten manche Endpunkte mit einem einfachen Array statt mit dem Seitenobjekt.",
+          "noteFields": "Hängen Sie `fields=Id,Shortname` an die Adresse, um nur diese Felder zu erhalten, und `language=en` für eine einzelne Sprache.",
+          "noteAll": "`pagesize=-1` liefert alles in einer Antwort; bei einer großen Distribution besser seitenweise abrufen.",
+          "noteClosed": "Geschlossene Datensätze kommen nur mit einem Token, das die passenden Rollen trägt; ohne lässt die API sie weg.",
+          "trySummary": "Fragt die ersten {count} Datensätze ab und gibt sie aus.",
+          "allSummary": "Folgt NextPage von der ersten bis zur letzten Seite."
+        },
+        "timeseries": {
+          "returnsLatest": "Ein JSON-Objekt mit `offset`, `limit` und `data`, einem Array von Zeilen: die jeweils letzte Messung jeder Station und jedes Datentyps. Es gibt weder eine Gesamtzahl noch einen Link zur nächsten Seite; der Code fragt daher {pageSize} Zeilen auf einmal ab und hört bei der ersten Seite mit weniger Zeilen auf. Er gibt jede Zeile einzeln aus.",
+          "returnsStations": "Ein JSON-Objekt mit `offset`, `limit` und `data`, einem Array von Zeilen: die Stationen dieses Typs. Es gibt weder eine Gesamtzahl noch einen Link zur nächsten Seite; der Code fragt daher {pageSize} Zeilen auf einmal ab und hört bei der ersten Seite mit weniger Zeilen auf. Er gibt jede Zeile einzeln aus.",
+          "paging": "limit ({pageSize} hier, Standard 200) und offset; Ende, wenn eine Seite weniger Zeilen als limit hat",
+          "responseFlat": "application/json: offset, limit, data[] (flache Darstellung)",
+          "noteSelect": "Hängen Sie `select=scode,sname,scoordinate` an die Adresse, um nur diese Felder zu erhalten, und `where=sactive.eq.true` zum Filtern.",
+          "noteQuote": "Setzen Sie die Adresse in der Shell in Anführungszeichen: Sie enthält `*` oder Anführungszeichen, die die Shell lesen würde.",
+          "noteClosed": "Geschlossene Stationen kommen nur mit einem Token, das die passenden Rollen trägt.",
+          "trySummary": "Fragt die ersten {count} Zeilen ab und gibt sie aus.",
+          "allSummary": "Fragt Seite für Seite mit limit und offset ab."
+        },
+        "file": {
+          "paging": "keiner: eine Datei",
+          "title": "{file} herunterladen",
+          "summary": "Schreibt die Antwort fortlaufend in eine Datei; nichts bleibt im Speicher."
+        },
+        "gtfs": {
+          "returns": "Der gesamte GTFS-Feed als eine Zip-Datei: Agentur, Haltestellen, Linien, Fahrten, Haltezeiten und Kalender als CSV-Dateien.",
+          "noteSize": "Ein Feed kann groß sein, deshalb schreibt der Code ihn beim Eintreffen auf die Festplatte.",
+          "noteUnzip": "`unzip -l` zeigt den Inhalt; die meisten GTFS-Werkzeuge lesen die Zip-Datei unverändert."
+        },
+        "gtfsRt": {
+          "returnsProtobuf": "Eine GTFS-Realtime-FeedMessage als Protobuf. Der Code dekodiert sie mit den offiziellen Bibliotheken und gibt eine Entität pro Zeile als JSON aus.",
+          "returnsJson": "Eine GTFS-Realtime-FeedMessage als JSON: `header` und `entity[]`. Der Code gibt eine Entität pro Zeile aus.",
+          "format": "der Accept-Header wählt es: {mediaType}",
+          "paging": "keiner: jedes Mal der ganze Feed (FULL_DATASET)",
+          "noteJsonToo": "Dieselbe Adresse antwortet mit JSON, wenn der `Accept`-Header `application/json` ist; der Katalog führt das als eigene Distribution.",
+          "noteProtobufToo": "Dieselbe Adresse antwortet mit Protobuf, wenn der `Accept`-Header `application/x-protobuf` ist; der Katalog führt das als eigene Distribution.",
+          "noteSnapshot": "Der Feed ist eine Momentaufnahme: Fragen Sie erneut ab, um ihm zu folgen, aber nicht schneller, als sich `header.timestamp` ändert.",
+          "noteBindings": "Die Bibliotheken stehen über jedem Beispiel: `gtfs-realtime-bindings` für Python und JavaScript, das MobilityData-Modul für Go, `com.google.transit` für Java.",
+          "feedProtobuf": "Feed abrufen und dekodieren",
+          "feedJson": "Feed abrufen",
+          "feedSummary": "Fragt den Feed im Format dieser Distribution ab."
+        },
+        "siri": {
+          "returns": "Ein SIRI-Dokument: XML mit einem ServiceDelivery-Element. Der Code speichert es beim Eintreffen.",
+          "returnsEntity": "Ein SIRI-{entity}-Dokument: XML mit einem ServiceDelivery-Element. Der Code speichert es beim Eintreffen.",
+          "noteSize": "Ein SIRI-Dokument kann groß sein, deshalb schreibt der Code es beim Eintreffen auf die Festplatte.",
+          "noteDataset": "`datasetId` in der Adresse wählt den Betreiber."
+        },
+        "netex": {
+          "returns": "Der NeTEx-Export des Betreibers als eine Zip-Datei mit XML-Dateien, gespiegelt von Open Data Hub.",
+          "noteSize": "Die Datei kann groß sein, deshalb schreibt der Code sie beim Eintreffen auf die Festplatte.",
+          "noteEtag": "Die Antwort trägt `ETag` und `Last-Modified`, sodass ein späterer Download `If-None-Match` senden und eine unveränderte Datei überspringen kann."
+        },
+        "gbfs": {
+          "returns": "Die Discovery-Datei gbfs.json listet die Feeds des Systems mit ihrer jeweiligen Adresse auf. Der Code liest sie, wählt {feed} und gibt diesen Feed aus, der last_updated, ttl, version und data enthält.",
+          "request": "GET {url}, dann die Feed-Adresse, die dort steht",
+          "paging": "keiner: eine Datei pro Feed",
+          "noteFeeds": "Weitere Feeds dieses Systems stehen in `gbfs.json`: `station_information`, `vehicle_types`, `system_information` und mehr.",
+          "noteTtl": "`ttl` ist die Anzahl der Sekunden, die eine Datei aktuell bleibt; fragen Sie nicht schneller ab.",
+          "trySummary": "Ruft gbfs.json ab, die Liste der Feeds dieses Systems mit ihren Adressen.",
+          "feedTitle": "Feed {feed} lesen",
+          "feedSummary": "Liest zuerst gbfs.json, weil die Feed-Adressen nicht fest sind."
+        },
+        "auth": {
+          "none": "keine",
+          "optional": "optional",
+          "required": "nötig für geschlossene Daten"
+        }
+      }
     }
   },
   "searchElement": {
