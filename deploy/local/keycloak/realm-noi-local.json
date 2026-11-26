@@ -4858,8 +4858,8 @@
     {
       "clientId": "it.bz.opendatahub.databrowser",
       "name": "Open Data Hub databrowser",
-      "baseUrl": "http://localhost:3000/",
-      "description": "Databrowser SPA (authorization code with PKCE, silent check-sso). Local vite dev server is on port 3000; 8080 is the catalog API here.",
+      "baseUrl": "http://databrowser.localhost:8800/",
+      "description": "Databrowser SPA (authorization code with PKCE, silent check-sso). Served at databrowser.localhost:8800; its vite dev server is on port 3000 or 3001.",
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,
@@ -4868,10 +4868,14 @@
       "serviceAccountsEnabled": false,
       "protocol": "openid-connect",
       "redirectUris": [
-        "http://localhost:3000/*"
+        "http://databrowser.localhost:8800/*",
+        "http://localhost:3000/*",
+        "http://localhost:3001/*"
       ],
       "webOrigins": [
-        "http://localhost:3000"
+        "http://databrowser.localhost:8800",
+        "http://localhost:3000",
+        "http://localhost:3001"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
