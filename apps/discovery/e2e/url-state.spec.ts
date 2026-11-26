@@ -172,7 +172,9 @@ test.describe('a dataset keeps its tab and its filter in the URL', () => {
     ).toBeVisible()
     await expect(tableRow(page, 'Parking stations, inventory')).toHaveCount(0)
 
-    await page.getByRole('radio', { name: 'All', exact: true }).click()
+    await page
+      .getByRole('button', { name: 'Remove filter: Type: Realtime' })
+      .click()
     await expect(page).toHaveURL(/\/datasets\/parking-stations#distributions$/)
     await expect(
       tableRow(page, 'Parking stations, inventory').first(),

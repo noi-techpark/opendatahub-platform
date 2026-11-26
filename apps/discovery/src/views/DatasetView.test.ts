@@ -154,46 +154,6 @@ describe('DatasetView facts and coverage', () => {
   })
 })
 
-describe('DatasetView data type in the URL', () => {
-  const three = [
-    summary('parking-stations.inventory'),
-    summary('parking-stations.latest', 'realtime'),
-    summary('parking-stations.snapshots', 'archive'),
-  ]
-  const rows = (wrapper: ReturnType<typeof mount>) =>
-    wrapper.findAll('tbody tr').length
-
-  it('narrows the table to the data type of the link', async () => {
-    const { wrapper } = await open(
-      { distributions: three },
-      '/datasets/parking-stations?nature=realtime',
-    )
-    expect(rows(wrapper)).toBe(1)
-    expect(wrapper.text()).toContain('Title of parking-stations.latest')
-  })
-
-  it('writes the chosen type into the URL as a history entry, and all is no parameter', async () => {
-    const { wrapper, router } = await open(
-      { distributions: three },
-      '/datasets/parking-stations',
-    )
-    expect(rows(wrapper)).toBe(3)
-    const chip = (name: string) =>
-      wrapper.findAll('button, label').find((el) => el.text() === name)!
-    await chip('Archive').trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.query.nature).toBe('archive')
-    expect(rows(wrapper)).toBe(1)
-    await chip('All').trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.query.nature).toBeUndefined()
-    router.back()
-    await flushPromises()
-    expect(router.currentRoute.value.query.nature).toBe('archive')
-    expect(rows(wrapper)).toBe(1)
-  })
-})
-
 describe('DatasetView map tab', () => {
   const distributions = [
     summary('parking-stations.inventory'),

@@ -1199,6 +1199,14 @@ export interface components {
              *         "nature": "static",
              *         "lifecycle": "supported",
              *         "closed": false,
+             *         "providers": [
+             *           {
+             *             "name": "Municipality of Bolzano",
+             *             "technicalProvider": "NOI Techpark",
+             *             "license": "CC0-1.0",
+             *             "closed": false
+             *           }
+             *         ],
              *         "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
              *         "health": "reachable"
              *       }
@@ -1593,7 +1601,7 @@ export interface components {
              */
             accessRequest?: string;
         };
-        /** @description A distribution as embedded in its dataset. */
+        /** @description A distribution as listed by `GET /v1/distributions` and embedded in its dataset, with the providers a client needs to show and filter by provider and license. */
         DistributionSummary: {
             /**
              * @description Distribution id.
@@ -1636,6 +1644,22 @@ export interface components {
              * @example supported
              */
             lifecycle: components["schemas"]["Lifecycle"];
+            /**
+             * @description The distribution's providers as stored, in the order they were written; the same list as `providers` of the full distribution. A distribution is written with at least one.
+             * @example [
+             *       {
+             *         "name": "Municipality of Bolzano",
+             *         "technicalProvider": "NOI Techpark",
+             *         "license": "CC0-1.0",
+             *         "closed": false
+             *       },
+             *       {
+             *         "name": "Municipality of Merano",
+             *         "closed": false
+             *       }
+             *     ]
+             */
+            providers: components["schemas"]["Provider"][];
             /**
              * @description True when any provider of the distribution is closed; derived when the distribution is written.
              * @example false
@@ -1942,6 +1966,14 @@ export interface components {
              *         "nature": "static",
              *         "lifecycle": "supported",
              *         "closed": false,
+             *         "providers": [
+             *           {
+             *             "name": "Municipality of Bolzano",
+             *             "technicalProvider": "NOI Techpark",
+             *             "license": "CC0-1.0",
+             *             "closed": false
+             *           }
+             *         ],
              *         "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
              *         "health": "reachable"
              *       }
@@ -4262,6 +4294,14 @@ export interface operations {
                      *           "nature": "static",
                      *           "lifecycle": "supported",
                      *           "closed": false,
+                     *           "providers": [
+                     *             {
+                     *               "name": "Municipality of Bolzano",
+                     *               "technicalProvider": "NOI Techpark",
+                     *               "license": "CC0-1.0",
+                     *               "closed": false
+                     *             }
+                     *           ],
                      *           "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
                      *           "health": "reachable"
                      *         }

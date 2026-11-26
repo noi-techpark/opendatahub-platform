@@ -275,6 +275,11 @@ paths:
                     nature: static
                     lifecycle: supported
                     closed: false
+                    providers:
+                      - name: Municipality of Bolzano
+                        technicalProvider: NOI Techpark
+                        license: CC0-1.0
+                        closed: false
                     accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
                     health: reachable
                 total: 1
@@ -2297,6 +2302,11 @@ components:
               nature: static
               lifecycle: supported
               closed: false
+              providers:
+                - name: Municipality of Bolzano
+                  technicalProvider: NOI Techpark
+                  license: CC0-1.0
+                  closed: false
               accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
               health: reachable
         dataServices:
@@ -2601,8 +2611,10 @@ components:
     DistributionSummary:
       type: object
       additionalProperties: false
-      required: [id, datasetId, title, standard, mediaType, nature, lifecycle, closed, accessURL, health]
-      description: A distribution as embedded in its dataset.
+      required: [id, datasetId, title, standard, mediaType, nature, lifecycle, providers, closed, accessURL, health]
+      description: >-
+        A distribution as listed by `GET /v1/distributions` and embedded in its dataset, with the
+        providers a client needs to show and filter by provider and license.
       properties:
         id:
           $ref: '#/components/schemas/DistributionId'
@@ -2636,6 +2648,20 @@ components:
           $ref: '#/components/schemas/Lifecycle'
           description: Lifecycle.
           example: supported
+        providers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Provider'
+          description: >-
+            The distribution's providers as stored, in the order they were written; the same list
+            as `providers` of the full distribution. A distribution is written with at least one.
+          example:
+            - name: Municipality of Bolzano
+              technicalProvider: NOI Techpark
+              license: CC0-1.0
+              closed: false
+            - name: Municipality of Merano
+              closed: false
         closed:
           type: boolean
           description: >-
@@ -2929,6 +2955,11 @@ components:
               nature: static
               lifecycle: supported
               closed: false
+              providers:
+                - name: Municipality of Bolzano
+                  technicalProvider: NOI Techpark
+                  license: CC0-1.0
+                  closed: false
               accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
               health: reachable
         total:
@@ -4431,6 +4462,11 @@ components:
             mediaType: application/json
             nature: static
             lifecycle: supported
+            providers:
+              - name: Municipality of Bolzano
+                technicalProvider: NOI Techpark
+                license: CC0-1.0
+                closed: false
             closed: false
             accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
             health: reachable
@@ -4445,6 +4481,11 @@ components:
             mediaType: application/json
             nature: realtime
             lifecycle: supported
+            providers:
+              - name: Municipality of Bolzano
+                technicalProvider: NOI Techpark
+                license: CC0-1.0
+                closed: false
             closed: false
             accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation/occupied/latest
             health: reachable

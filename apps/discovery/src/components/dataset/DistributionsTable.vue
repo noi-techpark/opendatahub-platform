@@ -1,85 +1,81 @@
 <script setup lang="ts">
-import { ArrowRight } from '@lucide/vue'
 import {
   DataTable,
   SmartLink,
-  StatusIndicator,
   focusRing,
   type DataTableColumn,
-  type StatusTone,
 } from '@odh/design-system'
 import {
-  isArchived,
   labelIn,
   langOf,
-  mediaLabel,
+  providersOf,
   type DistributionSummary,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
+import DistributionProviderList from './DistributionProviderList.vue'
+import DistributionStatus from './DistributionStatus.vue'
+import DistributionSummaryCell from './DistributionSummaryCell.vue'
 
 const props = defineProps<{ distributions: DistributionSummary[] }>()
 
 const { t } = useMessages()
-const { lang, date } = useContentLanguage()
+const { lang } = useContentLanguage()
 const labels = useLabels()
 
 const columns = computed<DataTableColumn[]>(() => [
   {
     key: 'name',
     label: t('discovery.dataset.columns.name'),
-    class: 'w-[27%]',
+    class: 'w-[28%]',
     mobile: 'title',
   },
   {
     key: 'format',
     label: t('discovery.dataset.columns.format'),
-    class: 'w-[19%]',
+    class: 'w-[12%]',
     mobile: 'meta',
   },
   {
     key: 'nature',
     label: t('discovery.dataset.columns.type'),
-    class: 'w-[12%]',
+    class: 'w-[8%]',
     mobile: 'meta',
   },
   {
-    key: 'lifecycle',
-    label: t('discovery.dataset.columns.lifecycle'),
-    class: 'w-[21%]',
+    key: 'providers',
+    label: t('discovery.dataset.columns.provider'),
+    class: 'w-[17%]',
     mobile: 'field',
   },
   {
-    key: 'updated',
-    label: t('discovery.dataset.columns.updated'),
-    mobile: 'meta',
+    key: 'license',
+    label: t('discovery.dataset.columns.license'),
+    class: 'w-[13%]',
+    mobile: 'hidden',
+  },
+  {
+    key: 'lifecycle',
+    label: t('discovery.dataset.columns.status'),
+    class: 'w-[22%]',
+    mobile: 'field',
   },
 ])
-
-const tones = {
-  supported: 'success',
-  beta: 'warning',
-  deprecated: 'danger',
-  retired: 'muted',
-} as const satisfies Record<DistributionSummary['lifecycle'], StatusTone>
 
 const rows = computed(() =>
   props.distributions.map((distribution) => ({
     id: distribution.id,
     name: labelIn(distribution.title, lang.value) ?? distribution.id,
     lang: langOf(distribution.title, lang.value),
-    sub: [distribution.standard.version, distribution.standard.entity]
-      .filter(Boolean)
-      .join(' · '),
-    format: `${labels.standard(distribution.standard.name)} · ${mediaLabel(distribution.mediaType)}`,
+    shortId: distribution.id.slice(distribution.datasetId.length + 1),
+    format: labels.standard(distribution.standard.name),
+    mediaType: distribution.mediaType,
     nature: labels.nature(distribution.nature),
+    providers: providersOf(distribution),
     lifecycle: distribution.lifecycle,
-    status: labels.lifecycle(
-      isArchived(distribution) ? 'retired' : distribution.lifecycle,
-    ),
-    updated: date(distribution.modified) || '—',
+    summary: distribution,
   })),
 )
 
@@ -90,52 +86,72 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
   <DataTable
     :caption="t('discovery.dataset.distributionsLabel')"
     row-key="id"
+    dense
+    min-width="min-w-[760px]"
     :columns="columns"
     :rows="rows"
-    actions-class="w-14"
-    :actions-label="t('discovery.dataset.columns.actions')"
   >
-    <template #cell-name="{ row }">
-      <SmartLink
-        :href="href(row.id)"
-        :lang="row.lang"
-        :class="['block font-bold hover:underline', focusRing]"
-      >
-        {{ row.name }}
-      </SmartLink>
-      <span
-        v-if="row.sub"
-        class="text-body-sm text-ink-muted mt-0.5 block font-normal"
-      >
-        {{ row.sub }}
-      </span>
+    <template #cell-name="{ row, placement }">
+      <template v-if="placement === 'cell'">
+        <SmartLink
+          :href="href(row.id)"
+          :lang="row.lang"
+          :title="`${row.name}\n${row.shortId}`"
+          :class="['block truncate font-bold hover:underline', focusRing]"
+        >
+          {{ row.name }}
+        </SmartLink>
+        <span
+          class="text-caption text-ink-muted block truncate font-mono font-normal"
+        >
+          {{ row.shortId }}
+        </span>
+      </template>
+      <template v-else>
+        <SmartLink
+          :href="href(row.id)"
+          :lang="row.lang"
+          :class="['block font-bold hover:underline', focusRing]"
+        >
+          {{ row.name }}
+        </SmartLink>
+        <span
+          class="text-caption text-ink-muted mt-0.5 block break-all font-mono font-normal"
+        >
+          {{ row.shortId }}
+        </span>
+      </template>
     </template>
-    <template #cell-nature="{ row, placement }">
-      <span :class="placement === 'cell' ? 'text-tag uppercase' : ''">
-        {{ row.nature }}
-      </span>
+    <template #cell-format="{ row, placement }">
+      <template v-if="placement === 'cell'">
+        <span
+          class="block truncate font-semibold"
+          :title="`${row.format}, ${row.mediaType}`"
+        >
+          {{ row.format }}
+        </span>
+        <span class="text-caption text-ink-muted block truncate font-mono">
+          {{ row.mediaType }}
+        </span>
+      </template>
+      <template v-else>{{ row.format }}</template>
+    </template>
+    <template #cell-providers="{ row, placement }">
+      <DistributionSummaryCell
+        v-if="placement === 'cell'"
+        :providers="row.providers"
+        show="provider"
+      />
+      <DistributionProviderList v-else :providers="row.providers" />
+    </template>
+    <template #cell-license="{ row }">
+      <DistributionSummaryCell :providers="row.providers" show="license" />
     </template>
     <template #cell-lifecycle="{ row }">
-      <StatusIndicator :tone="tones[row.lifecycle]">
-        {{ row.status }}
-      </StatusIndicator>
+      <DistributionStatus :distribution="row.summary" />
     </template>
-    <template #cell-updated="{ value }">
-      <span class="text-ink-muted">{{ value }}</span>
-    </template>
-    <template #actions="{ row }">
-      <SmartLink
-        :href="href(row.id)"
-        :aria-label="
-          t('discovery.dataset.openDistribution', { name: row.name })
-        "
-        :class="[
-          'rounded-control hover:bg-surface-muted inline-flex size-8 items-center justify-center',
-          focusRing,
-        ]"
-      >
-        <ArrowRight class="size-4" aria-hidden="true" />
-      </SmartLink>
+    <template #footer>
+      <slot name="footer" />
     </template>
   </DataTable>
 </template>

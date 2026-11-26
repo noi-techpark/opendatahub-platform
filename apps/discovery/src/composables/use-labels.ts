@@ -1,13 +1,16 @@
 import {
   categoryValues,
   datasetLifecycleValues,
+  healthValues,
   lifecycleValues,
   natureValues,
   standardNameValues,
 } from '@opendatahub/api'
+import { noLicense } from '@opendatahub/catalog-ui'
 import type {
   Category,
   DatasetLifecycle,
+  Health,
   Lifecycle,
   Nature,
   StandardName,
@@ -37,5 +40,9 @@ export function useLabels() {
       known(lifecycleValues, value) || known(datasetLifecycleValues, value)
         ? t(`discovery.lifecycles.${value}`)
         : value,
+    health: (value: Health | string) =>
+      known(healthValues, value) ? t(`discovery.healths.${value}`) : value,
+    license: (value: string) =>
+      value === noLicense ? t('discovery.dataset.table.noLicense') : value,
   }
 }

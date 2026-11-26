@@ -67,6 +67,7 @@ function summary(item: Distribution): DistributionSummary {
     mediaType: item.mediaType,
     nature: item.nature,
     lifecycle: item.lifecycle,
+    providers: item.providers,
     closed: item.providers.some((provider) => provider.closed),
     accessURL: item.accessURL,
     health: item.health,

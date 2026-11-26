@@ -1,0 +1,238 @@
+import { expect, test, type Page } from '@playwright/test'
+import { scan } from './axe.ts'
+
+// The catalog of the local ecosystem does not list providers with its distributions yet, so the page
+// is opened over a dataset the specs answer themselves.
+const bolzano = {
+  name: 'Municipality of Bolzano',
+  technicalProvider: 'NOI Techpark',
+  license: 'CC0-1.0',
+  closed: false,
+}
+const sasa = { name: 'SASA', license: 'CC-BY-4.0', closed: false }
+const operator = {
+  name: 'Private operator',
+  technicalProvider: 'NOI Techpark',
+  closed: true,
+}
+
+const dataset = {
+  id: 'transport',
+  detail: {
+    en: { title: 'Public transport', description: 'Timetables and positions.' },
+  },
+  hasLanguage: ['en'],
+  categories: ['mobility'],
+  tags: [],
+  standards: [],
+  natures: [],
+  licenses: [],
+  owners: [],
+  closed: false,
+  dataServices: [],
+}
+
+function distribution(index: number) {
+  const providers = [[bolzano], [sasa], [sasa, bolzano], [operator]][index % 4]
+  const id = `d${String(index).padStart(2, '0')}`
+  return {
+    id: `transport.${id}`,
+    datasetId: 'transport',
+    title: { en: `Timetable ${id}` },
+    standard: { name: index % 3 === 0 ? 'siri' : 'gtfs' },
+    mediaType: index % 3 === 0 ? 'application/xml' : 'application/zip',
+    nature: index % 3 === 0 ? 'realtime' : 'static',
+    lifecycle: 'supported',
+    closed: providers!.some((provider) => provider.closed),
+    accessURL: 'https://api.example/',
+    health: index % 5 === 0 ? 'unreachable' : 'reachable',
+    modified: `2026-11-${String(1 + (index % 25)).padStart(2, '0')}T08:00:00Z`,
+    providers,
+  }
+}
+
+const distributions = Array.from({ length: 25 }, (_, index) =>
+  distribution(index),
+)
+
+const cors = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+}
+
+async function stubCatalog(page: Page) {
+  await page.route(/\/v1\/datasets\/transport$/, (route) =>
+    route.request().method() === 'OPTIONS'
+      ? route.fulfill({ status: 204, headers: cors })
+      : route.fulfill({
+          json: { ...dataset, distributions },
+          headers: cors,
+        }),
+  )
+}
+
+const rows = (page: Page) => page.locator('tbody tr')
+const tick = (page: Page, name: RegExp | string) =>
+  page.locator('label', { hasText: name }).click()
+const pagesTop = (page: Page) =>
+  page.getByRole('navigation', { name: 'Distributions, top' })
+const pagesBottom = (page: Page) =>
+  page.getByRole('navigation', { name: 'Distributions, bottom' })
+
+test.describe('the distributions of a dataset', () => {
+  test.beforeEach(async ({ page }) => {
+    await stubCatalog(page)
+  })
+
+  test('lists each provider and license, ten to a page', async ({ page }) => {
+    await page.goto('/datasets/transport')
+    await expect(rows(page)).toHaveCount(10)
+    const first = rows(page).first()
+    await expect(first).toContainText('Municipality of Bolzano')
+    await expect(first).toContainText('via NOI Techpark')
+    await expect(first).toContainText('CC0-1.0')
+    await expect(rows(page).nth(3)).toContainText('No licence')
+    await expect(pagesTop(page)).toContainText('1–10 of 25')
+  })
+
+  test('filters by provider and by license, in the URL', async ({ page }) => {
+    await page.goto('/datasets/transport')
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await tick(page, /^SASA/)
+    await expect(page).toHaveURL(/provider=SASA/)
+    await expect(page.getByText('12 of 25 distributions match')).toBeVisible()
+    await expect(
+      page.getByRole('group', { name: 'Filtered by' }),
+    ).toContainText('Provider: SASA')
+
+    await page.getByRole('button', { name: /^CC-BY-4\.0/ }).click()
+    await expect(page).toHaveURL(/license=CC-BY-4\.0/)
+    await expect(rows(page)).toHaveCount(10)
+    for (const text of await rows(page).allTextContents()) {
+      expect(text).toContain('SASA')
+      expect(text).toContain('CC-BY-4.0')
+    }
+
+    await page.getByRole('button', { name: 'Clear all' }).click()
+    await expect(page).not.toHaveURL(/provider=/)
+    await expect(rows(page)).toHaveCount(10)
+    await expect(pagesTop(page)).toContainText('1–10 of 25')
+  })
+
+  test('a provider and a license match one provider, not two', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport?provider=SASA')
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await expect(page.getByRole('button', { name: /^CC0-1\.0/ })).toBeDisabled()
+
+    await page.goto('/datasets/transport?provider=SASA&license=CC0-1.0')
+    await expect(
+      page.getByText('No distribution matches these filters.'),
+    ).toBeVisible()
+  })
+
+  test('changes page from the pager above and the one below, and Back returns', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    await pagesBottom(page).getByRole('button', { name: 'Page 2' }).click()
+    await expect(page).toHaveURL(/page=2/)
+    await expect(rows(page).first()).toContainText('Timetable d10')
+    await expect(pagesTop(page)).toContainText('11–20 of 25')
+
+    await pagesTop(page).getByRole('button', { name: 'Page 3' }).click()
+    await expect(page).toHaveURL(/page=3/)
+    await expect(rows(page)).toHaveCount(5)
+    await expect(pagesBottom(page)).toContainText('21–25 of 25')
+
+    await page.goBack()
+    await expect(page).toHaveURL(/page=2/)
+    await expect(rows(page).first()).toContainText('Timetable d10')
+  })
+
+  test('a filter starts again at the first page', async ({ page }) => {
+    await page.goto('/datasets/transport?page=3')
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await page.getByRole('button', { name: /^Realtime/ }).click()
+    await expect(page).not.toHaveURL(/page=/)
+    await expect(page).toHaveURL(/nature=realtime/)
+    await expect(pagesTop(page)).toContainText('1–9 of 9')
+  })
+
+  test('says when nothing matches and clears from there', async ({ page }) => {
+    await page.goto('/datasets/transport?q=zeppelin')
+    await expect(
+      page.getByText('No distribution matches these filters.'),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Clear filters' }).click()
+    await expect(rows(page)).toHaveCount(10)
+    await expect(page).not.toHaveURL(/q=/)
+  })
+
+  test('the search takes the text into the URL', async ({ page }) => {
+    await page.goto('/datasets/transport')
+    await page.getByLabel('Search distributions').fill('private operator')
+    await expect(page).toHaveURL(/q=private\+operator|q=private%20operator/)
+    await expect(rows(page)).toHaveCount(6)
+  })
+
+  test('passes an accessibility scan, with the filters open', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    await expect(rows(page)).toHaveCount(10)
+    await scan(page, 'distributions')
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await expect(page.getByText('Find a provider').first()).toBeAttached()
+    await scan(page, 'distributions-filters')
+  })
+})
+
+test.describe('the distributions of a dataset on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  test.beforeEach(async ({ page }) => {
+    await stubCatalog(page)
+  })
+
+  const sideways = (page: Page) =>
+    page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    )
+
+  test('turns the rows into cards that do not scroll the page sideways', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    await expect(page.getByText('Timetable d00')).toBeVisible()
+    await expect(page.locator('thead')).toBeHidden()
+    expect(await sideways(page)).toBe(false)
+    await page.goto(
+      '/datasets/transport?provider=SASA&provider=Municipality+of+Bolzano',
+    )
+    await expect(page.getByText('Timetable d02')).toBeVisible()
+    expect(await sideways(page)).toBe(false)
+    await scan(page, 'distributions-phone')
+  })
+
+  test('opens the filters in a sheet with the count to show', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    const sheet = page.getByRole('dialog', { name: 'Filters' })
+    await expect(sheet).toBeVisible()
+    await sheet.getByRole('button', { name: /^Realtime/ }).click()
+    await expect(
+      sheet.getByRole('button', { name: 'Show 9 distributions' }),
+    ).toBeVisible()
+    await scan(page, 'distributions-sheet')
+    await sheet.getByRole('button', { name: 'Show 9 distributions' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(page).toHaveURL(/nature=realtime/)
+    expect(await sideways(page)).toBe(false)
+  })
+})

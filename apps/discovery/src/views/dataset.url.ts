@@ -1,7 +1,56 @@
-import { defineUrlSchema, oneOf } from '@odh/design-system/url-state'
-import { natureValues } from '@opendatahub/api'
+import {
+  defineUrlSchema,
+  int,
+  list,
+  oneOf,
+  text,
+  type Codec,
+} from '@odh/design-system/url-state'
+import {
+  healthValues,
+  lifecycleValues,
+  natureValues,
+  standardNameValues,
+} from '@opendatahub/api'
+import {
+  distributionPageSizes,
+  distributionSorts,
+} from '@opendatahub/catalog-ui'
 
-/** URL schema of /datasets/:id: the data type the table of distributions is narrowed to. The map tab has `mapUrl`. */
+const facet = <const V extends string>(values: readonly V[]) =>
+  list(oneOf(values), { style: 'repeat' })
+
+const pageSizes: readonly number[] = distributionPageSizes
+
+/** One of the sizes the table offers; any other number is invalid. */
+function pageSize(): Codec<number> {
+  const base = int({ default: distributionPageSizes[0] })
+  return {
+    ...base,
+    parse(values) {
+      const value = base.parse(values)
+      return value !== undefined && pageSizes.includes(value)
+        ? value
+        : undefined
+    },
+  }
+}
+
+/**
+ * URL schema of /datasets/:id: the search, filters, order and page of the table of distributions.
+ * `provider` holds provider names, `license` licenses as written (`none` for a provider without one)
+ * and `media` one media type. The map tab has `mapUrl`.
+ */
 export const datasetUrl = defineUrlSchema({
-  nature: oneOf(natureValues),
+  q: text({ maxLength: 200 }),
+  standard: facet(standardNameValues),
+  media: text({ maxLength: 120, history: 'push' }),
+  nature: facet(natureValues),
+  lifecycle: facet(lifecycleValues),
+  health: facet(healthValues),
+  provider: list(text({ maxLength: 200 }), { style: 'repeat' }),
+  license: list(text({ maxLength: 200 }), { style: 'repeat' }),
+  sort: oneOf(distributionSorts, { default: 'title' }),
+  page: int({ min: 1, default: 1 }),
+  pagesize: pageSize(),
 })

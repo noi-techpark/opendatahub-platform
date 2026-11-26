@@ -232,7 +232,8 @@ test.describe('discovery on the local ecosystem', () => {
         .getByRole('listitem'),
     ).toHaveText([/^Datasets/, 'Parking stations'])
 
-    await page.getByRole('radio', { name: 'Realtime' }).click()
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await page.getByRole('button', { name: /^Realtime/ }).click()
     await expect(
       page.getByRole('link', { name: 'Parking stations, inventory' }),
     ).toHaveCount(0)

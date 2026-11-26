@@ -27,6 +27,11 @@
     "deprecated": "Deprecated",
     "retired": "Archived"
   },
+  "healths": {
+    "reachable": "Reachable",
+    "unreachable": "Unreachable",
+    "unknown": "Not checked yet"
+  },
   "access": {
     "open": "Open",
     "partly": "Partly upon request",
@@ -232,17 +237,14 @@
     "distributions": "Distributions",
     "distributionsLabel": "Distributions of this dataset",
     "noDistributions": "No distribution is registered yet.",
-    "filterByType": "Filter by data type",
-    "allTypes": "All",
     "columns": {
-      "name": "Name / version",
+      "name": "Distribution",
       "format": "Format",
       "type": "Type",
-      "lifecycle": "Status",
-      "actions": "Actions",
-      "updated": "Last updated"
+      "provider": "Provider",
+      "license": "Licence",
+      "status": "Status"
     },
-    "openDistribution": "Open {name}",
     "services": "Data services",
     "noServices": "No API is registered for this dataset.",
     "documentation": "API documentation",
@@ -281,6 +283,77 @@
     "tabs": {
       "overview": "Overview",
       "map": "Map"
+    },
+    "table": {
+      "searchLabel": "Search distributions",
+      "searchPlaceholder": "Search title, id or provider",
+      "filters": "Filters",
+      "filtersActive": "Filters ({count})",
+      "filtersLabel": "Filters of the distributions",
+      "sheetTitle": "Filters",
+      "showCount": "Show {count} distributions",
+      "showOne": "Show 1 distribution",
+      "count": "{count} distributions",
+      "countOne": "1 distribution",
+      "matching": "{count} of {total} distributions match",
+      "matchingOne": "1 of {total} distributions matches",
+      "filteredBy": "Filtered by",
+      "clearAll": "Clear all",
+      "removeFilter": "Remove filter",
+      "empty": "No distribution matches these filters.",
+      "clearFilters": "Clear filters",
+      "sortLabel": "Sort distributions",
+      "sortPrefix": "Sort:",
+      "sort": {
+        "title": "Title",
+        "provider": "Provider",
+        "modified": "Last updated"
+      },
+      "sizeLabel": "Distributions per page",
+      "sizePrefix": "Per page:",
+      "pagination": {
+        "labelTop": "Distributions, top",
+        "labelBottom": "Distributions, bottom",
+        "previous": "Previous page",
+        "next": "Next page",
+        "page": "Page {page}",
+        "range": "{from}–{to} of {total}"
+      },
+      "groups": {
+        "format": "Format",
+        "formatHint": "Standard",
+        "mediaType": "Media type",
+        "anyMediaType": "Any media type",
+        "type": "Type",
+        "typeHint": "Data type",
+        "status": "Status",
+        "statusHint": "Lifecycle and health",
+        "lifecycle": "Lifecycle",
+        "health": "Health",
+        "provider": "Provider",
+        "providerTotal": "{count} providers",
+        "providerTotalOne": "1 provider",
+        "providerSelected": "{count} selected",
+        "findProvider": "Find a provider",
+        "providerList": "Providers",
+        "noProvider": "No provider named “{query}”.",
+        "license": "Licence",
+        "licenseHint": "Of a provider"
+      },
+      "chips": {
+        "search": "Search: “{value}”",
+        "standard": "Format: {value}",
+        "media": "Media type: {value}",
+        "nature": "Type: {value}",
+        "lifecycle": "Lifecycle: {value}",
+        "health": "Health: {value}",
+        "provider": "Provider: {value}",
+        "license": "Licence: {value}"
+      },
+      "noLicense": "No licence",
+      "closed": "Closed",
+      "providerCount": "{count} providers",
+      "via": "via {name}"
     }
   },
   "distribution": {
