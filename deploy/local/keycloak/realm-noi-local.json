@@ -4929,6 +4929,19 @@
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": true,
       "protocol": "openid-connect"
+    },
+    {
+      "clientId": "opendatahub-webcomponent-store-cli",
+      "name": "Webcomponent store CLI",
+      "description": "Confidential service account that publishes webcomponents to the local store (`make map-element`, client credentials).",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "opendatahub-webcomponent-store-cli-local-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
     }
   ],
   "users": [

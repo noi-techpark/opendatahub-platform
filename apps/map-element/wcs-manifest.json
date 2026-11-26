@@ -1,0 +1,215 @@
+{
+  "title": "Open Data Hub map",
+  "shortName": "odh-map-view",
+  "description": "The Open Data Hub map: the catalog's geographic datasets and live vehicle feeds on one map, with the details of each place and the tools that open it.",
+  "descriptionAbstract": "The catalog's geographic datasets and live vehicle feeds on one map.",
+  "license": "AGPL-3.0-or-later",
+  "repositoryUrl": "https://github.com/noi-techpark/opendatahub-platform.git",
+  "copyrightHolders": [
+    {
+      "name": "NOI",
+      "email": "info@noi.bz.it",
+      "organization": "NOI S.p.A",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "authors": [
+    {
+      "name": "NOI",
+      "email": "digital@noi.bz.it",
+      "organization": "NOI S.p.A",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "image": "wcs-logo.png",
+  "searchTags": [
+    "map",
+    "catalog"
+  ],
+  "hidden": true,
+  "dist": {
+    "basePath": "dist",
+    "files": [
+      "odh-map-view.js"
+    ],
+    "scripts": [
+      {
+        "file": "odh-map-view.js",
+        "parameter": "type='module'"
+      }
+    ]
+  },
+  "configuration": {
+    "tagName": "odh-map-view",
+    "options": [
+      {
+        "key": "title",
+        "type": "text",
+        "label": "Title",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "lng",
+        "type": "number",
+        "label": "Centre longitude",
+        "required": false,
+        "options": {
+          "default": "11.35",
+          "min": -180,
+          "max": 180,
+          "step": "any"
+        }
+      },
+      {
+        "key": "lat",
+        "type": "number",
+        "label": "Centre latitude",
+        "required": false,
+        "options": {
+          "default": "46.5",
+          "min": -90,
+          "max": 90,
+          "step": "any"
+        }
+      },
+      {
+        "key": "zoom",
+        "type": "number",
+        "label": "Zoom. 0 shows the world, 18 a street.",
+        "required": false,
+        "options": {
+          "default": "8",
+          "min": 0,
+          "max": 18,
+          "step": "any"
+        }
+      },
+      {
+        "key": "layers",
+        "type": "text",
+        "label": "Datasets shown at first. Up to ten datasets or distributions. A dataset shows its merged map; a distribution shows its own map, or its vehicles live when it is a readable feed. Separated by commas.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "rail",
+        "type": "select",
+        "label": "Dataset rail",
+        "required": false,
+        "options": {
+          "values": [
+            "open",
+            "collapsed",
+            "hidden"
+          ],
+          "default": "open"
+        }
+      },
+      {
+        "key": "category",
+        "type": "select",
+        "label": "Datasets listed in the rail",
+        "required": false,
+        "options": {
+          "values": [
+            "",
+            "mobility",
+            "tourism",
+            "environment",
+            "agriculture",
+            "municipality"
+          ],
+          "default": ""
+        }
+      },
+      {
+        "key": "detail",
+        "type": "select",
+        "label": "Details of a place. Panel opens the place's details over the map; None leaves them to the page, which receives the place in an event.",
+        "required": false,
+        "options": {
+          "values": [
+            "panel",
+            "none"
+          ],
+          "default": "panel"
+        }
+      },
+      {
+        "key": "tools",
+        "type": "text",
+        "label": "Tools offered in the details. Tool identifiers separated by commas; empty offers every tool that applies. Separated by commas.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "cluster",
+        "type": "select",
+        "label": "Clusters of several datasets",
+        "required": false,
+        "options": {
+          "values": [
+            "",
+            "merged",
+            "per-layer",
+            "per-layer-hide"
+          ],
+          "default": ""
+        }
+      },
+      {
+        "key": "marker",
+        "type": "select",
+        "label": "Marker",
+        "required": false,
+        "options": {
+          "values": [
+            "pin",
+            "compact",
+            "dot"
+          ],
+          "default": "pin"
+        }
+      },
+      {
+        "key": "attribution",
+        "type": "select",
+        "label": "Map credit. The OpenStreetMap credit and its licence link are always shown.",
+        "required": false,
+        "options": {
+          "values": [
+            "auto",
+            "full",
+            "compact"
+          ],
+          "default": "auto"
+        }
+      },
+      {
+        "key": "catalog-site",
+        "type": "text",
+        "label": "Catalogue site. Where the catalogue's own pages are, for the links in the details.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "api-base",
+        "type": "text",
+        "label": "Catalogue API",
+        "required": false,
+        "options": {
+          "default": "/v1"
+        }
+      }
+    ]
+  }
+}

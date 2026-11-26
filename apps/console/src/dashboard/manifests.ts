@@ -1,5 +1,6 @@
 import { nativeSchemas } from '@odh/widgets/core'
 import type { WidgetSchema } from '@odh/widgets/core'
+import type { AppConfig } from '@opendatahub/config'
 import catalogue from './catalogue.generated.json'
 import type { Hints } from './layout.ts'
 import { categories } from './types.ts'
@@ -105,8 +106,9 @@ export const consoleManifests: ConsoleManifest[] = [
 interface CatalogueEntry {
   tag: string
   version: string
-  url: string
-  integrity: string
+  url?: string
+  integrity?: string
+  store?: boolean
   title: string
   description: string
   category: string
@@ -136,6 +138,9 @@ export function webcomponentManifests(
 ): WebcomponentManifest[] {
   return entries.map((entry) => ({
     ...entry,
+    url: entry.url ?? '',
+    integrity: entry.integrity ?? '',
+    ...(entry.store ? { unavailable: true } : {}),
     source: 'webcomponent',
     id: entry.tag,
     category: categoryOf(entry.category),
@@ -149,6 +154,30 @@ export const manifests: WidgetManifest[] = [
   ),
   ...consoleManifests,
 ]
+
+/** Where the environment keeps each widget of the webcomponent store. */
+const storeLocations = (config: Pick<AppConfig, 'mapElement'>) => ({
+  'odh-map-view': config.mapElement,
+})
+
+/**
+ * Points the widgets of the webcomponent store at the files the environment names. One without a
+ * file stays in the manifests, so a dashboard that holds it keeps its place and options, but is
+ * not offered. Called once, before the dashboard is read.
+ */
+export function configureStoreWidgets(config: Pick<AppConfig, 'mapElement'>) {
+  const locations: Record<
+    string,
+    { url: string; integrity: string } | undefined
+  > = storeLocations(config)
+  for (const manifest of manifests) {
+    if (manifest.source !== 'webcomponent' || !manifest.store) continue
+    const location = locations[manifest.tag]
+    manifest.url = location?.url ?? ''
+    manifest.integrity = location?.integrity ?? ''
+    manifest.unavailable = !location
+  }
+}
 
 export const manifestById = (id: string): WidgetManifest | undefined =>
   manifests.find((manifest) => manifest.id === id)
@@ -171,7 +200,12 @@ export const offeredTo = (
   person: Holder,
   list: WidgetManifest[] = manifests,
 ): WidgetManifest[] =>
-  list.filter((manifest) => !manifest.hidden && hasAccess(manifest, person))
+  list.filter(
+    (manifest) =>
+      !manifest.hidden &&
+      !(manifest.source === 'webcomponent' && manifest.unavailable) &&
+      hasAccess(manifest, person),
+  )
 
 /** The narrow-grid hints of the widgets on a dashboard, by widget id. */
 export function hintsOf(

@@ -12,6 +12,7 @@ import enConsole from '../../messages/en/console.json'
 import enDashboard from '../../messages/en/dashboard.json'
 import enDiscovery from '../../messages/en/discovery.json'
 import enLogin from '../../messages/en/login.json'
+import enMapElement from '../../messages/en/map-element.json'
 import enShell from '../../messages/en/shell.json'
 import deAuth from '../../messages/de/auth.json'
 import deBackoffice from '../../messages/de/backoffice.json'
@@ -27,6 +28,7 @@ import deConsole from '../../messages/de/console.json'
 import deDashboard from '../../messages/de/dashboard.json'
 import deDiscovery from '../../messages/de/discovery.json'
 import deLogin from '../../messages/de/login.json'
+import deMapElement from '../../messages/de/map-element.json'
 import deShell from '../../messages/de/shell.json'
 import itAuth from '../../messages/it/auth.json'
 import itBackoffice from '../../messages/it/backoffice.json'
@@ -42,6 +44,7 @@ import itConsole from '../../messages/it/console.json'
 import itDashboard from '../../messages/it/dashboard.json'
 import itDiscovery from '../../messages/it/discovery.json'
 import itLogin from '../../messages/it/login.json'
+import itMapElement from '../../messages/it/map-element.json'
 import itShell from '../../messages/it/shell.json'
 import type { Locale } from './locales.ts'
 
@@ -50,6 +53,7 @@ const en = {
   console: enConsole,
   dashboard: enDashboard,
   discovery: enDiscovery,
+  mapElement: enMapElement,
   backoffice: {
     ...enBackoffice,
     catalog: enBackofficeCatalog,
@@ -84,6 +88,7 @@ export const messages: Record<Locale, MessageSchema> = {
     console: itConsole,
     dashboard: itDashboard,
     discovery: itDiscovery,
+    mapElement: itMapElement,
     backoffice: {
       ...itBackoffice,
       catalog: itBackofficeCatalog,
@@ -105,6 +110,7 @@ export const messages: Record<Locale, MessageSchema> = {
     console: deConsole,
     dashboard: deDashboard,
     discovery: deDiscovery,
+    mapElement: deMapElement,
     backoffice: {
       ...deBackoffice,
       catalog: deBackofficeCatalog,
@@ -131,4 +137,11 @@ export const discoveryMessages: Record<Locale, MessageSchema['discovery']> = {
   en: en.discovery,
   it: messages.it.discovery,
   de: messages.de.discovery,
+}
+
+/** The `mapElement` area alone, for the map element's bundle: it loads in other people's pages and carries no other area. */
+export const mapElementMessages: Record<Locale, MessageSchema['mapElement']> = {
+  en: enMapElement,
+  it: itMapElement,
+  de: deMapElement,
 }

@@ -17,6 +17,8 @@ export interface RawConfig {
   mapStyleUrl?: unknown
   databrowserUrl?: unknown
   analyticsUrl?: unknown
+  mapElementUrl?: unknown
+  mapElementIntegrity?: unknown
   traceUrlTemplate?: unknown
 }
 
@@ -50,6 +52,12 @@ export interface AppConfig {
   databrowserUrl?: string
   /** Origin of the Analytics tool whose pins the console accepts; absent where there is none. */
   analyticsUrl?: string
+  /**
+   * The map element the console's map widget loads from the webcomponent store: the immutable URL
+   * of its file and that file's `sha384-…` hash. Both or neither; without them the widget is not
+   * offered and a dashboard that holds one says so.
+   */
+  mapElement?: { url: string; integrity: string }
   /**
    * Where the backoffice sends a person to look at a run's trace: an https URL with `{traceId}`
    * and, optionally, `{spanId}`. Absent when the environment has no trace viewer.

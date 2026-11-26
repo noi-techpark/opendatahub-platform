@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadMapDatasets, parseMapDatasets } from './datasets.ts'
+import { loadMapDatasets, maxPages, parseMapDatasets } from './datasets.ts'
 
 const item = (id: string, titles: Record<string, string>, preview = true) => ({
   id,
@@ -56,6 +56,35 @@ describe('loadMapDatasets', () => {
     )
     expect(url.searchParams.get('geospatial')).toBe('true')
     expect(url.searchParams.get('category')).toBe('mobility')
+    expect(url.searchParams.get('pagenumber')).toBe('1')
+    expect(url.searchParams.get('pagesize')).toBe('50')
+    expect(url.searchParams.has('limit')).toBe(false)
+  })
+
+  it('reads every page up to the last, by number, and lists the datasets of all of them', async () => {
+    const get = vi.fn<(url: string) => Promise<Response>>(async (url) => {
+      const page = Number(new URL(url).searchParams.get('pagenumber'))
+      return Response.json({
+        items: [item(`d${page}`, { en: `D${page}` })],
+        totalPages: 3,
+      })
+    })
+    const list = await loadMapDatasets('https://c.example', 'en', '', get)
+    expect(list.map((entry) => entry.id)).toEqual(['d1', 'd2', 'd3'])
+    expect(
+      get.mock.calls.map(([url]) =>
+        new URL(url).searchParams.get('pagenumber'),
+      ),
+    ).toEqual(['1', '2', '3'])
+  })
+
+  it('reads no more pages than the map element does', async () => {
+    const get = vi.fn<(url: string) => Promise<Response>>(async () =>
+      Response.json({ items: [], totalPages: 99 }),
+    )
+    await loadMapDatasets('https://c.example', 'en', '', get)
+    expect(get).toHaveBeenCalledTimes(maxPages)
+    expect(maxPages).toBe(4)
   })
 
   it('fails on an error answer', async () => {

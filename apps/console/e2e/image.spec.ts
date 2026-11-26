@@ -69,7 +69,7 @@ test.describe('the console image', () => {
     expect(await response.text()).toBe('User-agent: *\nDisallow: /\n')
   })
 
-  test('serves each widget under an immutable path, byte for byte what the catalogue pins', async ({
+  test('serves each widget the console hosts under an immutable path, byte for byte what the catalogue pins', async ({
     request,
   }) => {
     const catalogue = JSON.parse(
@@ -81,12 +81,18 @@ test.describe('the console image', () => {
       widgets: {
         tag: string
         version: string
-        url: string
-        integrity: string
+        url?: string
+        integrity?: string
+        store?: boolean
       }[]
     }
-    expect(catalogue.widgets.length).toBeGreaterThan(0)
-    for (const widget of catalogue.widgets) {
+    // The map is a widget of the webcomponent store: the catalogue names no file for it.
+    const hosted = catalogue.widgets.filter((widget) => !widget.store)
+    expect(hosted.length).toBeGreaterThan(0)
+    expect(catalogue.widgets.filter((w) => w.store).map((w) => w.tag)).toEqual([
+      'odh-map-view',
+    ])
+    for (const widget of hosted as Required<(typeof hosted)[number]>[]) {
       expect(widget.url).toBe(`/widgets/${widget.tag}@${widget.version}.js`)
       const response = await request.get(widget.url)
       expect(response.status(), widget.url).toBe(200)
@@ -110,15 +116,18 @@ test.describe('the console image', () => {
     const policy = (await request.get('/some/route')).headers()[
       'content-security-policy'
     ]!
-    expect(policy).toContain("script-src 'self'")
+    // The one pinned file, not the store: a source with a path matches that file only.
+    expect(policy).toMatch(
+      /script-src 'self' http:\/\/webcomponents\.localhost:8800\/dist\/[^/\s;]+\/[^/\s;]+\/odh-map-view\.js;/,
+    )
     expect(policy).toContain("worker-src 'self' blob:")
-    expect(policy).toContain('https://mobility.api.opendatahub.com')
+    expect(policy).toContain('https://*.opendatahub.com')
     expect(policy).toContain('https://tiles.openfreemap.org')
     expect(policy).not.toContain('unsafe-inline')
     expect(policy).not.toContain('unsafe-eval')
   })
 
-  test('runs the map widget, its worker included, under the policy', async ({
+  test('runs the map element of the store, its worker included, under the policy', async ({
     page,
   }) => {
     const violations: string[] = []
@@ -145,6 +154,17 @@ test.describe('the console image', () => {
         .getByRole('group', { name: 'Live preview' })
         .locator('odh-map-view canvas'),
     ).toBeVisible()
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Array.from(document.scripts, (script) => script.src),
+        ),
+      )
+      .toContainEqual(
+        expect.stringMatching(
+          /^http:\/\/webcomponents\.localhost:8800\/dist\/[^/]+\/[^/]+\/odh-map-view\.js$/,
+        ),
+      )
     await page.waitForTimeout(1500)
     const reported = await page.evaluate(
       () => (window as { __csp?: string[] }).__csp ?? [],

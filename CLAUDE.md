@@ -61,6 +61,7 @@ packages/pin                 the "Pin to dashboard" link contract and builder; a
 apps/console                 the user's private area (the dashboard, profile, credentials and tokens)
 apps/discovery               the public catalog
 apps/search-element          the catalog search as a webcomponent for the Hugo site
+apps/map-element             the map as a webcomponent (odh-map-view), published hidden to the webcomponent store; the console loads it from there
 apps/backoffice              the operators' app: the catalog module with the Pipelines area (flows, runs, bindings, scripts)
 deploy/local/                the local ecosystem (compose, Keycloak realms, edge, front nginx)
 deploy/app.Dockerfile        the image of any app (nginx, /config.js written at start); deploy/app/ holds its nginx

@@ -1,0 +1,104 @@
+name: Map element
+
+# The map webcomponent, built next to the design system and pushed to the webcomponent store as a
+# hidden widget, as webcomp-digiway is: the test store from main, the production store from a tag
+# `map-element-v<version>`. The console is pointed at the pushed file by two values of its chart.
+on:
+  push:
+    branches: [main]
+    tags: ['map-element-v*']
+    paths:
+      - apps/map-element/**
+      - packages/catalog-ui/**
+      - packages/i18n/**
+      - packages/api/**
+      - .github/workflows/map-element.yml
+  pull_request:
+    paths:
+      - apps/map-element/**
+      - packages/catalog-ui/**
+      - packages/i18n/**
+      - packages/api/**
+      - .github/workflows/map-element.yml
+
+env:
+  NODE_VERSION: 22.x
+  DESIGN_REPOSITORY: noi-techpark/opendatahub-design
+  # The design system the element is built with, by commit: a pushed version must be reproducible.
+  DESIGN_REF: 8dafe5d43da679b29dcaab17a608a41febea9b9f
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: REUSE compliance of the element
+        uses: fsfe/reuse-action@v5
+        with:
+          args: --root apps/map-element lint
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DESIGN_REPOSITORY }}
+          ref: ${{ env.DESIGN_REF }}
+          path: opendatahub-design
+      - name: Build the design system next to the repository
+        run: |
+          mv opendatahub-design ../opendatahub-design
+          npm ci --prefix ../opendatahub-design
+          npm run build --prefix ../opendatahub-design -w packages/ui
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @opendatahub/map-element run build
+      - run: pnpm --filter @opendatahub/map-element run manifest:check
+      - run: pnpm --filter @opendatahub/map-element run size:check
+      - uses: noi-techpark/github-actions/webcomp-test@v2
+        with:
+          origin-test-directory: apps/map-element/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-element
+          path: |
+            apps/map-element/dist
+            apps/map-element/wcs-manifest.json
+            apps/map-element/wcs-logo.png
+
+  deploy-test:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    needs: test
+    concurrency: deploy-test-map-element
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-element
+          path: apps/map-element
+      - uses: noi-techpark/github-actions/webcomp-push@v2
+        with:
+          working-directory: apps/map-element
+          keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_TEST }}
+          version-tag: ${{ github.sha }}
+
+  deploy-prod:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/map-element-v')
+    needs: test
+    concurrency: deploy-prod-map-element
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: map-element
+          path: apps/map-element
+      - name: Version of the tag
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME#map-element-v}" >> "$GITHUB_OUTPUT"
+      - uses: noi-techpark/github-actions/webcomp-push@v2
+        with:
+          working-directory: apps/map-element
+          keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_PROD }}
+          version-tag: ${{ steps.version.outputs.tag }}
+          production: 'true'

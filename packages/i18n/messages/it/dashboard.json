@@ -130,7 +130,8 @@
     "revokedTitle": "Non hai più accesso a questo widget",
     "revokedBody": "{title} richiede il ruolo {role}. Il tuo accesso è cambiato dopo l'aggiunta; il widget mantiene il suo posto ma non mostra dati.",
     "requestAccess": "Richiedi accesso",
-    "requestSubject": "Accesso al widget {title}"
+    "requestSubject": "Accesso al widget {title}",
+    "unavailable": "Questa mappa non è disponibile in questo ambiente. Resta nella dashboard con le sue opzioni finché non la rimuovi."
   },
   "widgets": {
     "tools": {
@@ -155,7 +156,7 @@
     },
     "map": {
       "title": "Mappa con elenco dei dataset",
-      "description": "Una mappa con un elenco per attivare e disattivare i dataset geografici del catalogo."
+      "description": "Una mappa con un elenco per attivare e disattivare i dataset geografici del catalogo e i flussi di veicoli in diretta."
     },
     "chart": {
       "title": "Grafico di serie temporali",
@@ -250,6 +251,24 @@
       "text": {
         "label": "Testo",
         "hint": "Testo semplice, mostrato come scritto; niente formattazione né link. Fino a 600 caratteri."
+      },
+      "detail": {
+        "label": "Dettagli di un luogo",
+        "hint": "Pannello apre i dettagli sulla mappa; Nessuno li lascia alla pagina."
+      },
+      "tools": {
+        "label": "Strumenti offerti nei dettagli",
+        "hint": "Identificativi degli strumenti; vuoto offre tutti quelli applicabili."
+      },
+      "cluster": {
+        "label": "Gruppi di più dataset"
+      },
+      "marker": {
+        "label": "Segnaposto"
+      },
+      "attribution": {
+        "label": "Crediti della mappa",
+        "hint": "I crediti di OpenStreetMap sono sempre mostrati."
       }
     },
     "values": {
@@ -295,6 +314,26 @@
         "min": "Minimo",
         "max": "Massimo",
         "sum": "Somma"
+      },
+      "detail": {
+        "panel": "Pannello",
+        "none": "Nessuno"
+      },
+      "cluster": {
+        "none": "Automatico",
+        "merged": "Un segnaposto a bande",
+        "per-layer": "Uno per dataset",
+        "per-layer-hide": "Uno per dataset, il più piccolo nascosto"
+      },
+      "marker": {
+        "pin": "Spillo",
+        "compact": "Compatto",
+        "dot": "Punto"
+      },
+      "attribution": {
+        "auto": "Aperti all’inizio, poi ridotti",
+        "full": "Sempre aperti",
+        "compact": "Ridotti"
       }
     }
   },

@@ -195,6 +195,64 @@ describe('databrowserUrl and analyticsUrl', () => {
   })
 })
 
+describe('the map element', () => {
+  const prod = secureConfig('prod', 'app')
+  const integrity = `sha384-${'A'.repeat(64)}`
+  const url =
+    'https://cdn.webcomponents.example/dist/0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10/1.0.0/odh-map-view.js'
+
+  it('is absent unless given', () => {
+    expect(parseConfig(prod)).not.toHaveProperty('mapElement')
+    expect(
+      parseConfig({ ...prod, mapElementUrl: ' ', mapElementIntegrity: '' }),
+    ).not.toHaveProperty('mapElement')
+  })
+
+  it('keeps the address of the file and its hash', () => {
+    expect(
+      parseConfig({
+        ...prod,
+        mapElementUrl: url,
+        mapElementIntegrity: integrity,
+      }).mapElement,
+    ).toEqual({ url, integrity })
+  })
+
+  it('wants the address and the hash together', () => {
+    expect(issuesOf({ ...prod, mapElementUrl: url })).toEqual([
+      'mapElementIntegrity',
+    ])
+    expect(issuesOf({ ...prod, mapElementIntegrity: integrity })).toEqual([
+      'mapElementUrl',
+    ])
+  })
+
+  it('refuses a hash that is not SHA-384, and an address that is not https outside the local environment', () => {
+    expect(
+      issuesOf({
+        ...prod,
+        mapElementUrl: url,
+        mapElementIntegrity: 'sha256-abc',
+      }),
+    ).toEqual(['mapElementIntegrity'])
+    expect(
+      issuesOf({
+        ...prod,
+        mapElementUrl: url.replace('https', 'http'),
+        mapElementIntegrity: integrity,
+      }),
+    ).toEqual(['mapElementUrl'])
+    expect(
+      issuesOf({
+        ...localConfig,
+        mapElementUrl:
+          'http://webcomponents.localhost:8800/dist/a/1/odh-map-view.js',
+        mapElementIntegrity: integrity,
+      }),
+    ).toEqual([])
+  })
+})
+
 describe('traceUrlTemplate', () => {
   const grafana = 'https://grafana.example/explore?trace={traceId}'
 

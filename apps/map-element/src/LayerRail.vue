@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { Button, Checkbox, focusRing, TextInput } from '@odh/design-system'
+import { computed } from 'vue'
+import { fill } from './text.ts'
+import type { MapText } from './text.ts'
+import type { RailRow, RailState } from './use-map-data.ts'
+
+const props = defineProps<{
+  rows: RailRow[]
+  state: RailState
+  text: MapText
+  active: number
+  note: string
+}>()
+
+const query = defineModel<string>('query', { default: '' })
+
+const emit = defineEmits<{
+  toggle: [id: string]
+  retry: []
+  hide: []
+}>()
+
+const categoryName = (category: string) =>
+  category in props.text.categories
+    ? props.text.categories[category as keyof MapText['categories']]
+    : category
+
+function matches(row: RailRow, needle: string) {
+  return (
+    row.title.toLowerCase().includes(needle) ||
+    categoryName(row.category).toLowerCase().includes(needle)
+  )
+}
+
+const shown = computed(() => {
+  const needle = query.value.trim().toLowerCase()
+  if (!needle) return props.rows
+  return props.rows.flatMap((row) => {
+    const children = row.children.filter((child) => matches(child, needle))
+    return matches(row, needle) || children.length > 0
+      ? [{ ...row, children: matches(row, needle) ? row.children : children }]
+      : []
+  })
+})
+
+const summary = computed(() => {
+  if (props.state === 'loading') return props.text.rail.loading
+  if (props.state === 'error') return props.text.rail.failed
+  if (shown.value.length === 0) return props.text.rail.noMatch
+  return fill(props.text.rail.shown, {
+    active: props.active,
+    total: props.rows.length,
+  })
+})
+
+const swatch = (row: RailRow) => ({
+  background: row.color ? `rgb(var(--color-${row.color}))` : undefined,
+})
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <div class="flex items-center justify-between gap-2 px-3 pb-2 pt-3">
+      <h2 class="text-ui font-bold">{{ text.rail.title }}</h2>
+      <button
+        type="button"
+        :class="['text-body-sm underline underline-offset-2', focusRing]"
+        @click="emit('hide')"
+      >
+        {{ text.rail.hide }}
+      </button>
+    </div>
+    <div class="px-3 pb-2">
+      <TextInput
+        v-model="query"
+        type="search"
+        :label="text.rail.search"
+        hide-label
+        :placeholder="text.rail.search"
+        autocomplete="off"
+      />
+    </div>
+    <ul class="min-h-0 flex-1 overflow-auto px-2">
+      <li v-for="row in shown" :key="row.id" :data-row="row.id">
+        <Checkbox
+          :model-value="row.on"
+          :label="row.title"
+          :description="row.live ? text.rail.live : categoryName(row.category)"
+          :emphasize-checked="false"
+          @update:model-value="emit('toggle', row.id)"
+        >
+          <template #icon>
+            <span
+              class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
+              :style="swatch(row)"
+              >{{ row.initial }}</span
+            >
+          </template>
+        </Checkbox>
+        <ul
+          v-if="row.children.some((child) => row.on || child.on)"
+          class="border-line mb-1 ml-6 border-l pl-2"
+          :aria-label="fill(text.rail.liveFeeds, { dataset: row.title })"
+        >
+          <li
+            v-for="child in row.children"
+            :key="child.id"
+            :data-row="child.id"
+          >
+            <Checkbox
+              :model-value="child.on"
+              :label="child.title"
+              :description="text.rail.live"
+              :emphasize-checked="false"
+              @update:model-value="emit('toggle', child.id)"
+            >
+              <template #icon>
+                <span
+                  class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
+                  :style="swatch(child)"
+                  >{{ child.initial }}</span
+                >
+              </template>
+            </Checkbox>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <div class="border-line text-body-sm border-t px-3 py-2" aria-live="polite">
+      <p>{{ summary }}</p>
+      <p v-if="note" class="text-ink-muted">{{ note }}</p>
+      <Button
+        v-if="state === 'error'"
+        size="xs"
+        variant="ghost"
+        @click="emit('retry')"
+      >
+        {{ text.rail.retry }}
+      </Button>
+    </div>
+  </div>
+</template>

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseDocument } from './document.ts'
 import { migrateEntries } from './migrate.ts'
+import { manifestById } from './manifests.ts'
+import { storedOptions } from './options.ts'
 
 const databrowserOrigin = 'https://databrowser.example'
 const context = { databrowserOrigin }
@@ -448,5 +450,70 @@ describe('migrateEntries of buttons without an address to build', () => {
     expect(migrateEntries([entry], context)).toEqual([entry])
     const named = list([valid])
     expect(migrateEntries([named])).toEqual([named])
+  })
+})
+
+// The tag of the map and its options survived the move to the webcomponent store (MAP-1405): what
+// an older console stored is read as it was, and nothing in it is lost or corrected away.
+describe('a map widget stored before the map came from the store', () => {
+  const stored = {
+    id: 'map',
+    type: 'odh-map-view',
+    options: {
+      title: 'Parking and charging',
+      lng: 11.35,
+      lat: 46.5,
+      zoom: 9,
+      layers: ['parking-stations', 'charging-stations', 'sta-public-transport'],
+      rail: 'collapsed',
+      category: 'mobility',
+    },
+    layout: {
+      lg: cell(0, 0, 8, 6),
+      md: cell(0, 0, 6, 6),
+      xs: cell(0, 0, 2, 6),
+    },
+    pinned: { tool: 'catalog', kind: 'map', at: '2026-11-01T10:00:00.000Z' },
+  }
+
+  it('passes through the migration untouched', () => {
+    expect(migrateEntries([stored], context)).toEqual([stored])
+  })
+
+  it('keeps every option it had, and gains only the defaults of the new ones', () => {
+    const map = manifestById('odh-map-view')!
+    const { options, errors } = storedOptions(map, stored.options)
+    expect(errors).toEqual([])
+    expect(options).toMatchObject(stored.options)
+    expect(options).toMatchObject({
+      detail: 'panel',
+      tools: [],
+      cluster: '',
+      marker: 'pin',
+      attribution: 'auto',
+    })
+  })
+
+  it('is read from a stored document with its place and pin', () => {
+    const parsed = parseDocument(
+      {
+        schema: 1,
+        updatedAt: '2026-11-01T10:00:00.000Z',
+        custom: ['lg'],
+        widgets: [stored],
+      },
+      undefined,
+      { tools: 3, databrowserOrigin },
+    )
+    if (!parsed.ok) throw new Error(parsed.reason)
+    const { doc } = parsed
+    expect(doc.widgets).toHaveLength(1)
+    expect(doc.widgets[0]).toMatchObject({
+      id: 'map',
+      type: 'odh-map-view',
+      pinned: stored.pinned,
+      options: stored.options,
+    })
+    expect(doc.widgets[0]!.layout.lg).toEqual(cell(0, 0, 8, 6))
   })
 })

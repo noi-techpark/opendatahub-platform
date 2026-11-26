@@ -1,6 +1,11 @@
 import { useQuery } from '@tanstack/vue-query'
-import { contentSampleOf, httpUrl, maxFeedBytes } from '../core/index.ts'
-import { FeedError, readCapped } from './live-feed.ts'
+import {
+  contentSampleOf,
+  FeedError,
+  httpUrl,
+  maxFeedBytes,
+  readCapped,
+} from '../core/index.ts'
 
 export async function loadContentSample(
   url: string,

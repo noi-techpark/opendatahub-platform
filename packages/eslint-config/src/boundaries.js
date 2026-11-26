@@ -15,7 +15,13 @@ export const allowedImports = {
   'ui-shell': ['config', 'api', 'auth', 'identity', 'i18n'],
 }
 
-export const appNames = ['discovery', 'console', 'backoffice', 'search-element']
+export const appNames = [
+  'discovery',
+  'console',
+  'backoffice',
+  'search-element',
+  'map-element',
+]
 
 const scope = '@opendatahub'
 const testFiles = '**/*.test.ts'

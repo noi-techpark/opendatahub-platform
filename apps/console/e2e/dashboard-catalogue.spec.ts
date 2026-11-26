@@ -1,5 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { stubBaseMap, stubTimeseriesApi } from './dashboard-support.ts'
+import {
+  stubBaseMap,
+  stubMapStyle,
+  stubTimeseriesApi,
+} from './dashboard-support.ts'
 import {
   captureBearer,
   putDashboard,
@@ -97,7 +101,7 @@ const entries: Entry[] = [
       await expect(map.locator('.maplibregl-canvas')).toBeVisible()
       const canvas = await map.locator('.maplibregl-canvas').boundingBox()
       expect(canvas!.width).toBeGreaterThan(100)
-      await expect(map.getByRole('checkbox').first()).toBeVisible()
+      await expect(map.getByRole('checkbox').first()).toBeAttached()
       void page
     },
   },
@@ -112,28 +116,6 @@ const entries: Entry[] = [
     },
   },
 ]
-
-/** A style the base map's host would answer: enough for the map to load and ask for the layers' tiles. */
-async function stubStyle(page: Page) {
-  await page.route('https://tiles.openfreemap.org/**', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      headers: { 'access-control-allow-origin': '*' },
-      body: JSON.stringify({
-        version: 8,
-        sources: {},
-        layers: [
-          {
-            id: 'background',
-            type: 'background',
-            paint: { 'background-color': '#eef0f3' },
-          },
-        ],
-      }),
-    }),
-  )
-}
 
 test.describe('every catalogue widget can be added and shows its content', () => {
   withLanguages(test, [persona])
@@ -153,7 +135,7 @@ test.describe('every catalogue widget can be added and shows its content', () =>
     }) => {
       await stubTimeseriesApi(page)
       await stubBaseMap(page)
-      if (entry.type === 'odh-map-view') await stubStyle(page)
+      if (entry.type === 'odh-map-view') await stubMapStyle(page)
       const tiles: number[] = []
       page.on('response', (response) => {
         if (/\/tiles\//.test(response.url())) tiles.push(response.status())
@@ -194,11 +176,13 @@ test.describe('every catalogue widget can be added and shows its content', () =>
       await expect(frame).toBeVisible()
       await entry.renders(page, frame)
       if (entry.type === 'odh-map-view') {
+        // The design system's checkbox keeps its input out of sight; a person clicks its label.
         await frame
           .locator('odh-map-view')
-          .getByRole('checkbox')
+          .getByRole('complementary', { name: 'Datasets' })
+          .locator('[data-row] label')
           .first()
-          .check()
+          .click()
         await expect
           .poll(() => tiles, 'the layer tiles are asked for and served')
           .toContain(200)

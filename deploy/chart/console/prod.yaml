@@ -27,9 +27,18 @@ env:
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.com
   OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
   OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
-  # The dashboard's map widget: its base map, and the public timeseries API of the chart widget.
+  # The dashboard's map widget: its base map, the public APIs the widgets read (the timeseries API
+  # of the chart, the live GTFS-RT and SIRI feeds of the map) and the hosts of the tools' icons.
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
-  OPENDATAHUB_CONNECT_URLS: https://mobility.api.opendatahub.com
+  OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
+  OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
+  # The map is a hidden widget of the webcomponent store, loaded by exact version and hash. Set both
+  # to the dist path and the SHA-384 `webcompstore-cli --push` prints and `openssl dgst -sha384 -binary
+  # dist/odh-map-view.js | openssl base64 -A` gives, e.g. https://cdn.webcomponents.opendatahub.com/dist/<id>/<version>/odh-map-view.js
+  # and `sha384-…`; the Content-Security-Policy then allows that one file as a script, by its whole address, and nothing else of the store. While they are
+  # empty the console does not offer the map and a dashboard that holds one says it is unavailable.
+  OPENDATAHUB_MAP_ELEMENT_URL: ''
+  OPENDATAHUB_MAP_ELEMENT_INTEGRITY: ''
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com
   OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com

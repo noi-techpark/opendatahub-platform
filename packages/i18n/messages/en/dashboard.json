@@ -130,7 +130,8 @@
     "revokedTitle": "You no longer have access to this widget",
     "revokedBody": "{title} needs the role {role}. Your access changed after you added it; the widget keeps its place but shows no data.",
     "requestAccess": "Request access",
-    "requestSubject": "Access to the widget {title}"
+    "requestSubject": "Access to the widget {title}",
+    "unavailable": "This map is not available in this environment. It stays on your dashboard with its options until you remove it."
   },
   "widgets": {
     "tools": {
@@ -155,7 +156,7 @@
     },
     "map": {
       "title": "Map with dataset rail",
-      "description": "A map with a rail to switch the catalogue's geographic datasets on and off."
+      "description": "A map with a rail to switch the catalogue's geographic datasets and live vehicle feeds on and off."
     },
     "chart": {
       "title": "Time series chart",
@@ -250,6 +251,24 @@
       "text": {
         "label": "Text",
         "hint": "Plain text, shown as written; no formatting or links. Up to 600 characters."
+      },
+      "detail": {
+        "label": "Details of a place",
+        "hint": "Panel opens the details over the map; None leaves them to the page."
+      },
+      "tools": {
+        "label": "Tools offered in the details",
+        "hint": "Tool identifiers; empty offers every tool that applies."
+      },
+      "cluster": {
+        "label": "Clusters of several datasets"
+      },
+      "marker": {
+        "label": "Marker"
+      },
+      "attribution": {
+        "label": "Map credit",
+        "hint": "The OpenStreetMap credit is always shown."
       }
     },
     "values": {
@@ -295,6 +314,26 @@
         "min": "Minimum",
         "max": "Maximum",
         "sum": "Sum"
+      },
+      "detail": {
+        "panel": "Panel",
+        "none": "None"
+      },
+      "cluster": {
+        "none": "Automatic",
+        "merged": "One banded pin",
+        "per-layer": "One per dataset",
+        "per-layer-hide": "One per dataset, smaller hidden"
+      },
+      "marker": {
+        "pin": "Pin",
+        "compact": "Compact",
+        "dot": "Dot"
+      },
+      "attribution": {
+        "auto": "Open at first, then folded",
+        "full": "Always open",
+        "compact": "Folded"
       }
     }
   },

@@ -36,13 +36,26 @@ describe('scriptFor', () => {
 })
 
 describe('the catalogue the console serves', () => {
-  it.each(webcomponents.map((entry) => [entry.tag, entry] as const))(
+  const served = webcomponents.filter((entry) => !entry.store)
+
+  it.each(served.map((entry) => [entry.tag, entry] as const))(
     '%s is on the console origin under an immutable path with its integrity hash',
     (_tag, entry) => {
       expect(entry.url).toBe(`/widgets/${entry.tag}@${entry.version}.js`)
       expect(entry.integrity).toMatch(/^sha384-[A-Za-z0-9+/]+=*$/)
     },
   )
+
+  it('loads the map from the store at the address and hash the environment names', () => {
+    const map = manifestById('odh-map-view') as WebcomponentManifest
+    expect(map.store).toBe(true)
+    const script = scriptFor(map)
+    expect(script.getAttribute('src')).toMatch(
+      /^http:\/\/webcomponents\.localhost:8800\/dist\/[^/]+\/1\.0\.0\/odh-map-view\.js$/,
+    )
+    expect(script.integrity).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/)
+    expect(script.crossOrigin).toBe('anonymous')
+  })
 
   it('lists the curated two and nothing else: a link to a table is not a webcomponent', () => {
     expect(webcomponents.map((entry) => entry.tag).sort()).toEqual([

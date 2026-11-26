@@ -34,7 +34,13 @@ const access = computed<'pending' | 'granted' | 'denied'>(() => {
     ? 'granted'
     : 'denied'
 })
-const allowed = computed(() => !!manifest.value && access.value === 'granted')
+const unavailable = computed(
+  () =>
+    manifest.value?.source === 'webcomponent' && !!manifest.value.unavailable,
+)
+const allowed = computed(
+  () => !!manifest.value && access.value === 'granted' && !unavailable.value,
+)
 const host = ref<HTMLElement>()
 const state = ref<'loading' | 'ready' | 'error'>('loading')
 // A file that ran without defining its element is not run again by this document.
@@ -98,6 +104,16 @@ const requestHref = computed(() =>
 <template>
   <div v-if="!manifest" class="flex h-full flex-col justify-center gap-2 p-4">
     <InlineNotice tone="sunken">{{ t('dashboard.host.gone') }}</InlineNotice>
+  </div>
+
+  <div
+    v-else-if="unavailable"
+    class="flex h-full flex-col justify-center gap-2 p-4"
+    data-testid="widget-unavailable"
+  >
+    <InlineNotice tone="sunken">{{
+      t('dashboard.host.unavailable')
+    }}</InlineNotice>
   </div>
 
   <p

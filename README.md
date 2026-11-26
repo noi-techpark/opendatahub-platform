@@ -8,6 +8,7 @@ The Open Data Hub frontends, one pnpm workspace, and the local ecosystem they ru
 | `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (dashboard, settings & tokens) |
 | `apps/backoffice`            | the Open Data Hub backoffice (`backoffice.opendatahub.com`)          | here (catalog module)               |
 | `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | here                                |
+| `apps/map-element`           | the map as a webcomponent, published to the webcomponent store       | here                                |
 | `packages/config`            | runtime `config.js`, its validation, environment badge               | here                                |
 | `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                                |
 | `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings   | here                                |
@@ -35,10 +36,11 @@ absolute ones). The design system must be built, because apps and images take it
 ## Run the local ecosystem
 
 ```
-make up       # Keycloak, its Postgres, IAM, the edge and the front nginx
+make up       # Keycloak, its Postgres, IAM, the edge, the front nginx, the webcomponent store, then the map element in it
 make down     # stop, keep the data
 make reset    # stop, delete the data, start again
 make logs
+make map-element  # build the map element and publish it, hidden, to the local store
 make e2e      # Playwright against the running stack (see apps/console)
 ```
 
@@ -46,14 +48,15 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 `*.localhost` to the loopback address, so no `/etc/hosts` entries are needed.
 `deploy/local/README.md` explains the routing and how containers reach each other.
 
-| Host                             | Serves                                                                    |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| http://auth.localhost:8800/auth  | Keycloak, realm `noi` (admin console: `admin` / `admin`, dev only)        |
-| http://account.localhost:8800    | IAM and its account console                                               |
-| http://catalog.localhost:8800    | the catalog API through the edge (answers 502 until the catalog is wired) |
-| http://discovery.localhost:8800  | the public catalog (image built from `apps/discovery`)                    |
-| http://console.localhost:8800    | the console app (image built from `apps/console`)                         |
-| http://backoffice.localhost:8800 | the backoffice app (image built from `apps/backoffice`)                   |
+| Host                                | Serves                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| http://auth.localhost:8800/auth     | Keycloak, realm `noi` (admin console: `admin` / `admin`, dev only)        |
+| http://account.localhost:8800       | IAM and its account console                                               |
+| http://catalog.localhost:8800       | the catalog API through the edge (answers 502 until the catalog is wired) |
+| http://discovery.localhost:8800     | the public catalog (image built from `apps/discovery`)                    |
+| http://console.localhost:8800       | the console app (image built from `apps/console`)                         |
+| http://backoffice.localhost:8800    | the backoffice app (image built from `apps/backoffice`)                   |
+| http://webcomponents.localhost:8800 | the webcomponent store: its API, and `/dist/` for the published files     |
 
 ### Personas
 
@@ -341,6 +344,28 @@ speaks the language of its `lang` attribute or of the page. It sends the visitor
 Content-Security-Policy on `style-src` names its nonce in `<meta name="csp-nonce" content="…">`
 before the module loads, and the element's styles carry it. The language follows `lang` when it
 changes, and a suggestion link goes through the same event as the search.
+
+**`@opendatahub/map-element`.** The element `<odh-map-view>` (version 1.0.0), a Vue `defineCustomElement` over the
+design system's `MapView`, built to one ES module with no imports (`pnpm --filter @opendatahub/map-element build`,
+then `dist/odh-map-view.js` and `dist/demo.html`). It is published to the webcomponent store as a hidden
+widget (`wcs-manifest.json`, written from `src/schema.json` by the build) and the console loads it by the exact
+address and SHA-384 hash its environment names (`OPENDATAHUB_MAP_ELEMENT_URL` and `OPENDATAHUB_MAP_ELEMENT_INTEGRITY`,
+which also let the console's Content-Security-Policy allow that one file, by its whole address, as a script). Options, all attributes, a JSON
+`config` attribute or the `config` property: `title`, `lng`, `lat`, `zoom`, `layers` (up to ten dataset or
+distribution ids), `rail` (`open`, `collapsed`, `hidden`), `category`, `detail` (`panel`, `none`), `tools` (allow-list),
+`cluster`, `marker`, `attribution`, and for hosts `apiBase`, `catalogSite`, `styleUrl`, `area` (WKT). `lang` sets the
+language. The rail lists the catalog's geographic datasets with a search; a dataset that has readable vehicle feeds
+(GTFS-RT VehiclePosition JSON, SIRI VM XML) offers them under it, and a distribution id in `layers` shows its own
+live positions or, for a static one, its own map: the map of its dataset with only that distribution drawn, standing
+under the dataset in the rail. So a GTFS network and GTFS-RT vehicles can share one map by naming
+`["<dataset>.gtfs", "<dataset>.gtfs-rt-vehicle-positions-json"]`. Live feeds are read in the browser every 20 s, not
+while the tab is hidden, with a backoff after a failure (20, 40, 80 s, at most 5 min), a read that lasts longer than an
+interval counted as a failure and a 3 MB cap (catalog ADR 0019); a base map that cannot be loaded is replaced by an
+empty one, so the layers are still drawn, and the page is told with an `odh-widget-error` (`code: 'base-map'`). The helper is
+`createLivePoller` in `@opendatahub/catalog-ui`. Events (composed): `odh-widget-ready`, `-error`, `-change`, `-navigate`
+(cancelable, for the links of the details), `odh-map-select` and `odh-map-state`. CSP of a host: `script-src` the file's whole address,
+`worker-src blob:`, `connect-src` the catalog, its tile origin and the live feed hosts, `img-src` `blob:` and the hosts of
+the tool icons.
 
 **`@opendatahub/ui-shell`.** The connector between the design system's app shell and the platform.
 Everything you see lives in `@odh/design-system` (`SiteShell`, `AccountShell`, `EnvironmentTag`,

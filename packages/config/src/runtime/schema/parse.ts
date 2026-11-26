@@ -3,6 +3,7 @@ import {
   defaultDocsUrl,
   defaultHelpEmail,
   environmentField,
+  integrityField,
   nameField,
   optionalEmailField,
   optionalUrlField,
@@ -15,6 +16,28 @@ function badgeOf(environment: Environment): Badge | null {
   if (environment === 'local') return 'LOCAL'
   if (environment === 'test') return 'TEST'
   return null
+}
+
+function mapElementField(
+  input: RawConfig,
+  issues: ConfigIssue[],
+  origin: { requireHttps: boolean },
+) {
+  const given = (value: unknown) =>
+    typeof value === 'string' && value.trim() !== ''
+  if (!given(input.mapElementUrl) && !given(input.mapElementIntegrity)) {
+    return undefined
+  }
+  const url = urlField(input.mapElementUrl, 'mapElementUrl', issues, {
+    ...origin,
+    allowPath: true,
+  })
+  const integrity = integrityField(
+    input.mapElementIntegrity,
+    'mapElementIntegrity',
+    issues,
+  )
+  return url && integrity ? { url, integrity } : undefined
 }
 
 export function parseConfig(raw: unknown): AppConfig {
@@ -96,6 +119,8 @@ export function parseConfig(raw: unknown): AppConfig {
   const databrowserUrl = toolOrigin(input.databrowserUrl, 'databrowserUrl')
   const analyticsUrl = toolOrigin(input.analyticsUrl, 'analyticsUrl')
 
+  const mapElement = mapElementField(input, issues, origin)
+
   const traceUrlTemplate = traceTemplateField(
     input.traceUrlTemplate,
     issues,
@@ -118,6 +143,7 @@ export function parseConfig(raw: unknown): AppConfig {
     ...(mapStyleUrl ? { mapStyleUrl } : {}),
     ...(databrowserUrl ? { databrowserUrl } : {}),
     ...(analyticsUrl ? { analyticsUrl } : {}),
+    ...(mapElement ? { mapElement } : {}),
     ...(traceUrlTemplate ? { traceUrlTemplate } : {}),
   }
 }

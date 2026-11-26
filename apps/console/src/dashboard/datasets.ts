@@ -1,5 +1,3 @@
-import { datasetsUrl } from '@odh/widgets/core'
-
 export interface MapDataset {
   id: string
   title: string
@@ -22,6 +20,27 @@ export function parseMapDatasets(body: unknown, lang: string): MapDataset[] {
   })
 }
 
+/** One page of the geographic datasets by title; the catalog's API pages by number and refuses a limit. */
+export function datasetsUrl(
+  base: string,
+  category: string,
+  lang: string,
+  pagenumber = 1,
+) {
+  const params = new URLSearchParams({
+    geospatial: 'true',
+    pagenumber: String(pagenumber),
+    pagesize: '50',
+    sort: 'title',
+    lang,
+  })
+  if (category) params.set('category', category)
+  return `${base.replace(/\/$/, '')}/datasets?${params}`
+}
+
+/** Pages read at most, as many as the map element's rail reads. */
+export const maxPages = 4
+
 export async function loadMapDatasets(
   catalogApiUrl: string,
   lang: string,
@@ -29,8 +48,15 @@ export async function loadMapDatasets(
   get: (url: string) => Promise<Response> = (url) => fetch(url),
 ): Promise<MapDataset[]> {
   const base = `${catalogApiUrl.replace(/\/$/, '')}/v1`
-  const response = await get(datasetsUrl(base, category, lang as 'en'))
-  if (!response.ok)
-    throw new Error(`The catalogue answered ${response.status}.`)
-  return parseMapDatasets(await response.json(), lang)
+  const datasets: MapDataset[] = []
+  for (let page = 1; page <= maxPages; page++) {
+    const response = await get(datasetsUrl(base, category, lang, page))
+    if (!response.ok)
+      throw new Error(`The catalogue answered ${response.status}.`)
+    const body: unknown = await response.json()
+    datasets.push(...parseMapDatasets(body, lang))
+    const pages = (body as { totalPages?: unknown } | null)?.totalPages
+    if (typeof pages !== 'number' || page >= pages) break
+  }
+  return datasets
 }

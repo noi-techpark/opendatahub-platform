@@ -155,6 +155,50 @@ describe('contentSecurityPolicy', () => {
   })
 })
 
+describe('the map element of the webcomponent store', () => {
+  const store = {
+    ...config,
+    mapElement: {
+      url: 'https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js',
+      integrity: `sha384-${'A'.repeat(64)}`,
+    },
+  }
+
+  it('lets the one file come from the store, by its whole address, and nothing else', () => {
+    expect(directive(contentSecurityPolicy(store), 'script-src')).toBe(
+      "'self' https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js",
+    )
+    expect(directive(contentSecurityPolicy(config), 'script-src')).toBe(
+      "'self'",
+    )
+  })
+
+  it('names the store with its port locally', () => {
+    const local = contentSecurityPolicy({
+      ...store,
+      mapElement: {
+        ...store.mapElement,
+        url: 'http://webcomponents.localhost:8800/dist/u/1.0.0/odh-map-view.js',
+      },
+    })
+    expect(directive(local, 'script-src')).toBe(
+      "'self' http://webcomponents.localhost:8800/dist/u/1.0.0/odh-map-view.js",
+    )
+    expect(local).not.toContain('unsafe')
+  })
+
+  it('is read from the environment of the image', () => {
+    const include = renderCspFromEnv({
+      ...localEnvForStore,
+      OPENDATAHUB_MAP_ELEMENT_URL: store.mapElement.url,
+      OPENDATAHUB_MAP_ELEMENT_INTEGRITY: store.mapElement.integrity,
+    })
+    expect(include).toContain(
+      "script-src 'self' https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js;",
+    )
+  })
+})
+
 describe('cspInclude', () => {
   it('is one nginx directive that carries the policy on every response', () => {
     const include = cspInclude(config)
@@ -226,6 +270,19 @@ describe('cspInclude', () => {
     )
   })
 })
+
+const localEnvForStore = {
+  OPENDATAHUB_ENVIRONMENT: 'test',
+  OPENDATAHUB_CATALOG_API_URL: config.catalogApiUrl,
+  OPENDATAHUB_IAM_URL: config.iamUrl,
+  OPENDATAHUB_KEYCLOAK_URL: config.keycloak.url,
+  OPENDATAHUB_KEYCLOAK_REALM: 'noi',
+  OPENDATAHUB_KEYCLOAK_CLIENT_ID: 'opendatahub-console',
+  OPENDATAHUB_DISCOVERY_URL: 'https://discovery.opendatahub.testingmachine.eu',
+  OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
+  OPENDATAHUB_BACKOFFICE_URL:
+    'https://backoffice.opendatahub.testingmachine.eu',
+}
 
 const localEnv = {
   OPENDATAHUB_ENVIRONMENT: 'test',

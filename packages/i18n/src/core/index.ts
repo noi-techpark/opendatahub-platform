@@ -14,6 +14,7 @@ export {
 } from './locales.ts'
 export {
   discoveryMessages,
+  mapElementMessages,
   messages,
   type MessageKey,
   type MessageSchema,

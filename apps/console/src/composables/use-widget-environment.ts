@@ -31,6 +31,7 @@ export function useWidgetEnvironment() {
     if (type === 'odh-map-view') {
       return {
         apiBase: `${config.catalogApiUrl.replace(/\/$/, '')}/v1`,
+        catalogSite: config.appUrls.discovery,
         ...(config.mapStyleUrl ? { styleUrl: config.mapStyleUrl } : {}),
       }
     }

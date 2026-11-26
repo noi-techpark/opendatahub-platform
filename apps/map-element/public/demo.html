@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>odh-map-view demo</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 72rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      odh-map-view {
+        display: block;
+        height: 560px;
+        border: 1px solid #ccc;
+      }
+    </style>
+    <script type="module" src="./odh-map-view.js"></script>
+  </head>
+  <body>
+    <h1>The Open Data Hub map</h1>
+    <p>
+      The element lists the catalog's geographic datasets, draws the ones that
+      are on, and reads live vehicle feeds in the browser. It is configured by
+      attributes, a JSON <code>config</code> attribute or the
+      <code>config</code> property: <code>layers</code> (dataset and
+      distribution ids), <code>rail</code>, <code>category</code>,
+      <code>lng</code>, <code>lat</code>, <code>zoom</code>,
+      <code>detail</code>, <code>tools</code>, <code>cluster</code>,
+      <code>marker</code>, <code>attribution</code> and <code>area</code>. Its
+      language is the <code>lang</code> attribute or the page's.
+    </p>
+    <odh-map-view
+      id="local"
+      title="Public transport"
+      api-base="http://catalog.localhost:8800/v1"
+      catalog-site="http://discovery.localhost:8800"
+      layers='["sta-public-transport","sta-public-transport.gtfs-rt-vehicle-positions-json"]'
+    ></odh-map-view>
+    <p id="log" aria-live="polite"></p>
+    <script type="module">
+      const element = document.getElementById('local')
+      for (const name of ['select', 'change', 'navigate', 'error', 'ready']) {
+        element.addEventListener(`odh-widget-${name}`, (event) => {
+          document.getElementById('log').textContent =
+            `odh-widget-${name} ${JSON.stringify(event.detail ?? null)}`
+        })
+      }
+    </script>
+  </body>
+</html>
