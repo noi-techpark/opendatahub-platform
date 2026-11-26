@@ -544,7 +544,8 @@
         "stepExport": "Run `export {env}=odh_pat_…` where the code runs.",
         "createToken": "Create a token",
         "requestAccess": "Request access",
-        "requestAccessFor": "Request access: {provider}"
+        "requestAccessFor": "Request access: {provider}",
+        "none": "The code here needs no token. A token still gives you greater quotas and the access granted to you: register, create one and send it as `Authorization: Bearer …` with your requests."
       },
       "address": "Address",
       "copyAddress": "Copy address",

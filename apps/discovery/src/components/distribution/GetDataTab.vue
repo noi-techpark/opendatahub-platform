@@ -94,6 +94,10 @@ function needs(recipe: Recipe, id: SnippetLanguage) {
 }
 
 const steps = ['stepCreate', 'stepPick', 'stepExport'] as const
+// The code reads the token only where the API takes one, so the export step would be idle elsewhere.
+const shownSteps = computed(() =>
+  plan.value.token === 'none' ? steps.slice(0, 2) : steps,
+)
 const chip =
   'inline-block max-w-full rounded-control bg-surface-muted px-2 py-0.5 font-mono text-caption [overflow-wrap:anywhere]'
 const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2 hover:underline ${focusRing}`
@@ -114,7 +118,6 @@ const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2
     </header>
 
     <Alert
-      v-if="plan.token !== 'none'"
       :tone="plan.token === 'required' ? 'warning' : 'info'"
       :title="
         t(
@@ -135,14 +138,17 @@ const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2
           )
         }}
       </p>
-      <p v-else>
+      <p v-else-if="plan.token === 'optional'">
         <CodeText :text="t(`${key}.notice.optional`, { env: tokenEnv })" />
+      </p>
+      <p v-else>
+        <CodeText :text="t(`${key}.notice.none`)" />
       </p>
       <ol
         :aria-label="t(`${key}.notice.stepsLabel`)"
         class="text-body-sm text-ink-muted mt-3 flex list-decimal flex-col gap-1 pl-5"
       >
-        <li v-for="step in steps" :key="step">
+        <li v-for="step in shownSteps" :key="step">
           <CodeText :text="t(`${key}.notice.${step}`, { env: tokenEnv })" />
         </li>
       </ol>

@@ -544,7 +544,8 @@
         "stepExport": "Führen Sie `export {env}=odh_pat_…` dort aus, wo der Code läuft.",
         "createToken": "Token erstellen",
         "requestAccess": "Zugang anfragen",
-        "requestAccessFor": "Zugang anfragen: {provider}"
+        "requestAccessFor": "Zugang anfragen: {provider}",
+        "none": "Dieser Code braucht kein Token. Ein Token gibt dir trotzdem höhere Kontingente und die dir gewährten Zugriffe: Registriere dich, erstelle eines und sende es als `Authorization: Bearer …` mit deinen Anfragen."
       },
       "address": "Adresse",
       "copyAddress": "Adresse kopieren",

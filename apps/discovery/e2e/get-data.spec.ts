@@ -227,13 +227,17 @@ test.describe('the API & download tab', () => {
     await scan(page, 'get-data-closed')
   })
 
-  test('has no token notice and no links for a file without a data service', async ({
+  test('offers the token guide and no links for a file without a data service', async ({
     page,
   }) => {
     await page.goto('/distributions/sample.gtfs/get-data')
     const panel = page.locator('[data-test="get-data"]')
     await expect(panel.getByText('No token needed')).toBeVisible()
-    await expect(panel.locator('[data-test="token-notice"]')).toHaveCount(0)
+    await expect(
+      panel
+        .locator('[data-test="token-notice"]')
+        .getByText('A token gives you greater quotas'),
+    ).toBeVisible()
     await expect(panel.locator('a[target="_blank"]')).toHaveCount(0)
     await expect(
       panel.getByRole('heading', { name: /^Download / }),

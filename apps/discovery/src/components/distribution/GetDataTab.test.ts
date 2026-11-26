@@ -86,16 +86,20 @@ afterEach(() => {
 })
 
 describe('the token notice', () => {
-  it('is absent for an API that takes no token, and says so in the tag', async () => {
+  it('still offers a token for its greater quotas when the API needs none', async () => {
     const { wrapper } = await open({
       service: { authentication: 'none' },
     })
-    expect(wrapper.find('[data-test="token-notice"]').exists()).toBe(false)
+    const notice = wrapper.get('[data-test="token-notice"]')
     expect(wrapper.text()).toContain('No token needed')
-    expect(wrapper.text()).not.toContain('Create a token')
+    expect(notice.text()).toContain('A token gives you greater quotas')
+    expect(notice.text()).toContain('needs no token')
+    expect(notice.findAll('ol li')).toHaveLength(2)
+    expect(notice.text()).toContain('Create a token')
+    expect(notice.text()).not.toContain('Request access')
   })
 
-  it('is absent for a distribution without a data service', async () => {
+  it('offers the token guide also for a distribution without a data service', async () => {
     const { wrapper } = await open({
       service: null,
       distribution: {
@@ -104,7 +108,9 @@ describe('the token notice', () => {
         accessURL: 'https://files.example.test/netex.zip',
       },
     })
-    expect(wrapper.find('[data-test="token-notice"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="token-notice"]').text()).toContain(
+      'A token gives you greater quotas',
+    )
     expect(wrapper.text()).toContain('No token needed')
     expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
   })

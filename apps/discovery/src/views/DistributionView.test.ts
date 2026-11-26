@@ -715,10 +715,10 @@ describe('DistributionView API & download', () => {
     ).toBe('https://console.example/credentials/new')
   })
 
-  it('has no token and no links for a distribution without a data service', async () => {
+  it('needs no token but offers one, with no links, for a distribution without a data service', async () => {
     const { wrapper } = await open(path)
     expect(wrapper.text()).toContain('No token needed')
-    expect(wrapper.find('[data-test="token-notice"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="token-notice"]').exists()).toBe(true)
     expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
   })
 
