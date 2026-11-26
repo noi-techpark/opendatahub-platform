@@ -163,7 +163,7 @@ const partItems = computed(
       </p>
       <p>{{ t('discovery.distribution.notFoundBody') }}</p>
       <template #action>
-        <Button href="/datasets">{{ t('discovery.notFound.back') }}</Button>
+        <Button href="/">{{ t('discovery.notFound.back') }}</Button>
       </template>
     </EmptyState>
     <QueryState
@@ -190,7 +190,7 @@ const partItems = computed(
             size="sm"
             :label="t('discovery.distribution.breadcrumb')"
             :items="[
-              { label: t('shell.nav.datasets'), href: '/datasets' },
+              { label: t('shell.nav.datasets'), href: '/' },
               { label: datasetTitle, href: datasetHref },
               { label: text.title },
             ]"

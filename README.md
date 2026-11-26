@@ -330,25 +330,34 @@ what differs here is listed below.
   labels come from `dashboard.options.*` and fall back to the schema's English for a widget the
   console has no translation for. The widgets take the language from their `lang` attribute.
 
-**Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: home, search with its filters, sort
-and pagination (`/datasets?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=&page=`),
+**Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: the search at the root, with its filters, sort
+and pagination (`/?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=&page=`),
 dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/sample`, with `/live` redirecting) pages. Texts
 are the `discovery` area of `@opendatahub/i18n`. The area filter loads the map only when its dialog
 opens.
 
-**`@opendatahub/search-element`.** The element `<odh-search>` for the Hugo site, one ES module
-(`pnpm --filter @opendatahub/search-element build`, then `dist/odh-search.js`, with `dist/demo.html`).
-Attributes: `discovery-url` (an http or https URL, default `https://discovery.opendatahub.com`); it
-speaks the language of its `lang` attribute or of the page. It sends the visitor to
-`<discovery-url>/datasets?q=&category=`; the page may take over by cancelling the `odh-search` event
-(`detail.url`). The website copies the file into its own assets, so no CORS or image is involved. A page with a
-Content-Security-Policy on `style-src` names its nonce in `<meta name="csp-nonce" content="…">`
-before the module loads, and the element's styles carry it. The language follows `lang` when it
-changes, and a suggestion link goes through the same event as the search. Its state is the registry's `q` and
-`category` (docs/url-state.md of the design system): the element tells the page with `odh-search-state`
-(`detail: { q, category }`) and takes `q` and `category` as attributes, which is how a page with a router mirrors it into
-its own address. A page without a router sets `url-prefix` (for example `s.`), and the element then keeps both in the
-address as `s.q` and `s.category`, reads them back on a reload and follows Back; without the attribute it writes nothing.
+**`@opendatahub/search-element`** (version 0.1.0). The element `<odh-search>` for the Hugo site, one ES module
+(`pnpm --filter @opendatahub/search-element build`, then `dist/odh-search.js`, with `dist/demo.html`). Top to bottom it
+shows the hero writings (eyebrow, headline, and the count line with the number of datasets), the search box with its
+Search button, and, when asked, a row of link buttons. Attributes: `discovery-url` (an http or https URL, default
+`https://discovery.opendatahub.com`); `api-url` (the catalog API the count is read from with `GET /v1/datasets?pagesize=1`,
+default `https://catalog.opendatahub.com`; when it fails, or the attribute is not an http(s) URL, the count line is
+shown without a number); `hide-hero` (boolean, so its presence alone counts, whatever its value: leaves out the three writings); `links` (a JSON array
+`[{"label":"Datasets","href":"https://…"}]` of link buttons under the box, no row without it; malformed JSON and an
+href that is not http(s) or relative are ignored, labels are text); `q`; `url-prefix`; and the language of its `lang`
+attribute or of the page (`en`, `it`, `de`). Fonts are the host's. It looks like the hero of discovery and is restyled
+with CSS custom properties set on the element or an ancestor: `--odh-search-background` (`#000`),
+`--odh-search-text` (`#fff`), `--odh-search-accent` (the Search button and the focus ring, `#50742f`),
+`--odh-search-accent-text` (`#fff`), `--odh-search-accent-hover` (`#3d5a23`), `--odh-search-box-background` (`#fff`),
+`--odh-search-box-text` (`#1f2125`) and `--odh-search-max-width` (`54rem`, the width of the content column).
+It sends the visitor to `<discovery-url>/?q=`, the search at the root of discovery; the page may take over by cancelling
+the `odh-search` event (`detail: { url, q }`). The website loads it from the webcomponent store by its URL. A page with a Content-Security-Policy on `style-src` names its nonce in
+`<meta name="csp-nonce" content="…">` before the module loads, and the element's styles carry it; one with a
+`connect-src` allows the catalog origin of `api-url`. The language follows `lang` when it changes. Its state is the
+registry's `q` (docs/url-state.md of the design system): the element tells the page with `odh-search-state`
+(`detail: { q }`) and takes `q` as an attribute, which is how a page with a router mirrors it into its own address. A page
+without a router sets `url-prefix` (for example `s.`), and the element then keeps the text in the address as `s.q`,
+reads it back on a reload and follows Back; without the attribute it writes nothing.
 
 **`@opendatahub/map-element`.** The element `<odh-map-view>` (version 1.1.0), a Vue `defineCustomElement` over the
 design system's `MapView`, built to one ES module with no imports (`pnpm --filter @opendatahub/map-element build`,

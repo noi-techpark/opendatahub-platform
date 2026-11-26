@@ -30,33 +30,34 @@ describe('resolveDiscoveryUrl', () => {
 })
 
 describe('searchUrl', () => {
-  it('sends the text and the category discovery reads from its URL', () => {
-    expect(
-      searchUrl('https://d.example', {
-        q: ' parking spots ',
-        category: 'mobility',
-      }),
-    ).toBe('https://d.example/datasets?q=parking+spots&category=mobility')
+  it('sends the text to the search at the root of discovery', () => {
+    expect(searchUrl('https://d.example', { q: ' parking spots ' })).toBe(
+      'https://d.example/?q=parking+spots',
+    )
   })
 
-  it('leaves out what is empty', () => {
+  it('keeps the path discovery is served under', () => {
+    expect(searchUrl('https://d.example/catalog/', { q: 'x' })).toBe(
+      'https://d.example/catalog/?q=x',
+    )
+  })
+
+  it('leaves out an empty text', () => {
     expect(searchUrl('https://d.example', { q: '  ' })).toBe(
-      'https://d.example/datasets',
+      'https://d.example/',
     )
-    expect(searchUrl('https://d.example', { category: 'tourism' })).toBe(
-      'https://d.example/datasets?category=tourism',
-    )
+    expect(searchUrl('https://d.example', {})).toBe('https://d.example/')
   })
 
   it('encodes what could break out of the query', () => {
     expect(searchUrl('https://d.example', { q: 'a&category=x#y' })).toBe(
-      'https://d.example/datasets?q=a%26category%3Dx%23y',
+      'https://d.example/?q=a%26category%3Dx%23y',
     )
   })
 
   it('does not trust the base it is given', () => {
     expect(searchUrl('javascript:alert(1)', { q: 'x' })).toBe(
-      `${defaultDiscoveryUrl}/datasets?q=x`,
+      `${defaultDiscoveryUrl}/?q=x`,
     )
   })
 })

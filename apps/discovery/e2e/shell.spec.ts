@@ -4,7 +4,7 @@ test.describe('discovery on the site frame, signed in', () => {
   test('logs in at Keycloak, returns to the page, and offers the avatar menu', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await page.getByRole('button', { name: 'Log in' }).click()
     await expect(page).toHaveURL(/auth\.localhost:8800\/auth\/realms\/noi/)
 
@@ -12,7 +12,7 @@ test.describe('discovery on the site frame, signed in', () => {
     await page.getByLabel('Password', { exact: true }).fill('editor')
     await page.getByRole('button', { name: 'Sign in' }).click()
 
-    await expect(page).toHaveURL(/\/datasets/)
+    await expect(page).toHaveURL('/')
     const avatar = page.getByRole('button', { name: /Account: Edda Editor/ })
     await expect(avatar).toBeVisible()
     await expect(page.getByRole('button', { name: 'Log in' })).toHaveCount(0)
@@ -29,7 +29,7 @@ test.describe('discovery on the site frame, signed in', () => {
   test('sends Register to the registration page of Keycloak', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await page.getByRole('button', { name: 'Register' }).click()
     await expect(page).toHaveURL(/auth\.localhost:8800\/auth\/realms\/noi/)
     await expect(

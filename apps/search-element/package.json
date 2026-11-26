@@ -1,9 +1,9 @@
 {
   "name": "@opendatahub/search-element",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The catalog search box as a webcomponent for the Open Data Hub website; it sends the visitor to discovery.",
+  "description": "The catalog search as a webcomponent, odh-search, for the Open Data Hub website: the hero writings, the search box and optional link buttons; it sends the visitor to discovery.",
   "engines": {
     "node": ">=22.18"
   },

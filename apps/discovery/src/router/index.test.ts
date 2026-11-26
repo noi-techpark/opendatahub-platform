@@ -30,9 +30,15 @@ describe('the discovery router', () => {
     expect(route.meta.tab).toBe('sample')
   })
 
-  it('keeps the deep links of the search box', async () => {
-    const route = await resolve('/datasets?q=parking&category=mobility')
+  it('is the search at the root, with its query', async () => {
+    const route = await resolve('/?q=parking&category=mobility')
+    expect(route.path).toBe('/')
     expect(route.query).toEqual({ q: 'parking', category: 'mobility' })
+  })
+
+  it('has no search list of its own at /datasets', async () => {
+    const route = await resolve('/datasets')
+    expect(route.matched[0]?.path).toBe('/:path(.*)*')
   })
 
   it('reads an encoded id back as it was', async () => {
@@ -47,7 +53,7 @@ describe('the discovery router', () => {
   })
 
   it('does not ask anyone to sign in: no route is protected', async () => {
-    for (const path of ['/', '/datasets', '/datasets/x', '/distributions/x']) {
+    for (const path of ['/', '/datasets/x', '/distributions/x']) {
       expect((await resolve(path)).meta).not.toHaveProperty('requiresSignIn')
     }
   })
@@ -72,7 +78,7 @@ describe('the discovery router', () => {
     }
 
     it('leaves the page alone when only the query changed', () => {
-      expect(scroll(at('/datasets'), at('/datasets'))).toBe(false)
+      expect(scroll(at('/'), at('/'))).toBe(false)
     })
 
     it('goes to the top of another page and to the anchor of a link that has one', () => {
@@ -86,7 +92,7 @@ describe('the discovery router', () => {
 
     it('restores the position of Back', () => {
       const saved = { left: 0, top: 400 }
-      expect(scroll(at('/datasets'), at('/datasets/a'), saved)).toBe(saved)
+      expect(scroll(at('/'), at('/datasets/a'), saved)).toBe(saved)
     })
   })
 })

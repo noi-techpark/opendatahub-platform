@@ -253,7 +253,7 @@ function scrollToTable() {
       </p>
       <p>{{ t('discovery.dataset.notFoundBody') }}</p>
       <template #action>
-        <Button href="/datasets">{{ t('discovery.notFound.back') }}</Button>
+        <Button href="/">{{ t('discovery.notFound.back') }}</Button>
       </template>
     </EmptyState>
     <QueryState
@@ -278,12 +278,12 @@ function scrollToTable() {
             size="sm"
             :label="t('discovery.dataset.breadcrumb')"
             :items="[
-              { label: t('shell.nav.datasets'), href: '/datasets' },
+              { label: t('shell.nav.datasets'), href: '/' },
               ...(firstCategory
                 ? [
                     {
                       label: labels.category(firstCategory),
-                      href: `/datasets?category=${firstCategory}`,
+                      href: `/?category=${firstCategory}`,
                     },
                   ]
                 : []),

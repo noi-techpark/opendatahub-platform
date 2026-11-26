@@ -1,5 +1,3 @@
-import type { Category } from '@opendatahub/catalog-ui'
-
 export const defaultDiscoveryUrl = 'https://discovery.opendatahub.com'
 
 /**
@@ -18,14 +16,10 @@ export function resolveDiscoveryUrl(value: string | null | undefined) {
   }
 }
 
-/** The search page of discovery for a text and a category, which are the parameters it reads. */
-export function searchUrl(
-  discovery: string,
-  search: { q?: string; category?: Category },
-) {
-  const url = new URL(`${resolveDiscoveryUrl(discovery)}/datasets`)
+/** The search page of discovery, at its root, for a text; `q` is the parameter it reads. */
+export function searchUrl(discovery: string, search: { q?: string }) {
+  const url = new URL(`${resolveDiscoveryUrl(discovery)}/`)
   const q = search.q?.trim()
   if (q) url.searchParams.set('q', q)
-  if (search.category) url.searchParams.set('category', search.category)
   return url.href
 }

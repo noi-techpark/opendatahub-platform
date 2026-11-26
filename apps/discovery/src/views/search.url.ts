@@ -36,7 +36,7 @@ function coverageDate(): Codec<string> {
 const facet = (values: readonly string[]) =>
   list(oneOf(values), { style: 'repeat' })
 
-/** URL schema of /datasets: the search, its filters and the page of results. */
+/** URL schema of /: the search, its filters and the page of results. */
 export const searchUrl = defineUrlSchema({
   // Written when a search is submitted, which pushes; the draft in the box is not state.
   q: text(),

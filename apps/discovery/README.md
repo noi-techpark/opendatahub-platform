@@ -1,18 +1,19 @@
 # Discovery
 
-The public catalog (`discovery.opendatahub.com`): home, search with filters, dataset and
+The public catalog (`discovery.opendatahub.com`): the search with its filters at the root, dataset and
 distribution pages. Everything shown comes from the catalog API; the app has no data of its own.
 
 ## Not built, on purpose
 
-The mockup's home page has blocks that no API backs, so they are left out until one does:
+The mockup's home page has blocks that no API backs; discovery has no home page, and none of them is built until an API backs it:
 
 - "Most used datasets" (no usage figures),
 - the platform numbers and the use cases,
 - the call-to-action (register, read the docs).
 
-The home page keeps the search, the domain tiles with their dataset counts and the footer with real
-links only (Platform, Tools, Support).
+There is no home page: the root `/` is the search. The hero with the count and the search box is the
+`<odh-search>` element (`apps/search-element`), which the Open Data Hub website embeds. The search ends
+with the footer, real links only (Platform, Tools, Support).
 
 ## Dataset cards
 
@@ -41,7 +42,7 @@ The schemas sit next to the routes in `src/views/*.url.ts` and use `@odh/design-
 
 | View                                                         | Parameters                                                                                                                                            |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/datasets` (`search.url.ts`)                                | `q`, `category`, `standard`, `nature`, `lifecycle`, `license` (repeated), `closed`, `geospatial`, `from`, `to`, `sort`, `page`, `shape` (WKT), `bbox` |
+| `/` (`search.url.ts`)                                        | `q`, `category`, `standard`, `nature`, `lifecycle`, `license` (repeated), `closed`, `geospatial`, `from`, `to`, `sort`, `page`, `shape` (WKT), `bbox` |
 | `/datasets/:id` (`dataset.url.ts`)                           | `nature`, the data type the table of distributions is narrowed to                                                                                     |
 | `/distributions/:id` and `/schema` (`distribution.url.ts`)   | `q`, the words that narrow the time series or the schema fields                                                                                       |
 | `/datasets/:id/map`, `/distributions/:id/map` (`map.url.ts`) | `layers`, `map` (`zoom/lat/lon`), `sel` (`layer:id`)                                                                                                  |

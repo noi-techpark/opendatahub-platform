@@ -33,7 +33,7 @@ function datasets(
 
 async function open(
   total: number | ((query: Query['params']['query']) => number),
-  path = '/datasets',
+  path = '/',
   asked: Query['params']['query'][] = [],
   facets: Query['params']['query'][] = [],
 ) {
@@ -93,9 +93,21 @@ describe('SearchView pagination', () => {
   })
 })
 
+describe('SearchView at the root', () => {
+  it('is the page of the root path and ends with the site footer', async () => {
+    const { wrapper, router } = await open(3)
+    expect(router.currentRoute.value.path).toBe('/')
+    expect(wrapper.find('input').exists()).toBe(true)
+    const footer = wrapper.get('footer')
+    expect(footer.findAll('a').map((a) => a.attributes('href'))).toContain(
+      'https://docs.example',
+    )
+  })
+})
+
 describe('SearchView paging through the API', () => {
   it('states the total and the page count above the results', async () => {
-    const { wrapper } = await open(45, '/datasets?page=2')
+    const { wrapper } = await open(45, '/?page=2')
     expect(wrapper.get('p[aria-live]').text()).toBe(
       '45 of 45 datasets · Page 2 of 3',
     )
@@ -104,7 +116,7 @@ describe('SearchView paging through the API', () => {
   it('asks for the page of the URL and for the facets at the same time, without paging or order', async () => {
     const asked: Query['params']['query'][] = []
     const facets: Query['params']['query'][] = []
-    const { wrapper } = await open(45, '/datasets?q=park&page=3', asked, facets)
+    const { wrapper } = await open(45, '/?q=park&page=3', asked, facets)
     expect(asked).toEqual([
       { q: 'park', sort: 'relevance', lang: 'en', pagenumber: 3, pagesize: 20 },
     ])
@@ -126,7 +138,7 @@ describe('SearchView paging through the API', () => {
   })
 
   it('lands on the last page for a link beyond it', async () => {
-    const { wrapper, router } = await open(45, '/datasets?page=9')
+    const { wrapper, router } = await open(45, '/?page=9')
     await flushPromises()
     expect(router.currentRoute.value.query.page).toBe('3')
     expect(wrapper.text()).toContain('Showing 41–45 of 45')
@@ -137,7 +149,7 @@ describe('SearchView paging through the API', () => {
       query.q === 'big' ? 45 : 5,
     )
     expect(navs(wrapper)).toHaveLength(0)
-    await router.push('/datasets?q=big&page=2')
+    await router.push('/?q=big&page=2')
     await flushPromises()
     await flushPromises()
     expect(router.currentRoute.value.query.page).toBe('2')
@@ -148,7 +160,7 @@ describe('SearchView paging through the API', () => {
     const shape = 'POLYGON ((11 46, 12 46, 12 47, 11 46))'
     const asked: Query['params']['query'][] = []
     const facets: Query['params']['query'][] = []
-    await open(3, `/datasets?shape=${encodeURIComponent(shape)}`, asked, facets)
+    await open(3, `/?shape=${encodeURIComponent(shape)}`, asked, facets)
     expect(asked[0]?.shape).toBe(shape)
     expect(facets[0]?.shape).toBe(shape)
   })
@@ -188,10 +200,7 @@ describe('SearchView URL state', () => {
   })
 
   it('renders from the URL: the box, the chips and the page', async () => {
-    const { wrapper } = await open(
-      45,
-      '/datasets?q=park&category=tourism&page=2',
-    )
+    const { wrapper } = await open(45, '/?q=park&category=tourism&page=2')
     expect(
       (
         wrapper.get('input[type="search"], input[type="text"]')
@@ -208,10 +217,7 @@ describe('SearchView URL state', () => {
       (_, index) =>
         `license=${String(index).padStart(3, '0')}${'x'.repeat(96)}`,
     )
-    const { wrapper, router } = await open(
-      12,
-      `/datasets?${licenses.join('&')}`,
-    )
+    const { wrapper, router } = await open(12, `/?${licenses.join('&')}`)
     expect(wrapper.text()).not.toContain('too detailed to share')
     const before = router.currentRoute.value.fullPath
     await wrapper

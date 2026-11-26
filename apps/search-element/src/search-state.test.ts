@@ -1,20 +1,17 @@
 import { serialize } from '@odh/design-system/url-state'
 import { describe, expect, it } from 'vitest'
-import { categoryOf, searchElementUrl, urlPrefixOf } from './search-state.ts'
+import { searchElementUrl, urlPrefixOf } from './search-state.ts'
 
 describe('the URL schema of the search element', () => {
   it('reads and writes the same link, and keeps what is not its own', () => {
-    const link = '?utm_source=mail&q=bike+sharing&category=tourism'
+    const link = '?utm_source=mail&q=bike+sharing'
     const state = searchElementUrl.read(link)
-    expect(state).toEqual({ q: 'bike sharing', category: ['tourism'] })
+    expect(state).toEqual({ q: 'bike sharing' })
     expect(serialize(searchElementUrl.write(state, link))).toBe(link.slice(1))
   })
 
-  it('holds one category at most, and drops one the catalog does not have', () => {
-    expect(
-      searchElementUrl.read('?category=tourism&category=mobility').category,
-    ).toEqual(['tourism'])
-    expect(searchElementUrl.read('?category=nonsense').category).toEqual([])
+  it('does not read a category, which the element no longer holds', () => {
+    expect(searchElementUrl.read('?category=tourism')).toEqual({ q: '' })
   })
 
   it('omits defaults and takes the host prefix', () => {
@@ -22,14 +19,11 @@ describe('the URL schema of the search element', () => {
       '',
     )
     const schema = searchElementUrl.withPrefix('s.')
-    expect(schema.read('?q=x&s.q=park&s.category=mobility')).toEqual({
-      q: 'park',
-      category: ['mobility'],
-    })
+    expect(schema.read('?q=x&s.q=park')).toEqual({ q: 'park' })
   })
 })
 
-describe('urlPrefixOf and categoryOf', () => {
+describe('urlPrefixOf', () => {
   it.each([
     ['s.', 's.'],
     [undefined, undefined],
@@ -37,11 +31,5 @@ describe('urlPrefixOf and categoryOf', () => {
     ['a b', undefined],
   ])('takes the prefix %j as %j', (value, prefix) => {
     expect(urlPrefixOf(value)).toBe(prefix)
-  })
-
-  it('knows the five categories and nothing else', () => {
-    expect(categoryOf('mobility')).toBe('mobility')
-    expect(categoryOf('transport')).toBeUndefined()
-    expect(categoryOf(undefined)).toBeUndefined()
   })
 })

@@ -6,10 +6,21 @@
     <title>odh-search demo</title>
     <style>
       body {
+        margin: 0;
+        background: #fff;
+        color: #1f2125;
         font-family: system-ui, sans-serif;
-        max-width: 40rem;
-        margin: 3rem auto;
-        padding: 0 1rem;
+      }
+      .text {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 1.5rem 1rem;
+      }
+      .light {
+        --odh-search-background: #eef2ea;
+        --odh-search-text: #1f2125;
+        --odh-search-accent: #3d5a23;
+        --odh-search-max-width: 40rem;
       }
     </style>
     <!-- With a Content-Security-Policy on style-src, name the nonce before the module loads:
@@ -17,38 +28,75 @@
     <script type="module" src="./odh-search.js"></script>
   </head>
   <body>
-    <h1>The catalog search box</h1>
-    <p>
-      The element sends the visitor to discovery. It is configured by
-      attributes:
-      <code>discovery-url</code> (default
-      <code>https://discovery.opendatahub.com</code>), <code>url-prefix</code>,
-      <code>q</code> and <code>category</code>. It speaks the language of its
-      <code>lang</code> attribute or of the page (<code>en</code>,
-      <code>it</code>, <code>de</code>).
-    </p>
+    <div class="text">
+      <h1>The catalog search</h1>
+      <p>
+        The element paints its own band, full width, with the content in a
+        centred column; the page behind it here is plain white. It sends the
+        visitor to the search of discovery. Attributes:
+        <code>discovery-url</code> (default
+        <code>https://discovery.opendatahub.com</code>), <code>api-url</code>
+        (the catalog API of the count; default
+        <code>https://catalog.opendatahub.com</code>), <code>hide-hero</code>,
+        <code>links</code> (JSON), <code>url-prefix</code> and <code>q</code>.
+        It speaks the language of its <code>lang</code> attribute or of the page
+        (<code>en</code>, <code>it</code>, <code>de</code>).
+      </p>
+    </div>
+    <div class="text"><h2>Default</h2></div>
     <odh-search
       id="local"
       discovery-url="http://discovery.localhost:8800"
+      api-url="http://catalog.localhost:8800"
     ></odh-search>
-    <p>The same element in Italian, with the result left to the page:</p>
+
+    <div class="text">
+      <h2>With <code>hide-hero</code></h2>
+    </div>
+    <odh-search
+      id="bare"
+      hide-hero
+      discovery-url="http://discovery.localhost:8800"
+    ></odh-search>
+
+    <div class="text">
+      <h2>With <code>links</code></h2>
+    </div>
+    <odh-search
+      id="links"
+      discovery-url="http://discovery.localhost:8800"
+      api-url="http://catalog.localhost:8800"
+      links='[{"label":"Datasets","href":"http://discovery.localhost:8800/"},{"label":"API docs","href":"https://docs.opendatahub.com"},{"label":"Console","href":"http://console.localhost:8800/"}]'
+    ></odh-search>
+
+    <div class="text">
+      <h2>In Italian, with the result left to the page</h2>
+    </div>
     <odh-search
       id="italian"
       lang="it"
       discovery-url="http://discovery.localhost:8800"
+      api-url="http://catalog.localhost:8800"
     ></odh-search>
-    <p>
-      The same element on a page without a router, with
-      <code>url-prefix="s."</code>: its text and category are in this page's
-      address (<code>s.q</code>, <code>s.category</code>) and Back and a reload
-      bring them back.
-    </p>
+    <div class="text">
+      <p id="log" aria-live="polite"></p>
+
+      <h2>With <code>url-prefix="s."</code></h2>
+      <p>
+        The text is in this page's address (<code>s.q</code>) and Back and a
+        reload bring it back. Here also restyled with the custom properties
+        <code>--odh-search-background</code>, <code>--odh-search-text</code>,
+        <code>--odh-search-accent</code> and
+        <code>--odh-search-max-width</code>.
+      </p>
+    </div>
     <odh-search
       id="linked"
+      class="light"
+      hide-hero
       url-prefix="s."
       discovery-url="http://discovery.localhost:8800"
     ></odh-search>
-    <p id="log" aria-live="polite"></p>
     <script type="module">
       document
         .getElementById('italian')

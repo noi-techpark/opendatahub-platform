@@ -75,7 +75,6 @@ export {
   type LocalizedText,
 } from './text.ts'
 export { groupTimeseries, type TimeseriesRow } from './timeseries.ts'
-export { topicQueries, type TopicKey } from './topics.ts'
 export { accessRequestUrl, httpUrl } from './url.ts'
 export { accessPath, toolApplies, toolsFor, toolUrl } from './tools.ts'
 export type * from './types.ts'

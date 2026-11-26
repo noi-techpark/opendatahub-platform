@@ -19,6 +19,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import AreaFilterDialog from '../components/search/AreaFilterDialog.vue'
 import DatasetResultCard from '../components/search/DatasetResultCard.vue'
 import FilterSidebar from '../components/search/FilterSidebar.vue'
+import DiscoveryFooter from '../components/DiscoveryFooter.vue'
 import QueryState from '../components/QueryState.vue'
 import UrlOverflow from '../components/UrlOverflow.vue'
 import ResultsPagination from '../components/search/ResultsPagination.vue'
@@ -242,4 +243,5 @@ const settled = computed(() => !results.query.isPending.value)
     :shape="search.state.value.shape"
     @apply="search.setShape"
   />
+  <DiscoveryFooter />
 </template>

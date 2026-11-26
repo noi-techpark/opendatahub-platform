@@ -17,7 +17,7 @@ test('runs under its Content-Security-Policy, map dialog included, without a vio
       violations.push(message.text())
     }
   })
-  await page.goto('/datasets')
+  await page.goto('/')
   await expect(page.locator('p[aria-live="polite"]')).toContainText('datasets')
   await page.getByRole('button', { name: 'Filter by area' }).click()
   await expect(page.getByRole('dialog').locator('canvas').first()).toBeVisible()
@@ -47,7 +47,7 @@ test('serves the module worker of the map as JavaScript, so the map starts', asy
   page,
 }) => {
   const worker = page.waitForResponse(/maplibre-gl-worker-.*\.mjs$/)
-  await page.goto('/datasets')
+  await page.goto('/')
   await page.getByRole('button', { name: 'Filter by area' }).click()
   const response = await worker
   expect(response.status()).toBe(200)

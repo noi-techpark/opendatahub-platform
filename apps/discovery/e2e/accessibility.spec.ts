@@ -5,12 +5,8 @@ import { pick } from './select.ts'
 const dottedId = 'parking-stations.inventory'
 
 test.describe('accessibility of the public catalog', () => {
-  test('the home page and the search', async ({ page }) => {
+  test('the search', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await scan(page, 'home')
-
-    await page.goto('/datasets')
     await expect(page.getByText(/\d+ datasets?/).first()).toBeVisible()
     await scan(page, 'search')
   })
@@ -18,7 +14,7 @@ test.describe('accessibility of the public catalog', () => {
   test('the search with a filter, an active chip and the German texts', async ({
     page,
   }) => {
-    await page.goto('/datasets?category=mobility&sort=title')
+    await page.goto('/?category=mobility&sort=title')
     await expect(page.getByText(/\d+ datasets?/).first()).toBeVisible()
     await scan(page, 'search-filtered')
 
@@ -28,7 +24,7 @@ test.describe('accessibility of the public catalog', () => {
   })
 
   test('the area dialog, with its coordinates form', async ({ page }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await page.getByRole('button', { name: 'Filter by area' }).click()
     const dialog = page.getByRole('dialog')
     await expect(
@@ -114,7 +110,7 @@ test.describe('accessibility of the public catalog', () => {
 
   test('the narrow screen with the menu open', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 })
-    await page.goto('/datasets')
+    await page.goto('/')
     await expect(page.getByText(/\d+ datasets?/).first()).toBeVisible()
     await scan(page, 'search-narrow')
     await page.getByRole('button', { name: 'Menu' }).click()
@@ -125,7 +121,7 @@ test.describe('accessibility of the public catalog', () => {
   test('keyboard users reach the content and the area controls', async ({
     page,
   }) => {
-    await page.goto('/datasets')
+    await page.goto('/')
     await page.keyboard.press('Tab')
     await expect(
       page.getByRole('link', { name: 'Skip to content' }),

@@ -16,8 +16,9 @@ const route = useRoute()
 const appName = () => t('discovery.appName')
 
 const navItems = useSiteNav(props.config, () => ({
-  to: '/datasets',
+  to: '/',
   current:
+    route.path === '/' ||
     route.path.startsWith('/datasets') ||
     route.path.startsWith('/distributions'),
 }))

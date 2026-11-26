@@ -24,7 +24,7 @@ type Pointer = (x: number, y: number) => Promise<void>
 const apart = 250
 
 async function openArea(page: Page) {
-  await page.goto('/datasets')
+  await page.goto('/')
   await page.getByRole('button', { name: 'Filter by area' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.locator('.maplibregl-canvas')).toBeVisible()
