@@ -143,7 +143,7 @@ test.describe('laying out the dashboard', () => {
     await link
       .getByLabel('Address')
       .fill(
-        'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
+        'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
       )
     await link.getByRole('button', { name: 'Apply' }).click()
     await shot(page, 'layout-edit-1280')
@@ -163,7 +163,7 @@ test.describe('laying out the dashboard', () => {
       title: 'Stays',
       description: 'Hotels and guesthouses in Merano.',
       label: 'Hotels in Merano',
-      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
+      url: 'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
     })
 
     await page.reload()
@@ -190,7 +190,7 @@ test.describe('laying out the dashboard', () => {
     const button = tile.getByRole('link', { name: /Hotels in Merano/ })
     await expect(button).toHaveAttribute(
       'href',
-      'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
+      'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
     )
     await expect(button).toHaveAttribute('target', '_blank')
     await expect(button).toHaveAttribute('rel', 'noopener noreferrer')
@@ -362,7 +362,7 @@ test.describe('laying out the dashboard', () => {
         {
           title: 'Stays',
           label: 'Hotels',
-          url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation',
+          url: 'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation',
         },
         { x: 6, y: 2, w: 6, h: 3 },
       ),

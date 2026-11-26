@@ -36,7 +36,7 @@ absolute ones). The design system must be built, because apps and images take it
 ## Run the local ecosystem
 
 ```
-make up       # Keycloak, its Postgres, IAM, the edge, the front nginx, the webcomponent store, the website, then the map and search elements in the store
+make up       # Keycloak, its Postgres, IAM, the edge, the front nginx, the webcomponent store, the Databrowser, the website, then the map and search elements in the store
 make down     # stop, keep the data
 make reset    # stop, delete the data, start again
 make logs
@@ -49,16 +49,17 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 `*.localhost` to the loopback address, so no `/etc/hosts` entries are needed.
 `deploy/local/README.md` explains the routing and how containers reach each other.
 
-| Host                                | Serves                                                                    |
-| ----------------------------------- | ------------------------------------------------------------------------- |
-| http://auth.localhost:8800/auth     | Keycloak, realm `noi` (admin console: `admin` / `admin`, dev only)        |
-| http://account.localhost:8800       | IAM and its account console                                               |
-| http://catalog.localhost:8800       | the catalog API through the edge (answers 502 until the catalog is wired) |
-| http://discovery.localhost:8800     | the public catalog (image built from `apps/discovery`)                    |
-| http://console.localhost:8800       | the console app (image built from `apps/console`)                         |
-| http://backoffice.localhost:8800    | the backoffice app (image built from `apps/backoffice`)                   |
-| http://website.localhost:8800       | the Open Data Hub website (from `opendatahub-website`)                    |
-| http://webcomponents.localhost:8800 | the webcomponent store: its API, and `/dist/` for the published files     |
+| Host                                | Serves                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------- |
+| http://auth.localhost:8800/auth     | Keycloak, realm `noi` (admin console: `admin` / `admin`, dev only)                |
+| http://account.localhost:8800       | IAM and its account console                                                       |
+| http://catalog.localhost:8800       | the catalog API through the edge (answers 502 until the catalog is wired)         |
+| http://discovery.localhost:8800     | the public catalog (image built from `apps/discovery`)                            |
+| http://console.localhost:8800       | the console app (image built from `apps/console`)                                 |
+| http://backoffice.localhost:8800    | the backoffice app (image built from `apps/backoffice`)                           |
+| http://databrowser.localhost:8800   | the Open Data Hub Databrowser (from `opendatahub-databrowser`, `DATABROWSER_SRC`) |
+| http://website.localhost:8800       | the Open Data Hub website (from `opendatahub-website`)                            |
+| http://webcomponents.localhost:8800 | the webcomponent store: its API, and `/dist/` for the published files             |
 
 ### Personas
 

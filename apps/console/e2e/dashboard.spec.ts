@@ -67,13 +67,13 @@ test.describe('the customisable dashboard', () => {
       frame(page, 'Parking stations').getByRole('link', { name: 'Open' }),
     ).toHaveAttribute(
       'href',
-      /^https:\/\/databrowser\.opendatahub\.com\/dataset\/table\/mobility\/ParkingStation/,
+      /^http:\/\/databrowser\.localhost:8800\/dataset\/table\/mobility\/ParkingStation/,
     )
     await expect(
       frame(page, 'Accommodation').getByRole('link', { name: 'Open' }),
     ).toHaveAttribute(
       'href',
-      /^https:\/\/databrowser\.opendatahub\.com\/dataset\/table\/tourism\/Accommodation/,
+      /^http:\/\/databrowser\.localhost:8800\/dataset\/table\/tourism\/Accommodation/,
     )
     await expect(
       page.getByText('This is the standard dashboard.'),

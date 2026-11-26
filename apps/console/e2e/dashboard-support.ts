@@ -103,7 +103,7 @@ export const links = {
   })!,
   table: pinLink(consoleUrl, 'databrowser', 'table-view', {
     label: 'Hotels in Merano',
-    url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
+    url: 'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
   })!,
 }
 
@@ -161,7 +161,7 @@ export const laidOut = [
       title: 'Open the data',
       description: 'Every parking station the sensors report.',
       label: 'Parking stations',
-      url: 'https://databrowser.opendatahub.com/dataset/table/mobility/ParkingStation',
+      url: 'http://databrowser.localhost:8800/dataset/table/mobility/ParkingStation',
     },
     { x: 8, y: 4, w: 4, h: 3 },
   ),
@@ -188,7 +188,7 @@ export const laidOut = [
     {
       title: 'Stays',
       label: 'Accommodation',
-      url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation',
+      url: 'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation',
     },
     { x: 8, y: 8, w: 4, h: 3 },
   ),
@@ -198,7 +198,7 @@ export const laidOut = [
     {
       title: 'Charging',
       label: 'Charging stations',
-      url: 'https://databrowser.opendatahub.com/dataset/table/mobility/EChargingStation',
+      url: 'http://databrowser.localhost:8800/dataset/table/mobility/EChargingStation',
     },
     { x: 8, y: 11, w: 4, h: 3 },
   ),

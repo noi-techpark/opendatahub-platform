@@ -58,7 +58,7 @@ A first login through a button creates a role-less user in `noi`.
 | `opendatahub-discovery` | public, code + PKCE S256, `odh-iam` audience | the discovery app at `discovery.localhost:8800`, dev server `localhost:5181` |
 | `opendatahub-console` | public, code + PKCE S256, `odh-iam` audience | the console app at `console.localhost:8800`, dev server `localhost:5182` |
 | `opendatahub-backoffice` | public, code + PKCE S256, `odh-iam` audience | the backoffice app at `backoffice.localhost:8800`, dev server `localhost:5183` |
-| `it.bz.opendatahub.databrowser` | public, code + PKCE S256 | the databrowser's dev server at `localhost:3000` (its vite default; the databrowser is not served by this stack) |
+| `it.bz.opendatahub.databrowser` | public, code + PKCE S256 | the Databrowser at `databrowser.localhost:8800`, its dev server at `localhost:3000` or `3001` |
 | `opendatahub-catalog` | public, code + PKCE S256; holds the roles `pipeline-viewer`, `pipeline-operator`, `pipeline-author`, `catalog-editor` | the catalog's current SPA (`localhost:8000` and its vite dev server `localhost:5173`, redirect `/admin/auth/callback`) and the audience and role holder of every catalog token |
 | `catalogctl` | public, device authorization grant and, locally, the password grant (the only client with it) | `catalogctl login`, and `make demo` signing in as the local users |
 | `catalogctl-ci` | confidential, service account, secret `catalogctl-ci-local-secret` | machine imports of flow bundles |

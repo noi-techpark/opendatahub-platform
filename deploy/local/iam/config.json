@@ -41,7 +41,7 @@
     {
       "id": "databrowser",
       "label": "Data Browser",
-      "url": "https://databrowser.opendatahub.com",
+      "url": "http://databrowser.localhost:8800",
       "icon": "table",
       "description": {
         "en": "Search, filter and explore regularly updated Open Data in machine-readable formats.",

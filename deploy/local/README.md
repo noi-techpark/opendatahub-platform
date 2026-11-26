@@ -9,16 +9,17 @@ with `make up`. Every credential here is a throwaway dev value.
 The browser uses `http://<name>.localhost:8800`. The port is fixed: the realm's redirect URIs
 and the identity providers' URLs name it.
 
-| Name            | Routed to                                                     | Notes                                                                                    |
-| --------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                          |
-| `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                  |
-| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`  |
-| `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                    |
-| `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                          |
-| `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                             |
-| `website`       | `website:1313`                                                | the Open Data Hub website, built from the `opendatahub-website` checkout (`WEBSITE_SRC`) |
-| `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                      |
+| Name            | Routed to                                                     | Notes                                                                                                |
+| --------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                                      |
+| `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                              |
+| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`              |
+| `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                                |
+| `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                                      |
+| `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                                         |
+| `databrowser`   | `databrowser:80`                                              | the Open Data Hub Databrowser, built from the `opendatahub-databrowser` checkout (`DATABROWSER_SRC`) |
+| `website`       | `website:1313`                                                | the Open Data Hub website, built from the `opendatahub-website` checkout (`WEBSITE_SRC`)             |
+| `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                                  |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
@@ -57,6 +58,26 @@ Test and prod set the same two values in `deploy/chart/console/test.yaml` and `p
 and logo are in `webcomponents/search-element/` until the app carries its own; the store tells widgets
 apart by `repositoryUrl`, hence the `#search-element` fragment) and writes `SEARCH_ELEMENT_URL` and
 `SEARCH_ELEMENT_INTEGRITY` to `.env`. It then recreates the `website` service.
+
+## The Databrowser
+
+`databrowser` is the static build of `databrowser/` in the checkout `opendatahub-databrowser` next to
+this repository (`DATABROWSER_SRC` overrides it; use the branch `feat/catalog-integration`), copied into
+the image as the build context `src` and built by Vite with the `VITE_APP_*` values of the service's
+`build.args`: the local catalog (`http://catalog.localhost:8800/v1`), the tool id `databrowser`, the
+console (`VITE_APP_CONSOLE_URL`, where "Pin to dashboard" goes), the local Keycloak (realm `noi`, client
+`it.bz.opendatahub.databrowser`) and, for the data APIs and uploads, the testing environment. The
+sign-in uses the local Keycloak, which the public data APIs do not know and answer with 401 when a token
+is sent, so the build sets `VITE_APP_DATA_API_AUTH=false`: sign-in works, data requests are anonymous. nginx serves it with the history fallback of the repository's own
+configuration. `make up` rebuilds it; a change to the source needs
+`docker compose -f deploy/local/docker-compose.yml up -d --build --force-recreate --no-deps databrowser`.
+`front` serves it at `http://databrowser.localhost:8800`, and the console's
+`OPENDATAHUB_DATABROWSER_URL` names that origin, so the console accepts table pins from it.
+
+The client's redirect URIs and web origins are in `realm-noi-local.json`. A Keycloak imported before
+that entry keeps the old client, because `--import-realm` skips a realm that exists:
+`make up` runs `databrowser/ensure-client.sh`, which updates it through `kcadm`, and it is safe to
+run again.
 
 ## The website
 
@@ -153,7 +174,9 @@ passkey sign-in is on.
 - `postgres/init.sql`: creates the two databases.
 - `iam/config.json`: IAM's policy file for the local stack, mounted at `/etc/iam-platform/config.json`
   (`IAM_CONFIG`). It is a copy of `config/dev.json` of the IAM repository and must stay in step
-  with it; the service keys come from `IAM_SERVICE_KEY_*` in the compose file.
+  with it, except for the `databrowser` tool URL, which names the local Databrowser (the console's "My
+  tools" tile opens it); IAM reads the file at start, so a change needs `docker compose restart iam`. The
+  service keys come from `IAM_SERVICE_KEY_*` in the compose file.
 - IAM's `IAM_CORS_ORIGINS` in the compose file lists the browser origins (the three `*.localhost:8800`
   apps and the Vite dev ports 5181 to 5183) that may call `/v1/me*`. Each origin must be lower-case
   and omit the default port, exactly as a browser sends it; IAM refuses to start otherwise.

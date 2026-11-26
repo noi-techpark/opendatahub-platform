@@ -204,12 +204,12 @@ test.describe('pinning from another tool', () => {
     await expect(rail).toContainText('tourism/Accommodation')
     await expect(rail).toContainText('eq(Active,true)')
     await expect(rail).toContainText(
-      'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
+      'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
     )
     const preview = rail.getByRole('group', { name: 'Live preview' })
     await expect(preview.getByRole('link', { name: 'Open' })).toHaveAttribute(
       'href',
-      'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
+      'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname',
     )
     await rail.getByRole('button', { name: 'Add to dashboard' }).click()
     await save(page)

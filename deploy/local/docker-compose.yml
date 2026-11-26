@@ -131,7 +131,7 @@ services:
       OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
       OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.
-      OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com
+      OPENDATAHUB_DATABROWSER_URL: http://databrowser.localhost:8800
       OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com
     # As in the cluster: nothing is written outside the two tmpfs mounts.
     read_only: true
@@ -249,6 +249,53 @@ services:
       timeout: 3s
       retries: 20
 
+  # The Open Data Hub Databrowser (opendatahub-databrowser, branch feat/catalog-integration), a static
+  # SPA built by Vite from the checkout (DATABROWSER_SRC); the VITE_APP_* values are fixed at build
+  # time. It resolves datasets through the local catalog; the data APIs and the upload endpoints are
+  # the testing environment's, as in the repository's .env.example. Sign-in uses the local Keycloak,
+  # which the public data APIs do not know, so data requests are anonymous (VITE_APP_DATA_API_AUTH).
+  databrowser:
+    image: odh-databrowser:platform-local
+    build:
+      context: ./databrowser
+      additional_contexts:
+        src: ${DATABROWSER_SRC:-../../../opendatahub-databrowser}
+      args:
+        VITE_APP_CATALOG_API_URL: http://catalog.localhost:8800/v1
+        VITE_APP_CATALOG_TOOL_ID: databrowser
+        VITE_APP_CONSOLE_URL: http://console.localhost:8800
+        VITE_APP_DATA_API_AUTH: 'false'
+        VITE_APP_KEYCLOAK_URL: http://auth.localhost:8800/auth
+        VITE_APP_KEYCLOAK_REALM: noi
+        VITE_APP_KEYCLOAK_CLIENT_ID: it.bz.opendatahub.databrowser
+        VITE_APP_KEYCLOAK_REDIRECT_URI: http://databrowser.localhost:8800/silent-check-sso.html
+        VITE_APP_IMAGE_UPLOAD_URL: https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/Image
+        VITE_APP_FILE_UPLOAD_URL: https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload
+        VITE_APP_ODH_LOOKUP_BASE_URL: https://tourism.api.opendatahub.testingmachine.eu
+        VITE_APP_ENV_BADGE: LOCAL
+        VITE_APP_META_ROBOTS: <meta name="robots" content="noindex" />
+        VITE_APP_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
+        VITE_APP_CANONICAL_ORIGIN: http://databrowser.localhost:8800
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:80/']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # The webcomponent store (opendatahub-webcomponent-store): its API and delivery service on a
   # database of their own. Hidden widgets such as the console's map element are published to it
   # with `make map-element` and loaded by URL from webcomponents.localhost:8800/dist.
@@ -343,6 +390,7 @@ services:
           - discovery.localhost
           - console.localhost
           - backoffice.localhost
+          - databrowser.localhost
           - website.localhost
           - webcomponents.localhost
     healthcheck:
