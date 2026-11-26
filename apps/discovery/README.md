@@ -48,7 +48,8 @@ service says; one without a data service has no token block and no links.
 Every view keeps its state in the URL, so a link opens the same view: the path names the resource and
 the tab (`/datasets/:id`, `/datasets/:id/map`, `/distributions/:id/schema`), the query holds the rest.
 The schemas sit next to the routes in `src/views/*.url.ts` and use `@odh/design-system/url-state`
-(names, codecs and the registry: `opendatahub-design/docs/url-state.md`).
+for codecs and schemas. The shared definition of the map names is `mapUrlNames` and `mapUrlFields` from
+`@opendatahub/catalog-ui`; the registry is in `opendatahub-design/docs/url-state.md`.
 
 | View                                                         | Parameters                                                                                                                                                                                                                                                        |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
