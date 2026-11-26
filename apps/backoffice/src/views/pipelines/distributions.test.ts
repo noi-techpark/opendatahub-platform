@@ -1,8 +1,9 @@
 import { DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { http, HttpResponse } from 'msw'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { engine } from '../../composables/use-engine.ts'
 import { server } from '../../../test/mocks/server.ts'
+import { pagerButton, pagerSummary } from '../../../test/queries.ts'
 import { afterDebounce, mountApp, settle } from '../../../test/support.ts'
 import type { Role } from '../../access/roles.ts'
 
@@ -325,22 +326,42 @@ describe('a long catalog', () => {
     )
   }
 
-  it('resolves everything in a few requests and shows one page of rows, then more on request', async () => {
+  it('resolves everything in a few requests and shows one page of rows at a time', async () => {
     many()
-    const { wrapper } = await open(path)
-    expect(rowIds(wrapper)).toHaveLength(25)
+    const { wrapper, router } = await open(`${path}?pagesize=20`)
+    expect(rowIds(wrapper)).toHaveLength(20)
+    expect(pagerSummary(wrapper, 'above')).toBe('1–20 of 60')
     expect(requestsTo('GET', '/orchestrator/distribution-flows')).toHaveLength(
       2,
     )
     expect(requestsTo('GET', /\/distributions\/[^/]+\/flows$/)).toHaveLength(0)
-    const more = wrapper
-      .findAll('button')
-      .find((item) => item.text() === 'Show more distributions')!
-    await more.trigger('click')
+    await pagerButton(wrapper, 'Page 3').trigger('click')
     await settle(14)
-    expect(rowIds(wrapper)).toHaveLength(50)
+    expect(rowIds(wrapper)).toHaveLength(20)
+    expect(rowIds(wrapper)[0]).toBe('bulk.item-40')
+    expect(pagerSummary(wrapper, 'below')).toBe('41–60 of 60')
+    expect(router.currentRoute.value.query).toEqual({
+      pagesize: '20',
+      page: '3',
+    })
     expect(requestsTo('GET', '/orchestrator/distribution-flows')).toHaveLength(
       2,
+    )
+  })
+
+  it('starts again at the first page when a filter changes and when the page is past the end', async () => {
+    many()
+    const { wrapper, router } = await open(`${path}?pagesize=20&page=3`)
+    await wrapper
+      .find('input[type="search"], input[type="text"]')
+      .setValue('item-5')
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toMatchObject({ q: 'item-5' }),
+    )
+    expect(router.currentRoute.value.query).not.toHaveProperty('page')
+    await router.push(`${path}?pagesize=20&page=9`)
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toMatchObject({ page: '3' }),
     )
   })
 

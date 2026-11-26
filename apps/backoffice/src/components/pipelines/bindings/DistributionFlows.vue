@@ -66,10 +66,7 @@ const addable = computed(() => {
       .map((item) => ({ value: item.name, label: item.name })),
   ]
 })
-const runs = computed(
-  () =>
-    recent.data.value?.pages.flatMap((page) => page.items).slice(0, 5) ?? [],
-)
+const runs = computed(() => recent.data.value?.items.slice(0, 5) ?? [])
 const allRuns = computed(() => ({
   path: '/catalog/pipelines/runs',
   query: runsQuery({

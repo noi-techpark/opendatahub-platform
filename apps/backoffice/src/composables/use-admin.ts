@@ -1,10 +1,5 @@
-import { computed, watch, type MaybeRefOrGetter, type Ref } from 'vue'
-import {
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/vue-query'
+import { computed, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { catalog } from '../api/client.ts'
 import {
   ApiError,
@@ -19,16 +14,17 @@ import type {
   DistributionInput,
   ToolInput,
 } from '../api/types.ts'
-import { nextPageNumber } from '../api/paging.ts'
+import { keepWithinList } from './use-paging.ts'
 import { runActive } from '../components/pipelines/engine.ts'
 import type { FlowRun } from './engine-types.ts'
 import { keys } from './use-catalog.ts'
 import { useFlowRuns, useRunFlow } from './use-engine.ts'
 
 export const adminKeys = {
-  datasets: (q: string) => ['admin', 'datasets', q] as const,
-  distributions: (datasetId: string) =>
-    ['admin', 'distributions', datasetId] as const,
+  datasets: (q: string, page: number, pagesize: number) =>
+    ['admin', 'datasets', q, { page, pagesize }] as const,
+  distributions: (datasetId: string, page: number, pagesize: number) =>
+    ['admin', 'distributions', datasetId, { page, pagesize }] as const,
   enhancements: (id: string) => ['admin', 'enhancements', id] as const,
   probes: (id: string) => ['admin', 'probes', id] as const,
   projection: (id: string) => ['admin', 'projection', id] as const,
@@ -36,46 +32,62 @@ export const adminKeys = {
   timeseriesCount: ['admin', 'timeseries-index', 'count'] as const,
 }
 
-export function useAdminDatasets(q: Ref<string>) {
-  return useInfiniteQuery({
-    queryKey: computed(() => adminKeys.datasets(q.value)),
-    queryFn: async ({ pageParam, signal }) =>
+export function useAdminDatasets(
+  q: MaybeRefOrGetter<string>,
+  page: MaybeRefOrGetter<number> = 1,
+  pagesize: MaybeRefOrGetter<number> = 50,
+) {
+  const key = computed(() =>
+    adminKeys.datasets(toValue(q), toValue(page), toValue(pagesize)),
+  )
+  return useQuery({
+    queryKey: key,
+    queryFn: async ({ signal }) =>
       result(
         await catalog.GET('/v1/datasets', {
           params: {
             query: {
-              ...(q.value ? { q: q.value } : {}),
-              pagenumber: pageParam,
-              pagesize: 50,
+              ...(toValue(q) ? { q: toValue(q) } : {}),
+              pagenumber: toValue(page),
+              pagesize: toValue(pagesize),
             },
           },
           signal,
         }),
       ),
-    initialPageParam: 1,
-    getNextPageParam: nextPageNumber,
+    placeholderData: keepWithinList(() => key.value),
     retry: retryRead,
   })
 }
 
-export function useAdminDistributions(datasetId: Ref<string>) {
-  return useInfiniteQuery({
-    queryKey: computed(() => adminKeys.distributions(datasetId.value)),
-    queryFn: async ({ pageParam, signal }) =>
+export function useAdminDistributions(
+  datasetId: MaybeRefOrGetter<string>,
+  page: MaybeRefOrGetter<number> = 1,
+  pagesize: MaybeRefOrGetter<number> = 50,
+) {
+  const key = computed(() =>
+    adminKeys.distributions(
+      toValue(datasetId),
+      toValue(page),
+      toValue(pagesize),
+    ),
+  )
+  return useQuery({
+    queryKey: key,
+    queryFn: async ({ signal }) =>
       result(
         await catalog.GET('/v1/distributions', {
           params: {
             query: {
-              ...(datasetId.value ? { datasetId: datasetId.value } : {}),
-              pagenumber: pageParam,
-              pagesize: 50,
+              ...(toValue(datasetId) ? { datasetId: toValue(datasetId) } : {}),
+              pagenumber: toValue(page),
+              pagesize: toValue(pagesize),
             },
           },
           signal,
         }),
       ),
-    initialPageParam: 1,
-    getNextPageParam: nextPageNumber,
+    placeholderData: keepWithinList(() => key.value),
     retry: retryRead,
   })
 }
@@ -271,7 +283,7 @@ export type RebuildOutcome =
   | { state: 'queued'; run: FlowRun }
   | { state: 'already-running'; detail: string }
 
-const timeseriesIndexRuns = {
+export const timeseriesIndexRuns = {
   flow: 'timeseries-index',
   distributionId: '',
   datasetId: '',
@@ -281,20 +293,32 @@ const timeseriesIndexRuns = {
   since: 'any' as const,
 }
 
-export function useTimeseriesIndexRuns(
+// The newest run says whether a build is going on and, when it ends, that the index status is
+// stale. The first page has it; on any other page one run is asked for on its own.
+export function useNewestTimeseriesIndexRun(
+  firstPageRuns: MaybeRefOrGetter<FlowRun[]>,
+  page: MaybeRefOrGetter<number>,
   enabled: MaybeRefOrGetter<boolean> = true,
 ) {
   const client = useQueryClient()
-  const runs = useFlowRuns(timeseriesIndexRuns, enabled)
-  const newest = computed(() => runs.data.value?.pages[0]?.items[0])
+  const elsewhere = useFlowRuns(
+    timeseriesIndexRuns,
+    () => toValue(enabled) && toValue(page) > 1,
+    { limit: 1 },
+  )
+  const newest = computed(() =>
+    toValue(page) === 1
+      ? toValue(firstPageRuns)[0]
+      : elsewhere.data.value?.items[0],
+  )
   watch(
     () => newest.value?.status,
     (status, previous) => {
-      if (previous && status !== previous && !runActive(newest.value))
+      if (previous && status && status !== previous && !runActive(newest.value))
         void client.invalidateQueries({ queryKey: adminKeys.timeseriesIndex })
     },
   )
-  return runs
+  return newest
 }
 
 export function useRebuildTimeseriesIndex() {

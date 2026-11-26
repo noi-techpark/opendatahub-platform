@@ -152,8 +152,7 @@
       "tooShort": "The interval is at least one minute."
     },
     "revision": {
-      "label": "Revision",
-      "older": "Show older revisions"
+      "label": "Revision"
     },
     "pins": {
       "runBy": "Run by {steps}.",
@@ -254,7 +253,6 @@
       "countOne": "{count} binding.",
       "countMany": "{count} bindings.",
       "noMatch": "No binding matches.",
-      "showMore": "Show more bindings",
       "pausedOne": "Paused {count} binding.",
       "pausedMany": "Paused {count} bindings.",
       "resumedOne": "Resumed {count} binding.",
@@ -529,7 +527,6 @@
     "requestsMany": "The engine resolved them in {count} requests.",
     "noMatch": "No distribution matches these filters.",
     "noneRegistered": "No distribution is registered yet.",
-    "showMore": "Show more distributions",
     "nextRuns": "Next runs",
     "nextRunsOf": "Next runs of {flow}",
     "nothingScheduled": "Nothing is scheduled.",

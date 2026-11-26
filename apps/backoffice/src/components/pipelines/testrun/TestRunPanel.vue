@@ -96,9 +96,7 @@ const problems = ref<ValidationProblem[]>([])
 const failure = ref('')
 
 const history = useRevisions('flows', () => props.flow)
-const stored = computed(
-  () => history.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
+const stored = computed(() => history.data.value?.items ?? [])
 const storedNumber = computed(() =>
   revision.value ? Number(revision.value) : undefined,
 )

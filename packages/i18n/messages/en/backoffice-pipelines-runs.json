@@ -298,8 +298,7 @@
     "queued": "Rebuild queued.",
     "alreadyRunning": "A rebuild is already running; it is listed below.",
     "historyHeading": "Run history",
-    "empty": "No timeseries-index run recorded yet.",
-    "olderRuns": "Show older runs"
+    "empty": "No timeseries-index run recorded yet."
   },
   "panels": {
     "copied": "Copied",

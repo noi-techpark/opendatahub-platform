@@ -11,7 +11,7 @@ import { useUrlState } from '@odh/design-system/url-state/vue'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useRoles } from '../../composables/use-roles.ts'
 import {
   useBindings,
@@ -39,9 +39,16 @@ import ReasonDialog from '../../components/pipelines/ReasonDialog.vue'
 import AllPipelinesSwitch from '../../components/pipelines/pause/AllPipelinesSwitch.vue'
 import { runStatuses } from '../../composables/engine-filters.ts'
 import type { Binding } from '../../composables/engine-types.ts'
-import LoadMore from '../../components/LoadMore.vue'
+import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
-import { bindingsFilter, bindingsUrl } from './bindings.url.ts'
+import { lastPage, pageSizes, slicePage } from '../../api/paging.ts'
+import { useLastPageGuard } from '../../composables/use-paging.ts'
+import { pageSizeOf } from '../paging.url.ts'
+import {
+  bindingsFilter,
+  bindingsUrl,
+  type BindingsUrlState,
+} from './bindings.url.ts'
 
 const { can } = useRoles()
 const { t } = useMessages()
@@ -54,9 +61,6 @@ function key(name: string) {
   return `backoffice.pipelines.bindings.page.${name}` as MessageKey
 }
 
-const pageSize = 25
-
-const route = useRoute()
 const router = useRouter()
 const canAuthor = computed(() => can('pipeline-author'))
 const canOperate = computed(() => can('pipeline-operator'))
@@ -69,7 +73,6 @@ const pause = usePauseBindings()
 const resume = useResumeBindings()
 const remove = useDeleteBinding()
 
-const shown = ref(pageSize)
 const selected = ref<string[]>([])
 const message = ref('')
 const pauseDialog = ref<InstanceType<typeof ReasonDialog>>()
@@ -84,7 +87,24 @@ const rows = computed(() =>
     ),
   ),
 )
-const page = computed(() => rows.value.slice(0, shown.value))
+const page = computed(() => url.state.value.page)
+const pageSize = computed(() => pageSizeOf(url.state.value))
+const visible = computed(() =>
+  slicePage(rows.value, page.value, pageSize.value),
+)
+useLastPageGuard({
+  page,
+  last: () =>
+    bindings.data.value
+      ? lastPage(rows.value.length, pageSize.value)
+      : undefined,
+  goTo: (last) => url.set({ page: last }, { history: 'replace' }),
+})
+
+// A change of what the list shows starts it again at the first page.
+function change(patch: Partial<BindingsUrlState>) {
+  url.set({ ...patch, page: 1 })
+}
 const flowOptions = computed(() =>
   (flows.data.value ?? []).map((flow) => ({
     value: flow.name,
@@ -110,15 +130,10 @@ const newLink = computed(() => ({
     : {}),
 }))
 
-watch(
-  () => route.fullPath,
-  () => {
-    shown.value = pageSize
-  },
-)
-watch(rows, (list) => {
-  const known = new Set(list.map((binding) => binding.id))
-  selected.value = selected.value.filter((id) => known.has(id))
+// A selection holds only what is on screen, so a bulk action never reaches a row out of sight.
+watch(visible, (list) => {
+  const shown = new Set(list.map((binding) => binding.id))
+  selected.value = selected.value.filter((id) => shown.has(id))
 })
 
 const selectedTitle = computed(() =>
@@ -221,19 +236,19 @@ async function confirmDelete() {
         :placeholder="t(key('searchPlaceholder'))"
         :input-label="t(key('search'))"
         :submit-label="t('backoffice.list.search')"
-        @update:query="url.set({ q: $event })"
+        @update:query="change({ q: $event })"
       />
       <div class="grid items-start gap-4 md:grid-cols-2">
         <SelectField
           :model-value="filter.scope"
           :label="t(key('scope'))"
           :options="scopes"
-          @update:model-value="url.set({ scope: $event || undefined })"
+          @update:model-value="change({ scope: $event || undefined })"
         />
         <div class="flex md:pt-7">
           <ChoiceChip
             :selected="filter.paused"
-            @update:selected="url.set({ paused: $event })"
+            @update:selected="change({ paused: $event })"
           >
             {{ t(key('pausedOnly')) }}
           </ChoiceChip>
@@ -244,13 +259,13 @@ async function confirmDelete() {
           :model-value="filter.flows"
           :legend="t(key('flows'))"
           :options="flowOptions"
-          @update:model-value="url.set({ flow: $event })"
+          @update:model-value="change({ flow: $event })"
         />
         <CheckboxGroup
           :model-value="filter.status"
           :legend="t(key('lastRun'))"
           :options="statusOptions"
-          @update:model-value="url.set({ status: $event })"
+          @update:model-value="change({ status: $event })"
         />
       </div>
       <div v-if="isFiltered(filter)">
@@ -292,22 +307,26 @@ async function confirmDelete() {
         }}
       </p>
       <EmptyState v-if="!rows.length">{{ t(key('noMatch')) }}</EmptyState>
-      <template v-else>
+      <PagedList
+        v-else
+        :page="page"
+        :page-size="pageSize"
+        :page-count="lastPage(rows.length, pageSize)"
+        :total="rows.length"
+        :size-choices="pageSizes"
+        :name="t('backoffice.pipelines.titles.bindings')"
+        @update:page="url.set({ page: $event })"
+        @update:page-size="url.set({ pagesize: String($event), page: 1 })"
+      >
         <BindingsTable
           v-model:selected="selected"
-          :bindings="page"
+          :bindings="visible"
           :flows="flows.data.value ?? []"
           :caption="t('backoffice.pipelines.titles.bindings')"
           :can-author="canAuthor"
           @remove="askDelete"
         />
-        <LoadMore
-          :has-more="rows.length > shown"
-          :loading="false"
-          :label="t(key('showMore'))"
-          @more="shown += pageSize"
-        />
-      </template>
+      </PagedList>
     </QueryState>
 
     <ReasonDialog

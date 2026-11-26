@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
-import { useRevisions, useScript } from '../../../composables/use-engine.ts'
-import LoadMore from '../../LoadMore.vue'
+import { useAllRevisions, useScript } from '../../../composables/use-engine.ts'
 import SelectField from '../../form/SelectField.vue'
 import { pinOptions } from './binding-text.ts'
 
@@ -16,11 +15,11 @@ const props = defineProps<{
 
 const { t } = useMessages()
 const detail = useScript(() => props.script)
-const revisions = useRevisions('scripts', () => props.script)
+const revisions = useAllRevisions('scripts', () => props.script)
 const options = computed(() =>
   pinOptions(
     t,
-    revisions.data.value?.pages.flatMap((page) => page.items) ?? [],
+    revisions.data.value ?? [],
     model.value,
     detail.data.value?.script.activeRevision,
   ),
@@ -28,19 +27,13 @@ const options = computed(() =>
 </script>
 
 <template>
-  <div class="flex flex-col gap-1" :data-script-pin="script">
+  <div :data-script-pin="script">
     <SelectField
       v-model="model"
       :label="script"
       :options="options"
       :disabled="disabled"
       :hint="note"
-    />
-    <LoadMore
-      :has-more="Boolean(revisions.hasNextPage.value)"
-      :loading="revisions.isFetchingNextPage.value"
-      :label="t('backoffice.pipelines.bindings.revision.older')"
-      @more="revisions.fetchNextPage()"
     />
   </div>
 </template>

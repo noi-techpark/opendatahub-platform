@@ -1,18 +1,19 @@
 import { computed, onScopeDispose, toValue, type MaybeRefOrGetter } from 'vue'
 import {
-  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/vue-query'
 import type { OrchestratorClient } from '@opendatahub/api'
 import { orchestrator } from '../api/client.ts'
-import { nextPageNumber } from '../api/paging.ts'
+import { readAllPages } from '../api/paging.ts'
 import { ApiError, result, retryRead, succeeded } from '../api/result.ts'
 import { useSessionState } from '@opendatahub/auth/vue'
 import { config, session } from '../session.ts'
 import { runActive } from '../components/pipelines/engine.ts'
 import { inWindow, sinceCutoff, type RunListFilter } from './engine-filters.ts'
+import { keepWithinList } from './use-paging.ts'
 
 import { problemResult } from './engine-problems.ts'
 import type {
@@ -77,53 +78,101 @@ export const engineKeys = {
 const listInterval = 15_000
 const pauseInterval = 30_000
 
-// The contract has no time filter; pages are cut at the window and paging stops behind it.
+export const runPageSize = 20
+
+async function fetchFlowRuns(
+  current: RunListFilter,
+  paging: { cursor: string; limit: number },
+  signal?: AbortSignal,
+) {
+  return result(
+    await engine.GET('/orchestrator/flow-runs', {
+      params: {
+        query: {
+          ...(current.flow ? { flow: current.flow } : {}),
+          ...(current.distributionId
+            ? { distributionId: current.distributionId }
+            : {}),
+          ...(current.datasetId ? { datasetId: current.datasetId } : {}),
+          ...(current.trigger ? { trigger: current.trigger } : {}),
+          ...(current.status.length ? { status: current.status } : {}),
+          ...(current.hideDismissed ? { dismissed: false } : {}),
+          limit: paging.limit,
+          ...(paging.cursor ? { cursor: paging.cursor } : {}),
+        },
+      },
+      signal,
+    }),
+  )
+}
+
+function runsKey(
+  filter: RunListFilter,
+  paging: { cursor?: string; limit?: number },
+) {
+  return [
+    ...engineKeys.runs(filter),
+    { cursor: paging.cursor ?? '', limit: paging.limit ?? runPageSize },
+  ] as const
+}
+
+// The contract has no time filter: a page is cut at the window and the cursor of the page that
+// reaches behind it is dropped, so the list ends there.
+function cutAtWindow(page: FlowRunPage, since: RunListFilter['since']) {
+  const cutoff = sinceCutoff(since)
+  const last = page.items[page.items.length - 1]
+  const reachesBehind = last !== undefined && !inWindow(last, cutoff)
+  return {
+    ...page,
+    items: page.items.filter((run) => inWindow(run, cutoff)),
+    nextCursor: reachesBehind ? undefined : page.nextCursor,
+  }
+}
+
+/** The page of runs that `cursor` opens, as the list shows it, read through the query cache. */
+export async function readRunPage(
+  client: QueryClient,
+  filter: RunListFilter,
+  paging: { cursor: string; limit: number },
+) {
+  const page = await client.fetchQuery({
+    queryKey: runsKey(filter, paging),
+    queryFn: ({ signal }) => fetchFlowRuns(filter, paging, signal),
+    staleTime: 60_000,
+    retry: retryRead,
+  })
+  return cutAtWindow(page, filter.since)
+}
+
+// One page of the runs.
 export function useFlowRuns(
   filter: MaybeRefOrGetter<RunListFilter>,
   enabled: MaybeRefOrGetter<boolean> = true,
+  paging: {
+    cursor?: MaybeRefOrGetter<string>
+    limit?: MaybeRefOrGetter<number>
+  } = {},
 ) {
-  return useInfiniteQuery({
+  const key = computed(() =>
+    runsKey(toValue(filter), {
+      cursor: toValue(paging.cursor),
+      limit: toValue(paging.limit),
+    }),
+  )
+  return useQuery({
     enabled: computed(() => toValue(enabled)),
-    queryKey: computed(() => engineKeys.runs(toValue(filter))),
-    queryFn: async ({ pageParam, signal }) => {
-      const current = toValue(filter)
-      return result(
-        await engine.GET('/orchestrator/flow-runs', {
-          params: {
-            query: {
-              ...(current.flow ? { flow: current.flow } : {}),
-              ...(current.distributionId
-                ? { distributionId: current.distributionId }
-                : {}),
-              ...(current.datasetId ? { datasetId: current.datasetId } : {}),
-              ...(current.trigger ? { trigger: current.trigger } : {}),
-              ...(current.status.length ? { status: current.status } : {}),
-              ...(current.hideDismissed ? { dismissed: false } : {}),
-              limit: 20,
-              ...(pageParam ? { cursor: pageParam } : {}),
-            },
-          },
-          signal,
-        }),
-      )
-    },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page: FlowRunPage) => {
-      const cutoff = sinceCutoff(toValue(filter).since)
-      const last = page.items[page.items.length - 1]
-      if (last && !inWindow(last, cutoff)) return undefined
-      return page.nextCursor
-    },
-    select: (data) => {
-      const cutoff = sinceCutoff(toValue(filter).since)
-      return {
-        ...data,
-        pages: data.pages.map((page) => ({
-          ...page,
-          items: page.items.filter((run) => inWindow(run, cutoff)),
-        })),
-      }
-    },
+    queryKey: key,
+    queryFn: ({ signal }) =>
+      fetchFlowRuns(
+        toValue(filter),
+        {
+          cursor: toValue(paging.cursor) ?? '',
+          limit: toValue(paging.limit) ?? runPageSize,
+        },
+        signal,
+      ),
+    select: (page: FlowRunPage) => cutAtWindow(page, toValue(filter).since),
+    placeholderData: keepWithinList(() => key.value),
     retry: retryRead,
     refetchInterval: listInterval,
   })
@@ -459,7 +508,8 @@ export interface BindingFilter {
   lastStatus?: FlowRunStatus
 }
 
-const revisionPage = 20
+export const revisionPage = 20
+const maxPageSize = 200
 
 export function useFlows() {
   return useQuery({
@@ -549,31 +599,74 @@ export function useScript(
   })
 }
 
+async function fetchRevisions(
+  kind: RevisionKind,
+  name: string,
+  paging: { pagenumber: number; pagesize: number },
+  signal?: AbortSignal,
+) {
+  if (kind === 'flows')
+    return result(
+      await engine.GET('/orchestrator/flows/{flow}/revisions', {
+        params: { path: { flow: name }, query: paging },
+        signal,
+      }),
+    )
+  return result(
+    await engine.GET('/orchestrator/scripts/{script}/revisions', {
+      params: { path: { script: name }, query: paging },
+      signal,
+    }),
+  )
+}
+
 export function useRevisions(
   kind: RevisionKind,
   name: MaybeRefOrGetter<string>,
   enabled: MaybeRefOrGetter<boolean> = true,
+  page: MaybeRefOrGetter<number> = 1,
 ) {
-  return useInfiniteQuery({
-    queryKey: computed(() => engineKeys.revisions(kind, toValue(name))),
-    queryFn: async ({ pageParam, signal }) => {
-      const query = { pagenumber: pageParam, pagesize: revisionPage }
-      if (kind === 'flows')
-        return result(
-          await engine.GET('/orchestrator/flows/{flow}/revisions', {
-            params: { path: { flow: toValue(name) }, query },
-            signal,
-          }),
-        )
-      return result(
-        await engine.GET('/orchestrator/scripts/{script}/revisions', {
-          params: { path: { script: toValue(name) }, query },
+  const key = computed(
+    () =>
+      [
+        ...engineKeys.revisions(kind, toValue(name)),
+        { page: toValue(page) },
+      ] as const,
+  )
+  return useQuery({
+    queryKey: key,
+    queryFn: ({ signal }) =>
+      fetchRevisions(
+        kind,
+        toValue(name),
+        { pagenumber: toValue(page), pagesize: revisionPage },
+        signal,
+      ),
+    placeholderData: keepWithinList(() => key.value),
+    enabled: computed(() => Boolean(toValue(name)) && toValue(enabled)),
+    retry: retryRead,
+  })
+}
+
+// Every revision of one flow or script, for a picker that lists them all.
+export function useAllRevisions(
+  kind: RevisionKind,
+  name: MaybeRefOrGetter<string>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
+  return useQuery({
+    queryKey: computed(
+      () => [...engineKeys.revisions(kind, toValue(name)), 'all'] as const,
+    ),
+    queryFn: ({ signal }) =>
+      readAllPages((pagenumber) =>
+        fetchRevisions(
+          kind,
+          toValue(name),
+          { pagenumber, pagesize: maxPageSize },
           signal,
-        }),
-      )
-    },
-    initialPageParam: 1,
-    getNextPageParam: nextPageNumber,
+        ),
+      ),
     enabled: computed(() => Boolean(toValue(name)) && toValue(enabled)),
     retry: retryRead,
   })

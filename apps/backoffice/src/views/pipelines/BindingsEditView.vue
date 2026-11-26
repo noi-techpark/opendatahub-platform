@@ -200,9 +200,7 @@ const datasetSearch = computed(() =>
   creating.value && form.scope === 'dataset' ? form.datasetId.trim() : '',
 )
 const knownDatasets = useAdminDatasets(datasetSearch)
-const datasetChoices = computed(() =>
-  (knownDatasets.data.value?.pages ?? []).flatMap((page) => page.items),
-)
+const datasetChoices = computed(() => knownDatasets.data.value?.items ?? [])
 // A dataset binding of a flow that runs per distribution can cover only some of the dataset's
 // distributions, by standard and nature.
 const narrowsByMatch = computed(

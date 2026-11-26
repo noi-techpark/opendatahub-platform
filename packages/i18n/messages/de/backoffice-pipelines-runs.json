@@ -298,8 +298,7 @@
     "queued": "Neuaufbau eingereiht.",
     "alreadyRunning": "Ein Neuaufbau läuft bereits; er steht unten in der Liste.",
     "historyHeading": "Laufverlauf",
-    "empty": "Noch kein Lauf von timeseries-index aufgezeichnet.",
-    "olderRuns": "Ältere Läufe anzeigen"
+    "empty": "Noch kein Lauf von timeseries-index aufgezeichnet."
   },
   "panels": {
     "copied": "Kopiert",

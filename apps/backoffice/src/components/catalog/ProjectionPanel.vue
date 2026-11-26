@@ -40,9 +40,7 @@ const runFlow = useRunFlow()
 const message = ref('')
 const failure = ref('')
 
-const runItems = computed(
-  () => runs.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
+const runItems = computed(() => runs.data.value?.items ?? [])
 const busy = computed(
   () => runFlow.isPending.value || runActive(runItems.value[0]),
 )

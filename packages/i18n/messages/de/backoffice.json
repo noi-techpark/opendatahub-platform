@@ -26,8 +26,18 @@
     "failed": "Die Daten konnten nicht geladen werden"
   },
   "list": {
-    "showMore": "Mehr anzeigen",
-    "search": "Suchen"
+    "search": "Suchen",
+    "pager": {
+      "navTop": "Seitenwahl für {list}, oberhalb der Liste",
+      "navBottom": "Seitenwahl für {list}, unterhalb der Liste",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite",
+      "page": "Seite {page}",
+      "range": "{from}–{to} von {total}",
+      "pageSize": "Zeilen pro Seite",
+      "announce": "Einträge {from}–{to} von {total}",
+      "first": "Zurück zur ersten Seite"
+    }
   },
   "editor": {
     "optional": "optional",

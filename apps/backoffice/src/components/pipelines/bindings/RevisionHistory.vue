@@ -12,14 +12,17 @@ import { computed } from 'vue'
 import {
   useFlowRevision,
   useRevisionDiff,
+  revisionPage,
   useRevisions,
   useScriptRevisionSource,
   type RevisionKind,
 } from '../../../composables/use-engine.ts'
-import LoadMore from '../../LoadMore.vue'
+import PagedList from '../../paging/PagedList.vue'
+import { isPastTheEnd } from '../../../api/paging.ts'
 import QueryState from '../../QueryState.vue'
 import SelectField from '../../form/SelectField.vue'
 import CodeView from './CodeView.vue'
+import { useLastPageGuard } from '../../../composables/use-paging.ts'
 import { useTimes } from './times.ts'
 import UnifiedDiff from './UnifiedDiff.vue'
 
@@ -30,17 +33,26 @@ const props = defineProps<{
   mode: 'diff' | 'source'
   against?: number
 }>()
+const page = defineModel<number>('page', { default: 1 })
 const emit = defineEmits<{
   show: [revision: number, mode: 'diff' | 'source']
   'update:against': [revision: number | undefined]
+  // The page asked for is past the last one; the host replaces it in its address.
+  clamp: [page: number]
 }>()
 
 const { t } = useMessages()
 const { when } = useTimes()
-const history = useRevisions(props.kind, () => props.name)
-const items = computed(
-  () => history.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
+const history = useRevisions(props.kind, () => props.name, true, page)
+const items = computed(() => history.data.value?.items ?? [])
+useLastPageGuard({
+  page,
+  last: () =>
+    history.data.value && !history.isPlaceholderData.value
+      ? Math.max(1, history.data.value.totalPages)
+      : undefined,
+  goTo: (last) => emit('clamp', last),
+})
 
 const againstChoice = computed({
   get: () => (props.against ? String(props.against) : ''),
@@ -86,17 +98,23 @@ const sourceQuery = computed(() =>
   props.kind === 'flows' ? flowSource : scriptSource,
 )
 
-const againstOptions = computed(() => [
-  { value: '', label: t('backoffice.pipelines.revisions.parent') },
-  ...items.value
+// The revision compared with stays a choice when it is not on this page.
+const againstOptions = computed(() => {
+  const listed = items.value
     .filter((item) => item.revision !== props.selected)
-    .map((item) => ({
-      value: String(item.revision),
-      label: t('backoffice.pipelines.words.revisionNumber', {
-        revision: item.revision,
-      }),
+    .map((item) => item.revision)
+  const revisions =
+    props.against && !listed.includes(props.against)
+      ? [...listed, props.against]
+      : listed
+  return [
+    { value: '', label: t('backoffice.pipelines.revisions.parent') },
+    ...revisions.map((revision) => ({
+      value: String(revision),
+      label: t('backoffice.pipelines.words.revisionNumber', { revision }),
     })),
-])
+  ]
+})
 
 const columns = computed<DataTableColumn[]>(() => [
   {
@@ -119,69 +137,72 @@ function show(revision: number, next: 'diff' | 'source') {
 
 <template>
   <QueryState
-    :loading="history.isPending.value"
+    :loading="history.isPending.value || isPastTheEnd(history.data.value)"
     :error="history.error.value"
     @retry="history.refetch()"
   >
     <EmptyState v-if="!items.length">
       {{ t('backoffice.pipelines.revisions.none') }}
     </EmptyState>
-    <DataTable
+    <PagedList
       v-else
-      :columns="columns"
-      :rows="rows"
-      row-key="revision"
-      :caption="t('backoffice.pipelines.revisions.caption', { name })"
-      :actions-label="t('backoffice.pipelines.bindings.actions')"
-      actions-class="w-44"
+      v-model:page="page"
+      :page-count="history.data.value?.totalPages ?? 1"
+      :total="history.data.value?.total"
+      :page-size="revisionPage"
+      :name="t('backoffice.pipelines.revisions.caption', { name })"
+      :busy="history.isPlaceholderData.value"
     >
-      <template #cell-revision="{ row }">
-        <span class="font-mono font-bold">r{{ row.revision }}</span>
-        <StatusIndicator v-if="row.active" tone="success">
-          {{ t('backoffice.pipelines.revisions.active') }}
-        </StatusIndicator>
-      </template>
-      <template #cell-author="{ row }">
-        {{ row.author }}
-        <span class="text-caption text-ink-muted block">
-          {{ row.writerKind }}
-        </span>
-      </template>
-      <template #actions="{ row }">
-        <div class="flex gap-2">
-          <Button
-            size="xs"
-            :aria-label="
-              t('backoffice.pipelines.revisions.showDiffOf', {
-                revision: row.revision,
-              })
-            "
-            :aria-pressed="selected === row.revision && mode === 'diff'"
-            @click="show(row.revision, 'diff')"
-          >
-            {{ t('backoffice.pipelines.revisions.diff') }}
-          </Button>
-          <Button
-            size="xs"
-            :aria-label="
-              t('backoffice.pipelines.revisions.showSourceOf', {
-                revision: row.revision,
-              })
-            "
-            :aria-pressed="selected === row.revision && mode === 'source'"
-            @click="show(row.revision, 'source')"
-          >
-            {{ t('backoffice.pipelines.revisions.source') }}
-          </Button>
-        </div>
-      </template>
-    </DataTable>
-    <LoadMore
-      :has-more="Boolean(history.hasNextPage.value)"
-      :loading="history.isFetchingNextPage.value"
-      :label="t('backoffice.pipelines.bindings.revision.older')"
-      @more="history.fetchNextPage()"
-    />
+      <DataTable
+        :columns="columns"
+        :rows="rows"
+        row-key="revision"
+        :caption="t('backoffice.pipelines.revisions.caption', { name })"
+        :actions-label="t('backoffice.pipelines.bindings.actions')"
+        actions-class="w-44"
+      >
+        <template #cell-revision="{ row }">
+          <span class="font-mono font-bold">r{{ row.revision }}</span>
+          <StatusIndicator v-if="row.active" tone="success">
+            {{ t('backoffice.pipelines.revisions.active') }}
+          </StatusIndicator>
+        </template>
+        <template #cell-author="{ row }">
+          {{ row.author }}
+          <span class="text-caption text-ink-muted block">
+            {{ row.writerKind }}
+          </span>
+        </template>
+        <template #actions="{ row }">
+          <div class="flex gap-2">
+            <Button
+              size="xs"
+              :aria-label="
+                t('backoffice.pipelines.revisions.showDiffOf', {
+                  revision: row.revision,
+                })
+              "
+              :aria-pressed="selected === row.revision && mode === 'diff'"
+              @click="show(row.revision, 'diff')"
+            >
+              {{ t('backoffice.pipelines.revisions.diff') }}
+            </Button>
+            <Button
+              size="xs"
+              :aria-label="
+                t('backoffice.pipelines.revisions.showSourceOf', {
+                  revision: row.revision,
+                })
+              "
+              :aria-pressed="selected === row.revision && mode === 'source'"
+              @click="show(row.revision, 'source')"
+            >
+              {{ t('backoffice.pipelines.revisions.source') }}
+            </Button>
+          </div>
+        </template>
+      </DataTable>
+    </PagedList>
     <Panel
       v-if="selected !== undefined"
       :heading-level="3"

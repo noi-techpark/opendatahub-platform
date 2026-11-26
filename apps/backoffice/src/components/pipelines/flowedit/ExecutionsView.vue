@@ -38,9 +38,7 @@ const runs = useFlowRuns(() => ({
   status: [],
   hideDismissed: false,
 }))
-const list = computed(
-  () => runs.data.value?.pages.flatMap((page) => page.items) ?? [],
-)
+const list = computed(() => runs.data.value?.items ?? [])
 const stepTypes = useStepTypes()
 const scriptList = useScripts()
 

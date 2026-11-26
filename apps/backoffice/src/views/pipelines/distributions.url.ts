@@ -12,6 +12,7 @@ import type {
   LastStatus,
 } from '../../components/pipelines/distributions/distributions.ts'
 import { runStatuses } from '../../composables/engine-filters.ts'
+import { pagingFields } from '../paging.url.ts'
 
 const standards = Object.keys(standardKeys) as StandardName[]
 const natures = Object.keys(natureKeys) as Nature[]
@@ -29,6 +30,7 @@ export const distributionsUrl = defineUrlSchema({
   // Distributions no flow applies to.
   none: flag(),
   sort: oneOf(['id', 'next'], { default: 'id' }),
+  ...pagingFields(),
 })
 
 export type DistributionsUrlState = UrlStateOf<typeof distributionsUrl.fields>
