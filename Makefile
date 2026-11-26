@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f deploy/local/docker-compose.yml
 
-.PHONY: up down reset logs check theme e2e design-dist map-element
+.PHONY: up down reset logs check theme e2e design-dist map-element search-element
 
 DESIGN_SRC ?= ../opendatahub-design
 
@@ -11,12 +11,18 @@ design-dist:
 up: design-dist
 	$(COMPOSE) up -d --build --wait
 	$(MAKE) map-element
+	$(MAKE) search-element
 	@echo "Local ecosystem is up: http://auth.localhost:8800/auth and http://account.localhost:8800"
 
 # Builds the map element and publishes it, hidden, to the local webcomponent store; the console loads it from there.
 map-element:
 	pnpm --filter @opendatahub/map-element run build
-	deploy/local/webcomponents/publish.sh
+	deploy/local/webcomponents/publish.sh map-element
+
+# Builds the search element and publishes it, hidden, to the local webcomponent store; the website loads it from there.
+search-element:
+	pnpm --filter @opendatahub/search-element run build
+	deploy/local/webcomponents/publish.sh search-element
 
 down:
 	$(COMPOSE) down

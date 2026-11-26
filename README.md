@@ -36,11 +36,12 @@ absolute ones). The design system must be built, because apps and images take it
 ## Run the local ecosystem
 
 ```
-make up       # Keycloak, its Postgres, IAM, the edge, the front nginx, the webcomponent store, then the map element in it
+make up       # Keycloak, its Postgres, IAM, the edge, the front nginx, the webcomponent store, the website, then the map and search elements in the store
 make down     # stop, keep the data
 make reset    # stop, delete the data, start again
 make logs
 make map-element  # build the map element and publish it, hidden, to the local store
+make search-element  # the same for the search element, which the website loads
 make e2e      # Playwright against the running stack (see apps/console)
 ```
 
@@ -56,6 +57,7 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 | http://discovery.localhost:8800     | the public catalog (image built from `apps/discovery`)                    |
 | http://console.localhost:8800       | the console app (image built from `apps/console`)                         |
 | http://backoffice.localhost:8800    | the backoffice app (image built from `apps/backoffice`)                   |
+| http://website.localhost:8800       | the Open Data Hub website (from `opendatahub-website`)                    |
 | http://webcomponents.localhost:8800 | the webcomponent store: its API, and `/dist/` for the published files     |
 
 ### Personas

@@ -1,0 +1,107 @@
+{
+  "title": "Open Data Hub search",
+  "shortName": "odh-search",
+  "description": "The Open Data Hub catalog search box for a website: the visitor types a search and lands on the catalog's results.",
+  "descriptionAbstract": "The catalog search box; it sends the visitor to the catalog's discovery.",
+  "license": "AGPL-3.0-or-later",
+  "repositoryUrl": "https://github.com/noi-techpark/opendatahub-platform.git#search-element",
+  "copyrightHolders": [
+    {
+      "name": "NOI",
+      "email": "info@noi.bz.it",
+      "organization": "NOI S.p.A",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "authors": [
+    {
+      "name": "NOI",
+      "email": "digital@noi.bz.it",
+      "organization": "NOI S.p.A",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "image": "wcs-logo.png",
+  "searchTags": ["search", "catalog"],
+  "hidden": true,
+  "dist": {
+    "basePath": "dist",
+    "files": ["odh-search.js"],
+    "scripts": [
+      {
+        "file": "odh-search.js",
+        "parameter": "type='module'"
+      }
+    ]
+  },
+  "configuration": {
+    "tagName": "odh-search",
+    "options": [
+      {
+        "key": "discovery-url",
+        "type": "text",
+        "label": "Discovery address. Where a search is sent: its results page of the catalog.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "api-url",
+        "type": "text",
+        "label": "Catalog API address, for the live count of datasets.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "lang",
+        "type": "select",
+        "label": "Language",
+        "required": false,
+        "options": {
+          "values": ["en", "it", "de"],
+          "default": "en"
+        }
+      },
+      {
+        "key": "hide-hero",
+        "type": "select",
+        "label": "Hero. Empty shows the heading above the box, true leaves it to the page.",
+        "required": false,
+        "options": {
+          "values": ["", "true"],
+          "default": ""
+        }
+      },
+      {
+        "key": "links",
+        "type": "textarea",
+        "label": "Buttons under the box. A JSON array of objects with label and href.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "url-prefix",
+        "type": "text",
+        "label": "Address prefix of the search words in the page's address; empty keeps the address untouched.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "q",
+        "type": "text",
+        "label": "Search words shown at first.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      }
+    ]
+  }
+}

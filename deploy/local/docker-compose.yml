@@ -224,6 +224,31 @@ services:
       timeout: 3s
       retries: 10
 
+  # The Open Data Hub website (opendatahub-website, Hugo, environment `local`) with the catalog search
+  # element at the top of its home page. The element's file in the webcomponent store is written to .env
+  # by `make search-element`; recreate the service after a republish.
+  website:
+    image: odh-website:platform-local
+    build:
+      context: ./website
+      additional_contexts:
+        site: ${WEBSITE_SRC:-../../../opendatahub-website}
+    environment:
+      HUGO_SEARCH_ELEMENT_URL: ${SEARCH_ELEMENT_URL:-}
+      HUGO_SEARCH_ELEMENT_INTEGRITY: ${SEARCH_ELEMENT_INTEGRITY:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:1313/']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   # The webcomponent store (opendatahub-webcomponent-store): its API and delivery service on a
   # database of their own. Hidden widgets such as the console's map element are published to it
   # with `make map-element` and loaded by URL from webcomponents.localhost:8800/dist.
@@ -318,6 +343,7 @@ services:
           - discovery.localhost
           - console.localhost
           - backoffice.localhost
+          - website.localhost
           - webcomponents.localhost
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8800/healthz']
