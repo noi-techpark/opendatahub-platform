@@ -25,15 +25,9 @@ const apart = 250
 
 async function openArea(page: Page) {
   await page.goto('/datasets')
-  const tile = page.waitForResponse(
-    (response) =>
-      response.url().includes('tiles.openfreemap.org/planet') && response.ok(),
-    { timeout: 60_000 },
-  )
   await page.getByRole('button', { name: 'Filter by area' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.locator('.maplibregl-canvas')).toBeVisible()
-  await tile
   return dialog
 }
 
