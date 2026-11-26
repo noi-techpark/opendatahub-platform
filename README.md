@@ -128,7 +128,7 @@ build context `design`. At start, `entrypoint.sh` runs `opendatahub-render-confi
 `/config.js` and `/robots.txt` from the `OPENDATAHUB_*` variables and stops the container, naming
 each variable, when one is missing or invalid. It also renders a Content-Security-Policy into an
 nginx include from the same validated values: the app's own files, and the origins of IAM, Keycloak
-and the catalog API for `connect-src`, nothing inline apart from the styles of an app's code editor, which carry a nonce (`OPENDATAHUB_STYLE_NONCE`), no framing. `robots.txt` disallows everything outside
+and the catalog API for `connect-src`, nothing inline apart from the styles of an app's code editor, which carry a nonce (`OPENDATAHUB_STYLE_NONCE`), no framing by others (it frames only itself and Keycloak). `robots.txt` disallows everything outside
 production, and always when `OPENDATAHUB_INDEXABLE=false` (the image default, `--build-arg
 INDEXABLE=true` changes it for discovery). Node 22 is in the image only for that renderer: it is
 TypeScript run by Node's type stripping, and rendering at build time instead would lose the
@@ -224,6 +224,15 @@ the person is not signed in, which gives single sign-on across the subdomains: i
 session, the person arrives signed in. `resume()` returns false at once when a session is held and
 on the callback path, so it can be called on every navigation. When the callback reports
 `sign-in-required` (Keycloak had no session), the app calls `signIn()` with the route it was on.
+
+Discovery renders signed out, so it does not redirect; after mounting it calls `checkSso()`, which
+is Keycloak's `check-sso`: a hidden iframe asks for a code with `prompt=none`, the static page
+`/silent-check-sso.html` (`public/`, redirect URI of the client, already covered by `<origin>/*`)
+posts its address to the app, and the callback completes the sign-in without the page changing.
+Without a session, with no answer within 4 seconds or with Keycloak down, nothing is shown. It does nothing
+when a session is held, on the callback page, after a sign-out or a sign-in left unanswered in the
+tab, or inside a frame. The image serves that page frameable by its own origin only, and the
+Content-Security-Policy of every app allows `frame-src` for itself and Keycloak.
 
 **`@opendatahub/identity`.** What IAM says about the signed-in user, read when first asked for and
 dropped when the session ends (sign-out, failure or a change of user): `me` (`/v1/me`), `apps` (`/v1/me/apps`, the tools for the

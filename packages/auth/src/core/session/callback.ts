@@ -131,7 +131,11 @@ export function createCallback(
     const startedIn = store.epoch()
     const tokens = await exchangeCode(
       oidc,
-      { code, verifier: flow.verifier, redirectUri: redirectUri() },
+      {
+        code,
+        verifier: flow.verifier,
+        redirectUri: flow.redirectUri ?? redirectUri(),
+      },
       send,
     )
     if (!store.adopt(tokens, startedIn)) {

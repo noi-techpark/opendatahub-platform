@@ -36,4 +36,6 @@ if (!(await session.restore())) {
     .use(catalogPlugin(createCatalogClient(config)))
     .use(createAppRouter())
     .mount('#app')
+  // Not awaited: an anonymous visitor's page must not wait for Keycloak.
+  void session.checkSso()
 }

@@ -53,3 +53,18 @@ test('serves the module worker of the map as JavaScript, so the map starts', asy
   expect(response.status()).toBe(200)
   expect(response.headers()['content-type']).toMatch(/javascript/)
 })
+
+test('lets only its own origin frame the silent sign-in page, and the app page frames Keycloak and itself', async ({
+  request,
+}) => {
+  const silent = await request.get('/silent-check-sso.html')
+  expect(silent.status()).toBe(200)
+  expect(silent.headers()['x-frame-options']).toBe('SAMEORIGIN')
+  expect(silent.headers()['content-security-policy']).toContain(
+    "frame-ancestors 'self'",
+  )
+  const shell = await request.get('/')
+  const policy = shell.headers()['content-security-policy']
+  expect(policy).toContain("frame-ancestors 'none'")
+  expect(policy).toMatch(/frame-src 'self' http:\/\/auth\.localhost:8800/)
+})
