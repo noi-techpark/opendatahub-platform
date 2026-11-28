@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Checks the running edge in front of the catalog (http://catalog.localhost:8800): request bodies
-# reach the API up to its 32 MiB limit, past it the edge answers 413 with the CORS header, and the
-# IAM hook never refuses a body itself. Needs the local stack up; writes nothing (every PUT is
-# anonymous and ends in a 401). The routes to geo-api, transit-graph and MinIO answer 502 until the catalog stack is up.
+# Checks the edge in front of the catalog (http://catalog.localhost:8800). Against the running edge:
+# request bodies reach the API up to its 32 MiB limit, past it the edge answers 413 with the CORS
+# header, and the IAM hook never refuses a body itself; the public routes to geo-api, transit-graph
+# and MinIO exist, are read-only and skip the hook; the transit graph's ingest is never routed.
+# Against a throwaway copy of the edge config and a stub upstream: an encoded path and its query
+# reach the transit graph as sent, and every ingest variant is refused. Needs the local stack up and
+# docker; writes nothing (every PUT is anonymous and ends in a 401). The routes to geo-api,
+# transit-graph and MinIO answer 502 until the catalog stack is up. CHECK_TRANSIT_SLASH_ID and
+# CHECK_TRANSIT_SORTED (deploy/local/README.md) add the same checks through loaded graphs; they need jq.
 set -euo pipefail
 base=${CATALOG_EDGE_URL:-http://catalog.localhost:8800}
 origin=${CHECK_ORIGIN:-http://backoffice.localhost:8800}
@@ -12,8 +17,9 @@ head -c 1500000 /dev/zero | tr '\0' 'a' >"$tmp/1500k"
 head -c 34000000 /dev/zero | tr '\0' 'a' >"$tmp/34m"
 
 status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+fail() { echo "FAIL $1" >&2; exit 1; }
 expect() {
-  [[ $2 == "$3" ]] || { echo "FAIL $1: got $2, want $3" >&2; exit 1; }
+  [[ $2 == "$3" ]] || fail "$1: got $2, want $3"
   echo "ok   $1: $2"
 }
 
@@ -45,7 +51,7 @@ not_unrouted() {
 
 not_unrouted "tiles are routed to geo-api" "$(routed "$base/tiles/layer/0/0/0.pbf")"
 not_unrouted "transit graph reads are routed to transit-graph" "$(routed "$base/transit-graph/edge-check.gtfs")"
-for path in /transit-graph/ingest /transit-graph/ingest/edge-check.gtfs; do
+for path in /transit-graph/ingest /transit-graph/ingest/edge-check.gtfs /transit-graph/%69ngest; do
   expect "$path is not routed" "$(routed "$base$path")" unrouted
   expect "OPTIONS on $path is not routed" "$(routed -X OPTIONS "$base$path")" unrouted
 done
@@ -57,21 +63,26 @@ echo "ok   a transit graph preflight passes the edge: $preflight"
 allow=$(curl -s -o /dev/null -D - -H "Origin: $origin" "$base/transit-graph/edge-check.gtfs" | grep -ci '^access-control-allow-origin:' || true)
 [[ $allow -le 1 ]] || { echo "FAIL the transit graph answer carries Access-Control-Allow-Origin $allow times" >&2; exit 1; }
 echo "ok   the transit graph answer carries Access-Control-Allow-Origin at most once: $allow"
-# The path reaches the service as the client encoded it (an id holds %2F and %3A) and the query
-# arrives once. Needs the loaded graph, so it is skipped while the service has no such distribution.
+# The same through a loaded graph, when the caller names one (see deploy/local/README.md): set,
+# the property must hold; unset, the check is skipped and only the stub below proves it.
 tg="$base/transit-graph"
-if [[ $(status "$tg/sta-public-transport.netex/route") == 200 ]]; then
-  route_id=$(curl -s "$tg/sta-public-transport.netex/route?limit=1" | python3 -c 'import json,sys,urllib.parse; print(urllib.parse.quote(json.load(sys.stdin)["items"][0]["_id"], safe=""))')
-  [[ $route_id == *%2F* ]] && expect "an id with an encoded slash is not decoded on its way to the service ($route_id)" \
-    "$(status "$tg/sta-public-transport.netex/route/$route_id")" 200
+if [[ -z ${CHECK_TRANSIT_SLASH_ID:-} ]]; then
+  echo "skip an encoded id through a loaded graph: CHECK_TRANSIT_SLASH_ID is unset"
 else
-  echo "skip an encoded id: the graph holds no sta-public-transport.netex"
+  [[ $(status "$tg/$CHECK_TRANSIT_SLASH_ID?limit=1") == 200 ]] || fail "the graph holds no $CHECK_TRANSIT_SLASH_ID"
+  id=$(curl -s "$tg/$CHECK_TRANSIT_SLASH_ID?limit=1" | jq -r '.items[0]._id // empty | @uri')
+  [[ $id == *%2F* ]] || fail "the first id of $CHECK_TRANSIT_SLASH_ID holds no slash: '$id'"
+  expect "an id with an encoded slash is not decoded on its way to the service ($id)" \
+    "$(status "$tg/$CHECK_TRANSIT_SLASH_ID/$id")" 200
 fi
-if [[ $(status "$tg/sta-public-transport.gtfs-static/stops") == 200 ]]; then
-  items=$(curl -s "$tg/sta-public-transport.gtfs-static/stops?limit=2&sort=-stop_name" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["items"]))' 2>/dev/null || echo error)
-  expect "a query of two parameters arrives once (limit=2 honoured, no duplicate sort)" "$items" 2
+if [[ -z ${CHECK_TRANSIT_SORTED:-} ]]; then
+  echo "skip a query of two parameters through a loaded graph: CHECK_TRANSIT_SORTED is unset"
 else
-  echo "skip the query check: the graph holds no sta-public-transport.gtfs-static"
+  list=${CHECK_TRANSIT_SORTED%/*}
+  column=${CHECK_TRANSIT_SORTED##*/}
+  [[ $(status "$tg/$list?limit=1") == 200 ]] || fail "the graph holds no $list"
+  items=$(curl -s -f "$tg/$list?limit=2&sort=-$column" | jq '.items | length' || echo error)
+  expect "a query of two parameters arrives once (limit=2 honoured, sort=-$column valid)" "$items" 2
 fi
 not_unrouted "the served bucket is routed to MinIO" "$(routed "$base/opendatahub-served/netex/")"
 not_unrouted "scratch objects are routed to MinIO" "$(routed "$base/catalog-internal/scratch/x")"
@@ -93,4 +104,48 @@ done
 for method in PUT POST DELETE; do
   expect "$method on scratch is refused" "$(status -X "$method" "$base/catalog-internal/scratch/x")" 403
   expect "$method on snapshots is refused" "$(status -X "$method" "$base/catalog-internal/snapshots/x")" 403
+done
+
+# The encoded path, the query and the refused ingest variants, proved without any loaded data: a
+# throwaway copy of this edge config proxies to a stub transit graph that echoes the request URI.
+# Both containers sit on their own internal network, with no host port.
+here=$(cd "$(dirname "$0")" && pwd)
+image=$(sed -n '/^  edge:/,/image:/s/^ *image: *//p' "$here/../docker-compose.yml")
+run=edge-check-$$
+cleanup_stub() { docker rm -f "$run-edge" "$run-stub" >/dev/null 2>&1 || true; docker network rm "$run" >/dev/null 2>&1 || true; }
+trap 'cleanup_stub; rm -rf "$tmp"' EXIT
+cat >"$tmp/stub.conf" <<'STUB'
+events {}
+http {
+  server {
+    listen 8091;
+    location / {
+      default_type text/plain;
+      return 200 $request_uri;
+    }
+  }
+}
+STUB
+docker network create --internal "$run" >/dev/null
+docker create --name "$run-stub" --network "$run" --network-alias catalog-transit-graph "$image" >/dev/null
+docker cp "$tmp/stub.conf" "$run-stub:/etc/nginx/nginx.conf"
+docker create --name "$run-edge" --network "$run" "$image" >/dev/null
+docker cp "$here/nginx.conf" "$run-edge:/etc/nginx/nginx.conf"
+docker cp "$here/catalog-hooked.conf" "$run-edge:/etc/nginx/catalog-hooked.conf"
+docker start "$run-stub" "$run-edge" >/dev/null
+stub() { docker exec "$run-edge" curl -s --path-as-is -o - -w ' %{http_code}' "http://127.0.0.1:4011$1"; }
+for _ in $(seq 50); do
+  [[ $(stub /transit-graph/edge-check.x) == '/edge-check.x 200' ]] && break
+  sleep 0.2
+done
+expect "the stub path reaches the stub transit graph" "$(stub /transit-graph/edge-check.x)" '/edge-check.x 200'
+expect "an encoded path and its query reach the service as sent" \
+  "$(stub '/transit-graph/edge-check.x/a%2Fb%3Ac?limit=2&sort=-n')" '/edge-check.x/a%2Fb%3Ac?limit=2&sort=-n 200'
+for path in /transit-graph/ingest /transit-graph/ingest/edge-check.x /transit-graph/%69ngest \
+  /transit-graph/%69ngest/edge-check.x /transit-graph//ingest /transit-graph/x/../ingest '/transit-graph/ingest?x=1'; do
+  expect "$path is refused before the service" "$(stub "$path")" '{"error":"not_found","message":"Not routed at the catalog edge."} 404'
+done
+for path in /%74ransit-graph/edge-check.x //transit-graph/edge-check.x; do
+  expect "$path, not in normal form, is refused" "$(stub "$path")" \
+    '{"error":"bad_request","message":"The request is malformed or its path is not in normal form."} 400'
 done
