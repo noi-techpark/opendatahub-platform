@@ -8,7 +8,7 @@ orchestrator; do not guess.
   (`analysis.md` holds the decisions, `plan.md` the steps and tasks `F<step>-<n>`).
 - **What this repository is:** the Open Data Hub frontends as one pnpm workspace, and the local
   ecosystem they run in (`deploy/local/`). The APIs live in `opendatahub-catalog` and
-  `opendatahub-iam`; the design system in `opendatahub-design`. Do not edit those from here.
+  `opendatahub-iam`; the design system in `opendatahub-vue-design`. Do not edit those from here.
 
 ---
 
@@ -16,9 +16,9 @@ orchestrator; do not guess.
 
 1. **Apps are thin.** No business logic in components: projection, search ranking, what is public and
    what a user may do come from the APIs (`/v1/me/access` for roles and `/v1/me/apps` for tools).
-2. **One design system.** UI is built from `@odh/design-system`, depended on as
-   `file:../opendatahub-design/packages/ui` until `opendatahub-design` has a remote (then a pinned
-   release tarball, without code changes). No second set of tokens, fonts, icons or form kits.
+2. **One design system.** UI is built from `opendatahub-vue-design`, depended on as one pinned
+   release tag (`github:noi-techpark/opendatahub-vue-design#v<version>` in the `catalog:` of
+   `pnpm-workspace.yaml`). No second set of tokens, fonts, icons or form kits.
 3. **Runtime configuration.** Everything that differs per environment (API URLs, Keycloak URL, realm,
    client, environment name, badge, robots) comes from `/config.js`, generated from env at container
    start and read through `packages/config`. Never `import.meta.env` for per-environment values. One
@@ -58,6 +58,7 @@ packages/ui-shell            connects the design system's app shell (header, men
 packages/i18n                messages in en, it, de, locale negotiation shared with Keycloak, the login theme's messages; a leaf
 packages/catalog-ui          the catalog's data layer shared by the apps: search state, queries, presentation logic
 packages/pin                 the "Pin to dashboard" link contract and builder; a leaf
+packages/widgets             the dashboard's widgets as custom elements, their schemas, ./core and catalogue.json; a leaf
 apps/console                 the user's private area (the dashboard, profile, credentials and tokens)
 apps/discovery               the public catalog
 apps/search-element          the catalog search as a webcomponent for the Hugo site
@@ -73,7 +74,8 @@ deploy/chart/                the Helm chart opendatahub-frontend and the values 
 - **pnpm workspaces** (`apps/*`, `packages/*`), `packageManager` pinned in the root `package.json`.
   Internal dependencies are `workspace:*`; versions shared by several packages live in the
   `catalog:` of `pnpm-workspace.yaml`. Packages are consumed as TypeScript source: no build step
-  for libraries.
+  for libraries. The one build of a package, `widgets`, makes the standalone element files the
+  console serves, not something another package imports.
 - **Turborepo** (`turbo.json`) runs `lint`, `typecheck`, `test`, `gen:check` and `build` per
   package with `dependsOn` on the packages below it; the root tasks are `lint:root` (eslint of
   the root and `deploy/`) and `format:check` (Prettier, one root config). `make check` runs them
@@ -99,9 +101,9 @@ deploy/chart/                the Helm chart opendatahub-frontend and the values 
 ### Dependency direction
 
 ```
-config <- api <- auth <- identity <- ui-shell <- apps        (i18n and pin: leaves, i18n used by ui-shell and apps;
+config <- api <- auth <- identity <- ui-shell <- apps        (i18n, pin and widgets: leaves, i18n used by ui-shell and apps, widgets by console and map-element;
                                                               catalog-ui: config, api, i18n and the design system's Vue-free
-                                                              @odh/design-system/shape and @odh/design-system/url-state entries, used by apps)
+                                                              opendatahub-vue-design/shape and opendatahub-vue-design/url-state entries, used by apps)
 ```
 
 A package imports only the ones to its left, through their `exports`. `importBoundaries` in
@@ -138,9 +140,9 @@ components hold no text of their own: they get it through props and slots.
 
 What the person sees (the app frame, header, environment tag, user menu, language switch,
 session-expired dialog, notices, not-found and error pages) is a presentational component of
-`@odh/design-system`: strings as props, data as props, intents as events, no dependency on auth,
+`opendatahub-vue-design`: strings as props, data as props, intents as events, no dependency on auth,
 IAM, vue-i18n or these packages. `ui-shell` and the apps only connect it: translated text, session,
-identity, locale and handlers. A visual change to the frame is made in `opendatahub-design`, not here.
+identity, locale and handlers. A visual change to the frame is made in `opendatahub-vue-design`, not here.
 
 ## 3. Conventions
 
