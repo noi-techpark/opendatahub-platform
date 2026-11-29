@@ -233,6 +233,7 @@
     "empty": "No tool yet.",
     "anyStandard": "Any standard",
     "anyNature": "Any nature",
+    "entityCount": "Entities: {count}",
     "notFound": {
       "title": "Tool not found",
       "body": "No connected tool has this id."
@@ -252,7 +253,8 @@
       "recordUrlTemplate": "Record URL template",
       "areaUrlTemplate": "Area URL template",
       "standards": "Standards",
-      "natures": "Natures"
+      "natures": "Natures",
+      "entities": "Entities"
     },
     "hints": {
       "texts": "The title is the button label, the description its tooltip.",
@@ -260,7 +262,8 @@
       "urlTemplate": "{encoded} are replaced URL-encoded; {path} is the path and query of the access URL, unencoded.",
       "recordUrlTemplate": "Opens one record from a map. {placeholders} are replaced URL-encoded; {record} is the id in the feature data.",
       "areaUrlTemplate": "Opens the records inside a map cluster. {placeholders} are replaced URL-encoded; {bbox} is west,south,east,north and {shape} the area as WKT.",
-      "applies": "A distribution gets the button when its standard and nature match; nothing selected matches any."
+      "applies": "A distribution gets the button when its standard, nature and entity match; nothing selected or listed matches any.",
+      "entities": "One standard.entity value per line, compared exactly, case included, for example ParkingStation. Empty matches any entity."
     },
     "example": "Example:"
   },

@@ -233,6 +233,7 @@
     "empty": "Noch kein Werkzeug.",
     "anyStandard": "Beliebiger Standard",
     "anyNature": "Beliebige Art",
+    "entityCount": "Entitäten: {count}",
     "notFound": {
       "title": "Werkzeug nicht gefunden",
       "body": "Kein verbundenes Werkzeug hat diese ID."
@@ -252,7 +253,8 @@
       "recordUrlTemplate": "URL-Vorlage für Datensätze",
       "areaUrlTemplate": "URL-Vorlage für Bereiche",
       "standards": "Standards",
-      "natures": "Arten"
+      "natures": "Arten",
+      "entities": "Entitäten"
     },
     "hints": {
       "texts": "Der Titel ist die Beschriftung der Schaltfläche, die Beschreibung ihre Kurzinfo.",
@@ -260,7 +262,8 @@
       "urlTemplate": "{encoded} werden URL-kodiert ersetzt; {path} ist Pfad und Query der Zugriffs-URL, unkodiert.",
       "recordUrlTemplate": "Öffnet einen einzelnen Eintrag aus einer Karte. {placeholders} werden URL-kodiert ersetzt; {record} ist die ID in den Feature-Daten.",
       "areaUrlTemplate": "Öffnet die Einträge innerhalb eines Kartenclusters. {placeholders} werden URL-kodiert ersetzt; {bbox} ist West,Süd,Ost,Nord und {shape} das Gebiet als WKT.",
-      "applies": "Eine Distribution erhält die Schaltfläche, wenn Standard und Art passen; ohne Auswahl passt jeder Wert."
+      "applies": "Eine Distribution erhält die Schaltfläche, wenn Standard, Art und Entität passen; ohne Auswahl oder Eintrag passt jeder Wert.",
+      "entities": "Ein Wert von standard.entity pro Zeile, exakt verglichen, auch in der Groß- und Kleinschreibung, zum Beispiel ParkingStation. Leer passt zu jeder Entität."
     },
     "example": "Beispiel:"
   },

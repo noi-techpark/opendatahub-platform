@@ -88,6 +88,7 @@ export interface ToolDraft {
   areaUrlTemplate: string
   standards: StandardName[]
   natures: Nature[]
+  entities: string
 }
 
 const prefix = 'backoffice.catalog.validation'
@@ -412,19 +413,25 @@ export function toolDraft(tool?: Tool): ToolDraft {
     areaUrlTemplate: tool?.areaUrlTemplate ?? '',
     standards: [...(tool?.appliesTo.standards ?? [])],
     natures: [...(tool?.appliesTo.natures ?? [])],
+    entities: joinLines(tool?.appliesTo.entities),
   }
 }
 
 export function toolInput(draft: ToolDraft): ToolInput {
   const recordUrlTemplate = draft.recordUrlTemplate.trim()
   const areaUrlTemplate = draft.areaUrlTemplate.trim()
+  const entities = lines(draft.entities)
   return {
     ...detailInput(draft.detail),
     icon: draft.icon.trim(),
     urlTemplate: draft.urlTemplate.trim(),
     ...(recordUrlTemplate ? { recordUrlTemplate } : {}),
     ...(areaUrlTemplate ? { areaUrlTemplate } : {}),
-    appliesTo: { standards: draft.standards, natures: draft.natures },
+    appliesTo: {
+      standards: draft.standards,
+      natures: draft.natures,
+      ...(entities.length ? { entities } : {}),
+    },
   }
 }
 
@@ -478,5 +485,7 @@ export function validateTool(draft: ToolDraft, creating: boolean): Errors {
     required: ['{bbox}', '{shape}'],
     placeholders: '{distributionId}, {datasetId}, {bbox}, {shape}',
   })
+  if (lines(draft.entities).some((entity) => entity.length > 128))
+    errors.entities = problem('maxLength', { max: 128 })
   return errors
 }

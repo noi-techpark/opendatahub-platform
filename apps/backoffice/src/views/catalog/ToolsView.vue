@@ -65,6 +65,13 @@ const tools = useTools()
                   <Tag v-if="!tool.appliesTo.natures.length" tone="outline">
                     {{ t(`${area}.anyNature`) }}
                   </Tag>
+                  <Tag v-if="tool.appliesTo.entities?.length" tone="outline">
+                    {{
+                      t(`${area}.entityCount`, {
+                        count: tool.appliesTo.entities.length,
+                      })
+                    }}
+                  </Tag>
                 </span>
               </div>
             </div>

@@ -101,7 +101,7 @@ export interface paths {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -131,7 +131,7 @@ export interface paths {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -161,7 +161,7 @@ export interface paths {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -187,7 +187,7 @@ export interface paths {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -217,7 +217,7 @@ export interface paths {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
                 /**
@@ -428,7 +428,7 @@ export interface paths {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -454,7 +454,7 @@ export interface paths {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -550,7 +550,7 @@ export interface components {
         DatasetId: string;
         /**
          * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`; it is also the geo-api layer key.
-         * @example parking-stations.inventory
+         * @example parking-stations.bolzano.static
          */
         DistributionId: string;
         /**
@@ -982,7 +982,7 @@ export interface components {
         Preview: {
             /**
              * @description MVT URL template with `{z}`, `{x}` and `{y}`; the layer key is the distribution id.
-             * @example http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf
+             * @example http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf
              */
             tiles: string;
             /**
@@ -1172,7 +1172,7 @@ export interface components {
             /**
              * @description Projected; the dataset's own map merging the geometry of its non-retired, non-realtime distributions. The `bbox` stays the queryable extent; this is for drawing.
              * @example {
-             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
+             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
              *       "layers": [
              *         "points"
              *       ],
@@ -1185,7 +1185,7 @@ export interface components {
              * @description Summaries of every distribution of the dataset, retired ones included, ordered by id.
              * @example [
              *       {
-             *         "id": "parking-stations.inventory",
+             *         "id": "parking-stations.bolzano.static",
              *         "datasetId": "parking-stations",
              *         "title": {
              *           "en": "Parking stations, inventory"
@@ -1338,7 +1338,7 @@ export interface components {
             /**
              * @description Projected; the dataset's own map, so a map can list the datasets that have one without reading each. Absent when no distribution has geometry.
              * @example {
-             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
+             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
              *       "layers": [
              *         "points"
              *       ],
@@ -1606,7 +1606,7 @@ export interface components {
         DistributionSummary: {
             /**
              * @description Distribution id.
-             * @example parking-stations.inventory
+             * @example parking-stations.bolzano.static
              */
             id: components["schemas"]["DistributionId"];
             /**
@@ -1814,7 +1814,7 @@ export interface components {
             /**
              * @description Vector tiles of the geometry; absent for realtime distributions.
              * @example {
-             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf",
              *       "layers": [
              *         "stations"
              *       ],
@@ -1841,7 +1841,7 @@ export interface components {
         Distribution: {
             /**
              * @description Distribution id.
-             * @example parking-stations.inventory
+             * @example parking-stations.bolzano.static
              */
             id: components["schemas"]["DistributionId"];
             /**
@@ -1953,7 +1953,7 @@ export interface components {
              * @description Distributions of this page, ordered by id.
              * @example [
              *       {
-             *         "id": "parking-stations.inventory",
+             *         "id": "parking-stations.bolzano.static",
              *         "datasetId": "parking-stations",
              *         "title": {
              *           "en": "Parking stations, inventory"
@@ -2508,7 +2508,7 @@ export interface components {
             /**
              * @description Vector tiles, written only after geo-api loaded the layer; never for realtime.
              * @example {
-             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf",
              *       "layers": [
              *         "stations"
              *       ],
@@ -2535,7 +2535,7 @@ export interface components {
         EnhancementSlice: {
             /**
              * @description The distribution the slice describes.
-             * @example parking-stations.inventory
+             * @example parking-stations.bolzano.static
              */
             distributionId: components["schemas"]["DistributionId"];
             /**
@@ -2662,7 +2662,7 @@ export interface components {
             /**
              * @description Vector tiles.
              * @example {
-             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *       "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf",
              *       "layers": [
              *         "stations"
              *       ],
@@ -2691,7 +2691,7 @@ export interface components {
              * @description Slices ordered by pipeline name; empty before the first analysis.
              * @example [
              *       {
-             *         "distributionId": "parking-stations.inventory",
+             *         "distributionId": "parking-stations.bolzano.static",
              *         "pipeline": "timeseries",
              *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *         "pipelineVersion": "1.4.0+flow.7",
@@ -2751,7 +2751,7 @@ export interface components {
              *           }
              *         ],
              *         "preview": {
-             *           "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+             *           "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf",
              *           "layers": [
              *             "stations"
              *           ],
@@ -2769,7 +2769,7 @@ export interface components {
              * @description Slices ordered by distribution id.
              * @example [
              *       {
-             *         "distributionId": "parking-stations.inventory",
+             *         "distributionId": "parking-stations.bolzano.static",
              *         "pipeline": "timeseries",
              *         "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *         "pipelineVersion": "1.4.0+flow.7",
@@ -2947,7 +2947,7 @@ export interface components {
             /**
              * @description The dataset's own map: one tile source merging the geometry of every non-retired, non-realtime distribution with a preview, built by the projection pipeline. Absent when no distribution has geometry.
              * @example {
-             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
+             *       "tiles": "http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0",
              *       "layers": [
              *         "points"
              *       ],
@@ -3009,7 +3009,7 @@ export interface components {
              */
             type: string;
             /**
-             * @description Measurement period in seconds (`mperiod`).
+             * @description Measurement period in seconds (`mperiod`); 0 for a series recorded per event with no fixed period, such as room bookings.
              * @example 300
              */
             period: number;
@@ -3043,7 +3043,7 @@ export interface components {
              */
             type: string;
             /**
-             * @description Distinct measurement periods in seconds, ascending.
+             * @description Distinct measurement periods in seconds, ascending; 0 for a series recorded per event.
              * @example [
              *       60,
              *       300
@@ -3073,7 +3073,7 @@ export interface components {
         TimeseriesDistribution: {
             /**
              * @description Distribution id.
-             * @example parking-stations.inventory
+             * @example parking-stations.bolzano.static
              */
             id: components["schemas"]["DistributionId"];
             /**
@@ -3099,7 +3099,7 @@ export interface components {
              */
             nature: components["schemas"]["Nature"];
             /**
-             * @description Measurement period in seconds; a distribution measuring at several periods appears once per period.
+             * @description Measurement period in seconds, 0 for a series recorded per event; a distribution measuring at several periods appears once per period.
              * @example 300
              */
             period: number;
@@ -3127,7 +3127,7 @@ export interface components {
              */
             type: string;
             /**
-             * @description Distinct measurement periods in seconds, ascending.
+             * @description Distinct measurement periods in seconds, ascending; 0 for a series recorded per event.
              * @example [
              *       60,
              *       300
@@ -3161,7 +3161,7 @@ export interface components {
              *         "period": 60
              *       },
              *       {
-             *         "id": "parking-stations.inventory",
+             *         "id": "parking-stations.bolzano.static",
              *         "datasetId": "parking-stations",
              *         "title": {
              *           "en": "Parking stations, inventory"
@@ -3249,7 +3249,7 @@ export interface components {
              *         "datasets": 1,
              *         "distributions": [
              *           {
-             *             "id": "parking-stations.inventory",
+             *             "id": "parking-stations.bolzano.static",
              *             "datasetId": "parking-stations",
              *             "title": {
              *               "en": "Parking stations, inventory"
@@ -3483,7 +3483,7 @@ export interface components {
              */
             items: components["schemas"]["DataService"][];
         };
-        /** @description Which distributions get the tool's button: a distribution matches when its standard is in `standards` and its nature in `natures`; an empty list matches any. */
+        /** @description Which distributions get the tool's button: a distribution matches when its standard is in `standards`, its nature in `natures` and its `standard.entity` in `entities`; an empty or absent list matches any. */
         ToolAppliesTo: {
             /**
              * @description Matching standards; empty matches any.
@@ -3500,6 +3500,15 @@ export interface components {
              *     ]
              */
             natures: components["schemas"]["Nature"][];
+            /**
+             * @description Matching entities (`standard.entity`), compared exactly, case included; a distribution without an entity does not match a non-empty list. Empty or absent matches any, and an empty list is stored and returned as absent.
+             * @example [
+             *       "ParkingStation",
+             *       "MeteoStation",
+             *       "EChargingStation"
+             *     ]
+             */
+            entities?: string[];
         };
         /** @description The fields of a connected tool, as written from the backoffice. */
         ToolInput: {
@@ -3735,7 +3744,7 @@ export interface components {
                  *       "type": "https://opendatahub.com/problems/not-found",
                  *       "title": "Not found",
                  *       "status": 404,
-                 *       "detail": "distribution parking-stations.inventory not found"
+                 *       "detail": "distribution parking-stations.bolzano.static not found"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -3767,7 +3776,7 @@ export interface components {
         DatasetIdPath: string;
         /**
          * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-         * @example parking-stations.inventory
+         * @example parking-stations.bolzano.static
          */
         DistributionIdPath: components["schemas"]["DistributionId"];
         /**
@@ -4340,7 +4349,7 @@ export interface operations {
                      * @example {
                      *       "items": [
                      *         {
-                     *           "id": "parking-stations.inventory",
+                     *           "id": "parking-stations.bolzano.static",
                      *           "datasetId": "parking-stations",
                      *           "title": {
                      *             "en": "Parking stations, inventory"
@@ -4385,7 +4394,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -4412,7 +4421,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -4494,7 +4503,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -4521,7 +4530,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -4578,7 +4587,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -4636,7 +4645,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -4684,7 +4693,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -4735,7 +4744,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
                 /**
@@ -4808,7 +4817,7 @@ export interface operations {
                  *         }
                  *       ],
                  *       "preview": {
-                 *         "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+                 *         "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf",
                  *         "layers": [
                  *           "stations"
                  *         ],
@@ -5063,7 +5072,7 @@ export interface operations {
                  *               "period": 60
                  *             },
                  *             {
-                 *               "id": "parking-stations.inventory",
+                 *               "id": "parking-stations.bolzano.static",
                  *               "datasetId": "parking-stations",
                  *               "title": {
                  *                 "en": "Parking stations, inventory"
@@ -5441,7 +5450,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -5459,7 +5468,7 @@ export interface operations {
                      * @example {
                      *       "items": [
                      *         {
-                     *           "distributionId": "parking-stations.inventory",
+                     *           "distributionId": "parking-stations.bolzano.static",
                      *           "pipeline": "timeseries",
                      *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *           "pipelineVersion": "1.4.0+flow.7",
@@ -5519,7 +5528,7 @@ export interface operations {
                      *             }
                      *           ],
                      *           "preview": {
-                     *             "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf",
+                     *             "tiles": "http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf",
                      *             "layers": [
                      *               "stations"
                      *             ],
@@ -5551,7 +5560,7 @@ export interface operations {
             path: {
                 /**
                  * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
-                 * @example parking-stations.inventory
+                 * @example parking-stations.bolzano.static
                  */
                 id: components["parameters"]["DistributionIdPath"];
             };
@@ -5662,7 +5671,7 @@ export interface operations {
                      * @example {
                      *       "items": [
                      *         {
-                     *           "distributionId": "parking-stations.inventory",
+                     *           "distributionId": "parking-stations.bolzano.static",
                      *           "pipeline": "timeseries",
                      *           "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *           "pipelineVersion": "1.4.0+flow.7",

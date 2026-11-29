@@ -233,6 +233,7 @@
     "empty": "Nessuno strumento.",
     "anyStandard": "Qualsiasi standard",
     "anyNature": "Qualsiasi natura",
+    "entityCount": "Entità: {count}",
     "notFound": {
       "title": "Strumento non trovato",
       "body": "Nessuno strumento collegato ha questo id."
@@ -252,7 +253,8 @@
       "recordUrlTemplate": "Modello di URL del record",
       "areaUrlTemplate": "Modello di URL dell'area",
       "standards": "Standard",
-      "natures": "Nature"
+      "natures": "Nature",
+      "entities": "Entità"
     },
     "hints": {
       "texts": "Il titolo è l'etichetta del pulsante, la descrizione il suo suggerimento.",
@@ -260,7 +262,8 @@
       "urlTemplate": "{encoded} sono sostituiti codificati come URL; {path} è il percorso con la query dell'URL di accesso, non codificato.",
       "recordUrlTemplate": "Apre un singolo record da una mappa. {placeholders} sono sostituiti codificati come URL; {record} è l'id nei dati della feature.",
       "areaUrlTemplate": "Apre i record all'interno di un gruppo della mappa. {placeholders} sono sostituiti codificati come URL; {bbox} è ovest,sud,est,nord e {shape} l'area in WKT.",
-      "applies": "Una distribuzione riceve il pulsante quando standard e natura corrispondono; senza alcuna selezione corrisponde qualsiasi valore."
+      "applies": "Una distribuzione riceve il pulsante quando standard, natura ed entità corrispondono; senza alcuna selezione o voce corrisponde qualsiasi valore.",
+      "entities": "Un valore di standard.entity per riga, confrontato esattamente, maiuscole comprese, per esempio ParkingStation. Vuoto corrisponde a qualsiasi entità."
     },
     "example": "Esempio:"
   },

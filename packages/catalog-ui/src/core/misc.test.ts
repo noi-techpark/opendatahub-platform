@@ -228,6 +228,26 @@ describe('tools', () => {
     expect(toolApplies(gtfs, distribution)).toBe(false)
   })
 
+  it('opens only the listed entities, compared exactly', () => {
+    const analytics = {
+      appliesTo: {
+        standards: [],
+        natures: [],
+        entities: ['ParkingStation', 'Trafficstation'],
+      },
+    }
+    const of = (entity?: string) => ({
+      ...distribution,
+      standard: { name: 'opendatahub-timeseries' as const, entity },
+    })
+    expect(toolApplies(analytics, of('ParkingStation'))).toBe(true)
+    expect(toolApplies(analytics, of('Flight'))).toBe(false)
+    expect(toolApplies(analytics, of('TrafficStation'))).toBe(false)
+    expect(toolApplies(analytics, of())).toBe(false)
+    const empty = { appliesTo: { standards: [], natures: [], entities: [] } }
+    expect(toolApplies(empty, of())).toBe(true)
+  })
+
   it('links the tools that apply', () => {
     const tool = {
       id: 't',

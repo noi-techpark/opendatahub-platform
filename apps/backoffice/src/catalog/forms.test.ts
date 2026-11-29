@@ -305,6 +305,27 @@ describe('tool form', () => {
     )
   })
 
+  it('round-trips entities one per line and omits an empty list', () => {
+    const analytics: Tool = {
+      ...tool,
+      appliesTo: {
+        standards: ['opendatahub-timeseries'],
+        natures: [],
+        entities: ['ParkingStation', 'Trafficstation'],
+      },
+    }
+    const draft = toolDraft(analytics)
+    expect(draft.entities).toBe('ParkingStation\nTrafficstation')
+    expect(toolInput(draft).appliesTo).toEqual(analytics.appliesTo)
+    draft.entities = ' \n'
+    expect(toolInput(draft).appliesTo).not.toHaveProperty('entities')
+    draft.entities = 'x'.repeat(129)
+    expect(validateTool(draft, false).entities).toMatchObject({
+      key: 'backoffice.catalog.validation.maxLength',
+      values: { max: 128 },
+    })
+  })
+
   it('accepts a record template with recordId and omits it when empty', () => {
     const draft = toolDraft(tool)
     expect(validateTool(draft, false)).toEqual({})

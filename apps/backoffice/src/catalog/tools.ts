@@ -1,21 +1,9 @@
-import type { Distribution, Tool } from '../api/types.ts'
+import type { Distribution } from '../api/types.ts'
 
 type Target = Pick<
   Distribution,
   'id' | 'datasetId' | 'accessURL' | 'standard' | 'nature'
 >
-
-// ADR 0016: an empty list in appliesTo matches any value.
-export function toolApplies(
-  tool: Tool,
-  distribution: Pick<Distribution, 'standard' | 'nature'>,
-) {
-  const { standards, natures } = tool.appliesTo
-  const standardMatches =
-    !standards.length || standards.includes(distribution.standard.name)
-  const natureMatches = !natures.length || natures.includes(distribution.nature)
-  return standardMatches && natureMatches
-}
 
 export const toolPlaceholders =
   /\{(distributionId|datasetId|accessURL|accessPath)\}/g
@@ -97,10 +85,4 @@ export function areaToolUrl(
   return template.replace(areaPlaceholders, (_, key: string) =>
     encodeURIComponent(encoded[key] ?? ''),
   )
-}
-
-export function toolsFor(tools: Tool[], distribution: Target) {
-  return tools
-    .filter((tool) => toolApplies(tool, distribution))
-    .map((tool) => ({ tool, href: toolUrl(tool.urlTemplate, distribution) }))
 }

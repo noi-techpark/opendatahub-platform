@@ -249,6 +249,15 @@ const areaPlaceholders = '{distributionId}, {datasetId}, {bbox}, {shape}'
         optional
         :options="natureOptions"
       />
+      <TextField
+        v-model="draft.entities"
+        :label="t(`${area}.fields.entities`)"
+        multiline
+        mono
+        optional
+        :error="errors.entities"
+        :hint="t(`${area}.hints.entities`)"
+      />
     </EditorSection>
     <template #side>
       <ConfirmDelete

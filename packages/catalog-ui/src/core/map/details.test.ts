@@ -107,6 +107,9 @@ describe('recordActions', () => {
       tool('realtime-only', {
         appliesTo: { standards: [], natures: ['realtime'] },
       }),
+      tool('stations-only', {
+        appliesTo: { standards: [], natures: [], entities: ['ParkingStation'] },
+      }),
       tool('table-only', { recordUrlTemplate: undefined }),
       tool('blocked'),
       tool('fine', {
@@ -118,7 +121,13 @@ describe('recordActions', () => {
       '1',
       context({
         tools,
-        allow: ['gtfs-only', 'realtime-only', 'table-only', 'fine'],
+        allow: [
+          'gtfs-only',
+          'realtime-only',
+          'stations-only',
+          'table-only',
+          'fine',
+        ],
       }),
     )
     expect(

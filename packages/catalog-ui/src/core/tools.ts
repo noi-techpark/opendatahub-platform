@@ -6,16 +6,21 @@ type Target = Pick<
   'id' | 'datasetId' | 'accessURL' | 'standard' | 'nature'
 >
 
-/** An empty list in `appliesTo` matches any value. */
+/**
+ * An empty or absent list in `appliesTo` matches any value. Entities are compared exactly, so a
+ * distribution without `standard.entity` fails a non-empty `entities` (catalog ADR 0043).
+ */
 export function toolApplies(
   tool: Pick<Tool, 'appliesTo'>,
   distribution: Pick<Distribution, 'standard' | 'nature'>,
 ) {
-  const { standards, natures } = tool.appliesTo
-  const standardMatches =
-    !standards.length || standards.includes(distribution.standard.name)
+  const { standards, natures, entities = [] } = tool.appliesTo
+  const { name, entity } = distribution.standard
+  const standardMatches = !standards.length || standards.includes(name)
   const natureMatches = !natures.length || natures.includes(distribution.nature)
-  return standardMatches && natureMatches
+  const entityMatches =
+    !entities.length || (entity !== undefined && entities.includes(entity))
+  return standardMatches && natureMatches && entityMatches
 }
 
 const placeholders = /\{(distributionId|datasetId|accessURL|accessPath)\}/g
