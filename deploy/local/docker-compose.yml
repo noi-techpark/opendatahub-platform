@@ -266,6 +266,7 @@ services:
         VITE_APP_CATALOG_API_URL: http://catalog.localhost:8800/v1
         VITE_APP_CATALOG_TOOL_ID: databrowser
         VITE_APP_CONSOLE_URL: http://console.localhost:8800
+        VITE_APP_DISCOVERY_URL: http://discovery.localhost:8800
         VITE_APP_DATA_API_AUTH: 'false'
         VITE_APP_KEYCLOAK_URL: http://auth.localhost:8800/auth
         VITE_APP_KEYCLOAK_REALM: noi
