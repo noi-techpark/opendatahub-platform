@@ -13,7 +13,7 @@ and the identity providers' URLs name it.
 | --------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                                      |
 | `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                              |
-| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`              |
+| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`; without it: `/tiles/` (geo-api), `/transit-graph/` (never `/transit-graph/ingest`), `/opendatahub-served/` and signed GET and HEAD of `/catalog-internal/{scratch,snapshots}/` (MinIO) |
 | `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                                |
 | `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                                      |
 | `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                                         |
