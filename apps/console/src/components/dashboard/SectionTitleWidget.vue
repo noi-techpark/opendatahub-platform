@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { SectionHeading, TextBlock } from '@odh/design-system'
-import type { Options } from '@odh/widgets/core'
+import { SectionHeading, TextBlock } from 'opendatahub-vue-design'
+import type { Options } from '@opendatahub/widgets/core'
 import { computed } from 'vue'
 
 const props = defineProps<{ options: Options }>()

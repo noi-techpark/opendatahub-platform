@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SiteFooter, type FooterGroup } from '@odh/design-system'
+import { SiteFooter, type FooterGroup } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { mailtoHref } from '@opendatahub/ui-shell'
 import { computed } from 'vue'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, Modal, Panel } from '@odh/design-system'
+import { Button, Modal, Panel } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { ref } from 'vue'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Textarea, TextInput } from '@odh/design-system'
+import { Textarea, TextInput } from 'opendatahub-vue-design'
 import { ref, watch } from 'vue'
 import FieldShell from './FieldShell.vue'
 import type { MappedProblem } from './problems.ts'

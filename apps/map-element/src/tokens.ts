@@ -1,4 +1,4 @@
-import tokens from '@odh/design-system/tokens.css?raw'
+import tokens from 'opendatahub-vue-design/tokens.css?raw'
 
 /** Every custom property of the design system's `tokens.css` with its value. */
 export function tokenDefaults(css: string = tokens): Array<[string, string]> {

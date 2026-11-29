@@ -5,7 +5,7 @@ import {
   oneOf,
   text,
   type UrlStateOf,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 import {
   bindingScopes,
   type BindingsFilter,

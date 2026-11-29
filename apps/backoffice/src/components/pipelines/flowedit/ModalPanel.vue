@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@odh/design-system'
+import { Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 

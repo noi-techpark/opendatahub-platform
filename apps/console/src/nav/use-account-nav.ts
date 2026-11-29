@@ -1,4 +1,4 @@
-import type { AccountNavGroup, AccountNavItem } from '@odh/design-system'
+import type { AccountNavGroup, AccountNavItem } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useApps } from '@opendatahub/identity/vue'
 import { computed } from 'vue'

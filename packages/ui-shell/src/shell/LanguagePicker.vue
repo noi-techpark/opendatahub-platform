@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LanguagePicker as LanguageSelect } from '@odh/design-system'
+import { LanguagePicker as LanguageSelect } from 'opendatahub-vue-design'
 import { isLocale, languageNames } from '@opendatahub/i18n'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

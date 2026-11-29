@@ -1,4 +1,4 @@
-import { isQueryOnlyChange, urlQuery } from '@odh/design-system/url-state'
+import { isQueryOnlyChange, urlQuery } from 'opendatahub-vue-design/url-state'
 import { NotFoundPage } from '@opendatahub/ui-shell'
 import { createRouter, createWebHistory } from 'vue-router'
 import CallbackView from '../views/CallbackView.vue'

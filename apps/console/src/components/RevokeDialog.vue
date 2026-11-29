@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, Modal } from '@odh/design-system'
+import { Alert, Button, Modal } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 
 defineProps<{

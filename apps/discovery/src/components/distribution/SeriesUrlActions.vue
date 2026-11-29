@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, Copy, ExternalLink } from '@lucide/vue'
-import { IconButton, focusRing, touchTarget } from '@odh/design-system'
+import { IconButton, focusRing, touchTarget } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 

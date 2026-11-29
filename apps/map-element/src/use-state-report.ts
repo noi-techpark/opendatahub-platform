@@ -1,4 +1,4 @@
-import type { MapStateEvent } from '@odh/design-system/map'
+import type { MapStateEvent } from 'opendatahub-vue-design/map'
 import { watch } from 'vue'
 import type { Ref } from 'vue'
 

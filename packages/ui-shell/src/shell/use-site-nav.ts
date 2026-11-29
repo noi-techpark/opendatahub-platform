@@ -1,4 +1,4 @@
-import type { NavItem } from '@odh/design-system'
+import type { NavItem } from 'opendatahub-vue-design'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'

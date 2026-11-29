@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Toggle } from '@odh/design-system'
+import { Toggle } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { LogEntry, LogLevel } from '../../composables/engine-types.ts'

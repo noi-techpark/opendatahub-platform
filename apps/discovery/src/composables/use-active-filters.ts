@@ -1,4 +1,4 @@
-import type { ActiveFilter } from '@odh/design-system'
+import type { ActiveFilter } from 'opendatahub-vue-design'
 import { facetKeys, shapeBounds, type FacetKey } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

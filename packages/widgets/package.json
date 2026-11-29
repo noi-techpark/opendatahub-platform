@@ -1,0 +1,31 @@
+{
+  "name": "@opendatahub/widgets",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "The dashboard's widgets as custom elements, one self-contained ES module each, with their option schemas, the options and URL helpers under ./core and the curated catalogue the console reads. A leaf: it imports no other workspace package.",
+  "license": "AGPL-3.0-or-later",
+  "sideEffects": true,
+  "exports": {
+    "./core": "./src/core.ts",
+    "./catalogue.json": "./catalogue.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "catalogue": "node scripts/build.mjs && node scripts/catalogue.mjs",
+    "catalogue:check": "node scripts/catalogue.mjs --check",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

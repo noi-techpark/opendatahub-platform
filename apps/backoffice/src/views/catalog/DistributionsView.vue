@@ -7,8 +7,8 @@ import {
   Tag,
   TextInput,
   type DataTableColumn,
-} from '@odh/design-system'
-import { useUrlState } from '@odh/design-system/url-state/vue'
+} from 'opendatahub-vue-design'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'

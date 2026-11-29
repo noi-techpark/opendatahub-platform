@@ -16,7 +16,7 @@ import {
   type FactItem,
   type MetadataSection,
   type TabNavItem,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   accessOf,
   accessRequestFor,

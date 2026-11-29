@@ -1,5 +1,5 @@
-import type { Options } from '@odh/widgets/core'
-import { resolveLanguage } from '@odh/widgets/core'
+import type { Options } from '@opendatahub/widgets/core'
+import { resolveLanguage } from '@opendatahub/widgets/core'
 import { useLocale } from '@opendatahub/i18n/vue'
 import { useAccess } from '@opendatahub/identity/vue'
 import { computed } from 'vue'

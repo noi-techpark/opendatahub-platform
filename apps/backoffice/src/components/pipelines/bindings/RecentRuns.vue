@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DataTable, type DataTableColumn } from '@odh/design-system'
+import { DataTable, type DataTableColumn } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'

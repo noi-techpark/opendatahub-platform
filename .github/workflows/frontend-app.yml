@@ -18,7 +18,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DESIGN_REPOSITORY: noi-techpark/opendatahub-design
   TAG: ${{ github.sha }}
   APP: ${{ inputs.app }}
   IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ inputs.app }}
@@ -45,17 +44,6 @@ jobs:
             echo "No image $IMAGE:$TAG: fast-forward prod to a commit of main whose image was built." >&2
             exit 1
           }
-      - uses: actions/checkout@v4
-        if: github.ref == 'refs/heads/main'
-        with:
-          repository: ${{ env.DESIGN_REPOSITORY }}
-          path: opendatahub-design
-      - name: Build the design system next to the repository
-        if: github.ref == 'refs/heads/main'
-        run: |
-          mv opendatahub-design ../opendatahub-design
-          npm ci --prefix ../opendatahub-design
-          npm run build --prefix ../opendatahub-design -w packages/ui
       - uses: docker/setup-buildx-action@v3
         if: github.ref == 'refs/heads/main'
       - uses: docker/build-push-action@v6
@@ -64,7 +52,6 @@ jobs:
           context: .
           file: deploy/app.Dockerfile
           build-args: APP=${{ env.APP }}
-          build-contexts: design=../opendatahub-design
           push: true
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
 

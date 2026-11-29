@@ -7,7 +7,7 @@ import {
   StatusIndicator,
   Tag,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'

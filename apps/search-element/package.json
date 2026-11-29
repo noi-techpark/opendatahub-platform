@@ -17,10 +17,10 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/catalog-ui": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
+    "opendatahub-vue-design": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {

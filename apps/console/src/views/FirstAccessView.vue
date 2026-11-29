@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Database, KeyRound, Languages } from '@lucide/vue'
-import { ActionList, Button, Modal } from '@odh/design-system'
+import { ActionList, Button, Modal } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'

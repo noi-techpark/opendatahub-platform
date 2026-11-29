@@ -1,4 +1,4 @@
-import { defineUrlSchema, flag, text } from '@odh/design-system/url-state'
+import { defineUrlSchema, flag, text } from 'opendatahub-vue-design/url-state'
 
 // URL schema of /catalog/pipelines/flows
 export const flowsUrl = defineUrlSchema({

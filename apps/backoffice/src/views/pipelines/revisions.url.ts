@@ -4,7 +4,7 @@ import {
   oneOf,
   selection,
   type UrlStateOf,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 
 // URL schema of /catalog/pipelines/flows/:flow and /catalog/pipelines/scripts/:script
 export const revisionsUrl = defineUrlSchema({

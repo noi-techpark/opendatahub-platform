@@ -1,4 +1,4 @@
-import { layerIds, mapView, selection } from '@odh/design-system/url-state'
+import { layerIds, mapView, selection } from 'opendatahub-vue-design/url-state'
 
 /**
  * The map's parameters in the address of every app of the platform (`docs/url-state.md` of the design

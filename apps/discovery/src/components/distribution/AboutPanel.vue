@@ -6,7 +6,7 @@ import {
   Tag,
   focusRing,
   type FactItem,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   factListLimit,
   factRows,

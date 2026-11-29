@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Time series chart",
+  "description": "A line chart of one measurement type for up to four stations over a period, from the Open Data Hub timeseries API.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "default": "",
+      "maxLength": 80
+    },
+    "stationType": {
+      "type": "string",
+      "title": "Station type",
+      "enum": [
+        "ParkingStation",
+        "EChargingStation",
+        "MeteoStation",
+        "TrafficSensor"
+      ],
+      "x-enum-labels": ["Parking", "E-charging", "Weather", "Traffic"],
+      "default": "ParkingStation"
+    },
+    "stations": {
+      "type": "array",
+      "title": "Stations",
+      "description": "Station codes, up to four.",
+      "maxItems": 4,
+      "default": [],
+      "items": { "type": "string", "maxLength": 80 },
+      "x-control": "stations"
+    },
+    "dataType": {
+      "type": "string",
+      "title": "Measurement",
+      "enum": [
+        "free",
+        "occupied",
+        "number-available",
+        "air-temperature",
+        "vehicle-count"
+      ],
+      "x-enum-labels": [
+        "Free places",
+        "Occupied places",
+        "Available charging points",
+        "Air temperature",
+        "Vehicle count"
+      ],
+      "default": "free"
+    },
+    "period": {
+      "type": "string",
+      "title": "Period",
+      "description": "The timeseries API allows at most five days to anonymous callers.",
+      "enum": ["24h", "3d", "5d"],
+      "x-enum-labels": ["Last 24 hours", "Last 3 days", "Last 5 days"],
+      "default": "3d"
+    },
+    "aggregation": {
+      "type": "string",
+      "title": "Group values by",
+      "description": "Raw values, one about every five minutes, are only shown for the last 24 hours.",
+      "enum": ["none", "hour", "day", "week"],
+      "x-enum-labels": ["No grouping", "Hour", "Day", "Week"],
+      "default": "hour"
+    },
+    "statistic": {
+      "type": "string",
+      "title": "Value per group",
+      "enum": ["mean", "min", "max", "sum"],
+      "x-enum-labels": ["Average", "Minimum", "Maximum", "Sum"],
+      "default": "mean"
+    },
+    "apiBase": {
+      "type": "string",
+      "title": "Timeseries API",
+      "default": "https://mobility.api.opendatahub.com",
+      "maxLength": 200,
+      "x-hidden": true
+    }
+  }
+}

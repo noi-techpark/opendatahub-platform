@@ -6,7 +6,7 @@ import {
   Panel,
   StatusIndicator,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import {

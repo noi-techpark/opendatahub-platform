@@ -1,4 +1,4 @@
-import type { MapLayerSpec } from '@odh/design-system/map'
+import type { MapLayerSpec } from 'opendatahub-vue-design/map'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { appPlugins, fakeCatalog } from '../../../test/support.ts'

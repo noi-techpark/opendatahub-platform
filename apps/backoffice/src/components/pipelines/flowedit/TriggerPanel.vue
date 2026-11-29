@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import type { Binding, FlowTarget } from '../../../composables/engine-types.ts'
 import { useBindings } from '../../../composables/use-engine.ts'
-import { Alert, Button, Tag } from '@odh/design-system'
+import { Alert, Button, Tag } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import QueryState from '../../QueryState.vue'
 import BindingEditor from '../bindings/BindingEditor.vue'

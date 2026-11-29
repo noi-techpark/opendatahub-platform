@@ -2,7 +2,7 @@ import { useLocale } from '@opendatahub/i18n/vue'
 import { ref } from 'vue'
 import { loadMapDatasets } from '../dashboard/datasets.ts'
 import { createStationFinder } from '../dashboard/stations.ts'
-import { schemas } from '@odh/widgets/core'
+import { schemas } from '@opendatahub/widgets/core'
 
 /**
  * Names for the codes and ids a pin carries, so the person checks "Laurin" and "Museums" rather

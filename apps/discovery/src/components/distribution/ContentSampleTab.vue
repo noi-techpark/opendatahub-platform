@@ -7,7 +7,7 @@ import {
   CopyButton,
   SmartLink,
   focusRing,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { FeedError, useContentSample } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

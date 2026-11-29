@@ -5,8 +5,8 @@ import {
   pinKinds,
 } from '@opendatahub/pin'
 import type { PinTool } from '@opendatahub/pin'
-import { tableUrl } from '@odh/widgets/core'
-import type { Options } from '@odh/widgets/core'
+import { tableUrl } from '@opendatahub/widgets/core'
+import type { Options } from '@opendatahub/widgets/core'
 import { manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { strings, tableFilters, tableOfUrl } from './table.ts'

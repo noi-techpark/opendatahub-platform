@@ -4,7 +4,7 @@ import {
   SmartLink,
   focusRing,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   labelIn,
   langOf,

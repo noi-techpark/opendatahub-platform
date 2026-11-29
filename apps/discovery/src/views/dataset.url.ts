@@ -5,7 +5,7 @@ import {
   oneOf,
   text,
   type Codec,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 import {
   healthValues,
   lifecycleValues,

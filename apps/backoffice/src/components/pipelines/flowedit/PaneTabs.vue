@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { focusRing } from '@odh/design-system'
+import { focusRing } from 'opendatahub-vue-design'
 import { nextTab } from '../engine.ts'
 
 const props = defineProps<{

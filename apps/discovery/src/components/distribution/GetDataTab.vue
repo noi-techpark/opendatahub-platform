@@ -9,7 +9,7 @@ import {
   Tag,
   focusRing,
   type CodeTab,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   accessRequestFor,
   getDataPlan,

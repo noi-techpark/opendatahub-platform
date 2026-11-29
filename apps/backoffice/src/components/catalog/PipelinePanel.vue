@@ -5,7 +5,7 @@ import {
   StatusIndicator,
   type DataTableColumn,
   DataTable,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'

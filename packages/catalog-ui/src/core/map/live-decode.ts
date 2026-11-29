@@ -1,4 +1,4 @@
-import type { MapFeatureInput } from '@odh/design-system/map'
+import type { MapFeatureInput } from 'opendatahub-vue-design/map'
 import { FeedError } from '../feed.ts'
 
 type Scalar = string | number | boolean

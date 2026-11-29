@@ -1,4 +1,4 @@
-import type { TagTone } from '@odh/design-system'
+import type { TagTone } from 'opendatahub-vue-design'
 import type {
   FlowRun,
   FlowRunStatus,

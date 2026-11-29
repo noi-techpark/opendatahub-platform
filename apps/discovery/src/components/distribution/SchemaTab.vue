@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
-import { useUrlState } from '@odh/design-system/url-state/vue'
-import { HelpPopover, SchemaTable, TextInput } from '@odh/design-system'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
+import { HelpPopover, SchemaTable, TextInput } from 'opendatahub-vue-design'
 import {
   filterRows,
   schemaRows,

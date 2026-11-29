@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Link",
+  "description": "A title, an optional description and one button that opens an address: a page, a table in a tool, a document or a mail.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "default": "",
+      "maxLength": 60
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Optional. A sentence or two above the button.",
+      "default": "",
+      "maxLength": 240,
+      "x-control": "textarea"
+    },
+    "label": {
+      "type": "string",
+      "title": "Button label",
+      "default": "",
+      "maxLength": 40
+    },
+    "url": {
+      "type": "string",
+      "title": "Address",
+      "description": "Where the button leads: a web address starting with https://, or a mail address starting with mailto:.",
+      "default": "",
+      "maxLength": 2048
+    }
+  }
+}

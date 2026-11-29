@@ -6,7 +6,7 @@ import {
   FilterGroup,
   Select,
   TextInput,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useLabels } from '../../composables/use-labels.ts'

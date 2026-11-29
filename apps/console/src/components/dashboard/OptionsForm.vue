@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Options, WidgetSchema } from '@odh/widgets/core'
+import type { Options, WidgetSchema } from '@opendatahub/widgets/core'
 import { computed } from 'vue'
 import OptionField from './OptionField.vue'
 

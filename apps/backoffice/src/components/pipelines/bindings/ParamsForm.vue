@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Checkbox, Select, Tag, Textarea, TextInput } from '@odh/design-system'
+import {
+  Checkbox,
+  Select,
+  Tag,
+  Textarea,
+  TextInput,
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useId } from 'vue'
 import {

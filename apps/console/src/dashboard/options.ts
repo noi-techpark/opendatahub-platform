@@ -1,5 +1,5 @@
-import type { OptionSchema, Options } from '@odh/widgets/core'
-import { normalizeOptions } from '@odh/widgets/core'
+import type { OptionSchema, Options } from '@opendatahub/widgets/core'
+import { normalizeOptions } from '@opendatahub/widgets/core'
 import type { WidgetManifest } from './types.ts'
 
 /** Removes the options only an embedder may set, at every depth; a link or a document must never reach an address or a style URL. */

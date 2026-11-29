@@ -5,7 +5,7 @@ import {
   ReorderList,
   SegmentedControl,
   WidgetFrame,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { GridItem, GridLayout } from 'grid-layout-plus'
 import '../../assets/grid-layout.css'

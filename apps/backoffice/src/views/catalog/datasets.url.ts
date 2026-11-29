@@ -1,4 +1,4 @@
-import { defineUrlSchema, text } from '@odh/design-system/url-state'
+import { defineUrlSchema, text } from 'opendatahub-vue-design/url-state'
 import { pagingFields } from '../paging.url.ts'
 
 // URL schema of /catalog/datasets

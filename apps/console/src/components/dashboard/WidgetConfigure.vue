@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button, InlineNotice } from '@odh/design-system'
-import type { Options } from '@odh/widgets/core'
+import { Button, InlineNotice } from 'opendatahub-vue-design'
+import type { Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { hasOptions, manifestById } from '../../dashboard/manifests.ts'

@@ -1,8 +1,7 @@
 name: Map element
 
-# The map webcomponent, built next to the design system and pushed to the webcomponent store as a
-# hidden widget, as webcomp-digiway is: the test store from main, the production store from a tag
-# `map-element-v<version>`. The console is pointed at the pushed file by two values of its chart.
+# The map webcomponent, pushed to the webcomponent store as a hidden widget, as webcomp-digiway is:
+# the test store from main, the production store from a tag `map-element-v<version>`. The console is pointed at the pushed file by two values of its chart.
 on:
   push:
     branches: [main]
@@ -12,6 +11,7 @@ on:
       - packages/catalog-ui/**
       - packages/i18n/**
       - packages/api/**
+      - packages/widgets/**
       - .github/workflows/map-element.yml
   pull_request:
     paths:
@@ -19,13 +19,11 @@ on:
       - packages/catalog-ui/**
       - packages/i18n/**
       - packages/api/**
+      - packages/widgets/**
       - .github/workflows/map-element.yml
 
 env:
   NODE_VERSION: 22.x
-  DESIGN_REPOSITORY: noi-techpark/opendatahub-design
-  # The design system the element is built with, by commit: a pushed version must be reproducible.
-  DESIGN_REF: 8dafe5d43da679b29dcaab17a608a41febea9b9f
 
 jobs:
   test:
@@ -36,16 +34,6 @@ jobs:
         uses: fsfe/reuse-action@v5
         with:
           args: --root apps/map-element lint
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ env.DESIGN_REPOSITORY }}
-          ref: ${{ env.DESIGN_REF }}
-          path: opendatahub-design
-      - name: Build the design system next to the repository
-        run: |
-          mv opendatahub-design ../opendatahub-design
-          npm ci --prefix ../opendatahub-design
-          npm run build --prefix ../opendatahub-design -w packages/ui
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}

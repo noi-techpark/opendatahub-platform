@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Select } from '@odh/design-system'
+import { Alert, Select } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Panel, Tabs, Tag } from '@odh/design-system'
+import { Panel, Tabs, Tag } from 'opendatahub-vue-design'
 import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'

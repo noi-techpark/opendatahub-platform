@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string">
-import { Checkbox, FormField } from '@odh/design-system'
+import { Checkbox, FormField } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { errorMessage } from '../../catalog/form-error.ts'

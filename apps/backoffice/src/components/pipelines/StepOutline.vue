@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, Tag } from '@odh/design-system'
+import { Button, Tag } from 'opendatahub-vue-design'
 import { ExternalLink } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

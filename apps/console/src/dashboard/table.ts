@@ -1,4 +1,4 @@
-import type { TableFilter } from '@odh/widgets/core'
+import type { TableFilter } from '@opendatahub/widgets/core'
 
 /** What a Databrowser table address says: the table, and the view of it that is filtered, sorted and limited to some columns. Null for any other address. */
 export function tableOfUrl(address: string) {

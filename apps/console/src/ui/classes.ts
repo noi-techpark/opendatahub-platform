@@ -1,4 +1,4 @@
-import { focusRing } from '@odh/design-system'
+import { focusRing } from 'opendatahub-vue-design'
 
 export const linkClass = `font-bold underline-offset-2 hover:underline ${focusRing}`
 export const underlinedLinkClass = `underline underline-offset-2 hover:text-ink-muted ${focusRing}`

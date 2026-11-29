@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { InlineNotice } from '@odh/design-system'
-import { MapLayerRail, type MapLayerSpec } from '@odh/design-system/map'
+import { InlineNotice } from 'opendatahub-vue-design'
+import { MapLayerRail, type MapLayerSpec } from 'opendatahub-vue-design/map'
 import {
   previewCandidates,
   previewLayers,

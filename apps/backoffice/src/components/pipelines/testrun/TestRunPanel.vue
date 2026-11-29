@@ -7,7 +7,7 @@ import {
   Checkbox,
   FormField,
   Select,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, reactive, ref, watch } from 'vue'

@@ -4,7 +4,7 @@ import {
   selection,
   text,
   type UrlStateOf,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 import { TRIGGER_ID } from '../../components/pipelines/canvas/model.ts'
 
 // The panels of the flow editor that show what a link can name. The settings form and the test

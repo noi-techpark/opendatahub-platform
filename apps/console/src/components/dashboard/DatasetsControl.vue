@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Checkbox, FormField } from '@odh/design-system'
+import { Checkbox, FormField } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onMounted, ref } from 'vue'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'

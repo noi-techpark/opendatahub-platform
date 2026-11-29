@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { schemas } from '@odh/widgets/core'
-import { Button, FormField, TextInput } from '@odh/design-system'
+import { schemas } from '@opendatahub/widgets/core'
+import { Button, FormField, TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { createStationFinder } from '../../dashboard/stations.ts'
-import type { Station } from '@odh/widgets/core'
+import type { Station } from '@opendatahub/widgets/core'
 
 const props = defineProps<{
   label: string

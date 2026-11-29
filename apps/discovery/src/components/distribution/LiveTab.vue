@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RefreshCw } from '@lucide/vue'
-import { Alert, Button, CodePanel } from '@odh/design-system'
+import { Alert, Button, CodePanel } from 'opendatahub-vue-design'
 import { elapsed, type LiveFeed } from '@opendatahub/catalog-ui'
 import { FeedError, useLiveFeed } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'

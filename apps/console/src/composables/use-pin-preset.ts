@@ -1,4 +1,4 @@
-import type { Options } from '@odh/widgets/core'
+import type { Options } from '@opendatahub/widgets/core'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { MAX_PAYLOAD_CHARS, pinKinds } from '@opendatahub/pin'

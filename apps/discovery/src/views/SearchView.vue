@@ -7,7 +7,7 @@ import {
   SearchBar,
   containerPadding,
   type SelectOption,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { effectiveSort, type SearchSort } from '@opendatahub/catalog-ui'
 import {
   pageSize,

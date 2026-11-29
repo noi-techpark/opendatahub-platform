@@ -1,4 +1,4 @@
-import { tableUrl } from '@odh/widgets/core'
+import { tableUrl } from '@opendatahub/widgets/core'
 import { flow, refreshDerived, withCells } from './layout.ts'
 import { hintsOf, manifestById, sizeFor } from './manifests.ts'
 import { storedOptions } from './options.ts'

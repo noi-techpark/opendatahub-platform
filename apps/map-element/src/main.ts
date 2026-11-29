@@ -1,4 +1,4 @@
-import { configureMap } from '@odh/design-system/map'
+import { configureMap } from 'opendatahub-vue-design/map'
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
 import { defineCustomElement } from 'vue'
 import styles from './element.css?inline'

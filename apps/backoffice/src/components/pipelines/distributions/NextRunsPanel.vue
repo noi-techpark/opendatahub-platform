@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Panel, StatusIndicator } from '@odh/design-system'
+import { Panel, StatusIndicator } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useBindings, useFlows } from '../../../composables/use-engine.ts'

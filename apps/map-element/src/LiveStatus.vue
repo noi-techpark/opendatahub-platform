@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@odh/design-system'
+import { Button } from 'opendatahub-vue-design'
 import { computed } from 'vue'
 import { fill } from './text.ts'
 import type { MapText } from './text.ts'

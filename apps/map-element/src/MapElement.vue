@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { focusRing } from '@odh/design-system'
-import { MapView } from '@odh/design-system/map'
+import { focusRing } from 'opendatahub-vue-design'
+import { MapView } from 'opendatahub-vue-design/map'
 import { computed, ref, useHost } from 'vue'
 import ClusterDetail from './ClusterDetail.vue'
 import LayerRail from './LayerRail.vue'

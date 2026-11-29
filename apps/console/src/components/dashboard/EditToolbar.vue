@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, StickyToolbar } from '@odh/design-system'
+import { Button, StickyToolbar } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { Breakpoint } from '../../dashboard/types.ts'

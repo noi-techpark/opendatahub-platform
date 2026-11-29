@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, SaveFailedNotice, container } from '@odh/design-system'
+import { Alert, SaveFailedNotice, container } from 'opendatahub-vue-design'
 import { useSessionState } from '@opendatahub/auth/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 

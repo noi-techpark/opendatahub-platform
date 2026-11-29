@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EmptyState } from '@odh/design-system'
+import { EmptyState } from 'opendatahub-vue-design'
 import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed, useId } from 'vue'
 import { RouterLink } from 'vue-router'

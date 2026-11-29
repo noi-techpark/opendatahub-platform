@@ -1,4 +1,4 @@
-import type { MapFeatureInput, MapLayerSpec } from '@odh/design-system/map'
+import type { MapFeatureInput, MapLayerSpec } from 'opendatahub-vue-design/map'
 import { createLivePoller, liveFeatureStyle } from '@opendatahub/catalog-ui'
 import type { LiveFeedSpec, LiveStatus } from '@opendatahub/catalog-ui'
 import {

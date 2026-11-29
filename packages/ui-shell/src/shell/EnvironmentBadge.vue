@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EnvironmentTag } from '@odh/design-system'
+import { EnvironmentTag } from 'opendatahub-vue-design'
 import type { Badge } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

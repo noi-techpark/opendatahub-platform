@@ -7,7 +7,7 @@ import {
   SearchBar,
   SmartLink,
   Tag,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { mailtoHref } from '@opendatahub/ui-shell'
 import { computed, ref, shallowRef } from 'vue'

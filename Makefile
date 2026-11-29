@@ -1,14 +1,8 @@
 COMPOSE := docker compose -f deploy/local/docker-compose.yml
 
-.PHONY: up down reset logs check theme e2e design-dist map-element search-element
+.PHONY: up down reset logs check theme e2e map-element search-element
 
-DESIGN_SRC ?= ../opendatahub-design
-
-design-dist:
-	@test -f $(DESIGN_SRC)/packages/ui/dist/index.js || { echo "Build the design system first: npm run build -w packages/ui in $(DESIGN_SRC)"; exit 1; }
-	@test -f $(DESIGN_SRC)/packages/widgets/dist/odh-timeseries-chart.js || { echo "Build the dashboard widgets first: npm run build -w packages/widgets in $(DESIGN_SRC)"; exit 1; }
-
-up: design-dist
+up:
 	$(COMPOSE) up -d --build --wait
 	deploy/local/databrowser/ensure-client.sh
 	$(MAKE) map-element

@@ -3,7 +3,7 @@ import {
   DataTable,
   StatusIndicator,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { Probe } from '../../api/types.ts'

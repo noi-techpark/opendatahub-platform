@@ -1,5 +1,5 @@
 import type { MessageKey } from '@opendatahub/i18n'
-import type { StatusTone } from '@odh/design-system'
+import type { StatusTone } from 'opendatahub-vue-design'
 import { ApiError } from '../../api/result.ts'
 import { errorText } from '../../api/error-text.ts'
 import { config } from '../../session.ts'

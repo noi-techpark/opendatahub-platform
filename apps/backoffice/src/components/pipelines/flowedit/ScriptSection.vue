@@ -9,7 +9,7 @@ import {
   useScriptRevisionSource,
 } from '../../../composables/use-engine.ts'
 import { useScriptEditor } from '../../../composables/use-script-editor.ts'
-import { Alert, Button, Modal, Tag } from '@odh/design-system'
+import { Alert, Button, Modal, Tag } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import TextField from '../../form/TextField.vue'
 import ConfirmDialog from '../bindings/ConfirmDialog.vue'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, EmptyState, Panel, Tag } from '@odh/design-system'
+import { Button, EmptyState, Panel, Tag } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { RouterLink } from 'vue-router'
 import { natureKeys, natureTones, standardKeys } from '../../catalog/labels.ts'

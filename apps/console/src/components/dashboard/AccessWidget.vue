@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SmartLink } from '@odh/design-system'
+import { SmartLink } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useOverview } from '../../composables/use-overview.ts'

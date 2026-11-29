@@ -3,7 +3,7 @@ import {
   Button,
   ErrorPage as ErrorLayout,
   PageHeader,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 
 defineProps<{

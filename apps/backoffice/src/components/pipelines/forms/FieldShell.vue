@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FormField } from '@odh/design-system'
+import { FormField } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { MappedProblem } from './problems.ts'

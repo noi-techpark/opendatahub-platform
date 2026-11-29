@@ -3,7 +3,7 @@ import {
   int,
   oneOf,
   selection,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 
 // URL schema of /catalog/pipelines/runs/:runId
 export const runDetailUrl = defineUrlSchema({

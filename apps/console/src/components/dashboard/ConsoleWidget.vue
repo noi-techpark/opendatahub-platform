@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Options } from '@odh/widgets/core'
+import type { Options } from '@opendatahub/widgets/core'
 import AccessWidget from './AccessWidget.vue'
 import LinkWidget from './LinkWidget.vue'
 import SectionTitleWidget from './SectionTitleWidget.vue'

@@ -4,7 +4,7 @@ import {
   SiteShell,
   type AccountNavGroup,
   type NavItem,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useSession } from '@opendatahub/auth/vue'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'

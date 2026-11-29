@@ -2,7 +2,7 @@ import { builtinModules } from 'node:module'
 
 /**
  * Which workspace packages each package may import. The direction is
- * config <- api <- auth <- identity <- ui-shell <- apps, with i18n a leaf.
+ * config <- api <- auth <- identity <- ui-shell <- apps, with i18n, pin and widgets leaves.
  */
 export const allowedImports = {
   config: [],
@@ -12,6 +12,7 @@ export const allowedImports = {
   i18n: [],
   'catalog-ui': ['config', 'api', 'i18n'],
   pin: [],
+  widgets: [],
   'ui-shell': ['config', 'api', 'auth', 'identity', 'i18n'],
 }
 

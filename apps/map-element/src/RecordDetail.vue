@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Tag } from '@odh/design-system'
-import type { MapLayerFeature, MapLayerSpec } from '@odh/design-system/map'
+import { Tag } from 'opendatahub-vue-design'
+import type { MapLayerFeature, MapLayerSpec } from 'opendatahub-vue-design/map'
 import { featureRows } from '@opendatahub/catalog-ui'
 import type { DetailAction } from '@opendatahub/catalog-ui'
 import { computed, useId } from 'vue'

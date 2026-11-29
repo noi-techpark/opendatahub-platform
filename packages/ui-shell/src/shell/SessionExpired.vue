@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SessionExpired as ExpiredDialog } from '@odh/design-system'
+import { SessionExpired as ExpiredDialog } from 'opendatahub-vue-design'
 import { useSessionExpired } from '@opendatahub/auth/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

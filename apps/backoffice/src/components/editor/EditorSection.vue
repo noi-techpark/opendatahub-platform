@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FormSection } from '@odh/design-system'
+import { FormSection } from 'opendatahub-vue-design'
 
 defineProps<{ id: string; title: string; description?: string }>()
 </script>

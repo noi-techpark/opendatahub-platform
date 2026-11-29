@@ -1,5 +1,5 @@
-import { urlQuery } from '@odh/design-system/url-state'
-import { useUrlState } from '@odh/design-system/url-state/vue'
+import { urlQuery } from 'opendatahub-vue-design/url-state'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'

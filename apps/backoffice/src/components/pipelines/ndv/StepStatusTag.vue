@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Tag, type TagTone } from '@odh/design-system'
+import { Tag, type TagTone } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { StepStatus } from '../../../composables/engine-types.ts'

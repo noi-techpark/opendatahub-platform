@@ -6,7 +6,7 @@ import {
   SmartLink,
   focusRing,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { httpUrl, shortHash, type Part } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

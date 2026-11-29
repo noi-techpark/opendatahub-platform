@@ -1,4 +1,4 @@
-import type { Options } from '@odh/widgets/core'
+import type { Options } from '@opendatahub/widgets/core'
 
 const LONGEST = 32
 

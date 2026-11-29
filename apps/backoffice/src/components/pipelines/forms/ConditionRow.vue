@@ -5,7 +5,7 @@ import {
   FormField,
   Select,
   TextInput,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, reactive, ref, useId, watch } from 'vue'
 import type { Condition, ConditionOperator } from '../../../flowdoc/index.ts'

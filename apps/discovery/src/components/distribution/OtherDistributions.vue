@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Panel, SmartLink, focusRing } from '@odh/design-system'
+import { Panel, SmartLink, focusRing } from 'opendatahub-vue-design'
 import {
   labelIn,
   langOf,

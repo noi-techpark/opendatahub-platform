@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { StatusIndicator, Tag } from '@odh/design-system'
+import { StatusIndicator, Tag } from 'opendatahub-vue-design'
 import type { DistributionSummary } from '@opendatahub/catalog-ui'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'

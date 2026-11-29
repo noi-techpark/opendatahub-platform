@@ -1,6 +1,6 @@
 import { IamError } from '@opendatahub/api'
 import type { IamClient } from '@opendatahub/api'
-import type { Options } from '@odh/widgets/core'
+import type { Options } from '@opendatahub/widgets/core'
 import { computed, reactive, ref } from 'vue'
 import {
   MAX_DOCUMENT_BYTES,

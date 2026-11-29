@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, IconButton, TextInput } from '@odh/design-system'
+import { Button, IconButton, TextInput } from 'opendatahub-vue-design'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'

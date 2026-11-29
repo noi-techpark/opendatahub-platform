@@ -1,5 +1,5 @@
-import '@odh/design-system/fonts.css'
-import '@odh/design-system/tokens.css'
+import 'opendatahub-vue-design/fonts.css'
+import 'opendatahub-vue-design/tokens.css'
 import './assets/main.css'
 import { sessionPlugin } from '@opendatahub/auth/vue'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'

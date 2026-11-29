@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SmartLink, TokenRow } from '@odh/design-system'
+import { SmartLink, TokenRow } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import ErrorNotice from '../ErrorNotice.vue'

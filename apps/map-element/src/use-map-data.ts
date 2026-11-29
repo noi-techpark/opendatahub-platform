@@ -7,7 +7,7 @@ import type {
   LiveFeedSpec,
   Tool,
 } from '@opendatahub/catalog-ui'
-import type { MapLayerSpec } from '@odh/design-system/map'
+import type { MapLayerSpec } from 'opendatahub-vue-design/map'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import {

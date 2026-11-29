@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, EmptyState, Panel } from '@odh/design-system'
+import { Alert, Button, EmptyState, Panel } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { errorText } from '../../api/error-text.ts'

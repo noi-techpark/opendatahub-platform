@@ -6,7 +6,7 @@ import {
   FilterGroup,
   SegmentedControl,
   TextInput,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   datasetLifecycleValues,
   categoryValues,

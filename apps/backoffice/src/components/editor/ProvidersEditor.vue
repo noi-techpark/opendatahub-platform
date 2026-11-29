@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, Checkbox, IconButton, TextInput } from '@odh/design-system'
+import { Button, Checkbox, IconButton, TextInput } from 'opendatahub-vue-design'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { nextTick, toRaw, useId } from 'vue'

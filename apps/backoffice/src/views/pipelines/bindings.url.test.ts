@@ -1,4 +1,4 @@
-import { serialize } from '@odh/design-system/url-state'
+import { serialize } from 'opendatahub-vue-design/url-state'
 import { describe, expect, it } from 'vitest'
 import { bindingsFilter, bindingsUrl } from './bindings.url.ts'
 

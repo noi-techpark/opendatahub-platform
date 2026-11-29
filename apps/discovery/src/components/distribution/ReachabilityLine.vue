@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { StatusIndicator } from '@odh/design-system'
+import { StatusIndicator } from 'opendatahub-vue-design'
 import {
   elapsed,
   formatDuration,

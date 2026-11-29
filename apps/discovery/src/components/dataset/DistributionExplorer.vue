@@ -8,7 +8,7 @@ import {
   Select,
   TextInput,
   useMediaQuery,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   distributionPageSizes,
   distributionSorts,

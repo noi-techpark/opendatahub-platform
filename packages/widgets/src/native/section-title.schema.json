@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Section title",
+  "description": "A heading with an optional line under it, to name a part of the dashboard.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "default": "",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Optional. A sentence or two under the title.",
+      "default": "",
+      "maxLength": 240,
+      "x-control": "textarea"
+    }
+  }
+}

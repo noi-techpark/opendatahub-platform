@@ -10,7 +10,7 @@ import {
   useStepTypes,
 } from '../../../composables/use-engine.ts'
 import { useRunView } from '../../../composables/use-run-view.ts'
-import { Button, Tag } from '@odh/design-system'
+import { Button, Tag } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import QueryState from '../../QueryState.vue'
 import FlowCanvas from '../canvas/FlowCanvas.vue'

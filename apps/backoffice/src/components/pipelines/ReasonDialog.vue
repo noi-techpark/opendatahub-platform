@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, FormField, Modal, Textarea } from '@odh/design-system'
+import { Button, FormField, Modal, Textarea } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { ref, useId } from 'vue'
 

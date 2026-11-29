@@ -17,6 +17,17 @@ apps/backoffice/test/flows/valid/
 apps/backoffice/test/flows/invalid/
 apps/backoffice/test/flows/bundle/
 apps/console/src/dashboard/catalogue.generated.json
+packages/widgets/catalogue.json
+
+# The sources of the published widget files: esbuild keeps their line breaks, so a reformat changes a
+# file the catalogue pins by hash. They are formatted together with the next version of the widget.
+packages/widgets/src/base.ts
+packages/widgets/src/base-types.ts
+packages/widgets/src/language.ts
+packages/widgets/src/schema.ts
+packages/widgets/src/timeseries-chart/data.ts
+packages/widgets/src/timeseries-chart/index.ts
+packages/widgets/src/timeseries-chart/strings.ts
 apps/console/public/widgets
 
 # Written by the element's build from its options schema; its own check compares the text.

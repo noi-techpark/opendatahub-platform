@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { StatusIndicator } from '@odh/design-system'
+import { StatusIndicator } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { FlowRunStatus } from '../../composables/engine-types.ts'
 import { runStatusKeys, runStatusTones } from './engine.ts'

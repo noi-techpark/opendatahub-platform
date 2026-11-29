@@ -1,4 +1,4 @@
-import type { AccountNavGroup } from '@odh/design-system'
+import type { AccountNavGroup } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { allows, type Role } from '../access/roles.ts'
 

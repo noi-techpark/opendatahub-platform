@@ -1,4 +1,4 @@
-import { int, oneOf } from '@odh/design-system/url-state'
+import { int, oneOf } from 'opendatahub-vue-design/url-state'
 import { pageSizes } from '../api/paging.ts'
 
 const sizes = pageSizes.map(String)

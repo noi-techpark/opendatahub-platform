@@ -1,4 +1,4 @@
-@import '@odh/design-system/map.css';
+@import 'opendatahub-vue-design/map.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

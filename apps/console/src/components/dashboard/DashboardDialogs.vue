@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button, Drawer, Modal, useMediaQuery } from '@odh/design-system'
-import type { Options } from '@odh/widgets/core'
+import { Button, Drawer, Modal, useMediaQuery } from 'opendatahub-vue-design'
+import type { Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { Dashboard } from '../../composables/use-dashboard.ts'

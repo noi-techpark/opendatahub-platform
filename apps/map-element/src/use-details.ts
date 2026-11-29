@@ -1,10 +1,10 @@
-import { allLayers, simplifyShape } from '@odh/design-system/map'
+import { allLayers, simplifyShape } from 'opendatahub-vue-design/map'
 import type {
   MapClusterEvent,
   MapLayerFeature,
   MapLayerSpec,
   MapSelectEvent,
-} from '@odh/design-system/map'
+} from 'opendatahub-vue-design/map'
 import { areaActions, localized, recordActions } from '@opendatahub/catalog-ui'
 import type {
   ActionContext,

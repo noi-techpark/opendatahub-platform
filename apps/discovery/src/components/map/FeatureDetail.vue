@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SmartLink, focusRing } from '@odh/design-system'
+import { SmartLink, focusRing } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { featureRows } from './feature-rows.ts'

@@ -7,7 +7,7 @@ import {
   PageHeader,
   SectionNav,
   type BreadcrumbItem,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 

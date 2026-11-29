@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { sayError } from '../../../flowdoc/message.ts'
-import { Button, TextInput } from '@odh/design-system'
+import { Button, TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {

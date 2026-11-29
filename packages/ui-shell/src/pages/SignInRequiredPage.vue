@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, PageHeader, container } from '@odh/design-system'
+import { Button, PageHeader, container } from 'opendatahub-vue-design'
 import { useSession } from '@opendatahub/auth/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 

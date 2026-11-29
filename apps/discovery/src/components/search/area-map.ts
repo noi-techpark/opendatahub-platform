@@ -1,5 +1,5 @@
 import '../map/configure.ts'
 
-export { MapAreaFilter } from '@odh/design-system/map'
-export type { AreaFilterValue } from '@odh/design-system/map'
+export { MapAreaFilter } from 'opendatahub-vue-design/map'
+export type { AreaFilterValue } from 'opendatahub-vue-design/map'
 export { valueOfWkt, wktOfValue } from './area-value.ts'

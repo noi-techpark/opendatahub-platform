@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Alert, Button, Panel } from '@odh/design-system'
-import { useUrlState } from '@odh/design-system/url-state/vue'
+import { Alert, Button, Panel } from 'opendatahub-vue-design'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

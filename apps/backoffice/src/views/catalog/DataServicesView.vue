@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, EmptyState, Panel } from '@odh/design-system'
+import { Button, EmptyState, Panel } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { RouterLink } from 'vue-router'
 import { localized } from '../../catalog/text.ts'

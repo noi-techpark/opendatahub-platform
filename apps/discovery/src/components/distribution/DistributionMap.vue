@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MapLayerSpec } from '@odh/design-system/map'
+import type { MapLayerSpec } from 'opendatahub-vue-design/map'
 import {
   localized,
   validBbox,

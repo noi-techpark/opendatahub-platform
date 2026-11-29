@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, Checkbox } from '@odh/design-system'
+import { Button, Checkbox } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, reactive, watch } from 'vue'
 import {

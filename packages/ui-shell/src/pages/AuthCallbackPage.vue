@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, container } from '@odh/design-system'
+import { Alert, Button, container } from 'opendatahub-vue-design'
 import { useAuthCallback } from '@opendatahub/auth/vue'
 import { useLocaleController, useMessages } from '@opendatahub/i18n/vue'
 import { computed, watch } from 'vue'

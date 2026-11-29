@@ -1,5 +1,5 @@
-import type { Fields, UrlSchema } from '@odh/design-system/url-state'
-import { useUrlState } from '@odh/design-system/url-state/vue'
+import type { Fields, UrlSchema } from 'opendatahub-vue-design/url-state'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { effectScope, nextTick, onScopeDispose, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { LocationQuery } from 'vue-router'

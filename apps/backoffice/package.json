@@ -31,7 +31,6 @@
     "@codemirror/view": "catalog:",
     "@lezer/highlight": "catalog:",
     "@lucide/vue": "catalog:",
-    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/auth": "workspace:*",
     "@opendatahub/config": "workspace:*",
@@ -41,6 +40,7 @@
     "@tanstack/vue-query": "catalog:",
     "@xyflow/vue": "catalog:",
     "elkjs": "catalog:",
+    "opendatahub-vue-design": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:",
     "yaml": "catalog:"

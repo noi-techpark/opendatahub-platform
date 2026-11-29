@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert } from '@odh/design-system'
+import { Alert } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

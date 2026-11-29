@@ -1,4 +1,7 @@
-import type { MapFeatureStyle, MapLayerFeature } from '@odh/design-system/map'
+import type {
+  MapFeatureStyle,
+  MapLayerFeature,
+} from 'opendatahub-vue-design/map'
 
 /** A position older than this is drawn dimmed: the vehicle may have left the feed's coverage. */
 export const staleAfterMs = 5 * 60_000

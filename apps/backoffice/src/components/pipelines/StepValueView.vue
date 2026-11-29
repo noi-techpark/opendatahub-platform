@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@odh/design-system'
+import { Button } from 'opendatahub-vue-design'
 import { Download } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { reactive } from 'vue'

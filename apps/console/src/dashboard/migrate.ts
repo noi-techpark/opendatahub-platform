@@ -1,4 +1,4 @@
-import { tableUrl } from '@odh/widgets/core'
+import { tableUrl } from '@opendatahub/widgets/core'
 import { strings, tableFilters } from './table.ts'
 import { breakpointOrder } from './types.ts'
 import type { Breakpoint } from './types.ts'

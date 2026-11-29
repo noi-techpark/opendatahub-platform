@@ -6,8 +6,8 @@ import {
   EmptyState,
   InlineNotice,
   PageHeader,
-} from '@odh/design-system'
-import type { Options } from '@odh/widgets/core'
+} from 'opendatahub-vue-design'
+import type { Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { errorText } from '../../../api/error-text.ts'
-import { Alert, Button, StatusIndicator, Tag } from '@odh/design-system'
+import { Alert, Button, StatusIndicator, Tag } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'

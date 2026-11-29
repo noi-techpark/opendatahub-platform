@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TextInput } from '@odh/design-system'
+import { TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import type { Bounds } from '../../../flowdoc/index.ts'

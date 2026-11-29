@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Select, Textarea, TextInput } from '@odh/design-system'
+import { Select, Textarea, TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import FieldShell from './FieldShell.vue'

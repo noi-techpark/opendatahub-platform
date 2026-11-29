@@ -1,4 +1,4 @@
-import { serialize } from '@odh/design-system/url-state'
+import { serialize } from 'opendatahub-vue-design/url-state'
 import { describe, expect, it } from 'vitest'
 import { emptyFilter } from '../../components/pipelines/distributions/distributions.ts'
 import { distributionFilter, distributionsUrl } from './distributions.url.ts'

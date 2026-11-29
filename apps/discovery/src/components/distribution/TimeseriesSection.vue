@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
-import { useUrlState } from '@odh/design-system/url-state/vue'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import {
   Button,
   DataTable,
   TextInput,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   groupTimeseries,
   type TimeseriesObservation,

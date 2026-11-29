@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, PageHeader, Select, TextInput } from '@odh/design-system'
+import { Button, PageHeader, Select, TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useMe } from '@opendatahub/identity/vue'
 import { computed } from 'vue'

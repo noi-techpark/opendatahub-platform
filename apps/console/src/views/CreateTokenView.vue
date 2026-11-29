@@ -7,7 +7,7 @@ import {
   Select,
   TextInput,
   TokenReveal,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import type { CreatedApiToken } from '@opendatahub/api'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'

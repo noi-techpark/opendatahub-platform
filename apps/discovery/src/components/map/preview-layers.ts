@@ -1,4 +1,4 @@
-import type { MapLayerSpec } from '@odh/design-system/map'
+import type { MapLayerSpec } from 'opendatahub-vue-design/map'
 import type { BBox, Preview } from '@opendatahub/catalog-ui'
 
 export interface PreviewLayerSource {

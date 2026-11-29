@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, StatusIndicator, Tag } from '@odh/design-system'
+import { Button, StatusIndicator, Tag } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'

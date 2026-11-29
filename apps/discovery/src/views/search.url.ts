@@ -9,7 +9,7 @@ import {
   triState,
   type Codec,
   type UrlStateOf,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 import {
   categoryValues,
   datasetLifecycleValues,

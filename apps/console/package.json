@@ -20,8 +20,6 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.77.0",
-    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
-    "@odh/widgets": "file:../../../opendatahub-design/packages/widgets",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/auth": "workspace:*",
     "@opendatahub/catalog-ui": "workspace:*",
@@ -30,7 +28,9 @@
     "@opendatahub/identity": "workspace:*",
     "@opendatahub/pin": "workspace:*",
     "@opendatahub/ui-shell": "workspace:*",
+    "@opendatahub/widgets": "workspace:*",
     "grid-layout-plus": "catalog:",
+    "opendatahub-vue-design": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },

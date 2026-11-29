@@ -1,4 +1,4 @@
-import { defineUrlSchema, text } from '@odh/design-system/url-state'
+import { defineUrlSchema, text } from 'opendatahub-vue-design/url-state'
 import { mapUrlFields } from '@opendatahub/catalog-ui'
 
 /** The longest rail search the address holds; the rail's input stops there, so a value never fails to read back. */

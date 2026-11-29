@@ -1,4 +1,4 @@
-import { defineUrlSchema, text } from '@odh/design-system/url-state'
+import { defineUrlSchema, text } from 'opendatahub-vue-design/url-state'
 
 /** The longest text the address holds; the input stops there, so a value never fails to read back. */
 export const queryMaxLength = 200

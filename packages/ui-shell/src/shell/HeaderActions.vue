@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@odh/design-system'
+import { Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useSession } from '@opendatahub/auth/vue'
 import LanguagePicker from './LanguagePicker.vue'

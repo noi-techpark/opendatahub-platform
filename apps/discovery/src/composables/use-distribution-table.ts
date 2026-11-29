@@ -1,5 +1,5 @@
-import type { ActiveFilter } from '@odh/design-system'
-import { useUrlState } from '@odh/design-system/url-state/vue'
+import type { ActiveFilter } from 'opendatahub-vue-design'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import {
   distinctProviders,
   distinctValues,

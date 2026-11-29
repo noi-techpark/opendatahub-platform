@@ -9,7 +9,7 @@ import {
   container,
   type SiblingDistribution,
   type TabNavItem,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   httpUrl,
   isArchived,

@@ -1,5 +1,5 @@
-import { parseStations, stationsUrl } from '@odh/widgets/core'
-import type { Station } from '@odh/widgets/core'
+import { parseStations, stationsUrl } from '@opendatahub/widgets/core'
+import type { Station } from '@opendatahub/widgets/core'
 
 export const STATION_PAGE = 200
 

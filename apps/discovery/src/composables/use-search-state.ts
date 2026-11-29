@@ -1,5 +1,5 @@
-import { parseShape, shapeLimits, toWkt } from '@odh/design-system/shape'
-import { useUrlState } from '@odh/design-system/url-state/vue'
+import { parseShape, shapeLimits, toWkt } from 'opendatahub-vue-design/shape'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import {
   activeFilterCount,
   toRequest,

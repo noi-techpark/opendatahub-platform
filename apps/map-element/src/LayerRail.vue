@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, Checkbox, focusRing, TextInput } from '@odh/design-system'
+import { Button, Checkbox, focusRing, TextInput } from 'opendatahub-vue-design'
 import { computed } from 'vue'
 import { queryMaxLength } from './map-url.ts'
 import { fill } from './text.ts'

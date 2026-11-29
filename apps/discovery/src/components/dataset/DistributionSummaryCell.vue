@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Lock } from '@lucide/vue'
-import { Tag } from '@odh/design-system'
+import { Tag } from 'opendatahub-vue-design'
 import { licenseOf, noLicense, type Provider } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

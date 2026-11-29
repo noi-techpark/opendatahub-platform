@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Lock } from '@lucide/vue'
-import { Button, InlineNotice, SmartLink } from '@odh/design-system'
+import { Button, InlineNotice, SmartLink } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { mailtoHref } from '@opendatahub/ui-shell'
 import { computed, onBeforeUnmount, ref, shallowRef, toRef, watch } from 'vue'
-import type { MapFlyTarget } from '@odh/design-system/url-state/vue'
+import type { MapFlyTarget } from 'opendatahub-vue-design/url-state/vue'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
 import { useMapWidgetUrl } from '../../composables/use-map-widget-url.ts'
-import type { MapErrorEvent } from '@odh/design-system/map'
+import type { MapErrorEvent } from 'opendatahub-vue-design/map'
 import type {
   MapElementState,
   MapReady,

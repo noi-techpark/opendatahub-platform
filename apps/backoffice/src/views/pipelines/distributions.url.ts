@@ -4,7 +4,7 @@ import {
   oneOf,
   text,
   type UrlStateOf,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 import type { Nature, StandardName } from '../../api/types.ts'
 import { natureKeys, standardKeys } from '../../catalog/labels.ts'
 import type {

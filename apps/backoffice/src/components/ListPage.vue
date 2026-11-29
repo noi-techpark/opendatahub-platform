@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PageHeader } from '@odh/design-system'
+import { PageHeader } from 'opendatahub-vue-design'
 
 defineProps<{
   title: string

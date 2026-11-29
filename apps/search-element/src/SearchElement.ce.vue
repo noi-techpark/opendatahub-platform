@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useUrlState } from '@odh/design-system/url-state/vue'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { formatNumber } from '@opendatahub/catalog-ui'
 import { discoveryMessages } from '@opendatahub/i18n'
 import {

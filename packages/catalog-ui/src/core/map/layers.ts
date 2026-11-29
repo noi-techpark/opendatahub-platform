@@ -1,4 +1,4 @@
-import type { MapLayerSpec } from '@odh/design-system/map'
+import type { MapLayerSpec } from 'opendatahub-vue-design/map'
 import { validBbox } from '../geo.ts'
 import { liveFeed, pollInterval } from '../live.ts'
 import { humanize, labelIn, localized } from '../text.ts'

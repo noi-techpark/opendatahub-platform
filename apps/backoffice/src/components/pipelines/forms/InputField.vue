@@ -5,7 +5,7 @@ import {
   Select,
   Textarea,
   TextInput,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { X } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'

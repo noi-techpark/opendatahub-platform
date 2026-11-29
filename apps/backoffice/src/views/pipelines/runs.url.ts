@@ -5,7 +5,7 @@ import {
   text,
   toQueryRecord,
   type UrlStateOf,
-} from '@odh/design-system/url-state'
+} from 'opendatahub-vue-design/url-state'
 import {
   runStatuses,
   runTriggers,

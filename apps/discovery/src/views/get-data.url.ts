@@ -1,4 +1,4 @@
-import { defineUrlSchema, oneOf } from '@odh/design-system/url-state'
+import { defineUrlSchema, oneOf } from 'opendatahub-vue-design/url-state'
 import { snippetLanguageIds } from '@opendatahub/catalog-ui'
 
 /**

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SegmentedControl } from '@odh/design-system'
+import { SegmentedControl } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Map as MapIcon, Pin } from '@lucide/vue'
-import { Panel, SmartLink, focusRing } from '@odh/design-system'
+import { Panel, SmartLink, focusRing } from 'opendatahub-vue-design'
 import type { BBox } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, useId } from 'vue'

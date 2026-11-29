@@ -1,4 +1,4 @@
-import { configureMap } from '@odh/design-system/map'
+import { configureMap } from 'opendatahub-vue-design/map'
 import { getConfig } from '@opendatahub/config'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 

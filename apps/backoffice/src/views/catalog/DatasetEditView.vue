@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, EmptyState, Tag } from '@odh/design-system'
+import { Alert, Button, EmptyState, Tag } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'

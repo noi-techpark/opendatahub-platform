@@ -19,19 +19,19 @@ The Open Data Hub frontends, one pnpm workspace, and the local ecosystem they ru
 | `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text   | here                                |
 | `packages/catalog-ui`        | the catalog's data layer for the apps                                | here                                |
 | `packages/pin`               | the "Pin to dashboard" link contract and its builder                 | here                                |
+| `packages/widgets`           | the dashboard's widgets as custom elements, their schemas, catalogue | here                                |
 | `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx     | here                                |
 
 The work plan is in `opendatahub-catalog/docs/workpackages/frontend-integration/plan.md`.
-The UI is built on `@odh/design-system` from `opendatahub-design`, which
-`package.json` of each app will reference as `file:../opendatahub-design/packages/ui`
-until that repository has a remote.
+The UI is built on the Open Data Hub design system, the package `opendatahub-vue-design` of
+[noi-techpark/opendatahub-vue-design](https://github.com/noi-techpark/opendatahub-vue-design). The
+workspace depends on one release tag (`catalog:` of `pnpm-workspace.yaml`), which pnpm fetches from
+GitHub as a tarball; a new design system release is a new tag there and a changed entry here.
 
 ## Requirements
 
-Node 22.18 or later (`.nvmrc`), pnpm (`corepack enable` reads the version from `package.json`), Docker with Compose. Checkouts of `opendatahub-iam` and
-`opendatahub-design` next to this repository (`IAM_SRC` and `DESIGN_SRC` override the paths; use
-absolute ones). The design system must be built, because apps and images take its `dist/`:
-`npm run build -w packages/ui` in `opendatahub-design`.
+Node 22.18 or later (`.nvmrc`), pnpm (`corepack enable` reads the version from `package.json`), Docker with Compose. A checkout of `opendatahub-iam` next to this repository (`IAM_SRC` overrides
+the path; use an absolute one).
 
 ## Run the local ecosystem
 
@@ -120,12 +120,10 @@ runs the specs against the image instead of the build.
 with nginx on port 8080, as an unprivileged user and with a read-only filesystem:
 
 ```
-docker build -f deploy/app.Dockerfile --build-arg APP=console \
-  --build-context design=../opendatahub-design -t opendatahub-console .
+docker build -f deploy/app.Dockerfile --build-arg APP=console -t opendatahub-console .
 ```
 
-The design system is a `file:` dependency outside this repository, so it comes in as the named
-build context `design`. At start, `entrypoint.sh` runs `opendatahub-render-config`, which writes
+At start, `entrypoint.sh` runs `opendatahub-render-config`, which writes
 `/config.js` and `/robots.txt` from the `OPENDATAHUB_*` variables and stops the container, naming
 each variable, when one is missing or invalid. It also renders a Content-Security-Policy into an
 nginx include from the same validated values: the app's own files, and the origins of IAM, Keycloak
@@ -246,7 +244,7 @@ session; `identityPlugin`, `useMe()`, `useApps()` and `useAccess()` are in
 `@opendatahub/api`. `@opendatahub/catalog-ui` is framework-free and tested: the search state and its
 request (`toRequest`, `searchQuerySerializer`: text, category, standard, nature, lifecycle, licence,
 access, time coverage, geospatial, drawn shape, box and sort; the URL of the search is a schema in
-discovery, see `apps/discovery/README.md`), the shape bounds of a WKT area (the area itself is checked and simplified by the design system's Vue-free shape entry, `@odh/design-system/shape`), text in the
+discovery, see `apps/discovery/README.md`), the shape bounds of a WKT area (the area itself is checked and simplified by the design system's Vue-free shape entry, `opendatahub-vue-design/shape`), text in the
 chosen language, formatting, the tool links, the live-feed rule, the schema rows and the problem
 errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch` with its pages,
 `useDataset`, `useDistribution`, `useSchema`, `useParts`, `useTools`,
@@ -262,10 +260,18 @@ payload)` builds it, typed by tool and kind (`databrowser`: `table-view`, `custo
 dataset page uses it for "Pin map to my dashboard"; a tool adds the dependency and calls
 `pinLink(config.appUrls.console, ...)`.
 
+**`@opendatahub/widgets`.** A leaf: the dashboard's widgets that are custom elements, each built to
+one ES module with no imports (`odh-timeseries-chart`), their option schemas and `catalogue.json`,
+the curated list that pins each built file by SHA-384. `./core` holds what a host needs without an
+element: the schemas, `normalizeOptions`, the URL builders and stations, `linkUrl` and the
+`nativeSchemas` of the console's own widgets. The map widget is not one of them: `odh-map-view` is
+`apps/map-element`, which the console loads from the webcomponent store. `build` writes `dist/` and
+recomputes the catalogue; `catalogue:check` fails when a built file no longer matches it. Its files
+carry REUSE headers and its own `REUSE.toml`, as map-element's do.
+
 **The dashboard** (`apps/console`, `src/dashboard`, `views/OverviewView.vue`, `composables/use-pin-preset.ts`). The
 console's overview is a grid of widgets that a person arranges, configures and fills from other
-tools. The journey and every decision are in `opendatahub-design/apps/dashboard/JOURNEY.md`;
-what differs here is listed below.
+tools. Its decisions are listed below.
 
 - _Document._ One JSON value in IAM user data, `console.dashboard`, read with
   `GET /v1/me/data/console.dashboard` and written with `PUT`. No document means the person never
@@ -291,7 +297,7 @@ what differs here is listed below.
   Enter or Escape drops, the position is read out); a phone edits with `ReorderList`. A manifest's
   `narrow` hint gives a widget a taller frame or the full width where the grid is narrow.
 - _Widgets._ `src/dashboard/catalogue.generated.json` is the list the console reads, generated from
-  the curated catalogue of `@odh/widgets` (`opendatahub-design/packages/widgets/catalogue.json`) by
+  the curated catalogue of `@opendatahub/widgets` (`packages/widgets/catalogue.json`) by
   `pnpm --filter @opendatahub/console run catalogue`, which also copies the built files to
   `public/widgets/<tag>@<version>.js` (not committed). `catalogue:check` (in `make check`) recomputes
   the SHA-384 of every built file and fails if the generated list or a served file differs, or if a
@@ -311,7 +317,7 @@ what differs here is listed below.
   the other widgets, with its title in the title bar and no placeholder when the description is empty. It
   is offered as a plain Link, not as a Databrowser widget: a pin from the Databrowser adds it preset
   through the same Add widget rail, with the table's address as its `url`. Their options and limits are
-  `nativeSchemas` of `@odh/widgets/core`. What a person types is stored as written, in one language,
+  `nativeSchemas` of `@opendatahub/widgets/core`. What a person types is stored as written, in one language,
   cut at its limit and rendered as text only; the starter words are the one thing translated. The
   standard dashboard's Databrowser shortcuts and the migration of older links use the environment's
   `OPENDATAHUB_DATABROWSER_URL`; without it the shortcuts are left out. The edit toolbar is the design
@@ -405,7 +411,7 @@ changes): the console does this, per widget, under the prefix of the widget's id
 the tool icons.
 
 **`@opendatahub/ui-shell`.** The connector between the design system's app shell and the platform.
-Everything you see lives in `@odh/design-system` (`SiteShell`, `AccountShell`, `EnvironmentTag`,
+Everything you see lives in `opendatahub-vue-design` (`SiteShell`, `AccountShell`, `EnvironmentTag`,
 `LanguagePicker`, `SessionExpired`, `SaveFailedNotice`, `NotFoundPage`, `ErrorPage`), which holds no
 text, no session and no i18n: it takes strings as props, the person as data, and emits events.
 `AppShell` has a `layout`: `site` (the default, the public frame of the mockup: navigation,

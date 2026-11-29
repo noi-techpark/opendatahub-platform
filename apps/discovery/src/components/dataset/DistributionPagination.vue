@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pagination } from '@odh/design-system'
+import { Pagination } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 
 defineProps<{

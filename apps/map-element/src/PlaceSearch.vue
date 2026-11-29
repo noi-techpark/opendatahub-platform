@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button, TextInput } from '@odh/design-system'
-import type { MapInView } from '@odh/design-system/map'
+import { Button, TextInput } from 'opendatahub-vue-design'
+import type { MapInView } from 'opendatahub-vue-design/map'
 import { computed, watch } from 'vue'
 import { fill } from './text.ts'
 import type { MapText } from './text.ts'

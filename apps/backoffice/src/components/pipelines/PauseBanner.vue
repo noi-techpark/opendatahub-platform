@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { errorText } from '../../api/error-text.ts'
-import { Alert, Button } from '@odh/design-system'
+import { Alert, Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useRoles } from '../../composables/use-roles.ts'

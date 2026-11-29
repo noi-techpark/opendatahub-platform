@@ -31,7 +31,12 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
-    "catalogue:check": {},
+    "catalogue:check": {
+      "dependsOn": ["^build"]
+    },
+    "@opendatahub/widgets#catalogue:check": {
+      "dependsOn": ["build"]
+    },
     "manifest:check": {}
   }
 }

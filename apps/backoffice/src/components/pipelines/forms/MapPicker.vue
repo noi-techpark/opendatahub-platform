@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconButton } from '@odh/design-system'
+import { IconButton } from 'opendatahub-vue-design'
 import { Link } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue'

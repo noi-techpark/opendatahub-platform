@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Button, SaveFailedNotice } from '@odh/design-system'
+import { Alert, Button, SaveFailedNotice } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { SaveFailure } from '../../composables/use-dashboard.ts'
 

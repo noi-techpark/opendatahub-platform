@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: CC0-1.0
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Widgets, embedded</title>
+    <style>
+      :root {
+        --color-ink: 31 33 37;
+        --color-line: 227 228 231;
+        --color-chart-1: 31 33 37;
+        --color-chart-2: 80 116 47;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: system-ui, sans-serif;
+        display: grid;
+        gap: 16px;
+      }
+      .tile {
+        height: 320px;
+        border: 1px solid #e3e4e7;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tile">
+      <odh-timeseries-chart
+        stations="bz-centro,bz-fiera"
+        period="3d"
+        title="Free places"
+      ></odh-timeseries-chart>
+    </div>
+
+    <script type="module" src="../dist/odh-timeseries-chart.js"></script>
+    <script type="module">
+      // Stand-in for the timeseries API; a real page sets nothing and the widget calls fetch.
+      const series = () => ({
+        data: ['bz-centro', 'bz-fiera'].flatMap((scode, i) =>
+          Array.from({ length: 168 }, (_, h) => ({
+            scode,
+            sname: scode,
+            mvalue: Math.round(80 + 60 * Math.sin((h + i * 5) / 3.8)),
+            mvalidtime: new Date(Date.now() - (168 - h) * 3600e3).toISOString(),
+          })),
+        ),
+      })
+      const fetcher = async () => new Response(JSON.stringify(series()))
+      for (const el of document.querySelectorAll('odh-timeseries-chart'))
+        el.fetcher = fetcher
+    </script>
+  </body>
+</html>

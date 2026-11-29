@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Button } from '@odh/design-system'
-import type { MapClusterEvent } from '@odh/design-system/map'
+import { Button } from 'opendatahub-vue-design'
+import type { MapClusterEvent } from 'opendatahub-vue-design/map'
 import type { DetailAction } from '@opendatahub/catalog-ui'
 import { computed } from 'vue'
 import ActionLink from './ActionLink.vue'

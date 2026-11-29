@@ -1,4 +1,4 @@
-import type { OptionSchema } from '@odh/widgets/core'
+import type { OptionSchema } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { MessageKey } from '@opendatahub/i18n'
 

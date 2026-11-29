@@ -5,7 +5,7 @@ import {
   EmptyState,
   Tag,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useRoles } from '../../composables/use-roles.ts'

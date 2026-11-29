@@ -14,11 +14,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@odh/design-system": "file:../../../opendatahub-design/packages/ui",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
-    "@tanstack/vue-query": "catalog:"
+    "@tanstack/vue-query": "catalog:",
+    "opendatahub-vue-design": "catalog:"
   },
   "peerDependencies": {
     "vue": "^3.5.0",

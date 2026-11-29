@@ -10,7 +10,7 @@ import {
   type DataTableColumn,
   type FactItem,
   type MetadataSection,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import {
   httpUrl,
   humanize,

@@ -1,4 +1,4 @@
-import type { Options, WidgetSchema } from '@odh/widgets/core'
+import type { Options, WidgetSchema } from '@opendatahub/widgets/core'
 
 export type Breakpoint = 'lg' | 'md' | 'xs'
 

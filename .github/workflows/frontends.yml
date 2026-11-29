@@ -4,39 +4,27 @@ on:
   push:
   pull_request:
 
-# Inactive until the repository variable DEPLOY_ENABLED is 'true': the design system is a
-# `file:` dependency of a repository that has no remote yet, so nothing here can run before that.
-# test deploys from main, prod from the prod branch. `check` runs over the whole workspace once;
+# Inactive until the repository variable DEPLOY_ENABLED is 'true'. test deploys from main, prod from the prod branch. `check` runs over the whole workspace once;
 # each app then goes through frontend-app.yml (image, deploy to test, deploy to prod) on its own, so
 # an app is not held back by another's image. A new app is one more entry in the matrix below and a
 # folder in deploy/chart/.
-env:
-  DESIGN_REPOSITORY: noi-techpark/opendatahub-design
-
 jobs:
   check:
     runs-on: ubuntu-24.04
     if: vars.DEPLOY_ENABLED == 'true'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - name: REUSE compliance of the dashboard widgets
+        uses: fsfe/reuse-action@v5
         with:
-          repository: ${{ env.DESIGN_REPOSITORY }}
-          path: opendatahub-design
-      # Moved next to the repository, where the file dependency points, so that no linter, formatter
-      # or Docker context sees it inside the workspace.
-      - name: Build the design system next to the repository
-        run: |
-          mv opendatahub-design ../opendatahub-design
-          npm ci --prefix ../opendatahub-design
-          npm run build --prefix ../opendatahub-design -w packages/ui
+          args: --root packages/widgets lint
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec turbo run lint lint:root format:check typecheck test gen:check check:theme
+      - run: pnpm exec turbo run lint lint:root format:check typecheck test gen:check check:theme catalogue:check
       - run: pnpm run test:realm
       # The element the Hugo site vendors: the build, kept as an artefact of the run.
       - run: pnpm --filter @opendatahub/search-element build

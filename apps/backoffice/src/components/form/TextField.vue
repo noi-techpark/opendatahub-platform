@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FormField, Textarea, TextInput } from '@odh/design-system'
+import { FormField, Textarea, TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { errorMessage } from '../../catalog/form-error.ts'

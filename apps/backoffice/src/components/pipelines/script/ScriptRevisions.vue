@@ -12,7 +12,7 @@ import {
   Panel,
   StatusIndicator,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import PagedList from '../../paging/PagedList.vue'
 import QueryState from '../../QueryState.vue'

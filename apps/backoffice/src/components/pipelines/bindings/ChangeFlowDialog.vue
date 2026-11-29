@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { errorText } from '../../../api/error-text.ts'
-import { Button, Modal } from '@odh/design-system'
+import { Button, Modal } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, useId, watch } from 'vue'

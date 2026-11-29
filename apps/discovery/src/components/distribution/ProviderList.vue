@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SmartLink, Tag, focusRing } from '@odh/design-system'
+import { SmartLink, Tag, focusRing } from 'opendatahub-vue-design'
 import { accessRequestFor, type Provider } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 

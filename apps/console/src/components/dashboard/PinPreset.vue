@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Alert, Button, FactList, InlineNotice, Tag } from '@odh/design-system'
+import {
+  Alert,
+  Button,
+  FactList,
+  InlineNotice,
+  Tag,
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { Dashboard } from '../../composables/use-dashboard.ts'

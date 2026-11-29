@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provideLinkComponent } from '@odh/design-system'
+import { provideLinkComponent } from 'opendatahub-vue-design'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { AppShell, useSiteNav } from '@opendatahub/ui-shell'

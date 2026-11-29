@@ -4,7 +4,7 @@ import type {
   MapLayerSpec,
   MapStateEvent,
   Position,
-} from '@odh/design-system/map'
+} from 'opendatahub-vue-design/map'
 import type { BBox } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { Map as MapLibreMap } from 'maplibre-gl'

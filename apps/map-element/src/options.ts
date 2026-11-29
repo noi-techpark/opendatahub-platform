@@ -1,5 +1,9 @@
-import { kebab, normalizeOptions } from '@odh/widgets/core'
-import type { OptionSchema, Options, WidgetSchema } from '@odh/widgets/core'
+import { kebab, normalizeOptions } from '@opendatahub/widgets/core'
+import type {
+  OptionSchema,
+  Options,
+  WidgetSchema,
+} from '@opendatahub/widgets/core'
 import schemaJson from './schema.json'
 
 export const schema = schemaJson as WidgetSchema

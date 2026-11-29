@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@odh/design-system'
+import { Button } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import ErrorNotice from '../ErrorNotice.vue'
 import { useOverview } from '../../composables/use-overview.ts'

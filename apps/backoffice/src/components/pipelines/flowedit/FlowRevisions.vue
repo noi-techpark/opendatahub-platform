@@ -5,7 +5,7 @@ import {
   useFlowRevision,
   useRevisions,
 } from '../../../composables/use-engine.ts'
-import { Button, DataTable, EmptyState, Tag } from '@odh/design-system'
+import { Button, DataTable, EmptyState, Tag } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import PagedList from '../../paging/PagedList.vue'
 import QueryState from '../../QueryState.vue'

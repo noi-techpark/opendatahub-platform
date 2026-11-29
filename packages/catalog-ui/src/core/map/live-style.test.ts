@@ -1,4 +1,4 @@
-import type { MapLayerFeature } from '@odh/design-system/map'
+import type { MapLayerFeature } from 'opendatahub-vue-design/map'
 import { describe, expect, it } from 'vitest'
 import { liveFeatureStyle, staleAfterMs } from './live-style.ts'
 

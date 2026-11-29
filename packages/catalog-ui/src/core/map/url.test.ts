@@ -1,4 +1,4 @@
-import { defineUrlSchema, serialize } from '@odh/design-system/url-state'
+import { defineUrlSchema, serialize } from 'opendatahub-vue-design/url-state'
 import { describe, expect, it } from 'vitest'
 import { mapUrlFields, mapUrlNames } from './url.ts'
 

@@ -4,8 +4,8 @@ import type {
   MapLayerSpec,
   MapStateEvent,
   MapView,
-} from '@odh/design-system/map'
-import { allLayers } from '@odh/design-system/map'
+} from 'opendatahub-vue-design/map'
+import { allLayers } from 'opendatahub-vue-design/map'
 import { computed, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import { fill } from './text.ts'

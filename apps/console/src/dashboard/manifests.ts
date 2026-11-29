@@ -1,5 +1,5 @@
-import { nativeSchemas } from '@odh/widgets/core'
-import type { WidgetSchema } from '@odh/widgets/core'
+import { nativeSchemas } from '@opendatahub/widgets/core'
+import type { WidgetSchema } from '@opendatahub/widgets/core'
 import type { AppConfig } from '@opendatahub/config'
 import catalogue from './catalogue.generated.json'
 import type { Hints } from './layout.ts'

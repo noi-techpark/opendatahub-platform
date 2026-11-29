@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FormField, Select } from '@odh/design-system'
+import { FormField, Select } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { ScriptDraft } from '../../../composables/use-script-drafts.ts'

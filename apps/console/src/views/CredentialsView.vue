@@ -9,7 +9,7 @@ import {
   TokenRow,
   useMediaQuery,
   type DataTableColumn,
-} from '@odh/design-system'
+} from 'opendatahub-vue-design'
 import { EyeOff } from '@lucide/vue'
 import type { ApiToken } from '@opendatahub/api'
 import { I18nT, useMessages } from '@opendatahub/i18n/vue'

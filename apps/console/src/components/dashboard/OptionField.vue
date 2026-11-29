@@ -6,8 +6,8 @@ import {
   Select,
   Textarea,
   TextInput,
-} from '@odh/design-system'
-import type { OptionSchema, Options } from '@odh/widgets/core'
+} from 'opendatahub-vue-design'
+import type { OptionSchema, Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useOptionText } from '../../composables/use-option-text.ts'

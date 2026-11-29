@@ -1,5 +1,5 @@
-import type { Options } from '@odh/widgets/core'
-import { normalizeOptions } from '@odh/widgets/core'
+import type { Options } from '@opendatahub/widgets/core'
+import { normalizeOptions } from '@opendatahub/widgets/core'
 import type { WidgetManifest } from './types.ts'
 
 /** Two real tables of the Databrowser, as the standard dashboard's shortcuts. */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SegmentedControl } from '@odh/design-system'
+import { SegmentedControl } from 'opendatahub-vue-design'
 import { computed } from 'vue'
 
 const props = defineProps<{

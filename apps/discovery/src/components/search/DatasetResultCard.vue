@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DatasetCard, type DatasetTag } from '@odh/design-system'
+import { DatasetCard, type DatasetTag } from 'opendatahub-vue-design'
 import {
   coverageYears,
   localized,

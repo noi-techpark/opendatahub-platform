@@ -1,4 +1,4 @@
-// Turns the design repository's curated widget catalogue (@odh/widgets) into the console's own:
+// Turns the curated widget catalogue of @opendatahub/widgets (packages/widgets) into the console's own:
 // `src/dashboard/catalogue.generated.json`, the list the console reads, and `public/widgets/`, the
 // built files it serves under immutable paths `/widgets/<tag>@<version>.js` on its own origin.
 //
@@ -30,7 +30,7 @@ const served = join(root, 'public/widgets')
 const check = process.argv.includes('--check')
 
 const widgetsRoot = dirname(
-  createRequire(import.meta.url).resolve('@odh/widgets/catalogue.json'),
+  createRequire(import.meta.url).resolve('@opendatahub/widgets/catalogue.json'),
 )
 const source = JSON.parse(
   readFileSync(join(widgetsRoot, 'catalogue.json'), 'utf8'),
@@ -76,13 +76,13 @@ const entries = source.widgets
     const built = join(widgetsRoot, 'dist', `${entry.tag}.js`)
     if (!existsSync(built)) {
       throw new Error(
-        `${entry.tag}: ${built} is missing; build it with npm run build -w packages/widgets in opendatahub-design.`,
+        `${entry.tag}: ${built} is missing; build it with pnpm --filter @opendatahub/widgets run build.`,
       )
     }
     const actual = sha384(built)
     if (actual !== entry.integrity) {
       throw new Error(
-        `${entry.tag}@${entry.version}: the built file is ${actual} but the design catalogue says ${entry.integrity}. Rebuild the widgets, and publish a changed file as a new version.`,
+        `${entry.tag}@${entry.version}: the built file is ${actual} but the widget catalogue says ${entry.integrity}. Rebuild the widgets, and publish a changed file as a new version.`,
       )
     }
     return { ...entry, url: pathOf(entry), built }

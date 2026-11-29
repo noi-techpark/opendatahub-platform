@@ -107,9 +107,6 @@ services:
       dockerfile: deploy/app.Dockerfile
       args:
         APP: console
-      # The design system is a file: dependency outside this repository; its dist/ must be built.
-      additional_contexts:
-        design: ${DESIGN_SRC:-../../../opendatahub-design}
     environment:
       OPENDATAHUB_ENVIRONMENT: local
       OPENDATAHUB_CATALOG_API_URL: http://catalog.localhost:8800
@@ -155,8 +152,6 @@ services:
       dockerfile: deploy/app.Dockerfile
       args:
         APP: discovery
-      additional_contexts:
-        design: ${DESIGN_SRC:-../../../opendatahub-design}
     environment:
       OPENDATAHUB_ENVIRONMENT: local
       OPENDATAHUB_CATALOG_API_URL: http://catalog.localhost:8800
@@ -194,8 +189,6 @@ services:
       dockerfile: deploy/app.Dockerfile
       args:
         APP: backoffice
-      additional_contexts:
-        design: ${DESIGN_SRC:-../../../opendatahub-design}
     environment:
       OPENDATAHUB_ENVIRONMENT: local
       OPENDATAHUB_CATALOG_API_URL: http://catalog.localhost:8800

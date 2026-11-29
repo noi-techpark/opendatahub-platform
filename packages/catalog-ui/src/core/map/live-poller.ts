@@ -1,4 +1,4 @@
-import type { MapFeatureInput } from '@odh/design-system/map'
+import type { MapFeatureInput } from 'opendatahub-vue-design/map'
 import { FeedError, readCapped } from '../feed.ts'
 import { maxFeedBytes } from '../live.ts'
 import { decodeGtfsRtJson, decodeSiriVm } from './live-decode.ts'
