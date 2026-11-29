@@ -250,7 +250,8 @@ services:
       retries: 20
 
   # The Open Data Hub Databrowser (opendatahub-databrowser, branch feat/catalog-integration), a static
-  # SPA built by Vite from the checkout (DATABROWSER_SRC); the VITE_APP_* values are fixed at build
+  # SPA built by Vite from the checkout (DATABROWSER_SRC), with the design system it links built from its
+  # own checkout (DESIGN_SRC, default ../../../opendatahub-design); the VITE_APP_* values are fixed at build
   # time. It resolves datasets through the local catalog; the data APIs and the upload endpoints are
   # the testing environment's, as in the repository's .env.example. Sign-in uses the local Keycloak,
   # which the public data APIs do not know, so data requests are anonymous (VITE_APP_DATA_API_AUTH).
@@ -260,6 +261,7 @@ services:
       context: ./databrowser
       additional_contexts:
         src: ${DATABROWSER_SRC:-../../../opendatahub-databrowser}
+        design: ${DESIGN_SRC:-../../../opendatahub-design}
       args:
         VITE_APP_CATALOG_API_URL: http://catalog.localhost:8800/v1
         VITE_APP_CATALOG_TOOL_ID: databrowser
