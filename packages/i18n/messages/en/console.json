@@ -78,6 +78,15 @@
       "notStoredOnce": "once"
     }
   },
+  "loadFailure": {
+    "network": "The connection to the account service failed. Check your network.",
+    "session": "Your sign-in has ended and could not be renewed. Sign in again, or try again once the connection is back.",
+    "forbidden": "You do not have access to this.",
+    "server": "The account service is not available right now.",
+    "parse": "The account service sent an answer that could not be read.",
+    "other": "Something went wrong.",
+    "detail": "Details: {detail}"
+  },
   "tokenForm": {
     "title": "Create token",
     "breadcrumb": "Credentials & tokens",

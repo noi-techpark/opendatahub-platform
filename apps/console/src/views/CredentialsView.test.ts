@@ -192,4 +192,42 @@ describe('CredentialsView', () => {
     await flushPromises()
     expect(wrapper.get('tbody').text()).toContain('ci')
   })
+
+  it.each([
+    [
+      new IamError(401, 'unauthorized', 'token expired'),
+      'Your sign-in has ended and could not be renewed.',
+      'Details: HTTP 401 unauthorized: token expired',
+    ],
+    [
+      new TypeError('Failed to fetch'),
+      'The connection to the account service failed.',
+      'Details: Failed to fetch',
+    ],
+    [
+      new IamError(502, 'error', 'IAM answered 502.'),
+      'The account service is not available right now.',
+      'Details: HTTP 502 error: IAM answered 502.',
+    ],
+    [
+      new SyntaxError('Unexpected token <'),
+      'The account service sent an answer that could not be read.',
+      'Details: Unexpected token <',
+    ],
+  ])(
+    'says why the tokens cannot be read: %s',
+    async (error, reason, detail) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const iam = fakeIam({ listTokens: vi.fn().mockRejectedValue(error) })
+      const wrapper = mount(CredentialsView, {
+        attachTo: document.body,
+        global: { plugins: appPlugins({ signedIn: true, iam }) },
+      })
+      await flushPromises()
+      const alert = wrapper.get('[role="alert"]').text()
+      expect(alert).toContain('Your tokens could not be loaded.')
+      expect(alert).toContain(reason)
+      expect(alert).toContain(detail)
+    },
+  )
 })

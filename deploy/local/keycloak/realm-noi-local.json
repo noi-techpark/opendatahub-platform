@@ -4883,6 +4883,31 @@
       }
     },
     {
+      "clientId": "odh-mobility-analytics",
+      "name": "Open Data Hub Analytics",
+      "baseUrl": "http://analytics.localhost:8800/",
+      "description": "Analytics SPA (authorization code with PKCE, silent check-sso). Served at analytics.localhost:8800; its vite dev server is on port 8999.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://analytics.localhost:8800/*",
+        "http://localhost:8999/*"
+      ],
+      "webOrigins": [
+        "http://analytics.localhost:8800",
+        "http://localhost:8999"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
       "clientId": "opendatahub-catalog-pipelines",
       "name": "Open Data Hub catalog step workers",
       "description": "The step workers' builtin steps: the pipeline writes to metadata-api (client credentials through IAM).",

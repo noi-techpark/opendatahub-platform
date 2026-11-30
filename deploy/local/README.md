@@ -9,17 +9,18 @@ with `make up`. Every credential here is a throwaway dev value.
 The browser uses `http://<name>.localhost:8800`. The port is fixed: the realm's redirect URIs
 and the identity providers' URLs name it.
 
-| Name            | Routed to                                                     | Notes                                                                                                                                                                                                                                                                           |
-| --------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                                                                                                                                                                                                                 |
-| `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                                                                                                                                                                                                         |
+| Name            | Routed to                                                     | Notes                                                                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                                                                                                                                                                                                                                       |
+| `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                                                                                                                                                                                                                               |
 | `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`; without it: `/tiles/` (geo-api), `/public-transport-querify/` (never `/public-transport-querify/ingest`), `/opendatahub-served/` and signed GET and HEAD of `/catalog-internal/{scratch,snapshots}/` (MinIO) |
-| `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                                                                                                                                                                                                           |
-| `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                                                                                                                                                                                                                 |
-| `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                                                                                                                                                                                                                    |
-| `databrowser`   | `databrowser:80`                                              | the Open Data Hub Databrowser, built from the `opendatahub-databrowser` checkout (`DATABROWSER_SRC`)                                                                                                                                                                            |
-| `website`       | `website:1313`                                                | the Open Data Hub website, built from the `opendatahub-website` checkout (`WEBSITE_SRC`)                                                                                                                                                                                        |
-| `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                                                                                                                                                                                                             |
+| `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                                                                                                                                                                                                                                 |
+| `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                                                                                                                                                                                                                                       |
+| `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                                                                                                                                                                                                                                          |
+| `databrowser`   | `databrowser:80`                                              | the Open Data Hub Databrowser, built from the `opendatahub-databrowser` checkout (`DATABROWSER_SRC`)                                                                                                                                                                                                  |
+| `analytics`     | `analytics:80`                                                | the Open Data Hub Analytics, built from the `opendatahub-analytics-v2` checkout (`ANALYTICS_SRC`)                                                                                                                                                                                                     |
+| `website`       | `website:1313`                                                | the Open Data Hub website, built from the `opendatahub-website` checkout (`WEBSITE_SRC`)                                                                                                                                                                                                              |
+| `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                                                                                                                                                                                                                                   |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
@@ -78,6 +79,29 @@ The client's redirect URIs and web origins are in `realm-noi-local.json`. A Keyc
 that entry keeps the old client, because `--import-realm` skips a realm that exists:
 `make up` runs `databrowser/ensure-client.sh`, which updates it through `kcadm`, and it is safe to
 run again.
+
+## The Analytics
+
+`analytics` is the static build of the checkout `opendatahub-analytics-v2` next to this repository
+(`ANALYTICS_SRC` overrides it; use the branch `feat/catalog-integration`), copied into the image as the
+build context `src` and built by Vite with the `VITE_*` values of the service's `build.args`: the local
+catalog (`VITE_ODH_CATALOG_API_URI`, `http://catalog.localhost:8800/v1`) and discovery
+(`VITE_ODH_DISCOVERY_URI`, where its "back to the catalog" links go), the local Keycloak (realm `noi`, client
+`odh-mobility-analytics`, silent check-sso at `/silent-check-sso.html`) and, for the data, the public
+production timeseries and content APIs (`VITE_ODH_MOBILITY_API_URI`, `VITE_ODH_CONTENT_API_URI`), which are
+the ones the catalog's distributions point to. nginx serves it with the history fallback of the repository's
+own configuration. `make up` rebuilds it; a change to the source needs
+`docker compose -f deploy/local/docker-compose.yml up -d --build --force-recreate --no-deps analytics`.
+`front` serves it at `http://analytics.localhost:8800`; the catalog's tool "Open in Analytics" opens
+`http://analytics.localhost:8800/catalog/distributions/{distributionId}` (a station:
+`.../records/{recordId}`), and IAM's tool list and the console's `OPENDATAHUB_ANALYTICS_URL` name the same origin.
+
+Sign-in works, but the production data APIs do not know the local Keycloak and answer 401 to its bearer, so
+read the map signed out; Analytics sends the token on every data request.
+
+The client's redirect URIs and web origins are in `realm-noi-local.json`. A Keycloak imported before that
+entry has no such client: `make up` runs `analytics/ensure-client.sh`, which creates or updates it through
+`kcadm`, and it is safe to run again.
 
 ## The website
 
@@ -174,8 +198,8 @@ passkey sign-in is on.
 - `postgres/init.sql`: creates the two databases.
 - `iam/config.json`: IAM's policy file for the local stack, mounted at `/etc/iam-platform/config.json`
   (`IAM_CONFIG`). It is a copy of `config/dev.json` of the IAM repository and must stay in step
-  with it, except for the `databrowser` tool URL, which names the local Databrowser (the console's "My
-  tools" tile opens it); IAM reads the file at start, so a change needs `docker compose restart iam`. The
+  with it, except for the `databrowser` and `analytics` tool URLs, which name the local Databrowser and Analytics (the
+  console's "My tools" tiles open them); IAM reads the file at start, so a change needs `docker compose restart iam`. The
   service keys come from `IAM_SERVICE_KEY_*` in the compose file.
 - IAM's `IAM_CORS_ORIGINS` in the compose file lists the browser origins (the three `*.localhost:8800`
   apps and the Vite dev ports 5181 to 5183) that may call `/v1/me*`. Each origin must be lower-case

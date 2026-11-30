@@ -3,6 +3,7 @@ import { SmartLink, TokenRow } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import ErrorNotice from '../ErrorNotice.vue'
+import { useFailureText } from '../../composables/use-failure-text.ts'
 import { useTokens } from '../../composables/use-tokens.ts'
 import { daysBetween, formatMonth } from '../../format/dates.ts'
 import { linkClass } from '../../ui/classes.ts'
@@ -10,6 +11,8 @@ import type { ApiToken } from '@opendatahub/api'
 
 const { t } = useMessages()
 const tokens = useTokens({ withApis: false })
+const failureText = useFailureText()
+const failure = computed(() => failureText(tokens.failure.value))
 
 function expiryOf(token: ApiToken): {
   meta: string
@@ -61,6 +64,8 @@ const listed = computed(() =>
     <ErrorNotice
       v-if="tokens.status.value === 'error'"
       :message="t('console.overview.tokens.loadFailed')"
+      :reason="failure.reason"
+      :detail="failure.detail"
       @retry="tokens.load"
     />
     <p

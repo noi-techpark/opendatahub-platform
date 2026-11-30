@@ -130,7 +130,7 @@ services:
       OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.
       OPENDATAHUB_DATABROWSER_URL: http://databrowser.localhost:8800
-      OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com
+      OPENDATAHUB_ANALYTICS_URL: http://analytics.localhost:8800
     # As in the cluster: nothing is written outside the two tmpfs mounts.
     read_only: true
     tmpfs:
@@ -293,6 +293,46 @@ services:
       timeout: 3s
       retries: 10
 
+  # The Open Data Hub Analytics (opendatahub-analytics-v2, branch feat/catalog-integration), a static SPA
+  # built by Vite from the checkout (ANALYTICS_SRC); the VITE_* values are fixed at build time. It
+  # resolves catalog distributions through the local catalog; the mobility and content APIs are the
+  # public production ones the catalog's distributions point to. Its sign-in uses the local Keycloak.
+  analytics:
+    image: odh-analytics:platform-local
+    build:
+      context: ./analytics
+      additional_contexts:
+        src: ${ANALYTICS_SRC:-../../../opendatahub-analytics-v2}
+      args:
+        VITE_ODH_CATALOG_API_URI: http://catalog.localhost:8800/v1
+        VITE_ODH_DISCOVERY_URI: http://discovery.localhost:8800
+        VITE_ODH_MOBILITY_API_URI: https://mobility.api.opendatahub.com/v2
+        VITE_ODH_CONTENT_API_URI: https://tourism.api.opendatahub.com/v1
+        VITE_KEYCLOAK_AUTHORIZATION_URI: http://auth.localhost:8800/auth
+        VITE_KEYCLOAK_REALM: noi
+        VITE_KEYCLOAK_CLIENT_ID: odh-mobility-analytics
+        VITE_KEYCLOAK_SILENT_CHECK_SSO_REDIRECT_URI: http://analytics.localhost:8800/silent-check-sso.html
+        VITE_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:80/']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # The webcomponent store (opendatahub-webcomponent-store): its API and delivery service on a
   # database of their own. Hidden widgets such as the console's map element are published to it
   # with `make map-element` and loaded by URL from webcomponents.localhost:8800/dist.
@@ -388,6 +428,7 @@ services:
           - console.localhost
           - backoffice.localhost
           - databrowser.localhost
+          - analytics.localhost
           - website.localhost
           - webcomponents.localhost
     healthcheck:

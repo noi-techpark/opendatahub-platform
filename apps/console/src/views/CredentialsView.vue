@@ -15,6 +15,7 @@ import { computed, ref } from 'vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
 import RevokeDialog from '../components/RevokeDialog.vue'
 import { iamErrorKey } from '../composables/error-message.ts'
+import { useFailureText } from '../composables/use-failure-text.ts'
 import { useRelativeTime } from '../composables/use-relative-time.ts'
 import { useTokens } from '../composables/use-tokens.ts'
 import { formatDay } from '../format/dates.ts'
@@ -40,6 +41,8 @@ type Row = {
 const { t } = useMessages()
 const relative = useRelativeTime()
 const state = useTokens()
+const failureText = useFailureText()
+const failure = computed(() => failureText(state.failure.value))
 
 const columns = computed<DataTableColumn[]>(() => [
   {
@@ -181,6 +184,8 @@ async function confirmRevoke(): Promise<void> {
       <ErrorNotice
         v-if="state.status.value === 'error'"
         :message="t('console.credentials.tokens.loadFailed')"
+        :reason="failure.reason"
+        :detail="failure.detail"
         @retry="state.load"
       />
       <p

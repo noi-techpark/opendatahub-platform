@@ -78,6 +78,15 @@
       "notStoredOnce": "una sola volta"
     }
   },
+  "loadFailure": {
+    "network": "La connessione al servizio account non è riuscita. Controlla la rete.",
+    "session": "L'accesso è terminato e non è stato possibile rinnovarlo. Accedi di nuovo, oppure riprova quando la connessione è tornata.",
+    "forbidden": "Non hai accesso a questa risorsa.",
+    "server": "Il servizio account non è disponibile al momento.",
+    "parse": "Il servizio account ha inviato una risposta che non è stato possibile leggere.",
+    "other": "Qualcosa è andato storto.",
+    "detail": "Dettagli: {detail}"
+  },
   "tokenForm": {
     "title": "Crea token",
     "breadcrumb": "Credenziali e token",

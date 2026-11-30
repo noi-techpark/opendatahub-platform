@@ -229,4 +229,9 @@ describe('the IAM client', () => {
       message: 'IAM answered 502.',
     })
   })
+
+  it('lets a 200 that is not JSON reject with the parse error, not as an IAM answer', async () => {
+    const { iam } = client(() => new Response('<html>', { status: 200 }))
+    await expect(iam.listTokens()).rejects.toBeInstanceOf(SyntaxError)
+  })
 })

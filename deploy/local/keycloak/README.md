@@ -5,7 +5,7 @@ Two realms, imported on first start of the local Keycloak (26.3, under `/auth`, 
 
 - `realm-noi-local.json`: realm `noi`, the single realm of the whole local ecosystem. It is IAM's
   dev realm (`opendatahub-iam/keycloak/realm-noi-dev.json`) plus the catalog's clients and roles,
-  the three app clients, the databrowser client, one user per persona and the three identity
+  the three app clients, the databrowser and analytics clients, one user per persona and the three identity
   providers.
 - `realm-idp-dev.json`: realm `idp-dev`, a stand-in for the three organisations behind the login
   buttons. `noi` brokers it three times, as "NOI Techpark", "Eurac Research / unibz" and "YANOVIS".
@@ -59,6 +59,7 @@ A first login through a button creates a role-less user in `noi`.
 | `opendatahub-console` | public, code + PKCE S256, `odh-iam` audience | the console app at `console.localhost:8800`, dev server `localhost:5182` |
 | `opendatahub-backoffice` | public, code + PKCE S256, `odh-iam` audience | the backoffice app at `backoffice.localhost:8800`, dev server `localhost:5183` |
 | `it.bz.opendatahub.databrowser` | public, code + PKCE S256 | the Databrowser at `databrowser.localhost:8800`, its dev server at `localhost:3000` or `3001` |
+| `odh-mobility-analytics` | public, code + PKCE S256 | the Analytics at `analytics.localhost:8800`, its dev server at `localhost:8999` |
 | `opendatahub-catalog` | public, code + PKCE S256; holds the roles `pipeline-viewer`, `pipeline-operator`, `pipeline-author`, `catalog-editor` | the catalog's current SPA (`localhost:8000` and its vite dev server `localhost:5173`, redirect `/admin/auth/callback`) and the audience and role holder of every catalog token |
 | `catalogctl` | public, device authorization grant and, locally, the password grant (the only client with it) | `catalogctl login`, and `make demo` signing in as the local users |
 | `catalogctl-ci` | confidential, service account, secret `catalogctl-ci-local-secret` | machine imports of flow bundles |

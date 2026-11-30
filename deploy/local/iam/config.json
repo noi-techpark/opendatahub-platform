@@ -52,7 +52,7 @@
     {
       "id": "analytics",
       "label": "Analytics",
-      "url": "https://analytics.opendatahub.com",
+      "url": "http://analytics.localhost:8800",
       "icon": "chart-line",
       "description": {
         "en": "Near-real time and historical data from sensors and stations, in context.",

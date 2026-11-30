@@ -78,6 +78,15 @@
       "notStoredOnce": "einmal"
     }
   },
+  "loadFailure": {
+    "network": "Die Verbindung zum Kontodienst ist fehlgeschlagen. Prüfen Sie Ihr Netzwerk.",
+    "session": "Ihre Anmeldung ist beendet und konnte nicht erneuert werden. Melden Sie sich erneut an oder versuchen Sie es noch einmal, sobald die Verbindung wieder da ist.",
+    "forbidden": "Sie haben darauf keinen Zugriff.",
+    "server": "Der Kontodienst ist im Moment nicht verfügbar.",
+    "parse": "Der Kontodienst hat eine Antwort gesendet, die nicht gelesen werden konnte.",
+    "other": "Etwas ist schiefgelaufen.",
+    "detail": "Details: {detail}"
+  },
   "tokenForm": {
     "title": "Token erstellen",
     "breadcrumb": "Zugangsdaten und Token",

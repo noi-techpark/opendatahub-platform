@@ -36,7 +36,7 @@ the path; use an absolute one).
 ## Run the local ecosystem
 
 ```
-make up       # Keycloak, its Postgres, IAM, the edge, the front nginx, the webcomponent store, the Databrowser, the website, then the map and search elements in the store
+make up       # Keycloak, its Postgres, IAM, the edge, the front nginx, the webcomponent store, the Databrowser, Analytics, the website, then the map and search elements in the store
 make down     # stop, keep the data
 make reset    # stop, delete the data, start again
 make logs
@@ -58,6 +58,7 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 | http://console.localhost:8800       | the console app (image built from `apps/console`)                                 |
 | http://backoffice.localhost:8800    | the backoffice app (image built from `apps/backoffice`)                           |
 | http://databrowser.localhost:8800   | the Open Data Hub Databrowser (from `opendatahub-databrowser`, `DATABROWSER_SRC`) |
+| http://analytics.localhost:8800     | the Open Data Hub Analytics (from `opendatahub-analytics-v2`, `ANALYTICS_SRC`)    |
 | http://website.localhost:8800       | the Open Data Hub website (from `opendatahub-website`)                            |
 | http://webcomponents.localhost:8800 | the webcomponent store: its API, and `/dist/` for the published files             |
 
