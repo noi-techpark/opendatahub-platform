@@ -11,15 +11,13 @@ vi.mock('../components/map/map-view.ts', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     MapView: defineComponent({
-      name: 'MapView',
       props: {
         layers: { type: Array, default: () => [] },
         selected: { type: String, default: undefined },
-        visible: { type: Array, default: undefined },
         center: { type: Array, default: undefined },
         zoom: { type: Number, default: undefined },
       },
-      emits: ['state', 'ready', 'error', 'update:visible', 'update:selected'],
+      emits: ['state', 'ready', 'update:visible', 'update:selected'],
       render() {
         return h(
           'div',
@@ -27,7 +25,6 @@ vi.mock('../components/map/map-view.ts', async () => {
             'data-test': 'map',
             'data-layers': JSON.stringify(this.layers),
             'data-selected': this.selected ?? '',
-            'data-visible': JSON.stringify(this.visible ?? null),
             'data-view': JSON.stringify([
               this.center ?? null,
               this.zoom ?? null,
@@ -433,91 +430,6 @@ describe('DistributionView map', () => {
         expect(router.currentRoute.value.query.layers).toBe(
           'parking.inventory/stops',
         ),
-      )
-    })
-  })
-
-  describe('opened by a link from before its routes and stops were two layers', () => {
-    const network = {
-      standard: { name: 'gtfs' },
-      mediaType: 'application/zip',
-      enhancement: {
-        facts: [],
-        bbox: [11, 46, 12, 47],
-        preview: { ...preview, layers: ['shapes', 'stops'] },
-      },
-    }
-    const parts = ['parking.inventory/routes', 'parking.inventory/stops']
-
-    it('reads the id of the distribution in layers as both parts, which is every layer', async () => {
-      const { wrapper, router } = await open(
-        '/distributions/parking.inventory/map?layers=parking.inventory',
-        { distribution: network },
-      )
-      await vi.waitFor(() =>
-        expect(router.currentRoute.value.query.layers).toBeUndefined(),
-      )
-      const boxes = wrapper.findAll('fieldset input[type="checkbox"]')
-      expect(
-        boxes.map((box) => (box.element as HTMLInputElement).checked),
-      ).toEqual([true, true])
-    })
-
-    it('keeps the parts it names beside the id of a distribution that was never split', async () => {
-      const { router } = await open(
-        '/distributions/parking.inventory/map?layers=parking.inventory/stops',
-        { distribution: network },
-      )
-      await flushPromises()
-      expect(router.currentRoute.value.query.layers).toBe(
-        'parking.inventory/stops',
-      )
-    })
-
-    it('finds the record of the link in the part whose tiles hold it', async () => {
-      const { wrapper, router } = await open(
-        '/distributions/parking.inventory/map?sel=parking.inventory:stop/7',
-        { distribution: network },
-      )
-      const map = () => wrapper.get('[data-test="map"]')
-      await vi.waitFor(() =>
-        expect(map().attributes('data-selected')).toBe(`${parts[0]}:stop/7`),
-      )
-      const stub = wrapper.getComponent({ name: 'MapView' })
-      stub.vm.$emit('error', {
-        code: 'selection-not-found',
-        message: `${parts[0]}:stop/7`,
-      })
-      stub.vm.$emit('update:selected', undefined)
-      await vi.waitFor(() =>
-        expect(map().attributes('data-selected')).toBe(`${parts[1]}:stop/7`),
-      )
-      await vi.waitFor(() =>
-        expect(router.currentRoute.value.query.sel).toBe(`${parts[1]}:stop/7`),
-      )
-    })
-
-    it('drops the record when neither part holds it', async () => {
-      const { wrapper, router } = await open(
-        '/distributions/parking.inventory/map?sel=parking.inventory:gone',
-        { distribution: network },
-      )
-      const stub = () => wrapper.getComponent({ name: 'MapView' })
-      await vi.waitFor(() =>
-        expect(stub().attributes('data-selected')).toBe(`${parts[0]}:gone`),
-      )
-      for (const part of parts) {
-        await vi.waitFor(() =>
-          expect(stub().attributes('data-selected')).toBe(`${part}:gone`),
-        )
-        stub().vm.$emit('error', {
-          code: 'selection-not-found',
-          message: `${part}:gone`,
-        })
-        stub().vm.$emit('update:selected', undefined)
-      }
-      await vi.waitFor(() =>
-        expect(router.currentRoute.value.query.sel).toBeUndefined(),
       )
     })
   })

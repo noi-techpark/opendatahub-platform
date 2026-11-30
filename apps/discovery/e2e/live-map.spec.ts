@@ -80,6 +80,19 @@ const query = (page: Page) => new URL(page.url()).searchParams
 const label = (page: Page, name: string) =>
   rail(page).locator('label', { hasText: name })
 
+// The map's live feeds are one chip, and its list of feeds opens under it.
+const chip = (page: Page) => page.locator('[data-live-chip]')
+const feeds = (page: Page) =>
+  page.getByRole('list', { name: 'Live feeds of this map' })
+async function openFeeds(page: Page) {
+  if ((await chip(page).getAttribute('aria-expanded')) !== 'true') {
+    await chip(page).click()
+  }
+  return feeds(page)
+}
+const feed = async (page: Page, name: string) =>
+  (await openFeeds(page)).getByRole('listitem').filter({ hasText: name })
+
 test.describe('the vehicle feeds of a dataset map', () => {
   test('are layers of the rail, on, and only the feeds the map cannot read stay listed', async ({
     page,
@@ -116,16 +129,15 @@ test.describe('the vehicle feeds of a dataset map', () => {
   }) => {
     const reads = await serveFeeds(page)
     await page.goto(`${dataset}/map`)
+    await expect(chip(page)).toHaveText(
+      'Live · 3 feeds · 4 vehicles · just now',
+    )
     await expect(
-      page.getByText(
-        '2 vehicles on STA vehicle positions (GTFS-RT JSON), updated just now',
-      ),
-    ).toBeVisible()
+      await feed(page, 'STA vehicle positions (GTFS-RT JSON)'),
+    ).toContainText('2 vehicles · just now')
     await expect(
-      page.getByText(
-        '1 vehicle on STA vehicle monitoring (SIRI VM), updated just now',
-      ),
-    ).toBeVisible()
+      await feed(page, 'STA vehicle monitoring (SIRI VM)'),
+    ).toContainText('1 vehicle · just now')
     expect(reads.gtfsRt).toBeGreaterThan(0)
     expect(reads.siri).toBeGreaterThan(0)
   })
@@ -135,11 +147,10 @@ test.describe('the vehicle feeds of a dataset map', () => {
   }) => {
     const reads = await serveFeeds(page)
     await page.goto(`${dataset}/map`)
+    await expect(chip(page)).toContainText('3 feeds')
     await expect(
-      page.getByText(
-        '1 vehicle on STA vehicle positions (GTFS-RT protobuf), updated just now',
-      ),
-    ).toBeVisible()
+      await feed(page, 'STA vehicle positions (GTFS-RT protobuf)'),
+    ).toContainText('1 vehicle · just now')
     expect(reads.protobuf).toBeGreaterThan(0)
   })
 
@@ -148,9 +159,7 @@ test.describe('the vehicle feeds of a dataset map', () => {
   }) => {
     await serveFeeds(page)
     await page.goto(`${dataset}/map?map=${vehicleView}`)
-    await expect(
-      page.getByText(/2 vehicles on STA vehicle positions/),
-    ).toBeVisible()
+    await expect(chip(page)).toContainText('Live · 3 feeds')
     const map = page.getByRole('region', {
       name: 'Map of the distributions of this dataset',
     })
@@ -182,17 +191,16 @@ test.describe('the vehicle feeds of a dataset map', () => {
   }) => {
     const reads = await serveFeeds(page)
     await page.goto(`${dataset}/map`)
-    await expect(
-      page.getByText(/2 vehicles on STA vehicle positions/),
-    ).toBeVisible()
+    await expect(chip(page)).toHaveText(/Live · 3 feeds · 4 vehicles/)
     await label(page, 'STA vehicle positions (GTFS-RT JSON)').click()
     await expect(
       rail(page).getByRole('checkbox', {
         name: /vehicle positions \(GTFS-RT JSON/i,
       }),
     ).not.toBeChecked()
+    await expect(chip(page)).toHaveText(/Live · 2 feeds · 2 vehicles/)
     await expect(
-      page.getByText(/vehicles on STA vehicle positions \(GTFS-RT JSON/),
+      (await openFeeds(page)).getByText('STA vehicle positions (GTFS-RT JSON)'),
     ).toHaveCount(0)
     await expect(page).toHaveURL(/layers=/)
     expect(query(page).get('layers')).not.toContain(gtfsRt)
@@ -202,19 +210,15 @@ test.describe('the vehicle feeds of a dataset map', () => {
     expect(reads.gtfsRt).toBe(settled)
 
     await label(page, 'STA vehicle positions (GTFS-RT JSON)').click()
-    await expect(
-      page.getByText(/2 vehicles on STA vehicle positions/),
-    ).toBeVisible()
+    await expect(chip(page)).toHaveText(/Live · 3 feeds · 4 vehicles/)
     expect(reads.gtfsRt).toBeGreaterThan(settled)
-    expect(query(page).get('layers')).toBeNull()
+    await expect.poll(() => query(page).get('layers')).toBeNull()
   })
 
   test('are not read once the person leaves the map', async ({ page }) => {
     const reads = await serveFeeds(page)
     await page.goto(`${dataset}/map`)
-    await expect(
-      page.getByText(/2 vehicles on STA vehicle positions/),
-    ).toBeVisible()
+    await expect(chip(page)).toContainText('Live · 3 feeds')
     await page
       .getByRole('navigation', { name: 'Dataset sections' })
       .getByRole('link', { name: 'Overview' })
@@ -223,6 +227,61 @@ test.describe('the vehicle feeds of a dataset map', () => {
     const settled = reads.gtfsRt
     await page.waitForTimeout(1000)
     expect(reads.gtfsRt).toBe(settled)
+  })
+})
+
+test.describe('the live status chip', () => {
+  test('is one line over the map while closed, also at the width of a phone', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 700 })
+    await serveFeeds(page)
+    await page.goto(`${dataset}/map`)
+    await expect(chip(page)).toContainText('Live · 3 feeds')
+    const box = (await chip(page).boundingBox())!
+    expect(box.height).toBeLessThan(44)
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(375)
+    await expect(feeds(page)).toBeHidden()
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('opens to the feeds on a click and closes on Escape, keeping its place', async ({
+    page,
+  }) => {
+    await serveFeeds(page)
+    await page.goto(`${dataset}/map`)
+    await expect(chip(page)).toContainText('Live · 3 feeds')
+    await chip(page).click()
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'true')
+    await expect(feeds(page).getByRole('listitem')).toHaveCount(3)
+    await page.keyboard.press('Escape')
+    await expect(feeds(page)).toBeHidden()
+    await expect(chip(page)).toBeFocused()
+  })
+
+  test('warns on the chip of a feed it cannot read, says why in the list and reads again on request', async ({
+    page,
+  }) => {
+    const reads = await serveFeeds(page)
+    let failing = true
+    await page.route('https://siri.api.opendatahub.com/**', (route) => {
+      if (failing) return route.fulfill({ status: 503, headers: cors })
+      reads.siri += 1
+      return route.fulfill({
+        body: siriFeed,
+        contentType: 'application/xml',
+        headers: cors,
+      })
+    })
+    await page.goto(`${dataset}/map`)
+    await expect(chip(page)).toContainText('1 feed not read')
+    const failed = await feed(page, 'STA vehicle monitoring (SIRI VM)')
+    await expect(failed).toContainText('Could not be read')
+    failing = false
+    await failed.getByRole('button', { name: 'Try again' }).click()
+    await expect(chip(page)).not.toContainText('not read')
+    await expect(chip(page)).toContainText('4 vehicles')
   })
 })
 
@@ -238,11 +297,7 @@ test.describe('the map of a vehicle feed', () => {
     await expect(
       page.getByRole('region', { name: 'Map of this distribution' }),
     ).toBeVisible()
-    await expect(
-      page.getByText(
-        '2 vehicles on STA vehicle positions (GTFS-RT JSON), updated just now',
-      ),
-    ).toBeVisible()
+    await expect(chip(page)).toHaveText('Live · 2 vehicles · just now')
     await expect(
       page.getByRole('button', { name: /^Places \(2\)/ }),
     ).toBeVisible()
@@ -252,11 +307,7 @@ test.describe('the map of a vehicle feed', () => {
   test('is a tab of a protobuf feed as well', async ({ page }) => {
     await serveFeeds(page)
     await page.goto(`/distributions/${protobuf}/map`)
-    await expect(
-      page.getByText(
-        '1 vehicle on STA vehicle positions (GTFS-RT protobuf), updated just now',
-      ),
-    ).toBeVisible()
+    await expect(chip(page)).toHaveText('Live · 1 vehicle · just now')
   })
 
   test('is a tab of a SIRI vehicle monitoring feed as well', async ({
@@ -264,11 +315,7 @@ test.describe('the map of a vehicle feed', () => {
   }) => {
     await serveFeeds(page)
     await page.goto(`/distributions/${siri}/map`)
-    await expect(
-      page.getByText(
-        '1 vehicle on STA vehicle monitoring (SIRI VM), updated just now',
-      ),
-    ).toBeVisible()
+    await expect(chip(page)).toHaveText('Live · 1 vehicle · just now')
   })
 
   test('is not offered for a feed it cannot draw', async ({ page }) => {

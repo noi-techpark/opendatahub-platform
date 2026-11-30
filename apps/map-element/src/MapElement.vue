@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { focusRing } from 'opendatahub-vue-design'
-import { useLegacySelection } from '@opendatahub/catalog-ui/vue/legacy-links'
 import { useLiveLayers } from '@opendatahub/catalog-ui/vue/live-layers'
-import { allLayers, MapView } from 'opendatahub-vue-design/map'
+import { MapView } from 'opendatahub-vue-design/map'
 import { computed, ref, useHost } from 'vue'
 import ClusterDetail from './ClusterDetail.vue'
 import LayerRail from './LayerRail.vue'
@@ -133,19 +132,9 @@ function onState(event: Parameters<typeof state.onState>[0]) {
   report.onState(event)
 }
 
-const legacy = useLegacySelection({
-  known: () => allLayers(live.mapLayers.value).map((layer) => layer.id),
-  selected: () => selectedKey.value,
-  select: (key) => {
-    selectedKey.value = key
-    urlState.replaceSelection(key)
-  },
-})
-
 function onError(event: Parameters<typeof state.onError>[0]) {
   state.onError(event)
   urlState.onError(event)
-  legacy.onError(event)
 }
 
 function onReady(instance: Parameters<typeof urlState.onReady>[0]) {

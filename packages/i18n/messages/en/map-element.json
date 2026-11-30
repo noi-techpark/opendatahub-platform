@@ -1,5 +1,8 @@
 {
-  "entries": { "routes": "Routes", "stops": "Stops" },
+  "entries": {
+    "routes": "Routes",
+    "stops": "Stops"
+  },
   "rail": {
     "title": "Datasets",
     "hide": "Hide",
@@ -88,13 +91,19 @@
     "results": "Matching places"
   },
   "live": {
-    "status": "{count} vehicles on {layer}, updated {time}",
-    "statusOne": "1 vehicle on {layer}, updated {time}",
-    "waiting": "Reading the positions of {layer}…",
-    "failed": "The positions of {layer} could not be read, the last ones are kept: {address}",
-    "tooBig": "The feed of {layer} is too big to read in a browser: {address}",
-    "unreadable": "The feed of {layer} is not a vehicle feed this map reads: {address}",
-    "readNow": "Read now",
+    "label": "Live",
+    "waiting": "Reading the feeds…",
+    "vehicles": "{count} vehicles",
+    "vehiclesOne": "1 vehicle",
+    "feeds": "{count} feeds",
+    "notRead": "{count} feeds not read",
+    "notReadOne": "1 feed not read",
+    "list": "Live feeds of this map",
+    "rowWaiting": "Reading…",
+    "failed": "Could not be read; the last positions are kept.",
+    "tooBig": "Too big to read in a browser.",
+    "unreadable": "Not a vehicle feed this map reads.",
+    "retry": "Try again",
     "justNow": "just now",
     "secondsAgo": "{seconds} s ago",
     "minutesAgo": "{minutes} min ago"

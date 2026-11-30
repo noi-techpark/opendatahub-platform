@@ -276,59 +276,6 @@ describe('DatasetView map tab', () => {
     ).toEqual(['parking-stations.inventory'])
   })
 
-  describe('opened by a link from before a feed was drawn as routes and stops', () => {
-    const transit = {
-      ...known,
-      'parking-stations.inventory': {
-        preview: { ...tiles('inventory'), layers: ['shapes', 'stops'] },
-        bbox: [11, 46, 12, 47],
-      },
-    }
-    const mapWith = async (query: string) => {
-      const opened = await open(
-        { ...withMap, distributions },
-        `/datasets/parking-stations/map?${query}`,
-        transit,
-      )
-      await vi.waitFor(() =>
-        expect(opened.wrapper.find('[data-test="map"]').exists()).toBe(true),
-      )
-      return opened
-    }
-
-    it('reads the id of the feed in layers as its routes and its stops', async () => {
-      const { wrapper, router } = await mapWith(
-        'layers=parking-stations.inventory',
-      )
-      await vi.waitFor(() =>
-        expect(router.currentRoute.value.query.layers).toBe(
-          'parking-stations.inventory/routes,parking-stations.inventory/stops',
-        ),
-      )
-      expect(
-        JSON.parse(
-          wrapper.get('[data-test="map"]').attributes('data-visible')!,
-        ),
-      ).toEqual([
-        'parking-stations.inventory/routes',
-        'parking-stations.inventory/stops',
-      ])
-      const checked = wrapper
-        .findAll('input[type="checkbox"]')
-        .map((box) => (box.element as HTMLInputElement).checked)
-      expect(checked.filter(Boolean)).toHaveLength(2)
-    })
-
-    it('moves the record of the link to the part the map is to look in first', async () => {
-      const { wrapper } = await mapWith('sel=parking-stations.inventory:stop/7')
-      await vi.waitFor(() =>
-        expect(
-          wrapper.get('[data-test="map"]').attributes('data-selected'),
-        ).toBe('parking-stations.inventory/routes:stop/7'),
-      )
-    })
-  })
-
   it('draws the dataset’s own tiles when no distribution has any', async () => {
     const { wrapper } = await open(
       { ...withMap, distributions },

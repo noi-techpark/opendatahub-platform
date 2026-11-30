@@ -359,35 +359,87 @@ describe('LiveStatus', () => {
   })
   const show = (lines: object[], now = 1_012_000) =>
     mount(LiveStatus, { props: { lines: lines as never, now, text } })
+  const chip = (view: ReturnType<typeof show>) =>
+    view.get('button[data-live-chip]')
 
-  it('says how many vehicles and how long ago', () => {
-    expect(show([line({})]).text()).toContain(
-      '12 vehicles on Vehicles, updated 12 s ago',
-    )
-    expect(show([line({ count: 1 })]).text()).toContain('1 vehicle on Vehicles')
-    expect(show([line({})], 1_000_500).text()).toContain('updated just now')
-    expect(show([line({})], 1_000_000 + 5 * 60_000).text()).toContain(
-      'updated 5 min ago',
-    )
-  })
-
-  it('names the address of a feed that cannot be read, and what went wrong', () => {
-    const failed = show([line({ state: 'error', reason: 'status' })])
-    expect(failed.text()).toContain(
-      'could not be read, the last ones are kept: https://feed.example/vp',
-    )
-    expect(show([line({ state: 'error', reason: 'size' })]).text()).toContain(
-      'too big',
-    )
-    expect(show([line({ state: 'error', reason: 'format' })]).text()).toContain(
-      'not a vehicle feed',
-    )
-  })
-
-  it('reads again on request', async () => {
+  it('is one chip with the vehicles and the age, the feeds listed only when it is opened', async () => {
     const view = show([line({})])
-    await view.get('button').trigger('click')
-    expect(view.emitted('refresh')).toEqual([['a']])
+    expect(chip(view).text()).toBe('Live · 12 vehicles · 12 s ago')
+    expect(chip(view).attributes('aria-expanded')).toBe('false')
+    expect(view.get('ul').attributes('style')).toContain('display: none')
+    await chip(view).trigger('click')
+    expect(chip(view).attributes('aria-expanded')).toBe('true')
+    expect(chip(view).attributes('aria-controls')).toBe(
+      view.get('ul').attributes('id'),
+    )
+    expect(view.get('ul').attributes('style') ?? '').not.toContain('none')
+    expect(view.get('li').text()).toContain('Vehicles')
+    expect(view.get('li').text()).toContain('12 vehicles · 12 s ago')
+  })
+
+  it('sums the feeds and ages them by the oldest answer', () => {
+    const view = show([
+      line({}),
+      line({ layerId: 'b', count: 1, updatedAt: 1_005_000 }),
+    ])
+    expect(chip(view).text()).toBe('Live · 2 feeds · 13 vehicles · 12 s ago')
+    expect(
+      show([line({ count: 1 })], 1_000_500)
+        .get('button')
+        .text(),
+    ).toBe('Live · 1 vehicle · just now')
+    expect(show([line({})], 1_000_000 + 5 * 60_000).text()).toContain(
+      '5 min ago',
+    )
+  })
+
+  it('waits for the first answer', () => {
+    const view = show([line({ state: 'waiting', updatedAt: undefined })])
+    expect(chip(view).text()).toBe('Reading the feeds…')
+  })
+
+  it('announces its state politely and not the counts that change at every read', () => {
+    const view = show([line({})])
+    expect(view.get('[role="status"]').text()).toBe('Live')
+    const failing = show([line({}), line({ layerId: 'b', state: 'error' })])
+    expect(failing.get('[role="status"]').text()).toBe('1 feed not read')
+  })
+
+  it('warns on the chip of a feed that cannot be read, and gives the reason, the address and a retry in the list', async () => {
+    const view = show([
+      line({}),
+      line({ layerId: 'b', state: 'error', reason: 'status' }),
+    ])
+    expect(chip(view).text()).toContain('1 feed not read')
+    expect(chip(view).classes()).toContain('border-warning-dot')
+    await chip(view).trigger('click')
+    const failed = view.get('li[data-live="b"]')
+    expect(failed.text()).toContain('Could not be read')
+    expect(failed.text()).toContain('https://feed.example/vp')
+    await failed.get('button').trigger('click')
+    expect(view.emitted('refresh')).toEqual([['b']])
+    expect(view.get('li[data-live="a"]').find('button').exists()).toBe(false)
+  })
+
+  it('says why a feed is not read', async () => {
+    const reason = (value: string) =>
+      show([line({ state: 'error', reason: value })])
+        .get('li')
+        .text()
+    expect(reason('size')).toContain('Too big')
+    expect(reason('format')).toContain('Not a vehicle feed')
+  })
+
+  it('closes on Escape and gives the focus back to the chip', async () => {
+    const view = mount(LiveStatus, {
+      props: { lines: [line({})] as never, now: 1_012_000, text },
+      attachTo: document.body,
+    })
+    await chip(view).trigger('click')
+    await view.get('ul').trigger('keydown', { key: 'Escape' })
+    expect(chip(view).attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(chip(view).element)
+    view.unmount()
   })
 })
 

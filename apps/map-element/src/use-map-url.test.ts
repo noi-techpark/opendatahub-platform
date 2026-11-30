@@ -97,18 +97,6 @@ describe('useMapUrl with a prefix', () => {
     expect(window.history.length).toBe(entries)
   })
 
-  it('replaces the selection in the address in place, as a link from before a split is resolved', async () => {
-    const { url } = await start('m.', '/?m.sel=a:1&m.map=12/46.25/11.5')
-    const entries = window.history.length
-    url.replaceSelection('a/stops:1')
-    await vi.advanceTimersByTimeAsync(300)
-    expect(search()).toBe('?m.sel=a/stops:1&m.map=12/46.25/11.5')
-    expect(window.history.length).toBe(entries)
-    url.replaceSelection(undefined)
-    await vi.advanceTimersByTimeAsync(300)
-    expect(search()).toBe('?m.map=12/46.25/11.5')
-  })
-
   it('says when the address would grow too long, and stops writing', async () => {
     const { url, active } = await start('m.')
     const seen = vi.fn()

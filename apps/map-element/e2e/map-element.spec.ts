@@ -22,7 +22,7 @@ test.describe('the odh-map-view element on its demo page', () => {
         .or(map.getByText('1 of 2 shown on the map')),
     ).toBeVisible()
     await expect(
-      map.getByText(/3 vehicles on GTFS-RT vehicle positions/),
+      map.getByRole('button', { name: /Live · 3 vehicles/ }),
     ).toBeVisible()
     expect(seen.feeds).toEqual(['https://gtfs.example/vehicle-positions'])
     await expect.poll(() => seen.tiles.length).toBeGreaterThan(0)
@@ -120,11 +120,14 @@ test.describe('the odh-map-view element on its demo page', () => {
     await stubWorld(page, { feedStatus: 503 })
     await page.goto('/demo.html')
     const map = page.locator('#local')
-    await expect(map.getByText(/could not be read/)).toBeVisible()
+    const chip = map.getByRole('button', { name: /1 feed not read/ })
+    await expect(chip).toBeVisible()
+    await chip.click()
+    await expect(map.getByText(/Could not be read/)).toBeVisible()
     await expect(
       map.getByText(/https:\/\/gtfs\.example\/vehicle-positions/),
     ).toBeVisible()
-    await expect(map.getByRole('button', { name: 'Read now' })).toBeVisible()
+    await expect(map.getByRole('button', { name: 'Try again' })).toBeVisible()
   })
 
   test('switches a dataset on and off and tells the page which layers are on', async ({
@@ -239,7 +242,9 @@ test.describe('the odh-map-view element on its demo page', () => {
     })
     await page.goto('/demo.html')
     const map = page.locator('#local')
-    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      map.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toBeVisible()
     await expect(
       map.getByText('The base map could not be loaded'),
     ).toBeVisible()

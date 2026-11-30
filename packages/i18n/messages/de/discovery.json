@@ -195,20 +195,29 @@
     "distributions": "{count} Distributionen · {shown} auf der Karte",
     "distributionsOne": "1 Distribution · {shown} auf der Karte",
     "notOnMap": "Nicht auf der Karte",
-    "entries": { "routes": "Linien", "stops": "Haltestellen" },
+    "entries": {
+      "routes": "Linien",
+      "stops": "Haltestellen"
+    },
     "openPage": "Seite öffnen",
     "nothingOn": "Schalten Sie eine Distribution ein, um sie auf der Karte zu sehen.",
     "loading": "Die Karten der Distributionen werden geladen…",
     "loadingMore": "Weitere Distributionen werden geladen…",
     "someFailed": "Die Karte einiger Distributionen konnte nicht geladen werden.",
     "live": {
-      "status": "{count} Fahrzeuge auf {layer}, aktualisiert {time}",
-      "statusOne": "1 Fahrzeug auf {layer}, aktualisiert {time}",
-      "waiting": "Positionen von {layer} werden gelesen …",
-      "failed": "Die Positionen von {layer} konnten nicht gelesen werden, die letzten bleiben erhalten.",
-      "tooBig": "Der Feed von {layer} ist zu groß, um im Browser gelesen zu werden.",
-      "unreadable": "Der Feed von {layer} ist kein Fahrzeug-Feed, den diese Karte liest.",
-      "readNow": "Jetzt lesen"
+      "label": "Live",
+      "waiting": "Feeds werden gelesen …",
+      "vehicles": "{count} Fahrzeuge",
+      "vehiclesOne": "1 Fahrzeug",
+      "feeds": "{count} Feeds",
+      "notRead": "{count} Feeds nicht gelesen",
+      "notReadOne": "1 Feed nicht gelesen",
+      "list": "Live-Feeds dieser Karte",
+      "rowWaiting": "Wird gelesen …",
+      "failed": "Konnte nicht gelesen werden; die letzten Positionen bleiben erhalten.",
+      "tooBig": "Zu groß, um im Browser gelesen zu werden.",
+      "unreadable": "Kein Fahrzeug-Feed, den diese Karte liest.",
+      "retry": "Erneut versuchen"
     },
     "open": "Diese Distribution öffnen",
     "view": {

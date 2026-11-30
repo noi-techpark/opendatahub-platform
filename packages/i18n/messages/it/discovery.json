@@ -195,20 +195,29 @@
     "distributions": "{count} distribuzioni · {shown} sulla mappa",
     "distributionsOne": "1 distribuzione · {shown} sulla mappa",
     "notOnMap": "Non sulla mappa",
-    "entries": { "routes": "Linee", "stops": "Fermate" },
+    "entries": {
+      "routes": "Linee",
+      "stops": "Fermate"
+    },
     "openPage": "Apri la pagina",
     "nothingOn": "Attiva una distribuzione per vederla sulla mappa.",
     "loading": "Caricamento delle mappe delle distribuzioni…",
     "loadingMore": "Caricamento di altre distribuzioni…",
     "someFailed": "La mappa di alcune distribuzioni non è stata caricata.",
     "live": {
-      "status": "{count} veicoli su {layer}, aggiornati {time}",
-      "statusOne": "1 veicolo su {layer}, aggiornato {time}",
-      "waiting": "Lettura delle posizioni di {layer}…",
-      "failed": "Non è stato possibile leggere le posizioni di {layer}; restano le ultime.",
-      "tooBig": "Il flusso di {layer} è troppo grande per essere letto in un browser.",
-      "unreadable": "Il flusso di {layer} non è un flusso di veicoli che questa mappa legge.",
-      "readNow": "Leggi ora"
+      "label": "In diretta",
+      "waiting": "Lettura dei flussi…",
+      "vehicles": "{count} veicoli",
+      "vehiclesOne": "1 veicolo",
+      "feeds": "{count} flussi",
+      "notRead": "{count} flussi non letti",
+      "notReadOne": "1 flusso non letto",
+      "list": "Flussi in diretta di questa mappa",
+      "rowWaiting": "Lettura…",
+      "failed": "Non è stato possibile leggerlo; restano le ultime posizioni.",
+      "tooBig": "Troppo grande per essere letto in un browser.",
+      "unreadable": "Non è un flusso di veicoli che questa mappa legge.",
+      "retry": "Riprova"
     },
     "open": "Apri questa distribuzione",
     "view": {

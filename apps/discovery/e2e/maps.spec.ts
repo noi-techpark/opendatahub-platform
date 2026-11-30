@@ -241,49 +241,6 @@ test.describe('the map of a transit distribution', () => {
     await expect(swatch('Routes').locator('svg')).toHaveCount(0)
   })
 
-  test.describe('opened by a link from before it was split', () => {
-    const id = 'sta-public-transport.gtfs-static'
-    // A route of the local seed's timetable and the view that holds it: its stops are drawn clustered, which a record of the link cannot name.
-    const route = '1-B01-26a-2.9.R'
-    const view = '17/46.4961/11.3569'
-
-    test('shows both its parts for a layers that names the distribution, and rewrites the address to them', async ({
-      page,
-    }) => {
-      await page.goto(`${gtfs}?layers=${id}`)
-      for (const name of ['Routes', 'Stops']) {
-        await expect(parts(page).getByRole('checkbox', { name })).toBeChecked()
-      }
-      await expect(page).not.toHaveURL(/layers=/)
-    })
-
-    test('keeps the part that is on when the address names one of them', async ({
-      page,
-    }) => {
-      await page.goto(`${gtfs}?layers=${id}/stops`)
-      await expect(
-        parts(page).getByRole('checkbox', { name: 'Stops' }),
-      ).toBeChecked()
-      await expect(
-        parts(page).getByRole('checkbox', { name: 'Routes' }),
-      ).not.toBeChecked()
-    })
-
-    test('finds the record of a sel that names the distribution in the part that holds it, and opens its details', async ({
-      page,
-    }) => {
-      await page.goto(`${gtfs}?layers=${id}&sel=${id}:${route}&map=${view}`)
-      await expect
-        .poll(() => new URL(page.url()).searchParams.get('sel'), {
-          timeout: 30_000,
-        })
-        .toBe(`${id}/routes:${route}`)
-      await expect(
-        page.getByRole('dialog').filter({ hasText: route }),
-      ).toBeVisible()
-    })
-  })
-
   test('asks for the routes and the stops as two layers of the same tiles', async ({
     page,
   }) => {

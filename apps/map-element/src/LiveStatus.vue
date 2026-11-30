@@ -1,13 +1,24 @@
 <script setup lang="ts">
-import { Button } from 'opendatahub-vue-design'
+import { Button, focusRing } from 'opendatahub-vue-design'
+import { liveAnnouncement, liveChipText } from '@opendatahub/catalog-ui'
+import type { LiveChipKey } from '@opendatahub/catalog-ui'
 import type { LiveLine } from '@opendatahub/catalog-ui/vue/live-layers'
-import { computed } from 'vue'
+import { useLiveStatus } from '@opendatahub/catalog-ui/vue/live-status'
+import { computed, ref } from 'vue'
 import { fill } from './text.ts'
 import type { MapText } from './text.ts'
 
 const props = defineProps<{ lines: LiveLine[]; now: number; text: MapText }>()
 
 const emit = defineEmits<{ refresh: [layerId: string] }>()
+
+const { summary, open, panelId, toggle, close } = useLiveStatus(
+  () => props.lines,
+)
+const button = ref<HTMLButtonElement>()
+
+const say = (key: LiveChipKey, values: Record<string, string | number> = {}) =>
+  fill(props.text.live[key], values)
 
 function ago(updatedAt: number | undefined) {
   if (updatedAt === undefined) return ''
@@ -17,47 +28,106 @@ function ago(updatedAt: number | undefined) {
   return fill(props.text.live.minutesAgo, { minutes: Math.round(seconds / 60) })
 }
 
-const messages = computed(() =>
-  props.lines.map((line) => {
-    const values = { layer: line.title, address: line.address }
-    if (line.state === 'waiting') return fill(props.text.live.waiting, values)
-    if (line.state === 'ok') {
-      const template =
-        line.count === 1 ? props.text.live.statusOne : props.text.live.status
-      return fill(template, {
-        ...values,
-        count: line.count,
-        time: ago(line.updatedAt),
-      })
-    }
-    if (line.reason === 'size') return fill(props.text.live.tooBig, values)
-    if (line.reason === 'format')
-      return fill(props.text.live.unreadable, values)
-    return fill(props.text.live.failed, values)
-  }),
+const dot = {
+  waiting: 'bg-ink-disabled',
+  live: 'bg-accent',
+  warning: 'bg-warning-dot',
+}
+const chip = computed(() =>
+  liveChipText(summary.value, say, ago(summary.value.updatedAt)),
 )
+const announcement = computed(() => liveAnnouncement(summary.value, say))
+
+function detail(line: LiveLine) {
+  if (line.state === 'waiting') return props.text.live.rowWaiting
+  if (line.state === 'ok') {
+    const count = say(line.count === 1 ? 'vehiclesOne' : 'vehicles', {
+      count: line.count,
+    })
+    return `${count} · ${ago(line.updatedAt)}`
+  }
+  if (line.reason === 'size') return props.text.live.tooBig
+  if (line.reason === 'format') return props.text.live.unreadable
+  return props.text.live.failed
+}
+
+function closeAndFocus() {
+  if (!open.value) return
+  close()
+  button.value?.focus()
+}
 </script>
 
 <template>
   <div
     v-if="lines.length"
-    class="flex max-w-[min(32rem,calc(100%-1rem))] flex-col gap-1"
+    class="pointer-events-auto flex max-w-full flex-col items-center gap-1"
+    @keydown.esc="closeAndFocus"
   >
-    <p
-      v-for="(line, index) in lines"
-      :key="line.layerId"
-      :data-live="line.layerId"
+    <span role="status" class="sr-only">{{ announcement }}</span>
+    <button
+      ref="button"
+      type="button"
+      data-live-chip
+      :aria-expanded="open"
+      :aria-controls="panelId"
       :class="[
-        'text-body-sm rounded-control bg-surface pointer-events-auto flex flex-wrap items-center gap-2 border px-3 py-1.5',
-        line.state === 'error'
-          ? 'border-danger text-danger'
-          : 'border-line text-ink',
+        'text-body-sm rounded-control bg-surface flex max-w-full items-center gap-2 border px-3 py-1.5',
+        summary.state === 'warning' ? 'border-warning-dot' : 'border-line',
+        focusRing,
       ]"
+      @click="toggle"
     >
-      <span>{{ messages[index] }}</span>
-      <Button size="xs" variant="ghost" @click="emit('refresh', line.layerId)">
-        {{ text.live.readNow }}
-      </Button>
-    </p>
+      <span
+        :class="['size-2.5 shrink-0 rounded-full', dot[summary.state]]"
+        aria-hidden="true"
+      />
+      <span class="min-w-0 truncate" :title="chip">{{ chip }}</span>
+      <svg
+        viewBox="0 0 12 12"
+        class="size-3 shrink-0 transition-transform"
+        :class="open ? 'rotate-180' : ''"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="m2.5 4.5 3.5 3.5 3.5-3.5" />
+      </svg>
+    </button>
+    <ul
+      v-show="open"
+      :id="panelId"
+      :aria-label="text.live.list"
+      class="text-body-sm rounded-control bg-surface divide-line border-line max-h-64 w-72 max-w-full divide-y overflow-y-auto border"
+    >
+      <li
+        v-for="line in lines"
+        :key="line.layerId"
+        :data-live="line.layerId"
+        :data-state="line.state"
+        class="flex flex-col gap-0.5 px-3 py-1.5"
+      >
+        <span class="font-bold">{{ line.title }}</span>
+        <span
+          :class="line.state === 'error' ? 'text-danger' : 'text-ink-muted'"
+        >
+          {{ detail(line) }}
+        </span>
+        <template v-if="line.state === 'error'">
+          <span class="text-caption text-ink-muted break-all">{{
+            line.address
+          }}</span>
+          <Button
+            size="xs"
+            variant="ghost"
+            class="self-start"
+            @click="emit('refresh', line.layerId)"
+          >
+            {{ text.live.retry }}
+          </Button>
+        </template>
+      </li>
+    </ul>
   </div>
 </template>

@@ -1,5 +1,8 @@
 {
-  "entries": { "routes": "Linien", "stops": "Haltestellen" },
+  "entries": {
+    "routes": "Linien",
+    "stops": "Haltestellen"
+  },
   "rail": {
     "title": "Datensätze",
     "hide": "Ausblenden",
@@ -88,13 +91,19 @@
     "results": "Passende Orte"
   },
   "live": {
-    "status": "{count} Fahrzeuge auf {layer}, aktualisiert {time}",
-    "statusOne": "1 Fahrzeug auf {layer}, aktualisiert {time}",
-    "waiting": "Positionen von {layer} werden gelesen …",
-    "failed": "Die Positionen von {layer} konnten nicht gelesen werden, die letzten bleiben erhalten: {address}",
-    "tooBig": "Der Feed von {layer} ist zu groß, um im Browser gelesen zu werden: {address}",
-    "unreadable": "Der Feed von {layer} ist kein Fahrzeug-Feed, den diese Karte liest: {address}",
-    "readNow": "Jetzt lesen",
+    "label": "Live",
+    "waiting": "Feeds werden gelesen …",
+    "vehicles": "{count} Fahrzeuge",
+    "vehiclesOne": "1 Fahrzeug",
+    "feeds": "{count} Feeds",
+    "notRead": "{count} Feeds nicht gelesen",
+    "notReadOne": "1 Feed nicht gelesen",
+    "list": "Live-Feeds dieser Karte",
+    "rowWaiting": "Wird gelesen …",
+    "failed": "Konnte nicht gelesen werden; die letzten Positionen bleiben erhalten.",
+    "tooBig": "Zu groß, um im Browser gelesen zu werden.",
+    "unreadable": "Kein Fahrzeug-Feed, den diese Karte liest.",
+    "retry": "Erneut versuchen",
     "justNow": "gerade eben",
     "secondsAgo": "vor {seconds} s",
     "minutesAgo": "vor {minutes} min"

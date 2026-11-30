@@ -97,7 +97,9 @@ test.describe('the map widget of the dashboard', () => {
 
     const map = page.locator('odh-map-view')
     await expect(map.locator('.maplibregl-canvas')).toBeVisible()
-    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      map.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toBeVisible()
     expect(feeds).toEqual([
       'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/vehicle-positions',
     ])
@@ -162,7 +164,9 @@ test.describe('the map widget of the dashboard', () => {
       .getByText(/vehicle positions/i)
       .first()
       .click()
-    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      map.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toBeVisible()
     expect(feeds).toHaveLength(1)
   })
 
@@ -199,7 +203,9 @@ test.describe('the map widget of the dashboard', () => {
     await page.reload()
 
     const map = page.locator('odh-map-view')
-    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      map.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toBeVisible()
     await expect(
       map.getByText('The base map could not be loaded'),
     ).toBeVisible()

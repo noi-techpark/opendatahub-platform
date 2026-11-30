@@ -148,8 +148,12 @@ test.describe('the maps of the dashboard in its address', () => {
     await page.goto(`/?a.layers=${live}&a.map=11/46.5/11.35`)
     const first = page.locator('odh-map-view').nth(0)
     const second = page.locator('odh-map-view').nth(1)
-    await expect(first.getByText(/3 vehicles on /)).toBeVisible()
-    await expect(second.getByText(/3 vehicles on /)).toHaveCount(0)
+    await expect(
+      first.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toBeVisible()
+    await expect(
+      second.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toHaveCount(0)
     await expect
       .poll(async () => (await lastState(page, 0))?.zoom)
       .toBeCloseTo(11, 1)
@@ -164,7 +168,9 @@ test.describe('the maps of the dashboard in its address', () => {
       .getByText(/vehicle positions/i)
       .first()
       .click()
-    await expect(second.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      second.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toBeVisible()
     await expect
       .poll(() => query(page).get('b.layers'))
       .toBe(`sta-public-transport,${live}`)
@@ -176,13 +182,13 @@ test.describe('the maps of the dashboard in its address', () => {
       page
         .locator('odh-map-view')
         .nth(1)
-        .getByText(/3 vehicles on /),
+        .getByRole('button', { name: /Live · 3 vehicles/ }),
     ).toBeVisible()
     await expect(
       page
         .locator('odh-map-view')
         .nth(0)
-        .getByText(/3 vehicles on /),
+        .getByRole('button', { name: /Live · 3 vehicles/ }),
     ).toBeVisible()
     expect(query(page).get('b.layers')).toBe(`sta-public-transport,${live}`)
   })
@@ -193,7 +199,9 @@ test.describe('the maps of the dashboard in its address', () => {
     await twoMaps(page)
     await page.goto(`/?a.layers=${live}`)
     const map = page.locator('odh-map-view').nth(0)
-    await expect(map.getByText(/3 vehicles on /)).toBeVisible()
+    await expect(
+      map.getByRole('button', { name: /Live · 3 vehicles/ }),
+    ).toBeVisible()
     await map.getByRole('button', { name: 'Places' }).click()
     await map
       .getByRole('searchbox', { name: 'Search places in view' })

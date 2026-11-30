@@ -38,8 +38,16 @@ export {
   type EntryKey,
   type EntryTitles,
 } from './entries.ts'
-export { currentLayerIds, currentSelectionKeys } from './legacy-links.ts'
 export { pointsExtent } from './live-extent.ts'
+export {
+  liveAnnouncement,
+  liveChipText,
+  summarizeLive,
+  type LiveChipKey,
+  type LiveSay,
+  type LiveSummary,
+  type LiveSummaryLine,
+} from './live-summary.ts'
 export {
   createLivePoller,
   maxBackoff,
