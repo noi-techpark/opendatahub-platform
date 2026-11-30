@@ -2,6 +2,13 @@ export { catalogPlugin, useCatalogClient } from './client.ts'
 export { loadContentSample, useContentSample } from './content-sample.ts'
 export { FeedError, loadSample, useLiveFeed } from './live-feed.ts'
 export {
+  useLegacyLayers,
+  useLegacySelection,
+  type LegacyLayersInputs,
+  type LegacySelectionInputs,
+  type SelectionError,
+} from './legacy-links.ts'
+export {
   useLiveLayers,
   type LiveLayersInputs,
   type LiveLine,

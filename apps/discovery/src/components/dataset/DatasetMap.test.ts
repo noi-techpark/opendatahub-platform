@@ -1,3 +1,4 @@
+import { mapSymbolPaths } from 'opendatahub-vue-design/map'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { appPlugins, fakeCatalog, ok } from '../../../test/support.ts'
@@ -150,6 +151,9 @@ describe('DatasetMap', () => {
       'b',
     ])
     expect(layers[1]!.marker).toEqual({ symbol: 'stop' })
+    const swatches = wrapper.findAll('fieldset li span[style]')
+    expect(swatches[0]!.find('svg').exists()).toBe(false)
+    expect(swatches[1]!.get('path').attributes('d')).toBe(mapSymbolPaths.stop)
   })
 
   it('says so when some distribution’s tiles could not be read, and draws the others', async () => {

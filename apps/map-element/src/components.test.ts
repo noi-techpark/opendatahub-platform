@@ -1,6 +1,7 @@
 import { mapElementMessages } from '@opendatahub/i18n'
 import type { DetailAction } from '@opendatahub/catalog-ui'
 import { mount } from '@vue/test-utils'
+import { mapSymbolPaths } from 'opendatahub-vue-design/map'
 import { describe, expect, it } from 'vitest'
 import ClusterDetail from './ClusterDetail.vue'
 import LayerRail from './LayerRail.vue'
@@ -17,6 +18,7 @@ const row = (id: string, over: Partial<RailRow> = {}): RailRow => ({
   category: 'mobility',
   color: 'map-kind-1',
   initial: undefined,
+  marker: undefined,
   live: false,
   on: false,
   control: 'switch',
@@ -73,6 +75,26 @@ describe('LayerRail', () => {
     expect(view.get('[data-row="transit/routes"]').text()).toBe('Routes')
     const off = rail([row('transit', { on: false, parts })])
     expect(off.find('[data-row="transit/routes"]').exists()).toBe(false)
+  })
+
+  it("draws the symbol of a part's marker in its swatch, and the letter of any other", () => {
+    const parts = [
+      row('transit/routes', { title: 'Routes', on: true, initial: 'R' }),
+      row('transit/stops', {
+        title: 'Stops',
+        on: true,
+        initial: 'S',
+        marker: { symbol: 'stop' },
+      }),
+    ]
+    const view = rail([row('transit', { on: true, parts })])
+    const routes = view.get('[data-row="transit/routes"] span[style]')
+    const stops = view.get('[data-row="transit/stops"] span[style]')
+    expect(routes.text()).toBe('R')
+    expect(routes.find('svg').exists()).toBe(false)
+    expect(stops.text()).toBe('')
+    expect(stops.get('path').attributes('d')).toBe(mapSymbolPaths.stop)
+    expect(stops.attributes('style')).toContain('--color-map-kind-1')
   })
 
   it('stops the search at the length the address holds', () => {

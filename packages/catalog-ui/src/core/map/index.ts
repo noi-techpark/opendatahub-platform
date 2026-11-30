@@ -38,6 +38,7 @@ export {
   type EntryKey,
   type EntryTitles,
 } from './entries.ts'
+export { currentLayerIds, currentSelectionKeys } from './legacy-links.ts'
 export { pointsExtent } from './live-extent.ts'
 export {
   createLivePoller,

@@ -411,6 +411,36 @@ describe('useMapData', () => {
       ])
     })
 
+    it('is drawn as its routes and its stops when an address from before the split names it', async () => {
+      const bare = { ...transit, preview: undefined }
+      const network = {
+        ...gtfs,
+        enhancement: {
+          facts: [],
+          preview: { ...transit.preview, layers: ['shapes', 'stops'] },
+        },
+      }
+      const { data } = await start(
+        { layers: ['transit.gtfs'] },
+        routes({
+          '/v1/datasets': () => json({ items: [parking], total: 1 }),
+          '/v1/datasets/transit': () => json(bare),
+          '/v1/distributions/transit.gtfs': () => json(network),
+        }),
+      )
+      expect(data.visible.value).toEqual([
+        'transit.gtfs/routes',
+        'transit.gtfs/stops',
+      ])
+      const row = data.rows.value.find((item) => item.id === 'transit.gtfs')
+      expect(row).toMatchObject({ on: true })
+      expect(row!.parts.map((part) => [part.id, part.on])).toEqual([
+        ['transit.gtfs/routes', true],
+        ['transit.gtfs/stops', true],
+      ])
+      expect(row!.parts[1]!.marker).toEqual({ symbol: 'stop' })
+    })
+
     it('draws every distribution once the dataset itself is switched on', async () => {
       const { data } = await start({ layers: ['transit.gtfs'] })
       data.toggle('transit')

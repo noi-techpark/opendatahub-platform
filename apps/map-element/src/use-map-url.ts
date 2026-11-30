@@ -1,4 +1,7 @@
-import { selectionKey } from 'opendatahub-vue-design/url-state'
+import {
+  parseSelectionKey,
+  selectionKey,
+} from 'opendatahub-vue-design/url-state'
 import type { MapErrorEvent, MapStateEvent } from 'opendatahub-vue-design/map'
 import { mapUrlState, useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { mapUrlNames } from '@opendatahub/catalog-ui'
@@ -28,6 +31,8 @@ export interface MapUrl {
   onError(event: MapErrorEvent): void
   /** `@ready` of the map. */
   onReady(map: Viewed): void
+  /** Puts the selection in the address in place of the entry that holds it, as a link from before a layer was split is resolved. */
+  replaceSelection(key: string | undefined): void
   /** Starts keeping the address and the element's refs in step. */
   mirror(inputs: Mirrored): void
 }
@@ -52,6 +57,7 @@ export function useMapUrl(base: Ref<MapOptions>): MapUrl {
       onState: idle,
       onReady: idle,
       onError: idle,
+      replaceSelection: idle,
       mirror: idle,
     }
   }
@@ -95,6 +101,11 @@ export function useMapUrl(base: Ref<MapOptions>): MapUrl {
     onState: binding.onState,
     onReady: binding.onReady,
     onError: binding.onError,
+    replaceSelection: (key) =>
+      url.set(
+        { sel: key ? parseSelectionKey(key) : undefined },
+        { history: 'replace' },
+      ),
     mirror,
   }
 }

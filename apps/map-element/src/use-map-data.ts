@@ -15,7 +15,7 @@ import type {
   LiveFeedSpec,
   Tool,
 } from '@opendatahub/catalog-ui'
-import type { MapLayerSpec } from 'opendatahub-vue-design/map'
+import type { MapLayerMarker, MapLayerSpec } from 'opendatahub-vue-design/map'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import {
@@ -42,6 +42,8 @@ export interface RailRow {
   category: string
   color: string | undefined
   initial: string | undefined
+  /** The marker the map draws in the layer's pins; its symbol is drawn in the swatch. */
+  marker: MapLayerMarker | undefined
   /** A row for a live feed, under its dataset or on its own. */
   live: boolean
   on: boolean
@@ -253,6 +255,7 @@ export function useMapData({
       category: categoryOf(layer),
       color: layer.color,
       initial: layer.initial,
+      marker: layer.marker,
       live: isLive(layer.id),
       on: isOn(layer.id),
       control,

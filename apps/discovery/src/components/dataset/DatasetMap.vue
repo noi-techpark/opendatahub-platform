@@ -181,6 +181,7 @@ function railLayer(spec: MapLayerSpec): MapLayerEntry {
         : sourceTitle,
     color: spec.color ?? layerColor(0),
     initial: spec.initial,
+    marker: spec.marker,
   }
 }
 

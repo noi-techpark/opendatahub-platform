@@ -58,10 +58,19 @@ const entries: Entry[] = [
     title: 'Link',
     type: 'console.link',
     configures: true,
-    renders: async (_page, frame) => {
+    renders: async (page, frame) => {
+      // The link starts at the website of the environment the console runs in, whatever it is.
+      const website = await page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              __OPENDATAHUB_CONFIG__: { appUrls: { website: string } }
+            }
+          ).__OPENDATAHUB_CONFIG__.appUrls.website,
+      )
       await expect(
         frame.getByRole('link', { name: 'Open Data Hub' }),
-      ).toHaveAttribute('href', 'https://opendatahub.com')
+      ).toHaveAttribute('href', website)
     },
   },
   {

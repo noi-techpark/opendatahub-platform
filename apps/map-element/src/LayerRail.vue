@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button, Checkbox, focusRing, TextInput } from 'opendatahub-vue-design'
 import { computed } from 'vue'
+import LayerSwatch from './LayerSwatch.vue'
 import { queryMaxLength } from './map-url.ts'
 import { fill } from './text.ts'
 import type { MapText } from './text.ts'
@@ -62,10 +63,6 @@ const distributionsLine = (row: RailRow) =>
       : props.text.rail.distributions,
     { count: row.children.length, shown: row.onMap },
   )
-
-const swatch = (row: RailRow) => ({
-  background: row.color ? `rgb(var(--color-${row.color}))` : undefined,
-})
 </script>
 
 <template>
@@ -101,11 +98,11 @@ const swatch = (row: RailRow) => ({
           @update:model-value="emit('toggle', row.id)"
         >
           <template #icon>
-            <span
-              class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
-              :style="swatch(row)"
-              >{{ row.initial }}</span
-            >
+            <LayerSwatch
+              :color="row.color"
+              :initial="row.initial"
+              :marker="row.marker"
+            />
           </template>
         </Checkbox>
         <ul
@@ -121,11 +118,11 @@ const swatch = (row: RailRow) => ({
               @update:model-value="emit('toggle', part.id)"
             >
               <template #icon>
-                <span
-                  class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
-                  :style="swatch(part)"
-                  >{{ part.initial }}</span
-                >
+                <LayerSwatch
+                  :color="part.color"
+                  :initial="part.initial"
+                  :marker="part.marker"
+                />
               </template>
             </Checkbox>
           </li>
@@ -157,11 +154,11 @@ const swatch = (row: RailRow) => ({
                 @update:model-value="emit('toggle', child.id)"
               >
                 <template #icon>
-                  <span
-                    class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
-                    :style="swatch(child)"
-                    >{{ child.initial }}</span
-                  >
+                  <LayerSwatch
+                    :color="child.color"
+                    :initial="child.initial"
+                    :marker="child.marker"
+                  />
                 </template>
               </Checkbox>
               <div v-else class="text-body-sm min-w-0 flex-1 py-1.5">

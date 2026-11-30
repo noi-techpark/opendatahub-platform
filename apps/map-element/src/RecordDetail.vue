@@ -5,6 +5,7 @@ import { featureRows } from '@opendatahub/catalog-ui'
 import type { DetailAction } from '@opendatahub/catalog-ui'
 import { computed, useId } from 'vue'
 import ActionLink from './ActionLink.vue'
+import LayerSwatch from './LayerSwatch.vue'
 import { fill } from './text.ts'
 import type { MapText } from './text.ts'
 
@@ -25,9 +26,6 @@ const emit = defineEmits<{
 
 const headingId = useId()
 const rows = computed(() => featureRows(props.record.properties))
-const swatch = computed(() =>
-  props.layer?.color ? `rgb(var(--color-${props.layer.color}))` : undefined,
-)
 const belongsTo = computed(() =>
   props.layer && props.datasetTitle
     ? fill(props.text.detail.belongsTo, {
@@ -41,12 +39,11 @@ const belongsTo = computed(() =>
 <template>
   <div class="flex flex-col gap-2" :aria-labelledby="headingId">
     <p v-if="layer" class="text-body-sm flex items-center gap-2 font-bold">
-      <span
-        class="border-ink flex size-4 items-center justify-center rounded-full border text-[9px] leading-none"
-        :style="{ background: swatch }"
-        aria-hidden="true"
-        >{{ layer.initial }}</span
-      >
+      <LayerSwatch
+        :color="layer.color"
+        :initial="layer.initial"
+        :marker="layer.marker"
+      />
       {{ layer.title }}
     </p>
     <h3 :id="headingId" class="text-body-lg font-bold" :lang="record.titleLang">

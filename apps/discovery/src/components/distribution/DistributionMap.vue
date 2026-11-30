@@ -71,6 +71,7 @@ const rail = computed<MapLayerEntry[]>(() =>
     label: spec.title,
     color: spec.color ?? look.color,
     initial: spec.initial,
+    marker: spec.marker,
   })),
 )
 const on = computed({

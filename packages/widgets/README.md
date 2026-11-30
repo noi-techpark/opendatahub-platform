@@ -34,7 +34,7 @@ The chart is the design system's `SeriesChart` in a Vue app inside the element's
 ```html
 <script
   type="module"
-  src="https://widgets.opendatahub.com/odh-timeseries-chart/0.3.0/odh-timeseries-chart.js"
+  src="https://widgets.opendatahub.com/odh-timeseries-chart/0.3.1/odh-timeseries-chart.js"
   integrity="sha384-…"
   crossorigin="anonymous"
   referrerpolicy="no-referrer"
