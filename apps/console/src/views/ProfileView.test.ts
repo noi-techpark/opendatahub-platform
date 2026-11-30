@@ -167,21 +167,21 @@ describe('ProfileView', () => {
   })
 
   describe('the email address', () => {
-    it('marks a verified address, and offers no resend', async () => {
+    it('marks a verified address, and asks nothing of it', async () => {
       const { wrapper } = view()
       await flushPromises()
       const section = wrapper.get('section[aria-labelledby="email"]')
       expect(section.text()).toContain('Verified')
-      expect(section.text()).not.toContain('Send the email again')
+      expect(section.text()).not.toContain('not been verified')
     })
 
-    it('asks for the new address and the current password, and explains the verification', async () => {
+    it('asks for the new address and the current password, and says the address changes when the link is followed', async () => {
       const iam = fakeIam()
       const { wrapper } = view(null, { iam })
       await flushPromises()
       const section = wrapper.get('section[aria-labelledby="email"]')
       expect(section.text()).toContain(
-        'it counts as verified once you follow the link',
+        'Your address stays as it is until you follow the link we send to the new one',
       )
       await field(wrapper, 'New email address', 'email').setValue(
         ' new@example.org ',
@@ -192,10 +192,9 @@ describe('ProfileView', () => {
       expect(iam.changeEmail).toHaveBeenCalledExactlyOnceWith({
         email: 'new@example.org',
         currentPassword: 'secret',
-        redirectUri: 'https://console.example/profile',
       })
       expect(section.text()).toContain(
-        'Check the inbox of new@example.org and follow the link we sent to verify it.',
+        'We sent a link to new@example.org. Follow it to confirm the change; until then your address stays edda@example.org.',
       )
       expect(input(wrapper, 'New email address', 'email').value).toBe('')
       expect(input(wrapper, 'Current password', 'email').value).toBe('')
@@ -252,21 +251,18 @@ describe('ProfileView', () => {
       expect(section.text()).toContain('nothing was changed')
     })
 
-    it('shows an unverified address and sends the mail again', async () => {
-      const iam = fakeIam()
-      const { wrapper } = view(null, { iam, me: { emailVerified: false } })
+    it('marks an unverified address and says how to verify it', async () => {
+      const { wrapper } = view(null, { me: { emailVerified: false } })
       await flushPromises()
       const section = wrapper.get('section[aria-labelledby="email"]')
       expect(section.text()).toContain('Not verified')
-      expect(section.text()).toContain('We sent a link to edda@example.org.')
-      await button(section, 'Send the email again').trigger('click')
-      await flushPromises()
-      expect(iam.resendEmailVerification).toHaveBeenCalledExactlyOnceWith(
-        'https://console.example/profile',
-      )
-      expect(section.text()).toContain(
-        'We sent the email again to edda@example.org.',
-      )
+      expect(section.text()).toContain('This address has not been verified.')
+      expect(
+        section
+          .findAll('button')
+          .map((b) => b.text())
+          .filter(Boolean),
+      ).toEqual(['Change email address'])
     })
   })
 
@@ -294,7 +290,9 @@ describe('ProfileView', () => {
         currentPassword: 'old',
         newPassword: 'a-new-password',
       })
-      expect(wrapper.text()).toContain('Your password was changed.')
+      expect(wrapper.text()).toContain(
+        'Your password was changed. Your other sign-ins were ended. Your API tokens still work; revoke them under Credentials & tokens if needed.',
+      )
       for (const label of [
         'Current password',
         'New password',
@@ -302,6 +300,18 @@ describe('ProfileView', () => {
       ]) {
         expect(input(wrapper, label, 'password').value).toBe('')
       }
+    })
+
+    it('says when the other sign-ins could not be ended', async () => {
+      const iam = fakeIam({
+        changePassword: vi.fn(async () => ({ otherSessionsEnded: false })),
+      })
+      const { wrapper } = view(null, { iam })
+      await flushPromises()
+      await fill(wrapper, 'old', 'a-new-password')
+      const text = wrapper.get('section[aria-labelledby="password"]').text()
+      expect(text).toContain('we could not end your other sign-ins')
+      expect(text).toContain('Your API tokens still work')
     })
 
     it('does not ask IAM when the two new passwords differ, or when nothing changed', async () => {
@@ -336,7 +346,7 @@ describe('ProfileView', () => {
       expect(section.text()).toContain(
         'The new password does not meet the requirements: Invalid password: minimum length 12.',
       )
-      expect(section.text()).not.toContain('Your password was changed.')
+      expect(section.text()).not.toContain('Your password was changed')
     })
 
     it('shows a wrong current password under that field and never IAM text', async () => {

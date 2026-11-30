@@ -33,6 +33,15 @@ describe('the console router', () => {
     },
   )
 
+  it('asks for a session before it confirms an email address, and comes back to the same link', async () => {
+    const link = '/profile/confirm-email?token=a.b.c'
+    const { router, resume } = setup(false, false)
+    await router.push(link)
+    expect(resume).toHaveBeenCalledExactlyOnceWith(link)
+    expect(router.currentRoute.value.path).toBe('/profile/confirm-email')
+    expect(router.currentRoute.value.meta.section).toBe('profile')
+  })
+
   it.each([
     ['/settings', '/profile'],
     ['/tokens', '/credentials'],

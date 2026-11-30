@@ -18,6 +18,7 @@ export {
   type NameChange,
   type NewApiToken,
   type PasswordChange,
+  type PasswordChanged,
   type Preferences,
   type Role,
   type StoredData,

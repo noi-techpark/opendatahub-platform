@@ -59,7 +59,11 @@ const nextError = computed(() => {
         t(form.formError.value)
       }}</Alert>
       <Alert v-else-if="form.saved.value" tone="success">{{
-        t('console.profile.password.saved')
+        t(
+          form.otherSessionsEnded.value
+            ? 'console.profile.password.savedOthersEnded'
+            : 'console.profile.password.savedOthersKept',
+        )
       }}</Alert>
       <div>
         <Button

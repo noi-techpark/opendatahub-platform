@@ -3,6 +3,7 @@ import type { Session } from '@opendatahub/auth'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { Section } from '../nav/sections.ts'
 import CallbackView from '../views/CallbackView.vue'
+import ConfirmEmailView from '../views/ConfirmEmailView.vue'
 import CreateTokenView from '../views/CreateTokenView.vue'
 import CredentialsView from '../views/CredentialsView.vue'
 import FirstAccessView from '../views/FirstAccessView.vue'
@@ -59,6 +60,11 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
         meta: meta('overview'),
       },
       { path: '/profile', component: ProfileView, meta: meta('profile') },
+      {
+        path: '/profile/confirm-email',
+        component: ConfirmEmailView,
+        meta: meta('profile'),
+      },
       {
         path: '/credentials',
         component: CredentialsView,

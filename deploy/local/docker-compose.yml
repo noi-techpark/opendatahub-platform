@@ -54,8 +54,8 @@ services:
       retries: 40
       start_period: 30s
 
-  # The realm's SMTP server: Keycloak mails land here instead of going out, for instance the
-  # verification of an email change. The inbox is http://mail.localhost:8800.
+  # The SMTP server of the realm and of IAM: their mails land here instead of going out, for instance
+  # the confirmation link of an email change. The inbox is http://mail.localhost:8800.
   mailpit:
     image: docker.io/axllent/mailpit:v1.29
     healthcheck:
@@ -82,6 +82,12 @@ services:
       IAM_RATE_LIMIT_PER_MINUTE: ${IAM_RATE_LIMIT_PER_MINUTE:-300}
       IAM_JWT_TTL: ${IAM_JWT_TTL:-60s}
       IAM_CONFIG: /etc/iam-platform/config.json
+      IAM_SMTP_HOST: mailpit
+      IAM_SMTP_PORT: '1025'
+      IAM_SMTP_TLS: none
+      IAM_SMTP_FROM: Open Data Hub <noreply@opendatahub.localhost>
+      IAM_EMAIL_CHANGE_SECRET: dev-email-change-secret-not-for-production # dev only
+      IAM_CONSOLE_ORIGIN: http://console.localhost:8800
       IAM_SERVICE_KEY_CATALOG: dev-catalog-service-key # dev only
       # The browser apps' origins: the front nginx hosts and the app dev servers.
       IAM_CORS_ORIGINS: http://console.localhost:8800,http://discovery.localhost:8800,http://backoffice.localhost:8800,http://localhost:5181,http://localhost:5182,http://localhost:5183
@@ -92,6 +98,8 @@ services:
       postgres:
         condition: service_healthy
       keycloak:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:4010/readyz']
@@ -318,6 +326,8 @@ services:
         VITE_ODH_DISCOVERY_URI: http://discovery.localhost:8800
         VITE_ODH_MOBILITY_API_URI: https://mobility.api.opendatahub.com/v2
         VITE_ODH_CONTENT_API_URI: https://tourism.api.opendatahub.com/v1
+        # The production data APIs do not know the local Keycloak and answer 401 to its token (VITE_ODH_DATA_API_AUTH).
+        VITE_ODH_DATA_API_AUTH: 'false'
         VITE_KEYCLOAK_AUTHORIZATION_URI: http://auth.localhost:8800/auth
         VITE_KEYCLOAK_REALM: noi
         VITE_KEYCLOAK_CLIENT_ID: odh-mobility-analytics

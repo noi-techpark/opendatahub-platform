@@ -2,7 +2,9 @@
 # Gives the running Keycloak what IAM's account routes (name, email and password changes from the
 # console) need: the direct access grant on the confidential client odh-iam (how IAM checks a current
 # password), manage-users for its service account, and the realm's SMTP server (the Mailpit of this
-# stack) with the email theme that words the verification mail. A fresh import already has all of it
+# stack, for the mails Keycloak sends itself, such as a password reset), with no email theme of the
+# platform's own: the earlier one only reworded the verification mail of an email change, which IAM now
+# sends itself. A fresh import already has all of it
 # (realm-noi-local.json); a Keycloak imported before it keeps its realm, because --import-realm skips
 # a realm that exists. Safe to run again.
 set -eu
@@ -28,5 +30,5 @@ kcadm update realms/noi \
   -s smtpServer.auth=false \
   -s smtpServer.ssl=false \
   -s smtpServer.starttls=false \
-  -s emailTheme=opendatahub > /dev/null
+  -s emailTheme=base > /dev/null
 echo "client $CLIENT may check passwords and manage users; the realm mails through mailpit"

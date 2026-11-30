@@ -54,9 +54,13 @@ describe('the IAM client', () => {
     expect(send.mock.calls[0]![0]).toBe(`${iamUrl}/v1/me/account`)
   })
 
-  it('changes the password with PUT /v1/me/password', async () => {
-    const { iam, send } = client(() => new Response(null, { status: 204 }))
-    await iam.changePassword({ currentPassword: 'old', newPassword: 'new' })
+  it('changes the password with PUT /v1/me/password and reports whether the other sessions ended', async () => {
+    const { iam, send } = client(() =>
+      Response.json({ otherSessionsEnded: true }),
+    )
+    expect(
+      await iam.changePassword({ currentPassword: 'old', newPassword: 'new' }),
+    ).toEqual({ otherSessionsEnded: true })
     const [url, init] = send.mock.calls[0]!
     expect(url).toBe(`${iamUrl}/v1/me/password`)
     expect(init?.method).toBe('PUT')
@@ -87,12 +91,11 @@ describe('the IAM client', () => {
 
   it('requests an email change with POST /v1/me/email, which answers 202 with a body it ignores', async () => {
     const { iam, send } = client(() =>
-      Response.json({ status: 'verification_sent' }, { status: 202 }),
+      Response.json({ status: 'confirmation_sent' }, { status: 202 }),
     )
     await iam.changeEmail({
       email: 'new@example.org',
       currentPassword: 'secret',
-      redirectUri: 'https://console.example/profile',
     })
     const [url, init] = send.mock.calls[0]!
     expect(url).toBe(`${iamUrl}/v1/me/email`)
@@ -100,22 +103,27 @@ describe('the IAM client', () => {
     expect(JSON.parse(String(init?.body))).toEqual({
       email: 'new@example.org',
       currentPassword: 'secret',
-      redirectUri: 'https://console.example/profile',
     })
   })
 
-  it('asks for the verification mail again with or without a return address', async () => {
+  it('confirms an email change with the mailed token and answers the person as IAM now holds them', async () => {
     const { iam, send } = client(() =>
-      Response.json({ status: 'verification_sent' }, { status: 202 }),
+      Response.json({ ...me, email: 'new@example.org' }),
     )
-    await iam.resendEmailVerification()
-    await iam.resendEmailVerification('https://console.example/profile')
-    expect(send.mock.calls.map((call) => call[0])).toEqual(
-      Array(2).fill(`${iamUrl}/v1/me/email/verification`),
+    expect((await iam.confirmEmail('a.b.c')).email).toBe('new@example.org')
+    const [url, init] = send.mock.calls[0]!
+    expect(url).toBe(`${iamUrl}/v1/me/email/confirm`)
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(String(init?.body))).toEqual({ token: 'a.b.c' })
+  })
+
+  it('reports a link IAM refuses as an error with its code', async () => {
+    const { iam } = client(() =>
+      Response.json({ error: 'invalid_token', message: 'x' }, { status: 400 }),
     )
-    expect(send.mock.calls[0]![1]?.body).toBeUndefined()
-    expect(JSON.parse(String(send.mock.calls[1]![1]?.body))).toEqual({
-      redirectUri: 'https://console.example/profile',
+    await expect(iam.confirmEmail('a.b.c')).rejects.toMatchObject({
+      status: 400,
+      code: 'invalid_token',
     })
   })
 

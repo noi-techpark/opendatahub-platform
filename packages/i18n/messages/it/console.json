@@ -161,14 +161,12 @@
       "title": "Indirizzo email",
       "verified": "Verificato",
       "unverified": "Non verificato",
-      "unverifiedNotice": "Abbiamo inviato un link a {email}. Aprilo per verificare l'indirizzo; fino ad allora resta contrassegnato come non verificato.",
-      "resend": "Invia di nuovo l'email",
-      "resent": "Abbiamo inviato di nuovo l'email a {email}.",
-      "intro": "Per cambiare indirizzo email serve la tua password attuale. Scriviamo subito il nuovo indirizzo nel tuo account e gli inviamo un link; sarà verificato quando aprirai il link.",
+      "unverifiedNotice": "Questo indirizzo non è stato verificato. Inseriscilo qui sotto con la tua password e gli inviamo un link; risulterà verificato quando lo aprirai.",
+      "intro": "Per cambiare l'indirizzo email serve la password attuale. L'indirizzo resta quello di prima finché non apri il link che inviamo al nuovo; poi avvisiamo il vecchio indirizzo della modifica.",
       "newEmail": "Nuovo indirizzo email",
       "currentPassword": "Password attuale",
       "submit": "Cambia indirizzo email",
-      "sent": "Controlla la posta di {email} e apri il link che abbiamo inviato per verificarlo."
+      "sent": "Abbiamo inviato un link a {email}. Aprilo per confermare la modifica; fino ad allora il tuo indirizzo resta {current}."
     },
     "password": {
       "title": "Password",
@@ -177,7 +175,8 @@
       "new": "Nuova password",
       "confirm": "Conferma la nuova password",
       "submit": "Cambia password",
-      "saved": "La tua password è stata cambiata. Usala al prossimo accesso."
+      "savedOthersEnded": "La password è stata cambiata. Gli altri accessi sono stati chiusi. I tuoi token API continuano a funzionare; revocali in Credenziali e token se necessario.",
+      "savedOthersKept": "La password è stata cambiata, ma non siamo riusciti a chiudere gli altri accessi. Esci dai dispositivi di cui non ti fidi. I tuoi token API continuano a funzionare; revocali in Credenziali e token se necessario."
     },
     "managedElsewhere": "Questo account accede tramite un altro servizio, quindi password e indirizzo email non si gestiscono qui.",
     "capabilitiesFailed": "Non è stato possibile verificare cosa puoi modificare.",
@@ -191,10 +190,18 @@
       "policy": "La nuova password non rispetta i requisiti:",
       "rateLimited": "Troppi tentativi. Attendi un momento e riprova.",
       "mailUnavailable": "Non è stato possibile inviare l'email, quindi non è cambiato nulla. Riprova più tardi.",
-      "alreadyVerified": "Questo indirizzo è già verificato.",
       "unavailable": "Le modifiche all'account non sono disponibili al momento. Riprova più tardi.",
       "notManaged": "Questo account non ha una password qui.",
-      "failed": "Non è stato possibile salvare la modifica. Riprova."
+      "failed": "Non è stato possibile salvare la modifica. Riprova.",
+      "invalidLink": "Questo link non è valido. Potrebbe essere scaduto, già usato o creato per un altro account.",
+      "emailTaken": "Questo indirizzo ora appartiene a un altro account, quindi non è stato cambiato."
+    },
+    "confirm": {
+      "title": "Conferma il tuo indirizzo email",
+      "working": "Conferma dell'indirizzo email in corso…",
+      "done": "Il tuo indirizzo email ora è {email}, ed è verificato. Abbiamo avvisato il vecchio indirizzo della modifica.",
+      "failedHint": "Se hai effettuato l'accesso con un altro account, esci e apri di nuovo il link. Altrimenti richiedi di nuovo la modifica dal tuo profilo.",
+      "back": "Torna al profilo"
     }
   },
   "firstAccess": {

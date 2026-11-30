@@ -31,20 +31,8 @@ const form = useEmailForm()
       {{ me.data.value?.email }}
     </p>
 
-    <Alert v-if="form.unverified.value" tone="warning">
-      <div class="flex flex-col items-start gap-2">
-        <span>{{
-          t('console.profile.email.unverifiedNotice', {
-            email: me.data.value?.email ?? '',
-          })
-        }}</span>
-        <Button size="sm" :loading="form.resending.value" @click="form.resend">
-          {{ t('console.profile.email.resend') }}
-        </Button>
-      </div>
-    </Alert>
-    <Alert v-if="form.resentTo.value" tone="success">{{
-      t('console.profile.email.resent', { email: form.resentTo.value })
+    <Alert v-if="form.unverified.value" tone="warning">{{
+      t('console.profile.email.unverifiedNotice')
     }}</Alert>
 
     <p class="text-body text-ink-muted">
@@ -71,7 +59,10 @@ const form = useEmailForm()
         t(form.formError.value)
       }}</Alert>
       <Alert v-else-if="form.sentTo.value" tone="success">{{
-        t('console.profile.email.sent', { email: form.sentTo.value })
+        t('console.profile.email.sent', {
+          email: form.sentTo.value,
+          current: me.data.value?.email ?? '',
+        })
       }}</Alert>
       <div>
         <Button

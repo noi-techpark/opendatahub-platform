@@ -1,9 +1,4 @@
-import {
-  expect,
-  test,
-  type APIRequestContext,
-  type Page,
-} from '@playwright/test'
+import { expect, test, type APIRequestContext } from '@playwright/test'
 import { signInAs, signInAtKeycloak, withLanguages } from './support.ts'
 
 // The mail catcher of the local ecosystem, where the realm's mail goes, and the realm's admin
@@ -57,9 +52,13 @@ async function restore(
   }
 }
 
-/** The link of the newest mail to the address; the catcher keeps every mail until it is cleared. */
-async function verificationLink(request: APIRequestContext, address: string) {
-  let link = ''
+/** The text of the newest mail to the address whose body holds the marker; the catcher keeps every mail. */
+async function mailText(
+  request: APIRequestContext,
+  address: string,
+  marker: string,
+) {
+  let text = ''
   await expect
     .poll(
       async () => {
@@ -69,27 +68,28 @@ async function verificationLink(request: APIRequestContext, address: string) {
         const messages = (
           (await found.json()) as { messages: { ID: string }[] }
         ).messages
-        if (messages.length === 0) return ''
-        const mail = await request.get(
-          `${mailUrl}/api/v1/message/${messages[0]!.ID}`,
-        )
-        const text = ((await mail.json()) as { Text: string }).Text
-        link = text.match(/https?:\/\/\S+action-token\S+/)?.[0] ?? ''
-        return link
+        for (const message of messages) {
+          const mail = await request.get(
+            `${mailUrl}/api/v1/message/${message.ID}`,
+          )
+          const body = ((await mail.json()) as { Text: string }).Text
+          if (body.includes(marker)) {
+            text = body
+            return true
+          }
+        }
+        return false
       },
-      { message: `a verification mail for ${address}` },
+      { message: `a mail to ${address} saying "${marker}"` },
     )
-    .not.toBe('')
-  return link
+    .toBe(true)
+  return text
 }
 
-/** Follows the mail's link the way a person does: a confirmation page, then the account is updated. */
-async function followVerification(page: Page, link: string) {
-  await page.goto(link)
-  await page.getByRole('link', { name: /click here to proceed/i }).click()
-  await expect(
-    page.getByText('Your account has been updated.').first(),
-  ).toBeVisible()
+/** The link the confirmation mail to the address carries. */
+async function confirmationLink(request: APIRequestContext, address: string) {
+  const text = await mailText(request, address, 'confirm-email?token=')
+  return text.match(/https?:\/\/\S+confirm-email\?token=\S+/)![0]
 }
 
 test.describe('changing the account from the profile', () => {
@@ -141,7 +141,9 @@ test.describe('changing the account from the profile', () => {
 
       await fill('bob', 'bob-changed')
       await expect(
-        section.getByText('Your password was changed.'),
+        section.getByText(
+          'Your password was changed. Your other sign-ins were ended.',
+        ),
       ).toBeVisible()
 
       await page.getByRole('button', { name: /^Account:/ }).click()
@@ -165,14 +167,15 @@ test.describe('changing the account from the profile', () => {
     }
   })
 
-  test('changes the email address, which counts once the mailed link is followed', async ({
+  test('changes the email address only once the mailed link is followed, and tells the old address', async ({
     page,
     request,
   }) => {
     await signInAs(page, 'pipeline-operator', '/profile')
     const section = page.getByRole('region', { name: 'Email address' })
     const current = section.getByTestId('current-email')
-    await expect(current).toHaveText('pipeline-operator@example.com')
+    const old = 'pipeline-operator@example.com'
+    await expect(current).toHaveText(old)
     await expect(section.getByText('Verified', { exact: true })).toBeVisible()
     const address = 'otto-new@example.com'
     try {
@@ -184,27 +187,29 @@ test.describe('changing the account from the profile', () => {
       await expect(
         section.getByText('That is not your current password.'),
       ).toBeVisible()
-      await expect(current).toHaveText('pipeline-operator@example.com')
+      await expect(current).toHaveText(old)
 
       await section.getByLabel('Current password').fill('pipeline-operator')
       await section
         .getByRole('button', { name: 'Change email address' })
         .click()
       await expect(
-        section.getByText(`Check the inbox of ${address}`),
+        section.getByText(`We sent a link to ${address}.`),
       ).toBeVisible()
-      await expect(current).toHaveText(address)
-      await expect(
-        section.getByText('Not verified', { exact: true }),
-      ).toBeVisible()
+      await expect(current).toHaveText(old)
 
-      const link = await verificationLink(request, address)
-      const other = await page.context().newPage()
-      await followVerification(other, link)
-      await other.close()
+      await page.goto(await confirmationLink(request, address))
+      await expect(
+        page.getByText(`Your email address is now ${address}, and verified.`),
+      ).toBeVisible()
+      await expect(page).toHaveURL(/\/profile\/confirm-email$/)
+      await page.getByRole('link', { name: 'Back to your profile' }).click()
+      await expect(current).toHaveText(address)
+      await expect(section.getByText('Verified', { exact: true })).toBeVisible()
+      await mailText(request, old, address)
     } finally {
       await restore(request, 'pipeline-operator', {
-        email: 'pipeline-operator@example.com',
+        email: old,
         emailVerified: true,
       })
     }

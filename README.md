@@ -61,13 +61,13 @@ The only host port is `127.0.0.1:8800`, fixed: the realm's redirect URIs name it
 | http://analytics.localhost:8800     | the Open Data Hub Analytics (from `opendatahub-analytics-v2`, `ANALYTICS_SRC`)    |
 | http://website.localhost:8800       | the Open Data Hub website (from `opendatahub-website`)                            |
 | http://webcomponents.localhost:8800 | the webcomponent store: its API, and `/dist/` for the published files             |
-| http://mail.localhost:8800          | the inbox of the mail Keycloak sends locally (Mailpit), for an email change       |
+| http://mail.localhost:8800          | the inbox of the mail Keycloak and IAM send (Mailpit), for an email change        |
 
 ### Personas
 
 The console's Profile page changes a person's name, email and password; the personas are shared, so a
-spec that changes one puts it back (`apps/console/e2e/profile.spec.ts`). An email change is proved by the
-mail in `mail.localhost:8800`, and password checks are limited to five a minute per person. See
+spec that changes one puts it back (`apps/console/e2e/profile.spec.ts`). An email change takes effect when the link mailed to
+the new address (in `mail.localhost:8800`) is followed, and password checks are limited to five a minute per person. See
 `deploy/local/README.md`, "Account changes and mail".
 
 Every local user, its dev password and roles, and every client are listed in

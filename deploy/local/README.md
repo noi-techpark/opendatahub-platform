@@ -21,7 +21,7 @@ and the identity providers' URLs name it.
 | `analytics`     | `analytics:80`                                                | the Open Data Hub Analytics, built from the `opendatahub-analytics-v2` checkout (`ANALYTICS_SRC`)                                                                                                                                                                                                     |
 | `website`       | `website:1313`                                                | the Open Data Hub website, built from the `opendatahub-website` checkout (`WEBSITE_SRC`)                                                                                                                                                                                                              |
 | `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                                                                                                                                                                                                                                   |
-| `mail`          | `mailpit:8025`                                                | the inbox of every mail Keycloak sends (the verification of an email change); nothing leaves the stack                                                                                                                                                                                                |
+| `mail`          | `mailpit:8025`                                                | the inbox of every mail Keycloak and IAM send (the confirmation of an email change); nothing leaves the stack                                                                                                                                                                                         |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
@@ -67,11 +67,12 @@ The console's Profile page changes a person's name, email and password through I
 `opendatahub-iam/docs/account-management.md`). IAM does it with Keycloak's admin API, which needs three
 things the realm file now has: `manage-users` on the service account of `odh-iam`, the direct access grant
 on that confidential client (IAM checks the current password with it and closes the session at once) and
-an SMTP server on the realm, with the email theme `opendatahub` (`deploy/keycloak-theme`, which words the
-verification mail for an email change in English, Italian and German). `mailpit` is that server: it keeps every mail instead of sending it, and
-`front` serves its inbox at `http://mail.localhost:8800`. An email change writes the new address as
-unverified and mails Keycloak's verify-email link to it; open the inbox, follow the link, and the address is
-verified.
+an SMTP server on the realm for the mails Keycloak sends itself (a password reset, in Keycloak's own wording). `mailpit` is that
+server, and IAM's too: it keeps every mail instead of sending it, and `front` serves its inbox at
+`http://mail.localhost:8800`. An email change leaves the address as it is and has IAM mail a signed link to the
+new one (`IAM_SMTP_*`, `IAM_EMAIL_CHANGE_SECRET`, `IAM_CONSOLE_ORIGIN` of the `iam` service); open the inbox, follow
+the link in the console, and the address changes, verified, while the old address gets a notice. A password change
+ends the person's other sessions. The `opendatahub` email theme is gone: it only reworded the old verification mail.
 
 A Keycloak imported before these settings keeps its realm, because `--import-realm` skips a realm that
 exists: `make up` runs `iam/ensure-account-management.sh`, which sets them through `kcadm` and is safe
@@ -113,8 +114,8 @@ own configuration. `make up` rebuilds it; a change to the source needs
 `http://analytics.localhost:8800/catalog/distributions/{distributionId}` (a station:
 `.../records/{recordId}`), and IAM's tool list and the console's `OPENDATAHUB_ANALYTICS_URL` name the same origin.
 
-Sign-in works, but the production data APIs do not know the local Keycloak and answer 401 to its bearer, so
-read the map signed out; Analytics sends the token on every data request.
+The production data APIs do not know the local Keycloak and answer 401 to its token, so the build sets
+`VITE_ODH_DATA_API_AUTH=false`: sign-in works, data requests are anonymous and the map draws signed in as well.
 
 The client's redirect URIs and web origins are in `realm-noi-local.json`. A Keycloak imported before that
 entry has no such client: `make up` runs `analytics/ensure-client.sh`, which creates or updates it through

@@ -5,25 +5,21 @@ import { useAppContext } from '../context.ts'
 import { accountErrorKey } from './account-error.ts'
 
 /**
- * The email change: IAM writes the address as unverified and mails a link to it, so what the
- * person sees afterwards is the pending verification, not a finished change.
+ * The email change: IAM changes nothing yet and mails a link to the new address, so what the person
+ * sees afterwards is the instruction to follow it. The address changes when the link is followed
+ * (see `useEmailConfirmation`).
  */
 export function useEmailForm() {
-  const { iam, config } = useAppContext()
+  const { iam } = useAppContext()
   const me = useMe()
   const email = ref('')
   const password = ref('')
   const submitting = ref(false)
-  const resending = ref(false)
   const sentTo = ref<string | null>(null)
-  const resentTo = ref<string | null>(null)
   const emailError = ref<MessageKey | null>(null)
   const passwordError = ref<MessageKey | null>(null)
   const formError = ref<MessageKey | null>(null)
 
-  const redirectUri = computed(
-    () => new URL('/profile', config.appUrls.console).href,
-  )
   const unverified = computed(
     () => me.data.value !== null && !me.data.value.emailVerified,
   )
@@ -47,7 +43,7 @@ export function useEmailForm() {
   }
 
   async function submit(): Promise<void> {
-    sentTo.value = resentTo.value = null
+    sentTo.value = null
     formError.value = null
     if (!validate()) return
     submitting.value = true
@@ -56,11 +52,9 @@ export function useEmailForm() {
       await iam.changeEmail({
         email: address,
         currentPassword: password.value,
-        redirectUri: redirectUri.value,
       })
       sentTo.value = address
       email.value = password.value = ''
-      await me.load()
     } catch (failure) {
       fail(accountErrorKey(failure))
     } finally {
@@ -68,32 +62,15 @@ export function useEmailForm() {
     }
   }
 
-  async function resend(): Promise<void> {
-    sentTo.value = resentTo.value = null
-    formError.value = null
-    resending.value = true
-    try {
-      await iam.resendEmailVerification(redirectUri.value)
-      resentTo.value = me.data.value?.email ?? ''
-    } catch (failure) {
-      fail(accountErrorKey(failure))
-    } finally {
-      resending.value = false
-    }
-  }
-
   return {
     email,
     password,
     submitting,
-    resending,
     sentTo,
-    resentTo,
     unverified,
     emailError,
     passwordError,
     formError,
     submit,
-    resend,
   }
 }

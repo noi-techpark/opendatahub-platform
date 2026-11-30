@@ -11,7 +11,8 @@ const byCode: Record<string, MessageKey> = {
   rate_limited: 'console.profile.errors.rateLimited',
   mail_unavailable: 'console.profile.errors.mailUnavailable',
   account_unavailable: 'console.profile.errors.unavailable',
-  already_verified: 'console.profile.errors.alreadyVerified',
+  invalid_token: 'console.profile.errors.invalidLink',
+  email_taken: 'console.profile.errors.emailTaken',
 }
 
 /**

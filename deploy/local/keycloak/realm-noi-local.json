@@ -5240,7 +5240,6 @@
   ],
   "displayName": "Open Data Hub (local)",
   "loginTheme": "opendatahub",
-  "emailTheme": "opendatahub",
   "registrationAllowed": true,
   "registrationEmailAsUsername": false,
   "resetPasswordAllowed": true,

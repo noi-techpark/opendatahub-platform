@@ -3,7 +3,10 @@ import { ref } from 'vue'
 import { useAppContext } from '../context.ts'
 import { accountErrorKey, backendExplanation } from './account-error.ts'
 
-/** The password change: current, new and the new one again, with the backend's policy shown as it words it. */
+/**
+ * The password change: current, new and the new one again, with the backend's policy shown as it
+ * words it. A change also ends the person's other sign-ins, which the page says.
+ */
 export function usePasswordForm() {
   const { iam } = useAppContext()
   const current = ref('')
@@ -11,6 +14,7 @@ export function usePasswordForm() {
   const confirm = ref('')
   const submitting = ref(false)
   const saved = ref(false)
+  const otherSessionsEnded = ref(false)
   const currentError = ref<MessageKey | null>(null)
   const nextError = ref<MessageKey | null>(null)
   const confirmError = ref<MessageKey | null>(null)
@@ -47,10 +51,11 @@ export function usePasswordForm() {
     if (!validate()) return
     submitting.value = true
     try {
-      await iam.changePassword({
+      const result = await iam.changePassword({
         currentPassword: current.value,
         newPassword: next.value,
       })
+      otherSessionsEnded.value = result.otherSessionsEnded
       current.value = next.value = confirm.value = ''
       saved.value = true
     } catch (failure) {
@@ -77,6 +82,7 @@ export function usePasswordForm() {
     confirm,
     submitting,
     saved,
+    otherSessionsEnded,
     currentError,
     nextError,
     confirmError,

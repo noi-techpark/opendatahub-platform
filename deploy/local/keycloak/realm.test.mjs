@@ -253,4 +253,9 @@ test('IAM can manage users and check passwords for the console account changes',
     account?.clientRoles?.['realm-management']?.includes('manage-users'),
   )
   assert.equal(noi.realm.smtpServer?.host, 'mailpit')
+  assert.equal(
+    noi.realm.emailTheme,
+    undefined,
+    'IAM mails the email change itself, so the realm needs no email theme',
+  )
 })

@@ -161,14 +161,12 @@
       "title": "Email address",
       "verified": "Verified",
       "unverified": "Not verified",
-      "unverifiedNotice": "We sent a link to {email}. Follow it to verify the address; until then it stays marked as not verified.",
-      "resend": "Send the email again",
-      "resent": "We sent the email again to {email}.",
-      "intro": "Changing your email address needs your current password. We write the new address to your account straight away and send a link to it; it counts as verified once you follow the link.",
+      "unverifiedNotice": "This address has not been verified. Enter it below with your password and we send a link to it; it counts as verified once you follow the link.",
+      "intro": "Changing your email address needs your current password. Your address stays as it is until you follow the link we send to the new one; then we tell the old address about the change.",
       "newEmail": "New email address",
       "currentPassword": "Current password",
       "submit": "Change email address",
-      "sent": "Check the inbox of {email} and follow the link we sent to verify it."
+      "sent": "We sent a link to {email}. Follow it to confirm the change; until then your address stays {current}."
     },
     "password": {
       "title": "Password",
@@ -177,7 +175,8 @@
       "new": "New password",
       "confirm": "Confirm new password",
       "submit": "Change password",
-      "saved": "Your password was changed. Use it the next time you sign in."
+      "savedOthersEnded": "Your password was changed. Your other sign-ins were ended. Your API tokens still work; revoke them under Credentials & tokens if needed.",
+      "savedOthersKept": "Your password was changed, but we could not end your other sign-ins. Sign out on the devices you do not trust. Your API tokens still work; revoke them under Credentials & tokens if needed."
     },
     "managedElsewhere": "This account signs in through another service, so its password and email address are not managed here.",
     "capabilitiesFailed": "We could not check what you can change.",
@@ -191,10 +190,18 @@
       "policy": "The new password does not meet the requirements:",
       "rateLimited": "Too many attempts. Wait a moment and try again.",
       "mailUnavailable": "The email could not be sent, so nothing was changed. Try again later.",
-      "alreadyVerified": "This address is already verified.",
       "unavailable": "Account changes are not available right now. Try again later.",
       "notManaged": "This account has no password here.",
-      "failed": "The change could not be saved. Try again."
+      "failed": "The change could not be saved. Try again.",
+      "invalidLink": "This link is not valid. It may have expired, been used already, or been made for another account.",
+      "emailTaken": "This address now belongs to another account, so it was not changed."
+    },
+    "confirm": {
+      "title": "Confirm your email address",
+      "working": "Confirming your email address…",
+      "done": "Your email address is now {email}, and verified. We told the old address about the change.",
+      "failedHint": "If you are signed in with another account, sign out and open the link again. Otherwise ask for the change again from your profile.",
+      "back": "Back to your profile"
     }
   },
   "firstAccess": {

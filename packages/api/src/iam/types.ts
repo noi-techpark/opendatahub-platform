@@ -19,7 +19,7 @@ export interface Me {
   /** The two names joined, as IAM shows the person. */
   name: string
   email: string
-  /** False from an address change until the person follows the mail sent to the new address. */
+  /** False only for an address that was never proved; a changed address is written verified. */
   emailVerified: boolean
   /** The language the user saved in IAM, as a lower-case tag; `null` while unset. */
   locale: string | null
@@ -43,12 +43,19 @@ export interface PasswordChange {
   newPassword: string
 }
 
+/** What `PUT /v1/me/password` answers. */
+export interface PasswordChanged {
+  /**
+   * True when IAM ended the person's other sign-ins; false when it could not (the session was not
+   * identified, or the backend failed). The password is changed either way, and API tokens are kept.
+   */
+  otherSessionsEnded: boolean
+}
+
 export interface EmailChange {
   email: string
   /** Asked again, so a session left open cannot move the address. */
   currentPassword: string
-  /** Where the link of the verification mail leads back to; an origin of IAM's browser apps. */
-  redirectUri?: string
 }
 
 /** The user's settings; `PUT` replaces them, so `locale` is always sent. */
@@ -140,14 +147,18 @@ export interface IamClient {
    * `invalid_current_password`; a password the backend's policy refuses is `password_policy`,
    * whose message is the backend's own explanation of the rule.
    */
-  changePassword(change: PasswordChange): Promise<void>
+  changePassword(change: PasswordChange): Promise<PasswordChanged>
   /**
-   * `POST /v1/me/email`: writes the address as unverified and mails a link to it. The answer is the
-   * same whatever the address's state, so it says nothing about other accounts.
+   * `POST /v1/me/email`: changes nothing yet and mails a confirmation link to the new address. The
+   * answer is the same whatever the address's state, so it says nothing about other accounts.
    */
   changeEmail(change: EmailChange): Promise<void>
-  /** `POST /v1/me/email/verification`: mails the link again; refused with 409 once verified. */
-  resendEmailVerification(redirectUri?: string): Promise<void>
+  /**
+   * `POST /v1/me/email/confirm`: the token of the mailed link, for the person it was made for. The
+   * address becomes the account's, verified, and IAM tells the old one. A link that is expired, used,
+   * or made for another account is `invalid_token`; an address taken meanwhile is `email_taken`.
+   */
+  confirmEmail(token: string): Promise<Me>
   /** `PUT /v1/me/preferences`: IAM's answer to a language switch, or `null` to clear it. */
   putPreferences(preferences: Preferences): Promise<Preferences>
   apps(): Promise<App[]>

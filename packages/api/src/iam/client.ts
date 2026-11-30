@@ -10,6 +10,7 @@ import {
   type IamClient,
   type CreatedApiToken,
   type Me,
+  type PasswordChanged,
   type Preferences,
   type StoredData,
   type UserData,
@@ -76,17 +77,17 @@ export function createIamClient(
       ).json()) as AccountCapabilities
     },
     async changePassword(change) {
-      await call('PUT', '/v1/me/password', change)
+      return (await (
+        await call('PUT', '/v1/me/password', change)
+      ).json()) as PasswordChanged
     },
     async changeEmail(change) {
       await call('POST', '/v1/me/email', change)
     },
-    async resendEmailVerification(redirectUri) {
-      await call(
-        'POST',
-        '/v1/me/email/verification',
-        redirectUri === undefined ? undefined : { redirectUri },
-      )
+    async confirmEmail(token) {
+      return (await (
+        await call('POST', '/v1/me/email/confirm', { token })
+      ).json()) as Me
     },
     async putPreferences(preferences) {
       const response = await call('PUT', '/v1/me/preferences', preferences)

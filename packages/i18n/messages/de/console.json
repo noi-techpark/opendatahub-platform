@@ -161,14 +161,12 @@
       "title": "E-Mail-Adresse",
       "verified": "Bestätigt",
       "unverified": "Nicht bestätigt",
-      "unverifiedNotice": "Wir haben einen Link an {email} gesendet. Öffnen Sie ihn, um die Adresse zu bestätigen; bis dahin bleibt sie als nicht bestätigt markiert.",
-      "resend": "E-Mail erneut senden",
-      "resent": "Wir haben die E-Mail erneut an {email} gesendet.",
-      "intro": "Für eine neue E-Mail-Adresse brauchen wir Ihr aktuelles Passwort. Die neue Adresse wird sofort in Ihr Konto geschrieben und erhält einen Link; sie gilt als bestätigt, sobald Sie den Link öffnen.",
+      "unverifiedNotice": "Diese Adresse wurde nicht bestätigt. Geben Sie sie unten mit Ihrem Passwort ein, dann senden wir ihr einen Link; sie gilt als bestätigt, sobald Sie ihn öffnen.",
+      "intro": "Für die Änderung Ihrer E-Mail-Adresse brauchen wir Ihr aktuelles Passwort. Ihre Adresse bleibt unverändert, bis Sie den Link öffnen, den wir an die neue senden; danach informieren wir die alte Adresse über die Änderung.",
       "newEmail": "Neue E-Mail-Adresse",
       "currentPassword": "Aktuelles Passwort",
       "submit": "E-Mail-Adresse ändern",
-      "sent": "Prüfen Sie den Posteingang von {email} und öffnen Sie den Link, den wir gesendet haben, um sie zu bestätigen."
+      "sent": "Wir haben einen Link an {email} gesendet. Öffnen Sie ihn, um die Änderung zu bestätigen; bis dahin bleibt Ihre Adresse {current}."
     },
     "password": {
       "title": "Passwort",
@@ -177,7 +175,8 @@
       "new": "Neues Passwort",
       "confirm": "Neues Passwort bestätigen",
       "submit": "Passwort ändern",
-      "saved": "Ihr Passwort wurde geändert. Verwenden Sie es bei der nächsten Anmeldung."
+      "savedOthersEnded": "Ihr Passwort wurde geändert. Ihre anderen Anmeldungen wurden beendet. Ihre API-Tokens funktionieren weiter; widerrufen Sie sie bei Bedarf unter Zugangsdaten und Token.",
+      "savedOthersKept": "Ihr Passwort wurde geändert, aber wir konnten Ihre anderen Anmeldungen nicht beenden. Melden Sie sich auf Geräten ab, denen Sie nicht vertrauen. Ihre API-Tokens funktionieren weiter; widerrufen Sie sie bei Bedarf unter Zugangsdaten und Token."
     },
     "managedElsewhere": "Dieses Konto meldet sich über einen anderen Dienst an, daher werden Passwort und E-Mail-Adresse nicht hier verwaltet.",
     "capabilitiesFailed": "Wir konnten nicht prüfen, was Sie ändern können.",
@@ -191,10 +190,18 @@
       "policy": "Das neue Passwort erfüllt die Anforderungen nicht:",
       "rateLimited": "Zu viele Versuche. Warten Sie einen Moment und versuchen Sie es erneut.",
       "mailUnavailable": "Die E-Mail konnte nicht gesendet werden, daher wurde nichts geändert. Versuchen Sie es später erneut.",
-      "alreadyVerified": "Diese Adresse ist bereits bestätigt.",
       "unavailable": "Kontoänderungen sind gerade nicht verfügbar. Versuchen Sie es später erneut.",
       "notManaged": "Dieses Konto hat hier kein Passwort.",
-      "failed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut."
+      "failed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "invalidLink": "Dieser Link ist ungültig. Er ist möglicherweise abgelaufen, wurde schon verwendet oder wurde für ein anderes Konto erstellt.",
+      "emailTaken": "Diese Adresse gehört jetzt zu einem anderen Konto und wurde daher nicht geändert."
+    },
+    "confirm": {
+      "title": "E-Mail-Adresse bestätigen",
+      "working": "Ihre E-Mail-Adresse wird bestätigt…",
+      "done": "Ihre E-Mail-Adresse ist jetzt {email} und bestätigt. Wir haben die alte Adresse über die Änderung informiert.",
+      "failedHint": "Wenn Sie mit einem anderen Konto angemeldet sind, melden Sie sich ab und öffnen Sie den Link erneut. Andernfalls fordern Sie die Änderung in Ihrem Profil erneut an.",
+      "back": "Zurück zum Profil"
     }
   },
   "firstAccess": {
