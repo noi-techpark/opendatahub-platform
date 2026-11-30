@@ -1,11 +1,12 @@
 import {
+  chartProblem,
   decodePayload,
   MAX_PAYLOAD_CHARS,
   PIN_VERSION,
   pinKinds,
 } from '@opendatahub/pin'
-import type { PinTool } from '@opendatahub/pin'
-import { tableUrl } from '@opendatahub/widgets/core'
+import type { ChartProblem, PinTool } from '@opendatahub/pin'
+import { longestRange, tableUrl } from '@opendatahub/widgets/core'
 import type { Options } from '@opendatahub/widgets/core'
 import { manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
@@ -17,6 +18,7 @@ const widgetOf: Record<PinTool, Record<string, string>> = {
   databrowser: {
     'table-view': 'console.link',
     'custom-view': 'console.link',
+    chart: 'odh-timeseries-chart',
   },
   analytics: { chart: 'odh-timeseries-chart' },
   catalog: { map: 'odh-map-view' },
@@ -38,6 +40,18 @@ export type PinDetail =
   | 'url-not-table'
   | 'not-object'
   | 'widget-unavailable'
+  | 'chart-title'
+  | 'chart-range-missing'
+  | 'chart-range-form'
+  | 'chart-range-preset'
+  | 'chart-range-date'
+  | 'chart-range-order'
+  | 'chart-range-long'
+  | 'chart-series-missing'
+  | 'chart-series-entry'
+
+/** Values the message of a detail names, such as which field of which series. */
+export type PinDetailValues = Record<string, string | number>
 
 export type PinFailure =
   | { reason: 'unsupported-version'; version: string }
@@ -46,7 +60,7 @@ export type PinFailure =
   | { reason: 'unknown-kind'; tool: string; kind: string }
   | { reason: 'too-large'; chars: number }
   | { reason: 'malformed' }
-  | { reason: 'invalid-payload'; detail: PinDetail }
+  | { reason: 'invalid-payload'; detail: PinDetail; values?: PinDetailValues }
 
 export interface ResolvedPin {
   tool: PinTool
@@ -64,7 +78,15 @@ export type PinResult =
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-type Mapped = Record<string, unknown> | PinDetail
+/** A payload the widget cannot be made from, and what to tell about it. */
+class Refusal {
+  constructor(
+    readonly detail: PinDetail,
+    readonly values?: PinDetailValues,
+  ) {}
+}
+
+type Mapped = Record<string, unknown> | PinDetail | Refusal
 
 /** The name a tool gave the view is the title of the tile; the button says what the widget says by default. */
 const linkTo = (name: unknown, url: string) => ({
@@ -111,6 +133,52 @@ function viewLink(
   return url ? linkTo(payload.label, url) : 'url-not-table'
 }
 
+const chartDetail: Record<ChartProblem['code'], PinDetail> = {
+  title: 'chart-title',
+  'range-missing': 'chart-range-missing',
+  'range-form': 'chart-range-form',
+  'range-preset': 'chart-range-preset',
+  'range-date': 'chart-range-date',
+  'range-order': 'chart-range-order',
+  'series-missing': 'chart-series-missing',
+  'series-entry': 'chart-series-entry',
+}
+
+function refusalOf(problem: ChartProblem): Refusal {
+  const detail = chartDetail[problem.code]
+  if (problem.code === 'range-date') {
+    return new Refusal(detail, { field: problem.field })
+  }
+  if (problem.code === 'series-entry') {
+    return new Refusal(detail, { n: problem.index + 1, field: problem.field })
+  }
+  return new Refusal(detail)
+}
+
+/** The chart a tool pinned: its range is a preset or a window the timeseries API gives, and its series are the options the chart draws. */
+function chartOptions(payload: Record<string, unknown>): Mapped {
+  const problem = chartProblem(payload)
+  if (problem) return refusalOf(problem)
+  const { range, series } = payload as {
+    range: { preset?: string; from?: string; to?: string }
+    series: Array<Record<string, unknown>>
+  }
+  const absolute = range.preset === undefined
+  if (
+    absolute &&
+    Date.parse(range.to!) - Date.parse(range.from!) > longestRange
+  ) {
+    return new Refusal('chart-range-long')
+  }
+  return {
+    title: payload.title,
+    ...(absolute
+      ? { from: range.from, to: range.to }
+      : { period: range.preset }),
+    series,
+  }
+}
+
 function optionsFor(
   tool: PinTool,
   kind: string,
@@ -120,6 +188,7 @@ function optionsFor(
   if (tool === 'databrowser' && kind === 'table-view') {
     return tableLink(origins.databrowser, payload)
   }
+  if (tool === 'databrowser' && kind === 'chart') return chartOptions(payload)
   if (tool === 'databrowser') return viewLink(origins.databrowser, payload)
   return payload
 }
@@ -183,6 +252,13 @@ export function parsePin(
   const mapped = optionsFor(known, kind, payload, origins)
   if (typeof mapped === 'string') {
     return fail({ reason: 'invalid-payload', detail: mapped })
+  }
+  if (mapped instanceof Refusal) {
+    return fail({
+      reason: 'invalid-payload',
+      detail: mapped.detail,
+      ...(mapped.values ? { values: mapped.values } : {}),
+    })
   }
   const { options, errors } = storedOptions(manifest, mapped)
   return {

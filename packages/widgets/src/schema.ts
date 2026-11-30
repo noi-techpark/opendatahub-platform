@@ -20,6 +20,10 @@ export interface OptionSchema {
   required?: string[]
   /** Not offered in the options form: set by embedders only (test hosts, other environments). */
   'x-hidden'?: boolean
+  /** Set by a pin from another tool: stored with the widget and drawn, but not offered in the options form. */
+  'x-pinned'?: boolean
+  /** Not offered while the option of this name has a value: what a pin sets there takes the place of this one. */
+  'x-replaced-by'?: string
   /** Hint for the form: which specialised control edits the value. */
   'x-control'?: 'datasets' | 'stations' | 'textarea'
 }
@@ -36,8 +40,10 @@ export interface NormalizeResult {
   errors: string[]
 }
 
-const camel = (kebab: string) => kebab.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
-export const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+const camel = (kebab: string) =>
+  kebab.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+export const kebab = (name: string) =>
+  name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 export { camel }
 
 function defaultOf(schema: OptionSchema): unknown {
@@ -54,7 +60,12 @@ function defaultOf(schema: OptionSchema): unknown {
   }
 }
 
-function coerce(schema: OptionSchema, value: unknown, path: string, errors: string[]): unknown {
+function coerce(
+  schema: OptionSchema,
+  value: unknown,
+  path: string,
+  errors: string[],
+): unknown {
   if (value === undefined || value === null) return defaultOf(schema)
   switch (schema.type) {
     case 'string': {
@@ -73,8 +84,14 @@ function coerce(schema: OptionSchema, value: unknown, path: string, errors: stri
     case 'integer': {
       const n = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(n)) break
-      const clamped = Math.max(schema.minimum ?? -Infinity, Math.min(schema.maximum ?? Infinity, n))
-      if (clamped !== n) errors.push(`${path} must be between ${schema.minimum ?? '-∞'} and ${schema.maximum ?? '∞'}`)
+      const clamped = Math.max(
+        schema.minimum ?? -Infinity,
+        Math.min(schema.maximum ?? Infinity, n),
+      )
+      if (clamped !== n)
+        errors.push(
+          `${path} must be between ${schema.minimum ?? '-∞'} and ${schema.maximum ?? '∞'}`,
+        )
       return schema.type === 'integer' ? Math.round(clamped) : clamped
     }
     case 'boolean':
@@ -85,9 +102,14 @@ function coerce(schema: OptionSchema, value: unknown, path: string, errors: stri
     case 'array': {
       if (!Array.isArray(value)) break
       const max = schema.maxItems ?? Infinity
-      if (value.length > max) errors.push(`${path} has more than ${max} entries`)
+      if (value.length > max)
+        errors.push(`${path} has more than ${max} entries`)
       const items = schema.items ?? {}
-      return value.slice(0, max).map((entry, index) => coerce(items, entry, `${path}[${index}]`, errors))
+      return value
+        .slice(0, max)
+        .map((entry, index) =>
+          coerce(items, entry, `${path}[${index}]`, errors),
+        )
     }
     case 'object': {
       if (typeof value !== 'object' || Array.isArray(value)) break
@@ -95,7 +117,11 @@ function coerce(schema: OptionSchema, value: unknown, path: string, errors: stri
       const source = value as Options
       for (const [key, child] of Object.entries(schema.properties ?? {})) {
         out[key] = coerce(child, source[key], `${path}.${key}`, errors)
-        if (schema.required?.includes(key) && (out[key] === '' || out[key] === undefined)) errors.push(`${path}.${key} is required`)
+        if (
+          schema.required?.includes(key) &&
+          (out[key] === '' || out[key] === undefined)
+        )
+          errors.push(`${path}.${key} is required`)
       }
       return out
     }
@@ -110,15 +136,24 @@ function coerce(schema: OptionSchema, value: unknown, path: string, errors: stri
  * Fills defaults, clamps numbers, drops unknown keys and replaces values of the wrong type with the default.
  * Never throws: a widget renders whatever remains, and `errors` tells the caller what was corrected.
  */
-export function normalizeOptions(schema: WidgetSchema, input: unknown): NormalizeResult {
+export function normalizeOptions(
+  schema: WidgetSchema,
+  input: unknown,
+): NormalizeResult {
   const errors: string[] = []
-  const source = typeof input === 'object' && input !== null && !Array.isArray(input) ? input : {}
+  const source =
+    typeof input === 'object' && input !== null && !Array.isArray(input)
+      ? input
+      : {}
   const options = coerce(schema, source, 'options', errors) as Options
   return { options, errors }
 }
 
 /** Reads an HTML attribute the way the schema says: numbers, booleans, comma lists and JSON. */
-export function parseAttribute(schema: OptionSchema, raw: string | null): unknown {
+export function parseAttribute(
+  schema: OptionSchema,
+  raw: string | null,
+): unknown {
   if (raw === null) return undefined
   switch (schema.type) {
     case 'number':

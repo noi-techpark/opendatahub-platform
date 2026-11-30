@@ -2,7 +2,25 @@ import { expect, test, type Page } from '@playwright/test'
 import { expectPicked } from './select.ts'
 
 const parking = '/datasets/parking-stations'
-const inventory = 'parking-stations.inventory'
+// The static distributions of the dataset, which the map draws; the first is the one the specs choose.
+const inventory = 'parking-stations.bolzano.static'
+const facilities = 'parking-stations.sta.facilities-static'
+const drawn = [
+  'parking-stations.a22.static',
+  'parking-stations.affluences.static',
+  inventory,
+  'parking-stations.gardena.static',
+  'parking-stations.merano.static',
+  'parking-stations.sbb.static',
+  facilities,
+  'parking-stations.sta.static',
+  'parking-stations.swarco.static',
+  'parking-stations.trento-rovereto.static',
+]
+const withoutFacilities = drawn.filter((id) => id !== facilities).join(',')
+const inventoryTitle = 'Parking stations by the Municipality of Bolzano, static'
+const facilitiesTitle = 'Parking facilities by STA, static'
+const realtimeTitle = 'Parking facilities by STA, timeseries'
 const bolzano = '13/46.4983/11.3548'
 
 // The design system's checkbox is a visually hidden input under its label, so a person clicks the label.
@@ -167,28 +185,22 @@ test.describe('a dataset keeps its tab and its filter in the URL', () => {
     page,
   }) => {
     await page.goto(`${parking}?nature=realtime#distributions`)
-    await expect(
-      tableRow(page, 'Parking stations, latest occupancy').first(),
-    ).toBeVisible()
-    await expect(tableRow(page, 'Parking stations, inventory')).toHaveCount(0)
+    await expect(tableRow(page, realtimeTitle).first()).toBeVisible()
+    await expect(tableRow(page, facilitiesTitle)).toHaveCount(0)
 
     await page
       .getByRole('button', { name: 'Remove filter: Type: Realtime' })
       .click()
     await expect(page).toHaveURL(/\/datasets\/parking-stations#distributions$/)
-    await expect(
-      tableRow(page, 'Parking stations, inventory').first(),
-    ).toBeVisible()
+    await expect(tableRow(page, facilitiesTitle).first()).toBeVisible()
 
     await page.goBack()
     await expect(page).toHaveURL(/nature=realtime#distributions$/)
-    await expect(tableRow(page, 'Parking stations, inventory')).toHaveCount(0)
+    await expect(tableRow(page, facilitiesTitle)).toHaveCount(0)
 
     await page.reload()
-    await expect(
-      tableRow(page, 'Parking stations, latest occupancy').first(),
-    ).toBeVisible()
-    await expect(tableRow(page, 'Parking stations, inventory')).toHaveCount(0)
+    await expect(tableRow(page, realtimeTitle).first()).toBeVisible()
+    await expect(tableRow(page, facilitiesTitle)).toHaveCount(0)
   })
 
   test('the tab is the path: Back leaves the map for the overview with its filter', async ({
@@ -202,9 +214,7 @@ test.describe('a dataset keeps its tab and its filter in the URL', () => {
     await expect(page).toHaveURL(/\/datasets\/parking-stations\/map$/)
     await page.goBack()
     await expect(page).toHaveURL(/\/datasets\/parking-stations\?nature=static$/)
-    await expect(
-      tableRow(page, 'Parking stations, latest occupancy'),
-    ).toHaveCount(0)
+    await expect(tableRow(page, realtimeTitle)).toHaveCount(0)
   })
 })
 
@@ -231,7 +241,7 @@ test.describe('a distribution keeps its tab and its filter in the URL', () => {
 
     await page.goBack()
     await expect(page).toHaveURL(
-      /\/distributions\/parking-stations\.inventory$/,
+      new RegExp(`/distributions/${inventory.replaceAll('.', '\\.')}$`),
     )
   })
 
@@ -252,16 +262,12 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
   test('opens the layers of the link and writes a change, all on being no parameter', async ({
     page,
   }) => {
-    await page.goto(`${parking}/map?layers=${inventory}&map=${bolzano}`)
-    await expect(rail(page).getByRole('checkbox')).toHaveCount(2)
-    await expect(layerBox(page, /Parking stations, inventory/)).toBeChecked()
-    await expect(
-      layerBox(page, /Parking facilities, inventory/),
-    ).not.toBeChecked()
+    await page.goto(`${parking}/map?layers=${withoutFacilities}&map=${bolzano}`)
+    await expect(rail(page).getByRole('checkbox')).toHaveCount(drawn.length)
+    await expect(layerBox(page, inventoryTitle)).toBeChecked()
+    await expect(layerBox(page, facilitiesTitle)).not.toBeChecked()
 
-    await rail(page)
-      .locator('label', { hasText: 'Parking facilities, inventory' })
-      .click()
+    await rail(page).locator('label', { hasText: facilitiesTitle }).click()
     await expect(page).not.toHaveURL(/layers=/)
     expect(query(page).get('map')).toBe(bolzano)
 
@@ -305,9 +311,10 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
     expect(query(page).has('map')).toBe(false)
 
     const box = (await frame.boundingBox())!
-    await page.mouse.move(box.x + 400, box.y + 300)
+    // The notes of the layers that need a closer zoom cover the top of the map; the drag starts below them.
+    await page.mouse.move(box.x + 150, box.y + 600)
     await page.mouse.down()
-    await page.mouse.move(box.x + 300, box.y + 250, { steps: 6 })
+    await page.mouse.move(box.x + 50, box.y + 550, { steps: 6 })
     await page.mouse.up()
     await expect(page).toHaveURL(/map=\d+(\.\d+)?\/[\d.]+\/[\d.]+/)
     const panned = query(page).get('map')
@@ -327,10 +334,11 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
     await openMapTab(page)
     await page
       .getByRole('group', { name: 'Distributions on the map' })
-      .locator('label', { hasText: 'Parking facilities, inventory' })
+      .locator('label', { hasText: facilitiesTitle })
       .click()
-    await expect(page).toHaveURL(
-      new RegExp(`layers=${inventory.replace('.', '\\.')}`),
+    await expect(page).toHaveURL(/layers=/)
+    expect(query(page).get('layers')!.split(',').sort()).toEqual(
+      withoutFacilities.split(',').sort(),
     )
     await page.waitForTimeout(1500)
     expect(query(page).has('map')).toBe(false)

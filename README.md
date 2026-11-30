@@ -260,18 +260,23 @@ read anonymously.
 
 **`@opendatahub/pin`.** A leaf, framework-free: the contract of the link a tool puts behind its
 "Pin to dashboard" button, `<console>/pin?v=1&tool=&kind=&payload=`. `pinLink(consoleUrl, tool, kind,
-payload)` builds it, typed by tool and kind (`databrowser`: `table-view`, `custom-view`; `analytics`:
+payload)` builds it, typed by tool and kind (`databrowser`: `table-view`, `custom-view`, `chart`; `analytics`:
 `chart`; `catalog`: `map`), and returns `undefined` when the encoded payload would pass
 `MAX_PAYLOAD_CHARS` (2048), so the tool offers a smaller pin instead of a link the console refuses.
-`encodePayload` and `decodePayload` are the UTF-8 JSON in base64url the link carries. Discovery's
+`encodePayload` and `decodePayload` are the UTF-8 JSON in base64url the link carries. The Databrowser's
+chart pin is `{ title?, range: { preset: '24h' | '3d' | '5d' } | { from, to }, series: [{ distribution,
+stationType, station, dataType, period? }] }` (ISO 8601 for `from` and `to`); `chartProblem(payload)` names what
+is wrong with one, and the console words it before it shows anything. Discovery's
 dataset page uses it for "Pin map to my dashboard"; a tool adds the dependency and calls
 `pinLink(config.appUrls.console, ...)`.
 
 **`@opendatahub/widgets`.** A leaf: the dashboard's widgets that are custom elements, each built to
-one ES module with no imports (`odh-timeseries-chart`), their option schemas and `catalogue.json`,
+one ES module with no imports (`odh-timeseries-chart`, which draws the design system's `SeriesChart` from a Vue
+app in its shadow root, in `src/vue/`), their option schemas and `catalogue.json`,
 the curated list that pins each built file by SHA-384. `./core` holds what a host needs without an
 element: the schemas, `normalizeOptions`, the URL builders and stations, `linkUrl` and the
-`nativeSchemas` of the console's own widgets. The map widget is not one of them: `odh-map-view` is
+`nativeSchemas` of the console's own widgets; `./tokens` puts the design tokens a page left unset into an
+element's shadow root, for the chart and for `odh-map-view`. The map widget is not one of them: `odh-map-view` is
 `apps/map-element`, which the console loads from the webcomponent store. `build` writes `dist/` and
 recomputes the catalogue; `catalogue:check` fails when a built file no longer matches it. Its files
 carry REUSE headers and its own `REUSE.toml`, as map-element's do.
@@ -395,10 +400,13 @@ which also let the console's Content-Security-Policy allow that one file, by its
 distribution ids), `rail` (`open`, `collapsed`, `hidden`), `category`, `detail` (`panel`, `none`), `tools` (allow-list),
 `cluster`, `marker`, `attribution`, and for hosts `apiBase`, `catalogSite`, `styleUrl`, `area` (WKT). `lang` sets the
 language. The rail lists the catalog's geographic datasets with a search; a dataset that has readable vehicle feeds
-(GTFS-RT VehiclePosition JSON, SIRI VM XML) offers them under it, and a distribution id in `layers` shows its own
+(GTFS-RT VehiclePosition as JSON or protobuf, SIRI VM XML) offers them under it, and a distribution id in `layers` shows its own
 live positions or, for a static one, its own map: the map of its dataset with only that distribution drawn, standing
 under the dataset in the rail. So a GTFS network and GTFS-RT vehicles can share one map by naming
-`["<dataset>.gtfs", "<dataset>.gtfs-rt-vehicle-positions-json"]`. Live feeds are read in the browser every 20 s, not
+`["<dataset>.gtfs", "<dataset>.gtfs-rt-vehicle-positions-json"]`. A preview with routes (`shapes`, `service_links`)
+or stops (`stops`, `stop_places`) is drawn as a layer for each, `<id>/routes` and `<id>/stops`, in
+`@opendatahub/catalog-ui` (`entryDeclarations`): the stops carry the stop symbol, each has its own switch, and a
+dataset or distribution id in `layers` turns on both. Live feeds are read in the browser every 20 s, not
 while the tab is hidden, with a backoff after a failure (20, 40, 80 s, at most 5 min), a read that lasts longer than an
 interval counted as a failure and a 3 MB cap (catalog ADR 0019); a base map that cannot be loaded is replaced by an
 empty one, so the layers are still drawn, and the page is told with an `odh-widget-error` (`code: 'base-map'`). The helper is

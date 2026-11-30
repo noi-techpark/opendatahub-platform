@@ -401,7 +401,16 @@
         "originUnknown": "Questo ambiente non indica dove si trova il Databrowser",
         "notTable": "L'indirizzo non è una vista tabella",
         "notObject": "I dati non sono un oggetto",
-        "unavailable": "Il widget non è disponibile"
+        "unavailable": "Il widget non è disponibile",
+        "chartTitle": "Il titolo non è un testo",
+        "chartRangeMissing": "Il link non indica un intervallo di tempo",
+        "chartRangeForm": "L’intervallo deve essere un valore predefinito (24h, 3d o 5d) oppure un inizio e una fine",
+        "chartRangePreset": "L’intervallo predefinito deve essere 24h, 3d o 5d",
+        "chartRangeDate": "«{field}» dell’intervallo non è una data; scrivila in ISO 8601 con il fuso orario, ad esempio 2026-11-24T10:00:00Z",
+        "chartRangeOrder": "L’intervallo deve finire dopo il suo inizio",
+        "chartRangeLong": "L’intervallo supera i cinque giorni, il massimo che l’API delle serie temporali concede",
+        "chartSeriesMissing": "Il link non indica serie da disegnare",
+        "chartSeriesEntry": "La serie {n} non ha un valore valido per «{field}»"
       }
     },
     "facts": {

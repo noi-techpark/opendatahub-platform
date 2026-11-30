@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest'
 import type { Dataset, DatasetSummary, Distribution } from '../types.ts'
 import {
   distributionLayers,
-  layerColor,
-  layerInitial,
   liveCandidates,
   liveKindOf,
   liveLayer,
   previewKeys,
 } from './layers.ts'
+import { layerColor, layerInitial } from './layer-colors.ts'
+
+const entryTitles = { routes: 'Routes', stops: 'Stops' }
 
 const preview = {
   tiles:
@@ -59,7 +60,7 @@ describe('distributionLayers', () => {
   it('turns a distribution with tiles into a tiles layer', () => {
     const { layers, live } = distributionLayers(
       { distributions: [parking] },
-      { lang: 'it' },
+      { lang: 'it', entryTitles },
     )
     expect(live).toEqual([])
     expect(layers).toEqual([
@@ -91,7 +92,11 @@ describe('distributionLayers', () => {
   it('lets the page add parameters to the tile address', () => {
     const { layers } = distributionLayers(
       { distributions: [parking] },
-      { lang: 'en', previewUrl: (tiles, id) => `${tiles.tiles}&for=${id}` },
+      {
+        lang: 'en',
+        entryTitles,
+        previewUrl: (tiles, id) => `${tiles.tiles}&for=${id}`,
+      },
     )
     expect(layers[0]!.source).toMatchObject({
       url: `${preview.tiles}&for=parking.inventory`,
@@ -107,7 +112,7 @@ describe('distributionLayers', () => {
           }),
         ],
       },
-      { lang: 'en' },
+      { lang: 'en', entryTitles },
     )
     expect(layers[0]!.source).not.toHaveProperty('bounds')
   })
@@ -115,7 +120,7 @@ describe('distributionLayers', () => {
   it('turns a vehicle feed a browser can read into a live layer and the feed to read', () => {
     const { layers, live } = distributionLayers(
       { distributions: [gtfsRt, siri] },
-      { lang: 'en' },
+      { lang: 'en', entryTitles },
     )
     expect(layers.map((layer) => layer.source)).toEqual([
       { type: 'live', features: [] },
@@ -138,7 +143,10 @@ describe('distributionLayers', () => {
   })
 
   it.each([
-    ['GTFS-RT as protobuf', { mediaType: 'application/x-protobuf' }],
+    [
+      'GTFS-RT in a media type it does not read',
+      { mediaType: 'application/octet-stream' },
+    ],
     [
       'GTFS-RT trip updates',
       { standard: { name: 'gtfs-rt', entity: 'TripUpdate' } },
@@ -154,15 +162,48 @@ describe('distributionLayers', () => {
   ])('gives nothing for %s, and no error', (_, over) => {
     const feed = { ...gtfsRt, ...over } as Distribution
     expect(
-      distributionLayers({ distributions: [feed] }, { lang: 'en' }),
-    ).toEqual({ layers: [], live: [] })
+      distributionLayers(
+        { distributions: [feed] },
+        { lang: 'en', entryTitles },
+      ),
+    ).toEqual({ layers: [], live: [], members: {} })
   })
 
   it('gives nothing for a static distribution with no tiles', () => {
     const plain = distribution('transit.timetable', {})
     expect(
-      distributionLayers({ distributions: [plain] }, { lang: 'en' }).layers,
+      distributionLayers(
+        { distributions: [plain] },
+        { lang: 'en', entryTitles },
+      ).layers,
     ).toEqual([])
+  })
+
+  it('draws a transit distribution as its routes and its stops, each with its own colour', () => {
+    const network = distribution('transit.gtfs-static', {
+      standard: { name: 'gtfs' },
+      enhancement: { preview: { ...preview, layers: ['shapes', 'stops'] } },
+    })
+    const { layers, members } = distributionLayers(
+      { distributions: [network] },
+      { lang: 'en', entryTitles },
+    )
+    expect(layers.map((layer) => [layer.id, layer.title, layer.color])).toEqual(
+      [
+        ['transit.gtfs-static/routes', 'Routes', 'map-kind-1'],
+        ['transit.gtfs-static/stops', 'Stops', 'map-kind-2'],
+      ],
+    )
+    expect(layers[1]!.marker).toEqual({ symbol: 'stop' })
+    expect(layers[0]!.meta).toMatchObject({
+      distributionId: 'transit.gtfs-static',
+    })
+    expect(members).toEqual({
+      'transit.gtfs-static': [
+        'transit.gtfs-static/routes',
+        'transit.gtfs-static/stops',
+      ],
+    })
   })
 
   it('puts a network and its live positions side by side, each with its own colour', () => {
@@ -172,7 +213,7 @@ describe('distributionLayers', () => {
     })
     const { layers, live } = distributionLayers(
       { distributions: [network, gtfsRt] },
-      { lang: 'en' },
+      { lang: 'en', entryTitles },
     )
     expect(layers.map((layer) => [layer.id, layer.color])).toEqual([
       ['transit.gtfs-static', 'map-kind-1'],
@@ -187,7 +228,7 @@ describe('distributionLayers', () => {
     const merged = {
       tiles:
         'https://catalog.example/tiles/layers/{z}/{x}/{y}.pbf?keys=transit.gtfs-static,transit.netex&operationmode=pointsandtracks',
-      layers: ['stops', 'shapes'],
+      layers: ['stations'],
       minzoom: 4,
       maxzoom: 16,
     }
@@ -209,7 +250,7 @@ describe('distributionLayers', () => {
     it('is one tiles layer whose children are the distributions of its merged preview', () => {
       const { layers } = distributionLayers(
         { datasets: [dataset] },
-        { lang: 'it' },
+        { lang: 'it', entryTitles },
       )
       expect(layers).toHaveLength(1)
       const [layer] = layers
@@ -237,7 +278,7 @@ describe('distributionLayers', () => {
       } as unknown as DatasetSummary
       const { layers } = distributionLayers(
         { datasets: [summary] },
-        { lang: 'en' },
+        { lang: 'en', entryTitles },
       )
       expect(layers[0]!.children!.map((child) => child.id)).toEqual([
         'transit.gtfs-static',
@@ -248,7 +289,8 @@ describe('distributionLayers', () => {
     it('is nothing without a preview', () => {
       const bare = { ...dataset, preview: undefined } as unknown as Dataset
       expect(
-        distributionLayers({ datasets: [bare] }, { lang: 'en' }).layers,
+        distributionLayers({ datasets: [bare] }, { lang: 'en', entryTitles })
+          .layers,
       ).toEqual([])
     })
 
@@ -258,7 +300,7 @@ describe('distributionLayers', () => {
       })
       const { layers, live } = distributionLayers(
         { datasets: [dataset], distributions: [own, gtfsRt] },
-        { lang: 'en' },
+        { lang: 'en', entryTitles },
       )
       expect(layers.map((layer) => layer.id)).toEqual([
         'transit',
@@ -270,7 +312,7 @@ describe('distributionLayers', () => {
     it('numbers colours across the children, so every layer of the legend differs', () => {
       const { layers } = distributionLayers(
         { datasets: [dataset], distributions: [gtfsRt] },
-        { lang: 'en' },
+        { lang: 'en', entryTitles },
       )
       expect(layers[0]!.color).toBe('map-kind-1')
       expect(layers[0]!.children!.map((child) => child.color)).toEqual([
@@ -278,6 +320,41 @@ describe('distributionLayers', () => {
         'map-kind-3',
       ])
       expect(layers[1]!.color).toBe('map-kind-4')
+    })
+
+    it('is its routes and its stops when its preview has them, and the dataset itself only for what is left', () => {
+      const transit = {
+        ...dataset,
+        preview: {
+          ...merged,
+          layers: ['service_links', 'shapes', 'stop_places', 'stops'],
+        },
+      } as unknown as Dataset
+      const { layers, members } = distributionLayers(
+        { datasets: [transit] },
+        { lang: 'en', entryTitles },
+      )
+      expect(layers.map((layer) => layer.id)).toEqual([
+        'transit/routes',
+        'transit/stops',
+      ])
+      expect(members).toEqual({ transit: ['transit/routes', 'transit/stops'] })
+      const mixed = {
+        ...dataset,
+        preview: { ...merged, layers: ['points', 'stops'] },
+      } as unknown as Dataset
+      const rest = distributionLayers(
+        { datasets: [mixed] },
+        { lang: 'en', entryTitles },
+      ).layers
+      expect(rest.map((layer) => layer.id)).toEqual([
+        'transit/stops',
+        'transit',
+      ])
+      expect(rest[1]!.children?.map((child) => child.id)).toEqual([
+        'transit.gtfs-static',
+        'transit.netex',
+      ])
     })
   })
 })
@@ -292,6 +369,20 @@ describe('previewKeys', () => {
 })
 
 describe('liveKindOf', () => {
+  it('reads GTFS-RT vehicle positions as protobuf, and no other entity', () => {
+    const protobuf = { ...gtfsRt, mediaType: 'application/x-protobuf' }
+    expect(liveKindOf(protobuf)).toEqual({
+      url: gtfsRt.accessURL,
+      kind: 'gtfs-rt-protobuf',
+    })
+    expect(
+      liveKindOf({
+        ...protobuf,
+        standard: { name: 'gtfs-rt', entity: 'TripUpdate' },
+      } as Distribution),
+    ).toBeUndefined()
+  })
+
   it('needs the VehiclePosition entity of a GTFS-RT feed', () => {
     expect(liveKindOf(gtfsRt)?.kind).toBe('gtfs-rt-json')
     expect(
@@ -324,7 +415,7 @@ describe('liveLayer', () => {
 
   it('is nothing for a distribution whose feed a browser cannot read', () => {
     expect(
-      liveLayer({ ...gtfsRt, mediaType: 'application/x-protobuf' }, 'x'),
+      liveLayer({ ...gtfsRt, mediaType: 'application/octet-stream' }, 'x'),
     ).toBeUndefined()
   })
 })

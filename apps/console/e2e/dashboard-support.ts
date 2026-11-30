@@ -12,6 +12,13 @@ const stations = [
   { scode: '106', sname: 'P06 - Lauben Parking Portici' },
 ]
 
+/** A moment `hoursAgo` back, written as the API writes it: the chart draws only what lies in its period. */
+const apiTime = (hoursAgo: number) =>
+  new Date(Date.now() - hoursAgo * 3_600_000)
+    .toISOString()
+    .replace('T', ' ')
+    .replace('Z', '+0000')
+
 function series(url: URL) {
   const wanted = (url.searchParams.get('where') ?? '').match(/"(\d+)"/g) ?? []
   const rows = wanted.flatMap((quoted) =>
@@ -19,7 +26,7 @@ function series(url: URL) {
       scode: quoted.replaceAll('"', ''),
       sname: stations.find((s) => `"${s.scode}"` === quoted)?.sname ?? quoted,
       mvalue: 40 + hour * 7 + (Number(quoted.replaceAll('"', '')) % 10),
-      mvalidtime: `2026-11-24 ${String(10 + hour).padStart(2, '0')}:00:00.000+0000`,
+      mvalidtime: apiTime(6 - hour),
     })),
   )
   return { offset: 0, limit: -1, data: rows }
@@ -96,6 +103,16 @@ export const links = {
     period: '3d',
     aggregation: 'hour',
     statistic: 'mean',
+  })!,
+  databrowserChart: pinLink(consoleUrl, 'databrowser', 'chart', {
+    title: 'Free places, two stations',
+    range: { preset: '24h' },
+    series: ['105', '106'].map((station) => ({
+      distribution: 'parking-stations.bolzano.static',
+      stationType: 'ParkingStation',
+      station,
+      dataType: 'free',
+    })),
   })!,
   map: pinLink(consoleUrl, 'catalog', 'map', {
     title: 'Parking and charging',

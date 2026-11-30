@@ -1,4 +1,5 @@
 {
+  "entries": { "routes": "Linien", "stops": "Haltestellen" },
   "rail": {
     "title": "Datensätze",
     "hide": "Ausblenden",
@@ -11,6 +12,7 @@
     "tooMany": "Es können höchstens {max} Ebenen gleichzeitig angezeigt werden. Schalten Sie zuerst eine aus.",
     "live": "Live",
     "distributionsOf": "Distributionen von {dataset}",
+    "partsOf": "Ebenen von {title}",
     "opener": "Datensätze ({count})",
     "toggleLive": "{title}, Live-Positionen",
     "distributions": "{count} Distributionen · {shown} auf der Karte",

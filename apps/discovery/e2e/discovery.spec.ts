@@ -14,7 +14,10 @@ const pagesTop = (page: Page) =>
 const pagesBottom = (page: Page) =>
   page.getByRole('navigation', { name: 'Pages of results', exact: true })
 
-const dottedId = 'parking-stations.inventory'
+const dottedId = 'parking-stations.bolzano.static'
+const dottedTitle = 'Parking stations by the Municipality of Bolzano, static'
+// A static distribution on the first page of the table of its dataset, which is sorted by title.
+const listedTitle = 'Parking facilities by STA, static'
 
 test.describe('discovery on the local ecosystem', () => {
   test('the root is the search: a typed text goes into the address and narrows the results', async ({
@@ -180,9 +183,11 @@ test.describe('discovery on the local ecosystem', () => {
   test('a page beyond the last is replaced by the last one', async ({
     page,
   }) => {
-    await page.goto('/?page=40')
-    await expect(page.getByText(/Showing 21–\d+ of \d+/)).toBeVisible()
-    await expect(page).toHaveURL(/page=2/)
+    await page.goto('/?page=400')
+    // The last page ends at the total.
+    await expect(page.getByText(/Showing \d+–(\d+) of \1\b/)).toBeVisible()
+    await expect(page).toHaveURL(/page=\d+/)
+    await expect(page).not.toHaveURL(/page=400/)
   })
 
   test('refuses a time coverage that ends before it starts', async ({
@@ -220,7 +225,7 @@ test.describe('discovery on the local ecosystem', () => {
       page.getByRole('heading', { name: 'Distributions' }),
     ).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'Parking stations, inventory' }).first(),
+      page.getByRole('link', { name: listedTitle }).first(),
     ).toBeVisible()
     await expect(
       page.getByRole('button', { name: /Data services/ }),
@@ -234,15 +239,13 @@ test.describe('discovery on the local ecosystem', () => {
 
     await page.getByRole('button', { name: /^Filters/ }).click()
     await page.getByRole('button', { name: /^Realtime/ }).click()
-    await expect(
-      page.getByRole('link', { name: 'Parking stations, inventory' }),
-    ).toHaveCount(0)
+    await expect(page.getByRole('link', { name: listedTitle })).toHaveCount(0)
   })
 
   test('a distribution lists its timeseries with the address the catalog gives, and its dataset does not', async ({
     page,
   }) => {
-    await page.goto('/distributions/parking-stations.latest')
+    await page.goto('/distributions/parking-stations.bolzano.timeseries')
     const section = page.getByRole('region', { name: /^Timeseries/ })
     await expect(section).toBeVisible()
     const open = section.getByRole('link', { name: /^Open / }).first()
@@ -274,7 +277,7 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: 'Parking stations, inventory',
+        name: dottedTitle,
       }),
     ).toBeVisible()
     await expect(
@@ -296,10 +299,8 @@ test.describe('discovery on the local ecosystem', () => {
       .click()
     await expect(page).toHaveURL(new RegExp(`${dottedId}/schema$`))
     await expect(page.getByRole('heading', { name: 'Schema' })).toBeVisible()
-    await page.getByLabel('Search fields').fill('capacity')
-    await expect(
-      page.getByRole('cell', { name: /capacity/ }).first(),
-    ).toBeVisible()
+    await page.getByLabel('Search fields').fill('code')
+    await expect(page.getByRole('cell', { name: /code/ }).first()).toBeVisible()
     await page.getByLabel('Search fields').fill('zzzz-no-field')
     await expect(page.getByText(/No field matches/)).toBeVisible()
   })
@@ -375,9 +376,9 @@ test.describe('discovery on the local ecosystem', () => {
         }),
       })
     })
-    await page.goto('/distributions/accommodation.accommodations')
+    await page.goto('/distributions/accommodation.lts')
     await expect(
-      page.getByRole('heading', { name: 'Accommodations', level: 1 }),
+      page.getByRole('heading', { name: 'Accommodations by LTS', level: 1 }),
     ).toBeVisible()
     expect(requested).toHaveLength(0)
     await page

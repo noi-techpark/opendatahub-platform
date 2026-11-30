@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { SmartLink, focusRing } from 'opendatahub-vue-design'
+import { featureRows } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
-import { featureRows } from './feature-rows.ts'
+import { useContentLanguage } from '../../composables/use-content-language.ts'
 
 const props = defineProps<{
   title: string
@@ -12,7 +13,8 @@ const props = defineProps<{
 }>()
 
 const { t } = useMessages()
-const rows = computed(() => featureRows(props.properties))
+const { lang } = useContentLanguage()
+const rows = computed(() => featureRows(props.properties, lang.value))
 </script>
 
 <template>

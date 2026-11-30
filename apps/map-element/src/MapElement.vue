@@ -65,6 +65,7 @@ const options = urlState.options
 const data = useMapData({
   options,
   lang: language,
+  entryTitles: computed(() => text.value.entries),
   fetcher,
   onError: (message) => widgetEvent('error', { message }),
 })
@@ -255,6 +256,7 @@ defineExpose({ map })
             :record="record"
             :layer="layer"
             :dataset-title="details.datasetTitle(layer)"
+            :source-title="details.sourceTitle(layer)"
             :actions="details.actionsFor(record, layer)"
             :text="text"
             @navigate="details.navigate"

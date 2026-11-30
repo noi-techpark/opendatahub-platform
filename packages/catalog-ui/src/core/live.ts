@@ -21,7 +21,8 @@ function baseMediaType(mediaType: string) {
 
 /**
  * Whether a feed shows a live sample depends on its standard, media type and nature only: GTFS-RT
- * as JSON and SIRI vehicle monitoring as XML. Protobuf feeds stay with the access instructions.
+ * as JSON and SIRI vehicle monitoring as XML. Protobuf feeds are not text to sample: they stay
+ * with the access instructions here, and the map reads them as `protobufFeed`.
  */
 export function liveFeed(
   distribution: Pick<
@@ -46,6 +47,20 @@ export function liveFeed(
     return { url, accept: mediaType, format: 'xml' }
   }
   return undefined
+}
+
+/** A GTFS-RT feed in its protobuf form: bytes a map decodes, which a page cannot show as a sample. */
+export function protobufFeed(
+  distribution: Pick<
+    Distribution,
+    'standard' | 'mediaType' | 'nature' | 'accessURL'
+  >,
+): { url: string; accept: string } | undefined {
+  if (distribution.nature !== 'realtime') return undefined
+  const url = httpUrl(distribution.accessURL)
+  const accept = baseMediaType(distribution.mediaType)
+  if (!url || distribution.standard.name !== 'gtfs-rt') return undefined
+  return accept === 'application/x-protobuf' ? { url, accept } : undefined
 }
 
 export interface LiveSample {

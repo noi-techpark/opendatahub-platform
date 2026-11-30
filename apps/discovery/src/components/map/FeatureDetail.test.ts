@@ -23,6 +23,11 @@ describe('FeatureDetail', () => {
     expect(wrapper.text()).not.toContain('bike')
   })
 
+  it('writes the time of a live vehicle as a date', () => {
+    const wrapper = render({ properties: { timestamp: 1795642161 } })
+    expect(wrapper.get('dd').text()).toBe('25 Nov 2026, 21:29 UTC')
+  })
+
   it('has no list for a feature without attributes, and no link without a source', () => {
     const wrapper = render({ properties: { title: 'x' } })
     expect(wrapper.find('dl').exists()).toBe(false)

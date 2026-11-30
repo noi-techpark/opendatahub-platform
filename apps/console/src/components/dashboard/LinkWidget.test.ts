@@ -21,6 +21,37 @@ describe('LinkWidget', () => {
     expect(anchor.text()).toBe('Read the guide')
   })
 
+  it('is one tile whose title, description, host and button sit in the centre', () => {
+    const wrapper = link({
+      title: 'Parking guide',
+      description: 'Where the parking data comes from.',
+      url: 'https://docs.opendatahub.com/guide',
+    })
+    const tile = wrapper.get('section')
+    expect(tile.attributes('aria-labelledby')).toBe(
+      wrapper.get('h3').attributes('id'),
+    )
+    expect(tile.classes()).toContain('text-center')
+    expect(wrapper.get('h3').text()).toBe('Parking guide')
+    expect(wrapper.get('[data-testid="link-host"]').text()).toBe(
+      'docs.opendatahub.com',
+    )
+  })
+
+  it('names the widget when it has no title of its own', () => {
+    expect(link({ url: 'https://opendatahub.com' }).get('h3').text()).toBe(
+      'Link',
+    )
+  })
+
+  it('shows where a mail goes instead of a host', () => {
+    expect(
+      link({ url: 'mailto:help@opendatahub.com' })
+        .get('[data-testid="link-host"]')
+        .text(),
+    ).toBe('help@opendatahub.com')
+  })
+
   it('opens another site in a new tab that cannot reach back, with the arrow', () => {
     const wrapper = link({ url: 'https://docs.opendatahub.com/guide' })
     const anchor = wrapper.get('a')
@@ -50,7 +81,9 @@ describe('LinkWidget', () => {
     })
     expect(described.get('p').text()).toBe('Everything about the platform.')
     const bare = link({ description: '   ', url: 'https://opendatahub.com' })
-    expect(bare.findAll('p')).toHaveLength(0)
+    expect(bare.findAll('p').map((p) => p.attributes('data-testid'))).toEqual([
+      'link-host',
+    ])
   })
 
   it('has no link, and says where to set one, while there is no address', () => {
@@ -60,6 +93,7 @@ describe('LinkWidget', () => {
     expect(wrapper.get('p').text()).toBe(
       'Set the address in the widget options.',
     )
+    expect(wrapper.find('[data-testid="link-host"]').exists()).toBe(false)
   })
 
   it.each(['javascript:alert(1)', 'data:text/html,x', 'not an address'])(

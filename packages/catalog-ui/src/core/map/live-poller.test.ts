@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { gtfsSample } from '../../../test/samples.ts'
+import { gtfsProtobufSample, gtfsSample } from '../../../test/samples.ts'
 import { FeedError } from '../feed.ts'
 import type { LiveFeedSpec } from './layers.ts'
 import { createLivePoller, type LiveStatus } from './live-poller.ts'
@@ -62,6 +62,34 @@ describe('the live poller', () => {
       'https://feed.example/a',
       expect.objectContaining({ credentials: 'omit' }),
     ])
+    poller.stop()
+  })
+
+  it('asks for a protobuf feed as bytes and reports its vehicles', async () => {
+    const { poller, fetch, features, statuses } = setup([
+      () => new Response(gtfsProtobufSample()),
+    ])
+    poller.setFeeds([{ ...feed(), kind: 'gtfs-rt-protobuf' }])
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetch.mock.calls[0]).toEqual([
+      'https://feed.example/a',
+      expect.objectContaining({
+        headers: { Accept: 'application/x-protobuf' },
+      }),
+    ])
+    expect(features).toEqual([['a', 3]])
+    expect(statuses[0]![1]).toMatchObject({ state: 'ok', count: 3 })
+    poller.stop()
+  })
+
+  it('reports a protobuf answer that is not a feed as a format error', async () => {
+    const { poller, statuses } = setup([() => new Response('<html></html>')])
+    poller.setFeeds([{ ...feed(), kind: 'gtfs-rt-protobuf' }])
+    await vi.advanceTimersByTimeAsync(0)
+    expect(statuses[0]![1]).toMatchObject({
+      state: 'error',
+      error: new FeedError('format'),
+    })
     poller.stop()
   })
 

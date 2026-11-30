@@ -56,9 +56,11 @@ export const consoleManifests: ConsoleManifest[] = [
     description:
       'A title, an optional description and one button that opens any address.',
     category: 'shortcuts',
-    defaultSize: { w: 4, h: 3 },
+    // Draws its own tile, centred: the title is part of it, so the frame adds no title bar.
+    frame: 'plain',
+    defaultSize: { w: 4, h: 2 },
     minSize: { w: 2, h: 2 },
-    maxSize: { w: 12, h: 4 },
+    maxSize: { w: 12, h: 3 },
     options: nativeSchemas['console.link']!,
   },
   {
@@ -228,4 +230,6 @@ export function hintsOf(
 }
 
 export const hasOptions = (manifest: WidgetManifest): boolean =>
-  Object.values(manifest.options.properties).some((child) => !child['x-hidden'])
+  Object.values(manifest.options.properties).some(
+    (child) => !child['x-hidden'] && !child['x-pinned'],
+  )

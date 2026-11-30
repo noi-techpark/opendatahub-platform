@@ -56,14 +56,22 @@ const stylesheetCache = new WeakMap<WidgetSpec, CSSStyleSheet | string>()
 
 function applyStyles(root: ShadowRoot, spec: WidgetSpec) {
   const css = baseCss + spec.css
-  if (typeof CSSStyleSheet !== 'undefined' && 'replaceSync' in CSSStyleSheet.prototype && 'adoptedStyleSheets' in root) {
+  if (
+    typeof CSSStyleSheet !== 'undefined' &&
+    'replaceSync' in CSSStyleSheet.prototype &&
+    'adoptedStyleSheets' in root
+  ) {
     let sheet = stylesheetCache.get(spec)
     if (!(sheet instanceof CSSStyleSheet)) {
       sheet = new CSSStyleSheet()
       sheet.replaceSync(css)
       stylesheetCache.set(spec, sheet)
     }
-    root.adoptedStyleSheets = [sheet]
+    // Sheets another part of the element adopted, such as its tokens, outlive a restart.
+    root.adoptedStyleSheets = [
+      sheet,
+      ...root.adoptedStyleSheets.filter((other) => other !== sheet),
+    ]
     return
   }
   const style = document.createElement('style')
@@ -142,7 +150,14 @@ export function defineWidget(tag: string, spec: WidgetSpec) {
         options: () => this.#resolve().options,
         fetcher: () => this.fetcher,
         lang: () => resolveLanguage(this.getAttribute('lang')),
-        emit: (name, detail) => this.dispatchEvent(new CustomEvent(`odh-widget-${name}`, { detail, bubbles: true, composed: true })),
+        emit: (name, detail) =>
+          this.dispatchEvent(
+            new CustomEvent(`odh-widget-${name}`, {
+              detail,
+              bubbles: true,
+              composed: true,
+            }),
+          ),
       })
       this.#instance.update(this.#resolve().options)
     }
@@ -152,11 +167,18 @@ export function defineWidget(tag: string, spec: WidgetSpec) {
       this.#instance = undefined
     }
 
-    attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
+    attributeChangedCallback(
+      name: string,
+      oldValue: string | null,
+      newValue: string | null,
+    ) {
       if (oldValue === newValue) return
       if (name === 'lang') {
         // Text is built once per mount, so a new language starts the widget over.
-        if (this.#instance && resolveLanguage(oldValue) !== resolveLanguage(newValue)) {
+        if (
+          this.#instance &&
+          resolveLanguage(oldValue) !== resolveLanguage(newValue)
+        ) {
           this.#instance.destroy()
           this.#start()
         }
@@ -182,7 +204,11 @@ export function defineWidget(tag: string, spec: WidgetSpec) {
           jsonErrors.push('config is not valid JSON')
         }
       }
-      const result = normalizeOptions(spec.schema, { ...fromAttributes, ...fromJson, ...this.#config })
+      const result = normalizeOptions(spec.schema, {
+        ...fromAttributes,
+        ...fromJson,
+        ...this.#config,
+      })
       this.#errors = [...jsonErrors, ...result.errors]
       return result
     }
@@ -194,4 +220,3 @@ export function defineWidget(tag: string, spec: WidgetSpec) {
 
   customElements.define(tag, WidgetElement)
 }
-

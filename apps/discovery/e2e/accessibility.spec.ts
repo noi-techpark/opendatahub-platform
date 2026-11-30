@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { scan } from './axe.ts'
 import { pick } from './select.ts'
+import { withWildcardField } from './wildcard-schema.ts'
 
-const dottedId = 'parking-stations.inventory'
+const dottedId = 'parking-stations.bolzano.static'
 
 test.describe('accessibility of the public catalog', () => {
   test('the search', async ({ page }) => {
@@ -37,7 +38,12 @@ test.describe('accessibility of the public catalog', () => {
     await dialog
       .getByRole('button', { name: 'Set area from WKT', exact: true })
       .click()
-    await expect(dialog.getByRole('alert')).toBeVisible()
+    // The map of the dialog has an alert of its own where the base map cannot be reached.
+    await expect(
+      dialog
+        .getByRole('group', { name: 'Enter coordinates' })
+        .getByRole('alert'),
+    ).toBeVisible()
     await scan(page, 'area-wkt-error')
   })
 
@@ -60,9 +66,10 @@ test.describe('accessibility of the public catalog', () => {
   }) => {
     await page.goto('/datasets/bike-sharing')
     await page.getByRole('button', { name: 'Show coordinates' }).click()
-    await expect(page.getByText(/^West 11\.1484/)).toBeVisible()
+    await expect(page.getByText(/^West 6\.0328/)).toBeVisible()
     await scan(page, 'dataset-coordinates')
 
+    await withWildcardField(page, dottedId)
     await page.goto(`/distributions/${dottedId}/schema`)
     await page.getByRole('button', { name: 'About the field notation' }).click()
     await expect(page.getByText(/A field with \* is a wildcard/)).toBeVisible()

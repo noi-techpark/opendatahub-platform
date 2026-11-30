@@ -6,7 +6,10 @@ import {
   type MapLayerSpec,
 } from 'opendatahub-vue-design/map'
 import {
+  entryBase,
   labelIn,
+  layerColor,
+  layerInitial,
   liveCandidates,
   previewCandidates,
   previewLayers,
@@ -18,13 +21,17 @@ import { useDistributions, useLiveLayers } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watchEffect } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
+import { useEntryTitles } from '../../composables/use-entry-titles.ts'
 import { useLabels } from '../../composables/use-labels.ts'
 import { useLiveExtent } from '../../composables/use-live-extent.ts'
 import { useMapUrl } from '../../composables/use-map-url.ts'
-import { layerColor, layerInitial } from '../map/layer-colors.ts'
 import PreviewMap from '../map/PreviewMap.vue'
 import LiveFeedStatus from '../map/LiveFeedStatus.vue'
-import { liveSpec, previewLayer } from '../map/preview-layers.ts'
+import {
+  liveSpec,
+  tileLayers,
+  type PreviewLayerMeta,
+} from '../map/preview-layers.ts'
 import UrlOverflow from '../UrlOverflow.vue'
 
 const props = defineProps<{ dataset: Dataset; title: string }>()
@@ -32,6 +39,7 @@ const props = defineProps<{ dataset: Dataset; title: string }>()
 const { t } = useMessages()
 const { lang } = useContentLanguage()
 const labels = useLabels()
+const entryTitles = useEntryTitles()
 
 const ids = computed(() =>
   sortDistributions(
@@ -56,15 +64,8 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
 const position = (id: string) => ids.value.indexOf(id)
 
 const tileSpecs = computed<MapLayerSpec[]>(() =>
-  layers.value.map((layer) =>
-    previewLayer(
-      layer,
-      {
-        color: layerColor(position(layer.id)),
-        initial: layerInitial(position(layer.id)),
-      },
-      href(layer.id),
-    ),
+  layers.value.flatMap((layer) =>
+    tileLayers(layer, position(layer.id), href(layer.id), entryTitles.value),
   ),
 )
 
@@ -92,18 +93,17 @@ const specs = computed<MapLayerSpec[]>(() => [
 // The dataset's own map is the fallback when no distribution's tiles can be read.
 const whole = computed<MapLayerSpec[]>(() =>
   props.dataset.preview
-    ? [
-        previewLayer(
-          {
-            id: props.dataset.id,
-            title: props.title,
-            preview: props.dataset.preview,
-            bbox: bbox.value,
-          },
-          { color: layerColor(0) },
-          `/datasets/${encodeURIComponent(props.dataset.id)}`,
-        ),
-      ]
+    ? tileLayers(
+        {
+          id: props.dataset.id,
+          title: props.title,
+          preview: props.dataset.preview,
+          bbox: bbox.value,
+        },
+        0,
+        `/datasets/${encodeURIComponent(props.dataset.id)}`,
+        entryTitles.value,
+      )
     : [],
 )
 
@@ -151,7 +151,7 @@ watchEffect(() => {
 // The distributions the map cannot draw stay listed, so none is lost from the map.
 const listed = computed<MapLayerEntry[]>(() => {
   if (pending.value) return []
-  const drawn = new Set(specs.value.map((layer) => layer.id))
+  const drawn = new Set(specs.value.map((layer) => entryBase(layer.id)))
   return sortDistributions(props.dataset.distributions, lang.value)
     .filter((item) => item.lifecycle !== 'retired' && !drawn.has(item.id))
     .map((item) => ({
@@ -165,14 +165,27 @@ const listed = computed<MapLayerEntry[]>(() => {
     }))
 })
 
+const natureOf = (id: string) =>
+  layers.value.find((layer) => layer.id === entryBase(id))?.nature
+
+/** A layer of its own is named by its distribution; a routes or stops entry by what it draws, under the distribution's name. */
+function railLayer(spec: MapLayerSpec): MapLayerEntry {
+  const { sourceTitle } = spec.meta as PreviewLayerMeta
+  const nature = natureOf(spec.id)
+  return {
+    id: spec.id,
+    label: spec.title,
+    description:
+      spec.title === sourceTitle
+        ? nature && labels.nature(nature)
+        : sourceTitle,
+    color: spec.color ?? layerColor(0),
+    initial: spec.initial,
+  }
+}
+
 const rail = computed<MapLayerEntry[]>(() => [
-  ...layers.value.map((layer) => ({
-    id: layer.id,
-    label: layer.title,
-    description: labels.nature(layer.nature),
-    color: layerColor(position(layer.id)),
-    initial: layerInitial(position(layer.id)),
-  })),
+  ...tileSpecs.value.map(railLayer),
   ...vehicles.value.map(({ spec, look, nature }) => ({
     id: spec.id,
     label: spec.title,
@@ -183,7 +196,7 @@ const rail = computed<MapLayerEntry[]>(() => [
 ])
 
 const railSummary = computed(() => {
-  const shown = specs.value.length
+  const shown = new Set(specs.value.map((layer) => entryBase(layer.id))).size
   const count = shown + listed.value.length
   return count === 1
     ? t('discovery.map.distributionsOne', { shown })

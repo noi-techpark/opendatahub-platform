@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 // specs answer those hosts with two fixed vehicles, so what they check does not depend on the buses.
 const dataset = '/datasets/sta-public-transport'
 const gtfsRt = 'sta-public-transport.gtfs-rt-vehicle-positions-json'
+const protobuf = 'sta-public-transport.gtfs-rt-vehicle-positions-protobuf'
 const siri = 'sta-public-transport.siri-vm'
 const vehicleView = '15/46.8084/11.8111'
 
@@ -29,6 +30,12 @@ const gtfsRtFeed = {
   ],
 }
 
+// One vehicle (bus-2, labelled Line 2, at 46.5 N 11.3 E) as a GTFS-RT FeedMessage.
+const protobufFeed = Buffer.from(
+  'CgUKAzIuMBIjCgJlMiIdEgoNAAA6QhXNzDRBQg8KBWJ1cy0yEgZMaW5lIDI=',
+  'base64',
+)
+
 const siriFeed = `<?xml version="1.0" encoding="UTF-8"?>
 <Siri xmlns="http://www.siri.org.uk/siri" version="2.0"><ServiceDelivery><VehicleMonitoringDelivery>
 <VehicleActivity><RecordedAtTime>2026-11-30T10:00:00Z</RecordedAtTime><MonitoredVehicleJourney>
@@ -40,8 +47,17 @@ const cors = { 'access-control-allow-origin': '*' }
 
 /** Answers the feed hosts, and counts how many times each feed is read. */
 async function serveFeeds(page: Page) {
-  const reads = { gtfsRt: 0, siri: 0 }
+  const reads = { gtfsRt: 0, protobuf: 0, siri: 0 }
+  // The one address answers in the form the request asks for.
   await page.route('https://gtfs.api.opendatahub.com/**', (route) => {
+    if (route.request().headers().accept?.includes('x-protobuf')) {
+      reads.protobuf += 1
+      return route.fulfill({
+        body: protobufFeed,
+        contentType: 'application/x-protobuf',
+        headers: cors,
+      })
+    }
     reads.gtfsRt += 1
     return route.fulfill({ json: gtfsRtFeed, headers: cors })
   })
@@ -70,17 +86,19 @@ test.describe('the vehicle feeds of a dataset map', () => {
   }) => {
     await serveFeeds(page)
     await page.goto(`${dataset}/map`)
-    await expect(rail(page).getByRole('checkbox')).toHaveCount(4)
+    // The routes and the stops of the two networks, and three vehicle feeds.
+    await expect(rail(page).getByRole('checkbox')).toHaveCount(7)
     for (const name of [
       'STA vehicle positions (GTFS-RT JSON)',
+      'STA vehicle positions (GTFS-RT protobuf)',
       'STA vehicle monitoring (SIRI VM)',
     ]) {
       await expect(rail(page).getByRole('checkbox', { name })).toBeChecked()
     }
     await expect(
-      rail(page).getByText('11 distributions · 4 on the map'),
+      rail(page).getByText('11 distributions · 5 on the map'),
     ).toBeVisible()
-    await expect(rail(page).getByText('Not on the map')).toHaveCount(7)
+    await expect(rail(page).getByText('Not on the map')).toHaveCount(6)
     for (const name of [
       'STA service alerts (GTFS-RT JSON)',
       'STA trip updates (GTFS-RT JSON)',
@@ -110,6 +128,19 @@ test.describe('the vehicle feeds of a dataset map', () => {
     ).toBeVisible()
     expect(reads.gtfsRt).toBeGreaterThan(0)
     expect(reads.siri).toBeGreaterThan(0)
+  })
+
+  test('read a protobuf feed as bytes and say how many vehicles it holds', async ({
+    page,
+  }) => {
+    const reads = await serveFeeds(page)
+    await page.goto(`${dataset}/map`)
+    await expect(
+      page.getByText(
+        '1 vehicle on STA vehicle positions (GTFS-RT protobuf), updated just now',
+      ),
+    ).toBeVisible()
+    expect(reads.protobuf).toBeGreaterThan(0)
   })
 
   test('draw each vehicle as a callout with its label, and a click shows its details and keeps the selection in the URL', async ({
@@ -154,12 +185,14 @@ test.describe('the vehicle feeds of a dataset map', () => {
     await expect(
       page.getByText(/2 vehicles on STA vehicle positions/),
     ).toBeVisible()
-    await label(page, 'STA vehicle positions').click()
+    await label(page, 'STA vehicle positions (GTFS-RT JSON)').click()
     await expect(
-      rail(page).getByRole('checkbox', { name: /vehicle positions/i }),
+      rail(page).getByRole('checkbox', {
+        name: /vehicle positions \(GTFS-RT JSON/i,
+      }),
     ).not.toBeChecked()
     await expect(
-      page.getByText(/vehicles on STA vehicle positions/),
+      page.getByText(/vehicles on STA vehicle positions \(GTFS-RT JSON/),
     ).toHaveCount(0)
     await expect(page).toHaveURL(/layers=/)
     expect(query(page).get('layers')).not.toContain(gtfsRt)
@@ -168,7 +201,7 @@ test.describe('the vehicle feeds of a dataset map', () => {
     await page.waitForTimeout(1000)
     expect(reads.gtfsRt).toBe(settled)
 
-    await label(page, 'STA vehicle positions').click()
+    await label(page, 'STA vehicle positions (GTFS-RT JSON)').click()
     await expect(
       page.getByText(/2 vehicles on STA vehicle positions/),
     ).toBeVisible()
@@ -214,6 +247,16 @@ test.describe('the map of a vehicle feed', () => {
       page.getByRole('button', { name: /^Places \(2\)/ }),
     ).toBeVisible()
     expect(query(page).get('map')).toBeNull()
+  })
+
+  test('is a tab of a protobuf feed as well', async ({ page }) => {
+    await serveFeeds(page)
+    await page.goto(`/distributions/${protobuf}/map`)
+    await expect(
+      page.getByText(
+        '1 vehicle on STA vehicle positions (GTFS-RT protobuf), updated just now',
+      ),
+    ).toBeVisible()
   })
 
   test('is a tab of a SIRI vehicle monitoring feed as well', async ({

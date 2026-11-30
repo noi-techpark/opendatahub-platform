@@ -401,7 +401,16 @@
         "originUnknown": "This environment does not say where the Databrowser is",
         "notTable": "The address is not a table view",
         "notObject": "The data is not an object",
-        "unavailable": "The widget is not available"
+        "unavailable": "The widget is not available",
+        "chartTitle": "The title is not text",
+        "chartRangeMissing": "The link names no time range",
+        "chartRangeForm": "The time range must be either a preset (24h, 3d or 5d) or a start and an end",
+        "chartRangePreset": "The preset time range must be 24h, 3d or 5d",
+        "chartRangeDate": "The range’s “{field}” is not a date; write it as ISO 8601 with a time zone, such as 2026-11-24T10:00:00Z",
+        "chartRangeOrder": "The time range must end after it starts",
+        "chartRangeLong": "The time range is longer than five days, which is the most the time series API gives",
+        "chartSeriesMissing": "The link names no series to draw",
+        "chartSeriesEntry": "Series {n} has no valid “{field}”"
       }
     },
     "facts": {

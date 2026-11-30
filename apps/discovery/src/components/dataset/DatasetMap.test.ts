@@ -121,6 +121,37 @@ describe('DatasetMap', () => {
     expect(swatches[1]!.attributes('style')).toContain('--color-map-kind-2')
   })
 
+  it('lists the routes and the stops of a transit distribution as two layers under its name, and counts it once', async () => {
+    const network = () =>
+      ok({
+        id: 'a',
+        datasetId: 'd',
+        detail: { en: { title: 'Title a' } },
+        nature: 'static',
+        enhancement: {
+          facts: [],
+          preview: { ...preview('a'), layers: ['shapes', 'stops'] },
+        },
+      })
+    const wrapper = mountMap(['a', 'b'], { a: network, b: answer('b') })
+    await flushPromises()
+    expect(labels(wrapper)).toEqual([
+      'RoutesTitle a',
+      'StopsTitle a',
+      'Title bStatic',
+    ])
+    expect(wrapper.text()).toContain('2 distributions · 2 on the map')
+    const layers = wrapper
+      .findComponent({ name: 'MapView' })
+      .props('layers') as Array<{ id: string; marker?: object }>
+    expect(layers.map((layer) => layer.id)).toEqual([
+      'a/routes',
+      'a/stops',
+      'b',
+    ])
+    expect(layers[1]!.marker).toEqual({ symbol: 'stop' })
+  })
+
   it('says so when some distribution’s tiles could not be read, and draws the others', async () => {
     const failing = () => ({
       error: { title: 'No', detail: 'no' },
@@ -207,7 +238,7 @@ describe('DatasetMap', () => {
     const feeds = [
       vehicles('d.vp'),
       vehicles('d.alerts', { standard: { name: 'gtfs-rt', entity: 'Alert' } }),
-      vehicles('d.protobuf', { mediaType: 'application/x-protobuf' }),
+      vehicles('d.binary', { mediaType: 'application/octet-stream' }),
     ]
     const layersOf = (wrapper: ReturnType<typeof mountMap>) =>
       wrapper.findComponent({ name: 'MapView' }).props('layers') as Array<{
@@ -229,7 +260,7 @@ describe('DatasetMap', () => {
         'Title aStatic',
         'd.vpRealtime',
         'd.alertsd.alertsNot on the mapOpen page',
-        'd.protobufd.protobufNot on the mapOpen page',
+        'd.binaryd.binaryNot on the mapOpen page',
       ])
       expect(wrapper.text()).toContain('4 distributions · 2 on the map')
       const live = layersOf(wrapper).find((layer) => layer.id === 'd.vp')!
@@ -240,6 +271,31 @@ describe('DatasetMap', () => {
       expect(reads).toHaveBeenCalledWith(
         'https://feeds.example/d.vp',
         expect.objectContaining({ credentials: 'omit' }),
+      )
+    })
+
+    it('include a protobuf feed, which is read as bytes and drawn as a layer of its own', async () => {
+      const bytes = Uint8Array.from(
+        atob('CgUKAzIuMBIjCgJlMiIdEgoNAAA6QhXNzDRBQg8KBWJ1cy0yEgZMaW5lIDI='),
+        (char) => char.charCodeAt(0),
+      )
+      const protobuf = vi.fn(async () => new Response(bytes))
+      vi.stubGlobal('fetch', protobuf)
+      const wrapper = mountMap(['a'], { a: answer('a') }, [
+        vehicles('d.pb', { mediaType: 'application/x-protobuf' }),
+      ])
+      await flushPromises()
+      await vi.waitFor(() =>
+        expect(
+          layersOf(wrapper).find((layer) => layer.id === 'd.pb')!.source
+            .features,
+        ).toHaveLength(1),
+      )
+      expect(protobuf).toHaveBeenCalledWith(
+        'https://feeds.example/d.pb',
+        expect.objectContaining({
+          headers: { Accept: 'application/x-protobuf' },
+        }),
       )
     })
 

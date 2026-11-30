@@ -14,3 +14,13 @@ export function linkUrl(value: unknown): string | null {
     return null
   }
 }
+
+/** Where a link leads, short enough to show beside its title: the host of a web address, the address of a mail. Null where `linkUrl` refuses the value. */
+export function linkHost(value: unknown): string | null {
+  const address = linkUrl(value)
+  if (address === null) return null
+  const url = new URL(address)
+  return url.protocol === 'mailto:'
+    ? decodeURIComponent(url.pathname)
+    : url.host
+}

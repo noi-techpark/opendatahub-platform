@@ -1,13 +1,16 @@
 import {
   distributionLayers,
   distributionPageUrl,
+  entryBase,
   labelIn,
   liveCandidates,
+  localized,
 } from '@opendatahub/catalog-ui'
 import type {
   Dataset,
   DatasetSummary,
   Distribution,
+  EntryTitles,
   Language,
   LiveFeedSpec,
   Tool,
@@ -47,6 +50,8 @@ export interface RailRow {
   href: string | undefined
   /** How many of the children are on the map now. */
   onMap: number
+  /** The layers a row is drawn as when it has more than one, such as the routes and the stops of a transit feed; each has its own switch. */
+  parts: RailRow[]
   children: RailRow[]
 }
 
@@ -55,6 +60,7 @@ export type RailState = 'loading' | 'ready' | 'error'
 interface Inputs {
   options: Ref<MapOptions>
   lang: Ref<Language>
+  entryTitles: Ref<EntryTitles>
   fetcher: Ref<typeof fetch>
   onError: (message: string) => void
 }
@@ -65,7 +71,13 @@ interface Inputs {
  * Everything is read from the catalog's public API; a read that fails leaves its row off the map
  * and tells the host, it never empties the others.
  */
-export function useMapData({ options, lang, fetcher, onError }: Inputs) {
+export function useMapData({
+  options,
+  lang,
+  entryTitles,
+  fetcher,
+  onError,
+}: Inputs) {
   const client = computed(() =>
     catalogClient(options.value.apiBase, fetcher.value),
   )
@@ -168,7 +180,8 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
   watch(
     active,
     (ids) => {
-      for (const id of ids) {
+      for (const named of ids) {
+        const id = entryBase(named)
         void ensure(id)
         if (isDistributionId(id)) void ensure(datasetIdOf(id), true)
       }
@@ -196,9 +209,13 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
         datasets: datasetInputs.value,
         distributions: [...distributions.value.values()],
       },
-      { lang: lang.value },
+      { lang: lang.value, entryTitles: entryTitles.value },
     ),
   )
+
+  /** A layer is on when it is named, or the layer it is a part of is: naming a dataset turns on its routes and stops. */
+  const isOn = (layerId: string) =>
+    active.value.includes(layerId) || active.value.includes(entryBase(layerId))
 
   const datasetOf = (id: string): Dataset | DatasetSummary | undefined =>
     datasets.value.get(id) ?? railDatasets.value.find((item) => item.id === id)
@@ -208,11 +225,19 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
     return (id ? datasetOf(id)?.categories[0] : undefined) ?? ''
   }
 
+  function titleOf(id: string, fallback: string) {
+    const dataset = datasetOf(id)
+    if (dataset) return localized(dataset.detail, lang.value).title
+    const distribution = distributions.value.get(id)
+    return distribution
+      ? localized(distribution.detail, lang.value).title
+      : fallback
+  }
+
   const rows = computed<RailRow[]>(() => {
     const layers = built.value.layers
-    const parents = new Set(
-      layers.filter((layer) => !isDistributionId(layer.id)).map((l) => l.id),
-    )
+    const bases = [...new Set(layers.map((layer) => entryBase(layer.id)))]
+    const parents = new Set(bases.filter((id) => !isDistributionId(id)))
     const isLive = (id: string) =>
       built.value.live.some((feed) => feed.layerId === id)
     const childOf = (id: string) => isLive(id) && parents.has(datasetIdOf(id))
@@ -229,10 +254,11 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
       color: layer.color,
       initial: layer.initial,
       live: isLive(layer.id),
-      on: active.value.includes(layer.id),
+      on: isOn(layer.id),
       control,
       href: undefined,
       onMap: children.filter((child) => child.on).length,
+      parts: [],
       children,
     })
 
@@ -241,18 +267,21 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
      * draws, which switch only while the dataset is off and are drawn with it otherwise, then the
      * ones that cannot be drawn, which only link to their page.
      */
-    function distributionRows(layer: MapLayerSpec): RailRow[] {
-      const datasetOn = active.value.includes(layer.id)
-      const summaries = datasets.value.get(layer.id)?.distributions ?? []
+    function distributionRows(
+      datasetId: string,
+      keys: MapLayerSpec[],
+    ): RailRow[] {
+      const datasetOn = active.value.includes(datasetId)
+      const summaries = datasets.value.get(datasetId)?.distributions ?? []
       const summaryTitles = new Map(
         summaries.map((item) => [item.id, labelIn(item.title, lang.value)]),
       )
-      const drawn = new Map((layer.children ?? []).map((c) => [c.id, c]))
+      const drawn = new Map(keys.map((c) => [c.id, c]))
       const feeds = new Set([
         ...liveCandidates(summaries).map((item) => item.id),
         ...layers
           .filter(
-            (entry) => childOf(entry.id) && datasetIdOf(entry.id) === layer.id,
+            (entry) => childOf(entry.id) && datasetIdOf(entry.id) === datasetId,
           )
           .map((entry) => entry.id),
       ])
@@ -280,15 +309,24 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
       })
     }
 
-    return layers
-      .filter((layer) => !childOf(layer.id))
-      .map((layer) =>
-        row(
-          layer,
-          'switch',
-          parents.has(layer.id) ? distributionRows(layer) : [],
-        ),
-      )
+    /** One row for a layer and everything drawn for it: a layer of its own, or the routes and stops it was split into. */
+    function baseRow(base: string): RailRow {
+      const group = layers.filter((layer) => entryBase(layer.id) === base)
+      const own = group.find((layer) => layer.id === base)
+      const lead = own ?? group[0]!
+      const layer = own ?? { ...lead, id: base, title: titleOf(base, base) }
+      const keys = group.flatMap((member) => member.children ?? [])
+      const children = parents.has(base) ? distributionRows(base, keys) : []
+      return {
+        ...row(layer, 'switch', children),
+        on: group.some((member) => isOn(member.id)),
+        parts: group
+          .filter((member) => member.id !== base)
+          .map((member) => row(member, 'switch')),
+      }
+    }
+
+    return bases.filter((base) => !childOf(base)).map(baseRow)
   })
 
   /**
@@ -298,12 +336,13 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
    */
   const visible = computed(() => {
     const on = new Set(active.value)
-    return built.value.layers.flatMap((layer) => {
+    const ids = built.value.layers.flatMap((layer) => {
       const children = layer.children ?? []
-      if (on.has(layer.id)) return [layer.id, ...children.map((c) => c.id)]
+      if (isOn(layer.id)) return [layer.id, ...children.map((c) => c.id)]
       const named = children.filter((child) => on.has(child.id))
       return named.length ? [layer.id, ...named.map((c) => c.id)] : []
     })
+    return [...new Set(ids)]
   })
 
   const liveFeeds = computed<LiveFeedSpec[]>(() =>
@@ -314,18 +353,51 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
     active.value = ids
   }
 
-  function toggle(id: string) {
-    refused.value = false
-    if (active.value.includes(id)) {
-      set(active.value.filter((entry) => entry !== id))
-      return true
-    }
+  function turnOn(id: string) {
     if (active.value.length >= maxLayers) {
       refused.value = true
       return false
     }
     set([...active.value, id])
     return true
+  }
+
+  /** A layer drawn as several is one switch: on when any part is, and then it turns all of them off. */
+  function toggleWhole(id: string, parts: string[]) {
+    const mine = new Set([id, ...parts])
+    if (parts.some(isOn)) {
+      set(active.value.filter((entry) => !mine.has(entry)))
+      return true
+    }
+    return turnOn(id)
+  }
+
+  /** One part of a layer drawn as several: while the whole is named, switching a part off names the others instead. */
+  function togglePart(id: string, siblings: string[]) {
+    const whole = entryBase(id)
+    if (active.value.includes(whole)) {
+      const others = siblings.filter((part) => part !== id && part !== whole)
+      set([...active.value.filter((entry) => entry !== whole), ...others])
+      return true
+    }
+    if (active.value.includes(id)) {
+      set(active.value.filter((entry) => entry !== id))
+      return true
+    }
+    return turnOn(id)
+  }
+
+  function toggle(id: string) {
+    refused.value = false
+    const parts = built.value.members[id]
+    if (parts) return toggleWhole(id, parts)
+    const siblings = built.value.members[entryBase(id)]
+    if (siblings && entryBase(id) !== id) return togglePart(id, siblings)
+    if (active.value.includes(id)) {
+      set(active.value.filter((entry) => entry !== id))
+      return true
+    }
+    return turnOn(id)
   }
 
   const distributionFor = (id: string) => distributions.value.get(id)

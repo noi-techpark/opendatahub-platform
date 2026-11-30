@@ -1,4 +1,5 @@
 {
+  "entries": { "routes": "Routes", "stops": "Stops" },
   "rail": {
     "title": "Datasets",
     "hide": "Hide",
@@ -11,6 +12,7 @@
     "tooMany": "Up to {max} layers can be shown at once. Switch one off first.",
     "live": "Live",
     "distributionsOf": "Distributions of {dataset}",
+    "partsOf": "Layers of {title}",
     "opener": "Datasets ({count})",
     "toggleLive": "{title}, live positions",
     "distributions": "{count} distributions · {shown} on the map",

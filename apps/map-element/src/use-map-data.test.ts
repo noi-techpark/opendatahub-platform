@@ -5,6 +5,8 @@ import { fakeFetch, json, withSetup } from '../test/support.ts'
 import { resolveOptions } from './options.ts'
 import { useMapData } from './use-map-data.ts'
 
+const entryTitles = { routes: 'Routes', stops: 'Stops' }
+
 const tiles = (key: string) =>
   `https://tiles.example/layers/{z}/{x}/{y}.pbf?keys=${key}`
 
@@ -14,7 +16,7 @@ const transit = {
   categories: ['mobility'],
   preview: {
     tiles: tiles('transit.gtfs'),
-    layers: ['stops'],
+    layers: ['points'],
     minzoom: 4,
     maxzoom: 16,
   },
@@ -101,6 +103,7 @@ async function start(
     useMapData({
       options,
       lang: ref('en'),
+      entryTitles: ref(entryTitles),
       fetcher: ref(fetcher),
       onError: (message) => errors.push(message),
     }),
@@ -300,6 +303,74 @@ describe('useMapData', () => {
     expect(await data.distribution('missing.x')).toBeUndefined()
   })
 
+  describe('a transit dataset, drawn as its routes and its stops', () => {
+    const network = {
+      ...transit,
+      preview: {
+        ...transit.preview,
+        tiles: tiles('transit.gtfs'),
+        layers: ['shapes', 'stops'],
+      },
+    }
+    const split = () =>
+      routes({
+        '/v1/datasets': () => json({ items: [network, parking], total: 2 }),
+        '/v1/datasets/transit': () => json(network),
+      })
+
+    it('is one row with a switch for each of its layers, and turning the dataset on draws both', async () => {
+      const { data } = await start({ layers: ['transit'] }, split())
+      expect(data.visible.value).toEqual([
+        'transit/routes',
+        'transit.gtfs',
+        'transit/stops',
+      ])
+      const [row] = data.rows.value
+      expect(row).toMatchObject({ id: 'transit', title: 'Public transport' })
+      expect(row!.parts.map((part) => [part.id, part.title, part.on])).toEqual([
+        ['transit/routes', 'Routes', true],
+        ['transit/stops', 'Stops', true],
+      ])
+      expect(row!.children.map((child) => child.id)).toEqual([
+        'transit.rt',
+        'transit.gtfs',
+        'transit.pb',
+      ])
+    })
+
+    it('turns one layer off and on without touching the other', async () => {
+      const { data } = await start({ layers: ['transit'] }, split())
+      data.toggle('transit/stops')
+      expect(data.active.value).toEqual(['transit/routes'])
+      expect(data.visible.value).toEqual(['transit/routes', 'transit.gtfs'])
+      data.toggle('transit/stops')
+      expect(data.active.value).toEqual(['transit/routes', 'transit/stops'])
+    })
+
+    it('has one switch for the whole of it too', async () => {
+      const { data } = await start({}, split())
+      data.toggle('transit')
+      expect(data.visible.value).toEqual([
+        'transit/routes',
+        'transit.gtfs',
+        'transit/stops',
+      ])
+      data.toggle('transit')
+      expect(data.active.value).toEqual([])
+      expect(data.visible.value).toEqual([])
+    })
+
+    it('reads the dataset of a layer named on its own', async () => {
+      const { data, asked } = await start(
+        { layers: ['transit/stops'] },
+        split(),
+      )
+      expect(data.visible.value).toEqual(['transit/stops', 'transit.gtfs'])
+      expect(asked).toContain('/v1/datasets/transit')
+      expect(asked.some((url) => url.includes('transit/stops'))).toBe(false)
+    })
+  })
+
   describe('a static distribution named beside a live one', () => {
     it('is drawn: its dataset is on for the map with only the named distribution shown', async () => {
       const { data } = await start({ layers: ['transit.gtfs', 'transit.rt'] })
@@ -394,6 +465,7 @@ describe('useMapData', () => {
       useMapData({
         options,
         lang: ref('en'),
+        entryTitles: ref(entryTitles),
         fetcher: ref(fetcher),
         onError: () => {},
       }),
@@ -427,6 +499,7 @@ describe('useMapData', () => {
       useMapData({
         options,
         lang: ref('en'),
+        entryTitles: ref(entryTitles),
         fetcher: ref(fetcher),
         onError: () => {},
       }),

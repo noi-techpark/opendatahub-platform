@@ -22,6 +22,7 @@ const row = (id: string, over: Partial<RailRow> = {}): RailRow => ({
   control: 'switch',
   href: undefined,
   onMap: 0,
+  parts: [],
   children: [],
   ...over,
 })
@@ -57,6 +58,21 @@ describe('LayerRail', () => {
     expect(view.text()).toContain('Mobility')
     expect(view.text()).toContain('Environment')
     expect(view.text()).toContain('1 of 3 shown on the map')
+  })
+
+  it('gives a dataset drawn as its routes and its stops a switch for each, under its own, while it is on', async () => {
+    const parts = [
+      row('transit/routes', { title: 'Routes', on: true }),
+      row('transit/stops', { title: 'Stops', on: false }),
+    ]
+    const view = rail([row('transit', { on: true, parts })])
+    const boxes = view.findAll('li[data-row] input[type=checkbox]')
+    expect(boxes).toHaveLength(3)
+    await boxes[2]!.setValue(true)
+    expect(view.emitted('toggle')).toEqual([['transit/stops']])
+    expect(view.get('[data-row="transit/routes"]').text()).toBe('Routes')
+    const off = rail([row('transit', { on: false, parts })])
+    expect(off.find('[data-row="transit/routes"]').exists()).toBe(false)
   })
 
   it('stops the search at the length the address holds', () => {
@@ -192,6 +208,7 @@ describe('RecordDetail', () => {
         record,
         layer,
         datasetTitle: 'Public transport',
+        sourceTitle: undefined,
         actions: [],
         text,
       },
@@ -207,7 +224,14 @@ describe('RecordDetail', () => {
 
   it('names the kind of a place only when it says more than its layer does', () => {
     const named = mount(RecordDetail, {
-      props: { record, layer, datasetTitle: undefined, actions: [], text },
+      props: {
+        record,
+        layer,
+        datasetTitle: undefined,
+        sourceTitle: undefined,
+        actions: [],
+        text,
+      },
     })
     expect(named.findAll('span').some((tag) => tag.text() === 'stop')).toBe(
       true,
@@ -217,6 +241,7 @@ describe('RecordDetail', () => {
         record: { ...record, kind: 'transit.rt' },
         layer,
         datasetTitle: undefined,
+        sourceTitle: undefined,
         actions: [],
         text,
       },
@@ -232,6 +257,7 @@ describe('RecordDetail', () => {
         record,
         layer,
         datasetTitle: undefined,
+        sourceTitle: undefined,
         actions: [action],
         text,
       },
@@ -257,6 +283,7 @@ describe('RecordDetail', () => {
         },
         layer,
         datasetTitle: undefined,
+        sourceTitle: undefined,
         actions: [],
         text,
       },

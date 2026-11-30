@@ -12,6 +12,8 @@ const props = defineProps<{
   record: MapLayerFeature
   layer: MapLayerSpec | undefined
   datasetTitle: string | undefined
+  /** The distribution the record belongs to, when the layer draws only a part of it. */
+  sourceTitle: string | undefined
   /** What can be done with the record, in the order they are shown. */
   actions: DetailAction[]
   text: MapText
@@ -30,7 +32,7 @@ const belongsTo = computed(() =>
   props.layer && props.datasetTitle
     ? fill(props.text.detail.belongsTo, {
         dataset: props.datasetTitle,
-        distribution: props.layer.title,
+        distribution: props.sourceTitle ?? props.layer.title,
       })
     : '',
 )

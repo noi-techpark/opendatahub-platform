@@ -46,17 +46,12 @@ function unique(features: MapFeatureInput[]): MapFeatureInput[] {
 }
 
 /**
- * The vehicles of a GTFS-RT VehiclePosition feed in its JSON form: one feature per entity that has
- * a position inside the world. A vehicle is named by its own id, else by the entity's.
+ * The vehicles of a GTFS-RT feed in its JSON form, which is also the shape the protobuf decoder
+ * gives: one feature per entity that has a position inside the world. A vehicle is named by its
+ * own id, else by the entity's.
  */
-export function decodeGtfsRtJson(text: string): MapFeatureInput[] {
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch {
-    throw new FeedError('format')
-  }
-  const entities = isObject(parsed) ? parsed.entity : undefined
+export function vehiclesOfFeed(feed: unknown): MapFeatureInput[] {
+  const entities = isObject(feed) ? feed.entity : undefined
   if (!Array.isArray(entities)) throw new FeedError('format')
   const features = entities.flatMap((entity): MapFeatureInput[] => {
     if (!isObject(entity) || !isObject(entity.vehicle)) return []
@@ -98,6 +93,17 @@ export function decodeGtfsRtJson(text: string): MapFeatureInput[] {
     ]
   })
   return unique(features)
+}
+
+/** The vehicles of a GTFS-RT VehiclePosition feed written as JSON. */
+export function decodeGtfsRtJson(text: string): MapFeatureInput[] {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new FeedError('format')
+  }
+  return vehiclesOfFeed(parsed)
 }
 
 function childText(

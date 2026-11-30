@@ -225,8 +225,8 @@ test.describe('laying out the dashboard', () => {
     ).not.toHaveAttribute('target', '_blank')
     await expect(
       tile.locator('p:not([role="status"])'),
-      "the frame's own live region is not content",
-    ).toHaveCount(0)
+      'only where the link leads, no description and no placeholder',
+    ).toHaveText(['help@opendatahub.com'])
   })
 
   test('sizes a section title full width and one or two rows high, and keeps it out of the way of a screen reader', async ({

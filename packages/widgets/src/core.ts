@@ -17,7 +17,7 @@ export type {
   Options,
   WidgetSchema,
 } from './schema.ts'
-export { linkUrl } from './native/link.ts'
+export { linkHost, linkUrl } from './native/link.ts'
 export { filterExpression, tableUrl } from './databrowser/url.ts'
 export type {
   FilterOperator,
@@ -26,6 +26,7 @@ export type {
 } from './databrowser/url.ts'
 export {
   effectiveAggregation,
+  longestRange,
   seriesUrl,
   stationsUrl,
   parseStations,

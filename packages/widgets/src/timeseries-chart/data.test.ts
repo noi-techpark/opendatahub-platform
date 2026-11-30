@@ -4,17 +4,25 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  aggregationFor,
   effectiveAggregation,
+  groupsOf,
   instant,
-  niceTicks,
   parseStations,
   periodRange,
+  rangeOf,
+  selectionsOf,
   seriesUrl,
   stationsUrl,
-  toSeries,
+  toLines,
 } from './data.ts'
+import type { Group, Measurement, Selection } from './data.ts'
 
-const row = (scode: string, mvalidtime: string, mvalue: number) => ({
+const row = (
+  scode: string,
+  mvalidtime: string,
+  mvalue: number,
+): Measurement => ({
   scode,
   sname: scode.toUpperCase(),
   mvalidtime,
@@ -34,7 +42,7 @@ describe('seriesUrl', () => {
         to,
       ),
     ).toBe(
-      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/free/2026-03-01T10%3A00%3A00.000Z/2026-03-02T10%3A00%3A00.000Z?where=scode.in.(%22a%22,%22b%22)&select=scode,sname,mvalue,mvalidtime&limit=-1&timezone=UTC',
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/free/2026-03-01T10%3A00%3A00.000Z/2026-03-02T10%3A00%3A00.000Z?where=scode.in.(%22a%22,%22b%22)&select=scode,sname,mvalue,mvalidtime,mperiod,tunit&limit=-1&timezone=UTC',
     )
   })
 
@@ -112,7 +120,19 @@ describe('instant', () => {
   })
 })
 
-describe('toSeries', () => {
+describe('toLines', () => {
+  const group: Group = {
+    stationType: 'ParkingStation',
+    dataType: 'free',
+    stations: ['a', 'b'],
+  }
+  const selection = (station: string, over: Partial<Selection> = {}) => ({
+    stationType: 'ParkingStation',
+    dataType: 'free',
+    station,
+    ...over,
+  })
+  const selections = [selection('a'), selection('b')]
   const rows = [
     row('a', '2026-03-02T10:30:00Z', 4),
     row('a', '2026-03-02T10:00:00Z', 2),
@@ -120,57 +140,224 @@ describe('toSeries', () => {
     row('b', '2026-03-02T10:10:00Z', 1),
     row('b', 'broken', 5),
   ]
+  const values = (index: number, aggregation: 'none' | 'hour', stat = 'mean') =>
+    toLines(rows, group, selections, aggregation, stat as 'mean')[
+      index
+    ]!.points.map((p) => p.value)
 
   it('keeps raw values sorted per station and skips broken rows', () => {
-    const series = toSeries(rows, 'none', 'mean')
-    expect(series.map((s) => s.id)).toEqual(['a', 'b'])
-    expect(series[0]!.points.map((p) => p.v)).toEqual([2, 4, 10])
-    expect(series[1]!.points).toHaveLength(1)
+    const lines = toLines(rows, group, selections, 'none', 'mean')
+    expect(lines.map((line) => line.key)).toEqual([
+      'ParkingStation/free/a',
+      'ParkingStation/free/b',
+    ])
+    expect(values(0, 'none')).toEqual([2, 4, 10])
+    expect(lines[1]!.points).toHaveLength(1)
   })
 
-  it('reads timestamps as the API writes them', () => {
-    const [series] = toSeries(
-      [row('a', '2026-11-21 00:00:31.000+0000', 7)],
+  it('names a line by its measurement and its station, and carries the unit and the period the API gives', () => {
+    const [line] = toLines(
+      [{ ...row('a', '2026-03-02T10:00:00Z', 2), mperiod: 300, tunit: '%' }],
+      group,
+      [selection('a')],
       'none',
       'mean',
     )
-    expect(series!.points).toEqual([
-      { t: Date.parse('2026-11-21T00:00:31Z'), v: 7 },
+    expect(line).toMatchObject({
+      kind: 'number',
+      label: 'free',
+      detail: 'A',
+      unit: '%',
+      period: 300,
+    })
+  })
+
+  it('takes the period of the selection over the one of the API, and a default over neither', () => {
+    const one = [row('a', '2026-03-02T10:00:00Z', 2)]
+    const period = (over: Partial<Selection>, data = one) =>
+      toLines(data, group, [selection('a', over)], 'none', 'mean')[0]!.period
+    expect(period({})).toBe(600)
+    expect(period({ period: 60 })).toBe(60)
+    expect(period({ period: 60 }, [{ ...one[0]!, mperiod: 300 }])).toBe(60)
+    expect(period({}, [{ ...one[0]!, mperiod: 300 }])).toBe(300)
+  })
+
+  it('draws the lines in the order of the selections, and none for a station without values', () => {
+    const lines = toLines(
+      rows,
+      group,
+      [selection('b'), selection('c'), selection('a')],
+      'none',
+      'mean',
+    )
+    expect(lines.map((line) => line.detail)).toEqual(['B', 'A'])
+  })
+
+  it('reads timestamps as the API writes them', () => {
+    const [line] = toLines(
+      [row('a', '2026-11-21 00:00:31.000+0000', 7)],
+      group,
+      [selection('a')],
+      'none',
+      'mean',
+    )
+    expect(line!.points).toEqual([
+      { t: Date.parse('2026-11-21T00:00:31Z'), value: 7 },
     ])
   })
 
-  it('groups by hour with the chosen statistic', () => {
-    expect(toSeries(rows, 'hour', 'mean')[0]!.points.map((p) => p.v)).toEqual([
-      3, 10,
-    ])
-    expect(toSeries(rows, 'hour', 'max')[0]!.points.map((p) => p.v)).toEqual([
-      4, 10,
-    ])
-    expect(toSeries(rows, 'hour', 'sum')[0]!.points.map((p) => p.v)).toEqual([
-      6, 10,
-    ])
+  it('groups by hour with the chosen statistic, a step apart as long as the group', () => {
+    expect(values(0, 'hour', 'mean')).toEqual([3, 10])
+    expect(values(0, 'hour', 'max')).toEqual([4, 10])
+    expect(values(0, 'hour', 'sum')).toEqual([6, 10])
+    expect(toLines(rows, group, selections, 'hour', 'mean')[0]!.period).toBe(
+      3600,
+    )
   })
 
   it('starts a weekly group on Monday', () => {
-    const [series] = toSeries(
+    const [line] = toLines(
       [
         row('a', '2026-03-04T12:00:00Z', 1),
         row('a', '2026-03-06T12:00:00Z', 3),
       ],
+      group,
+      [selection('a')],
       'week',
       'mean',
     )
-    expect(series!.points).toEqual([
-      { t: Date.parse('2026-03-02T00:00:00Z'), v: 2 },
+    expect(line!.points).toEqual([
+      { t: Date.parse('2026-03-02T00:00:00Z'), value: 2 },
     ])
   })
 })
 
-describe('niceTicks', () => {
-  it('rounds to 1, 2 or 5 steps covering the range', () => {
-    expect(niceTicks(0, 100)).toEqual([0, 25, 50, 75, 100])
-    expect(niceTicks(0, 9)).toEqual([0, 2.5, 5, 7.5])
-    expect(niceTicks(3, 3)).toEqual([3])
+describe('selectionsOf', () => {
+  it('is the one measurement for the stations when there are no series', () => {
+    expect(
+      selectionsOf({
+        stationType: 'ParkingStation',
+        dataType: 'free',
+        stations: ['105', ' 106 ', ''],
+        series: [],
+      }),
+    ).toEqual([
+      { station: '105', stationType: 'ParkingStation', dataType: 'free' },
+      { station: '106', stationType: 'ParkingStation', dataType: 'free' },
+    ])
+  })
+
+  it('is the series of a pin when it has some, and drops one that names no station, type or measurement', () => {
+    expect(
+      selectionsOf({
+        stationType: 'ParkingStation',
+        dataType: 'free',
+        stations: ['105'],
+        series: [
+          {
+            distribution: 'meteo.stations',
+            stationType: 'MeteoStation',
+            station: 'S1',
+            dataType: 'air-temperature',
+            period: 600,
+          },
+          { stationType: 'MeteoStation', station: '', dataType: 'x' },
+          { stationType: '', station: 'S2', dataType: 'x' },
+          { stationType: 'T', station: 'S3', dataType: '', period: 0 },
+          null,
+          'not a series',
+        ],
+      }),
+    ).toEqual([
+      {
+        stationType: 'MeteoStation',
+        station: 'S1',
+        dataType: 'air-temperature',
+        distribution: 'meteo.stations',
+        period: 600,
+      },
+    ])
+  })
+})
+
+describe('groupsOf', () => {
+  it('asks once for each measurement of a station type, for all its stations', () => {
+    const selection = (
+      stationType: string,
+      dataType: string,
+      station: string,
+    ) => ({
+      stationType,
+      dataType,
+      station,
+    })
+    expect(
+      groupsOf([
+        selection('Parking', 'free', 'a'),
+        selection('Meteo', 'temp', 'm'),
+        selection('Parking', 'free', 'b'),
+        selection('Parking', 'free', 'a'),
+        selection('Parking', 'occupied', 'a'),
+      ]),
+    ).toEqual([
+      { stationType: 'Parking', dataType: 'free', stations: ['a', 'b'] },
+      { stationType: 'Meteo', dataType: 'temp', stations: ['m'] },
+      { stationType: 'Parking', dataType: 'occupied', stations: ['a'] },
+    ])
+  })
+})
+
+describe('rangeOf', () => {
+  const now = new Date('2026-03-10T12:00:00Z')
+
+  it('is the last period up to now without a window', () => {
+    const range = rangeOf({ period: '24h', from: '', to: '' }, now)
+    expect(range.absolute).toBe(false)
+    expect(range.to).toEqual(now)
+    expect(range.to.getTime() - range.from.getTime()).toBe(86_400_000)
+  })
+
+  it('is the window of a pin when both ends are valid, in order and within the five days the API gives', () => {
+    const range = rangeOf(
+      {
+        period: '3d',
+        from: '2026-03-01T00:00:00Z',
+        to: '2026-03-03T12:00:00Z',
+      },
+      now,
+    )
+    expect(range).toEqual({
+      from: new Date('2026-03-01T00:00:00Z'),
+      to: new Date('2026-03-03T12:00:00Z'),
+      absolute: true,
+    })
+  })
+
+  it.each([
+    ['one end only', { from: '2026-03-01T00:00:00Z', to: '' }],
+    [
+      'ends in the wrong order',
+      { from: '2026-03-03T00:00:00Z', to: '2026-03-01T00:00:00Z' },
+    ],
+    ['ends that are no dates', { from: 'yesterday', to: 'today' }],
+    [
+      'more than five days',
+      { from: '2026-03-01T00:00:00Z', to: '2026-03-07T00:00:00Z' },
+    ],
+  ])('falls back to the period for %s', (_name, window) => {
+    expect(rangeOf({ period: '3d', ...window }, now).absolute).toBe(false)
+  })
+})
+
+describe('aggregationFor', () => {
+  it('groups raw values by the hour beyond a day, as it does for the periods', () => {
+    const range = (hours: number) => ({
+      from: new Date(0),
+      to: new Date(hours * 3_600_000),
+    })
+    expect(aggregationFor(range(24), 'none')).toBe('none')
+    expect(aggregationFor(range(30), 'none')).toBe('hour')
+    expect(aggregationFor(range(30), 'day')).toBe('day')
   })
 })
 

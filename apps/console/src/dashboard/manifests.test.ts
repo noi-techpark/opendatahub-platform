@@ -138,12 +138,16 @@ describe('the catalogue', () => {
     expect(categories[0]).toBe('layout')
   })
 
-  it('frames the layout widgets without a title bar, and the rest, the link included, as tiles', () => {
+  it('frames the layout widgets and the link, which draws its own tile, without a title bar, and the rest as tiles', () => {
     const plain = manifests
       .filter((manifest) => manifest.frame === 'plain')
       .map((manifest) => manifest.id)
       .sort()
-    expect(plain).toEqual(['console.section-title', 'console.text'])
+    expect(plain).toEqual([
+      'console.link',
+      'console.section-title',
+      'console.text',
+    ])
   })
 
   it('offers the link as a plain Link, with no tool in its name', () => {

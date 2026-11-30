@@ -1,6 +1,7 @@
+import { formatDateTime } from '@opendatahub/catalog-ui'
 import type { Options } from '@opendatahub/widgets/core'
 import type { MessageKey } from '@opendatahub/i18n'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { MAX_PAYLOAD_CHARS, pinKinds } from '@opendatahub/pin'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -17,6 +18,19 @@ import { useOverview } from './use-overview.ts'
 import { usePinNames } from './use-pin-context.ts'
 import { useWidgetEnvironment } from './use-widget-environment.ts'
 
+/** The station types a chart's options draw, whether set by the form or by a pin's series. */
+function stationTypesOf(options: Options): string[] {
+  const series = (
+    Array.isArray(options.series) ? options.series : []
+  ) as Array<{
+    stationType?: unknown
+  }>
+  const types = series.map((entry) => String(entry.stationType ?? ''))
+  return [
+    ...new Set(types.length > 0 ? types : [String(options.stationType)]),
+  ].filter(Boolean)
+}
+
 const detailKey: Record<PinDetail, string> = {
   'url-required': 'url',
   'url-not-address': 'notAddress',
@@ -25,6 +39,15 @@ const detailKey: Record<PinDetail, string> = {
   'url-not-table': 'notTable',
   'not-object': 'notObject',
   'widget-unavailable': 'unavailable',
+  'chart-title': 'chartTitle',
+  'chart-range-missing': 'chartRangeMissing',
+  'chart-range-form': 'chartRangeForm',
+  'chart-range-preset': 'chartRangePreset',
+  'chart-range-date': 'chartRangeDate',
+  'chart-range-order': 'chartRangeOrder',
+  'chart-range-long': 'chartRangeLong',
+  'chart-series-missing': 'chartSeriesMissing',
+  'chart-series-entry': 'chartSeriesEntry',
 }
 
 /**
@@ -34,6 +57,7 @@ const detailKey: Record<PinDetail, string> = {
  */
 export function usePinPreset(dash: Dashboard) {
   const { t } = useMessages()
+  const locale = useLocale()
   const route = useRoute()
   const router = useRouter()
   const { config } = useAppContext()
@@ -96,8 +120,8 @@ export function usePinPreset(dash: Dashboard) {
       if (!value) return
       void names.load(
         value.widget === 'odh-timeseries-chart'
-          ? String(value.options.stationType)
-          : undefined,
+          ? stationTypesOf(value.options)
+          : [],
         value.widget === 'odh-map-view',
       )
     },
@@ -137,6 +161,7 @@ export function usePinPreset(dash: Dashboard) {
               manifest.value?.options.properties[name] ?? {},
               value,
             ),
+          dateTime: (value) => formatDateTime(value, locale.current.value),
           stationNames: names.stationNames.value,
           datasetTitles: names.datasetTitles.value,
         })
@@ -189,6 +214,7 @@ export function usePinPreset(dash: Dashboard) {
           text: t('dashboard.pin.problems.invalid.text', {
             detail: t(
               `dashboard.pin.problems.details.${detailKey[failure.detail]}` as MessageKey,
+              failure.values,
             ),
           }),
         }

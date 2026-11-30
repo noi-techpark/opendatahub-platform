@@ -375,6 +375,61 @@ describe('DistributionView map', () => {
     })
   })
 
+  describe('of a transit feed', () => {
+    const network = {
+      standard: { name: 'gtfs' },
+      mediaType: 'application/zip',
+      enhancement: {
+        facts: [],
+        bbox: [11, 46, 12, 47],
+        preview: { ...preview, layers: ['shapes', 'stops'] },
+      },
+    }
+
+    it('has a switch for its routes and one for its stops, and draws each as a layer of its own', async () => {
+      const { wrapper } = await open('/distributions/parking.inventory/map', {
+        distribution: network,
+      })
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+      )
+      const layers = JSON.parse(
+        wrapper.get('[data-test="map"]').attributes('data-layers')!,
+      )
+      expect(layers.map((layer: { id: string }) => layer.id)).toEqual([
+        'parking.inventory/routes',
+        'parking.inventory/stops',
+      ])
+      expect(layers[1]).toMatchObject({
+        title: 'Stops',
+        marker: { symbol: 'stop' },
+        source: { layers: ['stops'] },
+      })
+      const labels = wrapper
+        .findAll('fieldset input[type="checkbox"]')
+        .map((box) => box.element.closest('label')?.textContent?.trim())
+      expect(labels).toEqual(['Routes', 'Stops'])
+    })
+
+    it('keeps the layer that is on in the address', async () => {
+      const { wrapper, router } = await open(
+        '/distributions/parking.inventory/map',
+        { distribution: network },
+      )
+      await vi.waitFor(() =>
+        expect(wrapper.find('fieldset').exists()).toBe(true),
+      )
+      await wrapper
+        .findAll('fieldset input[type="checkbox"]')[0]!
+        .setValue(false)
+      await vi.waitFor(() =>
+        expect(router.currentRoute.value.query.layers).toBe(
+          'parking.inventory/stops',
+        ),
+      )
+    })
+  })
+
   it('opens the record and the view of the link', async () => {
     const { wrapper } = await open(
       '/distributions/parking.inventory/map?map=14/46.5/11.35&sel=parking.inventory:12',

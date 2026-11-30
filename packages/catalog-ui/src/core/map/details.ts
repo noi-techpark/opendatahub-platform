@@ -1,3 +1,4 @@
+import { formatDateTime } from '../format.ts'
 import { toolApplies } from '../tools.ts'
 import { humanize } from '../text.ts'
 import { httpUrl } from '../url.ts'
@@ -24,16 +25,37 @@ const internal = new Set([
   'geom_type',
 ])
 
-/** The record attributes of a map feature, as labelled rows: scalars only, empty values left out. */
+/** The attributes of a live feature that hold a moment, and how its feed writes it: GTFS-RT in unix seconds, SIRI as text. */
+const moments: Record<string, 'seconds' | 'text'> = {
+  timestamp: 'seconds',
+  recorded_at: 'text',
+}
+
+function formatted(key: string, text: string, lang: Language) {
+  const kind = moments[key]
+  if (kind === 'text') return formatDateTime(text, lang)
+  const seconds = Number(text)
+  if (kind !== 'seconds' || !Number.isFinite(seconds)) return text
+  return formatDateTime(new Date(seconds * 1000).toISOString(), lang)
+}
+
+/** The record attributes of a map feature, as labelled rows: scalars only, empty values left out, moments written as dates. */
 export function featureRows(
   properties: Record<string, unknown> | undefined,
+  lang: Language = 'en',
 ): FeatureRow[] {
   return Object.entries(properties ?? {}).flatMap(([key, value]) => {
     if (internal.has(key)) return []
     if (!['string', 'number', 'boolean'].includes(typeof value)) return []
     const text = String(value).trim()
     if (text === '') return []
-    return [{ key, label: humanize(key.replaceAll('_', ' ')), value: text }]
+    return [
+      {
+        key,
+        label: humanize(key.replaceAll('_', ' ')),
+        value: formatted(key, text, lang),
+      },
+    ]
   })
 }
 

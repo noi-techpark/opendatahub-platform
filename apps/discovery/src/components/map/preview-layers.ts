@@ -1,7 +1,10 @@
 import type { MapLayerSpec } from 'opendatahub-vue-design/map'
 import {
   liveLayer,
+  paintEntries,
+  splitEntries,
   type BBox,
+  type EntryTitles,
   type LiveFeedSpec,
   type LiveSubject,
   type Preview,
@@ -14,24 +17,28 @@ export interface PreviewLayerSource {
   bbox?: BBox
 }
 
-/** What a layer hands back in every event and slot: where its record's page is. */
+/** What a layer hands back in every event and slot: where its record's page is, and the distribution it belongs to. */
 export interface PreviewLayerMeta {
   href: string
+  sourceTitle: string
 }
 
-/** The tiles of a distribution, or of the dataset's own map, as a layer the server clusters. */
-export function previewLayer(
+/**
+ * The tiles of a distribution, or of the dataset's own map, as the layers the server clusters: its
+ * routes and its stops apart where the preview has them (`splitEntries`), each in its own colour
+ * from the place `index` of the map's colours.
+ */
+export function tileLayers(
   source: PreviewLayerSource,
-  look: { color: string; initial?: string },
+  index: number,
   href: string,
-): MapLayerSpec {
+  titles: EntryTitles,
+): MapLayerSpec[] {
   const { preview } = source
-  return {
+  const layer: MapLayerSpec = {
     id: source.id,
     title: source.title,
-    color: look.color,
-    initial: look.initial,
-    meta: { href } satisfies PreviewLayerMeta,
+    meta: { href, sourceTitle: source.title } satisfies PreviewLayerMeta,
     source: {
       type: 'tiles',
       url: preview.tiles,
@@ -42,6 +49,7 @@ export function previewLayer(
       serverClustering: true,
     },
   }
+  return paintEntries(splitEntries(layer, titles), layer, index)
 }
 
 /**
@@ -61,7 +69,11 @@ export function liveSpec(
       ...made.layer,
       color: look.color,
       initial: look.initial,
-      meta: { ...(made.layer.meta as object), href } satisfies PreviewLayerMeta,
+      meta: {
+        ...(made.layer.meta as object),
+        href,
+        sourceTitle: title,
+      } satisfies PreviewLayerMeta,
       source: { type: 'live', marker: 'callout', features: [] },
     },
     feed: made.live,

@@ -143,7 +143,7 @@ describe('WidgetCatalogue', () => {
           'Preview and add Time series chart',
       )!
     await preview.trigger('click')
-    expect(wrapper.text()).toContain('6 × 4 cells; resize it later')
+    expect(wrapper.text()).toContain('6 × 5 cells; resize it later')
     await wrapper
       .findAll('button')
       .find((button) => button.text() === 'Add to dashboard')!

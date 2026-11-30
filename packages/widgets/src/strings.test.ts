@@ -4,12 +4,15 @@
 
 import { describe, expect, it } from 'vitest'
 import { languages, resolveLanguage, translator } from './language.ts'
-import { strings as chart } from './timeseries-chart/strings.ts'
+import { chartLabels, strings as chart } from './timeseries-chart/strings.ts'
 
 const placeholders = (text: string) =>
   [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
 
-describe.each([['chart', chart]] as const)('%s strings', (_name, table) => {
+describe.each([
+  ['chart', chart],
+  ['chart labels', chartLabels],
+] as const)('%s strings', (_name, table) => {
   it.each(languages)(
     'has every English key in %s, with the same placeholders and no empty text',
     (language) => {

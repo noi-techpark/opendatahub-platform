@@ -1,6 +1,11 @@
 export { summaryOf } from './data-services.ts'
 export { ApiError, isNotFound, result, retryRead } from './errors.ts'
-export { FeedError, readCapped, type FeedFailure } from './feed.ts'
+export {
+  FeedError,
+  readCapped,
+  readCappedBytes,
+  type FeedFailure,
+} from './feed.ts'
 export * from './map/index.ts'
 export {
   accessOf,
@@ -58,6 +63,7 @@ export {
   liveFeed,
   maxFeedBytes,
   pollInterval,
+  protobufFeed,
   sampleOf,
   type LiveFeed,
   type LiveSample,

@@ -110,7 +110,7 @@ watch(
 function sourceOf(layer: MapLayerSpec | undefined) {
   if (!props.showSource || !layer) return undefined
   const meta = layer.meta as PreviewLayerMeta
-  return { title: layer.title, href: meta.href }
+  return { title: meta.sourceTitle, href: meta.href }
 }
 
 defineExpose({

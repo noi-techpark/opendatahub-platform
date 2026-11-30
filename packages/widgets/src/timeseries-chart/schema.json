@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Time series chart",
-  "description": "A line chart of one measurement type for up to four stations over a period, from the Open Data Hub timeseries API.",
+  "description": "A line chart of measurements of the Open Data Hub timeseries API: one measurement for up to four stations over a period, or the series a pin from another tool names.",
   "type": "object",
   "properties": {
     "title": {
@@ -20,7 +20,8 @@
         "TrafficSensor"
       ],
       "x-enum-labels": ["Parking", "E-charging", "Weather", "Traffic"],
-      "default": "ParkingStation"
+      "default": "ParkingStation",
+      "x-replaced-by": "series"
     },
     "stations": {
       "type": "array",
@@ -28,8 +29,12 @@
       "description": "Station codes, up to four.",
       "maxItems": 4,
       "default": [],
-      "items": { "type": "string", "maxLength": 80 },
-      "x-control": "stations"
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "x-control": "stations",
+      "x-replaced-by": "series"
     },
     "dataType": {
       "type": "string",
@@ -48,7 +53,8 @@
         "Air temperature",
         "Vehicle count"
       ],
-      "default": "free"
+      "default": "free",
+      "x-replaced-by": "series"
     },
     "period": {
       "type": "string",
@@ -72,6 +78,66 @@
       "enum": ["mean", "min", "max", "sum"],
       "x-enum-labels": ["Average", "Minimum", "Maximum", "Sum"],
       "default": "mean"
+    },
+    "from": {
+      "type": "string",
+      "title": "From",
+      "description": "Start of the window, ISO 8601. With `to`, in place of the period.",
+      "default": "",
+      "maxLength": 40,
+      "x-pinned": true
+    },
+    "to": {
+      "type": "string",
+      "title": "To",
+      "description": "End of the window, ISO 8601; at most five days after `from`.",
+      "default": "",
+      "maxLength": 40,
+      "x-pinned": true
+    },
+    "series": {
+      "type": "array",
+      "title": "Series",
+      "description": "Set by a pin: measurements of stations of any type. When there are any they replace the station type, stations and measurement above.",
+      "maxItems": 8,
+      "default": [],
+      "items": {
+        "type": "object",
+        "properties": {
+          "distribution": {
+            "type": "string",
+            "title": "Distribution",
+            "default": "",
+            "maxLength": 120
+          },
+          "stationType": {
+            "type": "string",
+            "title": "Station type",
+            "default": "",
+            "maxLength": 80
+          },
+          "station": {
+            "type": "string",
+            "title": "Station",
+            "default": "",
+            "maxLength": 80
+          },
+          "dataType": {
+            "type": "string",
+            "title": "Measurement",
+            "default": "",
+            "maxLength": 80
+          },
+          "period": {
+            "type": "number",
+            "title": "Seconds between values",
+            "minimum": 0,
+            "maximum": 2678400,
+            "default": 0
+          }
+        }
+      },
+      "x-pinned": true
     },
     "apiBase": {
       "type": "string",

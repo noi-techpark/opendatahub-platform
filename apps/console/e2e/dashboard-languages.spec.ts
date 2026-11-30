@@ -14,7 +14,7 @@ const texts = {
     addWidget: 'Aggiungi widget',
     catalogue: 'Aggiungi un widget',
     chartTitle: 'Grafico di serie temporali',
-    showTable: 'Mostra come tabella',
+    cursor: 'Cursore del tempo',
     layout: 'Layout',
     sectionTitle: 'Titolo di sezione',
     pinSource: 'Da Analytics.',
@@ -28,7 +28,7 @@ const texts = {
     addWidget: 'Widget hinzufügen',
     catalogue: 'Widget hinzufügen',
     chartTitle: 'Zeitreihendiagramm',
-    showTable: 'Als Tabelle anzeigen',
+    cursor: 'Zeitcursor',
     layout: 'Layout',
     sectionTitle: 'Abschnittstitel',
     pinSource: 'Von Analytics.',
@@ -81,7 +81,9 @@ for (const [locale, words] of Object.entries(texts)) {
         .click()
       const preview = drawer.getByRole('group').locator('odh-timeseries-chart')
       await expect(preview).toHaveAttribute('lang', locale)
-      await expect(preview.getByText(words.showTable)).toBeVisible()
+      await expect(
+        preview.getByRole('slider', { name: words.cursor }),
+      ).toBeVisible()
       await drawer
         .getByRole('button')
         .filter({ hasText: /^(Aggiungi alla|Zum)/ })

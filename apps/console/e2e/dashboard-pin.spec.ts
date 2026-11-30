@@ -135,6 +135,50 @@ test.describe('pinning from another tool', () => {
     await shot(page, 'pinned-1280')
   })
 
+  test('pins a chart of the Databrowser with the series and the range it names', async ({
+    page,
+  }) => {
+    await stubTimeseriesApi(page)
+    const bearer = captureBearer(page)
+    await openSigned(page, links.databrowserChart)
+    const rail = drawer(page)
+    await expect(rail).toContainText('From Databrowser.')
+    await expect(rail.getByLabel('Title')).toHaveValue(
+      'Free places, two stations',
+    )
+    await expect(
+      rail
+        .getByRole('group', { name: 'Live preview' })
+        .locator('odh-timeseries-chart svg path')
+        .first(),
+    ).toBeVisible()
+    await expect(rail).toContainText(
+      'P05 - Laurin, P06 - Lauben Parking Portici',
+    )
+    await expect(rail).toContainText('Last 24 hours')
+    // The series take the place of the station type and stations of the form.
+    await expect(rail.getByText('Station type')).toHaveCount(0)
+
+    await rail.getByRole('button', { name: 'Add to dashboard' }).click()
+    await save(page)
+    const stored = (await storedDashboard(page, await bearer))!
+    const chart = stored.doc.widgets.find(
+      (w) => w.pinned?.tool === 'databrowser',
+    )!
+    expect(chart.type).toBe('odh-timeseries-chart')
+    expect(chart.pinned).toMatchObject({ tool: 'databrowser', kind: 'chart' })
+    expect(chart.options).toMatchObject({
+      title: 'Free places, two stations',
+      period: '24h',
+    })
+    expect(chart.options.series).toHaveLength(2)
+    await expect(
+      frame(page, 'Time series chart')
+        .locator('odh-timeseries-chart svg path')
+        .first(),
+    ).toBeVisible()
+  })
+
   test('leaves the dashboard alone on Cancel and when the drawer is closed', async ({
     page,
   }) => {
@@ -290,6 +334,26 @@ test.describe('pinning from another tool', () => {
       'The details in this link are not valid',
     ],
     [
+      'a chart whose range is no date',
+      raw({
+        v: '1',
+        tool: 'databrowser',
+        kind: 'chart',
+        payload: encodePayload({
+          range: { from: 'yesterday', to: 'today' },
+          series: [
+            {
+              distribution: 'd.x',
+              stationType: 'T',
+              station: '1',
+              dataType: 'free',
+            },
+          ],
+        }),
+      }),
+      'The details in this link are not valid',
+    ],
+    [
       'a script address',
       raw({
         v: '1',
@@ -397,7 +461,7 @@ test.describe('pinning from another tool', () => {
     await openSigned(page, links.chart)
     await expect(
       drawer(page).getByText(
-        /It goes at the bottom of your dashboard, 6 × 4 cells\./,
+        /It goes at the bottom of your dashboard, 6 × 5 cells\./,
       ),
     ).toBeVisible()
   })

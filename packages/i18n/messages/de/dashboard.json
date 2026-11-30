@@ -401,7 +401,16 @@
         "originUnknown": "Diese Umgebung gibt nicht an, wo der Databrowser liegt",
         "notTable": "Die Adresse ist keine Tabellenansicht",
         "notObject": "Die Daten sind kein Objekt",
-        "unavailable": "Das Widget ist nicht verfügbar"
+        "unavailable": "Das Widget ist nicht verfügbar",
+        "chartTitle": "Der Titel ist kein Text",
+        "chartRangeMissing": "Der Link nennt keinen Zeitraum",
+        "chartRangeForm": "Der Zeitraum muss entweder eine Vorgabe (24h, 3d oder 5d) oder ein Anfang und ein Ende sein",
+        "chartRangePreset": "Die Zeitraum-Vorgabe muss 24h, 3d oder 5d sein",
+        "chartRangeDate": "„{field}“ des Zeitraums ist kein Datum; schreibe es als ISO 8601 mit Zeitzone, zum Beispiel 2026-11-24T10:00:00Z",
+        "chartRangeOrder": "Der Zeitraum muss nach seinem Anfang enden",
+        "chartRangeLong": "Der Zeitraum ist länger als fünf Tage, mehr gibt die Zeitreihen-API nicht her",
+        "chartSeriesMissing": "Der Link nennt keine Reihen zum Zeichnen",
+        "chartSeriesEntry": "Reihe {n} hat keinen gültigen Wert für „{field}“"
       }
     },
     "facts": {

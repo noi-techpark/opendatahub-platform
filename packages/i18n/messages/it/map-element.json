@@ -1,4 +1,5 @@
 {
+  "entries": { "routes": "Linee", "stops": "Fermate" },
   "rail": {
     "title": "Dataset",
     "hide": "Nascondi",
@@ -11,6 +12,7 @@
     "tooMany": "Si possono mostrare al massimo {max} livelli alla volta. Disattivane prima uno.",
     "live": "In diretta",
     "distributionsOf": "Distribuzioni di {dataset}",
+    "partsOf": "Livelli di {title}",
     "opener": "Dataset ({count})",
     "toggleLive": "{title}, posizioni in diretta",
     "distributions": "{count} distribuzioni · {shown} sulla mappa",

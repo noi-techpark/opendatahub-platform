@@ -12,7 +12,9 @@ export interface SummaryContext {
   fact: (name: string, values?: Record<string, string | number>) => string
   /** The label of one value of an enumerated option, as the options form shows it. */
   optionValue: (name: string, value: string) => string
-  /** Station names by code and dataset titles by id, where they are known; the code or id stands in otherwise. */
+  /** A moment as the person reads it. */
+  dateTime: (value: string) => string
+  /** Station names by `<station type>/<code>` and dataset titles by id, where they are known; the code or id stands in otherwise. */
   stationNames: ReadonlyMap<string, string>
   datasetTitles: ReadonlyMap<string, string>
 }
@@ -43,7 +45,24 @@ export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
     ]
   }
   if (pin.widget === 'odh-timeseries-chart') {
-    const codes = (options.stations as string[] | undefined) ?? []
+    const pinned = (
+      Array.isArray(options.series) ? options.series : []
+    ) as Array<{ stationType: string; station: string; dataType: string }>
+    const stations =
+      pinned.length > 0
+        ? pinned.map(({ stationType, station }) => ({ stationType, station }))
+        : ((options.stations as string[] | undefined) ?? []).map((station) => ({
+            stationType: String(options.stationType),
+            station,
+          }))
+    const dataTypes =
+      pinned.length > 0
+        ? [...new Set(pinned.map((entry) => entry.dataType))]
+        : [String(options.dataType)]
+    const window =
+      options.from && options.to
+        ? `${ctx.dateTime(String(options.from))} – ${ctx.dateTime(String(options.to))}`
+        : ctx.optionValue('period', String(options.period))
     const grouped =
       options.aggregation === 'none'
         ? ctx.fact('notGrouped')
@@ -52,18 +71,20 @@ export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
       {
         label: ctx.fact('stations'),
         value: list(
-          codes.map((code) => ctx.stationNames.get(code) ?? code),
+          stations.map(
+            ({ stationType, station }) =>
+              ctx.stationNames.get(`${stationType}/${station}`) ?? station,
+          ),
           none,
         ),
       },
       {
         label: ctx.fact('measurement'),
-        value: ctx.optionValue('dataType', String(options.dataType)),
+        value: dataTypes
+          .map((dataType) => ctx.optionValue('dataType', dataType))
+          .join(', '),
       },
-      {
-        label: ctx.fact('period'),
-        value: ctx.optionValue('period', String(options.period)),
-      },
+      { label: ctx.fact('period'), value: window },
       { label: ctx.fact('groupedBy'), value: grouped },
     ]
   }

@@ -5,7 +5,12 @@ import type {
   MapLayerSpec,
   MapSelectEvent,
 } from 'opendatahub-vue-design/map'
-import { areaActions, localized, recordActions } from '@opendatahub/catalog-ui'
+import {
+  areaActions,
+  entryBase,
+  localized,
+  recordActions,
+} from '@opendatahub/catalog-ui'
 import type {
   ActionContext,
   DetailAction,
@@ -89,6 +94,15 @@ export function useDetails({
     return dataset ? localized(dataset.detail, language.value).title : undefined
   }
 
+  /** The distribution a layer's places belong to: the layer's own title unless it draws only a part of one, such as its stops. */
+  function sourceTitle(layer: MapLayerSpec | undefined) {
+    const id = (layer?.meta as LayerMeta | undefined)?.distributionId
+    const distribution = id ? data.distributionFor(id) : undefined
+    return distribution
+      ? localized(distribution.detail, language.value).title
+      : layer?.title
+  }
+
   const areaGroups = shallowRef<AreaGroup[]>([])
   let run = 0
   async function onCluster(event: MapClusterEvent) {
@@ -98,7 +112,7 @@ export function useDetails({
       (event.layer ? { [event.layer.id]: event.count } : {})
     const entries = Object.entries(counts).filter(([, count]) => count > 0)
     const found = await Promise.all(
-      entries.map(([id]) => data.distribution(id)),
+      entries.map(([id]) => data.distribution(entryBase(id))),
     )
     if (mine !== run) return
     const shape = simplifyShape(event.shape).wkt
@@ -131,5 +145,13 @@ export function useDetails({
     if (!proceed) click.preventDefault()
   }
 
-  return { onSelect, onCluster, actionsFor, datasetTitle, areaGroups, navigate }
+  return {
+    onSelect,
+    onCluster,
+    actionsFor,
+    datasetTitle,
+    sourceTitle,
+    areaGroups,
+    navigate,
+  }
 }

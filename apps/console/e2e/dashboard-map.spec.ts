@@ -149,12 +149,13 @@ test.describe('the map widget of the dashboard', () => {
     const live = map.getByRole('list', {
       name: 'Distributions of STA public transport',
     })
-    await expect(live.getByRole('checkbox')).toHaveCount(2)
+    // The JSON feed, the protobuf feed and the SIRI feed switch; the alerts and updates only list.
+    await expect(live.getByRole('checkbox')).toHaveCount(3)
     const alerts = live.getByRole('listitem').filter({ hasText: /SIRI SX/i })
     await expect(alerts).toContainText('Not on the map')
     await expect(alerts.getByRole('checkbox')).toHaveCount(0)
     await expect(
-      alerts.getByRole('link', { name: /Open page/i }),
+      alerts.getByRole('link', { name: /Open the page of/i }),
     ).toHaveAttribute('href', /\/distributions\/sta-public-transport\.siri-sx$/)
     expect(feeds).toEqual([])
     await live

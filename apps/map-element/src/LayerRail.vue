@@ -108,6 +108,28 @@ const swatch = (row: RailRow) => ({
             >
           </template>
         </Checkbox>
+        <ul
+          v-if="row.parts.length > 0 && row.on"
+          :aria-label="fill(text.rail.partsOf, { title: row.title })"
+          class="border-line mb-1 ml-6 border-l pl-2"
+        >
+          <li v-for="part in row.parts" :key="part.id" :data-row="part.id">
+            <Checkbox
+              :model-value="part.on"
+              :label="part.title"
+              :emphasize-checked="false"
+              @update:model-value="emit('toggle', part.id)"
+            >
+              <template #icon>
+                <span
+                  class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
+                  :style="swatch(part)"
+                  >{{ part.initial }}</span
+                >
+              </template>
+            </Checkbox>
+          </li>
+        </ul>
         <div
           v-if="row.children.some((child) => row.on || child.on)"
           class="border-line mb-1 ml-6 border-l pl-2"

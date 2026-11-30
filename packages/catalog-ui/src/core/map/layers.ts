@@ -1,7 +1,9 @@
 import type { MapLayerSpec } from 'opendatahub-vue-design/map'
 import { validBbox } from '../geo.ts'
-import { liveFeed, pollInterval } from '../live.ts'
+import { liveFeed, pollInterval, protobufFeed } from '../live.ts'
 import { humanize, labelIn, localized } from '../text.ts'
+import { splitEntries, type EntryTitles } from './entries.ts'
+import { layerColor, layerInitial } from './layer-colors.ts'
 import type {
   Dataset,
   DatasetSummary,
@@ -21,7 +23,7 @@ export interface LayerMeta {
   nature?: Nature
 }
 
-export type LiveKind = 'gtfs-rt-json' | 'siri-vm-xml'
+export type LiveKind = 'gtfs-rt-json' | 'gtfs-rt-protobuf' | 'siri-vm-xml'
 
 /** A feed the page reads itself, on the schedule of ADR 0019, into the live layer `layerId`. */
 export interface LiveFeedSpec {
@@ -34,6 +36,8 @@ export interface LiveFeedSpec {
 export interface MapLayers {
   layers: MapLayerSpec[]
   live: LiveFeedSpec[]
+  /** For each layer that is drawn as several (a transit preview's routes and stops), the ids of those layers; the others are not here. */
+  members: Record<string, string[]>
 }
 
 export interface MapLayersInput {
@@ -45,33 +49,13 @@ export interface MapLayersInput {
 
 export interface MapLayersOptions {
   lang: Language
+  /** What the legend calls the entries of a preview that is drawn as several layers. */
+  entryTitles: EntryTitles
   /** Adds the parameters a page wants to the tile URL (`operationmode`, `jsonselector`), which the catalog's stays as it is. */
   previewUrl?: (preview: Preview, layerId: string) => string
 }
 
-const colorTokens = [
-  'map-kind-1',
-  'map-kind-2',
-  'map-kind-3',
-  'map-kind-4',
-  'map-kind-5',
-  'map-kind-6',
-  'map-kind-7',
-  'map-kind-8',
-]
-
-/** The colour token of the n-th layer of a map; the ninth follows the first again. */
-export const layerColor = (index: number) =>
-  colorTokens[index % colorTokens.length]!
-
-/** A letter for the layers after the last colour, the second cue that tells them from the first ones. */
-export function layerInitial(index: number) {
-  if (index < colorTokens.length) return undefined
-  const round = Math.floor(index / colorTokens.length) - 1
-  return String.fromCharCode(65 + (round % 26))
-}
-
-/** The vehicle feeds a browser can read: GTFS-RT VehiclePosition as JSON, SIRI vehicle monitoring as XML. */
+/** The vehicle feeds a browser can read: GTFS-RT VehiclePosition as JSON or protobuf, SIRI vehicle monitoring as XML. */
 export function liveKindOf(
   distribution: Pick<
     Distribution,
@@ -79,10 +63,11 @@ export function liveKindOf(
   >,
 ): { url: string; kind: LiveKind } | undefined {
   const feed = liveFeed(distribution)
-  if (!feed) return undefined
-  if (feed.format === 'xml') return { url: feed.url, kind: 'siri-vm-xml' }
+  if (feed?.format === 'xml') return { url: feed.url, kind: 'siri-vm-xml' }
   if (distribution.standard.entity !== 'VehiclePosition') return undefined
-  return { url: feed.url, kind: 'gtfs-rt-json' }
+  if (feed) return { url: feed.url, kind: 'gtfs-rt-json' }
+  const bytes = protobufFeed(distribution)
+  return bytes ? { url: bytes.url, kind: 'gtfs-rt-protobuf' } : undefined
 }
 
 /** The distribution ids a dataset's merged tile URL draws, from its `keys` parameter. */
@@ -239,8 +224,10 @@ function colored(layers: MapLayerSpec[]): MapLayerSpec[] {
  * The layers of a map from what the catalog says, and the live feeds the page has to read for
  * them. A static distribution with tiles is a tiles layer, a dataset's merged preview one tiles
  * layer with the distributions as children, a vehicle feed a live layer, and anything else
- * nothing. Layer ids are distribution ids and dataset ids, so a selection is
- * `<distribution id>:<record id>`; a later layer with a taken id is dropped.
+ * nothing. A tiles layer whose preview has routes or stops is several layers, one for each
+ * (`splitEntries`), with their ids in `members`. Layer ids are distribution ids and dataset ids,
+ * with an entry's key after a `/`, so a selection is `<layer id>:<record id>`; a later layer with
+ * a taken id is dropped.
  */
 export function distributionLayers(
   input: MapLayersInput,
@@ -248,11 +235,18 @@ export function distributionLayers(
 ): MapLayers {
   const layers: MapLayerSpec[] = []
   const live: LiveFeedSpec[] = []
+  const members: Record<string, string[]> = {}
   const taken = new Set<string>()
   const add = (layer: MapLayerSpec | undefined) => {
     if (!layer || taken.has(layer.id)) return false
+    const parts = splitEntries(layer, options.entryTitles)
+    if (parts.some((part) => taken.has(part.id))) return false
     taken.add(layer.id)
-    layers.push(layer)
+    for (const part of parts) taken.add(part.id)
+    layers.push(...parts)
+    if (parts.length > 1 || parts[0]!.id !== layer.id) {
+      members[layer.id] = parts.map((part) => part.id)
+    }
     return true
   }
   for (const dataset of input.datasets ?? []) {
@@ -265,5 +259,5 @@ export function distributionLayers(
     const made = distributionLayer(distribution, options)
     if (made && add(made.layer) && made.live) live.push(made.live)
   }
-  return { layers: colored(layers), live }
+  return { layers: colored(layers), live, members }
 }

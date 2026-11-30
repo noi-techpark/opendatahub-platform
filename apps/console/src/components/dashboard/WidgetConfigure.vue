@@ -38,7 +38,7 @@ const configurable = computed(
 <template>
   <div class="flex flex-col gap-5 p-5">
     <div
-      class="rounded-control border-line h-56 overflow-hidden border sm:h-64"
+      class="rounded-control border-line h-72 overflow-hidden border sm:h-96"
       role="group"
       :aria-label="t('dashboard.configure.preview')"
     >

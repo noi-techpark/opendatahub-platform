@@ -1,10 +1,15 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { withWildcardField } from './wildcard-schema.ts'
 
 // Datasets and distributions of the local catalog that have geometry and tiles.
 const bike = '/datasets/bike-sharing'
 const parking = '/datasets/parking-stations'
 const merano = '/distributions/bike-sharing.merano'
-const inventory = 'parking-stations.inventory'
+const inventory = 'parking-stations.bolzano.static'
+const realtime = 'parking-stations.bolzano.timeseries'
+
+// The static distributions of the dataset: the realtime ones are listed, with no switch.
+const drawn = 10
 
 const tileRequests = (page: Page, key: string) =>
   page.waitForRequest(
@@ -37,9 +42,7 @@ test.describe('geographic coverage', () => {
     const toggle = panel.getByRole('button', { name: 'Show coordinates' })
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await toggle.click()
-    await expect(
-      panel.getByText(/^West 11\.1484, south 46\.6564/),
-    ).toBeVisible()
+    await expect(panel.getByText(/^West 6\.0328, south 45\.4857/)).toBeVisible()
     await panel.getByRole('button', { name: 'Hide coordinates' }).click()
     await expect(panel.getByText(/West \d/)).toHaveCount(0)
   })
@@ -89,6 +92,8 @@ test.describe('details without an answer are left out', () => {
   test('no time coverage, no "Unknown", no note about the distributions', async ({
     page,
   }) => {
+    await without(page, '/v1/datasets/bike-sharing', ['temporal'])
+    await without(page, '/v1/distributions/bike-sharing.merano', ['temporal'])
     await page.goto(bike)
     await expect(page.getByText('Last updated').first()).toBeVisible()
     await expect(page.getByText('Time coverage')).toHaveCount(0)
@@ -120,7 +125,7 @@ test.describe('the map of a dataset', () => {
   test('lists the distributions with geometry, all on, and draws them', async ({
     page,
   }) => {
-    const first = tileRequests(page, inventory)
+    const first = tileRequests(page, 'parking-stations.')
     await page.goto(parking)
     await page
       .getByRole('navigation', { name: 'Dataset sections' })
@@ -128,11 +133,18 @@ test.describe('the map of a dataset', () => {
       .click()
     await expect(page).toHaveURL(/\/datasets\/parking-stations\/map$/)
     const rail = page.getByRole('group', { name: 'Distributions on the map' })
-    await expect(rail.getByRole('checkbox')).toHaveCount(2)
+    await expect(rail.getByRole('checkbox')).toHaveCount(drawn)
     for (const box of await rail.getByRole('checkbox').all()) {
       await expect(box).toBeChecked()
     }
-    await expect(rail.getByText('Parking stations, latest')).toHaveCount(0)
+    await expect(
+      rail.getByRole('checkbox', { name: /timeseries/ }),
+    ).toHaveCount(0)
+    await expect(
+      rail.getByText(
+        'Parking stations by the Municipality of Bolzano, timeseries',
+      ),
+    ).toBeVisible()
     await expect(
       page.getByRole('region', {
         name: 'Map of the distributions of this dataset',
@@ -146,13 +158,13 @@ test.describe('the map of a dataset', () => {
   }) => {
     await page.goto(`${parking}/map`)
     const rail = page.getByRole('group', { name: 'Distributions on the map' })
-    await expect(rail.getByRole('checkbox')).toHaveCount(2)
+    await expect(rail.getByRole('checkbox')).toHaveCount(drawn)
     await rail.locator('label', { hasText: 'Parking facilities' }).click()
     await expect(
       rail.getByRole('checkbox', { name: /Parking facilities/ }),
     ).not.toBeChecked()
     await expect(
-      rail.getByRole('checkbox', { name: /Parking stations/ }),
+      rail.getByRole('checkbox', { name: /Parking stations by A22/ }),
     ).toBeChecked()
     await rail.getByRole('button', { name: 'Hide all' }).click()
     await expect(rail.getByRole('button', { name: 'Hide all' })).toBeFocused()
@@ -178,6 +190,56 @@ test.describe('the map of a dataset', () => {
       urls.every((url) =>
         url.startsWith('http://catalog.localhost:8800/tiles/'),
       ),
+    ).toBe(true)
+  })
+})
+
+test.describe('the map of a transit distribution', () => {
+  const gtfs = '/distributions/sta-public-transport.gtfs-static/map'
+  const parts = (page: Page) =>
+    page.getByRole('group', { name: 'Parts of the distribution on the map' })
+
+  test('has a switch for its routes and one for its stops, both on', async ({
+    page,
+  }) => {
+    await page.goto(gtfs)
+    await expect(parts(page).getByRole('checkbox')).toHaveCount(2)
+    for (const name of ['Routes', 'Stops']) {
+      await expect(parts(page).getByRole('checkbox', { name })).toBeChecked()
+    }
+  })
+
+  test('keeps the part that is on in the URL, and no layers when both are', async ({
+    page,
+  }) => {
+    await page.goto(gtfs)
+    await parts(page).locator('label', { hasText: 'Routes' }).click()
+    await expect(page).toHaveURL(/layers=/)
+    expect(new URL(page.url()).searchParams.get('layers')).toBe(
+      'sta-public-transport.gtfs-static/stops',
+    )
+    await page.reload()
+    await expect(
+      parts(page).getByRole('checkbox', { name: 'Routes' }),
+    ).not.toBeChecked()
+    await expect(
+      parts(page).getByRole('checkbox', { name: 'Stops' }),
+    ).toBeChecked()
+    await parts(page).locator('label', { hasText: 'Routes' }).click()
+    await expect(page).not.toHaveURL(/layers=/)
+  })
+
+  test('asks for the routes and the stops as two layers of the same tiles', async ({
+    page,
+  }) => {
+    const urls: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('/tiles/')) urls.push(request.url())
+    })
+    await page.goto(`${gtfs}?map=13/46.4983/11.3548`)
+    await expect.poll(() => urls.length).toBeGreaterThan(0)
+    expect(
+      urls.every((url) => url.includes('sta-public-transport.gtfs-static')),
     ).toBe(true)
   })
 })
@@ -237,8 +299,8 @@ test.describe('the map of a distribution', () => {
   test('a realtime distribution has no map tab, and its map path leads to the overview', async ({
     page,
   }) => {
-    await page.goto('/distributions/parking-stations.latest/map')
-    await expect(page).toHaveURL(/parking-stations\.latest$/)
+    await page.goto(`/distributions/${realtime}/map`)
+    await expect(page).toHaveURL(/parking-stations\.bolzano\.timeseries$/)
     await expect(
       page
         .getByRole('navigation', { name: 'Distribution sections' })
@@ -249,6 +311,10 @@ test.describe('the map of a distribution', () => {
 
 test.describe('the schema tab', () => {
   const schema = `/distributions/${inventory}/schema`
+
+  test.beforeEach(async ({ page }) => {
+    await withWildcardField(page, inventory)
+  })
 
   test('has no green hint, and explains the notation behind a help button', async ({
     page,

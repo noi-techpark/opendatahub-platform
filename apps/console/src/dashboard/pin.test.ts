@@ -137,6 +137,136 @@ describe('parsePin', () => {
     expect(result.pin.adjusted.sort()).toEqual(['period', 'stations'])
   })
 
+  describe('a chart from the Databrowser', () => {
+    const series = (station: string, over: object = {}) => ({
+      distribution: 'parking-stations.bolzano.inventory',
+      stationType: 'ParkingStation',
+      station,
+      dataType: 'free',
+      ...over,
+    })
+    const chart = (payload: object) =>
+      parsePin(
+        search(pinLink(consoleUrl, 'databrowser', 'chart', payload as never)),
+        origins,
+      )
+
+    it('becomes the timeseries widget with the series and the preset range it names', () => {
+      const result = chart({
+        title: 'Free places',
+        range: { preset: '24h' },
+        series: [series('105', { period: 600 }), series('106')],
+      })
+      expect(result).toMatchObject({
+        ok: true,
+        pin: {
+          tool: 'databrowser',
+          kind: 'chart',
+          widget: 'odh-timeseries-chart',
+          adjusted: [],
+          options: {
+            title: 'Free places',
+            period: '24h',
+            series: [
+              {
+                distribution: 'parking-stations.bolzano.inventory',
+                stationType: 'ParkingStation',
+                station: '105',
+                dataType: 'free',
+                period: 600,
+              },
+              { station: '106', period: 0 },
+            ],
+          },
+        },
+      })
+    })
+
+    it('keeps the window of a range that names two moments, in place of the period', () => {
+      const result = chart({
+        range: { from: '2026-11-24T10:00:00Z', to: '2026-11-26T10:00:00Z' },
+        series: [series('105')],
+      })
+      expect(result).toMatchObject({
+        ok: true,
+        pin: {
+          options: {
+            from: '2026-11-24T10:00:00Z',
+            to: '2026-11-26T10:00:00Z',
+          },
+        },
+      })
+    })
+
+    it('says that more series than the widget draws were cut', () => {
+      const result = chart({
+        range: { preset: '3d' },
+        series: Array.from({ length: 10 }, (_, index) => series(`s${index}`)),
+      })
+      expect(result.ok && result.pin.options.series).toHaveLength(8)
+      expect(result.ok && result.pin.adjusted).toEqual(['series'])
+    })
+
+    it.each([
+      ['no range', { series: [series('1')] }, 'chart-range-missing', undefined],
+      [
+        'an unknown preset',
+        { range: { preset: '9d' }, series: [series('1')] },
+        'chart-range-preset',
+        undefined,
+      ],
+      [
+        'an end before the start',
+        {
+          range: { from: '2026-11-26T00:00:00Z', to: '2026-11-25T00:00:00Z' },
+          series: [series('1')],
+        },
+        'chart-range-order',
+        undefined,
+      ],
+      [
+        'a window of more than five days',
+        {
+          range: { from: '2026-11-01T00:00:00Z', to: '2026-11-20T00:00:00Z' },
+          series: [series('1')],
+        },
+        'chart-range-long',
+        undefined,
+      ],
+      [
+        'a start that is no date',
+        { range: { from: 'x', to: '2026-11-20' }, series: [series('1')] },
+        'chart-range-date',
+        { field: 'from' },
+      ],
+      [
+        'no series',
+        { range: { preset: '3d' }, series: [] },
+        'chart-series-missing',
+        undefined,
+      ],
+      [
+        'a series with no station',
+        { range: { preset: '3d' }, series: [series('1'), series('')] },
+        'chart-series-entry',
+        { n: 2, field: 'station' },
+      ],
+    ])(
+      'refuses %s and says which part is wrong',
+      (_name, payload, detail, values) => {
+        const result = chart(payload)
+        expect(result).toEqual({
+          ok: false,
+          failure: {
+            reason: 'invalid-payload',
+            detail,
+            ...(values ? { values } : {}),
+          },
+        })
+      },
+    )
+  })
+
   it('never lets a link set an option only an embedder may set', () => {
     const chart = parsePin(
       search(

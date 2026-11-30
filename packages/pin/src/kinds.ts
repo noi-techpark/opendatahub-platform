@@ -13,6 +13,20 @@ export interface FilterPayload {
   value: string
 }
 
+/** The window of a chart: the last 24 hours, 3 days or 5 days up to now, or two moments (ISO 8601). */
+export type ChartRange =
+  { preset: '24h' | '3d' | '5d' } | { from: string; to: string }
+
+/** One measurement of one station of a distribution. */
+export interface ChartSeries {
+  distribution: string
+  stationType: string
+  station: string
+  dataType: string
+  /** Seconds between two values, when the tool knows it. */
+  period?: number
+}
+
 /** What each tool may pin, by kind: the payload the console reads. */
 export interface PinPayloads {
   databrowser: {
@@ -24,6 +38,11 @@ export interface PinPayloads {
       filters?: FilterPayload[]
       columns?: string[]
       sort?: string
+    }
+    chart: {
+      title?: string
+      range: ChartRange
+      series: ChartSeries[]
     }
   }
   analytics: {
@@ -55,7 +74,7 @@ export type PinKind<T extends PinTool> = keyof PinPayloads[T] & string
 
 /** The allowlist: the tools and kinds a link may name. The console maps each kind to a widget. */
 export const pinKinds: { [T in PinTool]: PinKind<T>[] } = {
-  databrowser: ['table-view', 'custom-view'],
+  databrowser: ['table-view', 'custom-view', 'chart'],
   analytics: ['chart'],
   catalog: ['map'],
 }

@@ -67,6 +67,22 @@ describe('featureRows', () => {
     ])
     expect(featureRows(undefined)).toEqual([])
   })
+
+  it('writes the moment of a vehicle as a date in the language asked for, whichever way its feed gives it', () => {
+    expect(featureRows({ timestamp: 1795642161 }, 'en')).toEqual([
+      { key: 'timestamp', label: 'Timestamp', value: '25 Nov 2026, 21:29 UTC' },
+    ])
+    expect(featureRows({ timestamp: '1795642161' }, 'de')[0]!.value).toMatch(
+      /^25\. Nov\.? 2026/,
+    )
+    expect(
+      featureRows({ recorded_at: '2026-11-25T21:29:21Z' }, 'en')[0]!.value,
+    ).toBe('25 Nov 2026, 21:29 UTC')
+  })
+
+  it('leaves a moment it cannot read as it is', () => {
+    expect(featureRows({ timestamp: 'soon' })[0]!.value).toBe('soon')
+  })
 })
 
 describe('recordActions', () => {

@@ -12,10 +12,9 @@ export {
   type DetailAction,
   type FeatureRow,
 } from './details.ts'
+export { layerColor, layerInitial } from './layer-colors.ts'
 export {
   distributionLayers,
-  layerColor,
-  layerInitial,
   liveCandidates,
   liveKindOf,
   liveLayer,
@@ -28,6 +27,17 @@ export {
   type MapLayersInput,
   type MapLayersOptions,
 } from './layers.ts'
+export {
+  entryBase,
+  entryColor,
+  entryDeclarations,
+  entryId,
+  entrySeparator,
+  paintEntries,
+  splitEntries,
+  type EntryKey,
+  type EntryTitles,
+} from './entries.ts'
 export { pointsExtent } from './live-extent.ts'
 export {
   createLivePoller,

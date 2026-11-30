@@ -1,7 +1,8 @@
 import type { MapFeatureInput } from 'opendatahub-vue-design/map'
-import { FeedError, readCapped } from '../feed.ts'
+import { FeedError, readCapped, readCappedBytes } from '../feed.ts'
 import { maxFeedBytes } from '../live.ts'
 import { decodeGtfsRtJson, decodeSiriVm } from './live-decode.ts'
+import { decodeGtfsRtProtobuf } from './live-protobuf.ts'
 import type { LiveFeedSpec } from './layers.ts'
 
 /** The longest wait between two reads of a feed that keeps failing. */
@@ -43,15 +44,19 @@ interface Reader {
 
 const accept: Record<LiveFeedSpec['kind'], string> = {
   'gtfs-rt-json': 'application/json',
+  'gtfs-rt-protobuf': 'application/x-protobuf',
   'siri-vm-xml': 'application/xml, text/xml',
 }
 
-const decoders: Record<
-  LiveFeedSpec['kind'],
-  (text: string) => MapFeatureInput[]
-> = {
-  'gtfs-rt-json': decodeGtfsRtJson,
-  'siri-vm-xml': decodeSiriVm,
+type Decoder = (response: Response, cap: number) => Promise<MapFeatureInput[]>
+
+const decoders: Record<LiveFeedSpec['kind'], Decoder> = {
+  'gtfs-rt-json': async (response, cap) =>
+    decodeGtfsRtJson(await readCapped(response, cap)),
+  'siri-vm-xml': async (response, cap) =>
+    decodeSiriVm(await readCapped(response, cap)),
+  'gtfs-rt-protobuf': async (response, cap) =>
+    decodeGtfsRtProtobuf(await readCappedBytes(response, cap)),
 }
 
 /**
@@ -106,7 +111,7 @@ export function createLivePoller(options: LivePollerOptions): LivePoller {
       signal,
     })
     if (!response.ok) throw new FeedError('status', response.status)
-    return decoders[feed.kind](await readCapped(response, cap))
+    return decoders[feed.kind](response, cap)
   }
 
   /** A read that takes longer than one interval has failed: a hung feed must not hold its layer's schedule. */

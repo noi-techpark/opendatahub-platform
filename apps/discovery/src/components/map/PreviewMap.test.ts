@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { appPlugins, fakeCatalog } from '../../../test/support.ts'
 import PreviewMap from './PreviewMap.vue'
-import { liveSpec, previewLayer } from './preview-layers.ts'
+import { liveSpec, tileLayers } from './preview-layers.ts'
 
 const map = {
   zoom: 3,
@@ -38,7 +38,7 @@ vi.mock('./map-view.ts', async () => {
 })
 
 const layer = (id: string, minzoom = 8): MapLayerSpec =>
-  previewLayer(
+  tileLayers(
     {
       id,
       title: id,
@@ -49,9 +49,10 @@ const layer = (id: string, minzoom = 8): MapLayerSpec =>
         maxzoom: 18,
       },
     },
-    { color: 'map-kind-1' },
+    0,
     `/distributions/${id}`,
-  )
+    { routes: 'Routes', stops: 'Stops' },
+  )[0]!
 
 function mountMap(props: {
   layers: MapLayerSpec[]
