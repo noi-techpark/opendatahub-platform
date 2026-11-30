@@ -117,8 +117,24 @@ describe('DatasetMap', () => {
     expect(wrapper.text()).toContain(
       'The map of some distributions could not be loaded.',
     )
-    expect(labels(wrapper)).toEqual(['Title aStatic'])
+    expect(labels(wrapper)).toEqual([
+      'Title aStatic',
+      'bbNot on the mapOpen page',
+    ])
     expect(wrapper.find('[data-test="map"]').exists()).toBe(true)
+  })
+
+  it('lists a distribution the map cannot draw, with a link to its page and the counts', async () => {
+    const failing = () => ({
+      error: { title: 'No', detail: 'no' },
+      response: new Response(null, { status: 403 }),
+    })
+    const wrapper = mountMap(['a', 'b'], { a: answer('a'), b: failing })
+    await flushPromises()
+    const listed = wrapper.findAll('fieldset li')[1]!
+    expect(listed.find('input').exists()).toBe(false)
+    expect(listed.find('a').attributes('href')).toBe('/distributions/b')
+    expect(wrapper.text()).toContain('2 distributions · 1 on the map')
   })
 
   it('leaves the rail alone while a distribution has still to answer, then takes a change', async () => {

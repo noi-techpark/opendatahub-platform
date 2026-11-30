@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { InlineNotice } from 'opendatahub-vue-design'
-import { MapLayerRail, type MapLayerSpec } from 'opendatahub-vue-design/map'
 import {
+  MapLayerRail,
+  type MapLayerEntry,
+  type MapLayerSpec,
+} from 'opendatahub-vue-design/map'
+import {
+  labelIn,
   previewCandidates,
   previewLayers,
   sortDistributions,
@@ -103,15 +108,40 @@ watchEffect(() => {
   if (fieldset) fieldset.inert = pending.value
 })
 
-const rail = computed(() =>
-  layers.value.map((layer) => ({
+// The distributions the map cannot draw stay listed, so none is lost from the map.
+const listed = computed<MapLayerEntry[]>(() => {
+  if (pending.value) return []
+  const drawn = new Set(layers.value.map((layer) => layer.id))
+  return sortDistributions(props.dataset.distributions, lang.value)
+    .filter((item) => item.lifecycle !== 'retired' && !drawn.has(item.id))
+    .map((item) => ({
+      kind: 'listed',
+      id: item.id,
+      label: labelIn(item.title, lang.value) ?? item.id,
+      meta: item.id,
+      note: t('discovery.map.notOnMap'),
+      href: href(item.id),
+      linkLabel: t('discovery.map.openPage'),
+    }))
+})
+
+const rail = computed<MapLayerEntry[]>(() => [
+  ...layers.value.map((layer) => ({
     id: layer.id,
     label: layer.title,
     description: labels.nature(layer.nature),
     color: layerColor(position(layer.id)),
     initial: layerInitial(position(layer.id)),
   })),
-)
+  ...listed.value,
+])
+
+const railSummary = computed(() => {
+  const count = layers.value.length + listed.value.length
+  return count === 1
+    ? t('discovery.map.distributionsOne', { shown: layers.value.length })
+    : t('discovery.map.distributions', { count, shown: layers.value.length })
+})
 </script>
 
 <template>
@@ -145,6 +175,7 @@ const rail = computed(() =>
           pending && '[&_fieldset]:pointer-events-none [&_fieldset]:opacity-60'
         "
         :layers="rail"
+        :summary="railSummary"
         :title="t('discovery.map.railTitle')"
         :all-label="t('discovery.map.showAll')"
         :clear-label="t('discovery.map.hideAll')"

@@ -304,6 +304,42 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page.getByText(/No field matches/)).toBeVisible()
   })
 
+  test('moving between the tabs of a distribution never loads the document again', async ({
+    page,
+  }) => {
+    const id = 'parking-stations.bolzano.static'
+    await page.goto(`/distributions/${id}`)
+    const tabs = page.getByRole('navigation', {
+      name: 'Distribution sections',
+    })
+    await expect(tabs.getByRole('link', { name: 'Overview' })).toBeVisible()
+    await page.evaluate(() => {
+      ;(window as { __loaded?: boolean }).__loaded = true
+    })
+
+    for (const [name, path] of [
+      ['API & download', 'get-data'],
+      ['Map', 'map'],
+      ['Overview', ''],
+    ] as const) {
+      await tabs.getByRole('link', { name }).click()
+      await expect(page).toHaveURL(new RegExp(`${id}${path && `/${path}`}$`))
+      await expect(tabs.getByRole('link', { name })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    }
+
+    expect(
+      await page.evaluate(() => (window as { __loaded?: boolean }).__loaded),
+    ).toBe(true)
+    expect(
+      await page.evaluate(
+        () => performance.getEntriesByType('navigation').length,
+      ),
+    ).toBe(1)
+  })
+
   test('the sample reads the live feed from the browser', async ({ page }) => {
     const id = 'sta-public-transport.gtfs-rt-vehicle-positions-json'
     await page.route('https://gtfs.api.opendatahub.com/**', (route) =>
