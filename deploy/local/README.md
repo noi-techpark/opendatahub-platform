@@ -13,7 +13,7 @@ and the identity providers' URLs name it.
 | --------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth`          | `keycloak:8080`, path `/auth`                                 | admin console login `admin` / `admin`, dev only                                                                                                                                                                                                                                 |
 | `account`       | `iam:4010`                                                    | IAM: `/v1/me*`, tokens, account console                                                                                                                                                                                                                                         |
-| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`; without it: `/tiles/` (geo-api), `/transit-graph/` (never `/transit-graph/ingest`), `/opendatahub-served/` and signed GET and HEAD of `/catalog-internal/{scratch,snapshots}/` (MinIO) |
+| `catalog`       | `edge:4011`                                                   | the catalog's APIs behind IAM's hook: `/v1/`, `/orchestrator/`, `/swagger/`, `/apispec`; without it: `/tiles/` (geo-api), `/public-transport-querify/` (never `/public-transport-querify/ingest`), `/opendatahub-served/` and signed GET and HEAD of `/catalog-internal/{scratch,snapshots}/` (MinIO) |
 | `console`       | `console:8080`                                                | the console app, built from `apps/console` by `deploy/app.Dockerfile`                                                                                                                                                                                                           |
 | `discovery`     | `discovery:8080`                                              | the public catalog, built from `apps/discovery`                                                                                                                                                                                                                                 |
 | `backoffice`    | `backoffice:8080`                                             | the backoffice, built from `apps/backoffice`                                                                                                                                                                                                                                    |
@@ -188,20 +188,20 @@ passkey sign-in is on.
 - The edge also routes, without the hook, what the catalog's browser pages read: `/tiles/` to geo-api
   (`catalog-geo-api:8090`), `/opendatahub-served/` to MinIO's public bucket and the two presigned-URL
   prefixes `/catalog-internal/scratch/` and `/catalog-internal/snapshots/` (read-only, the Host the
-  browser sent, no Authorization; never the bucket root), and `/transit-graph/` to the transit graph
-  (`catalog-transit-graph:8091`, the prefix stripped; GET, HEAD and OPTIONS, the service answering CORS
+  browser sent, no Authorization; never the bucket root), and `/public-transport-querify/` to public-transport-querify
+  (`catalog-public-transport-querify:8091`, the prefix stripped; GET, HEAD and OPTIONS, the service answering CORS
   itself; the path and query go upstream exactly as the client encoded them, so an id's `%2F` and `%3A`
-  survive, and a path not in normal form gets 400). The transit graph's ingest (`/transit-graph/ingest`
+  survive, and a path not in normal form gets 400). Its ingest (`/public-transport-querify/ingest`
   and below, in any spelling that normalises to it) is never routed: the edge answers its own 404. These
-  routes need the aliases `catalog-geo-api`, `catalog-transit-graph` and `catalog-minio` of the catalog
+  routes need the aliases `catalog-geo-api`, `catalog-public-transport-querify` and `catalog-minio` of the catalog
   stack on this network and answer 502 until it is up.
 - `edge/check.sh`: run it after changing the edge config. Against the running edge it checks that bodies
   above the hook's default limit reach the API, that an oversized body gets a 413 with the CORS header,
   and that the routes above exist, skip the hook, refuse writes and never route ingest. It then starts a
-  throwaway copy of the edge config and a stub transit graph that echoes the request URI, on their own
+  throwaway copy of the edge config and a stub public-transport-querify that echoes the request URI, on their own
   internal docker network with no host port, and checks that an encoded path and its query arrive as
   sent and that every ingest variant (`%69ngest`, `//ingest`, `x/../ingest`) is refused; it needs
-  docker. Two optional variables repeat the checks through graphs the transit graph has loaded, and
+  docker. Two optional variables repeat the checks through graphs public-transport-querify has loaded, and
   then need `jq`; unset, the check prints `skip`, set, a graph that is missing or does not show the
   property fails:
   - `CHECK_TRANSIT_SLASH_ID=<distribution-id>/<type>`: a type whose first entity id holds a slash
