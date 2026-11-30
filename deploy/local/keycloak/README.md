@@ -79,9 +79,9 @@ same clients:
 
 | Client id | local | test | prod |
 |---|---|---|---|
-| `opendatahub-discovery` | `http://discovery.localhost:8800/` | `https://discovery.opendatahub.testingmachine.eu/` | `https://discovery.opendatahub.com/` |
-| `opendatahub-console` | `http://console.localhost:8800/` | `https://console.opendatahub.testingmachine.eu/` | `https://console.opendatahub.com/` |
-| `opendatahub-backoffice` | `http://backoffice.localhost:8800/` | `https://backoffice.opendatahub.testingmachine.eu/` | `https://backoffice.opendatahub.com/` |
+| `opendatahub-discovery` | `http://discovery.localhost:8800/` | `https://discovery-v2.opendatahub.testingmachine.eu/` | `https://discovery.opendatahub.com/` |
+| `opendatahub-console` | `http://console.localhost:8800/` | `https://console-v2.opendatahub.testingmachine.eu/` | `https://console.opendatahub.com/` |
+| `opendatahub-backoffice` | `http://backoffice.localhost:8800/` | `https://backoffice-v2.opendatahub.testingmachine.eu/` | `https://backoffice.opendatahub.com/` |
 
 On a running Keycloak the realm file is not re-imported; set the attribute with
 `kcadm.sh update clients/<id> -r noi -s baseUrl=<url>` (log in as in `../README.md`, "Login theme").

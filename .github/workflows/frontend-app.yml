@@ -1,8 +1,9 @@
 name: Frontend app
 
-# One app of the workspace: its image, then its deploy to test (from main) or prod (from the prod
-# branch). Called by frontends.yml once per app. main builds the image under its commit; prod
-# promotes that same image and never builds, so what runs in production is what ran in test.
+# One app of the workspace: its image, then its deploy to test (from main, on the Scaleway cluster
+# dev-scw) or prod (from the prod branch, on AWS). Called by frontends.yml once per app. main builds
+# the image under its commit; prod promotes that same image and never builds, so what runs in
+# production is what ran in test.
 on:
   workflow_call:
     inputs:
@@ -67,16 +68,14 @@ jobs:
           yq -i '.image.repository = strenv(IMAGE)' deploy/chart/${APP}/test.yaml
           yq -i '.image.tag = strenv(TAG)' deploy/chart/${APP}/test.yaml
       - name: Deploy on cluster
-        uses: noi-techpark/github-actions/helm-deploy@v3
+        uses: noi-techpark/github-actions/helm-deploy-scw@v3
         with:
           k8s-name: opendatahub-${{ env.APP }}
           k8s-namespace: core
           chart-path: deploy/chart/opendatahub-frontend
           values-file: deploy/chart/${{ env.APP }}/test.yaml
-          aws-access-key-id: ${{ secrets[vars.AWS_KEY_ID] }}
-          aws-secret-access-key: ${{ secrets[vars.AWS_KEY_SECRET] }}
-          aws-eks-cluster-name: aws-main-eu-01
-          aws-region: eu-west-1
+          scw-access-key: ${{ secrets.SCW_DEV_ACCESS_KEY_ID }}
+          scw-secret-key: ${{ secrets.SCW_DEV_ACCESS_KEY_SECRET }}
 
   deploy-prod:
     runs-on: ubuntu-24.04

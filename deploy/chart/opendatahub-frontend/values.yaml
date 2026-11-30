@@ -14,6 +14,9 @@ ingress:
   host: ''
   className: nginx
   annotations: {}
+  # Secret of the host's certificate. Set it together with a cert-manager.io/issuer annotation when the
+  # ingress terminates TLS itself; left empty, TLS is terminated in front of the cluster.
+  tlsSecretName: ''
 
 # Becomes the container's environment; the image writes /config.js, /robots.txt and its
 # Content-Security-Policy from it at start and refuses to start when a value is missing or
