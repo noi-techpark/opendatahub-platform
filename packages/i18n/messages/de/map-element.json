@@ -64,7 +64,8 @@
     "noLongerReported": "Nicht mehr gemeldet",
     "groupHere": "{count} Orte hier",
     "zoomed": "Auf {count} Orte gezoomt",
-    "zoomTo": "Zoomen Sie hinein, um {layer} zu sehen",
+    "zoomToLayers": "Zoomen Sie hinein, um {layers} zu sehen",
+    "moreLayers": "{count} weitere",
     "perLayer": "Orte pro Ebene",
     "showPlaces": "{count} Orte anzeigen"
   },

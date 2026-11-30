@@ -238,7 +238,11 @@
       "clusterPartial": "This list shows only some of the places. Zoom in to see them all.",
       "chosen": "{label} selected",
       "inClusters": "and {count} more in clusters: zoom in",
-      "zoomTo": "Zoom in to see {layer}",
+      "zoomToLayers": "Zoom in to see {layers}",
+      "moreLayers": "{count} more",
+      "noneInArea": "No places in this area.",
+      "noLongerReported": "No longer reported",
+      "groupHere": "{count} places here",
       "perLayer": "Places per layer",
       "showPlaces": "Show {count} places",
       "zoomed": "Zoomed to {count} places"

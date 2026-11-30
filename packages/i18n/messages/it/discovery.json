@@ -238,7 +238,11 @@
       "clusterPartial": "Questo elenco mostra solo alcuni luoghi. Ingrandisci per vederli tutti.",
       "chosen": "{label} selezionato",
       "inClusters": "e altri {count} in gruppi: ingrandisci",
-      "zoomTo": "Ingrandisci per vedere {layer}",
+      "zoomToLayers": "Ingrandisci per vedere {layers}",
+      "moreLayers": "altri {count}",
+      "noneInArea": "Nessun luogo in quest’area.",
+      "noLongerReported": "Non più segnalato",
+      "groupHere": "{count} luoghi qui",
       "perLayer": "Luoghi per livello",
       "showPlaces": "Mostra {count} luoghi",
       "zoomed": "Ingrandito su {count} luoghi"

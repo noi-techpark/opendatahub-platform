@@ -217,6 +217,7 @@ defineExpose({ map })
         :shape="options.area || undefined"
         :feature-style="live.featureStyle"
         :labels="labels"
+        :locale="language"
         :control-labels="controlLabels"
         @ready="onReady"
         @select="details.onSelect"

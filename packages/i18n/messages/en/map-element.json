@@ -64,7 +64,8 @@
     "noLongerReported": "No longer reported",
     "groupHere": "{count} places here",
     "zoomed": "Zoomed to {count} places",
-    "zoomTo": "Zoom in to see {layer}",
+    "zoomToLayers": "Zoom in to see {layers}",
+    "moreLayers": "{count} more",
     "perLayer": "Places per layer",
     "showPlaces": "Show {count} places"
   },

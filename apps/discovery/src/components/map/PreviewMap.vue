@@ -8,7 +8,7 @@ import type {
   Position,
 } from 'opendatahub-vue-design/map'
 import type { BBox } from '@opendatahub/catalog-ui'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { computed, ref, shallowRef, watch } from 'vue'
 import FeatureDetail from './FeatureDetail.vue'
@@ -39,6 +39,7 @@ const visible = defineModel<string[] | undefined>('visible')
 const selected = defineModel<string | undefined>('selected')
 
 const { t, template } = useMessages()
+const { current: locale } = useLocale()
 const view = ref<{
   flyTo(target: { center: Position; zoom?: number }): void
 } | null>(null)
@@ -64,7 +65,11 @@ const labels = computed(() => ({
   clusterPartial: template('discovery.map.view.clusterPartial'),
   chosen: template('discovery.map.view.chosen'),
   inClusters: template('discovery.map.view.inClusters'),
-  zoomTo: template('discovery.map.view.zoomTo'),
+  zoomToLayers: template('discovery.map.view.zoomToLayers'),
+  moreLayers: template('discovery.map.view.moreLayers'),
+  noneInArea: template('discovery.map.view.noneInArea'),
+  noLongerReported: template('discovery.map.view.noLongerReported'),
+  groupHere: template('discovery.map.view.groupHere'),
   perLayer: template('discovery.map.view.perLayer'),
   showPlaces: template('discovery.map.view.showPlaces'),
   zoomed: template('discovery.map.view.zoomed'),
@@ -133,6 +138,7 @@ defineExpose({
       :zoom="initial?.zoom"
       :feature-style="featureStyle"
       :labels="labels"
+      :locale="locale"
       :control-labels="controlLabels"
       @state="emit('state', $event)"
       @error="emit('error', $event)"

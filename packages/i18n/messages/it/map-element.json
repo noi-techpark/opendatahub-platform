@@ -64,7 +64,8 @@
     "noLongerReported": "Non più segnalato",
     "groupHere": "{count} luoghi qui",
     "zoomed": "Ingrandito su {count} luoghi",
-    "zoomTo": "Ingrandisci per vedere {layer}",
+    "zoomToLayers": "Ingrandisci per vedere {layers}",
+    "moreLayers": "altri {count}",
     "perLayer": "Luoghi per livello",
     "showPlaces": "Mostra {count} luoghi"
   },

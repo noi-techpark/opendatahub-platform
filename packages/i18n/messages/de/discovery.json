@@ -238,7 +238,11 @@
       "clusterPartial": "Diese Liste zeigt nur einige der Orte. Zoomen Sie hinein, um alle zu sehen.",
       "chosen": "{label} ausgewählt",
       "inClusters": "und {count} weitere in Gruppen: Zoomen Sie hinein",
-      "zoomTo": "Zoomen Sie hinein, um {layer} zu sehen",
+      "zoomToLayers": "Zoomen Sie hinein, um {layers} zu sehen",
+      "moreLayers": "{count} weitere",
+      "noneInArea": "Keine Orte in diesem Bereich.",
+      "noLongerReported": "Nicht mehr gemeldet",
+      "groupHere": "{count} Orte hier",
       "perLayer": "Orte pro Ebene",
       "showPlaces": "{count} Orte anzeigen",
       "zoomed": "Auf {count} Orte gezoomt"

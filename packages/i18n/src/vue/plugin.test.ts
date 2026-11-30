@@ -17,7 +17,7 @@ const Probe = defineComponent({
           { id: 'named' },
           t('auth.errors.refusedDetail', { detail: 'Ada' }),
         ),
-        h('p', { id: 'template' }, template('discovery.map.view.zoomTo')),
+        h('p', { id: 'template' }, template('discovery.map.view.zoomToLayers')),
         h('p', { id: 'current' }, locale.current.value),
         h('button', { onClick: () => locale.set('de') }, 'de'),
       ])
@@ -36,7 +36,7 @@ describe('createI18nPlugin', () => {
     })
     expect(wrapper.get('#text').text()).toBe('Accedi')
     expect(wrapper.get('#template').text()).toBe(
-      'Ingrandisci per vedere {layer}',
+      'Ingrandisci per vedere {layers}',
     )
     expect(wrapper.get('#named').text()).toBe(
       "L'accesso è stato rifiutato: Ada",
@@ -46,7 +46,7 @@ describe('createI18nPlugin', () => {
     await nextTick()
     expect(wrapper.get('#text').text()).toBe('Anmelden')
     expect(wrapper.get('#template').text()).toBe(
-      'Zoomen Sie hinein, um {layer} zu sehen',
+      'Zoomen Sie hinein, um {layers} zu sehen',
     )
     expect(wrapper.get('#current').text()).toBe('de')
   })

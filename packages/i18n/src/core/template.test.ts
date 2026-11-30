@@ -15,12 +15,16 @@ function flatten(tree: unknown, prefix = ''): Map<string, string> {
 
 describe('messageTemplate', () => {
   it.each([
-    ['en', 'discovery.map.view.zoomTo', 'Zoom in to see {layer}'],
-    ['it', 'discovery.map.view.zoomTo', 'Ingrandisci per vedere {layer}'],
+    ['en', 'discovery.map.view.zoomToLayers', 'Zoom in to see {layers}'],
+    [
+      'it',
+      'discovery.map.view.zoomToLayers',
+      'Ingrandisci per vedere {layers}',
+    ],
     [
       'de',
-      'discovery.map.view.zoomTo',
-      'Zoomen Sie hinein, um {layer} zu sehen',
+      'discovery.map.view.zoomToLayers',
+      'Zoomen Sie hinein, um {layers} zu sehen',
     ],
     ['it', 'discovery.map.view.inView', '{shown} di {total} luoghi in vista'],
     ['de', 'discovery.map.view.cluster', '{count} Orte'],

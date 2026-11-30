@@ -27,6 +27,7 @@ vi.mock('./map-view.ts', async () => {
         visible: { type: Array, default: undefined },
         selected: { type: String, default: undefined },
         labels: { type: Object, default: () => ({}) },
+        locale: { type: String, default: undefined },
       },
       emits: ['ready', 'state', 'error', 'update:visible', 'update:selected'],
       setup(_props, { emit, expose }) {
@@ -165,15 +166,15 @@ describe('PreviewMap', () => {
   })
 
   it.each([
-    ['en', 'Zoom in to see {layer}', '{shown} of {total} places in view'],
+    ['en', 'Zoom in to see {layers}', '{shown} of {total} places in view'],
     [
       'it',
-      'Ingrandisci per vedere {layer}',
+      'Ingrandisci per vedere {layers}',
       '{shown} di {total} luoghi in vista',
     ],
     [
       'de',
-      'Zoomen Sie hinein, um {layer} zu sehen',
+      'Zoomen Sie hinein, um {layers} zu sehen',
       '{shown} von {total} Orten sichtbar',
     ],
   ] as const)(
@@ -183,7 +184,11 @@ describe('PreviewMap', () => {
       const labels = wrapper
         .getComponent({ name: 'MapView' })
         .props('labels') as Record<string, string>
-      expect(labels.zoomTo).toBe(zoomTo)
+      expect(labels.zoomToLayers).toBe(zoomTo)
+      expect(labels.moreLayers).toMatch(/\{count\}/)
+      expect(wrapper.getComponent({ name: 'MapView' }).props('locale')).toBe(
+        language,
+      )
       expect(labels.inView).toBe(inView)
       expect(labels.showPlaces).toMatch(/\{count\}/)
       expect(labels.zoomed).toMatch(/\{count\}/)
