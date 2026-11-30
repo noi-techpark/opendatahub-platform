@@ -32,6 +32,7 @@ watchEffect(() => {
 <template>
   <AppShell
     layout="site"
+    with-console-link
     :app-name="appName()"
     :config="config"
     :nav-items="navItems"

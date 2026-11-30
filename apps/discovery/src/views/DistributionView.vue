@@ -139,11 +139,14 @@ const siblingLinks = computed<SiblingDistribution[]>(() =>
     current: sibling.id === id.value,
   })),
 )
-const datasetTitle = computed(() =>
-  dataset.data.value
-    ? localized(dataset.data.value.detail, lang.value).title
-    : datasetId.value,
-)
+// The id is not a title and is spelled otherwise, so it is never shown in its place for the moment
+// before the dataset arrives; a dataset that cannot be read is named by its id.
+const datasetTitle = computed(() => {
+  if (dataset.data.value) {
+    return localized(dataset.data.value.detail, lang.value).title
+  }
+  return dataset.isPending.value ? t('common.loading') : datasetId.value
+})
 const datasetHref = computed(
   () => `/datasets/${encodeURIComponent(datasetId.value)}`,
 )

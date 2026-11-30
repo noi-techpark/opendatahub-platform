@@ -158,7 +158,7 @@ test.describe('the maps of the dashboard in its address', () => {
     expect((await lastState(page, 1))?.active).toEqual(['sta-public-transport'])
 
     const feeds = second.getByRole('list', {
-      name: 'Live feeds of STA public transport',
+      name: 'Distributions of STA public transport',
     })
     await feeds
       .getByText(/vehicle positions/i)

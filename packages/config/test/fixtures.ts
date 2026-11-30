@@ -11,6 +11,7 @@ export const localConfig = {
     discovery: 'http://discovery.localhost:8800',
     console: 'http://console.localhost:8800',
     backoffice: 'http://backoffice.localhost:8800',
+    website: 'http://website.localhost:8800',
   },
 }
 
@@ -26,6 +27,7 @@ export function secureConfig(environment: 'test' | 'prod', clientId: string) {
       discovery: `https://discovery.${domain}`,
       console: `https://console.${domain}`,
       backoffice: `https://backoffice.${domain}`,
+      website: `https://${domain}`,
     },
   }
 }

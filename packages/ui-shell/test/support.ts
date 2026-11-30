@@ -15,6 +15,7 @@ export const appUrls = {
   discovery: 'https://discovery.example',
   console: consoleUrl,
   backoffice: 'https://backoffice.example',
+  website: 'https://website.example',
 }
 
 export interface Person {

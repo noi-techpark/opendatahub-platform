@@ -25,6 +25,7 @@ env:
   OPENDATAHUB_DISCOVERY_URL: https://discovery.opendatahub.testingmachine.eu
   OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.testingmachine.eu
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.testingmachine.eu
+  OPENDATAHUB_WEBSITE_URL: https://opendatahub.testingmachine.eu
   # The base map of the area filter.
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   # The vector tiles of the Map tabs: the catalog's edge serves them under its own origin, and the

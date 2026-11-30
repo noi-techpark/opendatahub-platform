@@ -176,7 +176,7 @@ startup; a missing or invalid key throws an error that lists every one. URLs are
 segments; realm and client are plain identifiers. The file is rendered from
 `OPENDATAHUB_ENVIRONMENT`, `OPENDATAHUB_CATALOG_API_URL`, `OPENDATAHUB_IAM_URL`,
 `OPENDATAHUB_KEYCLOAK_URL`, `OPENDATAHUB_KEYCLOAK_REALM`, `OPENDATAHUB_KEYCLOAK_CLIENT_ID`,
-`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL`, `OPENDATAHUB_BACKOFFICE_URL` and, optional, `OPENDATAHUB_DOCS_URL` (default `https://docs.opendatahub.com`), `OPENDATAHUB_HELP_EMAIL` (default `help@opendatahub.com`, where "Send a request" writes) and `OPENDATAHUB_MAP_STYLE_URL` by
+`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL`, `OPENDATAHUB_BACKOFFICE_URL`, `OPENDATAHUB_WEBSITE_URL` (the website of the same environment, which the header's About and the footer link to) and, optional, `OPENDATAHUB_DOCS_URL` (default `https://docs.opendatahub.com`), `OPENDATAHUB_HELP_EMAIL` (default `help@opendatahub.com`, where "Send a request" writes) and `OPENDATAHUB_MAP_STYLE_URL` by
 `opendatahub-render-config [config.js path [robots.txt path]]` (`@opendatahub/config/node`; an app image runs it at start and it
 refuses to start on a bad environment). In the dev server the `openDataHubConfig()` Vite plugin of
 `@opendatahub/config/vite` serves the same file from those variables in `.env.local`. `badge` and

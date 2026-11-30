@@ -18,17 +18,18 @@ const examples: Record<string, Options> = {
     stations: ['105', '106'],
     dataType: 'free',
   },
-  'console.link': { label: 'Open Data Hub', url: 'https://opendatahub.com' },
+  'console.link': { label: 'Open Data Hub' },
 }
 
 /**
- * The options a widget starts with when added from the catalogue. `texts` holds what a person
- * would otherwise start from an empty field with, in their language: a placeholder heading and note.
+ * The options a widget starts with when added from the catalogue. `overrides` holds what the
+ * caller knows and the examples cannot: a placeholder heading and note in the person's language,
+ * an address of the environment.
  */
 export function starterOptions(
   manifest: WidgetManifest,
-  texts: Record<string, Options> = {},
+  overrides: Record<string, Options> = {},
 ): Options {
-  const example = { ...examples[manifest.id], ...texts[manifest.id] }
+  const example = { ...examples[manifest.id], ...overrides[manifest.id] }
   return normalizeOptions(manifest.options, example).options
 }

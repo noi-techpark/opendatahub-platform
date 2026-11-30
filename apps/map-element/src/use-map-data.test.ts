@@ -143,12 +143,55 @@ describe('useMapData', () => {
     ])
   })
 
-  it('offers the live feeds a browser can read under their dataset and leaves the others out', async () => {
-    const { data } = await start({ layers: ['transit'] })
+  it('lists every distribution of a dataset under its row: feeds and drawn ones switch or follow, the rest cannot be drawn', async () => {
+    const { data } = await start({
+      layers: ['transit'],
+      catalogSite: 'https://discovery.example/',
+    })
     const [row] = data.rows.value
     expect(
-      row!.children.map((child) => [child.id, child.title, child.on]),
-    ).toEqual([['transit.rt', 'Vehicles', false]])
+      row!.children.map((child) => [
+        child.id,
+        child.title,
+        child.control,
+        child.on,
+        child.href,
+      ]),
+    ).toEqual([
+      [
+        'transit.rt',
+        'Vehicles',
+        'switch',
+        false,
+        'https://discovery.example/distributions/transit.rt',
+      ],
+      [
+        'transit.gtfs',
+        'GTFS',
+        'with-dataset',
+        true,
+        'https://discovery.example/distributions/transit.gtfs',
+      ],
+      [
+        'transit.pb',
+        'Protobuf',
+        'none',
+        false,
+        'https://discovery.example/distributions/transit.pb',
+      ],
+    ])
+    expect(row!.onMap).toBe(1)
+  })
+
+  it('has no page to open without a catalog site, and counts what is on the map', async () => {
+    const { data } = await start({ layers: ['transit', 'transit.rt'] })
+    const [row] = data.rows.value
+    expect(row!.children.map((child) => child.href)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ])
+    expect(row!.onMap).toBe(2)
   })
 
   it('reads a live distribution the options name, beside its dataset, and starts its feed', async () => {
@@ -276,6 +319,7 @@ describe('useMapData', () => {
       expect(row!.children.map((child) => [child.id, child.on])).toEqual([
         ['transit.rt', true],
         ['transit.gtfs', true],
+        ['transit.pb', false],
       ])
     })
 

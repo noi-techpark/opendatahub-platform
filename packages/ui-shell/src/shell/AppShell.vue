@@ -40,6 +40,11 @@ const props = withDefaults(
      * itself passes its own path, which its router follows without a page load.
      */
     accountHref?: string
+    /**
+     * Adds a Console button beside the avatar of a signed-in person in the `site` frame, which
+     * leads to the console of the environment; the apps whose frame already is the console leave it.
+     */
+    withConsoleLink?: boolean
   }>(),
   {
     layout: 'site',
@@ -48,6 +53,7 @@ const props = withDefaults(
     groups: () => [],
     currentLabel: '',
     accountHref: undefined,
+    withConsoleLink: false,
   },
 )
 
@@ -87,6 +93,7 @@ const useAccountFrame = computed(
     :profile-label="t('shell.header.profile')"
     :close-label="t('common.close')"
     :logo-alt="t('shell.brand')"
+    :logo-href="config.appUrls.website"
     :menu-label="t('shell.navigation.menu')"
     :nav-label="t('shell.navigation.label')"
     :skip-label="t('shell.navigation.skipToContent')"
@@ -129,6 +136,7 @@ const useAccountFrame = computed(
     :profile-label="t('shell.header.profile')"
     :close-label="t('common.close')"
     :logo-alt="t('shell.brand')"
+    :logo-href="config.appUrls.website"
     :menu-label="t('shell.navigation.menu')"
     :nav-label="t('shell.navigation.label')"
     :skip-label="t('shell.navigation.skipToContent')"
@@ -149,6 +157,7 @@ const useAccountFrame = computed(
       <HeaderActions
         :placement="placement"
         :signed-in="person.signedIn.value"
+        :console-href="withConsoleLink ? config.appUrls.console : undefined"
       />
     </template>
     <template #notices>

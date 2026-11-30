@@ -160,9 +160,9 @@ describe('an anonymous visitor', () => {
     )
   })
 
-  it('links the logo to the organisation site and has no such link among the header buttons', () => {
+  it('links the logo to the website of the environment and has no such link among the header buttons', () => {
     const { wrapper } = shell(harness())
-    const links = wrapper.findAll('header a[href="https://opendatahub.com"]')
+    const links = wrapper.findAll(`header a[href="${appUrls.website}"]`)
     expect(links).toHaveLength(1)
     expect(links[0]!.get('img').attributes('alt')).toBe('Open Data Hub')
     expect(links[0]!.attributes('target')).toBeUndefined()
@@ -236,6 +236,31 @@ describe('a signed-in person', () => {
     expect((await openAccountMenu(wrapper))[0]!.getAttribute('href')).toBe(
       '/profile',
     )
+  })
+
+  it('gets a Console button to the console of the environment when the app asks for it', async () => {
+    const context = harness()
+    const wrapper = context.mountShell(AppShell, {
+      appName: 'Discovery',
+      withConsoleLink: true,
+      config: { badge: null, iamUrl, helpEmail, appUrls },
+    })
+    const button = () =>
+      wrapper.findAll('header a').find((link) => link.text() === 'Console')
+    expect(button()).toBeUndefined()
+    await context.signInAs(edda)
+    await vi.waitFor(() => expect(button()).toBeDefined())
+    expect(button()!.attributes('href')).toBe(consoleUrl)
+  })
+
+  it('has no Console button unless the app asks for it', async () => {
+    const context = harness()
+    const { wrapper } = shell(context)
+    await context.signInAs(edda)
+    await openAccountMenu(wrapper)
+    expect(
+      wrapper.findAll('header a').some((link) => link.text() === 'Console'),
+    ).toBe(false)
   })
 
   it('falls back to the username while IAM has not answered', async () => {

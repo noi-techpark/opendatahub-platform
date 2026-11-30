@@ -147,9 +147,15 @@ test.describe('the map widget of the dashboard', () => {
     await page.reload()
     const map = page.locator('odh-map-view')
     const live = map.getByRole('list', {
-      name: 'Live feeds of STA public transport',
+      name: 'Distributions of STA public transport',
     })
-    await expect(live.getByRole('listitem')).toHaveCount(2)
+    await expect(live.getByRole('checkbox')).toHaveCount(2)
+    const alerts = live.getByRole('listitem').filter({ hasText: /SIRI SX/i })
+    await expect(alerts).toContainText('Not on the map')
+    await expect(alerts.getByRole('checkbox')).toHaveCount(0)
+    await expect(
+      alerts.getByRole('link', { name: /Open page/i }),
+    ).toHaveAttribute('href', /\/distributions\/sta-public-transport\.siri-sx$/)
     expect(feeds).toEqual([])
     await live
       .getByText(/vehicle positions/i)

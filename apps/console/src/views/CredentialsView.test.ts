@@ -1,12 +1,7 @@
 import { IamError, type ApiToken } from '@opendatahub/api'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  appPlugins,
-  catalogAccess,
-  fakeIam,
-  token,
-} from '../../test/support.ts'
+import { appPlugins, fakeIam, token } from '../../test/support.ts'
 import CredentialsView from './CredentialsView.vue'
 
 afterEach(() => {
@@ -19,7 +14,7 @@ async function view(listed: ApiToken[], iam = fakeIam()) {
   const wrapper = mount(CredentialsView, {
     attachTo: document.body,
     global: {
-      plugins: appPlugins({ signedIn: true, iam, access: [catalogAccess] }),
+      plugins: appPlugins({ signedIn: true, iam }),
     },
   })
   await flushPromises()
@@ -35,14 +30,12 @@ async function openRowMenu(wrapper: VueWrapper, name: string) {
 }
 
 describe('CredentialsView', () => {
-  it('shows the roles the person holds as cards, the inherited ones marked', async () => {
+  it('has no card of the roles the person holds: the tokens are the page', async () => {
     const { wrapper } = await view([])
-    const card = wrapper.get('#access-level').element.closest('section')!
-    expect(card.textContent).toContain('Catalog')
-    expect(card.textContent).toContain('2 roles')
-    expect(card.textContent).toContain('catalog-editor')
-    expect(card.textContent).toContain('catalog-basic')
-    expect(card.textContent).toContain('always')
+    expect(wrapper.find('#access-level').exists()).toBe(false)
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
+      'Tokens',
+    ])
   })
 
   it('has no request for more access, which does not exist yet', async () => {

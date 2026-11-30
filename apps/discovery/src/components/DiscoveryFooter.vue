@@ -30,7 +30,7 @@ const groups = computed<FooterGroup[]>(() => [
       },
       {
         label: t('discovery.footer.website'),
-        href: 'https://opendatahub.com',
+        href: config.appUrls.website,
         external: true,
       },
     ],

@@ -12,5 +12,6 @@ window.__OPENDATAHUB_CONFIG__ = {
     discovery: 'https://discovery.example',
     console: 'https://console.example',
     backoffice: 'https://backoffice.example',
+    website: 'https://website.example',
   },
 }

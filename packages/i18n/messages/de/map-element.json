@@ -10,9 +10,15 @@
     "shown": "{active} von {total} auf der Karte angezeigt",
     "tooMany": "Es können höchstens {max} Ebenen gleichzeitig angezeigt werden. Schalten Sie zuerst eine aus.",
     "live": "Live",
-    "liveFeeds": "Live-Feeds von {dataset}",
+    "distributionsOf": "Distributionen von {dataset}",
     "opener": "Datensätze ({count})",
-    "toggleLive": "{title}, Live-Positionen"
+    "toggleLive": "{title}, Live-Positionen",
+    "distributions": "{count} Distributionen · {shown} auf der Karte",
+    "distributionsOne": "1 Distribution · {shown} auf der Karte",
+    "notOnMap": "Nicht auf der Karte",
+    "withDataset": "Mit dem Datensatz gezeichnet",
+    "openPage": "Seite öffnen",
+    "openPageOf": "Seite von {title} öffnen"
   },
   "categories": {
     "mobility": "Mobilität",

@@ -90,6 +90,7 @@ export function parseConfig(raw: unknown): AppConfig {
     issues,
     origin,
   )
+  const website = urlField(appUrls.website, 'appUrls.website', issues, origin)
   const docsUrl = optionalUrlField(
     input.docsUrl,
     'docsUrl',
@@ -137,7 +138,7 @@ export function parseConfig(raw: unknown): AppConfig {
     catalogApiUrl,
     iamUrl,
     keycloak: { url, realm, clientId, issuer: `${url}/realms/${realm}` },
-    appUrls: { discovery, console: consoleUrl, backoffice },
+    appUrls: { discovery, console: consoleUrl, backoffice, website },
     docsUrl,
     helpEmail,
     ...(mapStyleUrl ? { mapStyleUrl } : {}),

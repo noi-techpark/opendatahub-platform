@@ -11,7 +11,12 @@ export interface RawConfig {
   catalogApiUrl?: unknown
   iamUrl?: unknown
   keycloak?: { url?: unknown; realm?: unknown; clientId?: unknown }
-  appUrls?: { discovery?: unknown; console?: unknown; backoffice?: unknown }
+  appUrls?: {
+    discovery?: unknown
+    console?: unknown
+    backoffice?: unknown
+    website?: unknown
+  }
   docsUrl?: unknown
   helpEmail?: unknown
   mapStyleUrl?: unknown
@@ -41,6 +46,8 @@ export interface AppConfig {
     discovery: string
     console: string
     backoffice: string
+    /** The Open Data Hub website of the same environment, which the header's About links to. */
+    website: string
   }
   /** The documentation the apps link to; defaults to https://docs.opendatahub.com. */
   docsUrl: string

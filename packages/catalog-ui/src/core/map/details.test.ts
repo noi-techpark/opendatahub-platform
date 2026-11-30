@@ -5,6 +5,7 @@ import {
   featureRows,
   recordActions,
   type ActionContext,
+  distributionPageUrl,
 } from './details.ts'
 
 const tool = (id: string, over: object = {}): Tool =>
@@ -216,5 +217,20 @@ describe('areaActions', () => {
         context({ tools: [shaped] }),
       ),
     ).toEqual([])
+  })
+})
+
+describe('distributionPageUrl', () => {
+  it('writes the page of a distribution on the catalog site, with or without a closing slash', () => {
+    expect(distributionPageUrl('https://discovery.example/', 'a.b')).toBe(
+      'https://discovery.example/distributions/a.b',
+    )
+    expect(distributionPageUrl('https://discovery.example', 'a b')).toBe(
+      'https://discovery.example/distributions/a%20b',
+    )
+  })
+
+  it('has no page for a site that is not http or https', () => {
+    expect(distributionPageUrl('javascript:alert(1)//', 'a.b')).toBeUndefined()
   })
 })

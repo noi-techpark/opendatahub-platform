@@ -227,6 +227,7 @@ describe('cspInclude', () => {
       OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
       OPENDATAHUB_BACKOFFICE_URL:
         'https://backoffice.opendatahub.testingmachine.eu',
+      OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.testingmachine.eu',
     })
     expect(include).toContain('https://auth.opendatahub.testingmachine.eu')
     expect(() => renderCspFromEnv({})).toThrow(/OPENDATAHUB_ENVIRONMENT/)
@@ -245,6 +246,7 @@ describe('cspInclude', () => {
       OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
       OPENDATAHUB_BACKOFFICE_URL:
         'https://backoffice.opendatahub.testingmachine.eu',
+      OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.testingmachine.eu',
       OPENDATAHUB_MAP_STYLE_URL: 'https://tiles.example/styles/positron',
     })
     expect(include).toContain('blob: https://tiles.example;')
@@ -263,6 +265,7 @@ describe('cspInclude', () => {
       OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
       OPENDATAHUB_BACKOFFICE_URL:
         'https://backoffice.opendatahub.testingmachine.eu',
+      OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.testingmachine.eu',
     }
     expect(renderCspFromEnv(env)).not.toContain('worker-src')
     expect(
@@ -288,6 +291,7 @@ const localEnvForStore = {
   OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
   OPENDATAHUB_BACKOFFICE_URL:
     'https://backoffice.opendatahub.testingmachine.eu',
+  OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.testingmachine.eu',
 }
 
 const localEnv = {
@@ -301,6 +305,7 @@ const localEnv = {
   OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
   OPENDATAHUB_BACKOFFICE_URL:
     'https://backoffice.opendatahub.testingmachine.eu',
+  OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.testingmachine.eu',
 }
 
 describe('style nonce', () => {

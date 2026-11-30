@@ -111,6 +111,7 @@ describe('https outside the local environment', () => {
       discovery: 'http://discovery.opendatahub.com',
       console: 'http://console.opendatahub.com',
       backoffice: 'http://backoffice.opendatahub.com',
+      website: 'http://opendatahub.com',
     },
   }
 
@@ -124,6 +125,7 @@ describe('https outside the local environment', () => {
         'appUrls.discovery',
         'appUrls.console',
         'appUrls.backoffice',
+        'appUrls.website',
       ])
     },
   )

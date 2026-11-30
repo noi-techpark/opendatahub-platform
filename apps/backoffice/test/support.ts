@@ -29,6 +29,7 @@ export const config = {
     discovery: 'https://discovery.example',
     console: 'https://console.example',
     backoffice: 'https://backoffice.example',
+    website: 'https://website.example',
   },
   docsUrl: 'https://docs.example',
   helpEmail: 'help@example.org',

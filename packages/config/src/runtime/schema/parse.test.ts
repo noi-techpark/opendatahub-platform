@@ -106,6 +106,7 @@ describe('parseConfig', () => {
       'appUrls.discovery',
       'appUrls.console',
       'appUrls.backoffice',
+      'appUrls.website',
     ])
   })
 

@@ -44,16 +44,6 @@
   "credentials": {
     "title": "Credentials & tokens",
     "create": "+ Create token",
-    "access": {
-      "title": "Access",
-      "hint": "The roles you hold on each API. An administrator assigns them. A role marked “always” is included in every token you create.",
-      "empty": "You do not hold a role on any API yet.",
-      "inherited": "always",
-      "included": "Included",
-      "notIncluded": "Not included",
-      "roles": "{count} roles",
-      "oneRole": "1 role"
-    },
     "tokens": {
       "title": "Tokens",
       "listLabel": "Your API tokens",
@@ -152,8 +142,6 @@
     "languageHint": "The language of Open Data Hub for you, on every tool that follows your account.",
     "languageNotSaved": "Your account holds no language yet, so Open Data Hub follows your browser.",
     "languageSave": "Save {language} to my account",
-    "keycloak": "Manage your account at Keycloak",
-    "keycloakHint": "Change your name, email or password there.",
     "loadFailed": "Your profile could not be loaded."
   },
   "firstAccess": {

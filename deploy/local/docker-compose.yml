@@ -117,6 +117,7 @@ services:
       OPENDATAHUB_DISCOVERY_URL: http://discovery.localhost:8800
       OPENDATAHUB_CONSOLE_URL: http://console.localhost:8800
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
+      OPENDATAHUB_WEBSITE_URL: http://website.localhost:8800
       OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
       OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
       # The dashboard's map widget: its base map, the map element's file in the webcomponent store
@@ -162,6 +163,7 @@ services:
       OPENDATAHUB_DISCOVERY_URL: http://discovery.localhost:8800
       OPENDATAHUB_CONSOLE_URL: http://console.localhost:8800
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
+      OPENDATAHUB_WEBSITE_URL: http://website.localhost:8800
       # The base map of the area filter.
       OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
       # The vector tiles of the Map tabs, served by the catalog's edge.
@@ -199,6 +201,7 @@ services:
       OPENDATAHUB_DISCOVERY_URL: http://discovery.localhost:8800
       OPENDATAHUB_CONSOLE_URL: http://console.localhost:8800
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
+      OPENDATAHUB_WEBSITE_URL: http://website.localhost:8800
       # Tool icons are served from the tools' own hosts.
       OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
       # The code editors add their styles at run time; they carry the nonce of the response.

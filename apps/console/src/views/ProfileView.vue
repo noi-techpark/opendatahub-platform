@@ -5,15 +5,12 @@ import { useMe } from '@opendatahub/identity/vue'
 import { computed } from 'vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
 import { useLanguage } from '../composables/use-language.ts'
-import { useAppContext } from '../context.ts'
 import { fieldLabelClass } from '../ui/classes.ts'
 
 const { t } = useMessages()
-const { config } = useAppContext()
 const me = useMe()
 const language = useLanguage()
 
-const accountUrl = `${config.keycloak.url}/realms/${config.keycloak.realm}/account`
 const person = computed(() => me.data.value)
 </script>
 
@@ -85,17 +82,6 @@ const person = computed(() => me.data.value)
             })
           }}
         </Button>
-      </div>
-
-      <div class="border-line border-t pt-5">
-        <div class="flex flex-col items-start gap-2">
-          <Button variant="primary" size="lg" :href="accountUrl">
-            {{ t('console.profile.keycloak') }}
-          </Button>
-          <p class="text-body-sm text-ink-muted">
-            {{ t('console.profile.keycloakHint') }}
-          </p>
-        </div>
       </div>
     </form>
   </div>

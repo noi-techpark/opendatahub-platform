@@ -9,6 +9,8 @@ defineProps<{
   signedIn: boolean
   /** The "Send a request" link; the site frame draws its own. */
   requestHref?: string
+  /** Where the Console button leads; the button shows only to a signed-in person. */
+  consoleHref?: string
 }>()
 
 const { t } = useMessages()
@@ -24,6 +26,9 @@ const session = useSession()
       class="text-ui font-semibold hover:underline"
       >{{ t('shell.header.sendRequest') }}</a
     >
+    <Button v-if="signedIn && consoleHref" size="sm" :href="consoleHref">
+      {{ t('shell.header.console') }}
+    </Button>
   </template>
   <template v-else>
     <a
@@ -32,6 +37,9 @@ const session = useSession()
       class="min-h-touch text-ui flex items-center font-semibold"
       >{{ t('shell.header.sendRequest') }}</a
     >
+    <Button v-if="signedIn && consoleHref" block :href="consoleHref">
+      {{ t('shell.header.console') }}
+    </Button>
     <Button v-if="signedIn" variant="ghost" block @click="session.signOut()">
       {{ t('common.signOut') }}
     </Button>

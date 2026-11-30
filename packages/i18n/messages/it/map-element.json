@@ -10,9 +10,15 @@
     "shown": "{active} di {total} mostrati sulla mappa",
     "tooMany": "Si possono mostrare al massimo {max} livelli alla volta. Disattivane prima uno.",
     "live": "In diretta",
-    "liveFeeds": "Flussi in diretta di {dataset}",
+    "distributionsOf": "Distribuzioni di {dataset}",
     "opener": "Dataset ({count})",
-    "toggleLive": "{title}, posizioni in diretta"
+    "toggleLive": "{title}, posizioni in diretta",
+    "distributions": "{count} distribuzioni · {shown} sulla mappa",
+    "distributionsOne": "1 distribuzione · {shown} sulla mappa",
+    "notOnMap": "Non sulla mappa",
+    "withDataset": "Disegnata con il dataset",
+    "openPage": "Apri la pagina",
+    "openPageOf": "Apri la pagina di {title}"
   },
   "categories": {
     "mobility": "Mobilità",

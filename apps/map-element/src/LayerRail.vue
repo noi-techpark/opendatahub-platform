@@ -55,6 +55,14 @@ const summary = computed(() => {
   })
 })
 
+const distributionsLine = (row: RailRow) =>
+  fill(
+    row.children.length === 1
+      ? props.text.rail.distributionsOne
+      : props.text.rail.distributions,
+    { count: row.children.length, shown: row.onMap },
+  )
+
 const swatch = (row: RailRow) => ({
   background: row.color ? `rgb(var(--color-${row.color}))` : undefined,
 })
@@ -100,33 +108,65 @@ const swatch = (row: RailRow) => ({
             >
           </template>
         </Checkbox>
-        <ul
+        <div
           v-if="row.children.some((child) => row.on || child.on)"
           class="border-line mb-1 ml-6 border-l pl-2"
-          :aria-label="fill(text.rail.liveFeeds, { dataset: row.title })"
         >
-          <li
-            v-for="child in row.children"
-            :key="child.id"
-            :data-row="child.id"
+          <p class="text-caption text-ink-muted py-1">
+            {{ distributionsLine(row) }}
+          </p>
+          <ul
+            :aria-label="
+              fill(text.rail.distributionsOf, { dataset: row.title })
+            "
           >
-            <Checkbox
-              :model-value="child.on"
-              :label="child.title"
-              :description="text.rail.live"
-              :emphasize-checked="false"
-              @update:model-value="emit('toggle', child.id)"
+            <li
+              v-for="child in row.children"
+              :key="child.id"
+              :data-row="child.id"
+              class="flex items-start justify-between gap-2"
             >
-              <template #icon>
-                <span
-                  class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
-                  :style="swatch(child)"
-                  >{{ child.initial }}</span
-                >
-              </template>
-            </Checkbox>
-          </li>
-        </ul>
+              <Checkbox
+                v-if="child.control === 'switch'"
+                :model-value="child.on"
+                :label="child.title"
+                :description="child.live ? text.rail.live : undefined"
+                :emphasize-checked="false"
+                @update:model-value="emit('toggle', child.id)"
+              >
+                <template #icon>
+                  <span
+                    class="border-ink text-ink flex size-4 items-center justify-center rounded-full border text-[9px] font-bold leading-none"
+                    :style="swatch(child)"
+                    >{{ child.initial }}</span
+                  >
+                </template>
+              </Checkbox>
+              <div v-else class="text-body-sm min-w-0 flex-1 py-1.5">
+                <p>{{ child.title }}</p>
+                <p class="text-caption text-ink-muted">
+                  {{
+                    child.control === 'with-dataset'
+                      ? text.rail.withDataset
+                      : text.rail.notOnMap
+                  }}
+                </p>
+              </div>
+              <a
+                v-if="child.href"
+                :href="child.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="fill(text.rail.openPageOf, { title: child.title })"
+                :class="[
+                  'text-caption shrink-0 whitespace-nowrap py-1.5 underline underline-offset-2',
+                  focusRing,
+                ]"
+                >{{ text.rail.openPage }}</a
+              >
+            </li>
+          </ul>
+        </div>
       </li>
     </ul>
     <div class="border-line text-body-sm border-t px-3 py-2" aria-live="polite">

@@ -94,6 +94,11 @@ function toolText(tool: Tool, lang: Language) {
 const catalogUrl = (site: string, path: string) =>
   `${site.replace(/\/$/, '')}${path}`
 
+/** The catalog's page of a distribution on `site`, or undefined when the site is not an http(s) address. */
+export function distributionPageUrl(site: string, id: string) {
+  return httpUrl(catalogUrl(site, `/distributions/${encodeURIComponent(id)}`))
+}
+
 /**
  * What a person can do with one record: open it in each tool that has a record address and
  * applies to the distribution, then in the API when the record says where it is, then in the

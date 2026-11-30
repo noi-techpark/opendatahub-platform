@@ -795,6 +795,18 @@ describe('DistributionView API & download', () => {
       expect(wrapper.text()).toContain('No token needed')
     })
 
+    it('names the dataset by neither its id nor a guess before its title arrives, and by the title after', async () => {
+      let answer: (value: unknown) => void = () => {}
+      const { wrapper } = await open(path, {
+        datasetAnswer: () => new Promise((resolve) => (answer = resolve)),
+      })
+      const crumbs = () => wrapper.get('nav[aria-label="Breadcrumb"]').text()
+      expect(crumbs()).toContain('Loading…')
+      expect(crumbs()).not.toContain('parking')
+      answer(ok(dataset))
+      await vi.waitFor(() => expect(crumbs()).toContain('Parking'))
+    })
+
     it('reads a service the dataset does not list by its id', async () => {
       const asked: string[] = []
       const { wrapper } = await open(path, {

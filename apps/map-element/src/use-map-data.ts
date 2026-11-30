@@ -1,4 +1,8 @@
-import { distributionLayers, labelIn } from '@opendatahub/catalog-ui'
+import {
+  distributionLayers,
+  distributionPageUrl,
+  labelIn,
+} from '@opendatahub/catalog-ui'
 import type {
   Dataset,
   DatasetSummary,
@@ -23,6 +27,12 @@ import {
 import { maxLayers } from './options.ts'
 import type { MapOptions } from './options.ts'
 
+/**
+ * How a row takes part in the map: a `switch` turns it on and off, `with-dataset` is drawn by its
+ * dataset's own map and follows it, `none` cannot be drawn at all.
+ */
+export type RailControl = 'switch' | 'with-dataset' | 'none'
+
 export interface RailRow {
   id: string
   title: string
@@ -32,6 +42,11 @@ export interface RailRow {
   /** A row for a live feed, under its dataset or on its own. */
   live: boolean
   on: boolean
+  control: RailControl
+  /** The catalog's page of a distribution; absent for a dataset and where the element has no catalog site. */
+  href: string | undefined
+  /** How many of the children are on the map now. */
+  onMap: number
   children: RailRow[]
 }
 
@@ -193,10 +208,6 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
     return (id ? datasetOf(id)?.categories[0] : undefined) ?? ''
   }
 
-  /**
-   * The top level of the rail is a layer each, except a live feed of a dataset that has its own row:
-   * that one stands under its dataset, where it was offered, whether the dataset is on or not.
-   */
   const rows = computed<RailRow[]>(() => {
     const layers = built.value.layers
     const parents = new Set(
@@ -205,7 +216,13 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
     const isLive = (id: string) =>
       built.value.live.some((feed) => feed.layerId === id)
     const childOf = (id: string) => isLive(id) && parents.has(datasetIdOf(id))
-    const row = (layer: MapLayerSpec, children: RailRow[]): RailRow => ({
+    const known = new Map(layers.map((entry) => [entry.id, entry]))
+    const site = options.value.catalogSite
+    const row = (
+      layer: MapLayerSpec,
+      control: RailControl,
+      children: RailRow[] = [],
+    ): RailRow => ({
       id: layer.id,
       title: layer.title,
       category: categoryOf(layer),
@@ -213,51 +230,65 @@ export function useMapData({ options, lang, fetcher, onError }: Inputs) {
       initial: layer.initial,
       live: isLive(layer.id),
       on: active.value.includes(layer.id),
+      control,
+      href: undefined,
+      onMap: children.filter((child) => child.on).length,
       children,
     })
+
+    /**
+     * Every distribution of a dataset: the live feeds, which switch, then those the dataset's map
+     * draws, which switch only while the dataset is off and are drawn with it otherwise, then the
+     * ones that cannot be drawn, which only link to their page.
+     */
+    function distributionRows(layer: MapLayerSpec): RailRow[] {
+      const datasetOn = active.value.includes(layer.id)
+      const summaries = datasets.value.get(layer.id)?.distributions ?? []
+      const summaryTitles = new Map(
+        summaries.map((item) => [item.id, labelIn(item.title, lang.value)]),
+      )
+      const drawn = new Map((layer.children ?? []).map((c) => [c.id, c]))
+      const feeds = new Set([
+        ...liveCandidates(summaries).map((item) => item.id),
+        ...layers
+          .filter(
+            (entry) => childOf(entry.id) && datasetIdOf(entry.id) === layer.id,
+          )
+          .map((entry) => entry.id),
+      ])
+      const ids = new Set([
+        ...feeds,
+        ...drawn.keys(),
+        ...summaries.map((item) => item.id),
+      ])
+      return [...ids].map((id) => {
+        const control: RailControl = feeds.has(id)
+          ? 'switch'
+          : drawn.has(id)
+            ? datasetOn
+              ? 'with-dataset'
+              : 'switch'
+            : 'none'
+        const spec = known.get(id) ?? drawn.get(id)
+        return {
+          ...row(spec ?? { id, title: id, kind: id }, control),
+          live: feeds.has(id),
+          title: summaryTitles.get(id) ?? spec?.title ?? id,
+          on: active.value.includes(id) || control === 'with-dataset',
+          href: site ? distributionPageUrl(site, id) : undefined,
+        }
+      })
+    }
+
     return layers
       .filter((layer) => !childOf(layer.id))
-      .map((layer) => {
-        const detail = datasets.value.get(layer.id)
-        const known = new Map(layers.map((entry) => [entry.id, entry]))
-        const candidates = [
-          ...liveCandidates(detail?.distributions ?? []).map((item) => ({
-            id: item.id,
-            title: labelIn(item.title, lang.value) ?? item.id,
-          })),
-          ...layers
-            .filter(
-              (entry) =>
-                childOf(entry.id) && datasetIdOf(entry.id) === layer.id,
-            )
-            .map((entry) => ({ id: entry.id, title: entry.title })),
-        ]
-        const seen = new Set<string>()
-        const named = (layer.children ?? [])
-          .filter((child) => active.value.includes(child.id))
-          .map((child) => row(child, []))
-        const children = candidates
-          .filter((item) => !seen.has(item.id) && seen.add(item.id))
-          .map((item) => {
-            const spec = known.get(item.id)
-            return spec
-              ? row(spec, [])
-              : {
-                  id: item.id,
-                  title: item.title,
-                  category: '',
-                  color: undefined,
-                  initial: undefined,
-                  live: true,
-                  on: active.value.includes(item.id),
-                  children: [],
-                }
-          })
-        return row(layer, [
-          ...children,
-          ...(active.value.includes(layer.id) ? [] : named),
-        ])
-      })
+      .map((layer) =>
+        row(
+          layer,
+          'switch',
+          parents.has(layer.id) ? distributionRows(layer) : [],
+        ),
+      )
   })
 
   /**

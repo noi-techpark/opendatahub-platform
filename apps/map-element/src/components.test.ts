@@ -19,6 +19,9 @@ const row = (id: string, over: Partial<RailRow> = {}): RailRow => ({
   initial: undefined,
   live: false,
   on: false,
+  control: 'switch',
+  href: undefined,
+  onMap: 0,
   children: [],
   ...over,
 })
@@ -86,6 +89,69 @@ describe('LayerRail', () => {
       row('Transit', { children: [row('Vehicles', { live: true, on: true })] }),
     ]
     expect(rail(feedOn).find('[data-row=Vehicles]').exists()).toBe(true)
+  })
+
+  it('lists every distribution of a dataset that is on, and says how many are on the map', () => {
+    const view = rail([
+      row('Transit', {
+        on: true,
+        onMap: 2,
+        children: [
+          row('Vehicles', { live: true, on: true }),
+          row('Timetables', { control: 'with-dataset', on: true }),
+          row('Alerts', { control: 'none', category: '' }),
+        ],
+      }),
+    ])
+    expect(view.text()).toContain('3 distributions · 2 on the map')
+    expect(
+      view.findAll('[data-row]').map((li) => li.attributes('data-row')),
+    ).toEqual(['Transit', 'Vehicles', 'Timetables', 'Alerts'])
+  })
+
+  it('gives a distribution that cannot be drawn no switch, a muted note and its page', () => {
+    const view = rail([
+      row('Transit', {
+        on: true,
+        children: [
+          row('Alerts', {
+            control: 'none',
+            href: 'https://catalog.example/distributions/transit.alerts',
+          }),
+        ],
+      }),
+    ])
+    const alerts = view.get('[data-row=Alerts]')
+    expect(alerts.find('input[type=checkbox]').exists()).toBe(false)
+    expect(alerts.text()).toContain('Not on the map')
+    const link = alerts.get('a')
+    expect(link.text()).toBe('Open page')
+    expect(link.attributes('href')).toBe(
+      'https://catalog.example/distributions/transit.alerts',
+    )
+    expect(link.attributes('aria-label')).toBe('Open the page of Alerts')
+  })
+
+  it('draws a distribution of the dataset’s own map without a switch of its own', () => {
+    const view = rail([
+      row('Transit', {
+        on: true,
+        children: [row('Timetables', { control: 'with-dataset', on: true })],
+      }),
+    ])
+    const timetables = view.get('[data-row=Timetables]')
+    expect(timetables.find('input[type=checkbox]').exists()).toBe(false)
+    expect(timetables.text()).toContain('Drawn with the dataset')
+  })
+
+  it('counts one distribution in the singular', () => {
+    const view = rail([
+      row('Transit', {
+        on: true,
+        children: [row('Alerts', { control: 'none' })],
+      }),
+    ])
+    expect(view.text()).toContain('1 distribution · 0 on the map')
   })
 
   it('tells the page which row was switched, and offers to try again after a failure', async () => {

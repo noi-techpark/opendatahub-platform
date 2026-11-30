@@ -52,12 +52,11 @@ describe('ProfileView', () => {
     expect(wrapper.findAll('button[disabled], input[disabled]')).toHaveLength(0)
   })
 
-  it('links to the account at Keycloak for what IAM does not own', async () => {
+  it('links nowhere outside the console: the sign-in backend is not named', async () => {
     const { wrapper } = view()
     await flushPromises()
-    expect(
-      wrapper.get('a[href$="/realms/noi/account"]').attributes('href'),
-    ).toBe('https://auth.example/auth/realms/noi/account')
+    expect(wrapper.findAll('a[href]')).toHaveLength(0)
+    expect(wrapper.text()).not.toMatch(/keycloak/i)
   })
 
   it('switches the language through the locale controller, which the shell saves to IAM', async () => {

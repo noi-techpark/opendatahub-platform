@@ -10,9 +10,15 @@
     "shown": "{active} of {total} shown on the map",
     "tooMany": "Up to {max} layers can be shown at once. Switch one off first.",
     "live": "Live",
-    "liveFeeds": "Live feeds of {dataset}",
+    "distributionsOf": "Distributions of {dataset}",
     "opener": "Datasets ({count})",
-    "toggleLive": "{title}, live positions"
+    "toggleLive": "{title}, live positions",
+    "distributions": "{count} distributions · {shown} on the map",
+    "distributionsOne": "1 distribution · {shown} on the map",
+    "notOnMap": "Not on the map",
+    "withDataset": "Drawn with the dataset",
+    "openPage": "Open page",
+    "openPageOf": "Open the page of {title}"
   },
   "categories": {
     "mobility": "Mobility",

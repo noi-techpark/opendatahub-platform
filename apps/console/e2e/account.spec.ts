@@ -24,12 +24,15 @@ test.describe('the private area', () => {
     await expect(main.getByText(/usage|later/i)).toHaveCount(0)
   })
 
-  test('shows the roles per API on the credentials page', async ({ page }) => {
+  test('has no card of roles on the credentials page, only the tokens', async ({
+    page,
+  }) => {
     await signInAs(page, 'anna', '/credentials')
-    const access = page.getByRole('region', { name: 'Access' })
-    await expect(access.getByText('Parking control tower')).toBeVisible()
-    await expect(access.getByText('origin:A22')).toBeVisible()
-    await expect(access.getByText('BDP_BLC')).toBeVisible()
+    const main = page.getByRole('main')
+    await expect(
+      main.getByRole('heading', { level: 2, name: 'Tokens' }),
+    ).toBeVisible()
+    await expect(main.getByRole('region', { name: 'Access' })).toHaveCount(0)
   })
 
   test('points a person without a role to the first-access page', async ({
@@ -139,7 +142,7 @@ test.describe('the private area', () => {
     ).toBe(true)
   })
 
-  test('shows the profile as IAM holds it and links to the account at Keycloak', async ({
+  test('shows the profile as IAM holds it and names no sign-in backend', async ({
     page,
   }) => {
     await signInAs(page, 'editor', '/profile')
@@ -153,12 +156,8 @@ test.describe('the private area', () => {
       'readOnly',
       true,
     )
-    await expect(
-      main.getByRole('link', { name: 'Manage your account at Keycloak' }),
-    ).toHaveAttribute(
-      'href',
-      /auth\.localhost:8800\/auth\/realms\/noi\/account$/,
-    )
+    await expect(main.getByText(/keycloak/i)).toHaveCount(0)
+    await expect(main.getByRole('link')).toHaveCount(0)
   })
 
   test('saves the language chosen in the profile to IAM and restores it', async ({

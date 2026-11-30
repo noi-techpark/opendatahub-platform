@@ -22,6 +22,7 @@ const env = {
   OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.testingmachine.eu',
   OPENDATAHUB_BACKOFFICE_URL:
     'https://backoffice.opendatahub.testingmachine.eu',
+  OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.testingmachine.eu',
 }
 
 const cli = new URL('./bin.ts', import.meta.url).pathname
@@ -106,6 +107,7 @@ describe('renderRobotsFromEnv', () => {
       OPENDATAHUB_DISCOVERY_URL: 'https://discovery.opendatahub.com',
       OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.com',
       OPENDATAHUB_BACKOFFICE_URL: 'https://backoffice.opendatahub.com',
+      OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.com',
     }
     expect(renderRobotsFromEnv(prod)).toBe('User-agent: *\nAllow: /\n')
     expect(

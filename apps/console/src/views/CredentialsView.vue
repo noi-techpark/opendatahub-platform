@@ -5,15 +5,12 @@ import {
   DataTable,
   PageHeader,
   Tag,
-  TierCard,
   TokenRow,
-  useMediaQuery,
   type DataTableColumn,
 } from 'opendatahub-vue-design'
 import { EyeOff } from '@lucide/vue'
 import type { ApiToken } from '@opendatahub/api'
 import { I18nT, useMessages } from '@opendatahub/i18n/vue'
-import { useAccess } from '@opendatahub/identity/vue'
 import { computed, ref } from 'vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
 import RevokeDialog from '../components/RevokeDialog.vue'
@@ -41,11 +38,8 @@ type Row = {
 }
 
 const { t } = useMessages()
-// The tier list scrolls below `lg`, where the keyboard needs to reach it.
-const isDesktop = useMediaQuery('(min-width: 1024px)')
 const relative = useRelativeTime()
 const state = useTokens()
-const access = useAccess()
 
 const columns = computed<DataTableColumn[]>(() => [
   {
@@ -124,23 +118,6 @@ const rows = computed<Row[]>(() =>
   })),
 )
 
-const tiers = computed(() =>
-  (access.data.value ?? []).map((api) => ({
-    name: api.label,
-    price:
-      api.roles.length === 1
-        ? t('console.credentials.access.oneRole')
-        : t('console.credentials.access.roles', { count: api.roles.length }),
-    rows: api.roles.map((role) => ({
-      label: role.name,
-      value: true,
-      ...(role.inherited
-        ? { suffix: t('console.credentials.access.inherited') }
-        : {}),
-    })),
-  })),
-)
-
 const revoking = ref<Row | null>(null)
 const revokeOpen = computed({
   get: () => revoking.value !== null,
@@ -183,40 +160,6 @@ async function confirmRevoke(): Promise<void> {
         </Button>
       </template>
     </PageHeader>
-
-    <section aria-labelledby="access-level">
-      <div
-        class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"
-      >
-        <h2 id="access-level" class="text-title-sm">
-          {{ t('console.credentials.access.title') }}
-        </h2>
-        <p class="text-body text-ink-muted">
-          {{ t('console.credentials.access.hint') }}
-        </p>
-      </div>
-      <ul
-        v-if="tiers.length > 0"
-        class="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:-mx-10 md:scroll-px-10 md:px-10 lg:mx-0 lg:grid lg:scroll-px-0 lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0"
-        :aria-label="t('console.credentials.access.title')"
-        :tabindex="isDesktop ? undefined : 0"
-      >
-        <li
-          v-for="tier in tiers"
-          :key="tier.name"
-          class="w-[min(85%,320px)] shrink-0 snap-start md:w-[min(48%,320px)] lg:w-auto"
-        >
-          <TierCard
-            v-bind="tier"
-            :included-label="t('console.credentials.access.included')"
-            :not-included-label="t('console.credentials.access.notIncluded')"
-          />
-        </li>
-      </ul>
-      <p v-else-if="access.ready.value" class="text-body text-ink-muted mt-4">
-        {{ t('console.credentials.access.empty') }}
-      </p>
-    </section>
 
     <section aria-labelledby="tokens" class="flex flex-col gap-3.5">
       <h2 id="tokens" class="text-title-sm">

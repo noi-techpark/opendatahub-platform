@@ -33,14 +33,14 @@ test.describe('the odh-map-view element on its demo page', () => {
     ).toBe(true)
   })
 
-  test('offers the live feeds of a dataset under it, only those a browser can read', async ({
+  test('lists every distribution of a dataset under it, with a switch for the live feeds a browser can read only', async ({
     page,
   }) => {
     await stubWorld(page)
     await page.goto('/demo.html')
     const feeds = page
       .locator('#local')
-      .getByRole('list', { name: 'Live feeds of Public transport' })
+      .getByRole('list', { name: 'Distributions of Public transport' })
     await expect(feeds.getByRole('checkbox')).toHaveCount(1)
     await expect(
       feeds.getByRole('checkbox', { name: /vehicle positions/i }),

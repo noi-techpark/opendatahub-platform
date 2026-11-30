@@ -28,7 +28,8 @@
     "account": "Account",
     "sendRequest": "Send a request",
     "requestSubject": "Open Data Hub request",
-    "profile": "Profile"
+    "profile": "Profile",
+    "console": "Console"
   },
   "help": {
     "documentation": "Documentation"
