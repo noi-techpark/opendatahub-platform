@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type {
   MapErrorEvent,
+  MapFeatureStyle,
+  MapLayerFeature,
   MapLayerSpec,
   MapStateEvent,
   Position,
@@ -21,6 +23,8 @@ const props = defineProps<{
   showSource?: boolean
   /** The view the URL gave, which the map starts at instead of fitting the extent. */
   initial?: { center?: Position; zoom?: number }
+  /** What a live marker shows: its label, its bearing, whether it is stale. */
+  featureStyle?: (feature: MapLayerFeature) => MapFeatureStyle | undefined
 }>()
 
 const emit = defineEmits<{
@@ -126,12 +130,16 @@ defineExpose({
       :layers="layers"
       :center="initial?.center"
       :zoom="initial?.zoom"
+      :feature-style="featureStyle"
       :labels="labels"
       :control-labels="controlLabels"
       @state="emit('state', $event)"
       @error="emit('error', $event)"
       @ready="ready"
     >
+      <template v-if="$slots.status" #status>
+        <slot name="status" />
+      </template>
       <template #detail="{ record, layer }">
         <FeatureDetail
           :title="record.title"

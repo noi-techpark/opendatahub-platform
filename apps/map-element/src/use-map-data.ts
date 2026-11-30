@@ -2,6 +2,7 @@ import {
   distributionLayers,
   distributionPageUrl,
   labelIn,
+  liveCandidates,
 } from '@opendatahub/catalog-ui'
 import type {
   Dataset,
@@ -18,7 +19,6 @@ import {
   catalogClient,
   datasetIdOf,
   isDistributionId,
-  liveCandidates,
   loadDataset,
   loadDistribution,
   loadRailDatasets,

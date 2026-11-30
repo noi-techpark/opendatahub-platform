@@ -199,6 +199,15 @@
     "loading": "Die Karten der Distributionen werden geladen…",
     "loadingMore": "Weitere Distributionen werden geladen…",
     "someFailed": "Die Karte einiger Distributionen konnte nicht geladen werden.",
+    "live": {
+      "status": "{count} Fahrzeuge auf {layer}, aktualisiert {time}",
+      "statusOne": "1 Fahrzeug auf {layer}, aktualisiert {time}",
+      "waiting": "Positionen von {layer} werden gelesen …",
+      "failed": "Die Positionen von {layer} konnten nicht gelesen werden, die letzten bleiben erhalten.",
+      "tooBig": "Der Feed von {layer} ist zu groß, um im Browser gelesen zu werden.",
+      "unreadable": "Der Feed von {layer} ist kein Fahrzeug-Feed, den diese Karte liest.",
+      "readNow": "Jetzt lesen"
+    },
     "open": "Diese Distribution öffnen",
     "view": {
       "list": "Orte",

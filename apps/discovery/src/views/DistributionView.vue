@@ -17,6 +17,7 @@ import {
   isNotFound,
   labelIn,
   liveFeed,
+  liveKindOf,
   localized,
   providerLicenses,
   sortDistributions,
@@ -91,6 +92,13 @@ const live = computed(() => (item.value ? liveFeed(item.value) : undefined))
 const contentSample = computed(() =>
   item.value ? contentSampleUrl(item.value) : undefined,
 )
+// Tiles, or a vehicle feed the map reads and draws live.
+const hasMap = computed(
+  () =>
+    item.value !== undefined &&
+    (Boolean(item.value.enhancement.preview) ||
+      liveKindOf(item.value) !== undefined),
+)
 const requested = computed(() => (route.meta.tab as TabName) ?? 'overview')
 // The schema is known to be missing when the API said 404. A failed request is not that: the
 // schema tab then stays and says it could not load.
@@ -100,7 +108,7 @@ const noSchema = computed(
 const available = computed<TabName[]>(() => [
   'overview',
   'getData',
-  ...(item.value?.enhancement.preview ? (['map'] as const) : []),
+  ...(hasMap.value ? (['map'] as const) : []),
   ...(schema.data.value || schema.isError.value ? (['schema'] as const) : []),
   ...(live.value || contentSample.value ? (['sample'] as const) : []),
 ])

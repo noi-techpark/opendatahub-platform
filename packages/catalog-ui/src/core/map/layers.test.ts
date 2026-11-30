@@ -4,7 +4,9 @@ import {
   distributionLayers,
   layerColor,
   layerInitial,
+  liveCandidates,
   liveKindOf,
+  liveLayer,
   previewKeys,
 } from './layers.ts'
 
@@ -305,5 +307,44 @@ describe('layer colours', () => {
     expect(layerInitial(7)).toBeUndefined()
     expect(layerInitial(8)).toBe('A')
     expect(layerInitial(16)).toBe('B')
+  })
+})
+
+describe('liveLayer', () => {
+  it('is the layer of a vehicle feed and the feed to read, from a summary as well as a distribution', () => {
+    const made = liveLayer(gtfsRt, 'Vehicles')!
+    expect(made.layer).toMatchObject({
+      id: 'transit.gtfs-rt-vehicle-positions-json',
+      title: 'Vehicles',
+      source: { type: 'live', features: [] },
+      meta: { datasetId: 'transit', nature: 'realtime', standard: 'gtfs-rt' },
+    })
+    expect(made.live.layerId).toBe(made.layer.id)
+  })
+
+  it('is nothing for a distribution whose feed a browser cannot read', () => {
+    expect(
+      liveLayer({ ...gtfsRt, mediaType: 'application/x-protobuf' }, 'x'),
+    ).toBeUndefined()
+  })
+})
+
+describe('liveCandidates', () => {
+  it('keeps the vehicle feeds that are not retired and drops every other distribution', () => {
+    const summary = (item: Distribution, lifecycle = 'supported') =>
+      ({ ...item, lifecycle }) as Distribution & { lifecycle: 'supported' }
+    const alerts = {
+      ...gtfsRt,
+      id: 'transit.alerts',
+      standard: { name: 'gtfs-rt', entity: 'Alert' },
+    } as Distribution
+    expect(
+      liveCandidates([
+        summary(gtfsRt),
+        summary(siri, 'retired'),
+        summary(alerts),
+        summary(parking),
+      ]).map((item) => item.id),
+    ).toEqual(['transit.gtfs-rt-vehicle-positions-json'])
   })
 })

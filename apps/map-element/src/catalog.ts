@@ -1,12 +1,10 @@
 import { createCatalogClient } from '@opendatahub/api'
 import type { CatalogClient } from '@opendatahub/api'
-import { liveKindOf } from '@opendatahub/catalog-ui'
 import type {
   Category,
   Dataset,
   DatasetSummary,
   Distribution,
-  DistributionSummary,
   Language,
   Tool,
 } from '@opendatahub/catalog-ui'
@@ -106,21 +104,6 @@ export async function loadTools(
   } catch {
     return []
   }
-}
-
-/** The realtime distributions of a dataset whose feed this map can read, judged from the summary alone. */
-export function liveCandidates(summaries: DistributionSummary[]) {
-  return summaries.filter(
-    (item) =>
-      item.nature === 'realtime' &&
-      item.lifecycle !== 'retired' &&
-      liveKindOf({
-        standard: item.standard,
-        mediaType: item.mediaType,
-        nature: item.nature,
-        accessURL: 'https://summary.invalid',
-      }),
-  )
 }
 
 /** A distribution id names its dataset before the first dot; a dataset id has none. */

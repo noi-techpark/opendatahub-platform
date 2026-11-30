@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { appPlugins, fakeCatalog, ok } from '../../../test/support.ts'
 import DatasetMap from './DatasetMap.vue'
 
@@ -7,6 +7,7 @@ vi.mock('../map/map-view.ts', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     MapView: defineComponent({
+      name: 'MapView',
       props: {
         layers: { type: Array, default: () => [] },
         visible: { type: Array, default: undefined },
@@ -39,24 +40,37 @@ const summary = (id: string) => ({
   health: 'unknown',
 })
 
-const dataset = (ids: string[]) =>
+const vehicles = (id: string, over: object = {}) => ({
+  ...summary(id),
+  standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
+  mediaType: 'application/json',
+  nature: 'realtime',
+  accessURL: `https://feeds.example/${id}`,
+  ...over,
+})
+
+const dataset = (ids: string[], feeds: object[] = []) =>
   ({
     id: 'd',
     detail: { en: { title: 'D' } },
-    distributions: ids.map(summary),
+    distributions: [...ids.map(summary), ...feeds],
     preview: preview('all'),
   }) as never
 
 type Answer = () => unknown
 
-function mountMap(ids: string[], answers: Record<string, Answer>) {
+function mountMap(
+  ids: string[],
+  answers: Record<string, Answer>,
+  feeds: object[] = [],
+) {
   const client = fakeCatalog({
     '/v1/distributions/{id}': (init) =>
       answers[(init as { params: { path: { id: string } } }).params.path.id]!(),
   })
   const { plugins } = appPlugins(client)
   return mount(DatasetMap, {
-    props: { dataset: dataset(ids), title: 'D' },
+    props: { dataset: dataset(ids, feeds), title: 'D' },
     global: { plugins },
   })
 }
@@ -175,5 +189,104 @@ describe('DatasetMap', () => {
     await vi.waitFor(() =>
       expect(router.currentRoute.value.query.layers).toBe('b'),
     )
+  })
+
+  describe('the vehicle feeds of the dataset', () => {
+    const position = JSON.stringify({
+      entity: [
+        {
+          id: 'e1',
+          vehicle: {
+            vehicle: { id: 'bus-1', label: 'Line 1' },
+            position: { latitude: 46.5, longitude: 11.3 },
+          },
+        },
+      ],
+    })
+    const reads = vi.fn(async () => new Response(position))
+    const feeds = [
+      vehicles('d.vp'),
+      vehicles('d.alerts', { standard: { name: 'gtfs-rt', entity: 'Alert' } }),
+      vehicles('d.protobuf', { mediaType: 'application/x-protobuf' }),
+    ]
+    const layersOf = (wrapper: ReturnType<typeof mountMap>) =>
+      wrapper.findComponent({ name: 'MapView' }).props('layers') as Array<{
+        id: string
+        source: { type: string; marker?: string; features?: unknown[] }
+      }>
+
+    afterEach(() => {
+      reads.mockClear()
+      vi.unstubAllGlobals()
+    })
+
+    it('are rail layers drawn as callouts, and the feeds that cannot be drawn stay listed', async () => {
+      vi.stubGlobal('fetch', reads)
+      const wrapper = mountMap(['a'], { a: answer('a') }, feeds)
+      await flushPromises()
+      expect(wrapper.findAll('fieldset li input')).toHaveLength(2)
+      expect(labels(wrapper)).toEqual([
+        'Title aStatic',
+        'd.vpRealtime',
+        'd.alertsd.alertsNot on the mapOpen page',
+        'd.protobufd.protobufNot on the mapOpen page',
+      ])
+      expect(wrapper.text()).toContain('4 distributions · 2 on the map')
+      const live = layersOf(wrapper).find((layer) => layer.id === 'd.vp')!
+      expect(live.source.type).toBe('live')
+      expect(live.source.marker).toBe('callout')
+      expect(live.source.features).toHaveLength(1)
+      expect(reads).toHaveBeenCalledTimes(1)
+      expect(reads).toHaveBeenCalledWith(
+        'https://feeds.example/d.vp',
+        expect.objectContaining({ credentials: 'omit' }),
+      )
+    })
+
+    it('are not read once the person turns them off, and are read again when on', async () => {
+      vi.stubGlobal('fetch', reads)
+      const client = fakeCatalog({
+        '/v1/distributions/{id}': () => answer('a')(),
+      })
+      const { plugins, router } = appPlugins(client)
+      await router.push('/datasets/d/map')
+      const wrapper = mount(DatasetMap, {
+        props: { dataset: dataset(['a'], feeds), title: 'D' },
+        global: { plugins },
+      })
+      await flushPromises()
+      expect(reads).toHaveBeenCalledTimes(1)
+      const box = wrapper.findAll('input[type="checkbox"]')[1]!
+      await box.setValue(false)
+      await vi.waitFor(() =>
+        expect(router.currentRoute.value.query.layers).toBe('a'),
+      )
+      await flushPromises()
+      expect(wrapper.text()).not.toContain('vehicle')
+      await box.setValue(true)
+      await flushPromises()
+      expect(reads).toHaveBeenCalledTimes(2)
+      wrapper.unmount()
+    })
+
+    it('stop being read when the page is left', async () => {
+      vi.useFakeTimers()
+      vi.stubGlobal('fetch', reads)
+      const wrapper = mountMap(['a'], { a: answer('a') }, feeds)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(reads).toHaveBeenCalledTimes(1)
+      wrapper.unmount()
+      await vi.advanceTimersByTimeAsync(120_000)
+      expect(reads).toHaveBeenCalledTimes(1)
+      vi.useRealTimers()
+    })
+
+    it('are the whole map of a dataset with no tiles of its own', async () => {
+      vi.stubGlobal('fetch', reads)
+      const wrapper = mountMap([], {}, feeds)
+      await flushPromises()
+      expect(labels(wrapper)[0]).toBe('d.vpRealtime')
+      expect(wrapper.text()).toContain('3 distributions · 1 on the map')
+    })
   })
 })

@@ -6,6 +6,7 @@ import type {
   Dataset,
   DatasetSummary,
   Distribution,
+  DistributionSummary,
   Language,
   Nature,
   Preview,
@@ -145,31 +146,28 @@ function datasetLayer(
   }
 }
 
-function distributionLayer(
-  distribution: Distribution,
-  options: MapLayersOptions,
-): { layer: MapLayerSpec; live?: LiveFeedSpec } | undefined {
+/** What a distribution has to say for its feed to be drawn: the summary of a dataset's list says all of it. */
+export type LiveSubject = Pick<
+  Distribution,
+  'id' | 'datasetId' | 'standard' | 'mediaType' | 'nature' | 'accessURL'
+>
+
+/**
+ * The live layer of a vehicle feed a browser can read and the feed to poll for it, or nothing for
+ * any other distribution. The layer starts without positions; the page that polls fills it.
+ */
+export function liveLayer(
+  distribution: LiveSubject,
+  title: string,
+): { layer: MapLayerSpec; live: LiveFeedSpec } | undefined {
+  const feed = liveKindOf(distribution)
+  if (!feed) return undefined
   const meta: LayerMeta = {
     datasetId: distribution.datasetId,
     distributionId: distribution.id,
     standard: distribution.standard.name,
     nature: distribution.nature,
   }
-  const title = localized(distribution.detail, options.lang).title
-  const { preview, bbox } = distribution.enhancement
-  if (preview) {
-    return {
-      layer: {
-        id: distribution.id,
-        title,
-        kind: distribution.id,
-        source: tilesSource(preview, distribution.id, bbox, options),
-        meta,
-      },
-    }
-  }
-  const feed = liveKindOf(distribution)
-  if (!feed) return undefined
   return {
     layer: {
       id: distribution.id,
@@ -185,6 +183,41 @@ function distributionLayer(
       intervalMs: pollInterval,
     },
   }
+}
+
+/** The realtime distributions of a list whose feed a browser can read and that are not retired. */
+export function liveCandidates<
+  T extends LiveSubject & Pick<DistributionSummary, 'lifecycle'>,
+>(distributions: T[]): T[] {
+  return distributions.filter(
+    (item) => item.lifecycle !== 'retired' && liveKindOf(item) !== undefined,
+  )
+}
+
+function distributionLayer(
+  distribution: Distribution,
+  options: MapLayersOptions,
+): { layer: MapLayerSpec; live?: LiveFeedSpec } | undefined {
+  const title = localized(distribution.detail, options.lang).title
+  const { preview, bbox } = distribution.enhancement
+  if (preview) {
+    const meta: LayerMeta = {
+      datasetId: distribution.datasetId,
+      distributionId: distribution.id,
+      standard: distribution.standard.name,
+      nature: distribution.nature,
+    }
+    return {
+      layer: {
+        id: distribution.id,
+        title,
+        kind: distribution.id,
+        source: tilesSource(preview, distribution.id, bbox, options),
+        meta,
+      },
+    }
+  }
+  return liveLayer(distribution, title)
 }
 
 function colored(layers: MapLayerSpec[]): MapLayerSpec[] {

@@ -34,6 +34,7 @@ const transit = {
       mediaType: 'application/json',
       nature: 'realtime',
       lifecycle: 'supported',
+      accessURL: 'https://feed.example/vp',
     },
     {
       id: 'transit.pb',

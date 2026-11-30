@@ -5,13 +5,16 @@ import {
   validBbox,
   type Distribution,
 } from '@opendatahub/catalog-ui'
+import { useLiveLayers } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
+import { useLiveExtent } from '../../composables/use-live-extent.ts'
 import { useMapUrl } from '../../composables/use-map-url.ts'
 import { layerColor } from '../map/layer-colors.ts'
+import LiveFeedStatus from '../map/LiveFeedStatus.vue'
 import PreviewMap from '../map/PreviewMap.vue'
-import { previewLayer } from '../map/preview-layers.ts'
+import { liveSpec, previewLayer } from '../map/preview-layers.ts'
 import UrlOverflow from '../UrlOverflow.vue'
 
 const props = defineProps<{ distribution: Distribution }>()
@@ -19,30 +22,51 @@ const props = defineProps<{ distribution: Distribution }>()
 const { t } = useMessages()
 const { lang } = useContentLanguage()
 
-const layers = computed<MapLayerSpec[]>(() => {
+const href = computed(
+  () => `/distributions/${encodeURIComponent(props.distribution.id)}`,
+)
+const title = computed(
+  () => localized(props.distribution.detail, lang.value).title,
+)
+const look = { color: layerColor(0) }
+
+// Tiles when the distribution has them, the positions of its vehicle feed otherwise.
+const tiles = computed<MapLayerSpec[]>(() => {
   const preview = props.distribution.enhancement.preview
   if (!preview) return []
   return [
     previewLayer(
-      {
-        id: props.distribution.id,
-        title: localized(props.distribution.detail, lang.value).title,
-        preview,
-      },
-      { color: layerColor(0) },
-      `/distributions/${encodeURIComponent(props.distribution.id)}`,
+      { id: props.distribution.id, title: title.value, preview },
+      look,
+      href.value,
     ),
   ]
 })
-const bbox = computed(() =>
-  validBbox(props.distribution.enhancement.bbox)
-    ? props.distribution.enhancement.bbox
-    : undefined,
+const vehicles = computed(() =>
+  props.distribution.enhancement.preview
+    ? undefined
+    : liveSpec(props.distribution, title.value, look, href.value),
 )
+const layers = computed<MapLayerSpec[]>(() => [
+  ...tiles.value,
+  ...(vehicles.value ? [vehicles.value.spec] : []),
+])
 
 const { binding, map, overflow } = useMapUrl(
   () => layers.value.map((layer) => layer.id),
-  bbox.value !== undefined,
+  validBbox(props.distribution.enhancement.bbox) ||
+    vehicles.value !== undefined,
+)
+
+const live = useLiveLayers({
+  layers,
+  feeds: () => (vehicles.value ? [vehicles.value.feed] : []),
+})
+const liveExtent = useLiveExtent(live.positions, () => true)
+const bbox = computed(() =>
+  validBbox(props.distribution.enhancement.bbox)
+    ? props.distribution.enhancement.bbox
+    : liveExtent.value,
 )
 </script>
 
@@ -53,13 +77,22 @@ const { binding, map, overflow } = useMapUrl(
     <PreviewMap
       ref="map"
       v-model:selected="binding.selected.value"
-      :layers="layers"
+      :layers="live.mapLayers.value"
       :bbox="bbox"
       :initial="binding.initial"
+      :feature-style="live.featureStyle"
       :label="t('discovery.map.distributionLabel')"
       @state="binding.onState"
       @ready="binding.onReady"
       @error="binding.onError"
-    />
+    >
+      <template v-if="vehicles" #status>
+        <LiveFeedStatus
+          :lines="live.lines.value"
+          :now="live.now.value"
+          @refresh="live.refresh($event)"
+        />
+      </template>
+    </PreviewMap>
   </section>
 </template>

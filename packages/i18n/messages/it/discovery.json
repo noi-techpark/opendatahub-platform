@@ -199,6 +199,15 @@
     "loading": "Caricamento delle mappe delle distribuzioni…",
     "loadingMore": "Caricamento di altre distribuzioni…",
     "someFailed": "La mappa di alcune distribuzioni non è stata caricata.",
+    "live": {
+      "status": "{count} veicoli su {layer}, aggiornati {time}",
+      "statusOne": "1 veicolo su {layer}, aggiornato {time}",
+      "waiting": "Lettura delle posizioni di {layer}…",
+      "failed": "Non è stato possibile leggere le posizioni di {layer}; restano le ultime.",
+      "tooBig": "Il flusso di {layer} è troppo grande per essere letto in un browser.",
+      "unreadable": "Il flusso di {layer} non è un flusso di veicoli che questa mappa legge.",
+      "readNow": "Leggi ora"
+    },
     "open": "Apri questa distribuzione",
     "view": {
       "list": "Luoghi",

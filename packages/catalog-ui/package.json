@@ -6,7 +6,8 @@
   "description": "The catalog's data layer for the apps: search state, request building and presentation logic framework-free, and the vue-query composables over the generated client under ./vue.",
   "exports": {
     ".": "./src/core/index.ts",
-    "./vue": "./src/vue/index.ts"
+    "./vue": "./src/vue/index.ts",
+    "./vue/live-layers": "./src/vue/live-layers.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -199,6 +199,15 @@
     "loading": "Loading the maps of the distributions…",
     "loadingMore": "Loading more distributions…",
     "someFailed": "The map of some distributions could not be loaded.",
+    "live": {
+      "status": "{count} vehicles on {layer}, updated {time}",
+      "statusOne": "1 vehicle on {layer}, updated {time}",
+      "waiting": "Reading the positions of {layer}…",
+      "failed": "The positions of {layer} could not be read; the last ones are kept.",
+      "tooBig": "The feed of {layer} is too big to read in a browser.",
+      "unreadable": "The feed of {layer} is not a vehicle feed this map reads.",
+      "readNow": "Read now"
+    },
     "open": "Open this distribution",
     "view": {
       "list": "Places",

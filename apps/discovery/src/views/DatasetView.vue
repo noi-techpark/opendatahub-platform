@@ -25,6 +25,7 @@ import {
   isNotFound,
   labelIn,
   langOf,
+  liveCandidates,
   localized,
   sortDistributions,
   toolsFor,
@@ -190,7 +191,12 @@ const sections = computed<MetadataSection[]>(() => [
 ])
 
 const base = computed(() => `/datasets/${encodeURIComponent(id.value)}`)
-const hasMap = computed(() => Boolean(item.value?.preview))
+// Tiles of its own, or a vehicle feed the map reads and draws live.
+const hasMap = computed(
+  () =>
+    Boolean(item.value?.preview) ||
+    liveCandidates(item.value?.distributions ?? []).length > 0,
+)
 const active = computed(() =>
   route.meta.tab === 'map' && hasMap.value ? 'map' : 'overview',
 )

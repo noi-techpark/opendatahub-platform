@@ -1,18 +1,9 @@
 <script setup lang="ts">
 import { Button } from 'opendatahub-vue-design'
+import type { LiveLine } from '@opendatahub/catalog-ui/vue/live-layers'
 import { computed } from 'vue'
 import { fill } from './text.ts'
 import type { MapText } from './text.ts'
-
-export interface LiveLine {
-  layerId: string
-  title: string
-  state: 'waiting' | 'ok' | 'error'
-  count: number
-  updatedAt: number | undefined
-  reason: 'status' | 'size' | 'format' | 'url' | 'timeout' | undefined
-  address: string
-}
 
 const props = defineProps<{ lines: LiveLine[]; now: number; text: MapText }>()
 

@@ -16,15 +16,19 @@ export {
   distributionLayers,
   layerColor,
   layerInitial,
+  liveCandidates,
   liveKindOf,
+  liveLayer,
   previewKeys,
   type LayerMeta,
   type LiveFeedSpec,
   type LiveKind,
+  type LiveSubject,
   type MapLayers,
   type MapLayersInput,
   type MapLayersOptions,
 } from './layers.ts'
+export { pointsExtent } from './live-extent.ts'
 export {
   createLivePoller,
   maxBackoff,

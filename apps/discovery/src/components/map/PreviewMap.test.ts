@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { appPlugins, fakeCatalog } from '../../../test/support.ts'
 import PreviewMap from './PreviewMap.vue'
-import { previewLayer } from './preview-layers.ts'
+import { liveSpec, previewLayer } from './preview-layers.ts'
 
 const map = {
   zoom: 3,
@@ -92,6 +92,29 @@ describe('PreviewMap', () => {
     map.setZoom.mockClear()
     mountMap({ layers: [layer('a', 8)], bbox: [11, 46, 12, 47] })
     await flushPromises()
+    expect(map.setZoom).not.toHaveBeenCalled()
+  })
+
+  it('frames a map of vehicles only, whose layers have no tiles to set a lowest zoom', async () => {
+    map.zoom = 2
+    map.fitBounds.mockClear()
+    map.setZoom.mockClear()
+    const vehicles = liveSpec(
+      {
+        id: 'd.vp',
+        datasetId: 'd',
+        standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
+        mediaType: 'application/json',
+        nature: 'realtime',
+        accessURL: 'https://feeds.example/vp',
+      },
+      'Vehicles',
+      { color: 'map-kind-1' },
+      '/distributions/d.vp',
+    )!
+    mountMap({ layers: [vehicles.spec], bbox: [11, 46, 11.5, 46.5] })
+    await flushPromises()
+    expect(map.fitBounds).toHaveBeenCalledTimes(1)
     expect(map.setZoom).not.toHaveBeenCalled()
   })
 

@@ -169,6 +169,7 @@ describe('DistributionView tabs', () => {
     expect(tabNames(live.wrapper)).toEqual([
       'Overview',
       'API & download',
+      'Map',
       'Sample',
     ])
     const refused = await open('/distributions/parking.inventory', {
@@ -395,6 +396,71 @@ describe('DistributionView map', () => {
     expect(router.currentRoute.value.path).toBe(
       '/distributions/parking.inventory',
     )
+  })
+})
+
+describe('DistributionView map of a vehicle feed', () => {
+  const feed = {
+    id: 'transit.vehicles',
+    datasetId: 'transit',
+    nature: 'realtime',
+    standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
+    accessURL: 'https://feeds.example/vehicles',
+    enhancement: { facts: [] },
+  }
+  const position = JSON.stringify({
+    entity: [
+      {
+        id: 'e1',
+        vehicle: {
+          vehicle: { id: 'bus-1', label: 'Line 1' },
+          position: { latitude: 46.5, longitude: 11.3 },
+        },
+      },
+    ],
+  })
+  const reads = vi.fn(async () => new Response(position))
+
+  afterEach(() => {
+    reads.mockClear()
+    vi.unstubAllGlobals()
+  })
+
+  it('has a map tab that draws the feed live as callouts', async () => {
+    vi.stubGlobal('fetch', reads)
+    const { wrapper } = await open('/distributions/transit.vehicles/map', {
+      distribution: feed,
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toContain('Map')
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+    )
+    await vi.waitFor(() => {
+      const layers = JSON.parse(
+        wrapper.get('[data-test="map"]').attributes('data-layers')!,
+      )
+      expect(layers[0]).toMatchObject({
+        id: 'transit.vehicles',
+        source: { type: 'live', marker: 'callout' },
+      })
+      expect(layers[0].source.features).toHaveLength(1)
+    })
+    expect(reads).toHaveBeenCalledWith(
+      'https://feeds.example/vehicles',
+      expect.objectContaining({ credentials: 'omit' }),
+    )
+  })
+
+  it('has no map tab for a feed the map cannot draw', async () => {
+    const { wrapper } = await open('/distributions/transit.vehicles', {
+      distribution: {
+        ...feed,
+        standard: { name: 'gtfs-rt', entity: 'Alert' },
+      },
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).not.toContain('Map')
   })
 })
 

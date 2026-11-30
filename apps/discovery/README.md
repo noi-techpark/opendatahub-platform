@@ -24,9 +24,15 @@ and Archive; Static is the default and gets no tag.
 ## Maps
 
 A dataset and a distribution get a Map tab (`/datasets/:id/map`, `/distributions/:id/map`) when the
-catalog gives them tiles (`preview`); realtime distributions have none. The dataset's map draws
-the tiles of each of its distributions with geometry, listed in a rail whose checkboxes turn them on
-and off and whose swatches are the key. The tiles are fetched from the host in each
+catalog gives them tiles (`preview`) or, for a vehicle feed, when a browser can read it: GTFS-RT
+vehicle positions as JSON and SIRI vehicle monitoring. The dataset's map draws
+the tiles of each of its distributions with geometry, and each vehicle feed live, in a rail whose
+checkboxes turn them on and off and whose swatches are the key. A vehicle feed is read by the page
+every 20 seconds while its layer is on and the tab is visible (`useLiveLayers` of
+`@opendatahub/catalog-ui/vue`), and each vehicle is a callout labelled with its own name; the other
+realtime distributions (alerts, trip updates, protobuf, SIRI SX and ET) stay listed as not on the map.
+The feeds are read from the browser, so their hosts have to be in `OPENDATAHUB_CONNECT_URLS` as well.
+The tiles are fetched from the host in each
 `preview.tiles` the API returns, so that host has to be in the Content-Security-Policy: it is the
 catalog's own origin (already allowed for the API) and is also named in `OPENDATAHUB_MAP_URLS`
 (`deploy/chart/discovery/*.yaml`, `deploy/local/docker-compose.yml`). A catalog that serves tiles
