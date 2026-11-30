@@ -13,7 +13,7 @@ const MapAreaFilter = defineAsyncComponent(
   async () => (await loadAreaMap()).MapAreaFilter,
 )
 
-const { t } = useMessages()
+const { t, template } = useMessages()
 const draft = ref<AreaFilterValue>()
 const unusable = ref(false)
 const area = shallowRef<typeof import('./area-value.ts')>()
@@ -48,52 +48,45 @@ function apply() {
   open.value = false
 }
 
-// The map fills these placeholders in itself, so the message keeps them as written.
-function keep(...names: string[]) {
-  return Object.fromEntries(names.map((name) => [name, `{${name}}`]))
-}
-
+// The map fills the `{count}` ... placeholders in itself, so the messages keep them as written.
 const labels = computed(() => ({
-  map: t('discovery.search.area.map'),
-  drawRectangle: t('discovery.search.area.drawRectangle'),
-  drawPolygon: t('discovery.search.area.drawPolygon'),
-  cancel: t('discovery.search.area.cancel'),
-  clear: t('discovery.search.area.clear'),
-  coordinates: t('discovery.search.area.coordinates'),
-  west: t('discovery.search.area.west'),
-  south: t('discovery.search.area.south'),
-  east: t('discovery.search.area.east'),
-  north: t('discovery.search.area.north'),
-  apply: t('discovery.search.area.set'),
-  invalidBounds: t('discovery.search.area.invalidBounds'),
-  invalidNumber: t('discovery.search.area.invalidNumber'),
-  outOfRange: t('discovery.search.area.outOfRange'),
-  hintRectangle: t('discovery.search.area.hintRectangle'),
-  hintPolygon: t('discovery.search.area.hintPolygon'),
-  hintManual: t('discovery.search.area.hintManual'),
-  wkt: t('discovery.search.area.wkt'),
-  wktHint: t('discovery.search.area.wktHint'),
-  applyWkt: t('discovery.search.area.applyWkt'),
-  currentView: t('discovery.search.area.currentView'),
-  errorEmpty: t('discovery.search.area.errorEmpty'),
-  errorSyntax: t('discovery.search.area.errorSyntax'),
-  errorUnsupported: t('discovery.search.area.errorUnsupported'),
-  errorRange: t('discovery.search.area.errorRange'),
-  errorTooFewPositions: t('discovery.search.area.errorTooFewPositions'),
-  errorOpenRing: t('discovery.search.area.errorOpenRing'),
-  errorSrid: t('discovery.search.area.errorSrid'),
-  errorTooManyPolygons: t('discovery.search.area.errorTooManyPolygons'),
-  errorTooManyVertices: t('discovery.search.area.errorTooManyVertices'),
-  errorTooLong: t('discovery.search.area.errorTooLong'),
-  errorCollapsed: t('discovery.search.area.errorCollapsed'),
-  announceRectangle: t('discovery.search.area.announceRectangle'),
-  announcePolygon: t('discovery.search.area.announcePolygon', keep('count')),
-  announceSimplified: t(
-    'discovery.search.area.announceSimplified',
-    keep('count', 'from'),
-  ),
-  announceCleared: t('discovery.search.area.announceCleared'),
-  announceInvalid: t('discovery.search.area.announceInvalid', keep('reason')),
+  map: template('discovery.search.area.map'),
+  drawRectangle: template('discovery.search.area.drawRectangle'),
+  drawPolygon: template('discovery.search.area.drawPolygon'),
+  cancel: template('discovery.search.area.cancel'),
+  clear: template('discovery.search.area.clear'),
+  coordinates: template('discovery.search.area.coordinates'),
+  west: template('discovery.search.area.west'),
+  south: template('discovery.search.area.south'),
+  east: template('discovery.search.area.east'),
+  north: template('discovery.search.area.north'),
+  apply: template('discovery.search.area.set'),
+  invalidBounds: template('discovery.search.area.invalidBounds'),
+  invalidNumber: template('discovery.search.area.invalidNumber'),
+  outOfRange: template('discovery.search.area.outOfRange'),
+  hintRectangle: template('discovery.search.area.hintRectangle'),
+  hintPolygon: template('discovery.search.area.hintPolygon'),
+  hintManual: template('discovery.search.area.hintManual'),
+  wkt: template('discovery.search.area.wkt'),
+  wktHint: template('discovery.search.area.wktHint'),
+  applyWkt: template('discovery.search.area.applyWkt'),
+  currentView: template('discovery.search.area.currentView'),
+  errorEmpty: template('discovery.search.area.errorEmpty'),
+  errorSyntax: template('discovery.search.area.errorSyntax'),
+  errorUnsupported: template('discovery.search.area.errorUnsupported'),
+  errorRange: template('discovery.search.area.errorRange'),
+  errorTooFewPositions: template('discovery.search.area.errorTooFewPositions'),
+  errorOpenRing: template('discovery.search.area.errorOpenRing'),
+  errorSrid: template('discovery.search.area.errorSrid'),
+  errorTooManyPolygons: template('discovery.search.area.errorTooManyPolygons'),
+  errorTooManyVertices: template('discovery.search.area.errorTooManyVertices'),
+  errorTooLong: template('discovery.search.area.errorTooLong'),
+  errorCollapsed: template('discovery.search.area.errorCollapsed'),
+  announceRectangle: template('discovery.search.area.announceRectangle'),
+  announcePolygon: template('discovery.search.area.announcePolygon'),
+  announceSimplified: template('discovery.search.area.announceSimplified'),
+  announceCleared: template('discovery.search.area.announceCleared'),
+  announceInvalid: template('discovery.search.area.announceInvalid'),
 }))
 
 const controlLabels = computed(() => ({

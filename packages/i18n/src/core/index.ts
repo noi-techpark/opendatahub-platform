@@ -19,6 +19,7 @@ export {
   type MessageKey,
   type MessageSchema,
 } from './messages.ts'
+export { messageTemplate } from './template.ts'
 export { negotiateLocale, type NegotiationInput } from './negotiate.ts'
 export {
   accountStorageKey,

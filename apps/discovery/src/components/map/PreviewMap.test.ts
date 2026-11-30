@@ -26,6 +26,7 @@ vi.mock('./map-view.ts', async () => {
         zoom: { type: Number, default: undefined },
         visible: { type: Array, default: undefined },
         selected: { type: String, default: undefined },
+        labels: { type: Object, default: () => ({}) },
       },
       emits: ['ready', 'state', 'error', 'update:visible', 'update:selected'],
       setup(_props, { emit, expose }) {
@@ -54,12 +55,15 @@ const layer = (id: string, minzoom = 8): MapLayerSpec =>
     { routes: 'Routes', stops: 'Stops' },
   )[0]!
 
-function mountMap(props: {
-  layers: MapLayerSpec[]
-  bbox?: number[]
-  initial?: { center?: [number, number]; zoom?: number }
-}) {
-  const { plugins } = appPlugins(fakeCatalog({}))
+function mountMap(
+  props: {
+    layers: MapLayerSpec[]
+    bbox?: number[]
+    initial?: { center?: [number, number]; zoom?: number }
+  },
+  language: 'en' | 'it' | 'de' = 'en',
+) {
+  const { plugins } = appPlugins(fakeCatalog({}), language)
   return mount(PreviewMap, {
     props: { label: 'Map', bbox: undefined, ...props } as never,
     global: { plugins },
@@ -159,4 +163,31 @@ describe('PreviewMap', () => {
     wrapper.getComponent({ name: 'MapView' }).vm.$emit('error', error)
     expect(wrapper.emitted('error')).toEqual([[error]])
   })
+
+  it.each([
+    ['en', 'Zoom in to see {layer}', '{shown} of {total} places in view'],
+    [
+      'it',
+      'Ingrandisci per vedere {layer}',
+      '{shown} di {total} luoghi in vista',
+    ],
+    [
+      'de',
+      'Zoomen Sie hinein, um {layer} zu sehen',
+      '{shown} von {total} Orten sichtbar',
+    ],
+  ] as const)(
+    'hands the map its messages with the placeholders unfilled in %s',
+    (language, zoomTo, inView) => {
+      const wrapper = mountMap({ layers: [layer('a')] }, language)
+      const labels = wrapper
+        .getComponent({ name: 'MapView' })
+        .props('labels') as Record<string, string>
+      expect(labels.zoomTo).toBe(zoomTo)
+      expect(labels.inView).toBe(inView)
+      expect(labels.showPlaces).toMatch(/\{count\}/)
+      expect(labels.zoomed).toMatch(/\{count\}/)
+      expect(labels.cluster).toMatch(/\{count\}/)
+    },
+  )
 })

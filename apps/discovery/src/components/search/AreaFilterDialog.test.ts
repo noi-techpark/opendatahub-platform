@@ -43,6 +43,13 @@ describe('AreaFilterDialog', () => {
     expect(body().querySelector('[data-test="held"]')?.textContent).toBe(square)
   })
 
+  it('hands the map its announcements with the placeholders unfilled', async () => {
+    await dialog()
+    expect(body().querySelector('[data-test="announce"]')?.textContent).toBe(
+      'Polygon set, {count} vertices, simplified from {from}',
+    )
+  })
+
   it('applies the WKT the map made and says when it simplified the area', async () => {
     const wrapper = await dialog()
     ;(body().querySelector('[data-test="draw"]') as HTMLElement).click()

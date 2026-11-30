@@ -501,9 +501,16 @@ API):
 
 ```ts
 app.use(createI18nPlugin())
-const { t } = useMessages() // typed keys
+const { t, template } = useMessages() // typed keys
 const { current, available, set } = useLocale() // set() is the person's switch
 ```
+
+`t` fills the `{name}` placeholders of a message and replaces one it is not given with nothing. A
+label the design system fills in itself (the map's, the chart's, the filters') goes through
+`template(key)` instead (`messageTemplate(locale, key)` outside Vue), which returns the message as
+written, placeholders intact. It reads the message as plain text and so is for single-form
+messages: a library that picks a plural form itself takes one label per form (`valueOne`,
+`valueOther`), which are two messages here, and no message holds a `|` list (a test fails on one).
 
 The `login` area holds the strings the apps share with the Keycloak login theme. `make theme` (or
 `pnpm --filter @opendatahub/i18n run export:theme`) writes them, the theme-only strings of

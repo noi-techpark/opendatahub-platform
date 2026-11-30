@@ -7,7 +7,7 @@ import { createI18nPlugin, useLocale, useMessages } from './index.ts'
 
 const Probe = defineComponent({
   setup() {
-    const { t } = useMessages()
+    const { t, template } = useMessages()
     const locale = useLocale()
     return () =>
       h('div', [
@@ -17,6 +17,7 @@ const Probe = defineComponent({
           { id: 'named' },
           t('auth.errors.refusedDetail', { detail: 'Ada' }),
         ),
+        h('p', { id: 'template' }, template('discovery.map.view.zoomTo')),
         h('p', { id: 'current' }, locale.current.value),
         h('button', { onClick: () => locale.set('de') }, 'de'),
       ])
@@ -34,6 +35,9 @@ describe('createI18nPlugin', () => {
       global: { plugins: [createI18nPlugin(controller(['it']))] },
     })
     expect(wrapper.get('#text').text()).toBe('Accedi')
+    expect(wrapper.get('#template').text()).toBe(
+      'Ingrandisci per vedere {layer}',
+    )
     expect(wrapper.get('#named').text()).toBe(
       "L'accesso è stato rifiutato: Ada",
     )
@@ -41,6 +45,9 @@ describe('createI18nPlugin', () => {
     await wrapper.get('button').trigger('click')
     await nextTick()
     expect(wrapper.get('#text').text()).toBe('Anmelden')
+    expect(wrapper.get('#template').text()).toBe(
+      'Zoomen Sie hinein, um {layer} zu sehen',
+    )
     expect(wrapper.get('#current').text()).toBe('de')
   })
 

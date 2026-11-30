@@ -38,36 +38,37 @@ const visible = defineModel<string[] | undefined>('visible')
 /** The selected record, `<layer id>:<record id>`. */
 const selected = defineModel<string | undefined>('selected')
 
-const { t } = useMessages()
+const { t, template } = useMessages()
 const view = ref<{
   flyTo(target: { center: Position; zoom?: number }): void
 } | null>(null)
 const map = shallowRef<MapLibreMap>()
 
+// The map fills the `{count}`, `{layer}` ... placeholders in itself, so the messages keep them as written.
 const labels = computed(() => ({
   map: props.label,
-  list: t('discovery.map.view.list'),
-  cluster: t('discovery.map.view.cluster'),
-  close: t('discovery.map.view.close'),
-  loading: t('discovery.map.view.loading'),
-  loadError: t('discovery.map.view.loadError'),
-  keyboard: t('discovery.map.view.keyboard'),
-  search: t('discovery.map.view.search'),
-  inView: t('discovery.map.view.inView'),
-  matches: t('discovery.map.view.matches'),
-  noneInView: t('discovery.map.view.noneInView'),
-  noMatches: t('discovery.map.view.noMatches'),
-  zoomIn: t('discovery.map.view.zoomIn'),
-  back: t('discovery.map.view.back'),
-  showMore: t('discovery.map.view.showMore'),
-  clusterPartial: t('discovery.map.view.clusterPartial'),
-  chosen: t('discovery.map.view.chosen'),
-  inClusters: t('discovery.map.view.inClusters'),
-  zoomTo: t('discovery.map.view.zoomTo'),
-  perLayer: t('discovery.map.view.perLayer'),
-  showPlaces: t('discovery.map.view.showPlaces'),
-  zoomed: t('discovery.map.view.zoomed'),
-  nothingOn: t('discovery.map.nothingOn'),
+  list: template('discovery.map.view.list'),
+  cluster: template('discovery.map.view.cluster'),
+  close: template('discovery.map.view.close'),
+  loading: template('discovery.map.view.loading'),
+  loadError: template('discovery.map.view.loadError'),
+  keyboard: template('discovery.map.view.keyboard'),
+  search: template('discovery.map.view.search'),
+  inView: template('discovery.map.view.inView'),
+  matches: template('discovery.map.view.matches'),
+  noneInView: template('discovery.map.view.noneInView'),
+  noMatches: template('discovery.map.view.noMatches'),
+  zoomIn: template('discovery.map.view.zoomIn'),
+  back: template('discovery.map.view.back'),
+  showMore: template('discovery.map.view.showMore'),
+  clusterPartial: template('discovery.map.view.clusterPartial'),
+  chosen: template('discovery.map.view.chosen'),
+  inClusters: template('discovery.map.view.inClusters'),
+  zoomTo: template('discovery.map.view.zoomTo'),
+  perLayer: template('discovery.map.view.perLayer'),
+  showPlaces: template('discovery.map.view.showPlaces'),
+  zoomed: template('discovery.map.view.zoomed'),
+  nothingOn: template('discovery.map.nothingOn'),
 }))
 const controlLabels = computed(() => ({
   'NavigationControl.ZoomIn': t('discovery.map.controls.zoomIn'),
