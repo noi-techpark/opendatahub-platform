@@ -54,6 +54,16 @@ services:
       retries: 40
       start_period: 30s
 
+  # The realm's SMTP server: Keycloak mails land here instead of going out, for instance the
+  # verification of an email change. The inbox is http://mail.localhost:8800.
+  mailpit:
+    image: docker.io/axllent/mailpit:v1.29
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   iam:
     image: odh-iam:platform-local
     build: ${IAM_SRC:-../../../opendatahub-iam}
@@ -431,6 +441,7 @@ services:
           - analytics.localhost
           - website.localhost
           - webcomponents.localhost
+          - mail.localhost
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8800/healthz']
       interval: 5s

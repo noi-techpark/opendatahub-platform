@@ -18,8 +18,11 @@ function client(respond: (input: string, init?: RequestInit) => Response) {
 const me: Me = {
   id: 'u1',
   username: 'anna',
+  firstName: 'Anna',
+  lastName: 'Pichler',
+  name: 'Anna Pichler',
   email: 'anna@example.org',
-  name: 'Anna',
+  emailVerified: true,
   locale: null,
 }
 
@@ -28,6 +31,92 @@ describe('the IAM client', () => {
     const { iam, send } = client(() => Response.json(me))
     expect(await iam.me()).toEqual(me)
     expect(send.mock.calls[0]![0]).toBe(`${iamUrl}/v1/me`)
+  })
+
+  it('changes the names with PATCH /v1/me and answers the person', async () => {
+    const changed = { ...me, firstName: 'Annika', name: 'Annika Pichler' }
+    const { iam, send } = client(() => Response.json(changed))
+    expect(await iam.changeName({ firstName: 'Annika' })).toEqual(changed)
+    const [url, init] = send.mock.calls[0]!
+    expect(url).toBe(`${iamUrl}/v1/me`)
+    expect(init?.method).toBe('PATCH')
+    expect(init?.body).toBe('{"firstName":"Annika"}')
+  })
+
+  it('reads what the account may change from /v1/me/account', async () => {
+    const capabilities = {
+      canChangeName: true,
+      canChangeEmail: false,
+      canChangePassword: false,
+    }
+    const { iam, send } = client(() => Response.json(capabilities))
+    expect(await iam.accountCapabilities()).toEqual(capabilities)
+    expect(send.mock.calls[0]![0]).toBe(`${iamUrl}/v1/me/account`)
+  })
+
+  it('changes the password with PUT /v1/me/password', async () => {
+    const { iam, send } = client(() => new Response(null, { status: 204 }))
+    await iam.changePassword({ currentPassword: 'old', newPassword: 'new' })
+    const [url, init] = send.mock.calls[0]!
+    expect(url).toBe(`${iamUrl}/v1/me/password`)
+    expect(init?.method).toBe('PUT')
+    expect(JSON.parse(String(init?.body))).toEqual({
+      currentPassword: 'old',
+      newPassword: 'new',
+    })
+  })
+
+  it('carries the backend explanation of a refused password in the error', async () => {
+    const { iam } = client(() =>
+      Response.json(
+        {
+          error: 'password_policy',
+          message: 'Invalid password: minimum length 12.',
+        },
+        { status: 400 },
+      ),
+    )
+    await expect(
+      iam.changePassword({ currentPassword: 'old', newPassword: 'short' }),
+    ).rejects.toMatchObject({
+      status: 400,
+      code: 'password_policy',
+      message: 'Invalid password: minimum length 12.',
+    })
+  })
+
+  it('requests an email change with POST /v1/me/email, which answers 202 with a body it ignores', async () => {
+    const { iam, send } = client(() =>
+      Response.json({ status: 'verification_sent' }, { status: 202 }),
+    )
+    await iam.changeEmail({
+      email: 'new@example.org',
+      currentPassword: 'secret',
+      redirectUri: 'https://console.example/profile',
+    })
+    const [url, init] = send.mock.calls[0]!
+    expect(url).toBe(`${iamUrl}/v1/me/email`)
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(String(init?.body))).toEqual({
+      email: 'new@example.org',
+      currentPassword: 'secret',
+      redirectUri: 'https://console.example/profile',
+    })
+  })
+
+  it('asks for the verification mail again with or without a return address', async () => {
+    const { iam, send } = client(() =>
+      Response.json({ status: 'verification_sent' }, { status: 202 }),
+    )
+    await iam.resendEmailVerification()
+    await iam.resendEmailVerification('https://console.example/profile')
+    expect(send.mock.calls.map((call) => call[0])).toEqual(
+      Array(2).fill(`${iamUrl}/v1/me/email/verification`),
+    )
+    expect(send.mock.calls[0]![1]?.body).toBeUndefined()
+    expect(JSON.parse(String(send.mock.calls[1]![1]?.body))).toEqual({
+      redirectUri: 'https://console.example/profile',
+    })
   })
 
   it('saves the language with PUT /v1/me/preferences', async () => {

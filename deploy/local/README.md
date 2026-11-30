@@ -21,6 +21,7 @@ and the identity providers' URLs name it.
 | `analytics`     | `analytics:80`                                                | the Open Data Hub Analytics, built from the `opendatahub-analytics-v2` checkout (`ANALYTICS_SRC`)                                                                                                                                                                                                     |
 | `website`       | `website:1313`                                                | the Open Data Hub website, built from the `opendatahub-website` checkout (`WEBSITE_SRC`)                                                                                                                                                                                                              |
 | `webcomponents` | `wcstore-cdn:5002` for `/dist/`, `wcstore-api:5001` otherwise | the webcomponent store: published files and its API                                                                                                                                                                                                                                                   |
+| `mail`          | `mailpit:8025`                                                | the inbox of every mail Keycloak sends (the verification of an email change); nothing leaves the stack                                                                                                                                                                                                |
 
 The `front` service is the only one publishing a host port, `127.0.0.1:8800`.
 `server_name` matching ignores the port, so each name works with and without the suffix.
@@ -59,6 +60,22 @@ Test and prod set the same two values in `deploy/chart/console/test.yaml` and `p
 and logo are in `webcomponents/search-element/` until the app carries its own; the store tells widgets
 apart by `repositoryUrl`, hence the `#search-element` fragment) and writes `SEARCH_ELEMENT_URL` and
 `SEARCH_ELEMENT_INTEGRITY` to `.env`. It then recreates the `website` service.
+
+## Account changes and mail
+
+The console's Profile page changes a person's name, email and password through IAM (`/v1/me*`, see
+`opendatahub-iam/docs/account-management.md`). IAM does it with Keycloak's admin API, which needs three
+things the realm file now has: `manage-users` on the service account of `odh-iam`, the direct access grant
+on that confidential client (IAM checks the current password with it and closes the session at once) and
+an SMTP server on the realm, with the email theme `opendatahub` (`deploy/keycloak-theme`, which words the
+verification mail for an email change in English, Italian and German). `mailpit` is that server: it keeps every mail instead of sending it, and
+`front` serves its inbox at `http://mail.localhost:8800`. An email change writes the new address as
+unverified and mails Keycloak's verify-email link to it; open the inbox, follow the link, and the address is
+verified.
+
+A Keycloak imported before these settings keeps its realm, because `--import-realm` skips a realm that
+exists: `make up` runs `iam/ensure-account-management.sh`, which sets them through `kcadm` and is safe
+to run again. Recreate `iam` after pulling a new IAM (`docker compose -f deploy/local/docker-compose.yml up -d --build --no-deps iam`).
 
 ## The Databrowser
 
@@ -196,6 +213,7 @@ passkey sign-in is on.
 ## Layout
 
 - `postgres/init.sql`: creates the two databases.
+- `iam/ensure-account-management.sh`: see "Account changes and mail".
 - `iam/config.json`: IAM's policy file for the local stack, mounted at `/etc/iam-platform/config.json`
   (`IAM_CONFIG`). It is a copy of `config/dev.json` of the IAM repository and must stay in step
   with it, except for the `databrowser` and `analytics` tool URLs, which name the local Databrowser and Analytics (the

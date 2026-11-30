@@ -4,12 +4,17 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { useMe } from '@opendatahub/identity/vue'
 import { computed } from 'vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
+import EmailSection from '../components/profile/EmailSection.vue'
+import NameSection from '../components/profile/NameSection.vue'
+import PasswordSection from '../components/profile/PasswordSection.vue'
+import { useAccountCapabilities } from '../composables/use-account-capabilities.ts'
 import { useLanguage } from '../composables/use-language.ts'
-import { fieldLabelClass } from '../ui/classes.ts'
+import { fieldLabelClass, panelClass } from '../ui/classes.ts'
 
 const { t } = useMessages()
 const me = useMe()
 const language = useLanguage()
+const account = useAccountCapabilities()
 
 const person = computed(() => me.data.value)
 </script>
@@ -24,21 +29,10 @@ const person = computed(() => me.data.value)
       @retry="me.load"
     />
 
-    <form class="flex flex-col gap-6" @submit.prevent>
+    <NameSection />
+
+    <section :class="[panelClass, 'flex flex-col gap-4']" aria-label="Account">
       <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-        <TextInput
-          :model-value="person?.name ?? ''"
-          :label="t('console.profile.fullName')"
-          autocomplete="name"
-          readonly
-        />
-        <TextInput
-          :model-value="person?.email ?? ''"
-          :label="t('console.profile.email')"
-          type="email"
-          autocomplete="email"
-          readonly
-        />
         <TextInput
           :model-value="person?.username ?? ''"
           :label="t('console.profile.username')"
@@ -83,6 +77,36 @@ const person = computed(() => me.data.value)
           }}
         </Button>
       </div>
-    </form>
+    </section>
+
+    <p
+      v-if="account.status.value === 'loading'"
+      class="text-ink-muted"
+      role="status"
+    >
+      {{ t('common.loading') }}
+    </p>
+    <ErrorNotice
+      v-else-if="account.status.value === 'error'"
+      :message="t('console.profile.capabilitiesFailed')"
+      @retry="account.load"
+    />
+    <template v-else-if="account.capabilities.value">
+      <template v-if="account.capabilities.value.canChangeEmail">
+        <EmailSection />
+      </template>
+      <template v-if="account.capabilities.value.canChangePassword">
+        <PasswordSection />
+      </template>
+      <p
+        v-if="
+          !account.capabilities.value.canChangeEmail ||
+          !account.capabilities.value.canChangePassword
+        "
+        class="text-body text-ink-muted"
+      >
+        {{ t('console.profile.managedElsewhere') }}
+      </p>
+    </template>
   </div>
 </template>

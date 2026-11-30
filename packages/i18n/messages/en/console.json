@@ -143,15 +143,59 @@
   },
   "profile": {
     "title": "Profile",
-    "fullName": "Full name",
-    "email": "Email",
     "username": "Username",
     "userId": "User ID",
     "language": "Language",
     "languageHint": "The language of Open Data Hub for you, on every tool that follows your account.",
     "languageNotSaved": "Your account holds no language yet, so Open Data Hub follows your browser.",
     "languageSave": "Save {language} to my account",
-    "loadFailed": "Your profile could not be loaded."
+    "loadFailed": "Your profile could not be loaded.",
+    "details": {
+      "title": "Your details",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "save": "Save name",
+      "saved": "Your name was saved."
+    },
+    "email": {
+      "title": "Email address",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "unverifiedNotice": "We sent a link to {email}. Follow it to verify the address; until then it stays marked as not verified.",
+      "resend": "Send the email again",
+      "resent": "We sent the email again to {email}.",
+      "intro": "Changing your email address needs your current password. We write the new address to your account straight away and send a link to it; it counts as verified once you follow the link.",
+      "newEmail": "New email address",
+      "currentPassword": "Current password",
+      "submit": "Change email address",
+      "sent": "Check the inbox of {email} and follow the link we sent to verify it."
+    },
+    "password": {
+      "title": "Password",
+      "intro": "Choose a new password. You are asked for the current one so that nobody who finds this page open can change it.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "submit": "Change password",
+      "saved": "Your password was changed. Use it the next time you sign in."
+    },
+    "managedElsewhere": "This account signs in through another service, so its password and email address are not managed here.",
+    "capabilitiesFailed": "We could not check what you can change.",
+    "errors": {
+      "wrongPassword": "That is not your current password.",
+      "mismatch": "The two new passwords are not the same.",
+      "required": "Fill in this field.",
+      "samePassword": "Choose a password different from the current one.",
+      "invalidName": "A name has 1 to 100 characters and no control characters.",
+      "invalidEmail": "Enter an email address such as name@example.org.",
+      "policy": "The new password does not meet the requirements:",
+      "rateLimited": "Too many attempts. Wait a moment and try again.",
+      "mailUnavailable": "The email could not be sent, so nothing was changed. Try again later.",
+      "alreadyVerified": "This address is already verified.",
+      "unavailable": "Account changes are not available right now. Try again later.",
+      "notManaged": "This account has no password here.",
+      "failed": "The change could not be saved. Try again."
+    }
   },
   "firstAccess": {
     "title": "Welcome to Open Data Hub",

@@ -6,6 +6,7 @@ up:
 	$(COMPOSE) up -d --build --wait
 	deploy/local/databrowser/ensure-client.sh
 	deploy/local/analytics/ensure-client.sh
+	deploy/local/iam/ensure-account-management.sh
 	$(MAKE) map-element
 	$(MAKE) search-element
 	@echo "Local ecosystem is up: http://auth.localhost:8800/auth and http://account.localhost:8800"

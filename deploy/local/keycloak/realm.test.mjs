@@ -171,10 +171,13 @@ test('every broker of noi matches a client of idp-dev', () => {
   }
 })
 
-test('only catalogctl has the password grant', () => {
+// odh-iam is confidential and only IAM holds its secret; it checks a current password with the grant.
+const passwordGrant = ['catalogctl', 'odh-iam']
+
+test('only catalogctl and the confidential odh-iam have the password grant', () => {
   for (const { file, realm } of realms) {
     for (const client of realm.clients ?? []) {
-      if (client.clientId === 'catalogctl') continue
+      if (passwordGrant.includes(client.clientId)) continue
       assert.notEqual(
         client.directAccessGrantsEnabled,
         true,
@@ -236,4 +239,18 @@ test('the catalog service accounts hold exactly the roles they need', () => {
       `${clientId} holds roles of other clients`,
     )
   }
+})
+
+test('IAM can manage users and check passwords for the console account changes', () => {
+  const iam = clientsOf(noi).find((c) => c.clientId === 'odh-iam')
+  assert.ok(iam, 'client odh-iam is missing from realm noi')
+  assert.equal(iam.publicClient, false, 'odh-iam must stay confidential')
+  assert.equal(iam.directAccessGrantsEnabled, true)
+  const account = noi.realm.users.find(
+    (u) => u.username === 'service-account-odh-iam',
+  )
+  assert.ok(
+    account?.clientRoles?.['realm-management']?.includes('manage-users'),
+  )
+  assert.equal(noi.realm.smtpServer?.host, 'mailpit')
 })

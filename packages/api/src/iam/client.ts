@@ -2,6 +2,7 @@ import type { AppConfig } from '@opendatahub/config'
 import type { ClientOptions } from '../options.ts'
 import {
   IamError,
+  type AccountCapabilities,
   type ApiAccess,
   type ApiClient,
   type ApiToken,
@@ -65,6 +66,27 @@ export function createIamClient(
   return {
     async me() {
       return (await (await call('GET', '/v1/me')).json()) as Me
+    },
+    async changeName(change) {
+      return (await (await call('PATCH', '/v1/me', change)).json()) as Me
+    },
+    async accountCapabilities() {
+      return (await (
+        await call('GET', '/v1/me/account')
+      ).json()) as AccountCapabilities
+    },
+    async changePassword(change) {
+      await call('PUT', '/v1/me/password', change)
+    },
+    async changeEmail(change) {
+      await call('POST', '/v1/me/email', change)
+    },
+    async resendEmailVerification(redirectUri) {
+      await call(
+        'POST',
+        '/v1/me/email/verification',
+        redirectUri === undefined ? undefined : { redirectUri },
+      )
     },
     async putPreferences(preferences) {
       const response = await call('PUT', '/v1/me/preferences', preferences)

@@ -85,6 +85,15 @@ export function token(overrides: Partial<ApiToken> = {}): ApiToken {
 export function fakeIam(overrides: Partial<IamClient> = {}): IamClient {
   return {
     me: vi.fn(async () => person()),
+    changeName: vi.fn(async (change) => person(change)),
+    accountCapabilities: vi.fn(async () => ({
+      canChangeName: true,
+      canChangeEmail: true,
+      canChangePassword: true,
+    })),
+    changePassword: vi.fn(async () => undefined),
+    changeEmail: vi.fn(async () => undefined),
+    resendEmailVerification: vi.fn(async () => undefined),
     putPreferences: vi.fn(async (preferences) => preferences),
     apps: vi.fn(async () => []),
     access: vi.fn(async () => []),
@@ -106,8 +115,11 @@ export function person(overrides: Partial<Me> = {}): Me {
   return {
     id: 'user-1',
     username: 'editor',
+    firstName: 'Edda',
+    lastName: 'Editor',
     name: 'Edda Editor',
     email: 'edda@example.org',
+    emailVerified: true,
     locale: null,
     ...overrides,
   }

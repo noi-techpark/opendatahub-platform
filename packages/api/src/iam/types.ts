@@ -14,10 +14,41 @@ export interface ApiAccess {
 export interface Me {
   id: string
   username: string
+  firstName: string
+  lastName: string
+  /** The two names joined, as IAM shows the person. */
   name: string
   email: string
+  /** False from an address change until the person follows the mail sent to the new address. */
+  emailVerified: boolean
   /** The language the user saved in IAM, as a lower-case tag; `null` while unset. */
   locale: string | null
+}
+
+/** Which changes the account allows; an account with no password here can change neither it nor its email. */
+export interface AccountCapabilities {
+  canChangeName: boolean
+  canChangeEmail: boolean
+  canChangePassword: boolean
+}
+
+/** The names to change; a name left out is kept. */
+export interface NameChange {
+  firstName?: string
+  lastName?: string
+}
+
+export interface PasswordChange {
+  currentPassword: string
+  newPassword: string
+}
+
+export interface EmailChange {
+  email: string
+  /** Asked again, so a session left open cannot move the address. */
+  currentPassword: string
+  /** Where the link of the verification mail leads back to; an origin of IAM's browser apps. */
+  redirectUri?: string
 }
 
 /** The user's settings; `PUT` replaces them, so `locale` is always sent. */
@@ -100,6 +131,23 @@ export class IamError extends Error {
 
 export interface IamClient {
   me(): Promise<Me>
+  /** `PATCH /v1/me`: changes the names given and answers the person as IAM now holds them. */
+  changeName(change: NameChange): Promise<Me>
+  /** `GET /v1/me/account`. */
+  accountCapabilities(): Promise<AccountCapabilities>
+  /**
+   * `PUT /v1/me/password`. A wrong current password is an `IamError` with code
+   * `invalid_current_password`; a password the backend's policy refuses is `password_policy`,
+   * whose message is the backend's own explanation of the rule.
+   */
+  changePassword(change: PasswordChange): Promise<void>
+  /**
+   * `POST /v1/me/email`: writes the address as unverified and mails a link to it. The answer is the
+   * same whatever the address's state, so it says nothing about other accounts.
+   */
+  changeEmail(change: EmailChange): Promise<void>
+  /** `POST /v1/me/email/verification`: mails the link again; refused with 409 once verified. */
+  resendEmailVerification(redirectUri?: string): Promise<void>
   /** `PUT /v1/me/preferences`: IAM's answer to a language switch, or `null` to clear it. */
   putPreferences(preferences: Preferences): Promise<Preferences>
   apps(): Promise<App[]>

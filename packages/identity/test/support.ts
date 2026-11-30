@@ -4,6 +4,9 @@ export const carol: Me = {
   id: 'user-1',
   username: 'carol',
   email: 'carol@example.org',
+  emailVerified: true,
+  firstName: 'Carol',
+  lastName: '',
   name: 'Carol',
   locale: null,
 }
@@ -28,5 +31,14 @@ export const carolApps: App[] = [
 ]
 
 export function meOf(name: string): Me {
-  return { id: name, username: name, email: '', name, locale: null }
+  return {
+    id: name,
+    username: name,
+    email: '',
+    emailVerified: true,
+    firstName: name,
+    lastName: '',
+    name,
+    locale: null,
+  }
 }

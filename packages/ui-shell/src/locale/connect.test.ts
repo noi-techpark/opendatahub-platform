@@ -8,7 +8,16 @@ import { connectLocale } from './connect.ts'
 afterEach(() => localStorage.clear())
 
 function person(subject: string, locale: string | null): Me {
-  return { id: subject, username: subject, name: subject, email: '', locale }
+  return {
+    id: subject,
+    username: subject,
+    firstName: subject,
+    lastName: '',
+    name: subject,
+    email: '',
+    emailVerified: true,
+    locale,
+  }
 }
 
 function setup(

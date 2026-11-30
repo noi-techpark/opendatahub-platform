@@ -150,12 +150,13 @@ test.describe('the private area', () => {
     await expect(
       main.getByRole('heading', { level: 1, name: 'Profile' }),
     ).toBeVisible()
-    await expect(main.getByLabel('Full name')).toHaveValue('Edda Editor')
-    await expect(main.getByLabel('Username')).toHaveValue('editor')
-    await expect(main.getByLabel('Full name')).toHaveJSProperty(
-      'readOnly',
-      true,
+    await expect(main.getByLabel('First name')).toHaveValue('Edda')
+    await expect(main.getByLabel('Last name')).toHaveValue('Editor')
+    await expect(main.getByTestId('current-email')).toHaveText(
+      'editor@example.com',
     )
+    await expect(main.getByLabel('Username')).toHaveValue('editor')
+    await expect(main.getByLabel('Username')).toHaveJSProperty('readOnly', true)
     await expect(main.getByText(/keycloak/i)).toHaveCount(0)
     await expect(main.getByRole('link')).toHaveCount(0)
   })

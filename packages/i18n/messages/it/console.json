@@ -143,15 +143,59 @@
   },
   "profile": {
     "title": "Profilo",
-    "fullName": "Nome e cognome",
-    "email": "Email",
     "username": "Nome utente",
     "userId": "ID utente",
     "language": "Lingua",
     "languageHint": "La lingua di Open Data Hub per te, su tutti gli strumenti che seguono il tuo account.",
     "languageNotSaved": "Il tuo account non ha ancora una lingua, quindi Open Data Hub segue il tuo browser.",
     "languageSave": "Salva {language} nel mio account",
-    "loadFailed": "Non è stato possibile caricare il tuo profilo."
+    "loadFailed": "Non è stato possibile caricare il tuo profilo.",
+    "details": {
+      "title": "I tuoi dati",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "save": "Salva il nome",
+      "saved": "Il tuo nome è stato salvato."
+    },
+    "email": {
+      "title": "Indirizzo email",
+      "verified": "Verificato",
+      "unverified": "Non verificato",
+      "unverifiedNotice": "Abbiamo inviato un link a {email}. Aprilo per verificare l'indirizzo; fino ad allora resta contrassegnato come non verificato.",
+      "resend": "Invia di nuovo l'email",
+      "resent": "Abbiamo inviato di nuovo l'email a {email}.",
+      "intro": "Per cambiare indirizzo email serve la tua password attuale. Scriviamo subito il nuovo indirizzo nel tuo account e gli inviamo un link; sarà verificato quando aprirai il link.",
+      "newEmail": "Nuovo indirizzo email",
+      "currentPassword": "Password attuale",
+      "submit": "Cambia indirizzo email",
+      "sent": "Controlla la posta di {email} e apri il link che abbiamo inviato per verificarlo."
+    },
+    "password": {
+      "title": "Password",
+      "intro": "Scegli una nuova password. Ti chiediamo quella attuale perché nessuno che trovi questa pagina aperta possa cambiarla.",
+      "current": "Password attuale",
+      "new": "Nuova password",
+      "confirm": "Conferma la nuova password",
+      "submit": "Cambia password",
+      "saved": "La tua password è stata cambiata. Usala al prossimo accesso."
+    },
+    "managedElsewhere": "Questo account accede tramite un altro servizio, quindi password e indirizzo email non si gestiscono qui.",
+    "capabilitiesFailed": "Non è stato possibile verificare cosa puoi modificare.",
+    "errors": {
+      "wrongPassword": "Non è la tua password attuale.",
+      "mismatch": "Le due nuove password non coincidono.",
+      "required": "Compila questo campo.",
+      "samePassword": "Scegli una password diversa da quella attuale.",
+      "invalidName": "Un nome ha da 1 a 100 caratteri e nessun carattere di controllo.",
+      "invalidEmail": "Inserisci un indirizzo email come nome@esempio.org.",
+      "policy": "La nuova password non rispetta i requisiti:",
+      "rateLimited": "Troppi tentativi. Attendi un momento e riprova.",
+      "mailUnavailable": "Non è stato possibile inviare l'email, quindi non è cambiato nulla. Riprova più tardi.",
+      "alreadyVerified": "Questo indirizzo è già verificato.",
+      "unavailable": "Le modifiche all'account non sono disponibili al momento. Riprova più tardi.",
+      "notManaged": "Questo account non ha una password qui.",
+      "failed": "Non è stato possibile salvare la modifica. Riprova."
+    }
   },
   "firstAccess": {
     "title": "Benvenuto su Open Data Hub",
