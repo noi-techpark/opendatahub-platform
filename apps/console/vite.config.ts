@@ -35,9 +35,28 @@ function withoutInjectedGridStyle(): Plugin {
   }
 }
 
+// The widget host's script (docs/adr/0001) is an entry of its own, next to its page in
+// public/widget-host/: that page has an opaque origin and loads it from there, where nginx serves
+// it with CORS. It imports nothing of the console, so no chunk of the app is shared with it.
+const widgetHost = 'widget-host'
+
 // 5182 is the dev origin the realm's redirect URIs of `opendatahub-console` allow.
 export default defineConfig({
   plugins: [vue(), openDataHubConfig(), withoutInjectedGridStyle()],
+  build: {
+    rollupOptions: {
+      input: {
+        index: 'index.html',
+        [widgetHost]: 'src/widget-host/main.ts',
+      },
+      output: {
+        entryFileNames: (chunk) =>
+          chunk.name === widgetHost
+            ? `${widgetHost}/host.js`
+            : 'assets/[name]-[hash].js',
+      },
+    },
+  },
   server: { port: 5182, strictPort: true },
   preview: { port: 5182, strictPort: true },
 })

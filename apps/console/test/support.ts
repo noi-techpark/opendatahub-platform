@@ -134,6 +134,8 @@ export interface PluginOptions {
   controller?: LocaleController
   /** Where the router starts, for a page that reads its query. */
   location?: string
+  /** The runtime configuration, for a test of a setting; `config` otherwise. */
+  config?: AppConfig
 }
 
 /** The plugins an app needs, over a session and an identity that answer without a network. */
@@ -170,7 +172,10 @@ export function appPlugins(options: PluginOptions, page?: Component) {
     sessionPlugin(session),
     identityPlugin(identity),
     createI18nPlugin(controller),
-    appContextPlugin({ config, iam: options.iam ?? fakeIam() }),
+    appContextPlugin({
+      config: options.config ?? config,
+      iam: options.iam ?? fakeIam(),
+    }),
   ]
 }
 

@@ -1,6 +1,7 @@
 import { migrateEntries } from './migrate.ts'
 import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
+import { isStoreWidget, storeRefOf } from './store-ref.ts'
 import { flow, refreshDerived, sanitize, withCells } from './layout.ts'
 import type { CellMap } from './layout.ts'
 import { breakpointOrder, breakpoints } from './types.ts'
@@ -12,6 +13,7 @@ import type {
   PlacedWidget,
   Pinned,
   Size,
+  StoreRef,
   WidgetManifest,
 } from './types.ts'
 
@@ -49,6 +51,7 @@ interface Draft {
   options: PlacedWidget['options']
   cells: Partial<Record<Breakpoint, Cell>>
   pinned?: Pinned
+  store?: StoreRef
 }
 
 function draftOf(
@@ -80,6 +83,9 @@ function draftOf(
       : { ...rawOptions },
     cells,
     pinned: pinnedOf(entry.pinned),
+    store: isStoreWidget({ type: entry.type })
+      ? storeRefOf(entry.store)
+      : undefined,
   }
 }
 
@@ -148,6 +154,7 @@ export function parseDocument(
     options: draft.options,
     layout: { lg: lg[draft.id]!, md: placeholder, xs: placeholder },
     ...(draft.pinned ? { pinned: draft.pinned } : {}),
+    ...(draft.store ? { store: draft.store } : {}),
   }))
   // A hand-arranged layout that does not cover every widget with believable cells cannot be
   // trusted: it is derived again.

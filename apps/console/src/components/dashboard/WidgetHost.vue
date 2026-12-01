@@ -19,9 +19,10 @@ import { hasAccess, manifestById } from '../../dashboard/manifests.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
 import { linkClass } from '../../ui/classes.ts'
 import ConsoleWidget from './ConsoleWidget.vue'
+import StoreWidgetHost from './StoreWidgetHost.vue'
 
 const props = defineProps<{
-  widget: Pick<PlacedWidget, 'type' | 'options'>
+  widget: Pick<PlacedWidget, 'type' | 'options' | 'store'>
   /** The id of the placed widget, for a widget that keeps its state in the dashboard's address; a preview has none. */
   linkId?: string
 }>()
@@ -193,6 +194,8 @@ const requestHref = computed(() =>
       t('dashboard.host.requestAccess')
     }}</SmartLink>
   </div>
+
+  <StoreWidgetHost v-else-if="manifest.source === 'store'" :widget="widget" />
 
   <ConsoleWidget
     v-else-if="manifest.source === 'console'"

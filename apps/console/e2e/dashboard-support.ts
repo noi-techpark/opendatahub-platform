@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test'
 import type { Page, Route } from '@playwright/test'
 import { pinLink } from '@opendatahub/pin'
 
@@ -220,3 +221,21 @@ export const laidOut = [
     { x: 8, y: 11, w: 4, h: 3 },
   ),
 ]
+
+/** The rail of Add widget: beside the grid, not modal, so the dashboard stays the preview. */
+export const addRail = (page: Page) =>
+  page.getByRole('dialog', { name: 'Add a widget' })
+
+/**
+ * Opens Add widget from the toolbar and places a curated widget in the dashboard; the rail then
+ * edits it in place, and Add to dashboard keeps it.
+ */
+export async function placeWidget(page: Page, title: string) {
+  await page.getByRole('button', { name: 'Add widget' }).first().click()
+  const rail = addRail(page)
+  await rail
+    .getByRole('button', { name: `Place ${title} in the dashboard` })
+    .click()
+  await expect(rail.getByTestId('draft-position')).toBeVisible()
+  return rail
+}

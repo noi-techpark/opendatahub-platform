@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { scan } from './axe.ts'
 import {
+  addRail,
   laidOut,
   placed,
   stubBaseMap,
@@ -84,8 +85,8 @@ test.describe('the customisable dashboard', () => {
     )
     await shot(page, 'edit-1280')
 
-    await page.getByRole('button', { name: 'Add widget' }).click()
-    const drawer = page.getByRole('dialog', { name: 'Add a widget' })
+    await page.getByRole('button', { name: 'Add widget' }).first().click()
+    const drawer = addRail(page)
     await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(7)
     await expect(drawer.getByRole('heading', { level: 3 }).first()).toHaveText(
       'Section title',
@@ -104,34 +105,32 @@ test.describe('the customisable dashboard', () => {
       'Time series chart',
     ])
     await drawer
-      .getByRole('button', { name: 'Preview and add Time series chart' })
+      .getByRole('button', { name: 'Place Time series chart in the dashboard' })
       .click()
-    await expect(drawer.getByRole('group', { name: 'Preview' })).toBeVisible()
-    await expect(
-      drawer
-        .getByRole('group', { name: 'Preview' })
-        .locator('odh-timeseries-chart'),
-    ).toBeVisible()
-    await shot(page, 'preview-1280', false)
-    await drawer.getByRole('button', { name: 'Add to dashboard' }).click()
 
-    const configure = page.getByRole('dialog', {
-      name: 'Configure Time series chart',
+    // The dashboard is the preview: the chart is in the grid at once, marked New, in view.
+    const draft = page.locator('[data-widget-id]').filter({
+      has: page.locator('odh-timeseries-chart'),
     })
-    await expect(configure).toBeVisible()
-    await configure.getByLabel('Title').fill('Free places, Bolzano')
-    await configure
+    await expect(draft).toBeInViewport()
+    await expect(draft.getByText('New', { exact: true })).toBeVisible()
+    await shot(page, 'draft-1280', false)
+    await drawer.getByRole('button', { name: 'Large' }).click()
+    await drawer.getByLabel('Title').fill('Free places, Bolzano')
+    await drawer
       .getByRole('searchbox', { name: 'Search stations' })
       .fill('piazza')
-    await configure
+    await drawer
       .getByRole('button', { name: 'Add P03 - Piazza Walther' })
       .click()
     await expect(
-      configure.getByRole('list', { name: 'Chosen stations' }),
+      drawer.getByRole('list', { name: 'Chosen stations' }),
     ).toContainText('P03 - Piazza Walther')
     await shot(page, 'configure-1280')
-    await configure.getByRole('button', { name: 'Apply' }).click()
-    await expect(configure).toBeHidden()
+    await drawer.getByRole('button', { name: 'Add to dashboard' }).click()
+    await expect(
+      page.getByText('Time series chart added. Save the dashboard to keep it.'),
+    ).toBeVisible()
 
     expect(
       requests.some((url) =>
@@ -600,10 +599,12 @@ test.describe('the customisable dashboard', () => {
     await scan(page, 'dashboard')
     await customise(page)
     await scan(page, 'dashboard-edit')
-    await page.getByRole('button', { name: 'Add widget' }).click()
-    await expect(
-      page.getByRole('dialog', { name: 'Add a widget' }),
-    ).toBeVisible()
+    await page.getByRole('button', { name: 'Add widget' }).first().click()
+    await expect(addRail(page)).toBeVisible()
     await scan(page, 'dashboard-catalogue')
+    await addRail(page)
+      .getByRole('button', { name: 'Place Text in the dashboard' })
+      .click()
+    await scan(page, 'dashboard-draft')
   })
 })

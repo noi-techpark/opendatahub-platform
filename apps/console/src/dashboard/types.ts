@@ -38,6 +38,23 @@ export interface Pinned {
   at: string
 }
 
+/**
+ * A component of the webcomponent store, as the person confirmed it: trust is given per version,
+ * so the hash they saw is kept, and a version whose file has another hash is not loaded.
+ */
+export interface StoreRef {
+  /** The component's uuid in the store. */
+  id: string
+  /** The store's version tag. */
+  version: string
+  /** The custom element's tag, as the store's descriptor named it. */
+  tag: string
+  /** `sha384-…` of each script of the version, in the order the store's descriptor lists them. */
+  integrity: string[]
+  /** The component's title in the store, shown while its descriptor is read. */
+  title: string
+}
+
 /** One widget on the dashboard as stored in user data. */
 export interface PlacedWidget {
   id: string
@@ -46,6 +63,8 @@ export interface PlacedWidget {
   options: Options
   layout: WidgetLayout
   pinned?: Pinned
+  /** Set on a widget of the webcomponent store (type `store`), which is not curated. */
+  store?: StoreRef
 }
 
 /**
@@ -128,7 +147,17 @@ export interface ConsoleManifest extends ManifestBase {
   defaultSizeFor?: (context: LayoutContext) => Size
 }
 
-export type WidgetManifest = WebcomponentManifest | ConsoleManifest
+/**
+ * The one manifest of every widget of the webcomponent store: what it is comes from the store at
+ * run time (`PlacedWidget.store`), so the manifest holds only the grid's limits. Never offered by
+ * the catalogue; its options are kept as given and checked against the store's list when drawn.
+ */
+export interface StoreManifest extends ManifestBase {
+  source: 'store'
+}
+
+export type WidgetManifest =
+  WebcomponentManifest | ConsoleManifest | StoreManifest
 
 /** What decides whether a person may have a widget: the roles they hold, as `<client id>:<role>`. */
 export interface Holder {

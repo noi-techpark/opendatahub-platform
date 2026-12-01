@@ -171,4 +171,36 @@ test.describe('the console image', () => {
     )
     expect([...violations, ...reported]).toEqual([])
   })
+
+  test('serves the widget host with its own sandboxing policy, framed by the console only', async ({
+    request,
+  }) => {
+    const response = await request.get('/widget-host/')
+    expect(response.status()).toBe(200)
+    const headers = response.headers()
+    const policy = headers['content-security-policy']!
+    expect(policy).toContain('sandbox allow-scripts')
+    expect(policy).not.toContain('allow-same-origin')
+    expect(policy).toContain('frame-ancestors http://console.localhost:8800')
+    expect(policy).toContain('http://webcomponents.localhost:8800')
+    expect(headers['x-frame-options']).toBeUndefined()
+    const script = await request.get('/widget-host/host.js')
+    expect(script.headers()['access-control-allow-origin']).toBe('*')
+    expect(await script.text()).not.toMatch(/\bimport\b/)
+  })
+
+  test('frames the widget host and reads the store API, but runs no store script itself', async ({
+    request,
+  }) => {
+    const policy = (await request.get('/some/route')).headers()[
+      'content-security-policy'
+    ]!
+    expect(policy).toMatch(/frame-src [^;]*http:\/\/console\.localhost:8800/)
+    expect(policy).toMatch(
+      /connect-src [^;]*http:\/\/webcomponents\.localhost:8800/,
+    )
+    expect(policy).not.toMatch(
+      /script-src [^;]*http:\/\/webcomponents\.localhost:8800[;\s]/,
+    )
+  })
 })

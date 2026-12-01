@@ -79,19 +79,14 @@ for (const [locale, words] of Object.entries(texts)) {
       await drawer
         .getByRole('button', { name: new RegExp(words.chartTitle) })
         .click()
-      const preview = drawer.getByRole('group').locator('odh-timeseries-chart')
-      await expect(preview).toHaveAttribute('lang', locale)
+      const draft = page
+        .locator('[data-widget-id]')
+        .locator('odh-timeseries-chart')
+      await expect(draft).toHaveAttribute('lang', locale)
       await expect(
-        preview.getByRole('slider', { name: words.cursor }),
+        draft.getByRole('slider', { name: words.cursor }),
       ).toBeVisible()
-      await drawer
-        .getByRole('button')
-        .filter({ hasText: /^(Aggiungi alla|Zum)/ })
-        .click()
-      const configure = page
-        .getByRole('dialog')
-        .filter({ hasText: words.chartTitle })
-      await expect(configure.getByLabel(words.optionPeriod)).toBeVisible()
+      await expect(drawer.getByLabel(words.optionPeriod)).toBeVisible()
     })
 
     test('words the pin drawer in the person language', async ({ page }) => {

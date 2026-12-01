@@ -51,11 +51,12 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
           ? { el: to.hash }
           : { top: 0 }),
     routes: [
-      // A pin link is "Add widget" with a widget already chosen, so it is the dashboard under another
-      // address (one route, so the page is not mounted again when the address is cleaned).
+      // A pin link, and an "Add to console" link of the webcomponent store, are "Add widget" with a
+      // widget already chosen, so they are the dashboard under another address (one route, so the
+      // page is not mounted again when the address is cleaned).
       {
         path: '/',
-        alias: '/pin',
+        alias: ['/pin', '/add'],
         component: OverviewView,
         meta: meta('overview'),
       },

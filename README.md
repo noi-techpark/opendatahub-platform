@@ -170,7 +170,20 @@ and blob workers). Two more optional variables, each a comma-separated list of o
 policy beyond that: `OPENDATAHUB_MAP_URLS` for map tiles, glyphs or sprites on other hosts,
 `OPENDATAHUB_CONNECT_URLS` for other origins an app fetches from (discovery reads live feeds of
 `https://*.opendatahub.com`) and `OPENDATAHUB_IMG_URLS` for hosts it loads images from (the backoffice's
-tool icons). All three are validated alike: an origin, or `*.` in front of a domain of its own. `OPENDATAHUB_INDEXABLE=true` in the values of
+tool icons). All three are validated alike: an origin, or `*.` in front of a domain of its own.
+
+The console's store widgets (`docs/adr/0001-console-store-widgets.md`) are one switch,
+`OPENDATAHUB_STORE_WIDGETS=off|on`, off by default and off in production. When on, the container does
+not start without `OPENDATAHUB_STORE_WIDGET_ORIGINS` (comma-separated origins their scripts may come
+from), `OPENDATAHUB_STORE_API_URL` (the store API that describes a version), `OPENDATAHUB_STORE_WIDGET_HOST`
+(the host page, `<origin>/widget-host`, served by the console image on any host routed to it) and
+`OPENDATAHUB_STORE_URL` (the store's site, for Browse widgets). `OPENDATAHUB_STORE_WIDGET_ISOLATION` is
+`frame` (default) or `dom`, which runs the scripts in the console's page and is refused in production.
+The console's policy then frames the host page and reads the store API; only `dom` adds the store's
+origins to its `script-src`. The renderer also writes the include of `/widget-host/`: a 404 while off,
+and while on the page with its own policy (`sandbox allow-scripts`, scripts from itself and the store
+origins, `connect-src` and `img-src` from the store and `OPENDATAHUB_CONNECT_URLS`/`IMG_URLS`, framed by
+the console only). Test runs it on (`deploy/chart/console/test.yaml`), production off. `OPENDATAHUB_INDEXABLE=true` in the values of
 production lets discovery, the only app that is indexed, say so in its `robots.txt`.
 
 Per-environment values (API URLs, Keycloak URL, realm, client, badge, robots) come from
@@ -340,6 +353,31 @@ tools. Its decisions are listed below.
   `OPENDATAHUB_DATABROWSER_URL`; without it the shortcuts are left out. The edit toolbar is the design
   system's `StickyToolbar`: pinned under the app header, never over it. The catalogue's cards are one
   button each (`CardButton`): the whole card is the target.
+- _Adding a widget._ The dashboard is the preview (`composables/use-add-flow.ts`, `AddWidgetRail.vue`).
+  Add widget (the toolbar's primary button, the Add widget tile at the end of the grid, or an Add here
+  slot in a free area of at least 2 × 2 cells, `placement.ts`, where the widget is fitted) opens a rail beside the grid, a sheet on
+  narrow screens, that lists the curated widgets only. Choosing one puts it into the draft at once, at
+  the slot or below everything, outlined and marked New, and scrolls it into view; the rail then edits
+  it in place: Small, Medium and Large (`sizes.ts`), width and height, arrows that nudge it, and its
+  options, all shown live. Add to dashboard keeps it as one undo step (an Undo is offered while it is
+  the last change); Cancel, All widgets or Escape take it out with every step made on it. While the
+  rail is open the grid keeps the breakpoint it had, so opening it never flips the layout. Save in the
+  toolbar keeps a pending widget and saves.
+- _Store widgets._ Components of the webcomponent store are risky and off by default
+  (`docs/adr/0001-console-store-widgets.md`). With `OPENDATAHUB_STORE_WIDGETS=on` the toolbar and the
+  rail offer Browse widgets (the store, in a new tab), and the store's Add to console link,
+  `/add?v=1&source=store&id=<uuid>&version=<tag>&options=<base64url JSON of strings>`, opens a
+  confirmation (`StoreConfirm.vue`) with the script, its hash and the risks before the add flow
+  opens prefilled. The console reads the version from the store API,
+  `GET /webcomponent/{uuid}/descriptor/{versionTag}` (`uuid`, `versionTag`, `title`, `authors`,
+  `distSizeTotalKb`, `tagName`, `scripts[]` with `url`, `integrity` and `parameter`, `options[]` as in
+  `wcs-manifest.json`), refuses a script without a hash or outside the allowed origins, and stores the
+  confirmed hashes with the widget (`type: store`, `store: { id, version, tag, integrity, title }`); a
+  version whose files changed is not run. Each runs in an iframe with `sandbox="allow-scripts"` of the
+  host page `/widget-host/` (`src/widget-host/`, its own policy, see below), which takes the element's
+  attributes and reports its size and links by `postMessage`. Store widgets carry a Risky label, and
+  customisation mode has Highlight risky. With the switch off there is no Browse widgets, `/add` shows
+  why it is refused, and a saved store widget keeps its place but is shown disabled and not loaded.
 - _Delivery._ The image serves the files under `/widgets/` with a one-year `immutable` cache, on the
   console's own origin, so `script-src 'self'` holds. The loader adds
   `<script type="module" src integrity crossorigin="anonymous" referrerpolicy="no-referrer">` once per

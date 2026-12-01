@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import {
+  addRail,
   laidOut,
   links,
   placed,
@@ -121,28 +122,24 @@ test.describe('the dashboard on a phone', () => {
     await noSideScroll(page)
   })
 
-  test('adds a widget from a sheet and configures it in another', async ({
+  test('adds a widget from a sheet over the lower half, with the dashboard above it', async ({
     page,
   }) => {
     await open(page)
     await page.getByRole('button', { name: 'Customise dashboard' }).click()
-    await page.getByRole('button', { name: 'Add widget' }).click()
-    const sheet = page.getByRole('dialog', { name: 'Add a widget' })
+    await page.getByRole('button', { name: 'Add widget' }).first().click()
+    const sheet = addRail(page)
     await expect(sheet).toBeVisible()
     await noSideScroll(page)
     await shot(page, 'catalogue-375', false)
-    await sheet.getByRole('button', { name: 'Preview and add Link' }).click()
-    await shot(page, 'preview-375', false)
-    await sheet.getByRole('button', { name: 'Add to dashboard' }).click()
-    const configure = page.getByRole('dialog', {
-      name: 'Configure Link',
-    })
-    await expect(configure).toBeVisible()
-    await configure.getByLabel('Title').fill('Tables')
-    await configure.getByLabel('Button label').fill('Open the tables')
+    await sheet
+      .getByRole('button', { name: 'Place Link in the dashboard' })
+      .click()
+    await sheet.getByLabel('Title').fill('Tables')
+    await sheet.getByLabel('Button label').fill('Open the tables')
     await noSideScroll(page)
-    await shot(page, 'configure-375', false)
-    await configure.getByRole('button', { name: 'Apply' }).click()
+    await shot(page, 'draft-375', false)
+    await sheet.getByRole('button', { name: 'Add to dashboard' }).click()
     await expect(page.getByRole('toolbar')).toContainText(
       'You have unsaved changes.',
     )

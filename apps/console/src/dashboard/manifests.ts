@@ -9,6 +9,7 @@ import type {
   LayoutContext,
   Holder,
   Size,
+  StoreManifest,
   WebcomponentManifest,
   WidgetCategory,
   WidgetManifest,
@@ -140,11 +141,28 @@ export function webcomponentManifests(
   }))
 }
 
+/** Every widget of the webcomponent store that is not curated; see `StoreManifest`. */
+export const storeWidgetManifest: StoreManifest = {
+  source: 'store',
+  id: 'store',
+  title: 'Widget from the webcomponent store',
+  description:
+    'A component of the webcomponent store, run in a sandboxed frame.',
+  category: 'shortcuts',
+  hidden: true,
+  defaultSize: { w: 6, h: 4 },
+  minSize: { w: 2, h: 2 },
+  maxSize: { w: 12, h: 12 },
+  narrow: { xs: { w: 2 } },
+  options: noOptions,
+}
+
 export const manifests: WidgetManifest[] = [
   ...webcomponentManifests(
     (catalogue as unknown as { widgets: CatalogueEntry[] }).widgets,
   ),
   ...consoleManifests,
+  storeWidgetManifest,
 ]
 
 /** Where the environment keeps each widget of the webcomponent store. */

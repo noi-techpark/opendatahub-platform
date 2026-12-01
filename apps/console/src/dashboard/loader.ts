@@ -62,3 +62,47 @@ export function loadWidget(manifest: WebcomponentManifest): Promise<void> {
   loading.set(manifest.tag, promise)
   return promise
 }
+
+/**
+ * Runs the scripts of a store version in this page, in order, each against its hash: only with
+ * `OPENDATAHUB_STORE_WIDGET_ISOLATION=dom`, which production refuses (docs/adr/0001).
+ */
+export function loadStoreScripts(
+  tag: string,
+  scripts: { url: string; integrity: string; module: boolean }[],
+): Promise<void> {
+  if (customElements.get(tag)) return Promise.resolve()
+  const pending = loading.get(tag)
+  if (pending) return pending
+  const promise = scripts
+    .reduce(
+      (previous, entry) =>
+        previous.then(
+          () =>
+            new Promise<void>((resolve, reject) => {
+              const script = document.createElement('script')
+              if (entry.module) script.type = 'module'
+              script.src = entry.url
+              script.integrity = entry.integrity
+              script.crossOrigin = 'anonymous'
+              script.referrerPolicy = 'no-referrer'
+              script.addEventListener('load', () => resolve())
+              script.addEventListener('error', () => {
+                script.remove()
+                reject(new WidgetLoadError(tag))
+              })
+              document.head.append(script)
+            }),
+        ),
+      Promise.resolve(),
+    )
+    .then(() => {
+      if (!customElements.get(tag)) throw new WidgetLoadError(tag, false)
+    })
+    .catch((error: unknown) => {
+      loading.delete(tag)
+      throw error
+    })
+  loading.set(tag, promise)
+  return promise
+}

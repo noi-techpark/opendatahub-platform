@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { scan } from './axe.ts'
 import {
   laidOut,
+  placeWidget,
   placed,
   stubBaseMap,
   stubTimeseriesApi,
@@ -57,18 +58,8 @@ test.describe('laying out the dashboard', () => {
     await expect(page.getByText('Dashboard saved.')).toBeVisible()
   }
 
-  /** Adds a widget from the catalogue and returns the options drawer that opens after it. */
-  async function add(page: Page, title: string) {
-    await page.getByRole('button', { name: 'Add widget' }).first().click()
-    const drawer = page.getByRole('dialog', { name: 'Add a widget' })
-    await drawer
-      .getByRole('button', { name: `Preview and add ${title}` })
-      .click()
-    await drawer.getByRole('button', { name: 'Add to dashboard' }).click()
-    const configure = page.getByRole('dialog', { name: `Configure ${title}` })
-    await expect(configure).toBeVisible()
-    return configure
-  }
+  /** Places a widget from the rail and returns the rail, which now holds its options. */
+  const add = (page: Page, title: string) => placeWidget(page, title)
 
   test('selects a widget by clicking anywhere on its card, not only on a small button', async ({
     page,
@@ -85,7 +76,7 @@ test.describe('laying out the dashboard', () => {
       const box = (await card.boundingBox())!
       // The bottom right corner of the card: nothing there but the card.
       await card.click({ position: { x: box.width - 6, y: box.height - 6 } })
-      await expect(drawer.getByRole('group', { name: 'Preview' })).toBeVisible()
+      await expect(drawer.getByTestId('draft-position')).toBeVisible()
       await expect(drawer.getByRole('heading', { name: title })).toBeVisible()
       await drawer.getByRole('button', { name: 'All widgets' }).click()
     }
@@ -96,11 +87,11 @@ test.describe('laying out the dashboard', () => {
     await page.getByRole('button', { name: 'Add widget' }).first().click()
     const drawer = page.getByRole('dialog', { name: 'Add a widget' })
     const first = drawer
-      .getByRole('button', { name: /^Preview and add / })
+      .getByRole('button', { name: /^Place .+ in the dashboard$/ })
       .first()
     await first.focus()
     await page.keyboard.press('Enter')
-    await expect(drawer.getByRole('group', { name: 'Preview' })).toBeVisible()
+    await expect(drawer.getByTestId('draft-position')).toBeVisible()
   })
 
   test('lays out a dashboard with a section title, a text and a link, as text and with limits', async ({
@@ -117,14 +108,14 @@ test.describe('laying out the dashboard', () => {
     await heading
       .getByLabel('Description')
       .fill('Free places, updated every few minutes.')
-    await heading.getByRole('button', { name: 'Apply' }).click()
+    await heading.getByRole('button', { name: 'Add to dashboard' }).click()
 
     const text = await add(page, 'Text')
     await expect(text.getByLabel('Text')).toHaveAttribute('maxlength', '600')
     await text
       .getByLabel('Text')
       .fill('<b>Not bold</b> <img src=x onerror=alert(1)>')
-    await text.getByRole('button', { name: 'Apply' }).click()
+    await text.getByRole('button', { name: 'Add to dashboard' }).click()
 
     const link = await add(page, 'Link')
     await expect(link.getByLabel('Button label')).toHaveAttribute(
@@ -145,7 +136,7 @@ test.describe('laying out the dashboard', () => {
       .fill(
         'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
       )
-    await link.getByRole('button', { name: 'Apply' }).click()
+    await link.getByRole('button', { name: 'Add to dashboard' }).click()
     await shot(page, 'layout-edit-1280')
 
     await save(page)
@@ -234,7 +225,7 @@ test.describe('laying out the dashboard', () => {
   }) => {
     await openEmpty(page)
     const heading = await add(page, 'Section title')
-    await heading.getByRole('button', { name: 'Apply' }).click()
+    await heading.getByRole('button', { name: 'Add to dashboard' }).click()
     const handle = page.getByRole('button', {
       name: /^Move or resize Section title: New section/,
     })

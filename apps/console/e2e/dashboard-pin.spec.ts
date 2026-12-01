@@ -402,7 +402,7 @@ test.describe('pinning from another tool', () => {
     ).toBeVisible()
     await expect(
       drawer(page)
-        .getByRole('button', { name: /Preview and add/ })
+        .getByRole('button', { name: /^Place .+ in the dashboard$/ })
         .first(),
     ).toBeVisible()
     await expect(toolbar(page)).toBeVisible()

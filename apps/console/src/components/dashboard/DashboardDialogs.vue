@@ -9,20 +9,17 @@ import type { PinPreset } from '../../composables/use-pin-preset.ts'
 import { manifestById } from '../../dashboard/manifests.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
 import PinPresetStep from './PinPreset.vue'
-import WidgetCatalogue from './WidgetCatalogue.vue'
 import WidgetConfigure from './WidgetConfigure.vue'
 
 const props = defineProps<{
   dash: Dashboard
-  /** The pin link being answered in the catalogue's drawer. */
+  /** The pin link being answered in its drawer. */
   pin: PinPreset
-  full: boolean
   configuring?: PlacedWidget
   leaving: boolean
 }>()
 
 const emit = defineEmits<{
-  add: [id: string]
   addPin: []
   browsePin: []
   cancelPin: []
@@ -63,12 +60,6 @@ const configureTitle = computed(() => {
       @add="emit('addPin')"
       @browse="emit('browsePin')"
       @cancel="emit('cancelPin')"
-    />
-    <WidgetCatalogue
-      v-else
-      :full="full"
-      @add="(id) => emit('add', id)"
-      @close="catalogueOpen = false"
     />
   </Drawer>
 

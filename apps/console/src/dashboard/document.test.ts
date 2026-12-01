@@ -276,3 +276,47 @@ describe('document size', () => {
     )
   })
 })
+
+describe('a widget of the webcomponent store', () => {
+  const ref = {
+    id: 'cb25f9ff-de41-4d26-8b90-cf233c3a3b11',
+    version: 'c577cd12',
+    tag: 'carsharing-widget',
+    integrity: [`sha384-${'Z'.repeat(64)}`],
+    title: 'Carsharing',
+  }
+  const stored = (store: unknown, options: unknown = { language: 'de' }) => ({
+    schema: 1,
+    custom: [],
+    widgets: [{ ...widget('s1'), type: 'store', store, options }],
+  })
+  const parsed = (raw: unknown) => {
+    const result = parseDocument(raw)
+    if (!result.ok) throw new Error('unreadable')
+    return result.doc.widgets[0]!
+  }
+
+  it('keeps the version and the hashes the person confirmed, and flat options', () => {
+    const read = parsed(
+      stored(ref, { language: 'de', nested: { a: 1 }, 'on x': 'y' }),
+    )
+    expect(read.store).toEqual(ref)
+    expect(read.options).toEqual({ language: 'de' })
+  })
+
+  it('drops a reference that is not believable, so the widget is not loaded', () => {
+    expect(
+      parsed(stored({ ...ref, integrity: 'sha384-x' })).store,
+    ).toBeUndefined()
+    expect(parsed(stored({ ...ref, tag: 'script' })).store).toBeUndefined()
+    expect(parsed(stored({ ...ref, version: '../x' })).store).toBeUndefined()
+  })
+
+  it('takes no store reference on a curated widget', () => {
+    const result = parseDocument(
+      { schema: 1, custom: [], widgets: [{ ...widget('w'), store: ref }] },
+      lookup,
+    )
+    expect(result.ok && result.doc.widgets[0]!.store).toBeUndefined()
+  })
+})

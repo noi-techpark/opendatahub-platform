@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ExternalLink } from '@lucide/vue'
 import {
   Button,
   CardButton,
@@ -10,38 +11,35 @@ import {
 } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { mailtoHref } from '@opendatahub/ui-shell'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref } from 'vue'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
-import { useStarterOptions } from '../../composables/use-starter-options.ts'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
 import { useAppContext } from '../../context.ts'
-import { hasOptions, offeredTo } from '../../dashboard/manifests.ts'
+import { offeredTo } from '../../dashboard/manifests.ts'
 import { categories } from '../../dashboard/types.ts'
 import type { WidgetManifest } from '../../dashboard/types.ts'
 import { linkClass } from '../../ui/classes.ts'
-import WidgetHost from './WidgetHost.vue'
 
 defineProps<{
   /** The dashboard is at the widget limit. */
   full: boolean
+  /** The webcomponent store's site, while store widgets are on. */
+  browseUrl?: string
 }>()
 
 const emit = defineEmits<{
-  add: [id: string]
-  close: []
+  choose: [manifest: WidgetManifest]
 }>()
 
 const { t } = useMessages()
 const { config } = useAppContext()
 const text = useManifestText()
-const starterOptions = useStarterOptions()
 const environment = useWidgetEnvironment()
 
 const query = ref('')
 const category = ref<string | undefined>('all')
-// Shallow, so the manifest's schema stays a plain object that structuredClone accepts.
-const chosen = shallowRef<WidgetManifest>()
 
+// Curated widgets only: the store's components are never listed here (docs/adr/0001).
 const available = computed(() =>
   offeredTo(environment.holder.value).sort(
     (a, b) => categories.indexOf(a.category) - categories.indexOf(b.category),
@@ -65,9 +63,6 @@ const matches = computed(() => {
 })
 const size = (manifest: WidgetManifest) =>
   `${manifest.defaultSize.w} × ${manifest.defaultSize.h}`
-/** A heading is one row high; a map needs the full preview. */
-const previewHeight = (manifest: WidgetManifest) =>
-  `${Math.min(256, Math.max(96, manifest.defaultSize.h * 88))}px`
 const roleTag = (manifest: WidgetManifest) =>
   t('dashboard.catalogue.roleTag', { role: manifest.requiredRole ?? '' })
 const requestHref = computed(() =>
@@ -81,60 +76,8 @@ function clear() {
 </script>
 
 <template>
-  <div v-if="chosen" class="flex flex-col gap-4 p-5">
-    <button
-      type="button"
-      class="min-h-touch text-body self-start font-bold underline underline-offset-2"
-      @click="chosen = undefined"
-    >
-      {{ t('dashboard.catalogue.back') }}
-    </button>
-    <div>
-      <div class="flex flex-wrap items-center gap-2">
-        <h3 class="text-heading">{{ text.title(chosen) }}</h3>
-        <Tag tone="muted">{{ text.category(chosen.category) }}</Tag>
-        <Tag v-if="chosen.requiredRole" tone="dark">{{ roleTag(chosen) }}</Tag>
-      </div>
-      <p class="text-body text-ink-muted mt-2">
-        {{ text.description(chosen) }}
-      </p>
-    </div>
-    <div
-      class="rounded-control border-line overflow-hidden border"
-      :style="{ height: previewHeight(chosen) }"
-      :aria-label="t('dashboard.catalogue.preview')"
-      role="group"
-    >
-      <WidgetHost
-        :widget="{ type: chosen.id, options: starterOptions(chosen) }"
-      />
-    </div>
-    <dl class="text-body grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-      <dt class="text-ink-muted">{{ t('dashboard.catalogue.size') }}</dt>
-      <dd>{{ t('dashboard.catalogue.sizeValue', { size: size(chosen) }) }}</dd>
-      <dt class="text-ink-muted">{{ t('dashboard.catalogue.options') }}</dt>
-      <dd>
-        {{
-          hasOptions(chosen)
-            ? t('dashboard.catalogue.optionsAfter')
-            : t('dashboard.catalogue.optionsNone')
-        }}
-      </dd>
-    </dl>
-    <p v-if="full" class="text-body-sm text-danger" role="alert">
-      {{ t('dashboard.catalogue.full') }}
-    </p>
-    <div class="flex flex-wrap gap-3">
-      <Button :disabled="full" @click="emit('add', chosen.id)">{{
-        t('dashboard.catalogue.add')
-      }}</Button>
-      <Button variant="ghost" @click="emit('close')">{{
-        t('dashboard.catalogue.cancel')
-      }}</Button>
-    </div>
-  </div>
-
-  <div v-else class="flex flex-col gap-4 p-5">
+  <div class="flex flex-col gap-4">
+    <p class="text-body text-ink-muted">{{ t('dashboard.rail.intro') }}</p>
     <SearchBar
       v-model:query="query"
       :placeholder="t('dashboard.catalogue.search')"
@@ -152,18 +95,21 @@ function clear() {
         })),
       ]"
     />
+    <p v-if="full" class="text-body-sm text-danger" role="alert">
+      {{ t('dashboard.catalogue.full') }}
+    </p>
     <ul v-if="matches.length" class="flex flex-col gap-3">
       <li v-for="manifest in matches" :key="manifest.id">
         <CardButton
           :title="text.title(manifest)"
           :description="text.description(manifest)"
-          :label="
-            t('dashboard.catalogue.previewOf', { title: text.title(manifest) })
-          "
-          :cue="t('dashboard.catalogue.previewAdd')"
-          @select="chosen = manifest"
+          :label="t('dashboard.rail.placeOf', { title: text.title(manifest) })"
+          :cue="t('dashboard.rail.place')"
+          :disabled="full"
+          @select="emit('choose', manifest)"
         >
           <template #meta>
+            <Tag tone="success">{{ t('dashboard.rail.curated') }}</Tag>
             <Tag tone="muted">{{ text.category(manifest.category) }}</Tag>
             <Tag v-if="manifest.requiredRole" tone="dark">{{
               roleTag(manifest)
@@ -183,6 +129,18 @@ function clear() {
         }}</Button>
       </template>
     </EmptyState>
+    <p v-if="browseUrl" class="text-body-sm text-ink-muted">
+      {{ t('dashboard.rail.browseNote') }}
+      <a
+        :href="browseUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        :class="[linkClass, 'inline-flex items-center gap-1 underline']"
+        :aria-label="t('dashboard.toolbar.browseLabel')"
+        >{{ t('dashboard.toolbar.browse') }}
+        <ExternalLink class="size-3.5" aria-hidden="true"
+      /></a>
+    </p>
     <p class="text-body-sm text-ink-muted">
       {{ t('dashboard.catalogue.roleNote') }}
       <SmartLink :href="requestHref" :class="[linkClass, 'underline']">{{

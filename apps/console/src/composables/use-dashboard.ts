@@ -22,13 +22,17 @@ import {
 } from '../dashboard/layout.ts'
 import type { CellMap } from '../dashboard/layout.ts'
 import { hintsOf, manifestById, sizeFor } from '../dashboard/manifests.ts'
+import { placeNew } from '../dashboard/placement.ts'
 import { MAX_WIDGETS, breakpoints } from '../dashboard/types.ts'
 import type {
   Breakpoint,
+  Cell,
   DashboardDoc,
   LayoutContext,
   PlacedWidget,
   Pinned,
+  Size,
+  StoreRef,
 } from '../dashboard/types.ts'
 
 export const NAMESPACE = 'console.dashboard'
@@ -47,6 +51,16 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 let counter = 0
 const newId = () =>
   `w-${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 5)}`
+
+/** What a new widget carries besides its type and options, and where on the wide grid it goes. */
+export interface AddExtras {
+  pinned?: Pinned
+  store?: StoreRef
+  /** The top left corner on the wide grid; without it the widget goes below everything. */
+  at?: Pick<Cell, 'x' | 'y'>
+  /** The size on the wide grid, in place of the one the widget starts with. */
+  size?: Size
+}
 
 export interface DashboardDeps {
   iam: Pick<IamClient, 'getData' | 'putData'>
@@ -154,7 +168,11 @@ export function useDashboard({
     if (previous) draft.value = previous
   }
 
-  function add(type: string, options: Options, pinned?: Pinned): string | null {
+  function add(
+    type: string,
+    options: Options,
+    { pinned, store, at, size: given }: AddExtras = {},
+  ): string | null {
     const manifest = manifestById(type)
     if (
       !manifest ||
@@ -164,20 +182,52 @@ export function useDashboard({
       return null
     }
     const id = newId()
+    const size = given ?? sizeFor(manifest, context())
     mutate((current) => {
-      const next = [
-        ...current.widgets,
-        {
-          id,
-          type,
-          options: clone(options),
-          layout: appendLayout(current.widgets, sizeFor(manifest, context())),
-          ...(pinned ? { pinned } : {}),
-        },
-      ]
+      const lg = placeNew(
+        cellsOf(current.widgets, 'lg'),
+        id,
+        size,
+        breakpoints.lg.cols,
+        at,
+      )
+      const layout = appendLayout(current.widgets, size)
+      const next = withCells(
+        [
+          ...current.widgets,
+          {
+            id,
+            type,
+            options: clone(options),
+            layout: { ...layout, lg: lg[id]! },
+            ...(pinned ? { pinned } : {}),
+            ...(store ? { store: clone(store) } : {}),
+          },
+        ],
+        'lg',
+        lg,
+      )
       current.widgets = refreshDerived(next, current.custom, hints(next))
     })
     return id
+  }
+
+  /** The point to come back to: the length of the undo history now. */
+  function mark(): number {
+    return history.value.length
+  }
+
+  /** Puts the draft back as it was at `point`, and forgets every step since. */
+  function rollback(point: number) {
+    const snapshot = history.value[point]
+    if (!snapshot) return
+    draft.value = snapshot
+    history.value = history.value.slice(0, point)
+  }
+
+  /** Makes every step since `point` one step, so a single Undo takes it all back. */
+  function squash(point: number) {
+    history.value = history.value.slice(0, point + 1)
   }
 
   function remove(id: string) {
@@ -342,7 +392,7 @@ export function useDashboard({
   ): Promise<boolean> {
     for (let attempt = 0; attempt < 2; attempt++) {
       startEdit()
-      if (!add(type, options, pinned)) return false
+      if (!add(type, options, { pinned })) return false
       if (await save()) return true
       if (failure.value !== 'conflict') return false
       await load()
@@ -370,6 +420,9 @@ export function useDashboard({
     startEdit,
     cancel,
     add,
+    mark,
+    rollback,
+    squash,
     remove,
     setOptions,
     commitCells,

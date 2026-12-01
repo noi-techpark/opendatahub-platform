@@ -4,6 +4,7 @@ import {
   IconButton,
   ReorderList,
   SegmentedControl,
+  Tag,
   WidgetFrame,
 } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -14,8 +15,10 @@ import { useManifestText } from '../../composables/use-manifest-text.ts'
 import { breakpointFor, cellsOf, readingOrder } from '../../dashboard/layout.ts'
 import type { CellMap } from '../../dashboard/layout.ts'
 import { hasOptions, manifestById } from '../../dashboard/manifests.ts'
+import { isStoreWidget } from '../../dashboard/store-ref.ts'
 import { breakpoints, gridMargin, rowHeight } from '../../dashboard/types.ts'
-import type { Breakpoint, PlacedWidget } from '../../dashboard/types.ts'
+import type { Breakpoint, Cell, PlacedWidget } from '../../dashboard/types.ts'
+import GridSlots from './GridSlots.vue'
 import WidgetHost from './WidgetHost.vue'
 
 interface Item {
@@ -29,6 +32,17 @@ interface Item {
 const props = defineProps<{
   widgets: PlacedWidget[]
   editing: boolean
+  /** The widget being added: outlined and marked New. */
+  pendingId?: string
+  /**
+   * Keeps the breakpoint while a panel beside the grid narrows it: the person edits the layout
+   * they opened, and the columns shrink instead.
+   */
+  holdBreakpoint?: boolean
+  /** Offers "Add here" in the free areas of the grid. */
+  offerSlots?: boolean
+  /** Outlines the widgets of the webcomponent store and dims the rest. */
+  highlightRisky?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -42,6 +56,8 @@ const emit = defineEmits<{
   remove: [id: string]
   /** The breakpoint of the container changed, so the page can say which layout is being edited. */
   breakpoint: [breakpoint: Breakpoint]
+  /** "Add here" in a free area of the grid. */
+  addHere: [area: Cell]
 }>()
 
 const { t } = useMessages()
@@ -51,23 +67,32 @@ const wrapper = ref<HTMLElement>()
 const breakpoint = ref<Breakpoint>('lg')
 // The grid is drawn once its container has been measured, so a phone never sees the wide layout first.
 const measured = ref(false)
+const width = ref(0)
 let observer: ResizeObserver | undefined
+
+function follow() {
+  if (props.holdBreakpoint) return
+  const next = breakpointFor(width.value)
+  if (next !== breakpoint.value) {
+    breakpoint.value = next
+    emit('breakpoint', next)
+  }
+}
 
 onMounted(() => {
   if (!wrapper.value) return
-  breakpoint.value = breakpointFor(wrapper.value.clientWidth)
+  width.value = wrapper.value.clientWidth
+  breakpoint.value = breakpointFor(width.value)
   measured.value = true
   emit('breakpoint', breakpoint.value)
   observer = new ResizeObserver((entries) => {
-    const next = breakpointFor(entries[0]?.contentRect.width ?? 0)
-    if (next !== breakpoint.value) {
-      breakpoint.value = next
-      emit('breakpoint', next)
-    }
+    width.value = entries[0]?.contentRect.width ?? 0
+    follow()
   })
   observer.observe(wrapper.value)
 })
 onBeforeUnmount(() => observer?.disconnect())
+watch(() => props.holdBreakpoint, follow)
 
 const cols = computed(() => breakpoints[breakpoint.value].cols)
 const cells = computed(() => cellsOf(props.widgets, breakpoint.value))
@@ -110,15 +135,26 @@ const manifestOf = (id: string) => manifestById(byId.value.get(id)?.type ?? '')
 const titleOf = (id: string) => {
   const manifest = manifestOf(id)
   const widget = byId.value.get(id)
-  return manifest && widget
-    ? text.label(manifest, widget)
-    : t('dashboard.frame.unavailable')
+  if (!manifest || !widget) return t('dashboard.frame.unavailable')
+  return widget.store?.title || text.label(manifest, widget)
 }
 const configurable = (id: string) => {
   const manifest = manifestOf(id)
   return !manifest || hasOptions(manifest)
 }
 const stacked = computed(() => breakpoint.value === 'xs')
+const risky = (id: string) => {
+  const widget = byId.value.get(id)
+  return !!widget && isStoreWidget(widget)
+}
+const emphasis = (id: string) => [
+  'relative h-full',
+  id === props.pendingId ? 'rounded-control ring-accent/40 ring-4' : '',
+  props.highlightRisky && risky(id)
+    ? 'rounded-control ring-warning ring-4'
+    : '',
+  props.highlightRisky && !risky(id) ? 'opacity-40' : '',
+]
 const pointerEditing = computed(() => props.editing && !stacked.value)
 
 function announcement(id: string): string {
@@ -144,6 +180,39 @@ function commit() {
   )
   if (moved) emit('commit', breakpoint.value, next)
 }
+
+const MAX_FRAMES = 60
+
+/**
+ * Scrolls a widget to the middle of the view once the grid has put it at its cell: a new item is
+ * drawn at the corner first and moved a few frames later, and a scroll before that aims there.
+ */
+function reveal(id: string) {
+  let frames = 0
+  const step = () => {
+    const element = wrapper.value?.querySelector(
+      `[data-widget-id="${CSS.escape(id)}"]`,
+    )
+    const cell = cells.value[id]
+    const top =
+      element && wrapper.value
+        ? element.getBoundingClientRect().top -
+          wrapper.value.getBoundingClientRect().top
+        : undefined
+    const placed =
+      cell && top !== undefined
+        ? Math.abs(top - (gridMargin + cell.y * (rowHeight + gridMargin))) < 2
+        : false
+    if (element && (placed || ++frames >= MAX_FRAMES)) {
+      element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      return
+    }
+    if (frames < MAX_FRAMES) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+defineExpose({ reveal })
 
 const listItems = computed(() =>
   readingOrder(cells.value).map((id) => ({
@@ -220,7 +289,7 @@ const listItems = computed(() =>
     </div>
 
     <GridLayout
-      v-else-if="measured"
+      v-if="measured && !(editing && stacked)"
       :class="{ arranging: pointerEditing }"
       :layout="layout"
       :col-num="cols"
@@ -249,28 +318,47 @@ const listItems = computed(() =>
         @moved="commit"
         @resized="commit"
       >
-        <WidgetFrame
-          :title="titleOf(item.i)"
-          :variant="manifestOf(item.i)?.frame ?? 'card'"
-          :editing="editing"
-          :configurable="configurable(item.i)"
-          :handle-label="t('dashboard.frame.handle', { title: '{title}' })"
-          :configure-label="
-            t('dashboard.frame.configure', { title: '{title}' })
-          "
-          :remove-label="t('dashboard.frame.remove', { title: '{title}' })"
-          :picked-up-text="t('dashboard.frame.pickedUp')"
-          :dropped-text="t('dashboard.frame.dropped')"
-          :announcement="announcement(item.i)"
-          @move="(dx, dy) => emit('move', breakpoint, item.i, dx, dy)"
-          @resize="(dw, dh) => emit('resize', breakpoint, item.i, dw, dh)"
-          @configure="emit('configure', item.i)"
-          @remove="emit('remove', item.i)"
+        <div
+          :class="emphasis(item.i)"
+          :data-widget-id="item.i"
+          :data-risky="risky(item.i) || undefined"
         >
-          <WidgetHost :widget="byId.get(item.i)!" :link-id="item.i" />
-        </WidgetFrame>
+          <Tag
+            v-if="item.i === pendingId"
+            tone="dark"
+            class="absolute -top-2.5 left-3 z-10"
+            >{{ t('dashboard.grid.new') }}</Tag
+          >
+          <WidgetFrame
+            :title="titleOf(item.i)"
+            :variant="manifestOf(item.i)?.frame ?? 'card'"
+            :editing="editing"
+            :configurable="configurable(item.i)"
+            :handle-label="t('dashboard.frame.handle', { title: '{title}' })"
+            :configure-label="
+              t('dashboard.frame.configure', { title: '{title}' })
+            "
+            :remove-label="t('dashboard.frame.remove', { title: '{title}' })"
+            :picked-up-text="t('dashboard.frame.pickedUp')"
+            :dropped-text="t('dashboard.frame.dropped')"
+            :announcement="announcement(item.i)"
+            @move="(dx, dy) => emit('move', breakpoint, item.i, dx, dy)"
+            @resize="(dw, dh) => emit('resize', breakpoint, item.i, dw, dh)"
+            @configure="emit('configure', item.i)"
+            @remove="emit('remove', item.i)"
+          >
+            <WidgetHost :widget="byId.get(item.i)!" :link-id="item.i" />
+          </WidgetFrame>
+        </div>
       </GridItem>
     </GridLayout>
+    <GridSlots
+      v-if="measured && offerSlots && editing && !stacked"
+      :cells="cells"
+      :cols="cols"
+      :width="width"
+      @add-here="(area) => emit('addHere', area)"
+    />
   </div>
 </template>
 

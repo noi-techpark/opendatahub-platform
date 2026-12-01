@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
+  placeWidget,
   stubBaseMap,
   stubMapStyle,
   stubTimeseriesApi,
@@ -25,8 +26,6 @@ interface Entry {
   place?: (page: Page) => Locator
   /** The stored widget type. */
   type: string
-  /** Whether the person is asked for options after adding. */
-  configures: boolean
   /** What a working widget shows, from the page's point of view. */
   renders: (page: Page, frame: Locator) => Promise<void>
 }
@@ -37,7 +36,6 @@ const entries: Entry[] = [
   {
     title: 'Section title',
     type: 'console.section-title',
-    configures: true,
     place: (page) =>
       main(page).getByRole('heading', { level: 2, name: 'New section' }),
     renders: async (_page, heading) => {
@@ -47,7 +45,6 @@ const entries: Entry[] = [
   {
     title: 'Text',
     type: 'console.text',
-    configures: true,
     place: (page) =>
       main(page).getByText('A short note for this part of the dashboard.'),
     renders: async (_page, text) => {
@@ -57,7 +54,6 @@ const entries: Entry[] = [
   {
     title: 'Link',
     type: 'console.link',
-    configures: true,
     renders: async (page, frame) => {
       // The link starts at the website of the environment the console runs in, whatever it is.
       const website = await page.evaluate(
@@ -76,7 +72,6 @@ const entries: Entry[] = [
   {
     title: 'My tools',
     type: 'console.tools',
-    configures: false,
     renders: async (_page, frame) => {
       await expect(
         frame.getByRole('link', { name: /^Open/ }).first(),
@@ -86,7 +81,6 @@ const entries: Entry[] = [
   {
     title: 'Tokens',
     type: 'console.tokens',
-    configures: false,
     renders: async (_page, frame) => {
       await expect(frame.getByRole('link').first()).toBeVisible()
     },
@@ -94,7 +88,6 @@ const entries: Entry[] = [
   {
     title: 'Map with dataset rail',
     type: 'odh-map-view',
-    configures: true,
     renders: async (page, frame) => {
       const map = frame.locator('odh-map-view')
       await expect(map.locator('.maplibregl-canvas')).toBeVisible()
@@ -107,7 +100,6 @@ const entries: Entry[] = [
   {
     title: 'Time series chart',
     type: 'odh-timeseries-chart',
-    configures: true,
     renders: async (_page, frame) => {
       await expect(
         frame.locator('odh-timeseries-chart svg path').first(),
@@ -146,22 +138,9 @@ test.describe('every catalogue widget can be added and shows its content', () =>
       ).toBeVisible()
       await putDashboard(page, await bearer)
       await page.reload()
-      await page.getByRole('button', { name: 'Add widget' }).click()
-
-      const drawer = page.getByRole('dialog', { name: 'Add a widget' })
-      await drawer
-        .getByRole('button', { name: `Preview and add ${entry.title}` })
-        .click()
-      await expect(drawer.getByRole('group', { name: 'Preview' })).toBeVisible()
-      await drawer.getByRole('button', { name: 'Add to dashboard' }).click()
-      if (entry.configures) {
-        const configure = page.getByRole('dialog', {
-          name: `Configure ${entry.title}`,
-        })
-        await expect(configure).toBeVisible()
-        await configure.getByRole('button', { name: 'Apply' }).click()
-        await expect(configure).toBeHidden()
-      }
+      await page.getByRole('button', { name: 'Customise dashboard' }).click()
+      const rail = await placeWidget(page, entry.title)
+      await rail.getByRole('button', { name: 'Add to dashboard' }).click()
       const toolbar = page.getByRole('toolbar')
       await toolbar.getByRole('button', { name: 'Save' }).click()
       await expect(page.getByText('Dashboard saved.')).toBeVisible()

@@ -1,0 +1,300 @@
+import { encodePayload } from '@opendatahub/pin'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { config, fakeIam, mountPage } from '../../test/support.ts'
+import type { PluginOptions } from '../../test/support.ts'
+import {
+  carsharingHash,
+  carsharingId,
+  descriptor,
+  storeWidgets,
+} from '../../test/store.ts'
+import { serialize } from '../dashboard/document.ts'
+import type { PlacedWidget } from '../dashboard/types.ts'
+import OverviewView from './OverviewView.vue'
+
+vi.mock('../dashboard/loader.ts', () => ({
+  loadWidget: () => new Promise<void>(() => undefined),
+  loadStoreScripts: () => new Promise<void>(() => undefined),
+}))
+
+const cell = (x: number, y: number, w: number, h: number) => ({ x, y, w, h })
+const placed = (
+  id: string,
+  type: string,
+  at: ReturnType<typeof cell>,
+  extra: Partial<PlacedWidget> = {},
+): PlacedWidget => ({
+  id,
+  type,
+  options: {},
+  layout: { lg: at, md: cell(0, at.y, 6, at.h), xs: cell(0, at.y, 2, at.h) },
+  ...extra,
+})
+const storeRef = {
+  id: carsharingId,
+  version: 'c577cd12',
+  tag: 'carsharing-widget',
+  integrity: [carsharingHash],
+  title: 'Carsharing',
+}
+const stored = (widgets: PlacedWidget[]) => ({
+  data: JSON.parse(JSON.stringify(serialize(widgets, []))),
+  version: '"3"',
+})
+const two = [
+  placed('tok', 'console.tokens', cell(0, 0, 8, 4)),
+  placed('txt', 'console.text', cell(8, 0, 4, 2)),
+]
+
+let fetcher: ReturnType<typeof vi.fn>
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    },
+  )
+  // The grid measures its container; give it the width of a desktop.
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200)
+  fetcher = vi.fn(async (url: string) =>
+    String(url).includes('/descriptor/')
+      ? Response.json(descriptor())
+      : Response.json({ items: [], data: [] }),
+  )
+  vi.stubGlobal('fetch', fetcher)
+  Element.prototype.scrollIntoView = vi.fn()
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+
+async function view(
+  options: Partial<PluginOptions> & { widgets?: PlacedWidget[] },
+) {
+  const iam = fakeIam({
+    getData: vi.fn(async () => stored(options.widgets ?? two)),
+  })
+  const wrapper = await mountPage(OverviewView, {
+    signedIn: true,
+    iam,
+    ...options,
+  })
+  await flushPromises()
+  await flushPromises()
+  return { wrapper, iam }
+}
+
+const button = (name: string) =>
+  [...document.querySelectorAll('button')].find(
+    (b) =>
+      b.textContent?.trim() === name || b.getAttribute('aria-label') === name,
+  ) as HTMLButtonElement | undefined
+
+async function click(name: string) {
+  const target = button(name)
+  if (!target) throw new Error(`no button ${name}`)
+  target.click()
+  await flushPromises()
+}
+
+const rail = () => document.querySelector('[data-testid="add-widget-rail"]')
+const widgetIds = () =>
+  [...document.querySelectorAll('[data-widget-id]')].map((el) =>
+    el.getAttribute('data-widget-id'),
+  )
+
+describe('adding a curated widget in place', () => {
+  it('opens the rail from the toolbar, lists curated widgets only and offers no store', async () => {
+    await view({})
+    await click('Customise dashboard')
+    await click('Add widget')
+    expect(rail()!.getAttribute('aria-modal')).toBe('false')
+    expect(rail()!.textContent).toContain('Curated')
+    expect(rail()!.textContent).not.toContain('Browse widgets')
+    expect(button('Place Text in the dashboard')).toBeDefined()
+  })
+
+  it('puts the chosen widget into the grid as New, scrolls to it, and removes it on Cancel', async () => {
+    await view({})
+    await click('Customise dashboard')
+    await click('Add widget')
+    await click('Place Tokens in the dashboard')
+    expect(widgetIds()).toHaveLength(3)
+    expect(document.body.textContent).toContain('New')
+    await vi.waitFor(
+      () => expect(Element.prototype.scrollIntoView).toHaveBeenCalled(),
+      { timeout: 3000 },
+    )
+    expect(rail()!.textContent).toContain('In your dashboard')
+    ;[...rail()!.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Cancel')!
+      .click()
+    await flushPromises()
+    expect(widgetIds()).toEqual(['tok', 'txt'])
+    expect(rail()).not.toBeNull()
+  })
+
+  it('keeps it on Add to dashboard, offers Undo, and saves it with the toolbar', async () => {
+    const { iam } = await view({})
+    await click('Customise dashboard')
+    await click('Add widget')
+    await click('Place Tokens in the dashboard')
+    await click('Large')
+    await click('Add to dashboard')
+    expect(document.body.textContent).toContain(
+      'Tokens added. Save the dashboard to keep it.',
+    )
+    await click('Save')
+    const sent = (iam.putData as ReturnType<typeof vi.fn>).mock
+      .calls[0]![1] as {
+      widgets: PlacedWidget[]
+    }
+    expect(sent.widgets.map((w) => w.type)).toEqual([
+      'console.tokens',
+      'console.text',
+      'console.tokens',
+    ])
+  })
+
+  it('offers Add here in a free area and the Add widget tile at the end', async () => {
+    await view({})
+    await click('Customise dashboard')
+    expect(
+      document.querySelector('[data-testid="add-widget-tile"]'),
+    ).not.toBeNull()
+    await click('Add a widget here: column 9, row 3, 4 × 2 free')
+    await click('Place Tokens in the dashboard')
+    expect(rail()!.textContent).toContain('Row 3, column 9')
+  })
+})
+
+describe('store widgets switched on', () => {
+  const on = { ...config, storeWidgets }
+  const link = `/add?${new URLSearchParams({
+    v: '1',
+    source: 'store',
+    id: carsharingId,
+    version: 'c577cd12',
+    options: encodePayload({ language: 'de', showAvailability: 'true' }),
+  })}`
+
+  it('offers Browse widgets in the toolbar and the rail, in a new tab', async () => {
+    await view({ config: on })
+    await click('Customise dashboard')
+    const browse = [...document.querySelectorAll('a')].filter(
+      (a) => a.getAttribute('href') === storeWidgets.storeUrl,
+    )
+    expect(browse.length).toBeGreaterThan(0)
+    expect(browse.every((a) => a.getAttribute('target') === '_blank')).toBe(
+      true,
+    )
+    await click('Add widget')
+    expect(rail()!.textContent).toContain('Browse widgets')
+  })
+
+  it('asks for confirmation with the script, the hash and the risks before anything is added', async () => {
+    const { iam } = await view({ config: on, location: link })
+    const dialog = document.querySelector('[data-testid="store-confirm"]')!
+    expect(dialog.textContent).toContain(
+      `https://cdn.webcomponents.opendatahub.testingmachine.eu/dist/${carsharingId}/c577cd12/carsharing.min.js`,
+    )
+    expect(dialog.textContent).toContain(carsharingHash)
+    expect(dialog.textContent).toContain('Risky')
+    expect(dialog.textContent).toContain('language = de')
+    expect(button('Continue to add flow')!.disabled).toBe(true)
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringContaining(
+        `/webcomponent/${carsharingId}/descriptor/c577cd12`,
+      ),
+      expect.anything(),
+    )
+    expect(iam.putData).not.toHaveBeenCalled()
+  })
+
+  it('opens the add flow prefilled after the person trusts the version', async () => {
+    await view({ config: on, location: link })
+    ;(
+      document.querySelector(
+        '[role="dialog"] input[type="checkbox"]',
+      ) as HTMLInputElement
+    ).click()
+    await flushPromises()
+    await click('Continue to add flow')
+    expect(document.querySelector('[data-testid="store-confirm"]')).toBeNull()
+    expect(rail()!.textContent).toContain(
+      'Prefilled from the webcomponent store',
+    )
+    expect(rail()!.textContent).toContain('Carsharing')
+    expect(document.querySelector('[data-risky]')).not.toBeNull()
+    expect(
+      document.querySelector('iframe[sandbox="allow-scripts"]'),
+    ).not.toBeNull()
+  })
+
+  it('outlines the risky widgets and dims the rest on Highlight risky', async () => {
+    await view({
+      config: on,
+      widgets: [
+        ...two,
+        placed('s', 'store', cell(0, 4, 6, 4), { store: storeRef }),
+      ],
+    })
+    await click('Customise dashboard')
+    const toggle = [...document.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Highlight risky'),
+    )!
+    expect(toggle.textContent).toContain('1')
+    toggle.click()
+    await flushPromises()
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    expect(document.querySelector('[data-widget-id="s"]')!.className).toContain(
+      'ring-warning',
+    )
+    expect(
+      document.querySelector('[data-widget-id="tok"]')!.className,
+    ).toContain('opacity-40')
+  })
+})
+
+describe('store widgets switched off', () => {
+  it('refuses the link with an explanation and reads nothing from the store', async () => {
+    const { iam } = await view({
+      location: `/add?v=1&source=store&id=${carsharingId}&version=c577cd12`,
+    })
+    const refused = document.querySelector('[data-testid="store-refused"]')!
+    expect(refused.textContent).toContain(
+      'This console does not accept store widgets',
+    )
+    expect(refused.textContent).toContain('OPENDATAHUB_STORE_WIDGETS=off')
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.stringContaining('/descriptor/'),
+      expect.anything(),
+    )
+    expect(iam.putData).not.toHaveBeenCalled()
+  })
+
+  it('offers no Browse widgets', async () => {
+    await view({})
+    await click('Customise dashboard')
+    await click('Add widget')
+    expect(document.body.textContent).not.toContain('Browse widgets')
+  })
+
+  it('keeps a saved store widget in place, disabled, and does not load it', async () => {
+    await view({
+      widgets: [
+        ...two,
+        placed('s', 'store', cell(0, 4, 6, 4), { store: storeRef }),
+      ],
+    })
+    expect(
+      document.querySelector('[data-testid="store-widget-off"]'),
+    ).not.toBeNull()
+    expect(document.querySelector('iframe')).toBeNull()
+  })
+})

@@ -85,6 +85,7 @@ describe('the catalogue', () => {
       'console.tools',
       'odh-map-view',
       'odh-timeseries-chart',
+      'store',
     ])
   })
 

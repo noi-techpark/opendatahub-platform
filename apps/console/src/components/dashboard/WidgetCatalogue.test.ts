@@ -39,9 +39,9 @@ beforeEach(() => {
   )
 })
 
-async function catalogue(roles: boolean, full = false) {
+async function catalogue(roles: boolean, full = false, browseUrl?: string) {
   const wrapper = mount(WidgetCatalogue, {
-    props: { full },
+    props: { full, browseUrl },
     global: {
       plugins: appPlugins({
         signedIn: true,
@@ -92,17 +92,11 @@ describe('WidgetCatalogue', () => {
     for (const card of cards) {
       const buttons = card.findAll('button')
       expect(buttons).toHaveLength(1)
-      expect(buttons[0]!.attributes('aria-label')).toMatch(/^Preview and add /)
+      expect(buttons[0]!.attributes('aria-label')).toMatch(
+        /^Place .+ in the dashboard$/,
+      )
       expect(buttons[0]!.element.closest('h3')).not.toBeNull()
     }
-  })
-
-  it('opens the preview from any layout widget, with a placeholder the person edits', async () => {
-    const wrapper = await catalogue(false)
-    await wrapper
-      .get('button[aria-label="Preview and add Section title"]')
-      .trigger('click')
-    expect(wrapper.text()).toContain('12 × 1 cells; resize it later')
   })
 
   it('does not offer a widget behind a role to a person without it, and does not name it', async () => {
@@ -132,37 +126,40 @@ describe('WidgetCatalogue', () => {
     expect(wrapper.text()).toContain('No widget matches “nothing like it”.')
   })
 
-  it('previews a widget with its example options and adds it', async () => {
+  it('chooses a widget at once: the dashboard is its preview', async () => {
     const wrapper = await catalogue(false)
-    const preview = wrapper
-      .findAll('button')
-      .find(
-        (button) =>
-          button.attributes('aria-label') ===
-          'Preview and add Time series chart',
-      )!
-    await preview.trigger('click')
-    expect(wrapper.text()).toContain('6 × 5 cells; resize it later')
     await wrapper
-      .findAll('button')
-      .find((button) => button.text() === 'Add to dashboard')!
+      .get('button[aria-label="Place Time series chart in the dashboard"]')
       .trigger('click')
-    expect(wrapper.emitted('add')).toEqual([['odh-timeseries-chart']])
+    const chosen = wrapper.emitted('choose') as [{ id: string }][]
+    expect(chosen.map(([manifest]) => manifest.id)).toEqual([
+      'odh-timeseries-chart',
+    ])
+  })
+
+  it('marks every widget it lists as curated', async () => {
+    const wrapper = await catalogue(false)
+    expect(wrapper.findAll('li article')).toHaveLength(
+      wrapper
+        .findAll('li article')
+        .filter((card) => card.text().includes('Curated')).length,
+    )
   })
 
   it('refuses to add when the dashboard is full', async () => {
     const wrapper = await catalogue(false, true)
-    await wrapper
-      .findAll('button')
-      .find(
-        (button) =>
-          button.attributes('aria-label') === 'Preview and add Tokens',
-      )!
-      .trigger('click')
-    const add = wrapper
-      .findAll('button')
-      .find((button) => button.text() === 'Add to dashboard')!
-    expect(add.attributes('disabled')).toBeDefined()
     expect(wrapper.text()).toContain('most widgets it can hold')
+    await wrapper
+      .get('button[aria-label="Place Tokens in the dashboard"]')
+      .trigger('click')
+    expect(wrapper.emitted('choose')).toBeUndefined()
+  })
+
+  it('points to the store in a new tab only while store widgets are on', async () => {
+    expect((await catalogue(false)).text()).not.toContain('Browse widgets')
+    const on = await catalogue(false, false, 'https://store.example')
+    const link = on.get('a[href="https://store.example"]')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toContain('noopener')
   })
 })
