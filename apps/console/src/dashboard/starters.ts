@@ -2,15 +2,6 @@ import type { Options } from '@opendatahub/widgets/core'
 import { normalizeOptions } from '@opendatahub/widgets/core'
 import type { WidgetManifest } from './types.ts'
 
-/** Two real tables of the Databrowser, as the standard dashboard's shortcuts. */
-export const tableExamples: Record<
-  'parking' | 'accommodation',
-  { label: string; dataset: string }
-> = {
-  parking: { label: 'Parking stations', dataset: 'mobility/ParkingStation' },
-  accommodation: { label: 'Accommodation', dataset: 'tourism/Accommodation' },
-}
-
 /** A small working example per widget, from data that exists in the public APIs; the rest are the schema's defaults. */
 const examples: Record<string, Options> = {
   'odh-timeseries-chart': {

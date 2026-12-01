@@ -1,8 +1,7 @@
-import { tableUrl } from '@opendatahub/widgets/core'
 import { flow, refreshDerived, withCells } from './layout.ts'
 import { hintsOf, manifestById, sizeFor } from './manifests.ts'
 import { storedOptions } from './options.ts'
-import { starterOptions, tableExamples } from './starters.ts'
+import { starterOptions } from './starters.ts'
 import type { LayoutContext, PlacedWidget, Size } from './types.ts'
 
 interface Entry {
@@ -17,36 +16,11 @@ interface Entry {
 const tools: Entry = { id: 'w-tools', type: 'console.tools' }
 const tokens: Entry = { id: 'w-tokens', type: 'console.tokens' }
 
-const shortcutIds = {
-  parking: 'w-link-parking',
-  accommodation: 'w-link-accommodation',
-} as const
-
-// The shortcuts fill the row the tokens leave, as tall as the tiles beside them.
-function shortcuts(origin: string | undefined): Entry[] {
-  if (!origin) return []
-  return (['parking', 'accommodation'] as const).map((name) => ({
-    id: shortcutIds[name],
-    type: 'console.link',
-    options: {
-      title: tableExamples[name].label,
-      url: tableUrl(origin, tableExamples[name]) ?? '',
-    },
-    size: { w: 4, h: 3 },
-  }))
-}
-
-/**
- * What the old overview showed, as widgets: the tools and the tokens, then Databrowser shortcuts,
- * which need the environment to say where the Databrowser is.
- */
+/** What the old overview showed, as widgets: the tools and the tokens. */
 export function defaultWidgets({
   tools: toolCount,
-  databrowserOrigin,
 }: LayoutContext): PlacedWidget[] {
-  const entries = [tools, tokens, ...shortcuts(databrowserOrigin)].filter(
-    (entry) => manifestById(entry.type),
-  )
+  const entries = [tools, tokens].filter((entry) => manifestById(entry.type))
   const sizes = Object.fromEntries(
     entries.map((entry) => [
       entry.id,

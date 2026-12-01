@@ -5,7 +5,7 @@ import { breakpoints } from './types.ts'
 const databrowserOrigin = 'https://databrowser.example'
 
 describe('defaultWidgets', () => {
-  it('is the old overview first: tools and tokens, then Databrowser shortcuts', () => {
+  it('is the tools and the tokens, with no Databrowser shortcuts even where the Databrowser is known', () => {
     const widgets = defaultWidgets({
       tools: 3,
       databrowserOrigin,
@@ -13,8 +13,6 @@ describe('defaultWidgets', () => {
     expect(widgets.map((widget) => widget.type)).toEqual([
       'console.tools',
       'console.tokens',
-      'console.link',
-      'console.link',
     ])
   })
 
@@ -33,34 +31,9 @@ describe('defaultWidgets', () => {
     // Three tools are two rows of cards, so the tools are five rows high, and so is the tile beside them.
     expect(at('w-tools')).toMatchObject({ x: 0, y: 0, w: 8, h: 5 })
     expect(at('w-tokens')).toMatchObject({ x: 8, y: 0, w: 4, h: 5 })
-    expect(at('w-link-parking')).toMatchObject({ x: 0, y: 5, w: 4, h: 3 })
-    expect(at('w-link-accommodation')).toMatchObject({ x: 4, y: 5, w: 4, h: 3 })
   })
 
-  it('gives each shortcut one real table to open', () => {
-    const links = defaultWidgets({
-      tools: 3,
-      databrowserOrigin,
-    }).filter((widget) => widget.type === 'console.link')
-    expect(links.map((link) => link.options.url)).toEqual([
-      'https://databrowser.example/dataset/table/mobility/ParkingStation',
-      'https://databrowser.example/dataset/table/tourism/Accommodation',
-    ])
-    expect(links.map((link) => link.options.title)).toEqual([
-      'Parking stations',
-      'Accommodation',
-    ])
-  })
-
-  it('leaves the shortcuts out where the environment does not say where the Databrowser is', () => {
-    const widgets = defaultWidgets({ tools: 3 })
-    expect(widgets.map((widget) => widget.type)).toEqual([
-      'console.tools',
-      'console.tokens',
-    ])
-  })
-
-  it('gives the tools room to stack on a phone and keeps the shortcuts readable', () => {
+  it('gives the tools room to stack on a phone', () => {
     const widgets = defaultWidgets({
       tools: 3,
       databrowserOrigin,
@@ -80,9 +53,6 @@ describe('defaultWidgets', () => {
     expect(few.layout.xs.h).toBeLessThan(tools.layout.xs.h)
     expect(many.layout.xs.h).toBeGreaterThan(tools.layout.xs.h)
     expect(tokens.layout.xs.w).toBe(1)
-    expect(
-      widgets.find((widget) => widget.id === 'w-link-parking')!.layout.xs.w,
-    ).toBe(1)
   })
   it('sizes the tools to the number of tools: one row for one or two, more for more', () => {
     const height = (count: number) =>

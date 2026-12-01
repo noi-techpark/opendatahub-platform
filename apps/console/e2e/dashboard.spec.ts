@@ -59,61 +59,18 @@ test.describe('the customisable dashboard', () => {
     page,
   }) => {
     const bearer = await open(page)
-    for (const name of ['My tools', 'Your access', 'Tokens']) {
+    for (const name of ['My tools', 'Tokens']) {
       await expect(frame(page, name)).toBeVisible()
     }
-    // Each shortcut is one widget with a title and one button.
-    await expect(
-      frame(page, 'Parking stations').getByRole('link', { name: 'Open' }),
-    ).toHaveAttribute(
-      'href',
-      /^http:\/\/databrowser\.localhost:8800\/dataset\/table\/mobility\/ParkingStation/,
-    )
-    await expect(
-      frame(page, 'Accommodation').getByRole('link', { name: 'Open' }),
-    ).toHaveAttribute(
-      'href',
-      /^http:\/\/databrowser\.localhost:8800\/dataset\/table\/tourism\/Accommodation/,
-    )
+    for (const name of ['Your access', 'Parking stations', 'Accommodation']) {
+      await expect(frame(page, name)).toHaveCount(0)
+    }
     await expect(
       page.getByText('This is the standard dashboard.'),
     ).toBeVisible()
     await expect(page.getByText(/usage|notifications|requests/i)).toHaveCount(0)
     expect(await storedDashboard(page, await bearer)).toBeNull()
     await shot(page, 'standard-1280')
-  })
-
-  test('puts access before tokens for a person without roles and after them for one with roles', async ({
-    page,
-    browser,
-  }) => {
-    await open(page)
-    // Reading order: higher first, then further left.
-    const place = async (p: Page, name: string) => {
-      const box = (await frame(p, name).boundingBox())!
-      return Math.round(box.y / 10) * 1000 + box.x
-    }
-    await expect
-      .poll(
-        async () =>
-          (await place(page, 'Your access')) < (await place(page, 'Tokens')),
-      )
-      .toBe(true)
-    const other = await browser.newContext()
-    try {
-      const editor = await other.newPage()
-      await signInAs(editor, 'editor')
-      await expect(frame(editor, 'Tokens')).toBeVisible()
-      await expect
-        .poll(
-          async () =>
-            (await place(editor, 'Tokens')) <
-            (await place(editor, 'Your access')),
-        )
-        .toBe(true)
-    } finally {
-      await other.close()
-    }
   })
 
   test('customises: finds a widget in the catalogue, previews it, configures it and saves', async ({
@@ -129,7 +86,7 @@ test.describe('the customisable dashboard', () => {
 
     await page.getByRole('button', { name: 'Add widget' }).click()
     const drawer = page.getByRole('dialog', { name: 'Add a widget' })
-    await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(8)
+    await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(7)
     await expect(drawer.getByRole('heading', { level: 3 }).first()).toHaveText(
       'Section title',
     )
@@ -402,10 +359,7 @@ test.describe('the customisable dashboard', () => {
     await customise(page)
     for (const name of [
       'My tools',
-      'Your access',
       'Tokens',
-      'Parking stations',
-      'Accommodation',
       'Time series chart',
     ]) {
       await page.getByRole('button', { name: `Remove ${name}` }).click()
@@ -438,7 +392,7 @@ test.describe('the customisable dashboard', () => {
     await other.goto('/')
     await expect(frame(other, 'Tokens')).toBeVisible()
     await customise(other)
-    await other.getByRole('button', { name: 'Remove Your access' }).click()
+    await other.getByRole('button', { name: 'Remove My tools' }).click()
     await save(other)
 
     await toolbar(page).getByRole('button', { name: 'Save' }).click()
@@ -446,7 +400,7 @@ test.describe('the customisable dashboard', () => {
     await expect(notice).toBeVisible()
     await shot(page, 'conflict-1280')
     await page.getByRole('button', { name: 'Reload saved dashboard' }).click()
-    await expect(frame(page, 'Your access')).toHaveCount(0)
+    await expect(frame(page, 'My tools')).toHaveCount(0)
     await expect(frame(page, 'Tokens')).toBeVisible()
 
     await customise(page)
