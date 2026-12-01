@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { Options } from '@opendatahub/widgets/core'
-import AccessWidget from './AccessWidget.vue'
 import LinkWidget from './LinkWidget.vue'
 import SectionTitleWidget from './SectionTitleWidget.vue'
 import TextWidget from './TextWidget.vue'
@@ -18,6 +17,5 @@ defineProps<{ type: string; options: Options }>()
   <TextWidget v-else-if="type === 'console.text'" :options="options" />
   <LinkWidget v-else-if="type === 'console.link'" :options="options" />
   <ToolsWidget v-else-if="type === 'console.tools'" />
-  <AccessWidget v-else-if="type === 'console.access'" />
   <TokensWidget v-else-if="type === 'console.tokens'" />
 </template>

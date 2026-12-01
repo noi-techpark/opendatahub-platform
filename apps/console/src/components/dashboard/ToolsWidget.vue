@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Button } from 'opendatahub-vue-design'
+import { Button, SmartLink } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import ErrorNotice from '../ErrorNotice.vue'
 import { useOverview } from '../../composables/use-overview.ts'
 import { descriptionOf } from '../../format/description.ts'
 import { wordmarkOf } from '../../format/wordmark.ts'
+import { underlinedLinkClass } from '../../ui/classes.ts'
 
 const { t } = useMessages()
 const locale = useLocale()
@@ -62,9 +63,15 @@ function hostOf(url: string): string {
         </div>
       </li>
     </ul>
-    <p v-else-if="overview.toolsReady.value" class="text-body text-ink-muted">
-      {{ t('console.overview.tools.empty') }}
-    </p>
+    <div v-else-if="overview.toolsReady.value" class="text-body">
+      <p class="text-ink-muted">{{ t('console.overview.tools.empty') }}</p>
+      <SmartLink
+        v-if="overview.isNewcomer.value"
+        href="/first-access"
+        :class="[underlinedLinkClass, 'mt-2 inline-block']"
+        >{{ t('console.overview.tools.firstAccess') }}</SmartLink
+      >
+    </div>
     <p v-else class="text-ink-muted" role="status">
       {{ t('common.loading') }}
     </p>

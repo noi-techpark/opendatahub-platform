@@ -85,16 +85,6 @@ export const consoleManifests: ConsoleManifest[] = [
   },
   {
     source: 'console',
-    id: 'console.access',
-    title: 'Your access',
-    description: 'The APIs you hold a role in, and a way to see the roles.',
-    category: 'account',
-    defaultSize: { w: 4, h: 3 },
-    minSize: { w: 3, h: 2 },
-    options: noOptions,
-  },
-  {
-    source: 'console',
     id: 'console.tokens',
     title: 'Tokens',
     description: 'Your API tokens and when they expire.',

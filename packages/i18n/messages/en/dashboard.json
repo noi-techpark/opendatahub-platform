@@ -139,10 +139,6 @@
       "title": "My tools",
       "description": "Links to the tools you may open."
     },
-    "access": {
-      "title": "Your access",
-      "description": "The APIs you hold a role in, and a way to see the roles."
-    },
     "tokens": {
       "title": "Tokens",
       "description": "Your API tokens and when they expire."

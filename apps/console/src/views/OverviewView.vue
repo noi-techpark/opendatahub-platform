@@ -38,7 +38,6 @@ const dash = useDashboard({
   iam,
   defaults: () =>
     defaultWidgets({
-      newcomer: overview.isNewcomer.value,
       tools: overview.tools.value.length,
       databrowserOrigin: environment.toolOrigins.databrowser,
     }),

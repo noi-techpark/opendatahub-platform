@@ -10,7 +10,6 @@ import type {
 /** The message name of each widget; a widget the console has no translation for shows the catalogue's English. */
 const messageId: Record<string, string> = {
   'console.tools': 'tools',
-  'console.access': 'access',
   'console.tokens': 'tokens',
   'odh-map-view': 'map',
   'odh-timeseries-chart': 'chart',

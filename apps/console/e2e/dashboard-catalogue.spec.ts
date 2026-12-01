@@ -84,16 +84,6 @@ const entries: Entry[] = [
     },
   },
   {
-    title: 'Your access',
-    type: 'console.access',
-    configures: false,
-    renders: async (_page, frame) => {
-      await expect(
-        frame.getByRole('link', { name: /View access/ }),
-      ).toBeVisible()
-    },
-  },
-  {
     title: 'Tokens',
     type: 'console.tokens',
     configures: false,

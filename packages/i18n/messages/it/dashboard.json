@@ -139,10 +139,6 @@
       "title": "I miei strumenti",
       "description": "Collegamenti agli strumenti che puoi aprire."
     },
-    "access": {
-      "title": "Il tuo accesso",
-      "description": "Le API in cui hai un ruolo e un modo per vedere i ruoli."
-    },
     "tokens": {
       "title": "Token",
       "description": "I tuoi token API e quando scadono."

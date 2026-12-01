@@ -36,6 +36,13 @@ const old = (over: Record<string, unknown> = {}) => ({
 })
 
 describe('migrateEntries', () => {
+  it('drops a widget the console no longer offers, such as Your access, and keeps the others', () => {
+    const tokens = { id: 'w-tokens', type: 'console.tokens' }
+    expect(
+      migrateEntries([{ id: 'w-access', type: 'console.access' }, tokens]),
+    ).toEqual([tokens])
+  })
+
   it('makes one link widget of each button, the first with the id of the old widget', () => {
     const out = migrateEntries([old()], context) as {
       id: string

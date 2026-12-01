@@ -7,7 +7,7 @@ import { MAX_WIDGETS } from '../dashboard/types.ts'
 import type { PlacedWidget } from '../dashboard/types.ts'
 import { NAMESPACE, useDashboard } from './use-dashboard.ts'
 
-const defaults = () => defaultWidgets({ newcomer: false, tools: 3 })
+const defaults = () => defaultWidgets({ tools: 3 })
 
 const stored = (widgets: PlacedWidget[], version = '"3"'): StoredData => ({
   data: JSON.parse(JSON.stringify(serialize(widgets, []))),

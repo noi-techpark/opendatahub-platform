@@ -139,10 +139,6 @@
       "title": "Meine Werkzeuge",
       "description": "Verknüpfungen zu den Werkzeugen, die Sie öffnen dürfen."
     },
-    "access": {
-      "title": "Ihr Zugriff",
-      "description": "Die APIs, in denen Sie eine Rolle haben, und ein Weg, die Rollen zu sehen."
-    },
     "tokens": {
       "title": "Token",
       "description": "Ihre API-Token und wann sie ablaufen."

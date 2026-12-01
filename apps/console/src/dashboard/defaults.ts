@@ -15,7 +15,6 @@ interface Entry {
 }
 
 const tools: Entry = { id: 'w-tools', type: 'console.tools' }
-const access: Entry = { id: 'w-access', type: 'console.access' }
 const tokens: Entry = { id: 'w-tokens', type: 'console.tokens' }
 
 const shortcutIds = {
@@ -23,7 +22,7 @@ const shortcutIds = {
   accommodation: 'w-link-accommodation',
 } as const
 
-// The shortcuts fill the row the tokens or the access leave, as tall as the tiles beside them.
+// The shortcuts fill the row the tokens leave, as tall as the tiles beside them.
 function shortcuts(origin: string | undefined): Entry[] {
   if (!origin) return []
   return (['parking', 'accommodation'] as const).map((name) => ({
@@ -37,25 +36,17 @@ function shortcuts(origin: string | undefined): Entry[] {
   }))
 }
 
-export interface DefaultContext extends LayoutContext {
-  /** Holds no role anywhere: the person who just arrived. */
-  newcomer: boolean
-}
-
 /**
- * What the old overview showed, as widgets: the tools, the access and the tokens, then Databrowser
- * shortcuts, which need the environment to say where the Databrowser is. A person who holds no role
- * yet sees how to get access before the tokens that need it.
+ * What the old overview showed, as widgets: the tools and the tokens, then Databrowser shortcuts,
+ * which need the environment to say where the Databrowser is.
  */
 export function defaultWidgets({
-  newcomer,
   tools: toolCount,
   databrowserOrigin,
-}: DefaultContext): PlacedWidget[] {
-  const entries = [
-    ...(newcomer ? [tools, access, tokens] : [tools, tokens, access]),
-    ...shortcuts(databrowserOrigin),
-  ].filter((entry) => manifestById(entry.type))
+}: LayoutContext): PlacedWidget[] {
+  const entries = [tools, tokens, ...shortcuts(databrowserOrigin)].filter(
+    (entry) => manifestById(entry.type),
+  )
   const sizes = Object.fromEntries(
     entries.map((entry) => [
       entry.id,

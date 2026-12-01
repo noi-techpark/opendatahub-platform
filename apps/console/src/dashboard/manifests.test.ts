@@ -78,7 +78,6 @@ describe('the catalogue', () => {
 
   it('knows no widget for data that does not exist', () => {
     expect(manifests.map((m) => m.id).sort()).toEqual([
-      'console.access',
       'console.link',
       'console.section-title',
       'console.text',

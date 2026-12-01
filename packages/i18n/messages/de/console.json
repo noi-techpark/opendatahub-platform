@@ -14,17 +14,8 @@
     "tools": {
       "heading": "Meine Werkzeuge",
       "empty": "Für Sie sind noch keine Werkzeuge verfügbar.",
-      "open": "Öffnen"
-    },
-    "access": {
-      "label": "Ihre Zugriffe",
-      "apis": "{count} APIs",
-      "apisOne": "1 API",
-      "none": "Noch keine Rollen",
-      "view": "Zugriffe ansehen",
-      "firstAccess": "Neu hier? Sehen Sie, was Sie tun können.",
-      "roles": "{count} Rollen",
-      "rolesOne": "1 Rolle"
+      "open": "Öffnen",
+      "firstAccess": "Neu hier? Sehen Sie, was Sie tun können."
     },
     "tokens": {
       "title": "Token",

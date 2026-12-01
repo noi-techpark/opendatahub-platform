@@ -59,7 +59,7 @@ async function view(options: PluginOptions) {
   return wrapper
 }
 
-const stored = (widgets = defaultWidgets({ newcomer: false, tools: 3 })) => ({
+const stored = (widgets = defaultWidgets({ tools: 3 })) => ({
   data: JSON.parse(JSON.stringify(serialize(widgets, []))),
   version: '"3"',
 })
@@ -73,9 +73,7 @@ describe('OverviewView as the dashboard', () => {
   it('shows the old overview as the standard dashboard and says so', async () => {
     const wrapper = await view({ signedIn: true, tools: [tool] })
     const frames = wrapper.findAll('section h3').map((h) => h.text())
-    expect(frames).toEqual(
-      expect.arrayContaining(['My tools', 'Your access', 'Tokens']),
-    )
+    expect(frames).toEqual(expect.arrayContaining(['My tools', 'Tokens']))
     expect(wrapper.text()).toContain('This is the standard dashboard.')
     expect(wrapper.text()).toContain('Customise dashboard')
   })
@@ -130,13 +128,6 @@ describe('OverviewView as the dashboard', () => {
     expect(wrapper.find('a[href="/first-access"]').exists()).toBe(false)
   })
 
-  it('summarises the access from the roles IAM reports, linking to the credentials', async () => {
-    const wrapper = await view({ signedIn: true, access: [catalogAccess] })
-    expect(wrapper.text()).toContain('1 API')
-    expect(wrapper.text()).toContain('2 roles')
-    expect(wrapper.find('a[href="/credentials"]').exists()).toBe(true)
-  })
-
   it('lists the real tokens with how long they last, and never invents numbers', async () => {
     const soon = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
     const iam = fakeIam({
@@ -170,7 +161,7 @@ describe('OverviewView as the dashboard', () => {
 
 describe('OverviewView with a saved dashboard', () => {
   it('shows what was saved and not the standard notice', async () => {
-    const widgets = defaultWidgets({ newcomer: false, tools: 3 }).slice(0, 2)
+    const widgets = defaultWidgets({ tools: 3 }).slice(0, 2)
     const wrapper = await view({
       signedIn: true,
       iam: fakeIam({ getData: vi.fn(async () => stored(widgets)) }),
@@ -470,7 +461,7 @@ describe('OverviewView with a pin link', () => {
       iam: fakeIam({
         getData: vi.fn(async () =>
           stored([
-            ...defaultWidgets({ newcomer: false, tools: 3 }),
+            ...defaultWidgets({ tools: 3 }),
             {
               id: 'm',
               type: 'odh-map-view',
@@ -509,7 +500,7 @@ describe('OverviewView with a pin link', () => {
         signedIn: true,
         iam: fakeIam({
           getData: vi.fn(async () =>
-            stored([...defaultWidgets({ newcomer: false, tools: 3 }), map]),
+            stored([...defaultWidgets({ tools: 3 }), map]),
           ),
         }),
       })
@@ -523,7 +514,7 @@ describe('OverviewView with a pin link', () => {
   })
 
   it('does not let a full dashboard take another widget', async () => {
-    const base = defaultWidgets({ newcomer: false, tools: 3 })[0]!
+    const base = defaultWidgets({ tools: 3 })[0]!
     const full = Array.from({ length: MAX_WIDGETS }, (_, i) => ({
       ...base,
       id: `w${i}`,
