@@ -1,0 +1,25 @@
+version = 1
+SPDX-PackageName = "opendatahub-platform"
+SPDX-PackageSupplier = "NOI Techpark <digital@noi.bz.it>"
+SPDX-PackageDownloadLocation = "https://github.com/noi-techpark/opendatahub-platform"
+
+# The code of the apps, packages and deployment. A header in the file itself wins.
+[[annotations]]
+path = ["**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "(c) NOI Techpark <digital@noi.bz.it>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Configuration and data files.
+[[annotations]]
+path = ["**/*.json", "**/*.yaml", "**/*.yml", "**/*.toml", "**/*.properties", "**/.gitignore", "**/.dockerignore", "**/.prettierignore", "**/.npmrc", "**/.env*", "**/*.png", "**/*.ico", "**/*.svg"]
+precedence = "closest"
+SPDX-FileCopyrightText = "(c) NOI Techpark <digital@noi.bz.it>"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Source Sans 3, copied from the design system (@fontsource/source-sans-3).
+[[annotations]]
+path = ["deploy/keycloak-theme/opendatahub/login/resources/design/fonts/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'"
+SPDX-License-Identifier = "OFL-1.1"

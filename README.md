@@ -529,3 +529,7 @@ a fresh export and runs with `make check`.
 
 The Italian and German texts were written without a native speaker (German in the formal "Sie")
 and need a review by one before production.
+
+## Licence
+
+The code is AGPL-3.0-or-later; configuration and data files are CC0-1.0; the Source Sans 3 font of the login theme is OFL-1.1. `REUSE.toml` states which applies to which file, the texts are in `LICENSES/`, and `reuse lint` checks it.
