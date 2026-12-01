@@ -41,8 +41,8 @@ env:
   # dist/odh-map-view.js | openssl base64 -A` gives, e.g. https://cdn.webcomponents.opendatahub.testingmachine.eu/dist/<id>/<version>/odh-map-view.js
   # and `sha384-…`; the Content-Security-Policy then allows that one file as a script, by its whole address, and nothing else of the store. While they are
   # empty the console does not offer the map and a dashboard that holds one says it is unavailable.
-  OPENDATAHUB_MAP_ELEMENT_URL: ''
-  OPENDATAHUB_MAP_ELEMENT_INTEGRITY: ''
+  OPENDATAHUB_MAP_ELEMENT_URL: https://cdn.webcomponents.opendatahub.testingmachine.eu/dist/736baa8c-0dd7-461f-8e2b-58f4f2a7e5e0/b1516d9e/odh-map-view.js
+  OPENDATAHUB_MAP_ELEMENT_INTEGRITY: sha384-lr/dtFXCnDQJCxX5fgLZA2P0+qfRVykMlElAFaUBeQjofKBaZic0pmwxSUjMxqi0
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser-v2.opendatahub.testingmachine.eu
   OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.testingmachine.eu
