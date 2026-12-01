@@ -2,7 +2,8 @@
 # Checks the edge in front of the catalog (http://catalog.localhost:8800). Against the running edge:
 # request bodies reach the API up to its 32 MiB limit, past it the edge answers 413 with the CORS
 # header, and the IAM hook never refuses a body itself; the public routes to geo-api, public-transport-querify
-# and MinIO exist, are read-only and skip the hook; public-transport-querify's ingest is never routed.
+# and MinIO exist, are read-only and skip the hook; public-transport-querify's ingest is never routed; neither
+# the front nor the edge logs a presigned URL's query string.
 # Against a throwaway copy of the edge config and a stub upstream: an encoded path and its query
 # reach public-transport-querify as sent, and every ingest variant is refused. Needs the local stack up and
 # docker; writes nothing (every PUT is anonymous and ends in a 401). The routes to geo-api,
@@ -145,6 +146,17 @@ for path in /public-transport-querify/ingest /public-transport-querify/ingest/ed
   /public-transport-querify/%69ngest/edge-check.x /public-transport-querify//ingest /public-transport-querify/x/../ingest '/public-transport-querify/ingest?x=1'; do
   expect "$path is refused before the service" "$(stub "$path")" '{"error":"not_found","message":"Not routed at the catalog edge."} 404'
 done
+# A presigned URL's signature is in its query string; neither the front nor the edge logs it.
+secret="edge-check-signature-$RANDOM$RANDOM"
+status "$base/catalog-internal/scratch/edge-check.x?X-Amz-Signature=$secret" >/dev/null
+sleep 1
+for service in front edge; do
+  if docker compose -p opendatahub-platform logs --since 1m "$service" 2>&1 | grep -q "$secret"; then
+    fail "the $service access log holds a presigned URL's signature"
+  fi
+done
+echo "ok   no access log holds a query string"
+
 for path in /%70ublic-transport-querify/edge-check.x //public-transport-querify/edge-check.x; do
   expect "$path, not in normal form, is refused" "$(stub "$path")" \
     '{"error":"bad_request","message":"The request is malformed or its path is not in normal form."} 400'
