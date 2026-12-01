@@ -201,7 +201,7 @@ if (url) {
  *   --odh-search-max-width    width of the content column     (54rem)
  *   --odh-search-primary-background / -text / -hover   primary link buttons (the accent colours)
  *   --odh-search-secondary-background / -text / -border / -hover   secondary link buttons
- *                             (#fff / #1f2125 / #e3e4e7 / #f3f3f3)
+ *                             (#fff / #1f2125 / #1f2125 / #f3f3f3)
  */
 :host {
   display: block;
@@ -311,26 +311,31 @@ button:hover {
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.625rem;
-  margin: 1.25rem 0 0;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* The buttons of opendatahub-vue-design, size md: primary and secondary. */
 .links a {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  min-height: 2rem;
-  padding: 0.25rem 15px;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 0.875rem;
   border: 1px solid;
-  border-radius: 9999px;
-  font-size: 14px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1.43;
+  white-space: nowrap;
   text-decoration: none;
 }
 
 .links a.secondary {
-  border-color: var(--odh-search-secondary-border, #e3e4e7);
+  border-color: var(--odh-search-secondary-border, #1f2125);
   background: var(--odh-search-secondary-background, #fff);
   color: var(--odh-search-secondary-text, #1f2125);
 }
@@ -349,7 +354,6 @@ button:hover {
     var(--odh-search-accent, #50742f)
   );
   color: var(--odh-search-primary-text, var(--odh-search-accent-text, #fff));
-  font-weight: 700;
 }
 
 .links a.primary:hover {

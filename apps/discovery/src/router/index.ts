@@ -60,6 +60,11 @@ export function createAppRouter(history = createWebHistory()) {
           `/distributions/${encodeURIComponent(String(to.params.id))}/sample`,
       },
       { path: '/auth/callback', component: CallbackView },
+      // The "Sign up" link of pages outside the apps, such as the website's search element.
+      {
+        path: '/register',
+        component: () => import('../views/RegisterView.vue'),
+      },
       { path: '/:path(.*)*', component: NotFoundPage },
     ],
   })

@@ -78,7 +78,7 @@
       {
         "key": "links",
         "type": "textarea",
-        "label": "Buttons under the box. A JSON array of objects with label and href.",
+        "label": "Buttons under the box. A JSON array of objects with label, href and variant (primary or secondary, the default).",
         "required": false,
         "options": {
           "default": ""

@@ -66,6 +66,8 @@ export interface Harness {
   preferences: unknown[]
   /** Makes `PUT /v1/me/preferences` answer 503 while `saves` is true. */
   failure: { saves: boolean }
+  /** The addresses the session sent the browser to. */
+  navigated: string[]
   signInAs(person: Person): Promise<void>
   mountShell(
     component: Component,
@@ -81,6 +83,7 @@ export function harness(
   const people = new Map<string, Person>()
   const preferences: unknown[] = []
   const failure = { saves: false }
+  const navigated: string[] = []
   const network = vi.fn<typeof fetch>(async (input, init) => {
     const request = input instanceof Request ? input : undefined
     const url = new URL(request?.url ?? String(input))
@@ -117,7 +120,9 @@ export function harness(
     clientId: 'opendatahub-console',
     apiOrigins: [iamUrl],
     fetch: network,
-    navigate: () => {},
+    navigate: (url) => {
+      navigated.push(String(url))
+    },
   })
   const identity = createIdentity({ session, config: { iamUrl } })
   const controller = createLocale({
@@ -132,6 +137,7 @@ export function harness(
     network,
     preferences,
     failure,
+    navigated,
     async signInAs(person) {
       current = person
       people.set(jwt(person), person)

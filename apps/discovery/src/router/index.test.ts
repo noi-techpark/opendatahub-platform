@@ -31,6 +31,10 @@ describe('the discovery router', () => {
     expect(route.query.view).toBe('python')
   })
 
+  it('has the sign-up address of pages outside the apps', async () => {
+    expect((await resolve('/register')).matched[0]?.path).toBe('/register')
+  })
+
   it('sends the old live path to the sample', async () => {
     const route = await resolve('/distributions/a.b/live')
     expect(route.path).toBe('/distributions/a.b/sample')
