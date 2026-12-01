@@ -63,17 +63,18 @@ function hostOf(url: string): string {
         </div>
       </li>
     </ul>
-    <div v-else-if="overview.toolsReady.value" class="text-body">
-      <p class="text-ink-muted">{{ t('console.overview.tools.empty') }}</p>
-      <SmartLink
-        v-if="overview.isNewcomer.value"
-        href="/first-access"
-        :class="[underlinedLinkClass, 'mt-2 inline-block']"
-        >{{ t('console.overview.tools.firstAccess') }}</SmartLink
-      >
-    </div>
+    <p v-else-if="overview.toolsReady.value" class="text-body text-ink-muted">
+      {{ t('console.overview.tools.empty') }}
+    </p>
     <p v-else class="text-ink-muted" role="status">
       {{ t('common.loading') }}
     </p>
+    <!-- A person without a role may still have open tools; the way to more access is for them too. -->
+    <SmartLink
+      v-if="overview.isNewcomer.value"
+      href="/first-access"
+      :class="[underlinedLinkClass, 'text-body mt-3 inline-block']"
+      >{{ t('console.overview.tools.firstAccess') }}</SmartLink
+    >
   </div>
 </template>

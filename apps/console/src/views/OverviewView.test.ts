@@ -123,6 +123,14 @@ describe('OverviewView as the dashboard', () => {
     )
   })
 
+  it('points a newcomer with open tools to the first-access page too', async () => {
+    const wrapper = await view({ signedIn: true, tools: [tool] })
+    expect(wrapper.text()).not.toContain('No tools are available to you yet.')
+    expect(wrapper.get('a[href="/first-access"]').text()).toBe(
+      'New here? See what you can do.',
+    )
+  })
+
   it('does not call a person with a role a newcomer', async () => {
     const wrapper = await view({ signedIn: true, access: [catalogAccess] })
     expect(wrapper.find('a[href="/first-access"]').exists()).toBe(false)
