@@ -37,4 +37,4 @@ env:
   # `preview.tiles` the API returns must point there or the Content-Security-Policy refuses them.
   OPENDATAHUB_MAP_URLS: https://catalog.opendatahub.testingmachine.eu
   # The live samples are read from the browser, from the catalog's Open Data Hub-served feeds.
-  OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com,https://*.opendatahub.testingmachine.eu
+  OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.testingmachine.eu,https://siri.api.dev.testingmachine.eu
