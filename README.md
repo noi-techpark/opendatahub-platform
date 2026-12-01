@@ -154,8 +154,7 @@ image on `main` (`ghcr.io/noi-techpark/opendatahub-<app>:<commit>`, built from
 `<app>-v2.opendatahub.testingmachine.eu`; the secrets `SCW_DEV_ACCESS_KEY_ID` and
 `SCW_DEV_ACCESS_KEY_SECRET`); `prod` promotes the image `main` built for that commit, tags it `latest`
 and never builds. Each app goes through that on its own, so one app's image does not hold another's deploy. A
-new app is one more entry in the matrix and a folder under `deploy/chart/`. The same run keeps the
-built search element (`odh-search.js` and its demo) as the artefact `odh-search`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
+new app is one more entry in the matrix and a folder under `deploy/chart/`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
 
 `OPENDATAHUB_DATABROWSER_URL` and `OPENDATAHUB_ANALYTICS_URL` are optional origins of those tools
 (`databrowserUrl`, `analyticsUrl` of `getConfig()`, https outside local, no path). The console's
@@ -386,7 +385,11 @@ with CSS custom properties set on the element or an ancestor: `--odh-search-back
 `--odh-search-accent-text` (`#fff`), `--odh-search-accent-hover` (`#3d5a23`), `--odh-search-box-background` (`#fff`),
 `--odh-search-box-text` (`#1f2125`), `--odh-search-max-width` (`54rem`, the width of the content column), for the primary buttons `--odh-search-primary-background`, `-text` and `-hover` (the accent colours by default), and for the secondary ones `--odh-search-secondary-background` (`#fff`), `-text` (`#1f2125`), `-border` (`#e3e4e7`) and `-hover` (`#f3f3f3`).
 It sends the visitor to `<discovery-url>/?q=`, the search at the root of discovery; the page may take over by cancelling
-the `odh-search` event (`detail: { url, q }`). The website loads it from the webcomponent store by its URL. A page with a Content-Security-Policy on `style-src` names its nonce in
+the `odh-search` event (`detail: { url, q }`). The website loads it from the webcomponent store by its URL and SHA-384 hash.
+It is a hidden widget of the store (`wcs-manifest.json`, `wcs-logo.png` and its own `REUSE.toml` next to the app;
+`build` fails over a size budget, `scripts/size.mjs`); `.github/workflows/search-element.yml` pushes it to the test
+store from `main`, tagged with the commit, and to the production store from a tag `search-element-v<version>`, as
+`map-element.yml` does for the map. A page with a Content-Security-Policy on `style-src` names its nonce in
 `<meta name="csp-nonce" content="…">` before the module loads, and the element's styles carry it; one with a
 `connect-src` allows the catalog origin of `api-url`. The language follows `lang` when it changes. Its state is the
 registry's `q` (docs/url-state.md of the design system): the element tells the page with `odh-search-state`

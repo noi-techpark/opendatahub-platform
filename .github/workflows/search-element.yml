@@ -1,0 +1,92 @@
+name: Search element
+
+# The search webcomponent, pushed to the webcomponent store as a hidden widget, as map-element.yml does:
+# the test store from main, the production store from a tag `search-element-v<version>`. The website
+# loads the pushed file by the address and SHA-384 hash its build is given.
+on:
+  push:
+    branches: [main]
+    tags: ['search-element-v*']
+    paths:
+      - apps/search-element/**
+      - packages/api/**
+      - packages/catalog-ui/**
+      - packages/config/**
+      - packages/i18n/**
+      - .github/workflows/search-element.yml
+  pull_request:
+    paths:
+      - apps/search-element/**
+      - packages/api/**
+      - packages/catalog-ui/**
+      - packages/config/**
+      - packages/i18n/**
+      - .github/workflows/search-element.yml
+
+env:
+  NODE_VERSION: 22.x
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: REUSE compliance of the element
+        uses: fsfe/reuse-action@v5
+        with:
+          args: --root apps/search-element lint
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @opendatahub/search-element run build
+      - run: pnpm --filter @opendatahub/search-element run test
+      - uses: noi-techpark/github-actions/webcomp-test@v2
+        with:
+          origin-test-directory: apps/search-element/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search-element
+          path: |
+            apps/search-element/dist
+            apps/search-element/wcs-manifest.json
+            apps/search-element/wcs-logo.png
+
+  deploy-test:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    needs: test
+    concurrency: deploy-test-search-element
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: search-element
+          path: apps/search-element
+      - uses: noi-techpark/github-actions/webcomp-push@v2
+        with:
+          working-directory: apps/search-element
+          keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_TEST }}
+          version-tag: ${{ github.sha }}
+
+  deploy-prod:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/search-element-v')
+    needs: test
+    concurrency: deploy-prod-search-element
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: search-element
+          path: apps/search-element
+      - name: Version of the tag
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME#search-element-v}" >> "$GITHUB_OUTPUT"
+      - uses: noi-techpark/github-actions/webcomp-push@v2
+        with:
+          working-directory: apps/search-element
+          keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_PROD }}
+          version-tag: ${{ steps.version.outputs.tag }}
+          production: 'true'

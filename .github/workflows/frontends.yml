@@ -26,14 +26,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run lint lint:root format:check typecheck test gen:check check:theme catalogue:check
       - run: pnpm run test:realm
-      # The element the Hugo site vendors: the build, kept as an artefact of the run.
-      - run: pnpm --filter @opendatahub/search-element build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: odh-search
-          path: |
-            apps/search-element/dist/odh-search.js
-            apps/search-element/dist/demo.html
 
   app:
     needs: check

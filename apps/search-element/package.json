@@ -9,12 +9,13 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --build && vite build",
+    "build": "vue-tsc --build && vite build && node scripts/size.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "vue-tsc --build",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "size:check": "node scripts/size.mjs"
   },
   "dependencies": {
     "@opendatahub/api": "workspace:*",

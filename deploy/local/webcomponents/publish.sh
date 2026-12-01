@@ -8,8 +8,8 @@
 #   search-element  odh-search.js    SEARCH_ELEMENT_*  website
 #
 # A published version never changes, so the version tag carries a hash of the file: the same build
-# is published once and found again, a changed build is a new version. An element without its own
-# wcs-manifest.json and wcs-logo.png is published with the ones in webcomponents/<element>/.
+# is published once and found again, a changed build is a new version. Each element carries its own
+# wcs-manifest.json and wcs-logo.png, the ones its release workflow pushes to the test and prod stores.
 # The store tells widgets apart by the manifest's repositoryUrl, so two elements of this repository
 # need two values (the second carries a #<element> fragment); with one value the second push would
 # rewrite the first widget.
@@ -51,9 +51,7 @@ OUT=$(mktemp)
 trap 'rm -rf "$OUT" "$STAGE"' EXIT
 mkdir "$STAGE/dist"
 cp "$FILE" "$STAGE/dist/"
-for f in wcs-manifest.json wcs-logo.png; do
-  if [ -f "$APP/$f" ]; then cp "$APP/$f" "$STAGE/$f"; else cp "$HERE/$ELEMENT/$f" "$STAGE/$f"; fi
-done
+cp "$APP/wcs-manifest.json" "$APP/wcs-logo.png" "$STAGE/"
 
 # The client secret is a throwaway dev value, the same as in realm-noi-local.json.
 set +e

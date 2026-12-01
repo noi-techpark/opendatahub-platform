@@ -56,9 +56,9 @@ but `curl http://webcomponents.localhost:8800/webcomponent/odh-map-view` describ
 Test and prod set the same two values in `deploy/chart/console/test.yaml` and `prod.yaml`.
 
 `make search-element` (also run by `make up`) does the same for `apps/search-element`, the element
-`<odh-search>` of the website: `publish.sh search-element` pushes it as a hidden widget (its manifest
-and logo are in `webcomponents/search-element/` until the app carries its own; the store tells widgets
-apart by `repositoryUrl`, hence the `#search-element` fragment) and writes `SEARCH_ELEMENT_URL` and
+`<odh-search>` of the website: `publish.sh search-element` pushes it as a hidden widget (with the
+app's own `wcs-manifest.json` and `wcs-logo.png`; the store tells widgets apart by `repositoryUrl`, hence
+the `#search-element` fragment) and writes `SEARCH_ELEMENT_URL` and
 `SEARCH_ELEMENT_INTEGRITY` to `.env`. It then recreates the `website` service.
 
 ## Account changes and mail
