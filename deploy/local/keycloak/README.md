@@ -80,8 +80,8 @@ same clients:
 | Client id | local | test | prod |
 |---|---|---|---|
 | `opendatahub-discovery` | `http://discovery.localhost:8800/` | `https://discovery-v2.opendatahub.testingmachine.eu/` | `https://discovery.opendatahub.com/` |
-| `opendatahub-console` | `http://console.localhost:8800/` | `https://console-v2.opendatahub.testingmachine.eu/` | `https://console.opendatahub.com/` |
-| `opendatahub-backoffice` | `http://backoffice.localhost:8800/` | `https://backoffice-v2.opendatahub.testingmachine.eu/` | `https://backoffice.opendatahub.com/` |
+| `opendatahub-console` | `http://console.localhost:8800/` | `https://console.opendatahub.testingmachine.eu/` | `https://console.opendatahub.com/` |
+| `opendatahub-backoffice` | `http://backoffice.localhost:8800/` | `https://backoffice.opendatahub.testingmachine.eu/` | `https://backoffice.opendatahub.com/` |
 
 In test the discovery client is `opendatahub-discovery-v2`: the test realm already holds an older
 `opendatahub-discovery`. `deploy/chart/discovery/test.yaml` names it.
