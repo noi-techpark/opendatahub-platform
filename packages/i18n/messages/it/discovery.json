@@ -680,7 +680,7 @@
   "searchElement": {
     "label": "Cerca nel catalogo Open Data Hub",
     "title": "Dati reali.\nPronti all'uso.",
-    "description": "{count} dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
+    "description": "{datasets} dataset e {distributions} distribuzioni su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
     "descriptionNoCount": "Dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
     "placeholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
     "submit": "Cerca",

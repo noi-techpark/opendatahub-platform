@@ -6,8 +6,11 @@ const catalog = vi.fn()
 
 beforeEach(() => {
   catalog.mockReset()
-  catalog.mockImplementation(async () =>
-    Response.json({ items: [], total: 37 }),
+  catalog.mockImplementation(async (request: Request) =>
+    Response.json({
+      items: [],
+      total: request.url.includes('/v1/datasets') ? 37 : 412,
+    }),
   )
   vi.stubGlobal('fetch', catalog)
 })
@@ -67,13 +70,13 @@ describe('odh-search', () => {
   })
 
   describe('the hero', () => {
-    it('shows the headline and the count of datasets, above the box', async () => {
+    it('shows the headline and the counts of datasets and distributions, above the box', async () => {
       const { root } = await mount({ 'api-url': 'https://c.example' })
       await vi.waitFor(() => expect(description(root)).toContain('37 datasets'))
       const title = root.querySelector('h1')!
       expect(title.textContent).toBe('Real data.\nReady to use.')
       expect(description(root)).toBe(
-        '37 datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.',
+        '37 datasets and 412 distributions on mobility, tourism, environment and agriculture. Open, standardised, always up to date.',
       )
       expect(
         title.compareDocumentPosition(root.querySelector('form')!) &
@@ -81,19 +84,24 @@ describe('odh-search', () => {
       ).toBeTruthy()
     })
 
-    it('asks the catalog for one dataset and takes the total', async () => {
+    it('asks the catalog for one dataset and one distribution and takes the totals', async () => {
       await mount({ 'api-url': 'https://c.example' })
-      await vi.waitFor(() => expect(catalog).toHaveBeenCalledOnce())
-      const request = catalog.mock.calls[0]![0] as Request
-      expect(request.url).toBe('https://c.example/v1/datasets?pagesize=1')
+      await vi.waitFor(() => expect(catalog).toHaveBeenCalledTimes(2))
+      const urls = catalog.mock.calls.map(
+        ([request]) => (request as Request).url,
+      )
+      expect(urls.sort()).toEqual([
+        'https://c.example/v1/datasets?pagesize=1',
+        'https://c.example/v1/distributions?pagesize=1',
+      ])
     })
 
     it('reads the production catalog when api-url is not set', async () => {
       await mount()
-      await vi.waitFor(() => expect(catalog).toHaveBeenCalledOnce())
-      expect((catalog.mock.calls[0]![0] as Request).url).toBe(
-        'https://catalog.opendatahub.com/v1/datasets?pagesize=1',
-      )
+      await vi.waitFor(() => expect(catalog).toHaveBeenCalledTimes(2))
+      expect(
+        catalog.mock.calls.map(([request]) => (request as Request).url),
+      ).toContain('https://catalog.opendatahub.com/v1/distributions?pagesize=1')
     })
 
     it('states the count without a number when the request fails', async () => {
@@ -120,7 +128,9 @@ describe('odh-search', () => {
       catalog.mockImplementation(async () => Response.json({ total: 12345 }))
       const { root } = await mount({ lang: 'de' })
       await vi.waitFor(() => expect(description(root)).toContain('12.345'))
-      expect(description(root)).toMatch(/^12\.345 Datensätze/)
+      expect(description(root)).toMatch(
+        /^12\.345 Datensätze und 12\.345 Distributionen/,
+      )
     })
 
     it('with hide-hero leaves the box alone and asks for no count', async () => {

@@ -221,6 +221,7 @@ const listItems = computed(() =>
 
     <GridLayout
       v-else-if="measured"
+      :class="{ arranging: pointerEditing }"
       :layout="layout"
       :col-num="cols"
       :row-height="rowHeight"
@@ -279,6 +280,11 @@ const listItems = computed(() =>
   --vgl-placeholder-opacity: 18%;
   --vgl-resizer-size: 18px;
   --vgl-resizer-border-color: rgb(var(--color-ink));
+}
+/* Cards are placed by transform from the corner of the grid: animated, they slide in on every load.
+   They move with a transition only while the person arranges them. */
+.vgl-layout:not(.arranging) > .vgl-item {
+  transition: none;
 }
 .vgl-item--dragging {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);

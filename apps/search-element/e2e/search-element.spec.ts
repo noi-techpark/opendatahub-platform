@@ -11,16 +11,21 @@ async function stubOrigins(page: Page, catalog: 'up' | 'down' = 'up') {
   await page.route('http://console.localhost:8800/**', (route) =>
     route.fulfill({ status: 200, contentType: 'text/html', body: 'console' }),
   )
-  await page.route('http://catalog.localhost:8800/v1/datasets*', (route) =>
-    catalog === 'up'
-      ? route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          headers: { 'access-control-allow-origin': '*' },
-          body: JSON.stringify({ items: [], total: 37 }),
-        })
-      : route.abort(),
-  )
+  for (const [list, total] of [
+    ['datasets', 37],
+    ['distributions', 412],
+  ] as const) {
+    await page.route(`http://catalog.localhost:8800/v1/${list}*`, (route) =>
+      catalog === 'up'
+        ? route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            headers: { 'access-control-allow-origin': '*' },
+            body: JSON.stringify({ items: [], total }),
+          })
+        : route.abort(),
+    )
+  }
 }
 
 test.describe('the odh-search element on its demo page', () => {
@@ -33,7 +38,9 @@ test.describe('the odh-search element on its demo page', () => {
     await expect(
       element.getByRole('heading', { name: 'Real data. Ready to use.' }),
     ).toBeVisible()
-    await expect(element.getByText(/^37 datasets on mobility/)).toBeVisible()
+    await expect(
+      element.getByText(/^37 datasets and 412 distributions on mobility/),
+    ).toBeVisible()
     await expect(element.getByRole('searchbox')).toBeVisible()
     await expect(element.getByRole('button', { name: 'Tourism' })).toHaveCount(
       0,
@@ -120,12 +127,12 @@ test.describe('the odh-search element on its demo page', () => {
     expect(await look('Datasets')).toEqual([
       'rgb(80, 116, 47)',
       'rgb(255, 255, 255)',
-      '9999px',
+      '4px',
     ])
     expect(await look('API docs')).toEqual([
       'rgb(255, 255, 255)',
       'rgb(31, 33, 37)',
-      '9999px',
+      '4px',
     ])
     await element.getByRole('link', { name: 'Console' }).click()
     await expect(page).toHaveURL('http://console.localhost:8800/')
@@ -152,7 +159,7 @@ test.describe('the odh-search element on its demo page', () => {
     await expect(
       element.getByRole('heading', { name: "Dati reali. Pronti all'uso." }),
     ).toBeVisible()
-    await expect(element.getByText(/^37 dataset su mobilità/)).toBeVisible()
+    await expect(element.getByText(/^37 dataset e 412 distribuzioni su mobilità/)).toBeVisible()
   })
 
   test('does not scroll sideways at the width of a phone', async ({ page }) => {

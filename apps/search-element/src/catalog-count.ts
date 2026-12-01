@@ -18,18 +18,31 @@ export function resolveApiUrl(
   }
 }
 
-/** The number of datasets in the catalog, the request the home of discovery made; undefined when it fails. */
-export async function fetchDatasetTotal(
+export type CatalogTotals = { datasets: number; distributions: number }
+
+/**
+ * The numbers of datasets and distributions in the catalog, each read as the total of a one-item
+ * page; undefined when either request fails, so the text never states half a count.
+ */
+export async function fetchCatalogTotals(
   apiUrl: string,
   signal?: AbortSignal,
-): Promise<number | undefined> {
+): Promise<CatalogTotals | undefined> {
   try {
     const client = createCatalogClient({ catalogApiUrl: apiUrl })
-    const { data } = await client.GET('/v1/datasets', {
+    const options = {
       params: { query: { pagesize: 1 } },
       ...(signal ? { signal } : {}),
-    })
-    return typeof data?.total === 'number' ? data.total : undefined
+    }
+    const [datasets, distributions] = await Promise.all([
+      client.GET('/v1/datasets', options),
+      client.GET('/v1/distributions', options),
+    ])
+    const a = datasets.data?.total
+    const b = distributions.data?.total
+    return typeof a === 'number' && typeof b === 'number'
+      ? { datasets: a, distributions: b }
+      : undefined
   } catch {
     return undefined
   }

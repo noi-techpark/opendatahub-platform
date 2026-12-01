@@ -11,7 +11,11 @@ import {
   useId,
   watch,
 } from 'vue'
-import { fetchDatasetTotal, resolveApiUrl } from './dataset-count.ts'
+import {
+  type CatalogTotals,
+  fetchCatalogTotals,
+  resolveApiUrl,
+} from './catalog-count.ts'
 import { resolveLanguage } from './language.ts'
 import { parseLinks } from './links.ts'
 import { resolveDiscoveryUrl, searchUrl } from './search-url.ts'
@@ -71,32 +75,34 @@ const language = computed(() =>
 )
 const text = computed(() => discoveryMessages[language.value].searchElement)
 
-const total = ref<number>()
+const totals = ref<CatalogTotals>()
 const apiUrl = computed(() => resolveApiUrl(props.apiUrl))
 let counting: AbortController | undefined
 watch(
   [apiUrl, () => props.hideHero],
   async ([api, hidden]) => {
     counting?.abort()
-    total.value = undefined
+    totals.value = undefined
     if (!api || hidden) return
     const request = new AbortController()
     counting = request
-    const count = await fetchDatasetTotal(api, request.signal)
-    if (!request.signal.aborted) total.value = count
+    const counted = await fetchCatalogTotals(api, request.signal)
+    if (!request.signal.aborted) totals.value = counted
   },
   { immediate: true },
 )
 onBeforeUnmount(() => counting?.abort())
 
-const description = computed(() =>
-  total.value === undefined
-    ? text.value.descriptionNoCount
-    : text.value.description.replace(
-        '{count}',
-        formatNumber(total.value, language.value),
-      ),
-)
+const description = computed(() => {
+  const counted = totals.value
+  if (!counted) return text.value.descriptionNoCount
+  return text.value.description
+    .replace('{datasets}', formatNumber(counted.datasets, language.value))
+    .replace(
+      '{distributions}',
+      formatNumber(counted.distributions, language.value),
+    )
+})
 
 function submit() {
   const q = query.value.trim()
