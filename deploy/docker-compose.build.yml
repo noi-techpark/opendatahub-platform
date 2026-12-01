@@ -1,0 +1,10 @@
+# The image of one app, built and pushed by frontend-app.yml through
+# noi-techpark/github-actions/docker-build-and-push; APP is the folder under apps/.
+services:
+  app:
+    image: ${DOCKER_IMAGE:?}:${DOCKER_TAG:?}
+    build:
+      context: ..
+      dockerfile: deploy/app.Dockerfile
+      args:
+        APP: ${APP:?}

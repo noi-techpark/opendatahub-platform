@@ -19,9 +19,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAG: ${{ github.sha }}
   APP: ${{ inputs.app }}
-  IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ inputs.app }}
+  DOCKER_IMAGE: ghcr.io/${{ github.repository_owner }}/opendatahub-${{ inputs.app }}
+  DOCKER_TAG: ${{ github.sha }}
 
 jobs:
   # Fast-forward the prod branch to a commit of main whose image was built.
@@ -33,28 +33,49 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+
+      - name: Build and push images
+        if: github.ref == 'refs/heads/main'
+        uses: noi-techpark/github-actions/docker-build-and-push@v2
+        with:
+          working-directory: deploy
+          docker-username: ${{ github.actor }}
+          docker-password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add an "unstable" docker tag
+        if: github.ref == 'refs/heads/main'
+        uses: shrink/actions-docker-registry-tag@v4
+        with:
+          registry: ghcr.io
+          repository: ${{ github.repository_owner }}/opendatahub-${{ env.APP }}
+          target: ${{ env.DOCKER_TAG }}
+          tags: |
+            unstable
+
       - uses: docker/login-action@v3
+        if: github.ref == 'refs/heads/prod'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Require the image that main built
         if: github.ref == 'refs/heads/prod'
         run: |
-          docker manifest inspect "$IMAGE:$TAG" > /dev/null || {
-            echo "No image $IMAGE:$TAG: fast-forward prod to a commit of main whose image was built." >&2
+          docker manifest inspect "$DOCKER_IMAGE:$DOCKER_TAG" > /dev/null || {
+            echo "No image $DOCKER_IMAGE:$DOCKER_TAG: fast-forward prod to a commit of main whose image was built." >&2
             exit 1
           }
-      - uses: docker/setup-buildx-action@v3
-        if: github.ref == 'refs/heads/main'
-      - uses: docker/build-push-action@v6
-        if: github.ref == 'refs/heads/main'
+
+      - name: Add a "latest" docker tag
+        if: github.ref == 'refs/heads/prod'
+        uses: shrink/actions-docker-registry-tag@v4
         with:
-          context: .
-          file: deploy/app.Dockerfile
-          build-args: APP=${{ env.APP }}
-          push: true
-          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          registry: ghcr.io
+          repository: ${{ github.repository_owner }}/opendatahub-${{ env.APP }}
+          target: ${{ env.DOCKER_TAG }}
+          tags: |
+            latest
 
   deploy-test:
     runs-on: ubuntu-24.04
@@ -65,8 +86,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Set the image in test.yaml
         run: |
-          yq -i '.image.repository = strenv(IMAGE)' deploy/chart/${APP}/test.yaml
-          yq -i '.image.tag = strenv(TAG)' deploy/chart/${APP}/test.yaml
+          yq -i '.image.repository = strenv(DOCKER_IMAGE)' deploy/chart/${APP}/test.yaml
+          yq -i '.image.tag = strenv(DOCKER_TAG)' deploy/chart/${APP}/test.yaml
       - name: Deploy on cluster
         uses: noi-techpark/github-actions/helm-deploy-scw@v3
         with:
@@ -86,8 +107,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Set the image in prod.yaml
         run: |
-          yq -i '.image.repository = strenv(IMAGE)' deploy/chart/${APP}/prod.yaml
-          yq -i '.image.tag = strenv(TAG)' deploy/chart/${APP}/prod.yaml
+          yq -i '.image.repository = strenv(DOCKER_IMAGE)' deploy/chart/${APP}/prod.yaml
+          yq -i '.image.tag = strenv(DOCKER_TAG)' deploy/chart/${APP}/prod.yaml
       - name: Deploy on cluster
         uses: noi-techpark/github-actions/helm-deploy@v3
         with:

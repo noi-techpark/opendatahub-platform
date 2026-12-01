@@ -147,11 +147,13 @@ Deployment is a Helm chart, `deploy/chart/opendatahub-frontend`, with one folder
 (`deploy/chart/console/test.yaml`, `prod.yaml`), the layout of the IAM chart; the values hold public
 configuration only; the chart has no defaults for an app, so a values file without the image, the
 host or the environment fails to render. `.github/workflows/frontends.yml` checks the workspace
-once and then calls `frontend-app.yml` for each app of its matrix (console, discovery): the image on
-`main`, then the deploy to test (the Scaleway cluster `dev-scw`, namespace `core`, at
+once and then calls `frontend-app.yml` for each app of its matrix (console, discovery, backoffice): the
+image on `main` (`ghcr.io/noi-techpark/opendatahub-<app>:<commit>`, built from
+`deploy/docker-compose.build.yml` by the organisation's `docker-build-and-push` action and tagged
+`unstable`), then the deploy to test (the Scaleway cluster `dev-scw`, namespace `core`, at
 `<app>-v2.opendatahub.testingmachine.eu`; the secrets `SCW_DEV_ACCESS_KEY_ID` and
-`SCW_DEV_ACCESS_KEY_SECRET`); `prod` promotes the image `main` built for that commit and never
-builds. Each app goes through that on its own, so one app's image does not hold another's deploy. A
+`SCW_DEV_ACCESS_KEY_SECRET`); `prod` promotes the image `main` built for that commit, tags it `latest`
+and never builds. Each app goes through that on its own, so one app's image does not hold another's deploy. A
 new app is one more entry in the matrix and a folder under `deploy/chart/`. The same run keeps the
 built search element (`odh-search.js` and its demo) as the artefact `odh-search`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
 
