@@ -1,6 +1,7 @@
 {
   "titles": {
     "runs": "Läufe",
+    "queues": "Warteschlangen",
     "run": "Flow-Lauf",
     "bindings": "Bindungen",
     "newBinding": "Neue Bindung",

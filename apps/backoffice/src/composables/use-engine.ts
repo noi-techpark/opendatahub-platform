@@ -39,6 +39,7 @@ export const engineKeys = {
   flows: ['engine', 'flows'] as const,
   stepTypes: ['engine', 'step-types'] as const,
   pauses: ['engine', 'pauses'] as const,
+  queues: ['engine', 'queues'] as const,
   flowSummaries: ['engine', 'flows', 'summaries'] as const,
   flow: (name: string) => ['engine', 'flows', 'detail', name] as const,
   flowRevision: (name: string, revision: number | undefined) =>

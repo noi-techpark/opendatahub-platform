@@ -20,6 +20,11 @@ export const pipelinesRoutes: RouteRecordRaw[] = [
     meta: { ...viewer, titleKey: 'backoffice.pipelines.titles.run' },
   },
   {
+    path: 'pipelines/queues',
+    component: () => import('../views/pipelines/QueuesView.vue'),
+    meta: { ...viewer, titleKey: 'backoffice.pipelines.titles.queues' },
+  },
+  {
     path: 'pipelines/bindings',
     component: () => import('../views/pipelines/BindingsView.vue'),
     meta: { ...viewer, titleKey: 'backoffice.pipelines.titles.bindings' },

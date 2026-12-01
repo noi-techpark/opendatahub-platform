@@ -1,6 +1,7 @@
 {
   "titles": {
     "runs": "Runs",
+    "queues": "Queues",
     "run": "Flow run",
     "bindings": "Bindings",
     "newBinding": "New binding",

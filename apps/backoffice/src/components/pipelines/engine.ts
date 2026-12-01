@@ -168,7 +168,12 @@ export function elapsed(
   const from = Date.parse(start)
   const to = end ? Date.parse(end) : now
   if (Number.isNaN(from) || Number.isNaN(to)) return ''
-  const seconds = Math.max(0, Math.round((to - from) / 1000))
+  return clockText((to - from) / 1000)
+}
+
+/** "42 s", "6 min 30 s" or "2 h 05 min": a span of seconds, rounded to the second. */
+export function clockText(span: number) {
+  const seconds = Math.max(0, Math.round(span))
   if (seconds < 60) return `${seconds} s`
   const minutes = Math.floor(seconds / 60)
   if (minutes < 60)

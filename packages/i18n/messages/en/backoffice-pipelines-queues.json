@@ -1,0 +1,86 @@
+{
+  "queues": {
+    "description": "What the engine is working through: the runs of each flow against its cap, the step queues of the worker pools and the database pools.",
+    "refresh": {
+      "live": "Refreshes every 10 s",
+      "paused": "Auto-refresh paused",
+      "pause": "Pause auto-refresh",
+      "resume": "Resume auto-refresh",
+      "now": "Refresh now"
+    },
+    "stale": {
+      "title": "These figures may be out of date",
+      "detail": "The figures are from {time}. The last refresh failed: {error}"
+    },
+    "totals": {
+      "label": "Engine totals",
+      "running": "Running",
+      "runningOf": "{running} of {capacity}",
+      "queued": "Queued",
+      "oldest": "Oldest queued",
+      "nothingQueued": "Nothing queued",
+      "ended": "Ended in the last hour",
+      "failed": "Failed in the last hour",
+      "generated": "Read at"
+    },
+    "flows": {
+      "title": "Run queues",
+      "description": "One row per flow and cap. A flow's running runs count against its cap; queued runs wait until it has room.",
+      "caption": "Run queues of the flows",
+      "filter": "Filter the run queues",
+      "backlogOnly": "Only flows with a backlog ({count})",
+      "empty": "No flow is active, so the engine has no run queue.",
+      "noBacklog": "No flow has a backlog.",
+      "older": "Older revision",
+      "olderHint": "Holds queued runs of revision {revisions}, which has another cap; it empties as they start.",
+      "runningOf": "{running} of {cap}",
+      "noCap": "{running}, no cap",
+      "openRuns": "Queued and running runs",
+      "openRunsAria": "Queued and running runs of {flow}",
+      "columns": {
+        "flow": "Flow",
+        "running": "Running",
+        "queued": "Queued",
+        "oldest": "Oldest queued",
+        "state": "State",
+        "ended15": "Ended 15 min",
+        "ended60": "Ended 1 h",
+        "failed": "Failed 1 h",
+        "wait": "Avg. wait",
+        "duration": "Avg. duration"
+      }
+    },
+    "state": {
+      "idle": "Idle",
+      "running": "Running",
+      "full": "Full",
+      "waiting": "Waiting",
+      "backlog": "Backlog"
+    },
+    "steps": {
+      "title": "Step queues",
+      "description": "Step attempts per worker pool as the engine sees them: published and not yet started, or running.",
+      "caption": "Step queues of the worker pools",
+      "columns": {
+        "pool": "Pool",
+        "queue": "RabbitMQ queue",
+        "queued": "Queued",
+        "running": "Running",
+        "oldest": "Oldest queued"
+      }
+    },
+    "database": {
+      "title": "Database pools",
+      "description": "The pools of the orchestrator replica that answered this read; every replica has pools of its own. Waits add up since the replica started.",
+      "caption": "Database pools of the orchestrator replica",
+      "inUseOf": "{acquired} of {max}",
+      "columns": {
+        "pool": "Pool",
+        "inUse": "In use",
+        "idle": "Idle",
+        "waited": "Waited acquisitions",
+        "wait": "Total wait"
+      }
+    }
+  }
+}

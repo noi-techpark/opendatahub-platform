@@ -1321,6 +1321,10 @@ export const engineHandlers: HttpHandler[] = [
     const denied = guard(request, 'pipeline-viewer')
     return denied ?? HttpResponse.json(mockStepTypes)
   }),
+  http.get('*/orchestrator/queues', ({ request }) => {
+    const denied = guard(request, 'pipeline-viewer')
+    return denied ?? HttpResponse.json(orchestratorExamples.getEngineQueues)
+  }),
   http.get('*/orchestrator/pauses', ({ request }) => {
     const denied = guard(request, 'pipeline-viewer')
     return denied ?? HttpResponse.json(pauses)

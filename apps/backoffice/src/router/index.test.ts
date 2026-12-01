@@ -46,6 +46,7 @@ describe('the backoffice router', () => {
       '/catalog/pipelines/bindings',
       '/catalog/pipelines/distributions',
       '/catalog/pipelines/runs',
+      '/catalog/pipelines/queues',
       '/catalog/pipelines/scripts',
     ])
     expect(wrapper.find('aside nav a[aria-current="page"]').text()).toBe(
@@ -64,6 +65,7 @@ describe('the backoffice router', () => {
       '/catalog/pipelines/bindings',
       '/catalog/pipelines/distributions',
       '/catalog/pipelines/runs',
+      '/catalog/pipelines/queues',
       '/catalog/pipelines/scripts',
     ])
   })

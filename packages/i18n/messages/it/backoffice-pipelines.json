@@ -1,6 +1,7 @@
 {
   "titles": {
     "runs": "Esecuzioni",
+    "queues": "Code",
     "run": "Esecuzione del flusso",
     "bindings": "Associazioni",
     "newBinding": "Nuova associazione",

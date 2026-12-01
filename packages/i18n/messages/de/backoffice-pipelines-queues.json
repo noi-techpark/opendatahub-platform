@@ -1,0 +1,86 @@
+{
+  "queues": {
+    "description": "Woran die Engine arbeitet: die Läufe jedes Flows gegenüber seinem Limit, die Schritt-Warteschlangen der Worker-Pools und die Datenbank-Pools.",
+    "refresh": {
+      "live": "Aktualisiert alle 10 s",
+      "paused": "Automatische Aktualisierung pausiert",
+      "pause": "Automatische Aktualisierung pausieren",
+      "resume": "Automatische Aktualisierung fortsetzen",
+      "now": "Jetzt aktualisieren"
+    },
+    "stale": {
+      "title": "Diese Werte sind möglicherweise veraltet",
+      "detail": "Die Werte sind von {time}. Die letzte Aktualisierung ist fehlgeschlagen: {error}"
+    },
+    "totals": {
+      "label": "Summen der Engine",
+      "running": "Laufend",
+      "runningOf": "{running} von {capacity}",
+      "queued": "Wartend",
+      "oldest": "Am längsten wartend",
+      "nothingQueued": "Nichts wartet",
+      "ended": "Beendet in der letzten Stunde",
+      "failed": "Fehlgeschlagen in der letzten Stunde",
+      "generated": "Gelesen um"
+    },
+    "flows": {
+      "title": "Lauf-Warteschlangen",
+      "description": "Eine Zeile pro Flow und Limit. Die laufenden Läufe eines Flows zählen gegen sein Limit; wartende Läufe warten, bis Platz frei ist.",
+      "caption": "Lauf-Warteschlangen der Flows",
+      "filter": "Lauf-Warteschlangen filtern",
+      "backlogOnly": "Nur Flows mit Rückstau ({count})",
+      "empty": "Kein Flow ist aktiv, daher hat die Engine keine Lauf-Warteschlange.",
+      "noBacklog": "Kein Flow hat einen Rückstau.",
+      "older": "Ältere Revision",
+      "olderHint": "Enthält wartende Läufe der Revision {revisions}, die ein anderes Limit hat; sie leert sich, sobald diese starten.",
+      "runningOf": "{running} von {cap}",
+      "noCap": "{running}, kein Limit",
+      "openRuns": "Wartende und laufende Läufe",
+      "openRunsAria": "Wartende und laufende Läufe von {flow}",
+      "columns": {
+        "flow": "Flow",
+        "running": "Laufend",
+        "queued": "Wartend",
+        "oldest": "Am längsten wartend",
+        "state": "Zustand",
+        "ended15": "Beendet 15 min",
+        "ended60": "Beendet 1 h",
+        "failed": "Fehlgeschlagen 1 h",
+        "wait": "Ø Wartezeit",
+        "duration": "Ø Dauer"
+      }
+    },
+    "state": {
+      "idle": "Leer",
+      "running": "Läuft",
+      "full": "Voll",
+      "waiting": "Wartet",
+      "backlog": "Rückstau"
+    },
+    "steps": {
+      "title": "Schritt-Warteschlangen",
+      "description": "Schrittversuche pro Worker-Pool aus Sicht der Engine: veröffentlicht und noch nicht gestartet oder laufend.",
+      "caption": "Schritt-Warteschlangen der Worker-Pools",
+      "columns": {
+        "pool": "Pool",
+        "queue": "RabbitMQ-Warteschlange",
+        "queued": "Wartend",
+        "running": "Laufend",
+        "oldest": "Am längsten wartend"
+      }
+    },
+    "database": {
+      "title": "Datenbank-Pools",
+      "description": "Die Pools der Orchestrator-Replik, die diese Abfrage beantwortet hat; jede Replik hat eigene Pools. Wartezeiten summieren sich seit dem Start der Replik.",
+      "caption": "Datenbank-Pools der Orchestrator-Replik",
+      "inUseOf": "{acquired} von {max}",
+      "columns": {
+        "pool": "Pool",
+        "inUse": "Belegt",
+        "idle": "Frei",
+        "waited": "Wartende Anforderungen",
+        "wait": "Wartezeit gesamt"
+      }
+    }
+  }
+}

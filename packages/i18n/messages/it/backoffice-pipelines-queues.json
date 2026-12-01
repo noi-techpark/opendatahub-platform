@@ -1,0 +1,86 @@
+{
+  "queues": {
+    "description": "Il lavoro in corso del motore: le esecuzioni di ogni flusso rispetto al suo limite, le code dei passi dei pool di worker e i pool del database.",
+    "refresh": {
+      "live": "Si aggiorna ogni 10 s",
+      "paused": "Aggiornamento automatico in pausa",
+      "pause": "Metti in pausa l'aggiornamento",
+      "resume": "Riprendi l'aggiornamento",
+      "now": "Aggiorna ora"
+    },
+    "stale": {
+      "title": "Questi valori potrebbero non essere aggiornati",
+      "detail": "I valori sono delle {time}. L'ultimo aggiornamento non è riuscito: {error}"
+    },
+    "totals": {
+      "label": "Totali del motore",
+      "running": "In esecuzione",
+      "runningOf": "{running} su {capacity}",
+      "queued": "In coda",
+      "oldest": "In coda da più tempo",
+      "nothingQueued": "Nessuna in coda",
+      "ended": "Terminate nell'ultima ora",
+      "failed": "Fallite nell'ultima ora",
+      "generated": "Letto alle"
+    },
+    "flows": {
+      "title": "Code delle esecuzioni",
+      "description": "Una riga per flusso e limite. Le esecuzioni in corso di un flusso contano sul suo limite; quelle in coda aspettano che ci sia posto.",
+      "caption": "Code delle esecuzioni dei flussi",
+      "filter": "Filtra le code delle esecuzioni",
+      "backlogOnly": "Solo flussi con arretrato ({count})",
+      "empty": "Nessun flusso è attivo, quindi il motore non ha code di esecuzioni.",
+      "noBacklog": "Nessun flusso ha un arretrato.",
+      "older": "Revisione precedente",
+      "olderHint": "Contiene esecuzioni in coda della revisione {revisions}, che ha un altro limite; si svuota man mano che partono.",
+      "runningOf": "{running} su {cap}",
+      "noCap": "{running}, senza limite",
+      "openRuns": "Esecuzioni in coda e in corso",
+      "openRunsAria": "Esecuzioni in coda e in corso di {flow}",
+      "columns": {
+        "flow": "Flusso",
+        "running": "In esecuzione",
+        "queued": "In coda",
+        "oldest": "In coda da più tempo",
+        "state": "Stato",
+        "ended15": "Terminate 15 min",
+        "ended60": "Terminate 1 h",
+        "failed": "Fallite 1 h",
+        "wait": "Attesa media",
+        "duration": "Durata media"
+      }
+    },
+    "state": {
+      "idle": "Inattiva",
+      "running": "In corso",
+      "full": "Piena",
+      "waiting": "In attesa",
+      "backlog": "Arretrato"
+    },
+    "steps": {
+      "title": "Code dei passi",
+      "description": "I tentativi dei passi per pool di worker come li vede il motore: pubblicati e non ancora avviati, oppure in esecuzione.",
+      "caption": "Code dei passi dei pool di worker",
+      "columns": {
+        "pool": "Pool",
+        "queue": "Coda RabbitMQ",
+        "queued": "In coda",
+        "running": "In esecuzione",
+        "oldest": "In coda da più tempo"
+      }
+    },
+    "database": {
+      "title": "Pool del database",
+      "description": "I pool della replica dell'orchestrator che ha risposto a questa lettura; ogni replica ha i propri pool. Le attese si sommano dall'avvio della replica.",
+      "caption": "Pool del database della replica dell'orchestrator",
+      "inUseOf": "{acquired} su {max}",
+      "columns": {
+        "pool": "Pool",
+        "inUse": "In uso",
+        "idle": "Libere",
+        "waited": "Acquisizioni in attesa",
+        "wait": "Attesa totale"
+      }
+    }
+  }
+}

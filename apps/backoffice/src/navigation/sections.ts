@@ -89,6 +89,14 @@ export const sections: readonly Section[] = [
     role: 'pipeline-viewer',
   },
   {
+    id: 'queues',
+    group: 'pipelines',
+    path: `${pipelines}/queues`,
+    prefix: `${pipelines}/queues`,
+    labelKey: 'backoffice.pipelines.titles.queues',
+    role: 'pipeline-viewer',
+  },
+  {
     id: 'scripts',
     group: 'pipelines',
     path: `${pipelines}/scripts`,

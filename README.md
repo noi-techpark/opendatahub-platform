@@ -101,7 +101,8 @@ accessibility spec: `@axe-core/playwright` scans its pages for WCAG 2.1 A and AA
 `apps/backoffice` is the operators' app, on port 5183 in the dev server (`pnpm --filter
 @opendatahub/backoffice dev`). It has one module, Catalog, under `/catalog`: Datasets, Distributions,
 Data services, Tools, the Timeseries index and Pipelines (flows with the canvas editor, runs with trace
-links, bindings, distributions, scripts under `/catalog/pipelines/`). Every call goes through the
+links, the queues of the engine refreshed every 10 s, bindings, distributions, scripts under
+`/catalog/pipelines/`). Every call goes through the
 edge at `OPENDATAHUB_CATALOG_API_URL` with the Keycloak bearer. What a person sees comes from
 `/v1/me/access` of IAM: `catalog-editor` opens the catalog pages, `pipeline-viewer`, `-operator` and
 `-author` (cumulative) the Pipelines area, and a person with none of them gets a no-access page.

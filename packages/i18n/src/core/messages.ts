@@ -7,6 +7,7 @@ import enBackofficePipelinesFlows from '../../messages/en/backoffice-pipelines-f
 import enBackofficePipelinesForms from '../../messages/en/backoffice-pipelines-forms.json'
 import enBackofficePipelinesEditor from '../../messages/en/backoffice-pipelines-editor.json'
 import enBackofficePipelinesScripts from '../../messages/en/backoffice-pipelines-scripts.json'
+import enBackofficePipelinesQueues from '../../messages/en/backoffice-pipelines-queues.json'
 import enCommon from '../../messages/en/common.json'
 import enConsole from '../../messages/en/console.json'
 import enDashboard from '../../messages/en/dashboard.json'
@@ -23,6 +24,7 @@ import deBackofficePipelinesFlows from '../../messages/de/backoffice-pipelines-f
 import deBackofficePipelinesForms from '../../messages/de/backoffice-pipelines-forms.json'
 import deBackofficePipelinesEditor from '../../messages/de/backoffice-pipelines-editor.json'
 import deBackofficePipelinesScripts from '../../messages/de/backoffice-pipelines-scripts.json'
+import deBackofficePipelinesQueues from '../../messages/de/backoffice-pipelines-queues.json'
 import deCommon from '../../messages/de/common.json'
 import deConsole from '../../messages/de/console.json'
 import deDashboard from '../../messages/de/dashboard.json'
@@ -39,6 +41,7 @@ import itBackofficePipelinesFlows from '../../messages/it/backoffice-pipelines-f
 import itBackofficePipelinesForms from '../../messages/it/backoffice-pipelines-forms.json'
 import itBackofficePipelinesEditor from '../../messages/it/backoffice-pipelines-editor.json'
 import itBackofficePipelinesScripts from '../../messages/it/backoffice-pipelines-scripts.json'
+import itBackofficePipelinesQueues from '../../messages/it/backoffice-pipelines-queues.json'
 import itCommon from '../../messages/it/common.json'
 import itConsole from '../../messages/it/console.json'
 import itDashboard from '../../messages/it/dashboard.json'
@@ -64,6 +67,7 @@ const en = {
       ...enBackofficePipelinesForms,
       ...enBackofficePipelinesEditor,
       ...enBackofficePipelinesScripts,
+      ...enBackofficePipelinesQueues,
     },
   },
   auth: enAuth,
@@ -99,6 +103,7 @@ export const messages: Record<Locale, MessageSchema> = {
         ...itBackofficePipelinesForms,
         ...itBackofficePipelinesEditor,
         ...itBackofficePipelinesScripts,
+        ...itBackofficePipelinesQueues,
       },
     },
     auth: itAuth,
@@ -121,6 +126,7 @@ export const messages: Record<Locale, MessageSchema> = {
         ...deBackofficePipelinesForms,
         ...deBackofficePipelinesEditor,
         ...deBackofficePipelinesScripts,
+        ...deBackofficePipelinesQueues,
       },
     },
     auth: deAuth,
