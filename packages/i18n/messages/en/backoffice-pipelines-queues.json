@@ -2,7 +2,7 @@
   "queues": {
     "description": "What the engine is working through: the runs of each flow against its cap, the step queues of the worker pools and the database pools.",
     "refresh": {
-      "live": "Refreshes every 10 s",
+      "live": "Refreshes every {seconds} s",
       "paused": "Auto-refresh paused",
       "pause": "Pause auto-refresh",
       "resume": "Resume auto-refresh",
@@ -15,13 +15,13 @@
     "totals": {
       "label": "Engine totals",
       "running": "Running",
-      "runningOf": "{running} of {capacity}",
       "queued": "Queued",
       "oldest": "Oldest queued",
       "nothingQueued": "Nothing queued",
       "ended": "Ended in the last hour",
       "failed": "Failed in the last hour",
-      "generated": "Read at"
+      "generated": "Read at",
+      "caps": "Caps of the capped flows add up to {capacity}"
     },
     "flows": {
       "title": "Run queues",
@@ -31,8 +31,8 @@
       "backlogOnly": "Only flows with a backlog ({count})",
       "empty": "No flow is active, so the engine has no run queue.",
       "noBacklog": "No flow has a backlog.",
-      "older": "Older revision",
-      "olderHint": "Holds queued runs of revision {revisions}, which has another cap; it empties as they start.",
+      "older": "Not current",
+      "olderHint": "Not the active revision's queue: holds runs of {revisions} and empties as they start.",
       "runningOf": "{running} of {cap}",
       "noCap": "{running}, no cap",
       "openRuns": "Queued and running runs",
@@ -48,7 +48,9 @@
         "failed": "Failed 1 h",
         "wait": "Avg. wait",
         "duration": "Avg. duration"
-      }
+      },
+      "nothingQueued": "Nothing queued",
+      "none": "None"
     },
     "state": {
       "idle": "Idle",
@@ -59,7 +61,7 @@
     },
     "steps": {
       "title": "Step queues",
-      "description": "Step attempts per worker pool as the engine sees them: published and not yet started, or running.",
+      "description": "Step attempts per worker pool as the engine sees them: published and not yet started, or running. Test runs count here, since they take the same workers.",
       "caption": "Step queues of the worker pools",
       "columns": {
         "pool": "Pool",
@@ -67,7 +69,8 @@
         "queued": "Queued",
         "running": "Running",
         "oldest": "Oldest queued"
-      }
+      },
+      "nothingQueued": "Nothing queued"
     },
     "database": {
       "title": "Database pools",
@@ -80,7 +83,8 @@
         "idle": "Idle",
         "waited": "Waited acquisitions",
         "wait": "Total wait"
-      }
+      },
+      "full": "Full"
     }
   }
 }

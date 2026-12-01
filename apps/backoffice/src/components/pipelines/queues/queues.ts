@@ -1,5 +1,6 @@
 import type { MessageKey } from '@opendatahub/i18n'
 import type { TagTone } from 'opendatahub-vue-design'
+import type { SortOrder } from '../../sort-order.ts'
 import type {
   FlowQueue,
   QueueState,
@@ -21,10 +22,6 @@ export const queueSortKeys = [
 ] as const
 
 export type QueueSortKey = (typeof queueSortKeys)[number]
-
-export const sortOrders = ['desc', 'asc'] as const
-
-export type SortOrder = (typeof sortOrders)[number]
 
 export interface QueueSort {
   key: QueueSortKey
@@ -77,15 +74,22 @@ export function queueKey(queue: FlowQueue) {
   return `${queue.flow}@${queue.revisions.join(',')}`
 }
 
-// The engine's order (by flow, the current queue first) breaks ties, whichever way the column runs.
+// Within a flow its current queue comes first, whichever way the column runs; equal figures keep
+// the flows A to Z.
+function currentFirst(a: FlowQueue, b: FlowQueue) {
+  return Number(b.current) - Number(a.current)
+}
+
 function byFlow(a: FlowQueue, b: FlowQueue) {
-  return a.flow.localeCompare(b.flow) || Number(b.current) - Number(a.current)
+  return a.flow.localeCompare(b.flow) || currentFirst(a, b)
 }
 
 export function sortQueues(queues: readonly FlowQueue[], sort: QueueSort) {
   const sign = sort.order === 'asc' ? 1 : -1
   if (sort.key === 'flow')
-    return [...queues].sort((a, b) => sign * byFlow(a, b))
+    return [...queues].sort(
+      (a, b) => sign * a.flow.localeCompare(b.flow) || currentFirst(a, b),
+    )
   const value = sortValue[sort.key]
   return [...queues].sort(
     (a, b) => sign * (value(a) - value(b)) || byFlow(a, b),

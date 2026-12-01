@@ -1,8 +1,6 @@
 import { defineUrlSchema, flag, oneOf } from 'opendatahub-vue-design/url-state'
-import {
-  queueSortKeys,
-  sortOrders,
-} from '../../components/pipelines/queues/queues.ts'
+import { queueSortKeys } from '../../components/pipelines/queues/queues.ts'
+import { sortOrders } from '../../components/sort-order.ts'
 
 // URL schema of /catalog/pipelines/queues
 export const queuesUrl = defineUrlSchema({

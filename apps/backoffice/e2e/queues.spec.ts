@@ -37,13 +37,13 @@ test.describe('the queues', () => {
     await expect(probe).toContainText('Backlog')
     await expect(probe).toContainText('12 of 12')
     await expect(
-      table.getByRole('columnheader', { name: 'Queued' }),
+      table.getByRole('columnheader', { name: 'Queued', exact: true }),
     ).toHaveAttribute('aria-sort', 'descending')
 
-    await table.getByRole('button', { name: 'Flow' }).click()
+    await table.getByRole('button', { name: 'Flow', exact: true }).click()
     await expect(page).toHaveURL(/sort=flow&order=asc/)
     await expect(
-      table.getByRole('columnheader', { name: 'Flow' }),
+      table.getByRole('columnheader', { name: 'Flow', exact: true }),
     ).toHaveAttribute('aria-sort', 'ascending')
     await expect(table.locator('tbody tr').first()).toContainText('content')
 

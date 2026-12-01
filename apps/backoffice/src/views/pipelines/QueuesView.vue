@@ -12,7 +12,10 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { errorText } from '../../api/error-text.ts'
-import { useEngineQueues } from '../../composables/use-engine-queues.ts'
+import {
+  queuesInterval,
+  useEngineQueues,
+} from '../../composables/use-engine-queues.ts'
 import ListPage from '../../components/ListPage.vue'
 import QueryState from '../../components/QueryState.vue'
 import UrlOverflow from '../../components/UrlOverflow.vue'
@@ -75,7 +78,11 @@ function toggleLive() {
   >
     <template #actions>
       <span class="text-body-sm text-ink-muted">
-        {{ live ? t(`${area}.refresh.live`) : t(`${area}.refresh.paused`) }}
+        {{
+          live
+            ? t(`${area}.refresh.live`, { seconds: queuesInterval / 1000 })
+            : t(`${area}.refresh.paused`)
+        }}
       </span>
       <Button size="sm" @click="toggleLive">
         <template #leading>
@@ -84,9 +91,19 @@ function toggleLive() {
         </template>
         {{ live ? t(`${area}.refresh.pause`) : t(`${area}.refresh.resume`) }}
       </Button>
-      <Button size="sm" variant="ghost" @click="queues.refetch()">
+      <!-- Busy without `loading`: that disables the button every interval and drops its focus. -->
+      <Button
+        size="sm"
+        variant="ghost"
+        :aria-busy="queues.isFetching.value"
+        @click="queues.refetch()"
+      >
         <template #leading>
-          <RefreshCw class="size-4" aria-hidden="true" />
+          <RefreshCw
+            class="size-4 motion-reduce:animate-none"
+            :class="{ 'animate-spin': queues.isFetching.value }"
+            aria-hidden="true"
+          />
         </template>
         {{ t(`${area}.refresh.now`) }}
       </Button>

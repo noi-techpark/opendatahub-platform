@@ -56,6 +56,15 @@ describe('sorting the run queues', () => {
     ])
   })
 
+  it("keeps a flow's current queue first when the names run Z to A", () => {
+    expect(names(sortQueues(flows, { key: 'flow', order: 'desc' }))).toEqual([
+      'probe@3',
+      'probe@2',
+      'gbfs@2',
+      'content@7',
+    ])
+  })
+
   it('sorts a figure the engine leaves out below every figure it gives', () => {
     expect(names(sortQueues(flows, { key: 'oldest', order: 'desc' }))).toEqual([
       'probe@3',

@@ -63,7 +63,7 @@ const rows = computed(() =>
         </time>
       </template>
       <span v-else class="text-ink-muted">
-        {{ t('backoffice.pipelines.queues.totals.nothingQueued') }}
+        {{ t(`${area}.nothingQueued`) }}
       </span>
     </template>
     <template #cell-queue="{ row }">

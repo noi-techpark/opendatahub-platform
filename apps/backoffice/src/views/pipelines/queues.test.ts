@@ -1,4 +1,5 @@
 import type { VueWrapper } from '@vue/test-utils'
+import { focusManager } from '@tanstack/vue-query'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { orchestratorExamples } from '../../../test/mocks/contract-examples.ts'
@@ -25,6 +26,7 @@ afterEach(() => {
   cleanup = undefined
   server.events.removeAllListeners()
   vi.useRealTimers()
+  focusManager.setFocused(undefined)
 })
 
 async function open(path = '/catalog/pipelines/queues', roles?: Role[]) {
@@ -74,6 +76,21 @@ function header(wrapper: VueWrapper, label: string) {
   return found
 }
 
+function table(wrapper: VueWrapper, caption: string) {
+  const found = wrapper
+    .findAll('table')
+    .find((item) => item.find('caption').text() === caption)
+  if (!found) throw new Error(`No table ${caption}`)
+  return found
+}
+
+// The page left and came back to, as a person switching windows does.
+async function refocus() {
+  focusManager.setFocused(false)
+  focusManager.setFocused(true)
+  await settle()
+}
+
 function chip(wrapper: VueWrapper, label: string) {
   const found = wrapper
     .findAll('button[aria-pressed]')
@@ -87,7 +104,8 @@ describe('the queues', () => {
     const { wrapper } = await open()
     expect(wrapper.find('h1').text()).toBe('Queues')
     const totals = wrapper.find('section[aria-label="Engine totals"]')
-    expect(totals.text()).toContain('13 of 16')
+    expect(totals.text()).toContain('13')
+    expect(totals.text()).toContain('Caps of the capped flows add up to 16')
     expect(totals.text()).toContain('219')
     expect(totals.text()).toContain('6 min 30 s')
     expect(totals.text()).toContain('1,379')
@@ -111,15 +129,24 @@ describe('the queues', () => {
     )
     expect(wrapper.find('tr[data-flow="content"]').text()).toContain('Running')
 
-    expect(wrapper.text()).toContain('catalog.engine.steps.builtin')
-    expect(wrapper.text()).toContain(
+    const steps = table(wrapper, 'Step queues of the worker pools')
+    expect(steps.text()).toContain('catalog.engine.steps.builtin')
+    const database = table(
+      wrapper,
+      'Database pools of the orchestrator replica',
+    )
+    const engine = database.findAll('tbody tr')[0]!
+    expect(engine.text()).toContain(
       'Background work (runner, scheduler, sweeps)',
     )
-    expect(wrapper.text()).toContain('6 of 6')
+    expect(engine.text()).toContain('6 of 6')
+    expect(engine.text()).toContain('Full')
+    expect(engine.text()).toContain('15,230')
+    expect(database.findAll('tbody tr')[1]!.text()).not.toContain('Full')
     expect(wrapper.text()).toContain('every replica has pools of its own')
   })
 
-  it('marks a queue of an older revision', async () => {
+  it("marks a queue that is not the active revision's", async () => {
     answer({
       ...example,
       flows: [
@@ -128,7 +155,7 @@ describe('the queues', () => {
           ...example.flows[0]!,
           current: false,
           cap: 6,
-          revisions: [2],
+          revisions: [1, 2],
           queued: 5,
           state: 'waiting',
         },
@@ -137,9 +164,53 @@ describe('the queues', () => {
     const { wrapper } = await open()
     expect(flowRows(wrapper)).toEqual(['probe', 'probe (older)', 'content'])
     const older = wrapper.find('tr[data-current="false"]')
-    expect(older.text()).toContain('Older revision')
-    expect(older.text()).toContain('revision 2')
+    expect(older.text()).toContain('Not current')
+    expect(older.text()).toContain(
+      "Not the active revision's queue: holds runs of r1, r2 and empties as they start.",
+    )
     expect(older.text()).toContain('Waiting')
+  })
+
+  it('shows what the engine leaves out: no cap, no averages, nothing queued, no capacity', async () => {
+    answer({
+      ...example,
+      flows: [
+        {
+          flow: 'gbfs',
+          current: false,
+          revisions: [4],
+          running: 2,
+          queued: 0,
+          state: 'running',
+          endedLast15Minutes: 0,
+          endedLastHour: 0,
+          failedLastHour: 0,
+        },
+      ],
+      totals: {
+        running: 2,
+        queued: 0,
+        capacity: 0,
+        endedLast15Minutes: 0,
+        endedLastHour: 0,
+        failedLastHour: 0,
+      },
+    })
+    const { wrapper } = await open()
+    const totals = wrapper.find('section[aria-label="Engine totals"]')
+    expect(totals.text()).not.toContain('Caps')
+    expect(totals.text()).not.toContain(' of ')
+    expect(totals.text()).toContain('Nothing queued')
+    const gbfs = wrapper.find('tr[data-flow="gbfs"]')
+    expect(gbfs.text()).toContain('2, no cap')
+    expect(gbfs.text()).toContain('Nothing queued')
+    expect(gbfs.text()).toContain('Not current')
+    expect(gbfs.text()).toContain('holds runs of r4')
+    expect(gbfs.find('time').exists()).toBe(false)
+    expect(gbfs.findAll('.sr-only').map((item) => item.text())).toEqual([
+      'None',
+      'None',
+    ])
   })
 
   it('sorts by a column header and keeps the order in the URL', async () => {
@@ -241,6 +312,32 @@ describe('refreshing the queues', () => {
     expect(stale.text()).toContain('engine down')
     expect(flowRows(wrapper)).toEqual(['probe', 'content'])
   })
+
+  it('clears the stale note when an automatic refresh succeeds again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const { wrapper } = await open()
+    fail()
+    await vi.advanceTimersByTimeAsync(queuesInterval)
+    await passRetries()
+    expect(wrapper.text()).toContain('These figures may be out of date')
+    expect(flowRows(wrapper)).toEqual(['probe', 'content'])
+
+    server.resetHandlers()
+    await vi.advanceTimersByTimeAsync(queuesInterval)
+    await settle(10)
+    expect(wrapper.text()).not.toContain('These figures may be out of date')
+  })
+
+  it('reads again when the window regains focus, but not while paused', async () => {
+    const { wrapper } = await open()
+    await refocus()
+    expect(reads).toBe(2)
+
+    await button(wrapper, 'Pause auto-refresh').trigger('click')
+    await settle()
+    await refocus()
+    expect(reads).toBe(2)
+  })
 })
 
 describe('the queues page', () => {
@@ -251,6 +348,13 @@ describe('the queues page', () => {
     await passRetries()
     expect(wrapper.find('[role="alert"]').text()).toContain('engine down')
     expect(wrapper.find('tr[data-flow]').exists()).toBe(false)
+
+    // A failed first read is not repeated on its own, so the error stays put.
+    const tried = reads
+    await vi.advanceTimersByTimeAsync(queuesInterval * 2)
+    await settle(10)
+    expect(reads).toBe(tried)
+    expect(wrapper.find('[role="alert"]').text()).toContain('engine down')
 
     server.resetHandlers()
     await button(wrapper, 'Try again').trigger('click')

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DataTable, type DataTableColumn } from 'opendatahub-vue-design'
+import { DataTable, Tag, type DataTableColumn } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { DatabasePool } from '../../../composables/engine-types.ts'
@@ -53,9 +53,10 @@ const rows = computed(() =>
       </span>
     </template>
     <template #cell-inUse="{ row }">
-      <span :class="{ 'text-warning font-bold': row.full }">
-        {{ row.inUse }}
-      </span>
+      <span :class="{ 'font-bold': row.full }">{{ row.inUse }}</span>
+      <Tag v-if="row.full" tone="warning" class="ml-2">
+        {{ t(`${area}.full`) }}
+      </Tag>
     </template>
   </DataTable>
 </template>

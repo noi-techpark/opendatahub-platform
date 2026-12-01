@@ -3,9 +3,12 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import type { MessageKey } from '@opendatahub/i18n'
 import type { FlowQueue } from '../../../composables/engine-types.ts'
 import FlowQueueRow from './FlowQueueRow.vue'
-import SortableHeader from './SortableHeader.vue'
+import SortableHeader from '../../SortableHeader.vue'
 import { queueKey, type QueueSort, type QueueSortKey } from './queues.ts'
 
+// Not DataTable: opendatahub-vue-design 0.1.6 has no sortable column headers and no row headers.
+// A sortable column option there replaces this table. Below `md` it scrolls sideways instead of
+// turning rows into cards, because the point of the table is comparing ten figures across flows.
 defineProps<{ queues: FlowQueue[]; sort: QueueSort }>()
 defineEmits<{ sort: [key: QueueSortKey] }>()
 

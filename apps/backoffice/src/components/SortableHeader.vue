@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue'
 import { computed } from 'vue'
-import type { SortOrder } from './queues.ts'
+import type { SortOrder } from './sort-order.ts'
 
 const props = defineProps<{
   label: string
@@ -25,7 +25,7 @@ const ariaSort = computed(() => {
   >
     <button
       type="button"
-      class="rounded-control focus-visible:outline-focus inline-flex items-center gap-1 whitespace-nowrap text-left font-bold hover:underline"
+      class="rounded-control focus-visible:outline-focus inline-flex items-center gap-1 whitespace-nowrap text-left font-bold hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       @click="$emit('sort')"
     >
       {{ label }}

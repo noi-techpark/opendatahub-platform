@@ -10,6 +10,7 @@ import {
   queueStateKeys,
   queueStateTones,
 } from './queues.ts'
+import OptionalFigure from './OptionalFigure.vue'
 import { useQueueFormat } from './use-queue-format.ts'
 
 const props = defineProps<{ queue: FlowQueue }>()
@@ -19,7 +20,9 @@ const { number, dateTime, seconds, age } = useQueueFormat()
 const area = 'backoffice.pipelines.queues.flows'
 
 const share = computed(() => capShare(props.queue))
-const revisions = computed(() => props.queue.revisions.join(', '))
+const revisions = computed(() =>
+  props.queue.revisions.map((revision) => `r${revision}`).join(', '),
+)
 const flowLink = computed(
   () => `/catalog/pipelines/flows/${encodeURIComponent(props.queue.flow)}`,
 )
@@ -89,7 +92,7 @@ const cell = 'border-line border-t px-2 py-2.5 align-top first:pl-3'
         </time>
       </template>
       <span v-else class="text-ink-muted">
-        {{ t('backoffice.pipelines.queues.totals.nothingQueued') }}
+        {{ t(`${area}.nothingQueued`) }}
       </span>
     </td>
     <td :class="cell">
@@ -103,10 +106,16 @@ const cell = 'border-line border-t px-2 py-2.5 align-top first:pl-3'
       {{ number(queue.failedLastHour) }}
     </td>
     <td :class="cell" class="whitespace-nowrap">
-      {{ seconds(queue.averageWaitSeconds) }}
+      <OptionalFigure
+        :text="seconds(queue.averageWaitSeconds)"
+        :none-label="t(`${area}.none`)"
+      />
     </td>
     <td :class="cell" class="whitespace-nowrap">
-      {{ seconds(queue.averageDurationSeconds) }}
+      <OptionalFigure
+        :text="seconds(queue.averageDurationSeconds)"
+        :none-label="t(`${area}.none`)"
+      />
     </td>
   </tr>
 </template>

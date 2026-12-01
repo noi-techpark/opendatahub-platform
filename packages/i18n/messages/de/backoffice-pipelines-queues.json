@@ -2,7 +2,7 @@
   "queues": {
     "description": "Woran die Engine arbeitet: die Läufe jedes Flows gegenüber seinem Limit, die Schritt-Warteschlangen der Worker-Pools und die Datenbank-Pools.",
     "refresh": {
-      "live": "Aktualisiert alle 10 s",
+      "live": "Aktualisiert alle {seconds} s",
       "paused": "Automatische Aktualisierung pausiert",
       "pause": "Automatische Aktualisierung pausieren",
       "resume": "Automatische Aktualisierung fortsetzen",
@@ -15,13 +15,13 @@
     "totals": {
       "label": "Summen der Engine",
       "running": "Laufend",
-      "runningOf": "{running} von {capacity}",
       "queued": "Wartend",
       "oldest": "Am längsten wartend",
       "nothingQueued": "Nichts wartet",
       "ended": "Beendet in der letzten Stunde",
       "failed": "Fehlgeschlagen in der letzten Stunde",
-      "generated": "Gelesen um"
+      "generated": "Gelesen um",
+      "caps": "Die Limits der Flows mit Limit ergeben zusammen {capacity}"
     },
     "flows": {
       "title": "Lauf-Warteschlangen",
@@ -31,8 +31,8 @@
       "backlogOnly": "Nur Flows mit Rückstau ({count})",
       "empty": "Kein Flow ist aktiv, daher hat die Engine keine Lauf-Warteschlange.",
       "noBacklog": "Kein Flow hat einen Rückstau.",
-      "older": "Ältere Revision",
-      "olderHint": "Enthält wartende Läufe der Revision {revisions}, die ein anderes Limit hat; sie leert sich, sobald diese starten.",
+      "older": "Nicht aktuell",
+      "olderHint": "Nicht die Warteschlange der aktiven Revision: enthält Läufe von {revisions} und leert sich, sobald sie starten.",
       "runningOf": "{running} von {cap}",
       "noCap": "{running}, kein Limit",
       "openRuns": "Wartende und laufende Läufe",
@@ -48,7 +48,9 @@
         "failed": "Fehlgeschlagen 1 h",
         "wait": "Ø Wartezeit",
         "duration": "Ø Dauer"
-      }
+      },
+      "nothingQueued": "Nichts wartet",
+      "none": "Keine"
     },
     "state": {
       "idle": "Leer",
@@ -59,7 +61,7 @@
     },
     "steps": {
       "title": "Schritt-Warteschlangen",
-      "description": "Schrittversuche pro Worker-Pool aus Sicht der Engine: veröffentlicht und noch nicht gestartet oder laufend.",
+      "description": "Schrittversuche pro Worker-Pool aus Sicht der Engine: veröffentlicht und noch nicht gestartet oder laufend. Testläufe zählen hier mit, da sie dieselben Worker belegen.",
       "caption": "Schritt-Warteschlangen der Worker-Pools",
       "columns": {
         "pool": "Pool",
@@ -67,7 +69,8 @@
         "queued": "Wartend",
         "running": "Laufend",
         "oldest": "Am längsten wartend"
-      }
+      },
+      "nothingQueued": "Nichts wartet"
     },
     "database": {
       "title": "Datenbank-Pools",
@@ -78,9 +81,10 @@
         "pool": "Pool",
         "inUse": "Belegt",
         "idle": "Frei",
-        "waited": "Wartende Anforderungen",
+        "waited": "Anforderungen mit Wartezeit",
         "wait": "Wartezeit gesamt"
-      }
+      },
+      "full": "Voll"
     }
   }
 }

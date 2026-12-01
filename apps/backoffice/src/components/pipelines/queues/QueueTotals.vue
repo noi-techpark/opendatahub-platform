@@ -21,13 +21,16 @@ const totals = computed(() => props.queues.totals)
     <dl class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
       <div class="flex flex-col-reverse">
         <dt class="text-body-sm text-ink-muted">{{ t(`${area}.running`) }}</dt>
-        <dd class="text-kpi">
-          {{
-            t(`${area}.runningOf`, {
-              running: number(totals.running),
-              capacity: number(totals.capacity),
-            })
-          }}
+        <dd>
+          <span class="text-kpi block">{{ number(totals.running) }}</span>
+          <!-- Flows without a cap add nothing to the capacity, so running can exceed it: a
+               separate figure, not "of". -->
+          <span
+            v-if="totals.capacity"
+            class="text-caption text-ink-muted block"
+          >
+            {{ t(`${area}.caps`, { capacity: number(totals.capacity) }) }}
+          </span>
         </dd>
       </div>
       <div class="flex flex-col-reverse">
