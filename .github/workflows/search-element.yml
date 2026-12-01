@@ -42,13 +42,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @opendatahub/search-element run build
       - run: pnpm --filter @opendatahub/search-element run test
-      # The action checks the manifest and logo at the repository root; this monorepo keeps them in
-      # apps/search-element, and webcomp-push validates the manifest when it uploads.
+      # The action reads the manifest and logo from the workspace root; this monorepo keeps them in the app.
+      - name: Manifest and logo where webcomp-test looks
+        run: cp apps/search-element/wcs-manifest.json apps/search-element/wcs-logo.png .
       - uses: noi-techpark/github-actions/webcomp-test@v2
         with:
           origin-test-directory: apps/search-element/dist
-          manifest-test-enabled: false
-          logo-test-enabled: false
       - uses: actions/upload-artifact@v4
         with:
           name: search-element
