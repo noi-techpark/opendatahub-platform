@@ -31,7 +31,7 @@ function option(key, child, labels) {
       label,
       required: false,
       options: {
-        default: String(child.default ?? fallback.number),
+        default: child.default ?? fallback.number,
         min: child.minimum,
         max: child.maximum,
         step: 'any',

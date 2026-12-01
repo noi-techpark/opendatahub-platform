@@ -57,7 +57,7 @@
         "label": "Centre longitude",
         "required": false,
         "options": {
-          "default": "11.35",
+          "default": 11.35,
           "min": -180,
           "max": 180,
           "step": "any"
@@ -69,7 +69,7 @@
         "label": "Centre latitude",
         "required": false,
         "options": {
-          "default": "46.5",
+          "default": 46.5,
           "min": -90,
           "max": 90,
           "step": "any"
@@ -81,7 +81,7 @@
         "label": "Zoom. 0 shows the world, 18 a street.",
         "required": false,
         "options": {
-          "default": "8",
+          "default": 8,
           "min": 0,
           "max": 18,
           "step": "any"

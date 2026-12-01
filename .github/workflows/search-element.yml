@@ -42,15 +42,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @opendatahub/search-element run build
       - run: pnpm --filter @opendatahub/search-element run test
-      # webcomp-test@v2 validates manifests against a schema without the store's `hidden` flag and
-      # number options, and its manifest switch reads origin-test-enabled (index.js:109), so both are
-      # off until noi-techpark/github-actions fixes them; webcomp-push validates the manifest on upload.
-      # It reads the logo from the workspace root, while this monorepo keeps it in the app.
-      - name: Logo where webcomp-test looks
-        run: cp apps/search-element/wcs-logo.png .
-      - uses: noi-techpark/github-actions/webcomp-test@v2
+      # The v2 tag does not carry working-directory and store-url yet.
+      - uses: noi-techpark/github-actions/webcomp-test@c63c38ecef9a378fd26866b3fca435c1321af84d
         with:
-          origin-test-enabled: false
+          working-directory: apps/search-element
+          store-url: ${{ startsWith(github.ref, 'refs/tags/') && 'https://webcomponents.opendatahub.com' || 'https://webcomponents.opendatahub.testingmachine.eu' }}
       - uses: actions/upload-artifact@v4
         with:
           name: search-element
@@ -69,10 +65,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: search-element
-          # webcomp-push reads wcs-manifest.json and its dist/ from the workspace root.
-          path: .
-      - uses: noi-techpark/github-actions/webcomp-push@v2
+          path: apps/search-element
+      - uses: noi-techpark/github-actions/webcomp-push@c63c38ecef9a378fd26866b3fca435c1321af84d
         with:
+          working-directory: apps/search-element
           keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_TEST }}
           version-tag: ${{ github.sha }}
 
@@ -86,13 +82,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: search-element
-          # webcomp-push reads wcs-manifest.json and its dist/ from the workspace root.
-          path: .
+          path: apps/search-element
       - name: Version of the tag
         id: version
         run: echo "tag=${GITHUB_REF_NAME#search-element-v}" >> "$GITHUB_OUTPUT"
-      - uses: noi-techpark/github-actions/webcomp-push@v2
+      - uses: noi-techpark/github-actions/webcomp-push@c63c38ecef9a378fd26866b3fca435c1321af84d
         with:
+          working-directory: apps/search-element
           keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_PROD }}
           version-tag: ${{ steps.version.outputs.tag }}
           production: 'true'
