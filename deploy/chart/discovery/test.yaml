@@ -26,7 +26,7 @@ env:
   OPENDATAHUB_IAM_URL: https://account.opendatahub.testingmachine.eu
   OPENDATAHUB_KEYCLOAK_URL: https://auth.opendatahub.testingmachine.eu/auth
   OPENDATAHUB_KEYCLOAK_REALM: noi
-  OPENDATAHUB_KEYCLOAK_CLIENT_ID: opendatahub-discovery
+  OPENDATAHUB_KEYCLOAK_CLIENT_ID: opendatahub-discovery-v2
   OPENDATAHUB_DISCOVERY_URL: https://discovery-v2.opendatahub.testingmachine.eu
   OPENDATAHUB_CONSOLE_URL: https://console-v2.opendatahub.testingmachine.eu
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice-v2.opendatahub.testingmachine.eu

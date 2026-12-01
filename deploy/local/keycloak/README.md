@@ -83,6 +83,9 @@ same clients:
 | `opendatahub-console` | `http://console.localhost:8800/` | `https://console-v2.opendatahub.testingmachine.eu/` | `https://console.opendatahub.com/` |
 | `opendatahub-backoffice` | `http://backoffice.localhost:8800/` | `https://backoffice-v2.opendatahub.testingmachine.eu/` | `https://backoffice.opendatahub.com/` |
 
+In test the discovery client is `opendatahub-discovery-v2`: the test realm already holds an older
+`opendatahub-discovery`. `deploy/chart/discovery/test.yaml` names it.
+
 On a running Keycloak the realm file is not re-imported; set the attribute with
 `kcadm.sh update clients/<id> -r noi -s baseUrl=<url>` (log in as in `../README.md`, "Login theme").
 
