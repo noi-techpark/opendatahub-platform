@@ -45,6 +45,8 @@ tags:
     description: Pauses of everything (`global`) and of single bindings.
   - name: flow-runs
     description: Flow runs, retries, cancels and dismissals.
+  - name: queues
+    description: The run queues of the flows and their caps, the step queues of the worker pools, and the database pools.
   - name: debugging
     description: Test runs (also of one step with the outputs of an earlier run), step inputs and outputs, run comparison.
   - name: logs
@@ -471,7 +473,7 @@ paths:
                 status: 422
                 detail: 1 binding would become invalid
                 problems:
-                  - path: distribution.content.museums.pois
+                  - path: distribution.content.museums.siag
                     message: param pageSize is not declared by revision 8
   /orchestrator/flows/{flow}/deactivate:
     parameters:
@@ -855,7 +857,7 @@ paths:
           description: Only the overrides of this distribution (use `listDistributionFlows` for what applies to it).
           schema:
             type: string
-          example: museums.pois
+          example: museums.siag
         - name: datasetId
           in: query
           required: false
@@ -913,7 +915,7 @@ paths:
                     id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                     status: succeeded
                     finishedAt: '2026-11-22T08:00:41Z'
-                    target: museums.pois
+                    target: museums.siag
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -946,7 +948,7 @@ paths:
                 value:
                   scope: distribution
                   flow: content
-                  distributionId: museums.pois
+                  distributionId: museums.siag
                   params:
                     sources: [GpsInfo, Geo, LatLon]
                   schedule:
@@ -984,10 +986,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.pois
+                id: distribution.content.museums.siag
                 scope: distribution
                 flow: content
-                distributionId: museums.pois
+                distributionId: museums.siag
                 params:
                   sources: [GpsInfo, Geo, LatLon]
                 schedule:
@@ -1033,7 +1035,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PauseBatchInput'
             example:
-              bindingIds: [rule.content.opendatahub-content.static, distribution.content.museums.pois]
+              bindingIds: [rule.content.opendatahub-content.static, distribution.content.museums.siag]
               reason: Source migrating to a new host
       responses:
         '200':
@@ -1106,10 +1108,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.pois
+                id: distribution.content.museums.siag
                 scope: distribution
                 flow: content
-                distributionId: museums.pois
+                distributionId: museums.siag
                 params:
                   sources: [GpsInfo, Geo, LatLon]
                 pinnedRevision: 6
@@ -1128,7 +1130,7 @@ paths:
                   id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                   status: succeeded
                   finishedAt: '2026-11-22T12:00:41Z'
-                  target: museums.pois
+                  target: museums.siag
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1155,7 +1157,7 @@ paths:
             example:
               scope: distribution
               flow: content
-              distributionId: museums.pois
+              distributionId: museums.siag
               params:
                 sources: [GpsInfo, Geo, LatLon]
               pinnedRevision: 6
@@ -1171,10 +1173,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.pois
+                id: distribution.content.museums.siag
                 scope: distribution
                 flow: content
-                distributionId: museums.pois
+                distributionId: museums.siag
                 params:
                   sources: [GpsInfo, Geo, LatLon]
                 pinnedRevision: 6
@@ -1247,10 +1249,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.pois
+                id: distribution.content.museums.siag
                 scope: distribution
                 flow: content
-                distributionId: museums.pois
+                distributionId: museums.siag
                 params: {}
                 schedule:
                   everySeconds: 3600
@@ -1295,7 +1297,7 @@ paths:
             schema:
               $ref: '#/components/schemas/BindingOverrideInput'
             example:
-              distributionId: museums.pois
+              distributionId: museums.siag
       responses:
         '200':
           description: The override existed.
@@ -1304,10 +1306,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.pois
+                id: distribution.content.museums.siag
                 scope: distribution
                 flow: content
-                distributionId: museums.pois
+                distributionId: museums.siag
                 params: {}
                 schedule:
                   everySeconds: 86400
@@ -1324,10 +1326,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.pois
+                id: distribution.content.museums.siag
                 scope: distribution
                 flow: content
-                distributionId: museums.pois
+                distributionId: museums.siag
                 params: {}
                 schedule:
                   everySeconds: 86400
@@ -1392,7 +1394,7 @@ paths:
         description: The distribution, as registered in the catalog.
         schema:
           type: string
-        example: museums.pois
+        example: museums.siag
     get:
       operationId: listDistributionFlows
       summary: Resolve the flows of a distribution
@@ -1416,7 +1418,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DistributionFlows'
               example:
-                distributionId: museums.pois
+                distributionId: museums.siag
                 standard: opendatahub-content
                 nature: static
                 lifecycle: supported
@@ -1431,8 +1433,8 @@ paths:
                       sources: [GpsInfo, Geo, LatLon]
                     schedule:
                       everySeconds: 21600
-                    bindingIds: [rule.content.opendatahub-content.static, distribution.content.museums.pois]
-                    winningBindingId: distribution.content.museums.pois
+                    bindingIds: [rule.content.opendatahub-content.static, distribution.content.museums.siag]
+                    winningBindingId: distribution.content.museums.siag
                     nextRunAt: '2026-11-22T18:00:00Z'
                     lastRun:
                       id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
@@ -1453,8 +1455,8 @@ paths:
                     revision: 3
                     pinned: false
                     params: {}
-                    bindingIds: [distribution.gtfs.museums.pois]
-                    winningBindingId: distribution.gtfs.museums.pois
+                    bindingIds: [distribution.gtfs.museums.siag]
+                    winningBindingId: distribution.gtfs.museums.siag
                     error: 'flow gtfs: param feedUrl is required and has no default'
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -1510,7 +1512,7 @@ paths:
                 $ref: '#/components/schemas/DistributionFlowsPage'
               example:
                 items:
-                  - distributionId: museums.pois
+                  - distributionId: museums.siag
                     standard: opendatahub-content
                     nature: static
                     lifecycle: supported
@@ -1635,6 +1637,107 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /orchestrator/queues:
+    get:
+      operationId: getEngineQueues
+      summary: Show the run and step queues
+      description: >-
+        Shows what the engine is working through, as a queue monitor does: per flow and run cap
+        (`concurrency.runs`) the runs running and queued, the oldest queued run, the state, and how many
+        runs of the flow ended recently with their average wait and duration; totals over the engine;
+        the step attempts queued and running per worker pool; and the database pools of the replica
+        that answered. A run queue is a flow and a cap: every running run of the flow counts against
+        the cap, and the queued runs whose revision declares it wait in it. The active revision's queue
+        is `current`; queued runs of an older revision with another cap form a second queue of the
+        flow until they start. Test runs ignore caps and are not counted. The open runs are read
+        through the index of open runs and the recent ones through the index of end times, so the
+        cost does not grow with the run history. Requires role `pipeline-viewer`.
+      x-required-role: pipeline-viewer
+      tags: [queues]
+      responses:
+        '200':
+          description: The queues as they are now.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngineQueues'
+              example:
+                generatedAt: '2026-12-01T10:15:00Z'
+                flows:
+                  - flow: probe
+                    description: Probe the access URL of a distribution and record its health.
+                    current: true
+                    cap: 12
+                    revisions: [3]
+                    running: 12
+                    queued: 219
+                    oldestQueuedAt: '2026-12-01T10:08:30Z'
+                    oldestQueuedSeconds: 390
+                    state: backlog
+                    endedLast15Minutes: 342
+                    endedLastHour: 1370
+                    failedLastHour: 4
+                    averageWaitSeconds: 390.2
+                    averageDurationSeconds: 21.4
+                  - flow: content
+                    description: Crawl a content API endpoint, extract record geometry and schema, write the content slice.
+                    current: true
+                    cap: 4
+                    revisions: [7]
+                    running: 1
+                    queued: 0
+                    state: running
+                    endedLast15Minutes: 2
+                    endedLastHour: 9
+                    failedLastHour: 0
+                    averageWaitSeconds: 0.4
+                    averageDurationSeconds: 48.9
+                totals:
+                  running: 13
+                  queued: 219
+                  capacity: 16
+                  oldestQueuedAt: '2026-12-01T10:08:30Z'
+                  oldestQueuedSeconds: 390
+                  endedLast15Minutes: 344
+                  endedLastHour: 1379
+                  failedLastHour: 4
+                stepPools:
+                  - pool: builtin
+                    label: Builtin steps (I/O and writes)
+                    queue: catalog.engine.steps.builtin
+                    queued: 3
+                    running: 20
+                    oldestQueuedAt: '2026-12-01T10:14:58Z'
+                    oldestQueuedSeconds: 2
+                  - pool: compute
+                    label: Go steps (compute)
+                    queue: catalog.engine.steps.compute
+                    queued: 0
+                    running: 1
+                  - pool: script
+                    label: Scripts
+                    queue: catalog.engine.steps.script
+                    queued: 0
+                    running: 0
+                databasePools:
+                  - pool: engine
+                    label: Background work (runner, scheduler, sweeps)
+                    acquired: 6
+                    idle: 0
+                    max: 6
+                    waitedAcquires: 15230
+                    acquireWaitSeconds: 812.5
+                  - pool: api
+                    label: HTTP handlers
+                    acquired: 1
+                    idle: 3
+                    max: 4
+                    waitedAcquires: 2
+                    acquireWaitSeconds: 0.1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /orchestrator/flow-runs:
     get:
       operationId: listFlowRuns
@@ -1656,7 +1759,7 @@ paths:
           description: Only runs for this distribution.
           schema:
             type: string
-          example: museums.pois
+          example: museums.siag
         - name: datasetId
           in: query
           required: false
@@ -1720,7 +1823,7 @@ paths:
                   - id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                     flow: content
                     revision: 7
-                    distributionId: museums.pois
+                    distributionId: museums.siag
                     trigger: schedule
                     mode: normal
                     status: failed
@@ -1732,7 +1835,7 @@ paths:
                     failedStep: write
                     error:
                       kind: retryable
-                      message: 'PUT http://metadata-api:8080/v1/distributions/museums.pois/enhancements/content: 503 Service Unavailable'
+                      message: 'PUT http://metadata-api:8080/v1/distributions/museums.siag/enhancements/content: 503 Service Unavailable'
                     traceId: 4bf92f3577b34da6a3ce929d0e0e4736
                     queuedAt: '2026-11-22T12:00:00Z'
                     outputsExpired: false
@@ -1780,7 +1883,7 @@ paths:
               $ref: '#/components/schemas/FlowRunRequest'
             example:
               flow: content
-              distributionId: museums.pois
+              distributionId: museums.siag
               params:
                 pageSize: 50
               force: true
@@ -1795,7 +1898,7 @@ paths:
                 id: 0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44
                 flow: content
                 revision: 7
-                distributionId: museums.pois
+                distributionId: museums.siag
                 trigger: manual
                 mode: normal
                 requestedBy: bob
@@ -1855,7 +1958,7 @@ paths:
               $ref: '#/components/schemas/TestRunRequest'
             example:
               flow: content
-              distributionId: museums.pois
+              distributionId: museums.siag
               scripts:
                 content.geometry:
                   content: "from opendatahub_flow import step\n..."
@@ -1873,7 +1976,7 @@ paths:
                 id: 0193a4d0-3a10-7e21-9b11-2c4d6e8f0a12
                 flow: content
                 revision: 7
-                distributionId: museums.pois
+                distributionId: museums.siag
                 trigger: test
                 mode: dry-run
                 requestedBy: alice
@@ -1930,7 +2033,7 @@ paths:
                   id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                   flow: content
                   revision: 7
-                  distributionId: museums.pois
+                  distributionId: museums.siag
                   trigger: schedule
                   mode: normal
                   status: running
@@ -2031,7 +2134,7 @@ paths:
                 id: 0193a4e1-0a20-7c11-9d31-4e5f6a7b8c9d
                 flow: content
                 revision: 7
-                distributionId: museums.pois
+                distributionId: museums.siag
                 trigger: retry
                 reuseFrom: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                 rerunSteps: [geometry, summary, tiles]
@@ -2097,7 +2200,7 @@ paths:
                 id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                 flow: content
                 revision: 7
-                distributionId: museums.pois
+                distributionId: museums.siag
                 trigger: schedule
                 mode: normal
                 status: running
@@ -2148,7 +2251,7 @@ paths:
                 id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                 flow: content
                 revision: 7
-                distributionId: museums.pois
+                distributionId: museums.siag
                 trigger: schedule
                 mode: normal
                 status: failed
@@ -2508,7 +2611,7 @@ paths:
           description: Only entries of runs for this distribution.
           schema:
             type: string
-          example: museums.pois
+          example: museums.siag
         - name: flow
           in: query
           required: false
@@ -2570,7 +2673,7 @@ paths:
                     level: warn
                     source: script
                     message: record has no position
-                    distributionId: museums.pois
+                    distributionId: museums.siag
                     flow: content
                     traceId: 4bf92f3577b34da6a3ce929d0e0e4736
                     spanId: 53995c3f42cd8ad8
@@ -2752,7 +2855,7 @@ components:
       description: Id of the binding, derived from its scope, flow and match or distribution.
       schema:
         $ref: '#/components/schemas/BindingId'
-      example: distribution.content.museums.pois
+      example: distribution.content.museums.siag
     RunIdPath:
       name: runId
       in: path
@@ -2913,7 +3016,7 @@ components:
             type: https://opendatahub.com/problems/not-found
             title: Not found
             status: 404
-            detail: distribution parking-stations.inventory not found
+            detail: distribution parking-stations.bolzano.static not found
     Conflict:
       description: >-
         A run of the same pipeline or flow for the same target is active, a pause holds the
@@ -2958,7 +3061,7 @@ components:
                 type: https://opendatahub.com/problems/run-active
                 title: Conflict
                 status: 409
-                detail: run 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07 of content for museums.pois is already active
+                detail: run 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07 of content for museums.siag is already active
             paused:
               summary: A pause holds the run.
               value:
@@ -3679,8 +3782,11 @@ components:
           type: array
           items:
             type: string
-            enum: [network, catalog-write, projection-write, geo-ingest, snapshot-write, upstream-auth]
-          description: What the step holds; fixed in code, never granted by a flow.
+            enum: [network, catalog-read, catalog-write, projection-write, geo-ingest, transit-ingest, snapshot-write, upstream-auth]
+          description: >-
+            What the step holds; fixed in code, never granted by a flow. `catalog-read` reads the
+            public catalog anonymously; `catalog-write` is the automation identity of the writers;
+            `transit-ingest` holds public-transport-querify's ingest token.
           example: [network, geo-ingest]
         live:
           type: boolean
@@ -4392,7 +4498,7 @@ components:
         distributionId:
           type: string
           description: For `distribution`; must exist in the catalog when created.
-          example: museums.pois
+          example: museums.siag
         params:
           type: object
           additionalProperties: true
@@ -4443,7 +4549,7 @@ components:
         id:
           $ref: '#/components/schemas/BindingId'
           description: Derived id.
-          example: distribution.content.museums.pois
+          example: distribution.content.museums.siag
         scope:
           $ref: '#/components/schemas/BindingScope'
           description: Scope.
@@ -4464,7 +4570,7 @@ components:
         distributionId:
           type: string
           description: For `distribution`.
-          example: museums.pois
+          example: museums.siag
         params:
           type: object
           additionalProperties: true
@@ -4541,7 +4647,7 @@ components:
             id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
             status: succeeded
             finishedAt: '2026-11-22T08:00:41Z'
-            target: museums.pois
+            target: museums.siag
     BindingRun:
       type: object
       additionalProperties: false
@@ -4564,7 +4670,7 @@ components:
         target:
           type: string
           description: The distribution or dataset it ran for; absent for a catalog run.
-          example: museums.pois
+          example: museums.siag
     BindingOverrideInput:
       type: object
       additionalProperties: false
@@ -4574,7 +4680,7 @@ components:
         distributionId:
           type: string
           description: The distribution; it must exist in the catalog and be matched by the source binding.
-          example: museums.pois
+          example: museums.siag
     BindingScheduleInput:
       type: object
       additionalProperties: false
@@ -4752,7 +4858,7 @@ components:
         distributionId:
           type: string
           description: The distribution.
-          example: museums.pois
+          example: museums.siag
         standard:
           $ref: '#/components/schemas/StandardName'
           description: Its standard, read from the catalog.
@@ -4789,7 +4895,7 @@ components:
             $ref: '#/components/schemas/DistributionFlows'
           description: Distributions ordered by id.
           example:
-            - distributionId: museums.pois
+            - distributionId: museums.siag
               standard: opendatahub-content
               nature: static
               lifecycle: supported
@@ -4861,6 +4967,305 @@ components:
           format: date-time
           description: Since when.
           example: '2026-11-22T11:00:00Z'
+    EngineQueues:
+      type: object
+      additionalProperties: false
+      required: [generatedAt, flows, totals, stepPools, databasePools]
+      description: >-
+        The engine's queues at `generatedAt`. Recent figures cover the runs that ended in the last
+        15 minutes or hour, test runs aside.
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+          description: When the engine read the queues; ages are measured from here.
+          example: '2026-12-01T10:15:00Z'
+        flows:
+          type: array
+          description: >-
+            One entry per run queue: every active flow's current queue, and a queue of each other cap
+            that queued or running runs still hold. Ordered by flow, the current queue first.
+          items:
+            $ref: '#/components/schemas/FlowQueue'
+          example:
+            - flow: content
+              current: true
+              cap: 4
+              revisions: [7]
+              running: 1
+              queued: 0
+              state: running
+              endedLast15Minutes: 2
+              endedLastHour: 9
+              failedLastHour: 0
+        totals:
+          $ref: '#/components/schemas/QueueTotals'
+          description: The run queues added up.
+          example:
+            running: 13
+            queued: 219
+            capacity: 16
+            endedLast15Minutes: 344
+            endedLastHour: 1379
+            failedLastHour: 4
+        stepPools:
+          type: array
+          description: The three step worker pools, in the order builtin, compute, script.
+          items:
+            $ref: '#/components/schemas/StepPoolQueue'
+          example:
+            - pool: script
+              label: Scripts
+              queue: catalog.engine.steps.script
+              queued: 0
+              running: 0
+        databasePools:
+          type: array
+          description: >-
+            The database pools of the orchestrator replica that answered: `engine` serves the runner,
+            the scheduler and the sweeps, `api` the HTTP handlers. Other replicas have pools of their
+            own, which the metrics `catalog_db_pool_*` report per replica.
+          items:
+            $ref: '#/components/schemas/DatabasePool'
+          example:
+            - pool: api
+              label: HTTP handlers
+              acquired: 1
+              idle: 3
+              max: 4
+              waitedAcquires: 2
+              acquireWaitSeconds: 0.1
+    FlowQueue:
+      type: object
+      additionalProperties: false
+      required: [flow, current, revisions, running, queued, state, endedLast15Minutes, endedLastHour, failedLastHour]
+      description: >-
+        One run queue: a flow and the cap of the revisions it holds. `running` and the recent figures
+        belong to the flow, so a flow with two queues shows them on both.
+      properties:
+        flow:
+          $ref: '#/components/schemas/FlowName'
+          description: The flow.
+          example: probe
+        description:
+          type: string
+          description: What the flow does, from its active revision, else from the newest revision the queue holds.
+          example: Probe the access URL of a distribution and record its health.
+        current:
+          type: boolean
+          description: >-
+            Whether this is the active revision's queue, the one new runs join. A queue that is not
+            current holds runs of an older revision with another cap, or of a flow that is no
+            longer active, and empties as they start.
+          example: true
+        cap:
+          type: integer
+          minimum: 1
+          description: >-
+            The `concurrency.runs` of the revisions in `revisions`: how many runs of the flow may run
+            at once. Absent when they declare none; such a queue never holds a run back.
+          example: 12
+        revisions:
+          type: array
+          description: The revisions whose runs this queue holds, ascending; the current queue always lists the active revision.
+          items:
+            type: integer
+            minimum: 1
+          example: [3]
+        running:
+          type: integer
+          minimum: 0
+          description: Running runs of the flow across its revisions, which is what the cap counts.
+          example: 12
+        queued:
+          type: integer
+          minimum: 0
+          description: Queued runs waiting in this queue.
+          example: 219
+        oldestQueuedAt:
+          type: string
+          format: date-time
+          description: When the oldest run of this queue was queued. Absent when nothing is queued.
+          example: '2026-12-01T10:08:30Z'
+        oldestQueuedSeconds:
+          type: integer
+          minimum: 0
+          description: How long the oldest run of this queue has waited at `generatedAt`. Absent when nothing is queued.
+          example: 390
+        state:
+          $ref: '#/components/schemas/QueueState'
+          description: What the numbers add up to.
+          example: backlog
+        endedLast15Minutes:
+          type: integer
+          minimum: 0
+          description: Runs of the flow that ended (succeeded, failed or cancelled) in the last 15 minutes.
+          example: 342
+        endedLastHour:
+          type: integer
+          minimum: 0
+          description: Runs of the flow that ended in the last hour.
+          example: 1370
+        failedLastHour:
+          type: integer
+          minimum: 0
+          description: Runs of the flow that failed in the last hour.
+          example: 4
+        averageWaitSeconds:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Average time from queued to started of the runs of the flow that ended in the last hour.
+            Absent when none ended.
+          example: 390.2
+        averageDurationSeconds:
+          type: number
+          format: double
+          minimum: 0
+          description: >-
+            Average time from started to ended of the runs of the flow that ended in the last hour.
+            Absent when none ended.
+          example: 21.4
+    QueueState:
+      type: string
+      enum: [idle, running, full, waiting, backlog]
+      description: >-
+        `idle`: nothing running or queued. `running`: running below the cap, nothing queued. `full`:
+        at the cap, nothing queued. `waiting`: runs queued while the cap has room, held by a run of
+        the same target or about to start. `backlog`: at the cap with runs queued; when it lasts, the
+        cap or the workers are too small for the schedule.
+      example: backlog
+    QueueTotals:
+      type: object
+      additionalProperties: false
+      required: [running, queued, capacity, endedLast15Minutes, endedLastHour, failedLastHour]
+      description: The run queues of the engine added up; a flow's running runs are counted once.
+      properties:
+        running:
+          type: integer
+          minimum: 0
+          description: Running runs, test runs aside.
+          example: 13
+        queued:
+          type: integer
+          minimum: 0
+          description: Queued runs, test runs aside.
+          example: 219
+        capacity:
+          type: integer
+          minimum: 0
+          description: The caps of the current queues added up; flows without a cap add nothing.
+          example: 16
+        oldestQueuedAt:
+          type: string
+          format: date-time
+          description: When the oldest queued run was queued. Absent when nothing is queued.
+          example: '2026-12-01T10:08:30Z'
+        oldestQueuedSeconds:
+          type: integer
+          minimum: 0
+          description: How long the oldest queued run has waited at `generatedAt`. Absent when nothing is queued.
+          example: 390
+        endedLast15Minutes:
+          type: integer
+          minimum: 0
+          description: Runs that ended in the last 15 minutes.
+          example: 344
+        endedLastHour:
+          type: integer
+          minimum: 0
+          description: Runs that ended in the last hour.
+          example: 1379
+        failedLastHour:
+          type: integer
+          minimum: 0
+          description: Runs that failed in the last hour.
+          example: 4
+    StepPoolQueue:
+      type: object
+      additionalProperties: false
+      required: [pool, label, queue, queued, running]
+      description: >-
+        The step attempts of one worker pool as the engine sees them: published and not yet started
+        by a worker (`queued`), or running. RabbitMQ reports the same queue from its side (messages
+        ready and unacknowledged); the two differ by the jobs in flight.
+      properties:
+        pool:
+          $ref: '#/components/schemas/StepPool'
+          description: The pool.
+          example: builtin
+        label:
+          type: string
+          description: What the pool runs, for people.
+          example: Builtin steps (I/O and writes)
+        queue:
+          type: string
+          description: The RabbitMQ queue of the pool, to look it up in RabbitMQ's own monitoring.
+          example: catalog.engine.steps.builtin
+        queued:
+          type: integer
+          minimum: 0
+          description: Step attempts published and not yet started.
+          example: 3
+        running:
+          type: integer
+          minimum: 0
+          description: Step attempts a worker is running.
+          example: 20
+        oldestQueuedAt:
+          type: string
+          format: date-time
+          description: When the oldest queued attempt was published. Absent when nothing is queued.
+          example: '2026-12-01T10:14:58Z'
+        oldestQueuedSeconds:
+          type: integer
+          minimum: 0
+          description: How long the oldest queued attempt has waited at `generatedAt`. Absent when nothing is queued.
+          example: 2
+    DatabasePool:
+      type: object
+      additionalProperties: false
+      required: [pool, label, acquired, idle, max, waitedAcquires, acquireWaitSeconds]
+      description: >-
+        One database pool of the replica that answered. A pool whose acquired connections stay at
+        `max` while `waitedAcquires` and `acquireWaitSeconds` grow between two reads is the bottleneck.
+      properties:
+        pool:
+          type: string
+          enum: [engine, api]
+          description: '`engine`: the runner, the scheduler and the sweeps. `api`: the HTTP handlers.'
+          example: engine
+        label:
+          type: string
+          description: What the pool serves, for people.
+          example: Background work (runner, scheduler, sweeps)
+        acquired:
+          type: integer
+          minimum: 0
+          description: Connections in use.
+          example: 6
+        idle:
+          type: integer
+          minimum: 0
+          description: Open connections nobody uses.
+          example: 0
+        max:
+          type: integer
+          minimum: 1
+          description: The most connections the pool opens.
+          example: 6
+        waitedAcquires:
+          type: integer
+          minimum: 0
+          description: Acquisitions that found no idle connection and waited, since the replica started.
+          example: 15230
+        acquireWaitSeconds:
+          type: number
+          format: double
+          minimum: 0
+          description: Time callers waited for a connection, added up since the replica started.
+          example: 812.5
     PauseInput:
       type: object
       additionalProperties: false
@@ -5235,7 +5640,7 @@ components:
         distributionId:
           type: string
           description: Target distribution.
-          example: museums.pois
+          example: museums.siag
         datasetId:
           type: string
           description: Target dataset.
@@ -5371,7 +5776,7 @@ components:
             id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
             flow: probe
             revision: 2
-            distributionId: museums.pois
+            distributionId: museums.siag
             trigger: schedule
             mode: normal
             status: succeeded
@@ -5415,7 +5820,7 @@ components:
             - id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
               flow: probe
               revision: 2
-              distributionId: museums.pois
+              distributionId: museums.siag
               trigger: schedule
               mode: normal
               status: succeeded
@@ -5464,7 +5869,7 @@ components:
         distributionId:
           type: string
           description: For distribution flows.
-          example: museums.pois
+          example: museums.siag
         datasetId:
           type: string
           description: For dataset flows.
@@ -5526,7 +5931,7 @@ components:
         distributionId:
           type: string
           description: Target distribution.
-          example: museums.pois
+          example: museums.siag
         datasetId:
           type: string
           description: Target dataset.
@@ -5894,7 +6299,7 @@ components:
         distributionId:
           type: string
           description: The run's distribution; set in search results.
-          example: museums.pois
+          example: museums.siag
         flow:
           $ref: '#/components/schemas/FlowName'
           description: The run's flow; set in search results.
@@ -6161,7 +6566,7 @@ components:
         distributionId:
           type: string
           description: Distribution id.
-          example: museums.pois
+          example: museums.siag
         datasetId:
           type: string
           description: Dataset id (also set for distribution runs).
@@ -6231,7 +6636,9 @@ components:
       description: >-
         A presigned S3 POST policy for the step attempt's own scratch prefix: the worker uploads
         each output file with a multipart POST to `url` with `fields` plus `key` =
-        `keyPrefix` + file name. The policy rejects any other key or a larger file.
+        `keyPrefix` + file name and `Content-Type` = the file's media type. The policy rejects
+        any other key or a larger file. A file without bytes is not uploaded: the worker reports
+        it with size 0 and the engine stores it.
       properties:
         url:
           type: string
@@ -6369,7 +6776,7 @@ components:
           $ref: '#/components/schemas/StepTarget'
           description: The run's target.
           example:
-            distributionId: museums.pois
+            distributionId: museums.siag
             datasetId: museums
             standard: opendatahub-content
             nature: static
@@ -6850,7 +7257,7 @@ components:
         distributionId:
           type: string
           description: Target distribution.
-          example: museums.pois
+          example: museums.siag
         datasetId:
           type: string
           description: Target dataset.

@@ -469,7 +469,7 @@ export interface paths {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -503,7 +503,7 @@ export interface paths {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -529,7 +529,7 @@ export interface paths {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -555,7 +555,7 @@ export interface paths {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -581,7 +581,7 @@ export interface paths {
             path: {
                 /**
                  * @description The distribution, as registered in the catalog.
-                 * @example museums.pois
+                 * @example museums.siag
                  */
                 distributionId: string;
             };
@@ -665,6 +665,26 @@ export interface paths {
          * @description Removes a pause. Schedules resume from now: a target whose interval elapsed during the pause runs at the next tick, once. Requires role `pipeline-operator`.
          */
         delete: operations["resume"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orchestrator/queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show the run and step queues
+         * @description Shows what the engine is working through, as a queue monitor does: per flow and run cap (`concurrency.runs`) the runs running and queued, the oldest queued run, the state, and how many runs of the flow ended recently with their average wait and duration; totals over the engine; the step attempts queued and running per worker pool; and the database pools of the replica that answered. A run queue is a flow and a cap: every running run of the flow counts against the cap, and the queued runs whose revision declares it wait in it. The active revision's queue is `current`; queued runs of an older revision with another cap form a second queue of the flow until they start. Test runs ignore caps and are not counted. The open runs are read through the index of open runs and the recent ones through the index of end times, so the cost does not grow with the run history. Requires role `pipeline-viewer`.
+         */
+        get: operations["getEngineQueues"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1664,13 +1684,13 @@ export interface components {
                 [key: string]: components["schemas"]["StepPort"];
             };
             /**
-             * @description What the step holds; fixed in code, never granted by a flow.
+             * @description What the step holds; fixed in code, never granted by a flow. `catalog-read` reads the public catalog anonymously; `catalog-write` is the automation identity of the writers; `transit-ingest` holds public-transport-querify's ingest token.
              * @example [
              *       "network",
              *       "geo-ingest"
              *     ]
              */
-            grants: ("network" | "catalog-write" | "projection-write" | "geo-ingest" | "snapshot-write" | "upstream-auth")[];
+            grants: ("network" | "catalog-read" | "catalog-write" | "projection-write" | "geo-ingest" | "transit-ingest" | "snapshot-write" | "upstream-auth")[];
             /**
              * @description The step reads state outside the run that changes between runs (the catalog), so a retry runs it again instead of reusing the failed run's outputs: what follows then works on current data, not on what a queued retry read before the change that triggered a newer run. Absent is false.
              * @example true
@@ -2383,7 +2403,7 @@ export interface components {
             datasetId?: string;
             /**
              * @description For `distribution`; must exist in the catalog when created.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -2436,7 +2456,7 @@ export interface components {
         Binding: {
             /**
              * @description Derived id.
-             * @example distribution.content.museums.pois
+             * @example distribution.content.museums.siag
              */
             id: components["schemas"]["BindingId"];
             /**
@@ -2463,7 +2483,7 @@ export interface components {
             datasetId?: string;
             /**
              * @description For `distribution`.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -2548,7 +2568,7 @@ export interface components {
              *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *       "status": "succeeded",
              *       "finishedAt": "2026-11-22T08:00:41Z",
-             *       "target": "museums.pois"
+             *       "target": "museums.siag"
              *     }
              */
             lastRun?: components["schemas"]["BindingRun"];
@@ -2573,7 +2593,7 @@ export interface components {
             finishedAt?: string;
             /**
              * @description The distribution or dataset it ran for; absent for a catalog run.
-             * @example museums.pois
+             * @example museums.siag
              */
             target?: string;
         };
@@ -2581,7 +2601,7 @@ export interface components {
         BindingOverrideInput: {
             /**
              * @description The distribution; it must exist in the catalog and be matched by the source binding.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId: string;
         };
@@ -2761,7 +2781,7 @@ export interface components {
         DistributionFlows: {
             /**
              * @description The distribution.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId: string;
             /**
@@ -2802,7 +2822,7 @@ export interface components {
              * @description Distributions ordered by id.
              * @example [
              *       {
-             *         "distributionId": "museums.pois",
+             *         "distributionId": "museums.siag",
              *         "standard": "opendatahub-content",
              *         "nature": "static",
              *         "lifecycle": "supported",
@@ -2886,6 +2906,287 @@ export interface components {
              * @example 2026-11-22T11:00:00Z
              */
             pausedAt: string;
+        };
+        /** @description The engine's queues at `generatedAt`. Recent figures cover the runs that ended in the last 15 minutes or hour, test runs aside. */
+        EngineQueues: {
+            /**
+             * Format: date-time
+             * @description When the engine read the queues; ages are measured from here.
+             * @example 2026-12-01T10:15:00Z
+             */
+            generatedAt: string;
+            /**
+             * @description One entry per run queue: every active flow's current queue, and a queue of each other cap that queued or running runs still hold. Ordered by flow, the current queue first.
+             * @example [
+             *       {
+             *         "flow": "content",
+             *         "current": true,
+             *         "cap": 4,
+             *         "revisions": [
+             *           7
+             *         ],
+             *         "running": 1,
+             *         "queued": 0,
+             *         "state": "running",
+             *         "endedLast15Minutes": 2,
+             *         "endedLastHour": 9,
+             *         "failedLastHour": 0
+             *       }
+             *     ]
+             */
+            flows: components["schemas"]["FlowQueue"][];
+            /**
+             * @description The run queues added up.
+             * @example {
+             *       "running": 13,
+             *       "queued": 219,
+             *       "capacity": 16,
+             *       "endedLast15Minutes": 344,
+             *       "endedLastHour": 1379,
+             *       "failedLastHour": 4
+             *     }
+             */
+            totals: components["schemas"]["QueueTotals"];
+            /**
+             * @description The three step worker pools, in the order builtin, compute, script.
+             * @example [
+             *       {
+             *         "pool": "script",
+             *         "label": "Scripts",
+             *         "queue": "catalog.engine.steps.script",
+             *         "queued": 0,
+             *         "running": 0
+             *       }
+             *     ]
+             */
+            stepPools: components["schemas"]["StepPoolQueue"][];
+            /**
+             * @description The database pools of the orchestrator replica that answered: `engine` serves the runner, the scheduler and the sweeps, `api` the HTTP handlers. Other replicas have pools of their own, which the metrics `catalog_db_pool_*` report per replica.
+             * @example [
+             *       {
+             *         "pool": "api",
+             *         "label": "HTTP handlers",
+             *         "acquired": 1,
+             *         "idle": 3,
+             *         "max": 4,
+             *         "waitedAcquires": 2,
+             *         "acquireWaitSeconds": 0.1
+             *       }
+             *     ]
+             */
+            databasePools: components["schemas"]["DatabasePool"][];
+        };
+        /** @description One run queue: a flow and the cap of the revisions it holds. `running` and the recent figures belong to the flow, so a flow with two queues shows them on both. */
+        FlowQueue: {
+            /**
+             * @description The flow.
+             * @example probe
+             */
+            flow: components["schemas"]["FlowName"];
+            /**
+             * @description What the flow does, from its active revision, else from the newest revision the queue holds.
+             * @example Probe the access URL of a distribution and record its health.
+             */
+            description?: string;
+            /**
+             * @description Whether this is the active revision's queue, the one new runs join. A queue that is not current holds runs of an older revision with another cap, or of a flow that is no longer active, and empties as they start.
+             * @example true
+             */
+            current: boolean;
+            /**
+             * @description The `concurrency.runs` of the revisions in `revisions`: how many runs of the flow may run at once. Absent when they declare none; such a queue never holds a run back.
+             * @example 12
+             */
+            cap?: number;
+            /**
+             * @description The revisions whose runs this queue holds, ascending; the current queue always lists the active revision.
+             * @example [
+             *       3
+             *     ]
+             */
+            revisions: number[];
+            /**
+             * @description Running runs of the flow across its revisions, which is what the cap counts.
+             * @example 12
+             */
+            running: number;
+            /**
+             * @description Queued runs waiting in this queue.
+             * @example 219
+             */
+            queued: number;
+            /**
+             * Format: date-time
+             * @description When the oldest run of this queue was queued. Absent when nothing is queued.
+             * @example 2026-12-01T10:08:30Z
+             */
+            oldestQueuedAt?: string;
+            /**
+             * @description How long the oldest run of this queue has waited at `generatedAt`. Absent when nothing is queued.
+             * @example 390
+             */
+            oldestQueuedSeconds?: number;
+            /**
+             * @description What the numbers add up to.
+             * @example backlog
+             */
+            state: components["schemas"]["QueueState"];
+            /**
+             * @description Runs of the flow that ended (succeeded, failed or cancelled) in the last 15 minutes.
+             * @example 342
+             */
+            endedLast15Minutes: number;
+            /**
+             * @description Runs of the flow that ended in the last hour.
+             * @example 1370
+             */
+            endedLastHour: number;
+            /**
+             * @description Runs of the flow that failed in the last hour.
+             * @example 4
+             */
+            failedLastHour: number;
+            /**
+             * Format: double
+             * @description Average time from queued to started of the runs of the flow that ended in the last hour. Absent when none ended.
+             * @example 390.2
+             */
+            averageWaitSeconds?: number;
+            /**
+             * Format: double
+             * @description Average time from started to ended of the runs of the flow that ended in the last hour. Absent when none ended.
+             * @example 21.4
+             */
+            averageDurationSeconds?: number;
+        };
+        /**
+         * @description `idle`: nothing running or queued. `running`: running below the cap, nothing queued. `full`: at the cap, nothing queued. `waiting`: runs queued while the cap has room, held by a run of the same target or about to start. `backlog`: at the cap with runs queued; when it lasts, the cap or the workers are too small for the schedule.
+         * @example backlog
+         * @enum {string}
+         */
+        QueueState: "idle" | "running" | "full" | "waiting" | "backlog";
+        /** @description The run queues of the engine added up; a flow's running runs are counted once. */
+        QueueTotals: {
+            /**
+             * @description Running runs, test runs aside.
+             * @example 13
+             */
+            running: number;
+            /**
+             * @description Queued runs, test runs aside.
+             * @example 219
+             */
+            queued: number;
+            /**
+             * @description The caps of the current queues added up; flows without a cap add nothing.
+             * @example 16
+             */
+            capacity: number;
+            /**
+             * Format: date-time
+             * @description When the oldest queued run was queued. Absent when nothing is queued.
+             * @example 2026-12-01T10:08:30Z
+             */
+            oldestQueuedAt?: string;
+            /**
+             * @description How long the oldest queued run has waited at `generatedAt`. Absent when nothing is queued.
+             * @example 390
+             */
+            oldestQueuedSeconds?: number;
+            /**
+             * @description Runs that ended in the last 15 minutes.
+             * @example 344
+             */
+            endedLast15Minutes: number;
+            /**
+             * @description Runs that ended in the last hour.
+             * @example 1379
+             */
+            endedLastHour: number;
+            /**
+             * @description Runs that failed in the last hour.
+             * @example 4
+             */
+            failedLastHour: number;
+        };
+        /** @description The step attempts of one worker pool as the engine sees them: published and not yet started by a worker (`queued`), or running. RabbitMQ reports the same queue from its side (messages ready and unacknowledged); the two differ by the jobs in flight. */
+        StepPoolQueue: {
+            /**
+             * @description The pool.
+             * @example builtin
+             */
+            pool: components["schemas"]["StepPool"];
+            /**
+             * @description What the pool runs, for people.
+             * @example Builtin steps (I/O and writes)
+             */
+            label: string;
+            /**
+             * @description The RabbitMQ queue of the pool, to look it up in RabbitMQ's own monitoring.
+             * @example catalog.engine.steps.builtin
+             */
+            queue: string;
+            /**
+             * @description Step attempts published and not yet started.
+             * @example 3
+             */
+            queued: number;
+            /**
+             * @description Step attempts a worker is running.
+             * @example 20
+             */
+            running: number;
+            /**
+             * Format: date-time
+             * @description When the oldest queued attempt was published. Absent when nothing is queued.
+             * @example 2026-12-01T10:14:58Z
+             */
+            oldestQueuedAt?: string;
+            /**
+             * @description How long the oldest queued attempt has waited at `generatedAt`. Absent when nothing is queued.
+             * @example 2
+             */
+            oldestQueuedSeconds?: number;
+        };
+        /** @description One database pool of the replica that answered. A pool whose acquired connections stay at `max` while `waitedAcquires` and `acquireWaitSeconds` grow between two reads is the bottleneck. */
+        DatabasePool: {
+            /**
+             * @description `engine`: the runner, the scheduler and the sweeps. `api`: the HTTP handlers.
+             * @example engine
+             * @enum {string}
+             */
+            pool: "engine" | "api";
+            /**
+             * @description What the pool serves, for people.
+             * @example Background work (runner, scheduler, sweeps)
+             */
+            label: string;
+            /**
+             * @description Connections in use.
+             * @example 6
+             */
+            acquired: number;
+            /**
+             * @description Open connections nobody uses.
+             * @example 0
+             */
+            idle: number;
+            /**
+             * @description The most connections the pool opens.
+             * @example 6
+             */
+            max: number;
+            /**
+             * @description Acquisitions that found no idle connection and waited, since the replica started.
+             * @example 15230
+             */
+            waitedAcquires: number;
+            /**
+             * Format: double
+             * @description Time callers waited for a connection, added up since the replica started.
+             * @example 812.5
+             */
+            acquireWaitSeconds: number;
         };
         /** @description Why a scope is paused. */
         PauseInput: {
@@ -3256,7 +3557,7 @@ export interface components {
             draft?: boolean;
             /**
              * @description Target distribution.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -3415,7 +3716,7 @@ export interface components {
              *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *       "flow": "probe",
              *       "revision": 2,
-             *       "distributionId": "museums.pois",
+             *       "distributionId": "museums.siag",
              *       "trigger": "schedule",
              *       "mode": "normal",
              *       "status": "succeeded",
@@ -3461,7 +3762,7 @@ export interface components {
              *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *         "flow": "probe",
              *         "revision": 2,
-             *         "distributionId": "museums.pois",
+             *         "distributionId": "museums.siag",
              *         "trigger": "schedule",
              *         "mode": "normal",
              *         "status": "succeeded",
@@ -3513,7 +3814,7 @@ export interface components {
             flow: components["schemas"]["FlowName"];
             /**
              * @description For distribution flows.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -3583,7 +3884,7 @@ export interface components {
             };
             /**
              * @description Target distribution.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -3984,7 +4285,7 @@ export interface components {
             spanId?: string;
             /**
              * @description The run's distribution; set in search results.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -4252,7 +4553,7 @@ export interface components {
             slice?: string;
             /**
              * @description Distribution id.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -4320,7 +4621,7 @@ export interface components {
              */
             mediaType: string;
         };
-        /** @description A presigned S3 POST policy for the step attempt's own scratch prefix: the worker uploads each output file with a multipart POST to `url` with `fields` plus `key` = `keyPrefix` + file name. The policy rejects any other key or a larger file. */
+        /** @description A presigned S3 POST policy for the step attempt's own scratch prefix: the worker uploads each output file with a multipart POST to `url` with `fields` plus `key` = `keyPrefix` + file name and `Content-Type` = the file's media type. The policy rejects any other key or a larger file. A file without bytes is not uploaded: the worker reports it with size 0 and the engine stores it. */
         UploadPolicy: {
             /**
              * Format: uri
@@ -4485,7 +4786,7 @@ export interface components {
             /**
              * @description The run's target.
              * @example {
-             *       "distributionId": "museums.pois",
+             *       "distributionId": "museums.siag",
              *       "datasetId": "museums",
              *       "standard": "opendatahub-content",
              *       "nature": "static",
@@ -4995,7 +5296,7 @@ export interface components {
             mode: components["schemas"]["RunMode"];
             /**
              * @description Target distribution.
-             * @example museums.pois
+             * @example museums.siag
              */
             distributionId?: string;
             /**
@@ -5232,7 +5533,7 @@ export interface components {
                  *       "type": "https://opendatahub.com/problems/not-found",
                  *       "title": "Not found",
                  *       "status": 404,
-                 *       "detail": "distribution parking-stations.inventory not found"
+                 *       "detail": "distribution parking-stations.bolzano.static not found"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -5345,7 +5646,7 @@ export interface components {
         RevisionPath: number;
         /**
          * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.pois
+         * @example distribution.content.museums.siag
          */
         BindingIdPath: components["schemas"]["BindingId"];
         /**
@@ -5917,7 +6218,7 @@ export interface operations {
                      *       "detail": "1 binding would become invalid",
                      *       "problems": [
                      *         {
-                     *           "path": "distribution.content.museums.pois",
+                     *           "path": "distribution.content.museums.siag",
                      *           "message": "param pageSize is not declared by revision 8"
                      *         }
                      *       ]
@@ -6382,7 +6683,7 @@ export interface operations {
                 flow?: components["schemas"]["FlowName"];
                 /**
                  * @description Only the overrides of this distribution (use `listDistributionFlows` for what applies to it).
-                 * @example museums.pois
+                 * @example museums.siag
                  */
                 distributionId?: string;
                 /**
@@ -6442,7 +6743,7 @@ export interface operations {
                      *           "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *           "status": "succeeded",
                      *           "finishedAt": "2026-11-22T08:00:41Z",
-                     *           "target": "museums.pois"
+                     *           "target": "museums.siag"
                      *         }
                      *       }
                      *     ]
@@ -6477,10 +6778,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.pois",
+                     *       "id": "distribution.content.museums.siag",
                      *       "scope": "distribution",
                      *       "flow": "content",
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "params": {
                      *         "sources": [
                      *           "GpsInfo",
@@ -6524,7 +6825,7 @@ export interface operations {
                  * @example {
                  *       "bindingIds": [
                  *         "rule.content.opendatahub-content.static",
-                 *         "distribution.content.museums.pois"
+                 *         "distribution.content.museums.siag"
                  *       ],
                  *       "reason": "Source migrating to a new host"
                  *     }
@@ -6601,7 +6902,7 @@ export interface operations {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6617,10 +6918,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.pois",
+                     *       "id": "distribution.content.museums.siag",
                      *       "scope": "distribution",
                      *       "flow": "content",
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "params": {
                      *         "sources": [
                      *           "GpsInfo",
@@ -6646,7 +6947,7 @@ export interface operations {
                      *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *         "status": "succeeded",
                      *         "finishedAt": "2026-11-22T12:00:41Z",
-                     *         "target": "museums.pois"
+                     *         "target": "museums.siag"
                      *       }
                      *     }
                      */
@@ -6665,7 +6966,7 @@ export interface operations {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6678,7 +6979,7 @@ export interface operations {
                  * @example {
                  *       "scope": "distribution",
                  *       "flow": "content",
-                 *       "distributionId": "museums.pois",
+                 *       "distributionId": "museums.siag",
                  *       "params": {
                  *         "sources": [
                  *           "GpsInfo",
@@ -6706,10 +7007,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.pois",
+                     *       "id": "distribution.content.museums.siag",
                      *       "scope": "distribution",
                      *       "flow": "content",
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "params": {
                      *         "sources": [
                      *           "GpsInfo",
@@ -6747,7 +7048,7 @@ export interface operations {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6774,7 +7075,7 @@ export interface operations {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6803,10 +7104,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.pois",
+                     *       "id": "distribution.content.museums.siag",
                      *       "scope": "distribution",
                      *       "flow": "content",
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "params": {},
                      *       "schedule": {
                      *         "everySeconds": 3600
@@ -6835,7 +7136,7 @@ export interface operations {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6846,7 +7147,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "distributionId": "museums.pois"
+                 *       "distributionId": "museums.siag"
                  *     }
                  */
                 "application/json": components["schemas"]["BindingOverrideInput"];
@@ -6861,10 +7162,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.pois",
+                     *       "id": "distribution.content.museums.siag",
                      *       "scope": "distribution",
                      *       "flow": "content",
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "params": {},
                      *       "schedule": {
                      *         "everySeconds": 86400
@@ -6888,10 +7189,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.pois",
+                     *       "id": "distribution.content.museums.siag",
                      *       "scope": "distribution",
                      *       "flow": "content",
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "params": {},
                      *       "schedule": {
                      *         "everySeconds": 86400
@@ -6922,7 +7223,7 @@ export interface operations {
             path: {
                 /**
                  * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.pois
+                 * @example distribution.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6971,7 +7272,7 @@ export interface operations {
             path: {
                 /**
                  * @description The distribution, as registered in the catalog.
-                 * @example museums.pois
+                 * @example museums.siag
                  */
                 distributionId: string;
             };
@@ -6987,7 +7288,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "standard": "opendatahub-content",
                      *       "nature": "static",
                      *       "lifecycle": "supported",
@@ -7012,9 +7313,9 @@ export interface operations {
                      *           },
                      *           "bindingIds": [
                      *             "rule.content.opendatahub-content.static",
-                     *             "distribution.content.museums.pois"
+                     *             "distribution.content.museums.siag"
                      *           ],
-                     *           "winningBindingId": "distribution.content.museums.pois",
+                     *           "winningBindingId": "distribution.content.museums.siag",
                      *           "nextRunAt": "2026-11-22T18:00:00Z",
                      *           "lastRun": {
                      *             "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
@@ -7046,9 +7347,9 @@ export interface operations {
                      *           "pinned": false,
                      *           "params": {},
                      *           "bindingIds": [
-                     *             "distribution.gtfs.museums.pois"
+                     *             "distribution.gtfs.museums.siag"
                      *           ],
-                     *           "winningBindingId": "distribution.gtfs.museums.pois",
+                     *           "winningBindingId": "distribution.gtfs.museums.siag",
                      *           "error": "flow gtfs: param feedUrl is required and has no default"
                      *         }
                      *       ]
@@ -7107,7 +7408,7 @@ export interface operations {
                      * @example {
                      *       "items": [
                      *         {
-                     *           "distributionId": "museums.pois",
+                     *           "distributionId": "museums.siag",
                      *           "standard": "opendatahub-content",
                      *           "nature": "static",
                      *           "lifecycle": "supported",
@@ -7258,12 +7559,132 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    getEngineQueues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The queues as they are now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "generatedAt": "2026-12-01T10:15:00Z",
+                     *       "flows": [
+                     *         {
+                     *           "flow": "probe",
+                     *           "description": "Probe the access URL of a distribution and record its health.",
+                     *           "current": true,
+                     *           "cap": 12,
+                     *           "revisions": [
+                     *             3
+                     *           ],
+                     *           "running": 12,
+                     *           "queued": 219,
+                     *           "oldestQueuedAt": "2026-12-01T10:08:30Z",
+                     *           "oldestQueuedSeconds": 390,
+                     *           "state": "backlog",
+                     *           "endedLast15Minutes": 342,
+                     *           "endedLastHour": 1370,
+                     *           "failedLastHour": 4,
+                     *           "averageWaitSeconds": 390.2,
+                     *           "averageDurationSeconds": 21.4
+                     *         },
+                     *         {
+                     *           "flow": "content",
+                     *           "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
+                     *           "current": true,
+                     *           "cap": 4,
+                     *           "revisions": [
+                     *             7
+                     *           ],
+                     *           "running": 1,
+                     *           "queued": 0,
+                     *           "state": "running",
+                     *           "endedLast15Minutes": 2,
+                     *           "endedLastHour": 9,
+                     *           "failedLastHour": 0,
+                     *           "averageWaitSeconds": 0.4,
+                     *           "averageDurationSeconds": 48.9
+                     *         }
+                     *       ],
+                     *       "totals": {
+                     *         "running": 13,
+                     *         "queued": 219,
+                     *         "capacity": 16,
+                     *         "oldestQueuedAt": "2026-12-01T10:08:30Z",
+                     *         "oldestQueuedSeconds": 390,
+                     *         "endedLast15Minutes": 344,
+                     *         "endedLastHour": 1379,
+                     *         "failedLastHour": 4
+                     *       },
+                     *       "stepPools": [
+                     *         {
+                     *           "pool": "builtin",
+                     *           "label": "Builtin steps (I/O and writes)",
+                     *           "queue": "catalog.engine.steps.builtin",
+                     *           "queued": 3,
+                     *           "running": 20,
+                     *           "oldestQueuedAt": "2026-12-01T10:14:58Z",
+                     *           "oldestQueuedSeconds": 2
+                     *         },
+                     *         {
+                     *           "pool": "compute",
+                     *           "label": "Go steps (compute)",
+                     *           "queue": "catalog.engine.steps.compute",
+                     *           "queued": 0,
+                     *           "running": 1
+                     *         },
+                     *         {
+                     *           "pool": "script",
+                     *           "label": "Scripts",
+                     *           "queue": "catalog.engine.steps.script",
+                     *           "queued": 0,
+                     *           "running": 0
+                     *         }
+                     *       ],
+                     *       "databasePools": [
+                     *         {
+                     *           "pool": "engine",
+                     *           "label": "Background work (runner, scheduler, sweeps)",
+                     *           "acquired": 6,
+                     *           "idle": 0,
+                     *           "max": 6,
+                     *           "waitedAcquires": 15230,
+                     *           "acquireWaitSeconds": 812.5
+                     *         },
+                     *         {
+                     *           "pool": "api",
+                     *           "label": "HTTP handlers",
+                     *           "acquired": 1,
+                     *           "idle": 3,
+                     *           "max": 4,
+                     *           "waitedAcquires": 2,
+                     *           "acquireWaitSeconds": 0.1
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EngineQueues"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
     listFlowRuns: {
         parameters: {
             query?: {
                 /**
                  * @description Only runs for this distribution.
-                 * @example museums.pois
+                 * @example museums.siag
                  */
                 distributionId?: string;
                 /**
@@ -7328,7 +7749,7 @@ export interface operations {
                      *           "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *           "flow": "content",
                      *           "revision": 7,
-                     *           "distributionId": "museums.pois",
+                     *           "distributionId": "museums.siag",
                      *           "trigger": "schedule",
                      *           "mode": "normal",
                      *           "status": "failed",
@@ -7345,7 +7766,7 @@ export interface operations {
                      *           "failedStep": "write",
                      *           "error": {
                      *             "kind": "retryable",
-                     *             "message": "PUT http://metadata-api:8080/v1/distributions/museums.pois/enhancements/content: 503 Service Unavailable"
+                     *             "message": "PUT http://metadata-api:8080/v1/distributions/museums.siag/enhancements/content: 503 Service Unavailable"
                      *           },
                      *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
                      *           "queuedAt": "2026-11-22T12:00:00Z",
@@ -7393,7 +7814,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "flow": "content",
-                 *       "distributionId": "museums.pois",
+                 *       "distributionId": "museums.siag",
                  *       "params": {
                  *         "pageSize": 50
                  *       },
@@ -7415,7 +7836,7 @@ export interface operations {
                      *       "id": "0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "trigger": "manual",
                      *       "mode": "normal",
                      *       "requestedBy": "bob",
@@ -7466,7 +7887,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "flow": "content",
-                 *       "distributionId": "museums.pois",
+                 *       "distributionId": "museums.siag",
                  *       "scripts": {
                  *         "content.geometry": {
                  *           "content": "from opendatahub_flow import step\n..."
@@ -7492,7 +7913,7 @@ export interface operations {
                      *       "id": "0193a4d0-3a10-7e21-9b11-2c4d6e8f0a12",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "trigger": "test",
                      *       "mode": "dry-run",
                      *       "requestedBy": "alice",
@@ -7564,7 +7985,7 @@ export interface operations {
                      *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *         "flow": "content",
                      *         "revision": 7,
-                     *         "distributionId": "museums.pois",
+                     *         "distributionId": "museums.siag",
                      *         "trigger": "schedule",
                      *         "mode": "normal",
                      *         "status": "running",
@@ -7685,7 +8106,7 @@ export interface operations {
                      *       "id": "0193a4e1-0a20-7c11-9d31-4e5f6a7b8c9d",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "trigger": "retry",
                      *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *       "rerunSteps": [
@@ -7769,7 +8190,7 @@ export interface operations {
                      *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "trigger": "schedule",
                      *       "mode": "normal",
                      *       "status": "running",
@@ -7827,7 +8248,7 @@ export interface operations {
                      *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.pois",
+                     *       "distributionId": "museums.siag",
                      *       "trigger": "schedule",
                      *       "mode": "normal",
                      *       "status": "failed",
@@ -8257,7 +8678,7 @@ export interface operations {
             query?: {
                 /**
                  * @description Only entries of runs for this distribution.
-                 * @example museums.pois
+                 * @example museums.siag
                  */
                 distributionId?: string;
                 /**
@@ -8325,7 +8746,7 @@ export interface operations {
                      *           "level": "warn",
                      *           "source": "script",
                      *           "message": "record has no position",
-                     *           "distributionId": "museums.pois",
+                     *           "distributionId": "museums.siag",
                      *           "flow": "content",
                      *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
                      *           "spanId": "53995c3f42cd8ad8"
@@ -8491,13 +8912,15 @@ export const valueTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["s
 export const flowDefinitionFormatValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowDefinition"]["format"]> = [1];
 export const flowDefinitionSliceValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowDefinition"]["slice"]> = ["archive", "content", "gbfs", "gtfs", "gtfs-rt", "netex", "siri", "timeseries"];
 export const stepTypeCategoryValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["category"]> = ["fetch", "read", "query", "script", "layers", "write"];
-export const stepTypeGrantsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["grants"]> = ["network", "catalog-write", "projection-write", "geo-ingest", "snapshot-write", "upstream-auth"];
+export const stepTypeGrantsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["grants"]> = ["network", "catalog-read", "catalog-write", "projection-write", "geo-ingest", "transit-ingest", "snapshot-write", "upstream-auth"];
 export const stepTypeDryRunValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["dryRun"]> = ["same", "validate", "skip"];
 export const scriptLanguageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ScriptLanguage"]> = ["python"];
 export const bindingScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BindingScope"]> = ["rule", "dataset", "distribution", "all"];
 export const bindingChangeActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BindingChange"]["action"]> = ["created", "replaced", "schedule", "deleted", "imported"];
 export const distributionFlowsLifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DistributionFlows"]["lifecycle"]> = ["beta", "supported", "deprecated", "retired"];
 export const pauseScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Pause"]["scope"]> = ["global", "binding"];
+export const queueStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueueState"]> = ["idle", "running", "full", "waiting", "backlog"];
+export const databasePoolPoolValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatabasePool"]["pool"]> = ["engine", "api"];
 export const flowRunStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowRunStatus"]> = ["queued", "running", "succeeded", "failed", "cancelled"];
 export const stepStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepStatus"]> = ["pending", "queued", "running", "waiting", "succeeded", "failed", "skipped", "cancelled"];
 export const flowRunTriggerValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowRunTrigger"]> = ["schedule", "after-run", "manual", "retry", "test"];
