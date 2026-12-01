@@ -69,10 +69,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: map-element
-          path: apps/map-element
+          # webcomp-push reads wcs-manifest.json and its dist/ from the workspace root.
+          path: .
       - uses: noi-techpark/github-actions/webcomp-push@v2
         with:
-          working-directory: apps/map-element
           keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_TEST }}
           version-tag: ${{ github.sha }}
 
@@ -86,13 +86,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: map-element
-          path: apps/map-element
+          # webcomp-push reads wcs-manifest.json and its dist/ from the workspace root.
+          path: .
       - name: Version of the tag
         id: version
         run: echo "tag=${GITHUB_REF_NAME#map-element-v}" >> "$GITHUB_OUTPUT"
       - uses: noi-techpark/github-actions/webcomp-push@v2
         with:
-          working-directory: apps/map-element
           keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_PROD }}
           version-tag: ${{ steps.version.outputs.tag }}
           production: 'true'
