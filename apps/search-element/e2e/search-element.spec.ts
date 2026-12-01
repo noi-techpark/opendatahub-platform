@@ -159,7 +159,9 @@ test.describe('the odh-search element on its demo page', () => {
     await expect(
       element.getByRole('heading', { name: "Dati reali. Pronti all'uso." }),
     ).toBeVisible()
-    await expect(element.getByText(/^37 dataset e 412 distribuzioni su mobilità/)).toBeVisible()
+    await expect(
+      element.getByText(/^37 dataset e 412 distribuzioni su mobilità/),
+    ).toBeVisible()
   })
 
   test('does not scroll sideways at the width of a phone', async ({ page }) => {
