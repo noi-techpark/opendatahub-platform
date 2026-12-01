@@ -25,6 +25,29 @@ export interface RawConfig {
   mapElementUrl?: unknown
   mapElementIntegrity?: unknown
   traceUrlTemplate?: unknown
+  storeWidgets?: unknown
+  storeWidgetOrigins?: unknown
+  storeApiUrl?: unknown
+  storeWidgetHost?: unknown
+  storeWidgetIsolation?: unknown
+  storeUrl?: unknown
+}
+
+/**
+ * Widgets of the webcomponent store on the console dashboard, a switch that is off unless an
+ * operator turns it on (docs/adr/0001). Present only when on.
+ */
+export interface StoreWidgets {
+  /** Origins a store widget's script may come from; also its host page's `script-src`. */
+  origins: string[]
+  /** The store's API, which names a version's file, hash, tag and options. */
+  apiUrl: string
+  /** The page that runs a store widget in a sandboxed frame: `<origin>/widget-host`. */
+  hostUrl: string
+  /** The store's site, which "Browse widgets" opens. */
+  storeUrl: string
+  /** `frame`: a sandboxed iframe. `dom`: the console's own page, for development only. */
+  isolation: 'frame' | 'dom'
 }
 
 export interface AppConfig {
@@ -70,4 +93,6 @@ export interface AppConfig {
    * and, optionally, `{spanId}`. Absent when the environment has no trace viewer.
    */
   traceUrlTemplate?: string
+  /** Absent while store widgets are off, which is the default. */
+  storeWidgets?: StoreWidgets
 }

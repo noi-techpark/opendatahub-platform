@@ -7,4 +7,6 @@ export {
   type Environment,
   type RawConfig,
   type Robots,
+  type StoreWidgets,
 } from './types.ts'
+export { widgetHostPath } from './store.ts'

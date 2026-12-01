@@ -43,3 +43,6 @@ env:
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com
   OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com
+  # Widgets of the webcomponent store (docs/adr/0001): off in production, which is also the default.
+  # Turning them on here needs a new security decision; the companion settings are read only when on.
+  OPENDATAHUB_STORE_WIDGETS: 'off'

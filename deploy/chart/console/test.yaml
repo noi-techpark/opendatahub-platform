@@ -46,3 +46,15 @@ env:
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser-v2.opendatahub.testingmachine.eu
   OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.testingmachine.eu
+  # Widgets of the webcomponent store on the dashboard (docs/adr/0001): third-party scripts, not
+  # curated, so a switch that is off by default. On here, as the experiment the owner runs: the
+  # scripts may come from the store's CDN only, the console reads a version's file, hash and options
+  # from the store API, and runs each in a sandboxed frame of the widget host page, served by this
+  # image at /widget-host (a separate origin needs its own DNS name and proxy, and the same path).
+  # "Browse widgets" opens the store's site. ISOLATION=dom would run them in the console page.
+  OPENDATAHUB_STORE_WIDGETS: 'on'
+  OPENDATAHUB_STORE_WIDGET_ORIGINS: https://cdn.webcomponents.opendatahub.testingmachine.eu
+  OPENDATAHUB_STORE_API_URL: https://api.webcomponents.opendatahub.testingmachine.eu
+  OPENDATAHUB_STORE_WIDGET_HOST: https://console.opendatahub.testingmachine.eu/widget-host
+  OPENDATAHUB_STORE_URL: https://webcomponents.opendatahub.testingmachine.eu
+  OPENDATAHUB_STORE_WIDGET_ISOLATION: frame

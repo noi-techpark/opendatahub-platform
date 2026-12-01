@@ -10,6 +10,7 @@ import {
   traceTemplateField,
   urlField,
 } from './fields.ts'
+import { storeWidgetsField } from './store.ts'
 import type { AppConfig, Badge, Environment, RawConfig } from './types.ts'
 
 function badgeOf(environment: Environment): Badge | null {
@@ -128,6 +129,8 @@ export function parseConfig(raw: unknown): AppConfig {
     origin,
   )
 
+  const storeWidgets = storeWidgetsField(input, issues, given)
+
   if (issues.length > 0) {
     throw new ConfigError(issues)
   }
@@ -146,5 +149,6 @@ export function parseConfig(raw: unknown): AppConfig {
     ...(analyticsUrl ? { analyticsUrl } : {}),
     ...(mapElement ? { mapElement } : {}),
     ...(traceUrlTemplate ? { traceUrlTemplate } : {}),
+    ...(storeWidgets ? { storeWidgets } : {}),
   }
 }

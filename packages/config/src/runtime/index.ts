@@ -11,4 +11,6 @@ export {
   type Environment,
   type RawConfig,
   type Robots,
+  type StoreWidgets,
+  widgetHostPath,
 } from './schema/index.ts'

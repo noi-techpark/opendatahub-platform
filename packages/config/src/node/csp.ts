@@ -75,11 +75,32 @@ export interface CspOptions {
  * origin, or a wildcard under a domain of its own. The page may frame Keycloak and itself, for the
  * hidden frame of the single sign-on check, and nothing may frame the page.
  */
+type PolicyConfig = Pick<
+  AppConfig,
+  | 'catalogApiUrl'
+  | 'iamUrl'
+  | 'keycloak'
+  | 'mapStyleUrl'
+  | 'mapElement'
+  | 'storeWidgets'
+>
+
+/**
+ * What the console's own page adds for store widgets (docs/adr/0001): their API to read a
+ * version from and the host page to frame. Only `dom` isolation lets their scripts into the page.
+ */
+function storeSources(config: PolicyConfig) {
+  const store = config.storeWidgets
+  if (!store) return { script: [], connect: [], frame: [] }
+  return {
+    script: store.isolation === 'dom' ? store.origins.map(originOf) : [],
+    connect: [originOf(store.apiUrl)],
+    frame: [originOf(store.hostUrl)],
+  }
+}
+
 export function contentSecurityPolicy(
-  config: Pick<
-    AppConfig,
-    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl' | 'mapElement'
-  >,
+  config: PolicyConfig,
   options: CspOptions = {},
 ): string {
   const mapUrls = [
@@ -90,6 +111,7 @@ export function contentSecurityPolicy(
   const connectOrigins = (options.connectUrls ?? []).map(originOrWildcard)
   const imgOrigins = [...new Set((options.imgUrls ?? []).map(originOrWildcard))]
   const keycloak = originOf(config.keycloak.url)
+  const store = storeSources(config)
   const connect = [
     ...new Set([
       "'self'",
@@ -98,6 +120,7 @@ export function contentSecurityPolicy(
       originOf(config.catalogApiUrl),
       ...mapOrigins,
       ...connectOrigins,
+      ...store.connect,
     ]),
   ]
   const map = mapOrigins.length > 0
@@ -107,12 +130,15 @@ export function contentSecurityPolicy(
     ...(map ? ['blob:'] : []),
     ...new Set([...mapOrigins, ...imgOrigins]),
   ]
-  const scriptFile = config.mapElement
-    ? ` ${fileSource(config.mapElement.url)}`
-    : ''
+  const scripts = [
+    "'self'",
+    ...(config.mapElement ? [fileSource(config.mapElement.url)] : []),
+    ...store.script,
+  ]
+  const frames = [...new Set(["'self'", keycloak, ...store.frame])]
   return [
     "default-src 'self'",
-    `script-src 'self'${scriptFile}`,
+    `script-src ${scripts.join(' ')}`,
     `style-src 'self'${options.styleNonce ? " 'nonce-$request_id'" : ''}`,
     `connect-src ${connect.join(' ')}`,
     `img-src ${img.join(' ')}`,
@@ -121,20 +147,79 @@ export function contentSecurityPolicy(
     "object-src 'none'",
     "base-uri 'self'",
     `form-action 'self' ${keycloak}`,
-    `frame-src 'self' ${keycloak}`,
+    `frame-src ${frames.join(' ')}`,
     "frame-ancestors 'none'",
   ].join('; ')
 }
 
 /** An nginx include that adds the policy to every response of the location that includes it. */
 export function cspInclude(
-  config: Pick<
-    AppConfig,
-    'catalogApiUrl' | 'iamUrl' | 'keycloak' | 'mapStyleUrl' | 'mapElement'
-  >,
+  config: PolicyConfig,
   options: CspOptions = {},
 ): string {
   const header = `add_header Content-Security-Policy "${contentSecurityPolicy(config, options)}" always;\n`
   if (!options.styleNonce) return header
   return `${header}sub_filter '<head>' '<head><meta name="csp-nonce" content="$request_id">';\nsub_filter_once on;\n`
+}
+
+/**
+ * The policy of the page that runs one store widget in a sandboxed frame (docs/adr/0001). It
+ * repeats the sandbox, so the page has an opaque origin even when opened on its own; it runs its
+ * own script and the store's, fetches and loads images from the store and the app's
+ * `connectUrls` and `imgUrls`, and only the console may frame it. Widgets style themselves at run
+ * time, which is why inline styles are allowed here and nowhere else.
+ */
+export function widgetHostPolicy(
+  config: Pick<AppConfig, 'appUrls' | 'storeWidgets'>,
+  options: Pick<CspOptions, 'connectUrls' | 'imgUrls'> = {},
+): string | undefined {
+  const store = config.storeWidgets
+  if (!store) return undefined
+  const host = originOf(store.hostUrl)
+  const origins = store.origins.map(originOf)
+  const connect = [
+    ...new Set([
+      ...origins,
+      ...(options.connectUrls ?? []).map(originOrWildcard),
+    ]),
+  ]
+  const img = [
+    ...new Set([...connect, ...(options.imgUrls ?? []).map(originOrWildcard)]),
+  ]
+  return [
+    "default-src 'none'",
+    `script-src ${[host, ...origins].join(' ')}`,
+    `style-src ${[host, "'unsafe-inline'", ...origins].join(' ')}`,
+    `connect-src ${connect.join(' ')}`,
+    `img-src data: blob: ${img.join(' ')}`,
+    `font-src data: ${origins.join(' ')}`,
+    'worker-src blob:',
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    `frame-ancestors ${originOf(config.appUrls.console)}`,
+    'sandbox allow-scripts',
+  ].join('; ')
+}
+
+/**
+ * The nginx include of `/widget-host/`: the host page with its own policy, or a 404 while store
+ * widgets are off, so the page does not exist then. Its files are read by a page of opaque origin,
+ * hence the open CORS header on them, which carry nothing private.
+ */
+export function widgetHostInclude(
+  config: Pick<AppConfig, 'appUrls' | 'storeWidgets'>,
+  options: Pick<CspOptions, 'connectUrls' | 'imgUrls'> = {},
+): string {
+  const policy = widgetHostPolicy(config, options)
+  if (!policy) return 'return 404;\n'
+  return [
+    `add_header Content-Security-Policy "${policy}" always;`,
+    'add_header X-Content-Type-Options "nosniff" always;',
+    'add_header Referrer-Policy "no-referrer" always;',
+    'add_header Access-Control-Allow-Origin "*" always;',
+    'add_header Cache-Control "no-cache" always;',
+    'try_files $uri /widget-host/index.html =404;',
+    '',
+  ].join('\n')
 }

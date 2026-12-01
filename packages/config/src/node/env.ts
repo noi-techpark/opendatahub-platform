@@ -19,6 +19,12 @@ export const envNames = {
   mapElementUrl: 'OPENDATAHUB_MAP_ELEMENT_URL',
   mapElementIntegrity: 'OPENDATAHUB_MAP_ELEMENT_INTEGRITY',
   traceUrlTemplate: 'OPENDATAHUB_TRACE_URL_TEMPLATE',
+  storeWidgets: 'OPENDATAHUB_STORE_WIDGETS',
+  storeWidgetOrigins: 'OPENDATAHUB_STORE_WIDGET_ORIGINS',
+  storeApiUrl: 'OPENDATAHUB_STORE_API_URL',
+  storeWidgetHost: 'OPENDATAHUB_STORE_WIDGET_HOST',
+  storeWidgetIsolation: 'OPENDATAHUB_STORE_WIDGET_ISOLATION',
+  storeUrl: 'OPENDATAHUB_STORE_URL',
 } as const
 
 export type Env = Record<string, string | undefined>
@@ -48,5 +54,11 @@ export function rawConfigFromEnv(env: Env): RawConfig {
     mapElementUrl: value('mapElementUrl'),
     mapElementIntegrity: value('mapElementIntegrity'),
     traceUrlTemplate: value('traceUrlTemplate'),
+    storeWidgets: value('storeWidgets'),
+    storeWidgetOrigins: value('storeWidgetOrigins'),
+    storeApiUrl: value('storeApiUrl'),
+    storeWidgetHost: value('storeWidgetHost'),
+    storeWidgetIsolation: value('storeWidgetIsolation'),
+    storeUrl: value('storeUrl'),
   }
 }

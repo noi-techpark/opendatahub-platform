@@ -1,4 +1,4 @@
-import { cspInclude } from './csp.ts'
+import { cspInclude, widgetHostInclude } from './csp.ts'
 import { robotsTxt } from '../runtime/indexing.ts'
 import {
   ConfigError,
@@ -77,4 +77,15 @@ export function renderCspFromEnv(env: Env): string {
 export function renderRobotsFromEnv(env: Env): string {
   const { config } = parseEnv(env)
   return robotsTxt(config, { indexable: env[indexableName] !== 'false' })
+}
+
+/**
+ * The nginx include of the console's widget host (`/widget-host/`): its page and policy while
+ * `OPENDATAHUB_STORE_WIDGETS=on`, a 404 otherwise and in every other app.
+ */
+export function renderWidgetHostFromEnv(env: Env): string {
+  return widgetHostInclude(parseEnv(env).config, {
+    connectUrls: list(env[connectUrlsName]),
+    imgUrls: list(env[imgUrlsName]),
+  })
 }
