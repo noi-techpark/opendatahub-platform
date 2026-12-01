@@ -2911,7 +2911,7 @@ export interface components {
         EngineQueues: {
             /**
              * Format: date-time
-             * @description When the engine read the queues; ages are measured from here.
+             * @description When the engine read the queues, by the database's clock; ages are measured from here.
              * @example 2026-12-01T10:15:00Z
              */
             generatedAt: string;
@@ -3048,13 +3048,13 @@ export interface components {
             failedLastHour: number;
             /**
              * Format: double
-             * @description Average time from queued to started of the runs of the flow that ended in the last hour. Absent when none ended.
+             * @description Average time from queued to started of the runs of the flow that ended in the last hour, over those that started. Absent when none ended, or when every run that ended was cancelled while queued.
              * @example 390.2
              */
             averageWaitSeconds?: number;
             /**
              * Format: double
-             * @description Average time from started to ended of the runs of the flow that ended in the last hour. Absent when none ended.
+             * @description Average time from started to ended of the runs of the flow that ended in the last hour, over those that started. Absent when none ended, or when every run that ended was cancelled while queued.
              * @example 21.4
              */
             averageDurationSeconds?: number;
@@ -3109,7 +3109,7 @@ export interface components {
              */
             failedLastHour: number;
         };
-        /** @description The step attempts of one worker pool as the engine sees them: published and not yet started by a worker (`queued`), or running. RabbitMQ reports the same queue from its side (messages ready and unacknowledged); the two differ by the jobs in flight. */
+        /** @description The step attempts of one worker pool as the engine sees them: published and not yet started by a worker (`queued`), or running. Unlike the run figures, the attempts of test runs are counted: they take the same workers. RabbitMQ reports the same queue from its side (messages ready and unacknowledged); the two differ by the jobs in flight. */
         StepPoolQueue: {
             /**
              * @description The pool.
