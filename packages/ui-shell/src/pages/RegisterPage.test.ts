@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { edda, harness } from '../../test/support.ts'
 import RegisterPage from './RegisterPage.vue'
 
@@ -11,7 +11,7 @@ describe('RegisterPage', () => {
   it('leaves for the registration of Keycloak and comes back to next', async () => {
     const context = harness()
     context.mountShell(RegisterPage, { next: '/datasets/a' })
-    await new Promise((resolve) => setTimeout(resolve))
+    await vi.waitFor(() => expect(context.navigated).toHaveLength(1))
     const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
     expect(flow.next).toBe('/datasets/a')
     expect(context.navigated.at(-1)).toContain('prompt=create')
