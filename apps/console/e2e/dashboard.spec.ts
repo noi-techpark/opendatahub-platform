@@ -357,11 +357,7 @@ test.describe('the customisable dashboard', () => {
     await stubTimeseriesApi(page)
     const bearer = await open(page)
     await customise(page)
-    for (const name of [
-      'My tools',
-      'Tokens',
-      'Time series chart',
-    ]) {
+    for (const name of ['My tools', 'Tokens', 'Time series chart']) {
       await page.getByRole('button', { name: `Remove ${name}` }).click()
     }
     await save(page)
@@ -383,7 +379,23 @@ test.describe('the customisable dashboard', () => {
     context,
   }) => {
     await stubTimeseriesApi(page)
-    await open(page)
+    const bearer = await open(page)
+    // Three widgets, so that each tab can remove its own in both rounds.
+    await putDashboard(page, await bearer, [
+      placed('tools', 'console.tools', {}, { x: 0, y: 0, w: 8, h: 3 }),
+      placed('tokens', 'console.tokens', {}, { x: 8, y: 0, w: 4, h: 3 }),
+      placed(
+        'charging',
+        'console.link',
+        {
+          title: 'Charging',
+          label: 'Charging stations',
+          url: 'http://databrowser.localhost:8800/dataset/table/mobility/EChargingStation',
+        },
+        { x: 0, y: 3, w: 4, h: 3 },
+      ),
+    ])
+    await page.reload()
     await customise(page)
     await page.getByRole('button', { name: 'Remove Tokens' }).click()
 
@@ -392,7 +404,7 @@ test.describe('the customisable dashboard', () => {
     await other.goto('/')
     await expect(frame(other, 'Tokens')).toBeVisible()
     await customise(other)
-    await other.getByRole('button', { name: 'Remove My tools' }).click()
+    await other.getByRole('button', { name: 'Remove Charging' }).click()
     await save(other)
 
     await toolbar(page).getByRole('button', { name: 'Save' }).click()
@@ -400,7 +412,7 @@ test.describe('the customisable dashboard', () => {
     await expect(notice).toBeVisible()
     await shot(page, 'conflict-1280')
     await page.getByRole('button', { name: 'Reload saved dashboard' }).click()
-    await expect(frame(page, 'My tools')).toHaveCount(0)
+    await expect(frame(page, 'Charging')).toHaveCount(0)
     await expect(frame(page, 'Tokens')).toBeVisible()
 
     await customise(page)
@@ -414,6 +426,7 @@ test.describe('the customisable dashboard', () => {
     await toolbar(page).getByRole('button', { name: 'Save' }).click()
     await expect(page.getByText('Dashboard saved.')).toBeVisible()
     await expect(frame(page, 'Tokens')).toHaveCount(0)
+    await expect(frame(page, 'My tools')).toBeVisible()
     await other.close()
   })
 
@@ -422,12 +435,10 @@ test.describe('the customisable dashboard', () => {
   }) => {
     await stubTimeseriesApi(page)
     const bearer = await open(page)
+    await forgetDashboard(page, await bearer)
+    await page.reload()
     await customise(page)
-    await page
-      .getByRole('button', {
-        name: 'Remove Parking stations',
-      })
-      .click()
+    await page.getByRole('button', { name: 'Remove Tokens' }).click()
     let fail = true
     await page.route('**/v1/me/data/console.dashboard', (route) => {
       if (fail && route.request().method() === 'PUT') {
@@ -447,10 +458,10 @@ test.describe('the customisable dashboard', () => {
     await page.getByRole('button', { name: 'Try again' }).click()
     await expect(page.getByText('Dashboard saved.')).toBeVisible()
     expect(
-      (await storedDashboard(page, await bearer))!.doc.widgets.filter(
-        (w) => w.type === 'console.link',
+      (await storedDashboard(page, await bearer))!.doc.widgets.map(
+        (w) => w.type,
       ),
-    ).toHaveLength(1)
+    ).toEqual(['console.tools'])
   })
 
   test('shows one failed widget in its own frame and keeps the rest of the dashboard', async ({

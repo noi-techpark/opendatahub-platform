@@ -269,8 +269,8 @@ test.describe('pinning from another tool', () => {
     )
     expect(
       types.filter((type) => type === 'console.link'),
-      'two from the standard dashboard and one pinned',
-    ).toHaveLength(3)
+      'the pinned table once, the standard dashboard having no links',
+    ).toHaveLength(1)
     expect(types).toContain('odh-map-view')
   })
 

@@ -56,7 +56,7 @@ test.describe('the dashboard on a phone', () => {
       ),
     ).toBe(true)
 
-  test('stacks the standard dashboard in two columns, small widgets side by side', async ({
+  test('stacks the standard dashboard in two columns: the tools full width, the tokens half', async ({
     page,
   }) => {
     await open(page)
@@ -68,11 +68,11 @@ test.describe('the dashboard on a phone', () => {
       Math.round((await frame(page, name).boundingBox())!.width)
     await expect.poll(async () => (await width('My tools')) > 300).toBe(true)
     await expect
-      .poll(async () => (await top('Tokens')) - (await top('Your access')))
-      .toBe(0)
+      .poll(async () => (await top('Tokens')) > (await top('My tools')))
+      .toBe(true)
     expect(
       (await width('Tokens')) * 2,
-      'two small widgets share a row',
+      'a small widget takes one of the two columns',
     ).toBeLessThan((await width('My tools')) + 20)
     await noSideScroll(page)
     await shot(page, 'standard-375')
@@ -103,12 +103,7 @@ test.describe('the dashboard on a phone', () => {
     ).toHaveCount(1)
 
     await page.getByRole('button', { name: 'Full' }).first().click()
-    await page
-      .getByRole('button', {
-        name: 'Remove Parking stations',
-      })
-      .click()
-    await page.getByRole('button', { name: 'Configure Tokens' }).count()
+    await page.getByRole('button', { name: 'Remove Tokens' }).click()
     await page
       .getByRole('toolbar')
       .getByRole('button', { name: 'Save' })
@@ -120,15 +115,9 @@ test.describe('the dashboard on a phone', () => {
       stored.doc.custom,
       'only the phone layout was arranged by hand',
     ).toEqual(['xs'])
-    expect(
-      stored.doc.widgets.filter((w) => w.type === 'console.link'),
-    ).toHaveLength(1)
+    expect(stored.doc.widgets.map((w) => w.type)).toEqual(['console.tools'])
     await page.reload()
-    await expect(
-      page
-        .getByRole('main')
-        .getByRole('region', { name: 'Parking stations', exact: true }),
-    ).toHaveCount(0)
+    await expect(frame(page, 'Tokens')).toHaveCount(0)
     await noSideScroll(page)
   })
 
@@ -284,7 +273,7 @@ test.describe('the dashboard on a phone', () => {
     await other.goto('/')
     await expect(frame(other, 'My tools')).toBeVisible()
     await other.getByRole('button', { name: 'Customise dashboard' }).click()
-    await other.getByRole('button', { name: 'Remove Your access' }).click()
+    await other.getByRole('button', { name: 'Remove My tools' }).click()
     await other
       .getByRole('toolbar')
       .getByRole('button', { name: 'Save' })

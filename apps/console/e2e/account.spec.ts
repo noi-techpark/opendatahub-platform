@@ -5,9 +5,7 @@ import { expectPicked, pick } from './select.ts'
 test.describe('the private area', () => {
   withLanguages(test, ['anna', 'bob', 'editor', 'pipeline-viewer'])
 
-  test('welcomes a person with access, with their tools and the roles IAM reports', async ({
-    page,
-  }) => {
+  test('welcomes a person with access, with their tools', async ({ page }) => {
     await signInAs(page, 'anna')
     const main = page.getByRole('main')
     await expect(
@@ -20,7 +18,6 @@ test.describe('the private area', () => {
     await expect(
       sidebar.getByRole('link', { name: 'Parking control tower' }),
     ).toHaveAttribute('href', /^https?:\/\//)
-    await expect(main.getByText('3 APIs')).toBeVisible()
     await expect(main.getByText(/usage|later/i)).toHaveCount(0)
   })
 
