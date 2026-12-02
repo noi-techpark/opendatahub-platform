@@ -1,10 +1,13 @@
-import { decodePayload, MAX_PAYLOAD_CHARS } from '@opendatahub/pin'
+import { decodePayload } from '@opendatahub/pin'
 import { storeId, storeVersion } from './store-ref.ts'
 import { isObject } from './untrusted.ts'
 
 /** The path of an "Add to console" link of the webcomponent store. */
 export const STORE_LINK_PATH = '/add'
 export const STORE_LINK_VERSION = '1'
+
+/** Characters of a link's encoded options. They travel in the query, which servers and proxies limit. */
+export const MAX_STORE_OPTIONS_CHARS = 2048
 
 /**
  * What an "Add to console" link asks for: a component, one concrete version and the values its
@@ -77,7 +80,7 @@ export function parseStoreLink(
     return { ok: false, failure: 'version' }
   }
   const encoded = params.options ?? ''
-  if (encoded.length > MAX_PAYLOAD_CHARS) {
+  if (encoded.length > MAX_STORE_OPTIONS_CHARS) {
     return { ok: false, failure: 'too-large' }
   }
   const options = optionsOf(encoded)

@@ -1,4 +1,9 @@
-import { MAX_PAYLOAD_CHARS, encodePayload, pinLink } from '@opendatahub/pin'
+import {
+  MAX_PAYLOAD_CHARS,
+  encodePayload,
+  pinLink,
+  pinParams,
+} from '@opendatahub/pin'
 import { describe, expect, it } from 'vitest'
 import { parsePin } from './pin.ts'
 import type { ToolOrigins } from './pin.ts'
@@ -12,7 +17,7 @@ const origins: ToolOrigins = {
 }
 const consoleUrl = 'https://console.opendatahub.com'
 const search = (link: string | undefined) =>
-  new URL(link!, consoleUrl).searchParams
+  pinParams(new URL(link!, consoleUrl))
 
 describe('parsePin', () => {
   it('never adds a widget of the webcomponent store, whatever the link names', () => {
@@ -214,13 +219,20 @@ describe('parsePin', () => {
       })
     })
 
-    it('says that more series than the widget draws were cut', () => {
-      const result = chart({
-        range: { preset: '3d' },
-        series: Array.from({ length: 10 }, (_, index) => series(`s${index}`)),
-      })
-      expect(result.ok && result.pin.options.series).toHaveLength(8)
-      expect(result.ok && result.pin.adjusted).toEqual(['series'])
+    it('keeps a chart of 300 series, and says that more than the widget draws were cut', () => {
+      const many = (count: number) =>
+        chart({
+          range: { preset: '3d' },
+          series: Array.from({ length: count }, (_, index) =>
+            series(`s${index}`),
+          ),
+        })
+      const kept = many(300)
+      expect(kept.ok && kept.pin.options.series).toHaveLength(300)
+      expect(kept.ok && kept.pin.adjusted).toEqual([])
+      const cut = many(301)
+      expect(cut.ok && cut.pin.options.series).toHaveLength(300)
+      expect(cut.ok && cut.pin.adjusted).toEqual(['series'])
     })
 
     it.each([
@@ -383,6 +395,21 @@ describe('parsePin', () => {
     expect(parsePin(big, origins)).toMatchObject({
       ok: false,
       failure: { reason: 'too-large' },
+    })
+  })
+
+  it('reads a link made before the parameters moved to the fragment', () => {
+    const payload = encodePayload({
+      stationType: 'ParkingStation',
+      stations: ['105'],
+      dataType: 'free',
+    })
+    const old = new URL(
+      `${consoleUrl}/pin?v=1&tool=analytics&kind=chart&payload=${payload}`,
+    )
+    expect(parsePin(pinParams(old), origins)).toMatchObject({
+      ok: true,
+      pin: { tool: 'analytics', kind: 'chart' },
     })
   })
 

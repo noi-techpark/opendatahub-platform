@@ -32,6 +32,15 @@ describe('signing in', () => {
     expect(session.user.get()).toBe('bob')
   })
 
+  it('keeps the fragment of where it left in this tab, never in the address Keycloak sees', async () => {
+    const link = '/pin#v=1&tool=catalog&kind=map&payload=eyJsYXllcnMiOlsiYSJdfQ'
+    const { session, navigate, signInWith } = harness()
+    await session.signIn(link)
+    expect(navigate.mock.calls[0]![0]).not.toContain('payload')
+    const next = await signInWith(tokenResponse(jwt()), link)
+    expect(next).toBe(link)
+  })
+
   it('sends the browser to the registration page and returns to where it left', async () => {
     const { session, navigate } = harness()
     await session.register('/datasets')

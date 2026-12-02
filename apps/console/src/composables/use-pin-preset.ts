@@ -2,7 +2,7 @@ import { formatDateTime } from '@opendatahub/catalog-ui'
 import type { Options } from '@opendatahub/widgets/core'
 import type { MessageKey } from '@opendatahub/i18n'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
-import { MAX_PAYLOAD_CHARS, pinKinds } from '@opendatahub/pin'
+import { MAX_PAYLOAD_CHARS, pinKinds, pinParams } from '@opendatahub/pin'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppContext } from '../context.ts'
@@ -74,7 +74,7 @@ export function usePinPreset(dash: Dashboard) {
   const incoming = computed(() =>
     route.path === '/pin'
       ? parsePin(
-          new URLSearchParams(route.fullPath.split('?')[1] ?? ''),
+          pinParams(new URL(route.fullPath, window.location.origin)),
           environment.toolOrigins,
         )
       : undefined,
@@ -83,7 +83,8 @@ export function usePinPreset(dash: Dashboard) {
   const source = computed(() => captured.value ?? incoming.value)
 
   // The link is taken from the address once and the address is cleaned, so a reload or a Save
-  // later does not bring the same pin back.
+  // later does not bring the same pin back. A signed-out visitor keeps it in the fragment, which
+  // the sign-in holds in this tab's storage as the path to return to.
   watch(
     () => (overview.signedIn.value ? incoming.value : undefined),
     (result) => {

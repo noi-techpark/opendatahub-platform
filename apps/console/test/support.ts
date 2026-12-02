@@ -146,6 +146,8 @@ export interface PluginOptions {
   accessToken?: State<string>
   /** What the session sends its requests to. */
   network?: typeof fetch
+  /** The session's sign-in, for a test of where it returns to. */
+  signIn?: Session['signIn']
 }
 
 /** The plugins an app needs, over a session and an identity that answer without a network. */
@@ -176,7 +178,7 @@ export function appPlugins(options: PluginOptions, page?: Component) {
     notice: createState(null),
     canResume: () => false,
     signInPending: () => false,
-    signIn: vi.fn(),
+    signIn: options.signIn ?? vi.fn(),
     fetch: fetchWithBearerFor(
       apiOrigins.map((origin) => ({ origin, path: '/' })),
     ),

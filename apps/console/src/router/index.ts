@@ -47,7 +47,8 @@ export function createAppRouter(session: Pick<Session, 'signedIn' | 'resume'>) {
       saved ??
       (isQueryOnlyChange(to, from)
         ? false
-        : to.hash
+        : // A pin link's fragment holds its parameters, not an anchor.
+          to.hash && to.path !== '/pin'
           ? { el: to.hash }
           : { top: 0 }),
     routes: [

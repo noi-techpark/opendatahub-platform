@@ -347,10 +347,13 @@ errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch`
 read anonymously.
 
 **`@opendatahub/pin`.** A leaf, framework-free: the contract of the link a tool puts behind its
-"Pin to dashboard" button, `<console>/pin?v=1&tool=&kind=&payload=`. `pinLink(consoleUrl, tool, kind,
-payload)` builds it, typed by tool and kind (`databrowser`: `table-view`, `custom-view`, `chart`; `analytics`:
-`chart`; `catalog`: `map`), and returns `undefined` when the encoded payload would pass
-`MAX_PAYLOAD_CHARS` (2048), so the tool offers a smaller pin instead of a link the console refuses.
+"Pin to dashboard" button, `<console>/pin#v=1&tool=&kind=&payload=`. The parameters are in the fragment,
+which no server or proxy sees, so URL limits do not apply; `pinParams(url)` reads them, or the query of
+a link made before they moved there. `pinLink(consoleUrl, tool, kind, payload)` builds it, typed by
+tool and kind (`databrowser`: `table-view`, `custom-view`, `chart`; `analytics`: `chart`; `catalog`:
+`map`), and returns `undefined` when the encoded payload would pass `MAX_PAYLOAD_CHARS` (65536), a cap
+that only keeps huge blobs out of a dashboard. `contract/pin-links.json` holds the links the package
+builds for a few payloads; the Databrowser keeps a copy and tests its own encoder against it.
 `encodePayload` and `decodePayload` are the UTF-8 JSON in base64url the link carries. The Databrowser's
 chart pin is `{ title?, range: { preset: '24h' | '3d' | '5d' } | { from, to }, series: [{ distribution,
 stationType, station, dataType, period? }] }` (ISO 8601 for `from` and `to`); `chartProblem(payload)` names what
@@ -535,7 +538,7 @@ tools. Its decisions are listed below.
   Add puts the widget in the draft; nothing is saved before Save, and Cancel leaves the dashboard
   alone. Problems (unknown tool or kind, damaged or too large link, a role the person lacks, a full
   or unreadable dashboard) are shown in the drawer. A pin is validated against an allowlist (tools,
-  kinds), refused over 2048 characters before it is decoded, stripped of hidden options, corrected by
+  kinds), refused over `MAX_PAYLOAD_CHARS` before it is decoded, stripped of hidden options, corrected by
   the widget's schema (what changed is named), and a Databrowser address must be on the Databrowser's
   origin and a table route. The link is not signed: the drawer says so.
 - _Text._ Every console text is in the `dashboard` area of `@opendatahub/i18n` (en, it, de). Option

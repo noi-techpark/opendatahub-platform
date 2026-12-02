@@ -4,6 +4,7 @@ import {
   decodePayload,
   encodePayload,
   pinLink,
+  pinParams,
 } from './index.ts'
 
 const console_ = 'https://console.opendatahub.com'
@@ -16,10 +17,12 @@ describe('pinLink', () => {
     })
     const url = new URL(link!)
     expect(url.origin + url.pathname).toBe(`${console_}/pin`)
-    expect(url.searchParams.get('v')).toBe('1')
-    expect(url.searchParams.get('tool')).toBe('catalog')
-    expect(url.searchParams.get('kind')).toBe('map')
-    expect(decodePayload(url.searchParams.get('payload')!)).toEqual({
+    expect(url.search).toBe('')
+    const params = new URLSearchParams(url.hash.slice(1))
+    expect(params.get('v')).toBe('1')
+    expect(params.get('tool')).toBe('catalog')
+    expect(params.get('kind')).toBe('map')
+    expect(decodePayload(params.get('payload')!)).toEqual({
       title: 'Parking and charging',
       layers: ['parking-sensors'],
     })
@@ -31,12 +34,12 @@ describe('pinLink', () => {
       stations: ['105'],
       dataType: 'free',
     })
-    expect(link!.startsWith(`${console_}/pin?`)).toBe(true)
+    expect(link!.startsWith(`${console_}/pin#`)).toBe(true)
   })
 
   it('refuses a payload over the limit so the tool can offer a smaller pin', () => {
     const big = pinLink(console_, 'catalog', 'map', {
-      layers: Array.from({ length: 200 }, (_, index) => `dataset-${index}`),
+      layers: Array.from({ length: 5000 }, (_, index) => `dataset-${index}`),
     })
     expect(big).toBeUndefined()
   })
@@ -45,12 +48,31 @@ describe('pinLink', () => {
     const fits = pinLink(console_, 'databrowser', 'custom-view', {
       label: 'x',
       dataset: 'mobility/ParkingStation',
-      sort: 'a'.repeat(1400),
+      sort: 'a'.repeat((MAX_PAYLOAD_CHARS * 3) / 4 - 100),
     })
     expect(fits).toBeDefined()
-    expect(
-      new URL(fits!).searchParams.get('payload')!.length,
-    ).toBeLessThanOrEqual(MAX_PAYLOAD_CHARS)
+    expect(pinParams(new URL(fits!)).get('payload')!.length).toBeLessThanOrEqual(
+      MAX_PAYLOAD_CHARS,
+    )
+  })
+})
+
+describe('pinParams', () => {
+  it('reads the parameters of the fragment', () => {
+    const link = new URL(pinLink(console_, 'catalog', 'map', { layers: ['a'] })!)
+    expect(pinParams(link).get('kind')).toBe('map')
+  })
+
+  it('reads the query of a link made before the parameters moved to the fragment', () => {
+    const link = new URL(`${console_}/pin?v=1&tool=catalog&kind=map&payload=e30`)
+    expect(pinParams(link).get('tool')).toBe('catalog')
+  })
+
+  it('prefers the fragment when a link has both', () => {
+    const link = new URL(
+      `${console_}/pin?v=1&tool=analytics#v=1&tool=catalog&kind=map&payload=e30`,
+    )
+    expect(pinParams(link).get('tool')).toBe('catalog')
   })
 })
 

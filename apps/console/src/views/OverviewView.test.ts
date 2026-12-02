@@ -8,7 +8,7 @@ import {
   tool,
   type PluginOptions,
 } from '../../test/support.ts'
-import { encodePayload } from '@opendatahub/pin'
+import { MAX_PAYLOAD_CHARS, encodePayload } from '@opendatahub/pin'
 import type { WebcomponentManifest } from '../dashboard/types.ts'
 import { MAX_WIDGETS } from '../dashboard/types.ts'
 import { serialize } from '../dashboard/document.ts'
@@ -286,7 +286,7 @@ describe('OverviewView while editing', () => {
 })
 
 const pinTo = (tool: string, kind: string, payload: unknown) =>
-  `/pin?${new URLSearchParams({ v: '1', tool, kind, payload: encodePayload(payload) })}`
+  `/pin#${new URLSearchParams({ v: '1', tool, kind, payload: encodePayload(payload) })}`
 const mapPin = pinTo('catalog', 'map', { title: 'Parking', layers: ['a'] })
 const drawer = () => document.body.querySelector('[role="dialog"]')
 const drawerButton = (name: string) =>
@@ -313,6 +313,26 @@ describe('OverviewView with a pin link', () => {
       'Parking',
     )
     expect(drawer()).toBeNull()
+  })
+
+  it('signs a visitor in back to the same link, its fragment and payload included', async () => {
+    const signIn = vi.fn(async () => {})
+    const wrapper = await view({ signedIn: false, location: mapPin, signIn })
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Sign in')!
+      .trigger('click')
+    expect(signIn).toHaveBeenCalledExactlyOnceWith(mapPin)
+  })
+
+  it('still reads a link that carries its parameters in the query', async () => {
+    const iam = fakeIam({ getData: vi.fn(async () => stored()) })
+    await view({
+      signedIn: true,
+      location: mapPin.replace('/pin#', '/pin?'),
+      iam,
+    })
+    expect(drawer()!.textContent).toContain('Map with dataset rail')
   })
 
   it('opens the dashboard in edit mode with the add drawer at the widget, filled in from the link', async () => {
@@ -417,17 +437,17 @@ describe('OverviewView with a pin link', () => {
   it.each([
     [
       'a tool it does not know',
-      '/pin?v=1&tool=evil&kind=chart&payload=e30',
+      '/pin#v=1&tool=evil&kind=chart&payload=e30',
       'This link comes from a tool the console does not know',
     ],
     [
       'a link that is cut',
-      '/pin?v=1&tool=catalog&kind=map&payload=%25%25',
+      '/pin#v=1&tool=catalog&kind=map&payload=%25%25',
       'This link could not be read',
     ],
     [
       'a payload over the limit',
-      `/pin?v=1&tool=catalog&kind=map&payload=${'A'.repeat(2100)}`,
+      `/pin#v=1&tool=catalog&kind=map&payload=${'A'.repeat(MAX_PAYLOAD_CHARS + 1)}`,
       'This pin is too large',
     ],
   ])(

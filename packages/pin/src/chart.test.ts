@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { chartProblem, pinKinds, pinLink, decodePayload } from './index.ts'
+import {
+  MAX_PAYLOAD_CHARS,
+  chartProblem,
+  decodePayload,
+  pinKinds,
+  pinLink,
+  pinParams,
+} from './index.ts'
 import type { PinPayloads } from './index.ts'
 
 const series = {
@@ -135,9 +142,37 @@ describe('the databrowser chart pin', () => {
       'chart',
       chart,
     )!
-    const url = new URL(link)
-    expect(url.searchParams.get('tool')).toBe('databrowser')
-    expect(url.searchParams.get('kind')).toBe('chart')
-    expect(decodePayload(url.searchParams.get('payload')!)).toEqual(chart)
+    const params = pinParams(new URL(link))
+    expect(params.get('tool')).toBe('databrowser')
+    expect(params.get('kind')).toBe('chart')
+    expect(decodePayload(params.get('payload')!)).toEqual(chart)
+  })
+})
+
+describe('the size of a chart pin', () => {
+  // Bicibox stations of South Tyrol: four-digit codes, the free places of one distribution.
+  const bicibox = (count: number) =>
+    payload({
+      title: 'free',
+      series: Array.from({ length: count }, (_, index) => ({
+        distribution: 'bike-parking.sta.timeseries',
+        stationType: 'BikeParking',
+        station: String(1900 + index),
+        dataType: 'free',
+        period: 600,
+      })),
+    })
+
+  it.each([30, 100, 300])('keeps a chart of %i series under the limit', (count) => {
+    const link = pinLink(
+      'https://console.opendatahub.com',
+      'databrowser',
+      'chart',
+      bicibox(count) as never,
+    )
+    expect(link).toBeDefined()
+    expect(pinParams(new URL(link!)).get('payload')!.length).toBeLessThan(
+      MAX_PAYLOAD_CHARS,
+    )
   })
 })

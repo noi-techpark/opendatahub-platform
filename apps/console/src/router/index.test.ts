@@ -97,6 +97,14 @@ describe('the console router', () => {
     expect(second.router.currentRoute.value.path).toBe('/pin')
   })
 
+  it('asks Keycloak about a pin link with its fragment, so the payload comes back with the person', async () => {
+    const link = '/pin#v=1&tool=catalog&kind=map&payload=e30'
+    const { router, resume } = setup(false, false)
+    await router.push(link)
+    expect(resume).toHaveBeenCalledExactlyOnceWith(link)
+    expect(router.currentRoute.value.fullPath).toBe(link)
+  })
+
   it('does not ask for a session for a pin link when one is held', async () => {
     const { router, resume } = setup(true, false)
     await router.push('/pin?v=1&tool=catalog&kind=map&payload=e30')

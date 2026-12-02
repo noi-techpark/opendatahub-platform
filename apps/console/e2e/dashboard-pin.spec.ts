@@ -58,7 +58,7 @@ test.describe('pinning from another tool', () => {
   }
 
   const raw = (params: Record<string, string>) =>
-    `/pin?${new URLSearchParams(params)}`
+    `/pin#${new URLSearchParams(params)}`
 
   test('asks a signed-out person to sign in first, then opens the add drawer at the pinned widget, and adds it only on Add and Save', async ({
     page,
@@ -412,7 +412,7 @@ test.describe('pinning from another tool', () => {
     await stubTimeseriesApi(page)
     await openSigned(
       page,
-      `/pin?${new URLSearchParams({
+      `/pin#${new URLSearchParams({
         v: '1',
         tool: 'analytics',
         kind: 'chart',

@@ -2,10 +2,11 @@
 export const PIN_VERSION = '1'
 
 /**
- * Characters of the encoded payload. A pin is a link, and links that carry more break in mail
- * clients and chat. The console refuses a longer one before it decodes anything.
+ * Characters of the encoded payload. The payload travels in the fragment, which no server sees, so
+ * no URL limit applies; the cap only keeps a huge blob out of a dashboard. The console refuses a
+ * longer one before it decodes anything.
  */
-export const MAX_PAYLOAD_CHARS = 2048
+export const MAX_PAYLOAD_CHARS = 65536
 
 export interface FilterPayload {
   field: string

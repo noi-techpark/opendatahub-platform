@@ -98,8 +98,8 @@
     "series": {
       "type": "array",
       "title": "Series",
-      "description": "Set by a pin: measurements of stations of any type. When there are any they replace the station type, stations and measurement above.",
-      "maxItems": 8,
+      "description": "Set by a pin: measurements of stations of any type, up to 300. When there are any they replace the station type, stations and measurement above.",
+      "maxItems": 300,
       "default": [],
       "items": {
         "type": "object",

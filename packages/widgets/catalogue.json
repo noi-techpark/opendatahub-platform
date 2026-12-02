@@ -18,7 +18,7 @@
         "w": 4,
         "h": 4
       },
-      "integrity": "sha384-Rpf318l4cEi0hBnz0DKDsE0m61jZX0qEyDIsFGjqpbfLxE5YapWjh8z3jRG/o94e",
+      "integrity": "sha384-A+vefEOK9J02Als3q+840nOqLXC3z4F9NXl7FwtTvypv/9Y5Zt7kDwdAtLPTXTIW",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Time series chart",
@@ -152,8 +152,8 @@
           "series": {
             "type": "array",
             "title": "Series",
-            "description": "Set by a pin: measurements of stations of any type. When there are any they replace the station type, stations and measurement above.",
-            "maxItems": 8,
+            "description": "Set by a pin: measurements of stations of any type, up to 300. When there are any they replace the station type, stations and measurement above.",
+            "maxItems": 300,
             "default": [],
             "items": {
               "type": "object",
@@ -202,7 +202,7 @@
           }
         }
       },
-      "bytes": 138156
+      "bytes": 138169
     }
   ]
 }
