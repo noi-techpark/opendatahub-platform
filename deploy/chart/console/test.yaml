@@ -54,15 +54,15 @@ env:
   # curated, so a switch that is off by default. On here, as the experiment the owner runs: the
   # scripts may come from the store's CDN only, the console reads a version's file, hash and options
   # from the store API, and runs each in a sandboxed frame of the widget host page, served by this
-  # image at /widget-host (a separate origin needs its own DNS name and proxy, and the same path;
-  # production requires one, README "Before store widgets are turned on in production").
+  # image at /widget-host on a host name of its own (ingress.extraHosts above); every deployed
+  # environment requires one (README "Before store widgets are turned on in production").
   # "Browse widgets" opens the store's site. The widgets reach the store and the public data APIs
   # named here, by explicit origin: never OPENDATAHUB_CONNECT_URLS, whose wildcard covers IAM,
   # the catalog and the console.
   OPENDATAHUB_STORE_WIDGETS: 'on'
   OPENDATAHUB_STORE_WIDGET_ORIGINS: https://cdn.webcomponents.opendatahub.testingmachine.eu
   OPENDATAHUB_STORE_API_URL: https://api.webcomponents.opendatahub.testingmachine.eu
-  OPENDATAHUB_STORE_WIDGET_HOST: https://console.opendatahub.testingmachine.eu/widget-host
+  OPENDATAHUB_STORE_WIDGET_HOST: https://widgets.webcomponents.opendatahub.testingmachine.eu/widget-host
   OPENDATAHUB_STORE_URL: https://webcomponents.opendatahub.testingmachine.eu
   OPENDATAHUB_STORE_WIDGET_ISOLATION: frame
   OPENDATAHUB_STORE_WIDGET_CONNECT_URLS: https://mobility.api.opendatahub.testingmachine.eu,https://tourism.api.opendatahub.testingmachine.eu

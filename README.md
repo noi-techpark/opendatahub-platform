@@ -190,7 +190,7 @@ from), `OPENDATAHUB_STORE_API_URL` (the store API that describes a version), `OP
 (the host page, `<origin>/widget-host`, served by the console image; see below) and
 `OPENDATAHUB_STORE_URL` (the store's site, for Browse widgets). `OPENDATAHUB_STORE_WIDGET_ISOLATION` is
 `frame` (default) or `dom`, which runs the scripts in the console's page and is allowed in the local
-environment only. In production the host page must be on an origin other than the console's.
+environment only. Outside local the host page must be on an origin other than the console's.
 The console's policy then frames the host page and reads the store API; only `dom` adds the store's
 origins to its `script-src`. The renderer also writes the include of `/widget-host/`: a 404 with
 `nosniff` while off (and `/widget-host` without the slash is a 404 always), and while on the page with
@@ -203,7 +203,7 @@ service through `ingress.extraHosts`. Store widgets fetch and load images from t
 `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, comma-separated
 explicit origins (a wildcard is refused), never from `OPENDATAHUB_CONNECT_URLS`/`IMG_URLS`, whose
 wildcards cover IAM, the catalog and the console. Test runs it on (`deploy/chart/console/test.yaml`) with the host
-page on the console's own origin, production off.
+page on `widgets.webcomponents.opendatahub.testingmachine.eu`, production off.
 
 Before store widgets are turned on in production, the host page needs its host name of its own,
 `widgets.webcomponents.opendatahub.com` (already in `OPENDATAHUB_STORE_WIDGET_HOST` of

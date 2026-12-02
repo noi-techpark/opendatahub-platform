@@ -74,18 +74,21 @@ function hostField(
 }
 
 // The sandbox gives the frame an opaque origin, but a frame of the console's own origin can still
-// be navigated to by the widget; production puts the host on an origin of its own (docs/adr/0001).
+// be navigated to by the widget; every deployed environment puts the host on an origin of its own
+// (docs/adr/0001), only local shares the console's.
 function hostOriginIssue(
   hostUrl: string,
   consoleUrl: string,
   environment: Environment | undefined,
 ): ConfigIssue | undefined {
-  if (environment !== 'prod' || !hostUrl || !consoleUrl) return undefined
+  if ((environment ?? 'local') === 'local' || !hostUrl || !consoleUrl) {
+    return undefined
+  }
   if (new URL(hostUrl).origin !== new URL(consoleUrl).origin) return undefined
   return {
     key: 'storeWidgetHost',
     problem:
-      "must be on an origin other than the console's in production, a host name of its own",
+      "must be on an origin other than the console's outside the local environment, a host name of its own",
   }
 }
 
