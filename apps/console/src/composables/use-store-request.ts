@@ -7,6 +7,7 @@ import { parseStoreLink, STORE_LINK_PATH } from '../dashboard/store-link.ts'
 import type { StoreLinkFailure, StoreRequest } from '../dashboard/store-link.ts'
 import type { AddFlow } from './use-add-flow.ts'
 import type { Dashboard } from './use-dashboard.ts'
+import type { StoreNoticeState } from './use-store-gate.ts'
 import { useStoreLookup } from './use-store-lookup.ts'
 
 /** Why the dashboard did not take a confirmed widget. */
@@ -14,16 +15,16 @@ export type StoreRefusal = 'full' | 'unavailable'
 
 export type StoreRequestState =
   | { name: 'none' }
-  /** The deployment's switch is off: the link is refused before anything is read. */
-  | { name: 'refused' }
-  /** Nothing is read from the store before the person is signed in; the link is kept. */
-  | { name: 'signed-out' }
+  /**
+   * The store gate keeps the link out (docs/adr/0001): the deployment's switch is off, the person's
+   * opt-in is being read or could not be, or they have not opted in. Nothing is read from the store;
+   * `link` is opened again once they do.
+   */
+  | { name: 'gated'; gate: Exclude<StoreNoticeState, 'checking'>; link: string }
   /** The person's opt-in is still being read. */
   | { name: 'checking' }
-  /** The person's opt-in could not be read; nothing is read from the store. */
-  | { name: 'unreadable' }
-  /** The person has not turned store widgets on; `link` is opened again once they do. */
-  | { name: 'opted-out'; link: string }
+  /** Nothing is read from the store before the person is signed in; the link is kept. */
+  | { name: 'signed-out' }
   | { name: 'invalid'; failure: StoreLinkFailure }
   | { name: 'loading'; request: StoreRequest }
   | { name: 'failed'; request: StoreRequest; failure: StoreFailure }
@@ -57,20 +58,21 @@ export function useStoreRequest(
   async function read() {
     const ticket = ++reads
     const gate = store.gate.state.value
+    // The operator's refusal stands whoever asks; the person's choice is read once signed in.
     if (gate === 'off') {
-      state.value = { name: 'refused' }
+      state.value = { name: 'gated', gate, link: route.fullPath }
       return
     }
     if (!signedIn()) {
       state.value = { name: 'signed-out' }
       return
     }
-    if (gate === 'checking' || gate === 'unreadable') {
-      state.value = { name: gate }
+    if (gate === 'checking') {
+      state.value = { name: 'checking' }
       return
     }
-    if (gate === 'opted-out') {
-      state.value = { name: 'opted-out', link: route.fullPath }
+    if (gate !== 'on') {
+      state.value = { name: 'gated', gate, link: route.fullPath }
       return
     }
     const parsed = parseStoreLink(route.query)

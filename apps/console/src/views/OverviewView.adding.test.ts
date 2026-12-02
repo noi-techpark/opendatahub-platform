@@ -1,3 +1,4 @@
+import type { StoredData } from '@opendatahub/api'
 import { encodePayload } from '@opendatahub/pin'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,6 +8,7 @@ import {
   carsharingHash,
   carsharingId,
   descriptor,
+  storedSettings,
   storeWidgets,
   withOptIn,
 } from '../../test/store.ts'
@@ -386,7 +388,7 @@ describe('store widgets switched on, but not for this person', () => {
       location: link,
     })
     const refused = document.querySelector('[data-testid="store-refused"]')!
-    expect(refused.getAttribute('data-reason')).toBe('account')
+    expect(refused.getAttribute('data-state')).toBe('opted-out')
     expect(refused.textContent).toContain(
       'Store widgets are off for your account',
     )
@@ -405,10 +407,44 @@ describe('store widgets switched on, but not for this person', () => {
     expect(iam.putData).not.toHaveBeenCalled()
   })
 
+  it('waits quietly for the opt-in, then asks to confirm the link', async () => {
+    let answer!: (value: StoredData) => void
+    const iam = fakeIam({
+      getData: vi.fn((namespace: string) =>
+        namespace === 'console.settings'
+          ? new Promise<StoredData | undefined>((resolve) => (answer = resolve))
+          : Promise.resolve(stored(two)),
+      ),
+    })
+    await mountPage(OverviewView, {
+      signedIn: true,
+      iam,
+      config: on,
+      location: link,
+    })
+    await flushPromises()
+    expect(
+      document
+        .querySelector('[data-testid="store-gate-notice"]')!
+        .getAttribute('data-state'),
+    ).toBe('checking')
+    expect(document.querySelector('[data-testid="store-refused"]')).toBeNull()
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.stringContaining('/descriptor/'),
+      expect.anything(),
+    )
+    answer(storedSettings(true))
+    await flushPromises()
+    await flushPromises()
+    expect(
+      document.querySelector('[data-testid="store-confirm"]'),
+    ).not.toBeNull()
+  })
+
   it('keeps a saved store widget in place, disabled, unread, and still finds it with Highlight risky', async () => {
     await view({ config: on, optedIn: false, widgets: withStore })
-    const off = document.querySelector('[data-testid="store-widget-off"]')!
-    expect(off.getAttribute('data-reason')).toBe('opted-out')
+    const off = document.querySelector('[data-testid="store-gate-notice"]')!
+    expect(off.getAttribute('data-state')).toBe('opted-out')
     expect(off.textContent).toContain('Danger zone')
     expect(document.querySelector('iframe')).toBeNull()
     expect(fetcher).not.toHaveBeenCalledWith(
@@ -458,7 +494,7 @@ describe('store widgets switched off', () => {
       location: `/add?v=1&source=store&id=${carsharingId}&version=c577cd12`,
     })
     const refused = document.querySelector('[data-testid="store-refused"]')!
-    expect(refused.getAttribute('data-reason')).toBe('deployment')
+    expect(refused.getAttribute('data-state')).toBe('off')
     expect(refused.textContent).toContain(
       'This console does not accept store widgets',
     )
@@ -487,8 +523,8 @@ describe('store widgets switched off', () => {
     })
     expect(
       document
-        .querySelector('[data-testid="store-widget-off"]')!
-        .getAttribute('data-reason'),
+        .querySelector('[data-testid="store-gate-notice"]')!
+        .getAttribute('data-state'),
     ).toBe('off')
     expect(document.querySelector('iframe')).toBeNull()
     expect(iam.getData).not.toHaveBeenCalledWith('console.settings')

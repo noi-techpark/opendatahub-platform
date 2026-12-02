@@ -554,9 +554,10 @@
       "why": "This console accepts them, but you have not turned them on, so nothing from the link was loaded or saved.",
       "how": "To add this widget, turn store widgets on in the Danger zone of your profile. The link is kept: once you confirm, you come back here and the add flow continues.",
       "toDangerZone": "Go to the Danger zone",
-      "widgetTitle": "Store widgets are off for your account",
       "widgetBody": "This widget comes from the webcomponent store and is not loaded until you turn store widgets on in the Danger zone of your profile. It keeps its place and options.",
-      "unreadable": "Your setting for store widgets could not be read, so no store widget is loaded."
+      "unreadable": "Until it can be read, no store widget is loaded.",
+      "unreadableTitle": "Your setting for store widgets could not be read",
+      "checking": "Checking whether store widgets are on for your account…"
     },
     "open": {
       "title": "Open a link from this widget?",

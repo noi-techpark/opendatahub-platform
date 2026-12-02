@@ -407,7 +407,7 @@ tools. Its decisions are listed below.
   the profile page shows a Danger zone with "Run widgets from the webcomponent store", off by default;
   turning it on asks for confirmation, turning it off is immediate, and the choice is IAM user data
   `console.settings` (`{ schema: 1, updatedAt, storeWidgets }`, written with If-Match like the
-  dashboard), so it follows the person. Until they opt in there is no Browse widgets, the `/add` link
+  dashboard, read again when the page comes back into view), so it follows the person. Until they opt in there is no Browse widgets, the `/add` link
   shows why store widgets are off for this account with a link to the Danger zone that keeps it
   (`/profile?return=<link>#danger-zone`; once they confirm, the console opens the link again), and a
   saved store widget is shown disabled, not read from the store, with the same hint. With the switch

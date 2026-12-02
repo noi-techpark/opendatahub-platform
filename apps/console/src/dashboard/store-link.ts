@@ -87,11 +87,16 @@ export function parseStoreLink(
 
 /**
  * A store link kept while the person turns store widgets on, to be opened again afterwards: only a
- * path of this console's `/add`, never another page or origin.
+ * well-formed `/add` link of this console, never another page, origin or a link `/add` would refuse.
  */
 export function resumableStoreLink(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !value.startsWith(`${STORE_LINK_PATH}?`)) {
-    return undefined
+  const prefix = `${STORE_LINK_PATH}?`
+  if (typeof value !== 'string' || !value.startsWith(prefix)) return undefined
+  if (/[\s\\#]/.test(value)) return undefined
+  const query: Record<string, string | string[]> = {}
+  for (const [key, entry] of new URLSearchParams(value.slice(prefix.length))) {
+    const prior = query[key]
+    query[key] = prior === undefined ? entry : [prior, entry].flat()
   }
-  return value
+  return parseStoreLink(query).ok ? value : undefined
 }

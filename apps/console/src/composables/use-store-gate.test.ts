@@ -1,6 +1,8 @@
+import type { State } from '@opendatahub/auth'
+import { useSession } from '@opendatahub/auth/vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
+import { defineComponent, nextTick } from 'vue'
 import { appPlugins, config, fakeIam } from '../../test/support.ts'
 import { storeWidgets, withOptIn } from '../../test/store.ts'
 import { useStoreGate } from './use-store-gate.ts'
@@ -12,6 +14,7 @@ async function gateOf(options: {
   getData?: ReturnType<typeof vi.fn>
 }) {
   let gate!: ReturnType<typeof useStoreGate>
+  let subject!: State<string>
   const iam = fakeIam({
     getData: options.getData ?? withOptIn(options.optedIn),
   })
@@ -19,6 +22,7 @@ async function gateOf(options: {
     defineComponent({
       setup() {
         gate = useStoreGate()
+        subject = useSession().subject as State<string>
         return () => null
       },
     }),
@@ -33,7 +37,7 @@ async function gateOf(options: {
     },
   )
   await flushPromises()
-  return { gate, iam }
+  return { gate, iam, signInAs: (person: string) => subject.set(person) }
 }
 
 describe('useStoreGate', () => {
@@ -79,6 +83,33 @@ describe('useStoreGate', () => {
         version: '"1"',
       })),
     })
+    expect(gate.state.value).toBe('opted-out')
+  })
+
+  it("follows a change of person: checking, then that person's opt-in", async () => {
+    let answerSecond!: (value: unknown) => void
+    const getData = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { schema: 1, updatedAt: 'x', storeWidgets: true },
+        version: '"1"',
+      })
+      .mockReturnValueOnce(new Promise((resolve) => (answerSecond = resolve)))
+    const { gate, signInAs } = await gateOf({
+      deployment: true,
+      optedIn: true,
+      getData,
+    })
+    expect(gate.state.value).toBe('on')
+    signInAs('user-2')
+    await nextTick()
+    expect(gate.state.value).toBe('checking')
+    expect(gate.allowed.value).toBe(false)
+    answerSecond({
+      data: { schema: 1, updatedAt: 'x', storeWidgets: false },
+      version: '"2"',
+    })
+    await flushPromises()
     expect(gate.state.value).toBe('opted-out')
   })
 })

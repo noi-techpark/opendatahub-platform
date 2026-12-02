@@ -18,6 +18,16 @@ settings.ensure()
 const confirming = ref(false)
 const result = ref<'saved' | 'failed' | null>(null)
 
+const riskId = 'danger-zone-store-widgets-risk'
+// The dialog's description, so a screen reader reads the risks with its title.
+const risks = computed(() =>
+  [
+    t('console.profile.danger.pointCode'),
+    t('console.profile.danger.pointFrame'),
+    t('console.profile.danger.pointReach'),
+    t('console.profile.danger.pointReview'),
+  ].join(' '),
+)
 const on = computed(() => settings.settings.value.storeWidgets)
 // The store link that sent the person here, opened again once store widgets are on.
 const resume = computed(() => resumableStoreLink(route.query[RETURN_PARAMETER]))
@@ -30,8 +40,12 @@ async function save(storeWidgets: boolean) {
 }
 
 function change(next: boolean) {
-  if (next) confirming.value = true
-  else void save(false)
+  if (!next) {
+    void save(false)
+    return
+  }
+  result.value = null
+  confirming.value = true
 }
 
 async function confirm() {
@@ -63,13 +77,14 @@ async function confirm() {
         <p class="text-body font-bold" aria-hidden="true">
           {{ t('console.profile.danger.storeWidgets') }}
         </p>
-        <p class="text-body text-ink-muted">
+        <p :id="riskId" class="text-body text-ink-muted">
           {{ t('console.profile.danger.storeWidgetsBody') }}
         </p>
       </div>
       <Toggle
         :model-value="on"
         :label="t('console.profile.danger.storeWidgets')"
+        :aria-describedby="riskId"
         :disabled="settings.status.value !== 'ready' || settings.saving.value"
         @update:model-value="change"
       />
@@ -78,7 +93,7 @@ async function confirm() {
     <Alert v-if="resume && !on" tone="warning">
       {{ t('console.profile.danger.resume') }}
     </Alert>
-    <Alert v-if="result === 'failed'" tone="danger">
+    <Alert v-if="result === 'failed' && !confirming" tone="danger">
       {{ t('console.profile.danger.saveFailed') }}
     </Alert>
     <Alert v-else-if="result === 'saved'" tone="success">
@@ -92,17 +107,12 @@ async function confirm() {
     <Modal
       v-model:open="confirming"
       :title="t('console.profile.danger.confirmTitle')"
+      :description="risks"
       :close-label="t('common.close')"
       size="sm"
     >
       <template #icon><TriangleAlert /></template>
-      <ul class="text-body flex list-disc flex-col gap-2 pl-5">
-        <li>{{ t('console.profile.danger.pointCode') }}</li>
-        <li>{{ t('console.profile.danger.pointFrame') }}</li>
-        <li>{{ t('console.profile.danger.pointReach') }}</li>
-        <li>{{ t('console.profile.danger.pointReview') }}</li>
-      </ul>
-      <Alert v-if="result === 'failed'" tone="danger" class="mt-4">
+      <Alert v-if="result === 'failed'" tone="danger">
         {{ t('console.profile.danger.saveFailed') }}
       </Alert>
       <template #footer>

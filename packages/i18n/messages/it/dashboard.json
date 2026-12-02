@@ -554,9 +554,10 @@
       "why": "Questa console li accetta, ma non li hai attivati, quindi nulla del link è stato caricato o salvato.",
       "how": "Per aggiungere questo widget, attiva i widget dello store nella Zona pericolosa del tuo profilo. Il link viene conservato: dopo la conferma torni qui e l’aggiunta prosegue.",
       "toDangerZone": "Vai alla Zona pericolosa",
-      "widgetTitle": "I widget dello store sono disattivati per il tuo account",
       "widgetBody": "Questo widget viene dal webcomponent store e non viene caricato finché non attivi i widget dello store nella Zona pericolosa del tuo profilo. Mantiene posizione e opzioni.",
-      "unreadable": "Non è stato possibile leggere la tua impostazione dei widget dello store, quindi nessun widget dello store viene caricato."
+      "unreadable": "Finché non può essere letta, nessun widget dello store viene caricato.",
+      "unreadableTitle": "Non è stato possibile leggere la tua impostazione dei widget dello store",
+      "checking": "Verifica in corso dei widget dello store per il tuo account…"
     },
     "open": {
       "title": "Aprire un link da questo widget?",

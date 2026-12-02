@@ -4,8 +4,8 @@ import type { AddFlow } from '../../composables/use-add-flow.ts'
 import type { Dashboard } from '../../composables/use-dashboard.ts'
 import { useStoreRequest } from '../../composables/use-store-request.ts'
 import { panelClass } from '../../ui/classes.ts'
-import ErrorNotice from '../ErrorNotice.vue'
 import SignInPrompt from './SignInPrompt.vue'
+import StoreGateNotice from './StoreGateNotice.vue'
 import StoreConfirm from './StoreConfirm.vue'
 import StoreRefused from './StoreRefused.vue'
 
@@ -33,20 +33,17 @@ function continueStore() {
 
 <!-- An "Add to console" link of the webcomponent store, answered in front of the dashboard (docs/adr/0001). -->
 <template>
-  <StoreRefused
-    v-if="state.name === 'refused'"
-    reason="deployment"
-    @dashboard="request.leave()"
+  <StoreGateNotice
+    v-if="state.name === 'checking'"
+    class="mx-auto w-full max-w-2xl py-6"
+    state="checking"
+    subject="link"
   />
   <StoreRefused
-    v-else-if="state.name === 'opted-out'"
-    reason="account"
+    v-else-if="state.name === 'gated'"
+    :state="state.gate"
     :link="state.link"
     @dashboard="request.leave()"
-  />
-  <ErrorNotice
-    v-else-if="state.name === 'unreadable'"
-    :message="t('dashboard.store.optIn.unreadable')"
     @retry="request.retry"
   />
   <SignInPrompt

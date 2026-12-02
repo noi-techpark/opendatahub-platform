@@ -13,6 +13,9 @@ import { useConsoleSettings } from './use-console-settings.ts'
 export type StoreGateState =
   'off' | 'checking' | 'unreadable' | 'opted-out' | 'on'
 
+/** Every state but `on`: what a notice in place of a store widget or link explains. */
+export type StoreNoticeState = Exclude<StoreGateState, 'on'>
+
 /**
  * The one gate of store widgets: the deployment switch first, then the person's opt-in. Everything
  * that offers, reads or runs a store widget asks it; the person's settings are read only while the

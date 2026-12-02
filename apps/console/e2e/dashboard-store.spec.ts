@@ -122,7 +122,7 @@ test.describe('store widgets', () => {
       await shot(page, 'store-danger-zone-off-1280')
       await putDashboard(page, await bearer, [withRef])
       await page.goto('/')
-      await expect(page.getByTestId('store-widget-off')).toContainText(
+      await expect(page.getByTestId('store-gate-notice')).toContainText(
         'Store widgets are off for your account',
       )
       await expect(page.locator('iframe')).toHaveCount(0)
@@ -308,7 +308,7 @@ test.describe('store widgets', () => {
       const bearer = await signIn(page)
       await putDashboard(page, await bearer, [withRef])
       await page.reload()
-      await expect(page.getByTestId('store-widget-off')).toContainText(
+      await expect(page.getByTestId('store-gate-notice')).toContainText(
         'Store widgets are switched off',
       )
       await expect(page.locator('iframe')).toHaveCount(0)

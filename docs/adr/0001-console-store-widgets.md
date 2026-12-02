@@ -113,6 +113,8 @@ When both are on, these hold together:
 - Production keeps `off`. Turning it on in production needs the dedicated host name of point 5 and a
   new record that replaces the current security policy. Once on, only the people who opt in run
   store widgets; everyone else sees the curated dashboard as before.
-- The opt-in is per person, not per browser: the console reads `console.settings` once per session
-  while the switch is on, and a person who turns it off stops every store widget on their dashboard
-  without the dashboard being rewritten.
+- The opt-in is per person, not per browser: while the switch is on the console reads
+  `console.settings` when a person signs in and again whenever the page comes back into view, so a
+  person who turns it off on one device stops every store widget on their dashboard on the others
+  too, without the dashboard being rewritten. A read or write that answers after another person
+  signed in is dropped.

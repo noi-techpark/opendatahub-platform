@@ -1,6 +1,6 @@
 import { encodePayload } from '@opendatahub/pin'
 import { describe, expect, it } from 'vitest'
-import { parseStoreLink } from './store-link.ts'
+import { parseStoreLink, resumableStoreLink } from './store-link.ts'
 
 const id = 'cb25f9ff-de41-4d26-8b90-cf233c3a3b11'
 
@@ -49,5 +49,37 @@ describe('parseStoreLink', () => {
     [{ options: 'A'.repeat(2049) }, 'too-large'],
   ])('refuses %o as %s', (overrides, failure) => {
     expect(parseStoreLink(link(overrides))).toEqual({ ok: false, failure })
+  })
+})
+
+describe('resumableStoreLink', () => {
+  const valid = `/add?${new URLSearchParams({ v: '1', source: 'store', id, version: 'c577cd12' })}`
+
+  it('keeps a well-formed store link of this console', () => {
+    expect(resumableStoreLink(valid)).toBe(valid)
+  })
+
+  it.each([
+    [
+      'another origin',
+      `//evil.example/add?v=1&source=store&id=${id}&version=c577cd12`,
+    ],
+    ['an absolute address', `https://evil.example${valid}`],
+    [
+      'a backslash',
+      `/add\\evil.example?v=1&source=store&id=${id}&version=c577cd12`,
+    ],
+    ['a longer path', `/addx?v=1&source=store&id=${id}&version=c577cd12`],
+    ['a line break', `${valid}\n`],
+    ['an encoded line break in a value', valid.replace(id, `${id}%0a`)],
+    ['a fragment', `${valid}#x`],
+    ['another parameter', `${valid}&script=x.js`],
+    ['a parameter twice', `${valid}&v=1`],
+    ['another page', '/profile?v=1'],
+    ['no query', '/add'],
+    ['an array', [valid]],
+    ['nothing', undefined],
+  ])('refuses %s', (_name, value) => {
+    expect(resumableStoreLink(value)).toBeUndefined()
   })
 })

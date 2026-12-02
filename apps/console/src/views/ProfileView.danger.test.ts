@@ -185,6 +185,39 @@ describe('the Danger zone of the profile', () => {
     expect(toggle().getAttribute('aria-checked')).toBe('false')
   })
 
+  it('says once, inside the dialog, that turning it on could not be saved', async () => {
+    const iam = iamWith()
+    vi.mocked(iam.putData).mockRejectedValue(new Error('offline'))
+    await app({ location: '/profile', iam })
+    await click(toggle())
+    await click(button('Turn on store widgets'))
+    // Only the elements that hold the words themselves, not their ancestors.
+    const failures = [...document.body.querySelectorAll('*')].filter(
+      (node) =>
+        node.children.length === 0 &&
+        node.textContent?.includes('could not be saved'),
+    )
+    expect(failures).toHaveLength(1)
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain(
+      'could not be saved',
+    )
+  })
+
+  it('describes the switch by its risks, and the dialog by its four points', async () => {
+    await app({ location: '/profile', iam: iamWith() })
+    const risk = document.getElementById(
+      toggle().getAttribute('aria-describedby')!,
+    )!
+    expect(risk.textContent).toContain('not reviewed by Open Data Hub')
+    await click(toggle())
+    const dialog = document.querySelector('[role="dialog"]')!
+    const description = document.getElementById(
+      dialog.getAttribute('aria-describedby')!,
+    )!
+    expect(description.textContent).toContain('third-party code')
+    expect(description.textContent).toContain('You still confirm each version')
+  })
+
   it('says so when the setting could not be saved', async () => {
     const iam = iamWith(true)
     vi.mocked(iam.putData).mockRejectedValue(new Error('offline'))
