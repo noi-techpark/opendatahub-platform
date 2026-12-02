@@ -181,8 +181,7 @@
     "showCoordinates": "Show coordinates",
     "hideCoordinates": "Hide coordinates",
     "coordinates": "West {west}, south {south}, east {east}, north {north}",
-    "openMap": "Open the map",
-    "pin": "Pin map to my dashboard"
+    "openMap": "Open the map"
   },
   "map": {
     "title": "Map",

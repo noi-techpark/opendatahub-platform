@@ -432,26 +432,4 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page.getByRole('button', { name: 'Register' })).toBeVisible()
     await expect(page).toHaveURL('/')
   })
-
-  test('offers to pin the map of a dataset to the console dashboard', async ({
-    page,
-  }) => {
-    await page.goto('/datasets/museums')
-    const pin = page.getByRole('link', { name: 'Pin map to my dashboard' })
-    await expect(pin).toBeVisible()
-    const href = new URL((await pin.getAttribute('href'))!)
-    expect(href.pathname).toBe('/pin')
-    expect(href.searchParams.get('tool')).toBe('catalog')
-    expect(href.searchParams.get('kind')).toBe('map')
-    await pin.click()
-    await expect(page).toHaveURL(
-      /console\.localhost.*\/pin\?v=1&tool=catalog&kind=map/,
-    )
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'Sign in to pin to your dashboard',
-      }),
-    ).toBeVisible()
-  })
 })

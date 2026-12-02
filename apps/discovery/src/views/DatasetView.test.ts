@@ -1,4 +1,3 @@
-import { decodePayload } from '@opendatahub/pin'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
@@ -96,29 +95,6 @@ async function open(
 
 const extent = { bbox: [11, 46, 12, 47] }
 const withMap = { ...extent, preview: tiles('all') }
-
-describe('DatasetView pin to dashboard', () => {
-  it('links a dataset with a map to a console pin of that dataset as a map', async () => {
-    const { wrapper } = await open(withMap)
-    const link = wrapper
-      .findAll('a')
-      .find((anchor) => anchor.text() === 'Pin map to my dashboard')
-    expect(link).toBeDefined()
-    const url = new URL(link!.attributes('href')!)
-    expect(url.origin + url.pathname).toBe('https://console.example/pin')
-    expect(url.searchParams.get('tool')).toBe('catalog')
-    expect(url.searchParams.get('kind')).toBe('map')
-    expect(decodePayload(url.searchParams.get('payload')!)).toEqual({
-      title: 'Parking stations',
-      layers: ['parking-stations'],
-    })
-  })
-
-  it('offers no pin for a dataset without a map', async () => {
-    const { wrapper } = await open({})
-    expect(wrapper.text()).not.toContain('Pin map to my dashboard')
-  })
-})
 
 describe('DatasetView facts and coverage', () => {
   it('leaves out the time coverage when the dataset has none, without a note about it', async () => {

@@ -181,8 +181,7 @@
     "showCoordinates": "Mostra le coordinate",
     "hideCoordinates": "Nascondi le coordinate",
     "coordinates": "Ovest {west}, sud {south}, est {east}, nord {north}",
-    "openMap": "Apri la mappa",
-    "pin": "Aggiungi la mappa alla mia dashboard"
+    "openMap": "Apri la mappa"
   },
   "map": {
     "title": "Mappa",

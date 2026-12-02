@@ -24,7 +24,6 @@
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
     "@opendatahub/identity": "workspace:*",
-    "@opendatahub/pin": "workspace:*",
     "@opendatahub/ui-shell": "workspace:*",
     "maplibre-gl": "catalog:",
     "opendatahub-vue-design": "catalog:",

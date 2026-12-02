@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Map as MapIcon, Pin } from '@lucide/vue'
+import { Map as MapIcon } from '@lucide/vue'
 import { Panel, SmartLink, focusRing } from 'opendatahub-vue-design'
 import type { BBox } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -10,8 +10,6 @@ const props = defineProps<{
   bbox: BBox
   /** The page of the full map, offered when there are tiles to draw. */
   mapHref?: string
-  /** The console's pin of the map, offered for a dataset. */
-  pinHref?: string
 }>()
 
 const { t } = useMessages()
@@ -56,22 +54,11 @@ const actionClass = [
     <p v-if="shown" :id="coordinatesId" class="text-body-sm mt-2 font-mono">
       {{ coordinates }}
     </p>
-    <ul
-      v-if="mapHref || pinHref"
-      class="border-line mt-4 flex flex-col gap-2.5 border-t pt-4"
-    >
-      <li v-if="mapHref">
-        <SmartLink :href="mapHref" :class="actionClass">
-          <MapIcon class="size-4" aria-hidden="true" />
-          {{ t('discovery.extent.openMap') }}
-        </SmartLink>
-      </li>
-      <li v-if="pinHref">
-        <SmartLink :href="pinHref" :class="actionClass">
-          <Pin class="size-4" aria-hidden="true" />
-          {{ t('discovery.extent.pin') }}
-        </SmartLink>
-      </li>
-    </ul>
+    <div v-if="mapHref" class="border-line mt-4 border-t pt-4">
+      <SmartLink :href="mapHref" :class="actionClass">
+        <MapIcon class="size-4" aria-hidden="true" />
+        {{ t('discovery.extent.openMap') }}
+      </SmartLink>
+    </div>
   </Panel>
 </template>

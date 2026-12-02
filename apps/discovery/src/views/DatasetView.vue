@@ -33,14 +33,12 @@ import {
 } from '@opendatahub/catalog-ui'
 import { useDataset, useTools } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { pinLink } from '@opendatahub/pin'
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import DistributionExplorer from '../components/dataset/DistributionExplorer.vue'
 import CoveragePanel from '../components/extent/CoveragePanel.vue'
 import { lifecycleTones } from '../components/presentation.ts'
-import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
@@ -53,7 +51,6 @@ const router = useRouter()
 const id = computed(() => String(route.params.id))
 const dataset = useDataset(id)
 const tools = useTools()
-const config = useAppConfig()
 
 const DatasetMap = defineAsyncComponent(
   () => import('../components/dataset/DatasetMap.vue'),
@@ -65,15 +62,6 @@ const text = computed(() =>
   item.value ? localized(item.value.detail, lang.value) : undefined,
 )
 usePageTitle(() => text.value?.title)
-
-// A dataset with a map preview can be pinned to the person's console dashboard as a map showing it.
-const pinMapHref = computed(() => {
-  if (!item.value?.preview || !text.value) return undefined
-  return pinLink(config.appUrls.console, 'catalog', 'map', {
-    title: text.value.title.slice(0, 80),
-    layers: [item.value.id],
-  })
-})
 
 const access = computed(() => accessOf(item.value?.distributions ?? []))
 const accessText = computed(() => {
@@ -438,7 +426,6 @@ function scrollToTable() {
             v-if="bbox"
             :bbox="bbox"
             :map-href="hasMap ? `${base}/map` : undefined"
-            :pin-href="pinMapHref"
           />
         </aside>
       </div>

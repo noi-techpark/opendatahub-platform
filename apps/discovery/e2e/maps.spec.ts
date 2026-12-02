@@ -47,14 +47,11 @@ test.describe('geographic coverage', () => {
     await expect(panel.getByText(/West \d/)).toHaveCount(0)
   })
 
-  test('the pin and the link to the map sit in the panel', async ({ page }) => {
+  test('the link to the map sits in the panel', async ({ page }) => {
     await page.goto(bike)
     const panel = page.locator('section', {
       has: page.getByRole('heading', { name: 'Geographic coverage' }),
     })
-    await expect(
-      panel.getByRole('link', { name: 'Pin map to my dashboard' }),
-    ).toBeVisible()
     await panel.getByRole('link', { name: 'Open the map' }).click()
     await expect(page).toHaveURL(/\/datasets\/bike-sharing\/map$/)
   })
