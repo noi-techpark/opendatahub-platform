@@ -5,8 +5,22 @@
 #
 # The design system is a release of opendatahub-vue-design that pnpm fetches from GitHub as a
 # tarball; the dashboard widgets the console serves under /widgets/ are built from packages/widgets.
+#
+# PREVIOUS_IMAGE and RELEASED_IMAGE name the images of the same app that run in test and in
+# production (frontend-app.yml passes them). Their own /assets/ are carried into /srv/previous/assets,
+# so a page or chunk of the release a rollout replaces still finds its chunks on the new pods. Only
+# their own assets are carried, never what they carried in turn, which bounds an image to its own
+# release and those two. Unset, nothing is carried.
 
 ARG NODE_IMAGE=docker.io/library/node:22.23-alpine
+ARG PREVIOUS_IMAGE=no-previous-release
+ARG RELEASED_IMAGE=no-previous-release
+
+FROM scratch AS no-previous-release
+WORKDIR /srv/www/assets
+
+FROM ${PREVIOUS_IMAGE} AS previous
+FROM ${RELEASED_IMAGE} AS released
 
 FROM ${NODE_IMAGE} AS build
 ARG APP
@@ -34,6 +48,9 @@ COPY deploy/app/package.json /opt/config/package.json
 COPY deploy/app/nginx.conf /etc/nginx/nginx.conf
 COPY deploy/app/headers.conf /etc/nginx/headers.conf
 COPY deploy/app/entrypoint.sh /entrypoint.sh
+# A hashed name stands for one content, so a file both images hold is the same file.
+COPY --from=released /srv/www/assets /srv/previous/assets
+COPY --from=previous /srv/www/assets /srv/previous/assets
 COPY --from=build /repo/apps/${APP}/dist /srv/www
 ENV OPENDATAHUB_INDEXABLE=${INDEXABLE}
 USER node

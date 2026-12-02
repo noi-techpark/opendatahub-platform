@@ -66,6 +66,32 @@ test.describe('the console image', () => {
     )
   })
 
+  test('caches a hashed file for a year only when it exists, a missing one not at all, and the shell never without revalidation', async ({
+    request,
+  }) => {
+    const shell = await (await request.get('/')).text()
+    const asset = shell.match(/\/assets\/[^"]+\.js/)?.[0]
+    expect(asset).toBeDefined()
+    const found = await request.get(asset!)
+    expect(found.status(), asset).toBe(200)
+    expect(found.headers()['cache-control'], asset).toBe(
+      'public, max-age=31536000, immutable',
+    )
+    for (const path of [
+      '/assets/missing.js',
+      '/widgets/odh-unknown@1.0.0.js',
+    ]) {
+      const missing = await request.get(path)
+      expect(missing.status(), path).toBe(404)
+      expect(missing.headers()['cache-control'], path).toBe('no-store')
+    }
+    for (const path of ['/', '/some/route', '/index.html', '/widget-host/']) {
+      const page = await request.get(path)
+      expect(page.status(), path).toBe(200)
+      expect(page.headers()['cache-control'], path).toBe('no-cache')
+    }
+  })
+
   test('serves robots.txt that disallows everything outside production', async ({
     request,
   }) => {

@@ -34,6 +34,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The new image carries the assets of the images test (unstable) and prod (latest) run now, so
+      # pages loaded before the rollout still find their chunks (deploy/app.Dockerfile). A tag not
+      # pushed yet is left unset and nothing is carried for it; any other registry error fails.
+      - name: Name the images whose assets the new image carries
+        if: github.ref == 'refs/heads/main'
+        run: |
+          carry() {
+            if error=$(docker manifest inspect "$DOCKER_IMAGE:$2" 2>&1 > /dev/null); then
+              echo "$1=$DOCKER_IMAGE:$2" >> "$GITHUB_ENV"
+            elif echo "$error" | grep -qiE 'no such manifest|manifest unknown'; then
+              echo "No $DOCKER_IMAGE:$2 yet: its assets are not carried."
+            else
+              echo "$error" >&2
+              exit 1
+            fi
+          }
+          carry PREVIOUS_IMAGE unstable
+          carry RELEASED_IMAGE latest
+
       - name: Build and push images
         if: github.ref == 'refs/heads/main'
         uses: noi-techpark/github-actions/docker-build-and-push@v2
@@ -51,13 +76,6 @@ jobs:
           target: ${{ env.DOCKER_TAG }}
           tags: |
             unstable
-
-      - uses: docker/login-action@v3
-        if: github.ref == 'refs/heads/prod'
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Require the image that main built
         if: github.ref == 'refs/heads/prod'

@@ -1,5 +1,6 @@
 # The image of one app, built and pushed by frontend-app.yml through
-# noi-techpark/github-actions/docker-build-and-push; APP is the folder under apps/.
+# noi-techpark/github-actions/docker-build-and-push; APP is the folder under apps/. PREVIOUS_IMAGE and
+# RELEASED_IMAGE are passed only when set, so the Dockerfile's default (carry nothing) holds otherwise.
 services:
   app:
     image: ${DOCKER_IMAGE:?}:${DOCKER_TAG:?}
@@ -8,3 +9,5 @@ services:
       dockerfile: deploy/app.Dockerfile
       args:
         APP: ${APP:?}
+        PREVIOUS_IMAGE:
+        RELEASED_IMAGE:

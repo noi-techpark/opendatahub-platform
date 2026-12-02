@@ -60,6 +60,7 @@ test('lets only its own origin frame the silent sign-in page, and the app page f
   const silent = await request.get('/silent-check-sso.html')
   expect(silent.status()).toBe(200)
   expect(silent.headers()['x-frame-options']).toBe('SAMEORIGIN')
+  expect(silent.headers()['cache-control']).toBe('no-cache')
   expect(silent.headers()['content-security-policy']).toContain(
     "frame-ancestors 'self'",
   )

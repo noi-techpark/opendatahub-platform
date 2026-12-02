@@ -142,8 +142,19 @@ INDEXABLE=true` changes it for discovery). Node 22 is in the image only for that
 TypeScript run by Node's type stripping, and rendering at build time instead would lose the
 validation of the environment the container actually starts in. nginx serves `index.html` as the
 fallback for any router path without a file extension (a missing `favicon.ico` or `foo.js` is a
-404), `assets/` with a one-year `immutable` cache, and `index.html`, `config.js` and `robots.txt`
+404), `assets/` and `widgets/` with a one-year `immutable` cache for a file that exists and `no-store`
+for a missing one (so a 404 during a rollout is never cached), and `index.html`, `config.js` and `robots.txt`
 with `no-cache`. The local compose service runs it read-only, like the cluster.
+
+A rollout mixes releases: a page loaded before it, or an old pod's `index.html`, asks the new pods
+for chunks of the old build. So each image also serves, from `/srv/previous/assets`, the own
+`assets/` of the images that run in test and in production when it is built (`--build-arg
+PREVIOUS_IMAGE=…` and `RELEASED_IMAGE=…`; `frontend-app.yml` passes the app's `unstable` and
+`latest` tags, and skips a tag not pushed yet). Only those images' own assets are carried, never what
+they carried themselves, so an image holds at most three releases' assets; with neither argument
+it carries nothing. To check it by hand, build an image with `--build-arg PREVIOUS_IMAGE=<an older
+image of the app>`, run it and request one of the older image's `/assets/` files: 200 with the
+immutable header, while a file the older image had itself carried answers 404 with `no-store`.
 
 Deployment is a Helm chart, `deploy/chart/opendatahub-frontend`, with one folder of values per app
 (`deploy/chart/console/test.yaml`, `prod.yaml`), the layout of the IAM chart; the values hold public
