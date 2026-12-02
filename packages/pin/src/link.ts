@@ -30,7 +30,10 @@ export function pinLink<T extends PinTool, K extends PinKind<T>>(
  * The parameters of a pin link: those of its fragment, or, for a link made before they moved
  * there, those of its query.
  */
-export function pinParams(link: { search: string; hash: string }): URLSearchParams {
+export function pinParams(link: {
+  search: string
+  hash: string
+}): URLSearchParams {
   const fragment = new URLSearchParams(link.hash.replace(/^#/, ''))
   return fragment.has('v') ? fragment : new URLSearchParams(link.search)
 }

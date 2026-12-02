@@ -51,20 +51,24 @@ describe('pinLink', () => {
       sort: 'a'.repeat((MAX_PAYLOAD_CHARS * 3) / 4 - 100),
     })
     expect(fits).toBeDefined()
-    expect(pinParams(new URL(fits!)).get('payload')!.length).toBeLessThanOrEqual(
-      MAX_PAYLOAD_CHARS,
-    )
+    expect(
+      pinParams(new URL(fits!)).get('payload')!.length,
+    ).toBeLessThanOrEqual(MAX_PAYLOAD_CHARS)
   })
 })
 
 describe('pinParams', () => {
   it('reads the parameters of the fragment', () => {
-    const link = new URL(pinLink(console_, 'catalog', 'map', { layers: ['a'] })!)
+    const link = new URL(
+      pinLink(console_, 'catalog', 'map', { layers: ['a'] })!,
+    )
     expect(pinParams(link).get('kind')).toBe('map')
   })
 
   it('reads the query of a link made before the parameters moved to the fragment', () => {
-    const link = new URL(`${console_}/pin?v=1&tool=catalog&kind=map&payload=e30`)
+    const link = new URL(
+      `${console_}/pin?v=1&tool=catalog&kind=map&payload=e30`,
+    )
     expect(pinParams(link).get('tool')).toBe('catalog')
   })
 

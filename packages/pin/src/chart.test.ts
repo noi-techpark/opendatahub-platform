@@ -163,16 +163,19 @@ describe('the size of a chart pin', () => {
       })),
     })
 
-  it.each([30, 100, 300])('keeps a chart of %i series under the limit', (count) => {
-    const link = pinLink(
-      'https://console.opendatahub.com',
-      'databrowser',
-      'chart',
-      bicibox(count) as never,
-    )
-    expect(link).toBeDefined()
-    expect(pinParams(new URL(link!)).get('payload')!.length).toBeLessThan(
-      MAX_PAYLOAD_CHARS,
-    )
-  })
+  it.each([30, 100, 300])(
+    'keeps a chart of %i series under the limit',
+    (count) => {
+      const link = pinLink(
+        'https://console.opendatahub.com',
+        'databrowser',
+        'chart',
+        bicibox(count) as never,
+      )
+      expect(link).toBeDefined()
+      expect(pinParams(new URL(link!)).get('payload')!.length).toBeLessThan(
+        MAX_PAYLOAD_CHARS,
+      )
+    },
+  )
 })
