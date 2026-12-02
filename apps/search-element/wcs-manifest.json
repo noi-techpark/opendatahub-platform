@@ -85,6 +85,24 @@
         }
       },
       {
+        "key": "background-image",
+        "type": "text",
+        "label": "Background image. An http(s) or relative address of a picture that covers the band, under a veil of the band's colour so the text stays readable; empty keeps the plain band.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "background-overlay",
+        "type": "text",
+        "label": "Strength of the veil over the background image, from 0.6 (the default and the least, which keeps white text at WCAG AA contrast over any picture) to 1.",
+        "required": false,
+        "options": {
+          "default": "0.6"
+        }
+      },
+      {
         "key": "url-prefix",
         "type": "text",
         "label": "Address prefix of the search words in the page's address; empty keeps the address untouched.",

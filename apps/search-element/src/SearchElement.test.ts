@@ -277,6 +277,58 @@ describe('odh-search', () => {
     meta.remove()
   })
 
+  describe('the background image', () => {
+    const band = (root: ShadowRoot) => root.querySelector<HTMLElement>('.band')!
+
+    it('is plain without background-image', async () => {
+      const { root } = await mount()
+      expect(band(root).classList.contains('pictured')).toBe(false)
+      expect(band(root).getAttribute('style')).toBeNull()
+    })
+
+    it('covers the band with the picture, resolved against the page, under the default veil', async () => {
+      const { root } = await mount({ 'background-image': '/img/hero.jpg' })
+      expect(band(root).classList.contains('pictured')).toBe(true)
+      expect(band(root).style.getPropertyValue('--image')).toBe(
+        `url("${new URL('/img/hero.jpg', document.baseURI).href}")`,
+      )
+      expect(band(root).style.getPropertyValue('--overlay')).toBe('60%')
+    })
+
+    it('takes a stronger veil, and never a weaker one than 0.6', async () => {
+      const strong = await mount({
+        'background-image': 'https://cdn.example/a.jpg',
+        'background-overlay': '0.85',
+      })
+      expect(band(strong.root).style.getPropertyValue('--overlay')).toBe('85%')
+      document.body.replaceChildren()
+      const weak = await mount({
+        'background-image': 'https://cdn.example/a.jpg',
+        'background-overlay': '0.1',
+      })
+      expect(band(weak.root).style.getPropertyValue('--overlay')).toBe('60%')
+    })
+
+    it('ignores a picture that is not http(s) or relative', async () => {
+      const { root } = await mount({
+        'background-image': 'javascript:alert(1)',
+      })
+      expect(band(root).classList.contains('pictured')).toBe(false)
+    })
+
+    it('follows the attribute when it changes', async () => {
+      const { element, root } = await mount()
+      element.setAttribute('background-image', 'https://cdn.example/b.jpg')
+      await nextTick()
+      expect(band(root).style.getPropertyValue('--image')).toBe(
+        'url("https://cdn.example/b.jpg")',
+      )
+      element.removeAttribute('background-image')
+      await nextTick()
+      expect(band(root).classList.contains('pictured')).toBe(false)
+    })
+  })
+
   describe('the state of the search', () => {
     it('tells the page the text as it changes', async () => {
       const { element, root } = await mount()

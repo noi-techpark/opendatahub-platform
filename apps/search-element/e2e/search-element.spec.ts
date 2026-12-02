@@ -68,6 +68,31 @@ test.describe('the odh-search element on its demo page', () => {
     )
   })
 
+  test('covers its band with the background image under a veil of its colour', async ({
+    page,
+  }) => {
+    await stubOrigins(page)
+    await page.goto('/demo.html')
+    const band = page.locator('#pictured .band')
+    await expect(band).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    await expect(band).toHaveCSS('background-size', 'cover')
+    const image = await band.evaluate(
+      (node) => getComputedStyle(node).backgroundImage,
+    )
+    expect(image).toMatch(
+      /^linear-gradient\(.+\), url\("http:\/\/localhost:\d+\/demo-background\.svg"\)$/,
+    )
+    await expect(
+      page.locator('#pictured').getByRole('heading', {
+        name: 'Real data. Ready to use.',
+      }),
+    ).toBeVisible()
+    await expect(page.locator('#local .band')).toHaveCSS(
+      'background-image',
+      'none',
+    )
+  })
+
   test('states the count without a number when the catalog is out of reach', async ({
     page,
   }) => {

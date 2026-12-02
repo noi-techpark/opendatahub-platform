@@ -11,6 +11,7 @@ import {
   useId,
   watch,
 } from 'vue'
+import { backgroundStyle, resolveBackground } from './background.ts'
 import {
   type CatalogTotals,
   fetchCatalogTotals,
@@ -41,6 +42,10 @@ const props = defineProps<{
   urlPrefix?: string
   /** The text of the search, for a host that keeps it in its own address. */
   q?: string
+  /** A picture covering the band, an http(s) or relative URL; without it the band is plain. */
+  backgroundImage?: string
+  /** How strongly the band's colour veils the picture, 0.6 (the least, for contrast) to 1. */
+  backgroundOverlay?: string
 }>()
 
 const host = useHost()
@@ -53,6 +58,13 @@ const query = ref(url?.state.value.q ?? props.q ?? '')
 
 const discovery = computed(() => resolveDiscoveryUrl(props.discoveryUrl))
 const linkButtons = computed(() => parseLinks(props.links))
+const background = computed(() =>
+  resolveBackground(
+    props.backgroundImage,
+    props.backgroundOverlay,
+    document.baseURI,
+  ),
+)
 
 // The element's own `lang`, or the nearest ancestor's, as for any element; followed when it changes.
 const declared = ref<string | null>(null)
@@ -150,7 +162,11 @@ if (url) {
 </script>
 
 <template>
-  <section class="band" :class="{ bare: hideHero }">
+  <section
+    class="band"
+    :class="{ bare: hideHero, pictured: background }"
+    :style="background && backgroundStyle(background)"
+  >
     <div class="inner">
       <template v-if="!hideHero">
         <h1 class="title">{{ text.title }}</h1>
@@ -197,7 +213,7 @@ if (url) {
 <style>
 /*
  * Public properties, set on the element or on any ancestor:
- *   --odh-search-background   band behind everything          (#000)
+ *   --odh-search-background   band behind everything, and the veil over its picture (#000)
  *   --odh-search-text         text on the band                (#fff)
  *   --odh-search-accent       Search button, focus ring       (#50742f)
  *   --odh-search-accent-text  text of the Search button       (#fff)
@@ -226,6 +242,18 @@ if (url) {
 
 .band.bare {
   --pad-y: 1.5rem;
+}
+
+/* The band's colour stays under the picture, so the text keeps its contrast while it loads. */
+.band.pictured {
+  --veil: color-mix(
+    in srgb,
+    var(--odh-search-background, #000) var(--overlay),
+    transparent
+  );
+  background-image: linear-gradient(var(--veil), var(--veil)), var(--image);
+  background-position: center;
+  background-size: cover;
 }
 
 .inner {

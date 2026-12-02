@@ -559,7 +559,11 @@ default `https://catalog.opendatahub.com`; when it fails, or the attribute is no
 shown without a number); `hide-hero` (boolean, so its presence alone counts, whatever its value: leaves out the headline and the count line); `links` (a JSON array
 `[{"label":"Datasets","href":"https://…","variant":"primary"}]` of pill buttons under the box, no row without it;
 each button is `primary` (filled with the accent) or `secondary` (white, the default); malformed JSON and an href that
-is not http(s) or relative are ignored, labels are text); `q`; `url-prefix`; and the language of its `lang`
+is not http(s) or relative are ignored, labels are text); `background-image` (an http(s) or relative address, resolved
+against the page, of a picture that covers the band, centred; without it, or with any other scheme, the band is plain) and
+`background-overlay` (the strength of the veil of `--odh-search-background` laid over the picture, `0.6` to `1`, default
+and floor `0.6`, at which white text keeps 5.7:1 over a white patch, so WCAG AA holds for the default colours whatever the
+picture; the band's colour shows while it loads); `q`; `url-prefix`; and the language of its `lang`
 attribute or of the page (`en`, `it`, `de`). Fonts are the host's. It looks like the hero of discovery and is restyled
 with CSS custom properties set on the element or an ancestor: `--odh-search-background` (`#000`),
 `--odh-search-text` (`#fff`), `--odh-search-accent` (the Search button and the focus ring, `#50742f`),

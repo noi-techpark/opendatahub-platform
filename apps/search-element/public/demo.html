@@ -38,8 +38,9 @@
         <code>https://discovery.opendatahub.com</code>), <code>api-url</code>
         (the catalog API of the count; default
         <code>https://catalog.opendatahub.com</code>), <code>hide-hero</code>,
-        <code>links</code> (JSON), <code>url-prefix</code> and <code>q</code>.
-        It speaks the language of its <code>lang</code> attribute or of the page
+        <code>links</code> (JSON), <code>url-prefix</code>, <code>q</code>,
+        <code>background-image</code> and <code>background-overlay</code>. It
+        speaks the language of its <code>lang</code> attribute or of the page
         (<code>en</code>, <code>it</code>, <code>de</code>).
       </p>
     </div>
@@ -81,6 +82,21 @@
     <div class="text">
       <p id="log" aria-live="polite"></p>
 
+      <h2>With <code>background-image</code></h2>
+      <p>
+        The picture covers the band under a veil of the band's colour,
+        <code>background-overlay</code> strong (0.6, the least, by default), so
+        the text stays readable over its white patches.
+      </p>
+    </div>
+    <odh-search
+      id="pictured"
+      background-image="./demo-background.svg"
+      discovery-url="http://discovery.localhost:8800"
+      api-url="http://catalog.localhost:8800"
+      links='[{"label":"Datasets","href":"http://discovery.localhost:8800/"},{"label":"Sign up","href":"http://discovery.localhost:8800/register","variant":"primary"}]'
+    ></odh-search>
+    <div class="text">
       <h2>With <code>url-prefix="s."</code></h2>
       <p>
         The text is in this page's address (<code>s.q</code>) and Back and a
