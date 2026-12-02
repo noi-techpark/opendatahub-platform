@@ -72,8 +72,6 @@ const onEnv = {
   // The app's own lists name every host under the domain, IAM, the catalog and the console too.
   OPENDATAHUB_CONNECT_URLS: 'https://*.opendatahub.example',
   OPENDATAHUB_IMG_URLS: 'https://*.opendatahub.example',
-  OPENDATAHUB_STORE_WIDGET_CONNECT_URLS:
-    'https://mobility.api.opendatahub.example, https://tourism.api.opendatahub.example',
 }
 
 describe('the console policy with store widgets', () => {
@@ -134,20 +132,28 @@ describe('the widget host policy', () => {
     expect(directive(policy, 'form-action')).toBe("'none'")
   })
 
-  it('fetches from the store and the origins named for it, never a wildcard', () => {
-    const wide = widgetHostPolicy(
-      { ...config, storeWidgets },
-      { connectUrls: ['https://mobility.api.example'] },
-    )!
-    expect(directive(wide, 'connect-src')).toBe(
-      'https://cdn.store.example https://mobility.api.example',
+  it('reaches any https host, and nothing but https', () => {
+    expect(directive(policy, 'connect-src')).toBe('https:')
+    expect(directive(policy, 'img-src')).toBe('data: blob: https:')
+    expect(directive(policy, 'font-src')).toBe('data: https:')
+    expect(directive(policy, 'media-src')).toBe('data: blob: https:')
+  })
+
+  it('names a store served over http, as locally', () => {
+    const local = widgetHostPolicy({
+      ...config,
+      storeWidgets: {
+        ...storeWidgets,
+        origins: ['http://webcomponents.localhost:8800'],
+      },
+    })!
+    expect(directive(local, 'connect-src')).toBe(
+      'https: http://webcomponents.localhost:8800',
     )
-    expect(() =>
-      widgetHostPolicy(
-        { ...config, storeWidgets },
-        { connectUrls: ['https://*.example'] },
-      ),
-    ).toThrow()
+  })
+
+  it('has no wildcard', () => {
+    expect(policy).not.toContain('*')
   })
 
   it('is a 404 with nosniff while store widgets are off', () => {
@@ -156,26 +162,15 @@ describe('the widget host policy', () => {
     )
     expect(widgetHostServer(config)).toBe('')
   })
-  it('is rendered from its own lists, not the wildcards of the app', () => {
+  it('is rendered from the switch, not the wildcards of the app', () => {
     expect(renderWidgetHostFromEnv(env)).toContain('return 404;')
     const rendered = renderWidgetHostServerFromEnv(onEnv)
     const host = /Content-Security-Policy "([^"]*)"/.exec(rendered)![1]!
-    expect(directive(host, 'connect-src')).toBe(
-      'https://cdn.store.example https://mobility.api.opendatahub.example https://tourism.api.opendatahub.example',
+    expect(directive(host, 'connect-src')).toBe('https:')
+    expect(host).not.toContain('*')
+    expect(directive(host, 'script-src')).toBe(
+      'https://widgets.console.example/widget-host/host.js https://cdn.store.example',
     )
-    expect(directive(host, 'img-src')).toBe(
-      'data: blob: https://cdn.store.example',
-    )
-    expect(host).not.toContain('*.')
-    for (const excluded of [
-      'account.opendatahub.example',
-      'catalog.opendatahub.example',
-      'auth.opendatahub.example',
-      'console.opendatahub.example',
-    ]) {
-      expect(directive(host, 'connect-src')).not.toContain(excluded)
-      expect(directive(host, 'img-src')).not.toContain(excluded)
-    }
   })
 })
 

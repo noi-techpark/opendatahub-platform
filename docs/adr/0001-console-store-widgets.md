@@ -24,6 +24,9 @@ opts in. It knowingly departs from the current policy.
   store, CDN or DNS record serves other code.
 - **Leakage and breakage.** A widget may send what it sees to any host it can reach, and a slow or
   failing script can hurt the dashboard.
+- **An open network.** The frame does not restrict where a widget connects (point 8). A widget can
+  contact any https host, and so learn the person's IP address and when and how they use the
+  dashboard, and send out the options the person entered.
 
 ## Decision
 
@@ -74,10 +77,9 @@ When both are on, these hold together:
 4. **A sandboxed frame.** With `OPENDATAHUB_STORE_WIDGET_ISOLATION=frame` (the default) the widget
    runs in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, on the host page
    `OPENDATAHUB_STORE_WIDGET_HOST`. The page is served with its own policy, which repeats
-   `sandbox allow-scripts` (so it is sandboxed even when opened on its own), fetches and loads
-   images from the store's origins and the explicit origins of
-   `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS` only (never a
-   wildcard, so never IAM, the catalog or the console), and may be framed by the console only. The
+   `sandbox allow-scripts` (so it is sandboxed even when opened on its own), and may be framed by
+   the console only. The sandbox grants nothing else: no same origin, no popups, no forms, no
+   top-level navigation. The
    frame has no cookies, no storage of the console and no token: options go in and link requests
    come out by `postMessage`, checked on both sides. Each mount has a nonce the console sends with
    `mount` and the host page returns on every later message; a message without it is dropped, and
@@ -99,14 +101,28 @@ When both are on, these hold together:
    script addresses, hashes, where it runs and the options from the link that will be applied, and
    confirms that they trust that publisher for that version. A later version is another script and
    asks again. When the dashboard cannot take the widget, the dialog says why and nothing is added.
-7. **Risky, everywhere.** A store widget carries a "Risky" label (icon and word) in the add flow,
-   the confirmation and its frame; customisation mode offers "Highlight risky" to find and remove
-   them. The rail of curated widgets never lists store components, and a pin link never adds one.
+7. **Risky where it is chosen, found when editing.** A store widget carries a "Risky" label (icon
+   and word) in the add flow and the confirmation, which states the risks. On the dashboard its card
+   is named by its header like any other; customisation mode offers "Highlight risky", which
+   outlines store widgets and dims the rest, to find and remove them. The rail of curated widgets never lists store components, and a pin link never adds one.
+8. **The network is not restricted.** The host page's policy allows `connect-src https:`,
+   `img-src https: data: blob:`, and fonts and media from `https:` (plus the store's origins, which
+   are http locally). What a store widget calls cannot be known in advance: the carsharing widget,
+   for one, reads the production mobility API and OpenStreetMap tiles even on test, and a list of
+   allowed hosts breaks such widgets without protecting anything. The frame holds no credential, no session
+   and no storage of the console, on an opaque origin under a domain of its own, so an open network
+   gives a widget nothing of the person's account. The boundary is what runs and where it runs:
+   `script-src` limited to the confirmed hashes and the host page's own script, the sandbox,
+   `frame-ancestors` the console, the dedicated domain, the deployment switch and the person's
+   opt-in. The leakage named under Risks, "An open network", is accepted.
 
 ## Consequences
 
 - Store components must work without the console's session, storage or DOM; a component built for
-  same-page hosting may fail in the frame.
+  same-page hosting may fail in the frame. They may call any https host, so they need no setting of
+  the console to reach their data or tiles.
+- A person who opts in accepts that a store widget may tell any host their IP address, their use of
+  the dashboard and the options they entered; the Danger zone says so before they confirm.
 - The store must publish, per version, a descriptor with 1 to 5 `scripts`, each with its
   `sha384-…` `integrity`; until it does, the console refuses the component. A component split into
   chunks it loads itself does not run.

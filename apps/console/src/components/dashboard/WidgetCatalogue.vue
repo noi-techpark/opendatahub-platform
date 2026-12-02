@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ExternalLink } from '@lucide/vue'
 import {
   Button,
   CardButton,
@@ -23,8 +22,6 @@ import { linkClass } from '../../ui/classes.ts'
 defineProps<{
   /** The dashboard is at the widget limit. */
   full: boolean
-  /** The webcomponent store's site, while store widgets run for this person (`useStoreGate`). */
-  browseUrl?: string
 }>()
 
 const emit = defineEmits<{
@@ -129,18 +126,6 @@ function clear() {
         }}</Button>
       </template>
     </EmptyState>
-    <p v-if="browseUrl" class="text-body-sm text-ink-muted">
-      {{ t('dashboard.rail.browseNote') }}
-      <a
-        :href="browseUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        :class="[linkClass, 'inline-flex items-center gap-1 underline']"
-        :aria-label="t('dashboard.toolbar.browseLabel')"
-        >{{ t('dashboard.toolbar.browse') }}
-        <ExternalLink class="size-3.5" aria-hidden="true"
-      /></a>
-    </p>
     <p class="text-body-sm text-ink-muted">
       {{ t('dashboard.catalogue.roleNote') }}
       <SmartLink :href="requestHref" :class="[linkClass, 'underline']">{{

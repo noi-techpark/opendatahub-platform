@@ -459,7 +459,7 @@
     "large": "Groß",
     "width": "Breite",
     "height": "Höhe",
-    "sizeHint": "Ziehen Sie das Widget im Dashboard oder an seiner Ecke, um es anzupassen. Solange dieses Feld offen ist, behält das Dashboard das Desktop-Layout.",
+    "sizeHint": "Ziehen Sie das Widget im Dashboard oder an seiner Ecke, um es anzupassen. Minimieren Sie dieses Feld, um den Teil des Dashboards zu sehen, den es verdeckt.",
     "move": "Verschieben",
     "moveLeft": "Nach links",
     "moveRight": "Nach rechts",
@@ -469,9 +469,17 @@
     "cancel": "Abbrechen",
     "add": "Zum Dashboard hinzufügen",
     "prefilled": "Aus dem Webcomponent-Store vorausgefüllt: Die dort gesetzten Optionen stehen unten. Ändern Sie, was Sie wollen; das Widget folgt.",
-    "browseNote": "Weitere, nicht kuratierte Widgets gibt es im Webcomponent-Store.",
     "added": "{title} hinzugefügt. Speichern Sie das Dashboard, um es zu behalten.",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "minimize": "Minimieren, um das Dashboard darunter zu sehen",
+    "tabPending": "{title} wird hinzugefügt",
+    "storeCard": {
+      "title": "Brauchen Sie etwas anderes?",
+      "body": "Der Webcomponent-Store hat weitere Widgets. Sie konfigurieren eines dort, und es kommt hierher zurück, um hinzugefügt zu werden. Sie tragen die Markierung „Riskant“, weil sie Code Dritter sind.",
+      "newTab": "Öffnet sich in einem neuen Tab, sodass Ihre ungespeicherten Änderungen in diesem bleiben.",
+      "optInTitle": "Weitere Widgets gibt es im Webcomponent-Store",
+      "optInBody": "Sie sind Code Dritter und für Ihr Konto ausgeschaltet, bis Sie sie im Gefahrenbereich Ihres Profils einschalten."
+    }
   },
   "risky": {
     "label": "Riskant",
@@ -516,7 +524,7 @@
       "runsFrame": "Einem abgeschotteten Frame auf {host}. Kein Zugriff auf Ihre Sitzung, Ihre Tokens oder andere Widgets.",
       "runsDom": "Der Seite der Konsole selbst, mit Zugriff auf Ihre Sitzung. Nur für die Entwicklung.",
       "canReach": "Kann erreichen",
-      "canReachValue": "Nur die Hosts, die die Content-Security-Policy des Widget-Hosts erlaubt.",
+      "canReachValue": "Jeden Host im Internet über https. Er sieht Ihre IP-Adresse und kann die Optionen erhalten, die Sie eingegeben haben, aber nie Ihre Sitzung oder Ihre Tokens.",
       "fromLink": "Aus dem Link",
       "fromLinkNone": "Keine Optionen.",
       "fromLinkNote": "Der Link enthielt keine Skriptadresse: Die Konsole hat sie im Store nachgeschlagen.",
@@ -550,7 +558,7 @@
     },
     "optIn": {
       "title": "Widgets aus dem Store sind für Ihr Konto ausgeschaltet",
-      "what": "Widgets aus dem Webcomponent-Store sind Code Dritter. Jedes läuft in einem abgeschotteten Frame (Sandbox), erreicht nur die Hosts, die diese Konsole erlaubt, und wird von Open Data Hub nicht geprüft.",
+      "what": "Widgets aus dem Webcomponent-Store sind Code Dritter. Jedes läuft in einem abgeschotteten Frame (Sandbox), kann jeden Host im Internet kontaktieren und wird von Open Data Hub nicht geprüft.",
       "why": "Diese Konsole nimmt sie an, aber Sie haben sie nicht eingeschaltet. Aus dem Link wurde daher nichts geladen oder gespeichert.",
       "how": "Um dieses Widget hinzuzufügen, schalten Sie Widgets aus dem Store im Gefahrenbereich Ihres Profils ein. Der Link bleibt erhalten: Nach der Bestätigung kommen Sie hierher zurück und das Hinzufügen geht weiter.",
       "toDangerZone": "Zum Gefahrenbereich",

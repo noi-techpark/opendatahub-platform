@@ -111,7 +111,10 @@ async function click(name: string) {
   await flushPromises()
 }
 
-const rail = () => document.querySelector('[data-testid="add-widget-rail"]')
+const rail = () =>
+  document
+    .querySelector('[data-testid="add-widget-rail"]')
+    ?.closest('[role="dialog"]')
 const widgetIds = () =>
   [...document.querySelectorAll('[data-widget-id]')].map((el) =>
     el.getAttribute('data-widget-id'),
@@ -122,7 +125,10 @@ describe('adding a curated widget in place', () => {
     await view({})
     await click('Customise dashboard')
     await click('Add widget')
-    expect(rail()!.getAttribute('aria-modal')).toBe('false')
+    expect(rail()!.getAttribute('aria-modal')).not.toBe('true')
+    expect(
+      document.querySelector('[data-testid="store-browse-card"]'),
+    ).toBeNull()
     expect(rail()!.textContent).toContain('Curated')
     expect(rail()!.textContent).not.toContain('Browse widgets')
     expect(button('Place Text in the dashboard')).toBeDefined()
@@ -218,7 +224,7 @@ describe('store widgets switched on', () => {
     options: encodePayload({ language: 'de', showAvailability: 'true' }),
   })}`
 
-  it('offers Browse widgets in the toolbar and the rail, in a new tab', async () => {
+  it('offers Browse widgets in the toolbar and the store card on top of the rail, in a new tab', async () => {
     await view({ config: on })
     await click('Customise dashboard')
     const browse = [...document.querySelectorAll('a')].filter(
@@ -229,7 +235,27 @@ describe('store widgets switched on', () => {
       true,
     )
     await click('Add widget')
-    expect(rail()!.textContent).toContain('Browse widgets')
+    const card = rail()!.querySelector('[data-testid="store-browse-card"]')!
+    expect(card.textContent).toContain('Browse widgets')
+    expect(
+      rail()!.querySelector('[data-testid="add-widget-rail"]')!
+        .firstElementChild,
+    ).toBe(card)
+  })
+
+  it('folds the rail into a tab and restores it, the draft kept', async () => {
+    await view({})
+    await click('Customise dashboard')
+    await click('Add widget')
+    await click('Place Tokens in the dashboard')
+    await click('Minimize, to see the dashboard under it')
+    const tab = document.querySelector<HTMLButtonElement>('[data-drawer-tab]')!
+    expect(tab.textContent).toContain('Adding Tokens')
+    expect(widgetIds()).toHaveLength(3)
+    tab.click()
+    await flushPromises()
+    expect(document.querySelector('[data-drawer-tab]')).toBeNull()
+    expect(rail()!.textContent).toContain('In your dashboard')
   })
 
   it('asks for confirmation with the script, the hash and the risks before anything is added', async () => {
@@ -327,7 +353,7 @@ describe('store widgets switched on', () => {
     expect(refusal.textContent).toContain('holds the most widgets it can (24)')
     expect(button('Continue to add flow')!.disabled).toBe(true)
     expect(widgetIds()).toHaveLength(24)
-    expect(rail()).toBeNull()
+    expect(rail() ?? null).toBeNull()
     expect(iam.putData).not.toHaveBeenCalled()
   })
 

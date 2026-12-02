@@ -65,9 +65,13 @@ const { browseUrl } = useStoreGate()
 const { notice, say } = useNotice()
 const guard = useLeaveGuard(dash)
 useUndoShortcut(dash)
-// Beside the grid where there is room for both; a sheet over the lower half otherwise.
-const docked = useMediaQuery('(min-width: 1024px)')
+// Over the dashboard's right edge where there is room; a sheet over its lower part otherwise.
+const wide = useMediaQuery('(min-width: 1024px)')
 const highlightRisky = ref(false)
+// The drawer floats over the dashboard without reflowing it, but Save and Cancel stay in reach.
+const toolbarClear = computed(() =>
+  flow.open && dash.editing && wide.value ? 'pr-[360px]' : '',
+)
 const added = ref('')
 
 const catalogueOpen = ref(false)
@@ -155,7 +159,7 @@ function browsePinInRail() {
 
 const grid = ref<InstanceType<typeof DashboardGrid>>()
 
-/** Centres a widget in the part of the page the rail does not cover. */
+/** Scrolls a widget to the middle of the view. */
 function show(id: string) {
   grid.value?.reveal(id)
 }
@@ -259,133 +263,124 @@ watch(
           }}
         </InlineNotice>
 
-        <div
-          :class="
-            flow.open && dash.editing && docked ? 'flex items-start gap-6' : ''
-          "
-        >
-          <div class="flex min-w-0 flex-1 flex-col gap-6">
-            <EditToolbar
-              v-if="dash.editing"
-              v-model:highlight="highlightRisky"
-              :can-undo="dash.canUndo"
-              :dirty="dash.dirty"
-              :saving="dash.saving"
-              :breakpoint="breakpoint"
-              :browse-url="browseUrl"
-              :risky="risky"
-              @add="startAdding()"
-              @undo="dash.undo()"
-              @reset="resetOpen = true"
-              @cancel="dash.cancel()"
-              @save="save"
-            />
-
-            <InlineNotice
-              v-if="added && flow.canUndoAdded"
-              :action-label="t('dashboard.rail.undo')"
-              @action="flow.undoAdded()"
-            >
-              {{ added }}
-            </InlineNotice>
-
-            <SaveNotices
-              :failure="dash.failure"
-              :over="dash.over"
-              @reload="reload"
-              @keep-mine="dash.keepMine()"
-              @retry="save"
-            />
-
-            <p
-              v-if="dash.status === 'loading'"
-              role="status"
-              class="text-body text-ink-muted py-10 text-center"
-            >
-              {{ t('dashboard.page.loading') }}
-            </p>
-            <Alert
-              v-else-if="dash.status === 'error'"
-              tone="danger"
-              :title="t('dashboard.page.loadFailed')"
-            >
-              <Button size="sm" class="mt-3" @click="dash.load()">{{
-                t('dashboard.page.retry')
-              }}</Button>
-            </Alert>
-            <Alert
-              v-else-if="dash.status === 'unreadable'"
-              tone="warning"
-              :title="t('dashboard.page.unreadable')"
-            >
-              <p>{{ t('dashboard.page.unreadableBody') }}</p>
-              <Button size="sm" class="mt-3" @click="dash.startFromDefault()">{{
-                t('dashboard.page.startAgain')
-              }}</Button>
-            </Alert>
-
-            <Alert
-              v-else-if="dash.status === 'unsupported'"
-              tone="warning"
-              :title="t('dashboard.page.unsupported')"
-            >
-              {{ t('dashboard.page.unsupportedBody') }}
-            </Alert>
-
-            <EmptyState v-else-if="dash.isEmpty && !flow.open">
-              <template #icon><LayoutDashboard /></template>
-              {{ t('dashboard.page.emptyText') }}
-              <template #action>
-                <span class="flex flex-wrap justify-center gap-3">
-                  <Button @click="startAdding()">{{
-                    t('dashboard.page.addWidget')
-                  }}</Button>
-                  <Button
-                    variant="secondary"
-                    @click="dash.startFromDefault()"
-                    >{{ t('dashboard.page.fromStandard') }}</Button
-                  >
-                </span>
-              </template>
-            </EmptyState>
-
-            <template v-else>
-              <DashboardGrid
-                ref="grid"
-                :widgets="dash.widgets"
-                :editing="dash.editing"
-                :pending-id="flow.pending?.id"
-                :hold-breakpoint="flow.open && docked"
-                :offer-slots="!flow.pending"
-                :highlight-risky="highlightRisky && dash.editing"
-                @breakpoint="(value) => (breakpoint = value)"
-                @commit="dash.commitCells"
-                @move="dash.moveWidget"
-                @resize="dash.resizeWidget"
-                @reorder="dash.reorderWidget"
-                @set-width="dash.setWidth"
-                @configure="(id) => (configureId = id)"
-                @remove="dash.remove"
-                @add-here="startAdding"
-              />
-              <AddWidgetTile
-                v-if="dash.editing && !flow.pending"
-                @add="startAdding()"
-              />
-            </template>
-          </div>
-
-          <AddWidgetRail
-            v-if="flow.open && dash.editing"
-            :flow="flow"
-            :widgets="dash.widgets"
-            :full="dash.full"
-            :docked="docked"
+        <div class="flex flex-col gap-6">
+          <EditToolbar
+            v-if="dash.editing"
+            v-model:highlight="highlightRisky"
+            :class="toolbarClear"
+            :can-undo="dash.canUndo"
+            :dirty="dash.dirty"
+            :saving="dash.saving"
+            :breakpoint="breakpoint"
             :browse-url="browseUrl"
-            @show="show"
-            @commit="keepAdded"
+            :risky="risky"
+            @add="startAdding()"
+            @undo="dash.undo()"
+            @reset="resetOpen = true"
+            @cancel="dash.cancel()"
+            @save="save"
           />
+
+          <InlineNotice
+            v-if="added && flow.canUndoAdded"
+            :action-label="t('dashboard.rail.undo')"
+            @action="flow.undoAdded()"
+          >
+            {{ added }}
+          </InlineNotice>
+
+          <SaveNotices
+            :failure="dash.failure"
+            :over="dash.over"
+            @reload="reload"
+            @keep-mine="dash.keepMine()"
+            @retry="save"
+          />
+
+          <p
+            v-if="dash.status === 'loading'"
+            role="status"
+            class="text-body text-ink-muted py-10 text-center"
+          >
+            {{ t('dashboard.page.loading') }}
+          </p>
+          <Alert
+            v-else-if="dash.status === 'error'"
+            tone="danger"
+            :title="t('dashboard.page.loadFailed')"
+          >
+            <Button size="sm" class="mt-3" @click="dash.load()">{{
+              t('dashboard.page.retry')
+            }}</Button>
+          </Alert>
+          <Alert
+            v-else-if="dash.status === 'unreadable'"
+            tone="warning"
+            :title="t('dashboard.page.unreadable')"
+          >
+            <p>{{ t('dashboard.page.unreadableBody') }}</p>
+            <Button size="sm" class="mt-3" @click="dash.startFromDefault()">{{
+              t('dashboard.page.startAgain')
+            }}</Button>
+          </Alert>
+
+          <Alert
+            v-else-if="dash.status === 'unsupported'"
+            tone="warning"
+            :title="t('dashboard.page.unsupported')"
+          >
+            {{ t('dashboard.page.unsupportedBody') }}
+          </Alert>
+
+          <EmptyState v-else-if="dash.isEmpty && !flow.open">
+            <template #icon><LayoutDashboard /></template>
+            {{ t('dashboard.page.emptyText') }}
+            <template #action>
+              <span class="flex flex-wrap justify-center gap-3">
+                <Button @click="startAdding()">{{
+                  t('dashboard.page.addWidget')
+                }}</Button>
+                <Button variant="secondary" @click="dash.startFromDefault()">{{
+                  t('dashboard.page.fromStandard')
+                }}</Button>
+              </span>
+            </template>
+          </EmptyState>
+
+          <template v-else>
+            <DashboardGrid
+              ref="grid"
+              :widgets="dash.widgets"
+              :editing="dash.editing"
+              :pending-id="flow.pending?.id"
+              :offer-slots="!flow.pending"
+              :highlight-risky="highlightRisky && dash.editing"
+              @breakpoint="(value) => (breakpoint = value)"
+              @commit="dash.commitCells"
+              @move="dash.moveWidget"
+              @resize="dash.resizeWidget"
+              @reorder="dash.reorderWidget"
+              @set-width="dash.setWidth"
+              @configure="(id) => (configureId = id)"
+              @remove="dash.remove"
+              @add-here="startAdding"
+            />
+            <AddWidgetTile
+              v-if="dash.editing && !flow.pending"
+              @add="startAdding()"
+            />
+          </template>
         </div>
+
+        <AddWidgetRail
+          v-if="flow.open && dash.editing"
+          :flow="flow"
+          :widgets="dash.widgets"
+          :full="dash.full"
+          :side="wide ? 'right' : 'bottom'"
+          @show="show"
+          @commit="keepAdded"
+        />
 
         <DashboardDialogs
           v-model:catalogue="catalogueOpen"

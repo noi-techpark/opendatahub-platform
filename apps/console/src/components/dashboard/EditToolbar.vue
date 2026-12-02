@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ExternalLink, Plus, TriangleAlert } from '@lucide/vue'
-import { Button, StickyToolbar } from 'opendatahub-vue-design'
+import { ExternalLink, Plus, Puzzle, TriangleAlert } from '@lucide/vue'
+import { Button, ChoiceChip, StickyToolbar } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { Breakpoint } from '../../dashboard/types.ts'
@@ -50,8 +50,8 @@ const status = computed(() =>
 
 <template>
   <StickyToolbar :label="t('dashboard.toolbar.label')">
-    <Button variant="accent" size="md" @click="emit('add')">
-      <template #leading><Plus class="size-5" aria-hidden="true" /></template>
+    <Button variant="primary" size="sm" @click="emit('add')">
+      <template #leading><Plus class="size-4" aria-hidden="true" /></template>
       {{ t('dashboard.page.addWidget') }}
     </Button>
     <Button
@@ -63,6 +63,7 @@ const status = computed(() =>
       rel="noopener noreferrer"
       :aria-label="t('dashboard.toolbar.browseLabel')"
     >
+      <template #leading><Puzzle class="size-4" aria-hidden="true" /></template>
       {{ t('dashboard.toolbar.browse') }}
       <template #trailing
         ><ExternalLink class="size-4" aria-hidden="true"
@@ -78,29 +79,22 @@ const status = computed(() =>
     <Button variant="ghost" size="sm" @click="emit('reset')">{{
       t('dashboard.toolbar.reset')
     }}</Button>
-    <button
-      v-if="risky > 0"
-      type="button"
-      :aria-pressed="highlight"
-      :class="[
-        'text-body-sm min-h-touch flex items-center gap-1.5 rounded-full border px-3 font-semibold',
-        highlight
-          ? 'border-warning bg-warning/15 text-ink'
-          : 'border-line-strong text-ink',
-      ]"
-      @click="highlight = !highlight"
-    >
-      <TriangleAlert class="size-4" aria-hidden="true" />
+    <ChoiceChip v-if="risky > 0" v-model:selected="highlight">
+      <TriangleAlert class="mr-1.5 size-4" aria-hidden="true" />
       {{ t('dashboard.toolbar.highlightRisky') }}
-      <span class="text-ink-muted">{{ risky }}</span>
-    </button>
+      <span class="ml-1.5 opacity-75">{{ risky }}</span>
+    </ChoiceChip>
     <template #actions>
       <Button variant="ghost" size="sm" @click="emit('cancel')">{{
         t('dashboard.toolbar.cancel')
       }}</Button>
-      <Button size="sm" :loading="saving" @click="emit('save')">{{
-        t('dashboard.toolbar.save')
-      }}</Button>
+      <Button
+        variant="primary"
+        size="sm"
+        :loading="saving"
+        @click="emit('save')"
+        >{{ t('dashboard.toolbar.save') }}</Button
+      >
     </template>
     <template #status>
       {{ status }}

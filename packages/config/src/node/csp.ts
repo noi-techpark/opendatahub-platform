@@ -165,46 +165,32 @@ export function cspInclude(
 type WidgetHostConfig = Pick<AppConfig, 'appUrls' | 'storeWidgets'>
 
 /**
- * What the widget host may reach besides the store's origins: explicit origins only, never a
- * wildcard, so a widget cannot reach IAM, the catalog or the console under a domain they share.
- */
-export interface WidgetHostOptions {
-  /** Origins a store widget may fetch from, such as the public data APIs. */
-  connectUrls?: string[]
-  /** Origins a store widget may load images from. */
-  imgUrls?: string[]
-}
-
-/**
  * The policy of the page that runs one store widget in a sandboxed frame (docs/adr/0001). It
  * repeats the sandbox, so the page has an opaque origin even when opened on its own; it runs its
  * own script, `/widget-host/host.js`, and the store's, which the page narrows further to the
- * confirmed hashes before it loads any; it fetches and loads images from the store and the origins
- * of `WidgetHostOptions`, and only the console may frame it. Widgets style themselves at run time,
- * which is why inline styles are allowed here and nowhere else.
+ * confirmed hashes before it loads any; only the console may frame it. The network is open to any
+ * https host: what a widget calls cannot be known in advance, and the frame holds no credential to
+ * protect. The store's origins stay named for a local store served over http. Widgets style
+ * themselves at run time, which is why inline styles are allowed here and nowhere else.
  */
-export function widgetHostPolicy(
-  config: WidgetHostConfig,
-  options: WidgetHostOptions = {},
-): string | undefined {
+export function widgetHostPolicy(config: WidgetHostConfig): string | undefined {
   const store = config.storeWidgets
   if (!store) return undefined
   const host = originOf(store.hostUrl)
   const hostScript = fileSource(`${store.hostUrl}/host.js`)
   const origins = store.origins.map(originOf)
-  const connect = [
-    ...new Set([...origins, ...(options.connectUrls ?? []).map(originOf)]),
-  ]
-  const img = [
-    ...new Set([...origins, ...(options.imgUrls ?? []).map(originOf)]),
+  const network = [
+    'https:',
+    ...origins.filter((origin) => !origin.startsWith('https:')),
   ]
   return [
     "default-src 'none'",
     `script-src ${[hostScript, ...origins].join(' ')}`,
     `style-src ${[host, "'unsafe-inline'", ...origins].join(' ')}`,
-    `connect-src ${connect.join(' ')}`,
-    `img-src data: blob: ${img.join(' ')}`,
-    `font-src data: ${origins.join(' ')}`,
+    `connect-src ${network.join(' ')}`,
+    `img-src data: blob: ${network.join(' ')}`,
+    `font-src data: ${network.join(' ')}`,
+    `media-src data: blob: ${network.join(' ')}`,
     'worker-src blob:',
     "object-src 'none'",
     "base-uri 'none'",
@@ -248,11 +234,8 @@ function ownHostName(config: WidgetHostConfig): string | undefined {
  * it shares the console's origin, a 404 otherwise, so the console's host name never serves it
  * when it has a host name of its own.
  */
-export function widgetHostInclude(
-  config: WidgetHostConfig,
-  options: WidgetHostOptions = {},
-): string {
-  const policy = widgetHostPolicy(config, options)
+export function widgetHostInclude(config: WidgetHostConfig): string {
+  const policy = widgetHostPolicy(config)
   const lines =
     policy && !ownHostName(config) ? widgetHostPage(policy) : notFound
   return `${lines.join('\n')}\n`
@@ -264,11 +247,8 @@ export function widgetHostInclude(
  * host shares the console's origin. It listens on the port of the image's nginx.conf, whose
  * default server stays the console.
  */
-export function widgetHostServer(
-  config: WidgetHostConfig,
-  options: WidgetHostOptions = {},
-): string {
-  const policy = widgetHostPolicy(config, options)
+export function widgetHostServer(config: WidgetHostConfig): string {
+  const policy = widgetHostPolicy(config)
   const hostName = ownHostName(config)
   if (!policy || !hostName) return ''
   const indent = (lines: string[]) => lines.map((line) => `    ${line}`)

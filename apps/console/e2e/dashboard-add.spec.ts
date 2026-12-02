@@ -108,7 +108,7 @@ test.describe('adding a widget in place', () => {
     await expect(widgets(page)).toHaveCount(2)
   })
 
-  test('keeps the desktop layout while the rail narrows the grid', async ({
+  test('keeps the desktop layout while the drawer floats over the grid', async ({
     page,
   }) => {
     await open(page)

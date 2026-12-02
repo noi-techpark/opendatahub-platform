@@ -10,7 +10,6 @@ import { loadStoreScripts, WidgetLoadError } from '../../dashboard/loader.ts'
 import type { StoreWidget } from '../../dashboard/store-api.ts'
 import { attributesOf } from '../../dashboard/store-options.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
-import RiskyTag from './RiskyTag.vue'
 import StoreGateNotice from './StoreGateNotice.vue'
 import StoreWidgetFrame from './StoreWidgetFrame.vue'
 
@@ -110,13 +109,6 @@ onBeforeUnmount(() => element?.remove())
 
 <template>
   <div class="flex h-full flex-col" data-testid="store-widget">
-    <div
-      class="border-line flex shrink-0 items-center gap-2 border-b px-3 py-1.5"
-    >
-      <RiskyTag />
-      <span class="text-body-sm text-ink-muted truncate">{{ title }}</span>
-    </div>
-
     <StoreGateNotice
       v-if="gate !== 'on'"
       class="flex-1 justify-center p-4"

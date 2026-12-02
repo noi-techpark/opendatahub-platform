@@ -232,8 +232,8 @@
     {
       "source": "webcomponent",
       "tag": "odh-timeseries-chart",
-      "version": "0.3.1",
-      "url": "/widgets/odh-timeseries-chart@0.3.1.js",
+      "version": "0.3.2",
+      "url": "/widgets/odh-timeseries-chart@0.3.2.js",
       "title": "Time series chart",
       "description": "One measurement for up to four stations over a period, from the timeseries API.",
       "category": "Charts",
@@ -245,7 +245,7 @@
         "w": 4,
         "h": 4
       },
-      "integrity": "sha384-q6emHLFBIxul6lWtfhfky2VFZ9dpMuG0QViSGyIjyluQp6OGptTcyGdyJJ9rHzsb",
+      "integrity": "sha384-Rpf318l4cEi0hBnz0DKDsE0m61jZX0qEyDIsFGjqpbfLxE5YapWjh8z3jRG/o94e",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Time series chart",
@@ -429,7 +429,7 @@
           }
         }
       },
-      "bytes": 130291
+      "bytes": 138156
     }
   ]
 }

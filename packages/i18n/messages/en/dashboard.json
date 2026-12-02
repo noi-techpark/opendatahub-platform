@@ -459,7 +459,7 @@
     "large": "Large",
     "width": "Width",
     "height": "Height",
-    "sizeHint": "Drag the widget in the dashboard, or its corner, to adjust. The dashboard keeps the desktop layout while this panel is open.",
+    "sizeHint": "Drag the widget in the dashboard, or its corner, to adjust. Minimize this panel to see the part of the dashboard it covers.",
     "move": "Move",
     "moveLeft": "Move left",
     "moveRight": "Move right",
@@ -469,9 +469,17 @@
     "cancel": "Cancel",
     "add": "Add to dashboard",
     "prefilled": "Prefilled from the webcomponent store: the options you set there are filled in below. Change anything; the widget follows.",
-    "browseNote": "More widgets, not curated, are in the webcomponent store.",
     "added": "{title} added. Save the dashboard to keep it.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "minimize": "Minimize, to see the dashboard under it",
+    "tabPending": "Adding {title}",
+    "storeCard": {
+      "title": "Need something else?",
+      "body": "The webcomponent store has more widgets. You configure one there, and it comes back here to be added. They are marked Risky because they are third-party code.",
+      "newTab": "Opens in a new tab, so the changes you have not saved stay in this one.",
+      "optInTitle": "More widgets are in the webcomponent store",
+      "optInBody": "They are third-party code, off for your account until you turn them on in the Danger zone of your profile."
+    }
   },
   "risky": {
     "label": "Risky",
@@ -516,7 +524,7 @@
       "runsFrame": "A sandboxed frame on {host}. No access to your session, tokens or other widgets.",
       "runsDom": "The console page itself, with access to your session. For development only.",
       "canReach": "Can reach",
-      "canReachValue": "Only the hosts the content security policy of the widget host allows.",
+      "canReachValue": "Any host on the internet over https. It sees your IP address and can receive the options you entered, but never your session or tokens.",
       "fromLink": "From the link",
       "fromLinkNone": "No options.",
       "fromLinkNote": "The link did not carry the script address: the console looked it up in the store.",
@@ -550,7 +558,7 @@
     },
     "optIn": {
       "title": "Store widgets are off for your account",
-      "what": "Widgets from the webcomponent store are third-party code. Each runs in a sandboxed frame, reaches only the hosts this console allows, and is not reviewed by Open Data Hub.",
+      "what": "Widgets from the webcomponent store are third-party code. Each runs in a sandboxed frame, can contact any host on the internet, and is not reviewed by Open Data Hub.",
       "why": "This console accepts them, but you have not turned them on, so nothing from the link was loaded or saved.",
       "how": "To add this widget, turn store widgets on in the Danger zone of your profile. The link is kept: once you confirm, you come back here and the add flow continues.",
       "toDangerZone": "Go to the Danger zone",

@@ -51,11 +51,10 @@ async function host(
 }
 
 describe('StoreWidgetHost', () => {
-  it('is labelled Risky in words, with the reason as its tooltip', async () => {
+  it('leaves the name and the risk to the card around it: no strip of its own', async () => {
     const wrapper = await host('on')
-    const tag = wrapper.get('[data-risky]')
-    expect(tag.text()).toBe('Risky')
-    expect(tag.attributes('title')).toContain('sandboxed frame')
+    expect(wrapper.find('[data-risky]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Carsharing')
   })
 
   it('runs the widget in a sandboxed frame of the host page, without the same origin', async () => {

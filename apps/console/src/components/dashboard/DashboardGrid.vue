@@ -36,11 +36,6 @@ const props = defineProps<{
    * locked, so Cancel, which takes the draft back to before it, loses no other change.
    */
   pendingId?: string
-  /**
-   * Keeps the breakpoint while a panel beside the grid narrows it: the person edits the layout
-   * they opened, and the columns shrink instead.
-   */
-  holdBreakpoint?: boolean
   /** Offers "Add here" in the free areas of the grid. */
   offerSlots?: boolean
   /** Outlines the widgets of the webcomponent store and dims the rest. */
@@ -73,7 +68,6 @@ const width = ref(0)
 let observer: ResizeObserver | undefined
 
 function follow() {
-  if (props.holdBreakpoint) return
   const next = breakpointFor(width.value)
   if (next !== breakpoint.value) {
     breakpoint.value = next
@@ -94,7 +88,6 @@ onMounted(() => {
   observer.observe(wrapper.value)
 })
 onBeforeUnmount(() => observer?.disconnect())
-watch(() => props.holdBreakpoint, follow)
 
 const cols = computed(() => breakpoints[breakpoint.value].cols)
 const cells = computed(() => cellsOf(props.widgets, breakpoint.value))

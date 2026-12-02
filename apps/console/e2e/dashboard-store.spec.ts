@@ -150,7 +150,9 @@ test.describe('store widgets', () => {
         .getByRole('link', { name: /Browse widgets/ })
       await expect(browse).toHaveAttribute('target', '_blank')
       await page.getByRole('button', { name: 'Add widget' }).first().click()
-      await expect(addRail(page)).toContainText('Browse widgets')
+      await expect(
+        addRail(page).getByTestId('store-browse-card'),
+      ).toContainText('Browse widgets')
       await expect(addRail(page)).not.toContainText('Carsharing')
     })
 

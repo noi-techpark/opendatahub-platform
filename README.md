@@ -200,10 +200,10 @@ narrowed by the page to the confirmed hashes, framed by the console only); a mis
 When `OPENDATAHUB_STORE_WIDGET_HOST` is on another origin than the console's, the renderer writes a
 second nginx server instead, for that host name only, which serves `/widget-host/` and answers 404 for
 everything else, and the console's own `/widget-host/` is a 404; the chart routes that name to the same
-service through `ingress.extraHosts`. Store widgets fetch and load images from the store origins and from
-`OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, comma-separated
-explicit origins (a wildcard is refused), never from `OPENDATAHUB_CONNECT_URLS`/`IMG_URLS`, whose
-wildcards cover IAM, the catalog and the console. Test runs it on (`deploy/chart/console/test.yaml`) with the host
+service through `ingress.extraHosts`. The host page leaves the network open: store widgets fetch and
+load images, fonts and media from any https host (and from the store's origins, which locally are http),
+because what a widget calls cannot be known in advance and the frame holds no credential; its scripts
+stay limited to the confirmed hashes. Test runs it on (`deploy/chart/console/test.yaml`) with the host
 page on `widgets.webcomponents.opendatahub.testingmachine.eu`, production off. That name is a CNAME to
 `proxy.testingmachine.eu` made by hand in the Route53 zone `testingmachine.eu` (not in terraform, like
 `console.*` and `webcomponents.*`), with its entry in the infrastructure repository's `proxy-test.yml`.
@@ -217,8 +217,8 @@ with the console a widget that navigates its frame lands on a page of that origi
 then stops talking to but which still runs under the console's host name. Production also needs the
 store's descriptor endpoint, `GET /webcomponent/{uuid}/descriptor/{tag}` with a `sha384-…` integrity
 per script (today only on the store's `feat/add-to-console` branch), deployed there, and the companion
-values `OPENDATAHUB_STORE_WIDGET_ORIGINS`, `OPENDATAHUB_STORE_API_URL`, `OPENDATAHUB_STORE_URL` and
-`OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` in the production values. Once the switch is on, only the
+values `OPENDATAHUB_STORE_WIDGET_ORIGINS`, `OPENDATAHUB_STORE_API_URL` and `OPENDATAHUB_STORE_URL` in
+the production values. Once the switch is on, only the
 people who opt in in their Danger zone run store widgets.
 
 `OPENDATAHUB_INDEXABLE=true` in the values of
@@ -393,13 +393,14 @@ tools. Its decisions are listed below.
   button each (`CardButton`): the whole card is the target.
 - _Adding a widget._ The dashboard is the preview (`composables/use-add-flow.ts`, `AddWidgetRail.vue`).
   Add widget (the toolbar's primary button, the Add widget tile at the end of the grid, or an Add here
-  slot in a free area of at least 2 × 2 cells, `placement.ts`, where the widget is fitted) opens a rail beside the grid, a sheet on
-  narrow screens, that lists the curated widgets only. Choosing one puts it into the draft at once, at
+  slot in a free area of at least 2 × 2 cells, `placement.ts`, where the widget is fitted) opens a rail, the design system's non-modal
+  Drawer floating over the dashboard's right edge (a sheet over its lower part on narrow screens) so
+  the grid never reflows, that lists the curated widgets only. Its minimize button folds it into a tab
+  at the edge, which names the widget being added and restores the rail as it was. Choosing one puts it into the draft at once, at
   the slot or below everything, outlined and marked New, and scrolls it into view; the rail then edits
   it in place: Small, Medium and Large (`sizes.ts`), width and height, arrows that nudge it, and its
   options, all shown live. Add to dashboard keeps it as one undo step (an Undo is offered while it is
-  the last change); Cancel, All widgets or Escape take it out with every step made on it. While the
-  rail is open the grid keeps the breakpoint it had, so opening it never flips the layout. Save in the
+  the last change); Cancel, All widgets or Escape take it out with every step made on it. Save in the
   toolbar keeps a pending widget and saves.
 - _Store widgets._ Components of the webcomponent store are risky and off by default
   (`docs/adr/0001-console-store-widgets.md`). Two switches decide, in one gate (`use-store-gate.ts`):
@@ -411,8 +412,9 @@ tools. Its decisions are listed below.
   shows why store widgets are off for this account with a link to the Danger zone that keeps it
   (`/profile?return=<link>#danger-zone`; once they confirm, the console opens the link again), and a
   saved store widget is shown disabled, not read from the store, with the same hint. With the switch
-  and the opt-in on, the toolbar and the
-  rail offer Browse widgets (the store, in a new tab), and the store's Add to console link,
+  on, a card at the top of the rail (`StoreBrowseCard.vue`) points to the store: once the person has
+  opted in, the toolbar and the card offer Browse widgets (the store, in a new tab); until then the
+  card says the store's widgets are off for them and links to the Danger zone. The store's Add to console link,
   `/add?v=1&source=store&id=<uuid>&version=<tag>&options=<base64url JSON of strings>`, opens a
   confirmation (`StoreConfirm.vue`) with the script, its hash and the risks before the add flow
   opens prefilled. The console reads the version from the store API,
@@ -422,8 +424,9 @@ tools. Its decisions are listed below.
   confirmed hashes with the widget (`type: store`, `store: { id, version, tag, integrity, title }`); a
   version whose files changed is not run. Each runs in an iframe with `sandbox="allow-scripts"` of the
   host page `/widget-host/` (`src/widget-host/`, its own policy, see below), which takes the element's
-  attributes and reports its size and links by `postMessage`. Store widgets carry a Risky label, and
-  customisation mode has Highlight risky, whatever the opt-in. With the switch off there is no Danger
+  attributes and reports its size and links by `postMessage`. Store widgets carry a Risky label in the
+  add flow and the confirmation, and customisation mode has Highlight risky, which outlines them,
+  whatever the opt-in. With the switch off there is no Danger
   zone and no Browse widgets, `/add` shows that the console refuses them (the operator's decision),
   and a saved store widget keeps its place but is shown disabled and not loaded.
 - _Delivery._ The image serves the files under `/widgets/` with a one-year `immutable` cache, on the

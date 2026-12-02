@@ -459,7 +459,7 @@
     "large": "Grande",
     "width": "Larghezza",
     "height": "Altezza",
-    "sizeHint": "Trascina il widget nella dashboard, o il suo angolo, per adattarlo. La dashboard mantiene il layout desktop mentre questo pannello è aperto.",
+    "sizeHint": "Trascina il widget nella dashboard, o il suo angolo, per adattarlo. Riduci questo pannello per vedere la parte della dashboard che copre.",
     "move": "Sposta",
     "moveLeft": "Sposta a sinistra",
     "moveRight": "Sposta a destra",
@@ -469,9 +469,17 @@
     "cancel": "Annulla",
     "add": "Aggiungi alla dashboard",
     "prefilled": "Precompilato dal webcomponent store: le opzioni impostate lì sono riportate qui sotto. Puoi cambiare tutto; il widget si aggiorna.",
-    "browseNote": "Altri widget, non curati, sono nel webcomponent store.",
     "added": "{title} aggiunto. Salva la dashboard per mantenerlo.",
-    "undo": "Annulla"
+    "undo": "Annulla",
+    "minimize": "Riduci, per vedere la dashboard sottostante",
+    "tabPending": "Aggiunta di {title}",
+    "storeCard": {
+      "title": "Ti serve altro?",
+      "body": "Il webcomponent store ha altri widget. Ne configuri uno lì e torna qui per essere aggiunto. Portano l’etichetta «Rischioso» perché sono codice di terze parti.",
+      "newTab": "Si apre in una nuova scheda, così le modifiche non salvate restano in questa.",
+      "optInTitle": "Altri widget sono nel webcomponent store",
+      "optInBody": "Sono codice di terze parti, disattivati per il tuo account finché non li attivi nella Zona pericolosa del tuo profilo."
+    }
   },
   "risky": {
     "label": "Rischioso",
@@ -516,7 +524,7 @@
       "runsFrame": "Un frame isolato su {host}. Nessun accesso alla tua sessione, ai token o agli altri widget.",
       "runsDom": "La pagina della console stessa, con accesso alla tua sessione. Solo per lo sviluppo.",
       "canReach": "Può raggiungere",
-      "canReachValue": "Solo gli host ammessi dalla content security policy dell’host dei widget.",
+      "canReachValue": "Qualsiasi host su internet via https. Vede il tuo indirizzo IP e può ricevere le opzioni che hai inserito, ma mai la tua sessione o i tuoi token.",
       "fromLink": "Dal link",
       "fromLinkNone": "Nessuna opzione.",
       "fromLinkNote": "Il link non conteneva l’indirizzo dello script: la console lo ha cercato nello store.",
@@ -550,7 +558,7 @@
     },
     "optIn": {
       "title": "I widget dello store sono disattivati per il tuo account",
-      "what": "I widget del webcomponent store sono codice di terze parti. Ognuno gira in un frame isolato (sandbox), raggiunge solo gli host che questa console consente e non è verificato da Open Data Hub.",
+      "what": "I widget del webcomponent store sono codice di terze parti. Ognuno gira in un frame isolato (sandbox), può contattare qualsiasi host su internet e non è verificato da Open Data Hub.",
       "why": "Questa console li accetta, ma non li hai attivati, quindi nulla del link è stato caricato o salvato.",
       "how": "Per aggiungere questo widget, attiva i widget dello store nella Zona pericolosa del tuo profilo. Il link viene conservato: dopo la conferma torni qui e l’aggiunta prosegue.",
       "toDangerZone": "Vai alla Zona pericolosa",

@@ -39,9 +39,9 @@ beforeEach(() => {
   )
 })
 
-async function catalogue(roles: boolean, full = false, browseUrl?: string) {
+async function catalogue(roles: boolean, full = false) {
   const wrapper = mount(WidgetCatalogue, {
-    props: { full, browseUrl },
+    props: { full },
     global: {
       plugins: appPlugins({
         signedIn: true,
@@ -153,13 +153,5 @@ describe('WidgetCatalogue', () => {
       .get('button[aria-label="Place Tokens in the dashboard"]')
       .trigger('click')
     expect(wrapper.emitted('choose')).toBeUndefined()
-  })
-
-  it('points to the store in a new tab only while store widgets are on', async () => {
-    expect((await catalogue(false)).text()).not.toContain('Browse widgets')
-    const on = await catalogue(false, false, 'https://store.example')
-    const link = on.get('a[href="https://store.example"]')
-    expect(link.attributes('target')).toBe('_blank')
-    expect(link.attributes('rel')).toContain('noopener')
   })
 })
