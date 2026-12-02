@@ -25,7 +25,7 @@ const keycloak = {
 const storeWidgets = {
   origins: ['https://cdn.store.example'],
   apiUrl: 'https://api.store.example',
-  hostUrl: 'https://widgets.console.example/widget-host',
+  hostUrl: 'https://console-widgets.example/widget-host',
   storeUrl: 'https://store.example',
   isolation: 'frame' as const,
 }
@@ -67,7 +67,7 @@ const onEnv = {
   OPENDATAHUB_STORE_WIDGETS: 'on',
   OPENDATAHUB_STORE_WIDGET_ORIGINS: 'https://cdn.store.example',
   OPENDATAHUB_STORE_API_URL: 'https://api.store.example',
-  OPENDATAHUB_STORE_WIDGET_HOST: 'https://widgets.console.example/widget-host',
+  OPENDATAHUB_STORE_WIDGET_HOST: 'https://console-widgets.example/widget-host',
   OPENDATAHUB_STORE_URL: 'https://store.example',
   // The app's own lists name every host under the domain, IAM, the catalog and the console too.
   OPENDATAHUB_CONNECT_URLS: 'https://*.opendatahub.example',
@@ -84,7 +84,7 @@ describe('the console policy with store widgets', () => {
   it('frames the host page and reads the store API, but runs no store script itself', () => {
     const policy = contentSecurityPolicy({ ...config, storeWidgets })
     expect(directive(policy, 'frame-src')).toBe(
-      "'self' https://auth.example https://widgets.console.example",
+      "'self' https://auth.example https://console-widgets.example",
     )
     expect(directive(policy, 'connect-src')).toContain(
       'https://api.store.example',
@@ -104,7 +104,7 @@ describe('the console policy with store widgets', () => {
 
   it('is rendered from the switch of the image', () => {
     expect(renderCspFromEnv(env)).not.toContain('store.example')
-    expect(renderCspFromEnv(onEnv)).toContain('https://widgets.console.example')
+    expect(renderCspFromEnv(onEnv)).toContain('https://console-widgets.example')
   })
 })
 
@@ -126,7 +126,7 @@ describe('the widget host policy', () => {
 
   it('runs its own script by its whole address and the store scripts, nothing else', () => {
     expect(directive(policy, 'script-src')).toBe(
-      'https://widgets.console.example/widget-host/host.js https://cdn.store.example',
+      'https://console-widgets.example/widget-host/host.js https://cdn.store.example',
     )
     expect(directive(policy, 'default-src')).toBe("'none'")
     expect(directive(policy, 'form-action')).toBe("'none'")
@@ -169,7 +169,7 @@ describe('the widget host policy', () => {
     expect(directive(host, 'connect-src')).toBe('https:')
     expect(host).not.toContain('*')
     expect(directive(host, 'script-src')).toBe(
-      'https://widgets.console.example/widget-host/host.js https://cdn.store.example',
+      'https://console-widgets.example/widget-host/host.js https://cdn.store.example',
     )
   })
 })
@@ -186,7 +186,7 @@ describe('where the widget host is served', () => {
 
   it('is a server of its own host name with the page and a 404 for everything else', () => {
     const server = widgetHostServer({ ...config, storeWidgets })
-    expect(server).toContain('server_name widgets.console.example;')
+    expect(server).toContain('server_name console-widgets.example;')
     const [page, rest] = server.split('location / {')
     expect(page).toContain('location ^~ /widget-host/ {')
     expect(page).toContain(`Content-Security-Policy "${policy}" always;`)

@@ -9,7 +9,7 @@ const testStore = {
     'https://cdn.webcomponents.opendatahub.testingmachine.eu, https://cdn.webcomponents.opendatahub.testingmachine.eu',
   storeApiUrl: 'https://api.webcomponents.opendatahub.testingmachine.eu',
   storeWidgetHost:
-    'https://widgets.webcomponents.opendatahub.testingmachine.eu/widget-host',
+    'https://console-widgets.opendatahub.testingmachine.eu/widget-host',
   storeUrl: 'https://webcomponents.opendatahub.testingmachine.eu',
 }
 
@@ -40,7 +40,7 @@ describe('store widgets', () => {
       origins: ['https://cdn.webcomponents.opendatahub.testingmachine.eu'],
       apiUrl: 'https://api.webcomponents.opendatahub.testingmachine.eu',
       hostUrl:
-        'https://widgets.webcomponents.opendatahub.testingmachine.eu/widget-host',
+        'https://console-widgets.opendatahub.testingmachine.eu/widget-host',
       storeUrl: 'https://webcomponents.opendatahub.testingmachine.eu',
       isolation: 'frame',
     })
@@ -155,10 +155,9 @@ describe('store widgets', () => {
       parseConfig({
         ...secureConfig('prod', 'console'),
         ...prodStore,
-        storeWidgetHost:
-          'https://widgets.webcomponents.opendatahub.com/widget-host',
+        storeWidgetHost: 'https://console-widgets.opendatahub.com/widget-host',
       }).storeWidgets?.hostUrl,
-    ).toBe('https://widgets.webcomponents.opendatahub.com/widget-host')
+    ).toBe('https://console-widgets.opendatahub.com/widget-host')
     expect(
       parseConfig({
         ...localConfig,

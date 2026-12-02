@@ -204,12 +204,13 @@ service through `ingress.extraHosts`. The host page leaves the network open: sto
 load images, fonts and media from any https host (and from the store's origins, which locally are http),
 because what a widget calls cannot be known in advance and the frame holds no credential; its scripts
 stay limited to the confirmed hashes. Test runs it on (`deploy/chart/console/test.yaml`) with the host
-page on `widgets.webcomponents.opendatahub.testingmachine.eu`, production off. That name is a CNAME to
+page on `console-widgets.opendatahub.testingmachine.eu`, production off. That name is a CNAME to
 `proxy.testingmachine.eu` made by hand in the Route53 zone `testingmachine.eu` (not in terraform, like
-`console.*` and `webcomponents.*`), with its entry in the infrastructure repository's `proxy-test.yml`.
+`console.*`), with its entry in the infrastructure repository's `proxy-test.yml`. It is a sibling of
+`console.`, not a subdomain: cookies set for `.console.…` would reach a subdomain (ADR 0001, point 5).
 
 Before store widgets are turned on in production, the host page needs its host name of its own,
-`widgets.webcomponents.opendatahub.com` (already in `OPENDATAHUB_STORE_WIDGET_HOST` of
+`console-widgets.opendatahub.com` (already in `OPENDATAHUB_STORE_WIDGET_HOST` of
 `deploy/chart/console/prod.yaml`): a DNS record, an entry in the infrastructure repository's production
 proxy that forwards it to the console's ingress, and the name in `ingress.extraHosts` of the console's
 production values; the container refuses the console's own origin there. On one origin

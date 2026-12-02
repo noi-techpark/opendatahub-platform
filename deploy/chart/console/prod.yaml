@@ -48,4 +48,4 @@ env:
   # The widget host's name of its own, which then also needs ingress.extraHosts, a DNS record and
   # an entry in the production proxy (README, "Before store widgets are turned on in production").
   OPENDATAHUB_STORE_WIDGETS: 'off'
-  OPENDATAHUB_STORE_WIDGET_HOST: https://widgets.webcomponents.opendatahub.com/widget-host
+  OPENDATAHUB_STORE_WIDGET_HOST: https://console-widgets.opendatahub.com/widget-host

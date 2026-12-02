@@ -91,9 +91,11 @@ When both are on, these hold together:
 5. **Its own origin outside local.** The sandbox gives the frame an opaque origin, but the frame
    can still navigate itself to another page of its host's origin. Test and production therefore
    require the host page on an origin other than the console's; the container refuses the console's
-   own origin there. The host name of its own sits under the store's domain
-   (`widgets.webcomponents.opendatahub.com`, on test `widgets.webcomponents.opendatahub.testingmachine.eu`):
-   the console image answers it with the host page under `/widget-host/` and a 404 for everything
+   own origin there. The host name of its own belongs to the console and sits beside it,
+   `console-widgets.opendatahub.com` (on test `console-widgets.opendatahub.testingmachine.eu`), not
+   under it: a cookie set for `.console.opendatahub.com` would reach a subdomain such as
+   `widgets.console.opendatahub.com`, while a sibling name shares no cookie scope with the console
+   but the parent domain's. The console image answers it with the host page under `/widget-host/` and a 404 for everything
    else, and the console's own `/widget-host/` is then a 404. Production needs its DNS record and
    proxy entry before the switch is turned on (README, "Before store widgets are turned on in
    production").
