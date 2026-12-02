@@ -203,7 +203,9 @@ service through `ingress.extraHosts`. Store widgets fetch and load images from t
 `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, comma-separated
 explicit origins (a wildcard is refused), never from `OPENDATAHUB_CONNECT_URLS`/`IMG_URLS`, whose
 wildcards cover IAM, the catalog and the console. Test runs it on (`deploy/chart/console/test.yaml`) with the host
-page on `widgets.webcomponents.opendatahub.testingmachine.eu`, production off.
+page on `widgets.webcomponents.opendatahub.testingmachine.eu`, production off. That name is a CNAME to
+`proxy.testingmachine.eu` made by hand in the Route53 zone `testingmachine.eu` (not in terraform, like
+`console.*` and `webcomponents.*`), with its entry in the infrastructure repository's `proxy-test.yml`.
 
 Before store widgets are turned on in production, the host page needs its host name of its own,
 `widgets.webcomponents.opendatahub.com` (already in `OPENDATAHUB_STORE_WIDGET_HOST` of
