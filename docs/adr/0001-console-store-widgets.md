@@ -98,31 +98,57 @@ When both are on, these hold together:
    descriptor marks `nomodule` is the fallback for browsers without modules: it is neither loaded
    nor pinned.
 4. **A sandboxed frame.** With `OPENDATAHUB_STORE_WIDGET_ISOLATION=frame` (the default) the widget
-   runs in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, on the host page
-   `OPENDATAHUB_STORE_WIDGET_HOST`. The page is served with its own policy, which repeats
-   `sandbox allow-scripts` (so it is sandboxed even when opened on its own), and may be framed by
-   the console only. The sandbox grants nothing else: no same origin, no popups, no forms, no
-   top-level navigation. The
-   frame has no cookies, no storage of the console and no token: options go in and link requests
-   come out by `postMessage`, checked on both sides. Each mount has a nonce the console sends with
-   `mount` and the host page returns on every later message; a message without it is dropped, and
-   once the frame has loaded a second document (the widget navigated it) the console stops sending
-   to it and shows the widget as failed. A link the widget asks for opens only after the person
-   confirms it in the console, which names the destination host, whether it is a link the person
-   clicked or a `window.open` of the widget, which the host page turns into the same request; while one such question is open,
-   further requests are dropped, and it opens in a new tab with `noopener`. `dom` runs the script
-   in the console's page and is allowed in the local environment only.
-5. **Its own origin outside local.** The sandbox gives the frame an opaque origin, but the frame
-   can still navigate itself to another page of its host's origin. Test and production therefore
-   require the host page on an origin other than the console's; the container refuses the console's
-   own origin there. The host name of its own belongs to the console and sits beside it,
-   `console-widgets.opendatahub.com` (on test `console-widgets.opendatahub.testingmachine.eu`), not
-   under it: a cookie set for `.console.opendatahub.com` would reach a subdomain such as
-   `widgets.console.opendatahub.com`, while a sibling name shares no cookie scope with the console
-   but the parent domain's. The console image answers it with the host page under `/widget-host/` and a 404 for everything
-   else, and the console's own `/widget-host/` is then a 404. Production needs its DNS record and
-   proxy entry before the switch is turned on (README, "Before store widgets are turned on in
-   production").
+   runs in an iframe on the host page `OPENDATAHUB_STORE_WIDGET_HOST`, on an origin of the
+   component's own (point 5), with `sandbox="allow-scripts allow-same-origin"`; on a host that every
+   component shares, allowed in the local environment only, `allow-same-origin` is left out and the
+   frame's origin is opaque. The page is served with its own policy, which repeats the same sandbox
+   (so it is sandboxed even when opened on its own), and may be framed by the console only. The
+   sandbox grants nothing else: no popups, no forms, no modal dialogs, no top-level navigation.
+   The frame has no storage of the console and no token: options go in and link requests come out
+   by `postMessage`, checked on both sides. The console sends to the frame's exact origin and takes
+   messages only from that origin and that frame (on a shared host, from that frame), and the host
+   page sends to and takes messages from the console's origin only. Each mount has a nonce the
+   console sends with `mount` and the host page returns on every later message; a message without
+   it is dropped, and once the frame has loaded a second document (the widget navigated it) the
+   console stops sending to it and shows the widget as failed. A link the widget asks for opens
+   only after the person confirms it in the console, which names the destination host, whether it
+   is a link the person clicked or a `window.open` of the widget, which the host page turns into the
+   same request; while one such question is open, further requests are dropped, and it opens in a
+   new tab with `noopener`. `dom` runs the script in the console's page and is allowed in the local
+   environment only.
+5. **An origin per component outside local.** Test and production give every store component an
+   origin of its own: `OPENDATAHUB_STORE_WIDGET_HOST` is `https://*.<host name>/widget-host`, and a
+   component's frame loads from `https://<uuid>.<host name>/widget-host/`, the component's store
+   uuid as the DNS label, lower case and unhashed (36 characters, a valid label; a hash would only
+   hide which component a host serves). The host name sits beside the console's, not under it,
+   `*.console-widgets.opendatahub.com` (on test `*.console-widgets.opendatahub.testingmachine.eu`);
+   the container refuses, outside local, a host without the wildcard and a host name that is the
+   console's or under it. The console image answers the host name and its subdomains with the host
+   page under `/widget-host/` and a 404 for everything else, and the console's own `/widget-host/` is
+   then a 404. Production needs its wildcard DNS record, wildcard certificate and proxy entry before
+   the switch is turned on (README, "Before store widgets are turned on in production").
+
+   Why `allow-same-origin` is safe there, and was not before: newer MapLibre maps drop their workers'
+   messages when the page's origin is `null`, so they draw no tiles in an opaque frame, and widgets
+   move to such libraries. On one host shared by every component, keeping the origin would give all
+   store widgets one origin: shared storage and cookies, and each could script the frames of the
+   others on the same dashboard. With an origin per component a frame shares its origin only with
+   other instances of the same component, which are the same publisher's code. It still cannot
+   reach the console's page, storage or token (another origin), another component's frame (another
+   origin), open a window, navigate the console or submit a form, and it still runs only the files
+   of the confirmed hashes, without `eval` or inline handlers. A frame that navigates itself, even
+   to another page of its own origin, is stopped by the console as before.
+
+   Cookies, checked on test on 2 December 2026: the console, IAM and the catalog API set no cookie
+   (IAM and the APIs take a bearer header only); Keycloak's cookies (`AUTH_SESSION_ID`,
+   `KC_RESTART`, `KC_AUTH_SESSION_HASH` and, once signed in, its session cookies) are host-only on
+   `auth.…` with the path `/auth/realms/<realm>/` and `SameSite=None`. None of them can reach
+   `*.console-widgets.…` or be read in a frame, and a frame's requests to Keycloak carry its
+   `SameSite=None` cookies exactly as an opaque frame's did. What keeping the origin does change is
+   recorded in ADR 0002 under its residual risks: the frames are same-site with every host under
+   the parent domain, may read a cookie any of them sets with `Domain=` that domain, and may set
+   one themselves.
+
 6. **Confirmation per version.** Before the add flow opens, the person sees the publisher, version,
    script addresses, hashes, where it runs and the options from the link that will be applied, and
    confirms that they trust that publisher for that version. A later version is another script and
@@ -137,10 +163,10 @@ When both are on, these hold together:
    frame stay refused. What a store widget calls cannot be known in advance: the carsharing widget,
    for one, reads the production mobility API and OpenStreetMap tiles even on test, and a list of
    allowed hosts breaks such widgets without protecting anything. The frame holds no credential, no session
-   and no storage of the console, on an opaque origin under a domain of its own, so an open network
+   and no storage of the console, on an origin of its component's own under a host name of its own, so an open network
    gives a widget nothing of the person's account. The boundary is what runs and where it runs:
    `script-src` limited to the confirmed hashes and the host page's own script, the sandbox,
-   `frame-ancestors` the console, the dedicated domain, the deployment switch and the person's
+   `frame-ancestors` the console, the origin per component, the deployment switch and the person's
    opt-in. The leakage named under Risks, "An open network", is accepted.
 9. **No token, ever.** The frame receives the widget's tag, its confirmed files, its attributes and
    the language; no message carries a credential, and with `dom` isolation the element is placed in

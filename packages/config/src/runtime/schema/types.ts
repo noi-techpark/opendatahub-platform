@@ -43,7 +43,11 @@ export interface StoreWidgets {
   origins: string[]
   /** The store's API, which names a version's file, hash, tag and options. */
   apiUrl: string
-  /** The page that runs a store widget in a sandboxed frame: `<origin>/widget-host`. */
+  /**
+   * The page that runs a store widget in a sandboxed frame: `<scheme>://*.<host>/widget-host`, an
+   * origin per component (`storeFrameUrl`), or `<origin>/widget-host`, one shared by all, in the
+   * local environment only.
+   */
   hostUrl: string
   /** The store's site, which "Browse widgets" opens. */
   storeUrl: string

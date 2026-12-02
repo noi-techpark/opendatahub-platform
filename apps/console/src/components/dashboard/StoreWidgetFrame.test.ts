@@ -1,7 +1,12 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appPlugins } from '../../../test/support.ts'
-import { carsharingHash, storeWidgets } from '../../../test/store.ts'
+import {
+  carsharingFrameOrigin,
+  carsharingHash,
+  carsharingId,
+  storeWidgets,
+} from '../../../test/store.ts'
 import StoreWidgetFrame from './StoreWidgetFrame.vue'
 
 const source = 'opendatahub-widget-host'
@@ -24,10 +29,13 @@ const countLoads = (iframe: HTMLIFrameElement) =>
     loadCounts.set(iframe, loads(iframe) + 1),
   )
 
-async function frame() {
+/** A frame on the test host, an origin per component, or on `hostUrl`, which all components share. */
+async function frame(hostUrl = storeWidgets.hostUrl) {
+  const origin = hostUrl.includes('*.') ? carsharingFrameOrigin : 'null'
   const wrapper = mount(StoreWidgetFrame, {
     props: {
-      hostUrl: storeWidgets.hostUrl,
+      hostUrl,
+      componentId: carsharingId,
       tag: 'carsharing-widget',
       scripts: [
         {
@@ -49,9 +57,17 @@ async function frame() {
   const posted = vi.spyOn(framed, 'postMessage')
   // The frame's first document, the host page, has loaded.
   await vi.waitFor(() => expect(loads(iframe)).toBe(1))
-  const fromFrame = async (data: unknown, from: unknown = framed) => {
+  const fromFrame = async (
+    data: unknown,
+    from: unknown = framed,
+    sender = origin,
+  ) => {
     window.dispatchEvent(
-      new MessageEvent('message', { data, source: from as Window }),
+      new MessageEvent('message', {
+        data,
+        source: from as Window,
+        origin: sender,
+      }),
     )
     await flushPromises()
   }
@@ -156,5 +172,35 @@ describe('StoreWidgetFrame', () => {
       nonce,
       attributes: { language: 'it' },
     })
+  })
+
+  it("loads from the component's own subdomain, keeps that origin, and pins every message to it", async () => {
+    const { iframe, posted, fromFrame, nonce, wrapper } = await frame()
+    expect(iframe.getAttribute('sandbox')).toBe(
+      'allow-scripts allow-same-origin',
+    )
+    expect(iframe.getAttribute('src')).toBe(
+      `${carsharingFrameOrigin}/widget-host/?parent=${encodeURIComponent(window.location.origin)}`,
+    )
+    expect(posted.mock.calls[0]![1]).toBe(carsharingFrameOrigin)
+    const other = `https://00000000-0000-4000-8000-000000000000.console-widgets.opendatahub.testingmachine.eu`
+    await fromFrame(
+      { source, type: 'error', nonce, reason: 'load' },
+      undefined,
+      other,
+    )
+    expect(wrapper.emitted('failed')).toBeUndefined()
+    await fromFrame({ source, type: 'error', nonce, reason: 'load' })
+    expect(wrapper.emitted('failed')).toEqual([['load']])
+  })
+
+  it('takes the origin away on a host that every component shares', async () => {
+    const shared = 'http://console.localhost:8800/widget-host'
+    const { iframe, posted } = await frame(shared)
+    expect(iframe.getAttribute('sandbox')).toBe('allow-scripts')
+    expect(iframe.getAttribute('src')).toMatch(
+      /^http:\/\/console\.localhost:8800\/widget-host\/\?parent=/,
+    )
+    expect(posted.mock.calls[0]![1]).toBe('*')
   })
 })

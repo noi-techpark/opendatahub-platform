@@ -10,11 +10,14 @@ export const storeCdn =
   'https://cdn.webcomponents.opendatahub.testingmachine.eu'
 export const carsharingId = 'cb25f9ff-de41-4d26-8b90-cf233c3a3b11'
 export const carsharingHash = `sha384-${'Z'.repeat(64)}`
+/** The origin of the carsharing component's own frame on the test widget host. */
+export const carsharingFrameOrigin = `https://${carsharingId}.console-widgets.opendatahub.testingmachine.eu`
 
 export const storeWidgets: StoreWidgets = {
   origins: [storeCdn],
   apiUrl: storeApi,
-  hostUrl: 'https://console.opendatahub.testingmachine.eu/widget-host',
+  hostUrl:
+    'https://*.console-widgets.opendatahub.testingmachine.eu/widget-host',
   storeUrl: 'https://webcomponents.opendatahub.testingmachine.eu',
   isolation: 'frame',
   blocked: [],

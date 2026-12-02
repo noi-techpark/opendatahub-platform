@@ -5,6 +5,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import type { MessageKey } from '@opendatahub/i18n'
 import { computed, ref, watch } from 'vue'
 import type { StoreRequestState } from '../../composables/use-store-request.ts'
+import { storeFrameUrl } from '@opendatahub/config'
 import type { StoreWidgets } from '@opendatahub/config'
 import { optionsFromLink } from '../../dashboard/store-options.ts'
 import { MAX_WIDGETS } from '../../dashboard/types.ts'
@@ -33,7 +34,11 @@ const widget = computed(() =>
 )
 watch(widget, () => (trusted.value = false))
 
-const host = computed(() => new URL(props.settings.hostUrl).host)
+const host = computed(() =>
+  widget.value
+    ? new URL(storeFrameUrl(props.settings.hostUrl, widget.value.ref.id)).host
+    : '',
+)
 // What the widget will get: the link's values its option list names, as the form takes them.
 const linkOptions = computed(() =>
   props.state.name === 'confirm'

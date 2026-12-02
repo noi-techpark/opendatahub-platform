@@ -315,7 +315,9 @@ describe('store widgets switched on', () => {
     expect(rail()!.textContent).toContain('Carsharing')
     expect(document.querySelector('[data-risky]')).not.toBeNull()
     expect(
-      document.querySelector('iframe[sandbox="allow-scripts"]'),
+      document.querySelector(
+        'iframe[sandbox="allow-scripts allow-same-origin"]',
+      ),
     ).not.toBeNull()
   })
 

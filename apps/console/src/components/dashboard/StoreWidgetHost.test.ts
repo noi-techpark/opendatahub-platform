@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createState } from '@opendatahub/auth'
 import { appPlugins, config, fakeIam } from '../../../test/support.ts'
 import {
+  carsharingFrameOrigin,
   carsharingHash,
   carsharingId,
   descriptor,
@@ -64,12 +65,12 @@ describe('StoreWidgetHost', () => {
     expect(wrapper.text()).not.toContain('Carsharing')
   })
 
-  it('runs the widget in a sandboxed frame of the host page, without the same origin', async () => {
+  it('runs the widget in a sandboxed frame of the host page, on its own origin', async () => {
     const wrapper = await host('on')
     const frame = wrapper.get('iframe')
-    expect(frame.attributes('sandbox')).toBe('allow-scripts')
+    expect(frame.attributes('sandbox')).toBe('allow-scripts allow-same-origin')
     expect(frame.attributes('src')).toBe(
-      `${storeWidgets.hostUrl}/?parent=${encodeURIComponent(window.location.origin)}`,
+      `${carsharingFrameOrigin}/widget-host/?parent=${encodeURIComponent(window.location.origin)}`,
     )
     expect(frame.attributes('title')).toBe(
       'Carsharing, a widget from the webcomponent store',
@@ -207,6 +208,7 @@ describe("an untrusted store widget and the person's token", () => {
       new MessageEvent('message', {
         data: { source: 'opendatahub-widget-host', type: 'ready' },
         source: iframe.contentWindow,
+        origin: carsharingFrameOrigin,
       }),
     )
     await flushPromises()

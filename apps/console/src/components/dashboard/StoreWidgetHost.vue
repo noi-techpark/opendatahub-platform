@@ -190,6 +190,7 @@ onBeforeUnmount(() => element?.remove())
       v-else-if="store.settings"
       class="min-h-0 flex-1"
       :host-url="store.settings.hostUrl"
+      :component-id="state.widget.ref.id"
       :tag="state.widget.ref.tag"
       :scripts="state.widget.scripts"
       :attributes="attributes"

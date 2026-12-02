@@ -150,7 +150,10 @@ services:
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.
       OPENDATAHUB_DATABROWSER_URL: http://databrowser.localhost:8800
       OPENDATAHUB_ANALYTICS_URL: http://analytics.localhost:8800
-      # Widgets of the local webcomponent store, run in the sandboxed frame of /widget-host (docs/adr/0001).
+      # Widgets of the local webcomponent store, run in the sandboxed frame of /widget-host (docs/adr/0001):
+      # one host shared by every component, the console's, so the frame gets no origin of its own
+      # (no allow-same-origin) and newer MapLibre maps draw no tiles here; test and prod give each
+      # component its own origin under *.console-widgets.
       OPENDATAHUB_STORE_WIDGETS: 'on'
       OPENDATAHUB_STORE_WIDGET_ORIGINS: http://webcomponents.localhost:8800
       OPENDATAHUB_STORE_API_URL: http://webcomponents.localhost:8800

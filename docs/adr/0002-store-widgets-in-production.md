@@ -13,19 +13,21 @@ default, on in test only. The console has two kinds of widget:
   `packages/widgets` and store widgets pinned to one version. They run in the console's page, and
   only they may get the person's token;
 - **store** widgets, every other component of the webcomponent store. They are untrusted and run in
-  a sandboxed frame on a host name of their own.
+  a sandboxed frame on an origin of their component's own.
 
-This record is about the second kind in production. The spike on real store components
-(`docs/design/console-widgets/spike-store-widgets.html`) does not exist yet; this record rests on
-the test environment, where the switch has been on since ADR 0001, and on the carsharing widget,
-which runs there in the frame, reading the production mobility API and OpenStreetMap tiles.
+This record is about the second kind in production. It rests on the test environment, where the
+switch has been on since ADR 0001, on the carsharing widget, which runs there in the frame, reading
+the production mobility API and OpenStreetMap tiles, and on a spike that ran every component of the
+test store in a reproduction of the frame (`docs/design/console-widgets/spike-store-widgets.html`,
+kept outside the repository).
 
 ## What is accepted
 
 Third-party code that Open Data Hub does not review runs on the dashboards of the people who opt in.
 The store is not a review gate: publishers push their versions themselves. The code runs in a
-sandboxed frame with an open network: it may contact any https host for data, images, fonts and
-media, because what a widget calls cannot be known in advance (ADR 0001, point 8).
+sandboxed frame on an origin of its component's own, with an open network: it may contact any https
+host for data, stylesheets, images, fonts, media and websockets, because what a widget calls cannot
+be known in advance (ADR 0001, point 8).
 
 ## Residual risks
 
@@ -49,21 +51,40 @@ What the mitigations below leave:
 - **Nobody is on call for it.** With no owner, no time from a report and no reporting channel
   (Governance), a bad widget runs until someone of the Open Data Hub team happens to act; every
   mitigation below that needs a person, removal, the kill switch, the review, waits for one.
+- **Cookies under the parent domain.** A frame keeps its origin (ADR 0001, point 5), so it may read
+  and write cookies of its host and of every parent domain, and it is same-site with every host
+  under the registrable domain (`opendatahub.com`, on test `testingmachine.eu`). It may set a cookie
+  for `console-widgets.…` that every other component's frame then reads, or for `opendatahub.com`
+  that the console, IAM, Keycloak and every sibling service then receive (cookie tossing, for
+  instance a forged Keycloak `AUTH_SESSION_ID` beside the real one); it may read any cookie a host
+  of the domain sets with `Domain=` the domain and without `HttpOnly`; and its credentialed requests
+  carry the `SameSite=Lax` or `Strict` cookies of those hosts, as the console's own would. Today the
+  console, IAM and the catalog API set no cookie, and Keycloak's are host-only with `SameSite=None`,
+  so nothing of the person's account is exposed; but the ecosystem has no rule that keeps it so, and
+  on test the registrable domain holds unrelated services too. The remedy is a registrable domain of
+  the widget host's own, outside `opendatahub.com` (or one on the Public Suffix List): its frames
+  would then be cross-site and could toss cookies only to each other. It needs a decision before
+  production.
+- **Instances of one component.** Two frames of the same component share its origin, and so its
+  storage and cookies, and can reach each other's documents; they run the same publisher's code.
 - **A browser flaw.** The boundary is the browser's sandbox and same-origin policy; a flaw in them
-  would expose what the frame's origin can reach, which is nothing of the console's (no cookie,
-  storage or token is on that origin).
+  would expose what the frame's origin can reach, which is nothing of the console's (no storage or
+  token is on that origin) but includes the cookies above.
 
 ## Mitigations
 
-- **The sandbox.** `sandbox="allow-scripts"` without `allow-same-origin`: an opaque origin, no
-  cookies, storage, popups, forms or top-level navigation. Messages in and out are checked on both
-  sides and carry a nonce per mount; a frame that loads a second document is stopped.
-- **The separate domain.** The host page is served on `console-widgets.opendatahub.com`, a sibling
-  of `console.opendatahub.com`, not a subdomain, so no cookie of the console reaches it; the
-  container refuses the console's own origin outside local.
+- **The sandbox.** `sandbox="allow-scripts allow-same-origin"` on the component's own origin: no
+  popups, forms, modal dialogs or top-level navigation, and no access to the console's or another
+  component's documents. Messages in and out are pinned to the exact origins of both sides and
+  carry a nonce per mount; a frame that loads a second document is stopped.
+- **An origin per component.** Each component's frame loads from `<uuid>.console-widgets.opendatahub.com`,
+  under a sibling of `console.opendatahub.com`, not a subdomain of it, so no cookie of the console's
+  host reaches it; outside local the container refuses a host without the wildcard and a host name
+  that is the console's or under it.
 - **Hash pinning.** Every file of a version carries a SHA-384 in the store's descriptor; the
   hashes the person confirmed are saved with the widget, the host page allows exactly those in its
-  `script-src`, and a version whose files changed is not run.
+  `script-src`, without `'unsafe-eval'` or inline handlers, and a version whose files changed is not
+  run.
 - **The opt-in.** Each person turns store widgets on in the Danger zone after a confirmation that
   states the risks; the choice follows the person, and turning it off stops every store widget on
   their dashboards on every device at the next read.

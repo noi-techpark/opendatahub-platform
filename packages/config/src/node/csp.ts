@@ -1,4 +1,5 @@
 import type { AppConfig } from '../runtime/schema/index.ts'
+import { hasComponentOrigins } from '../runtime/store-frame.ts'
 
 // What a validated origin looks like: scheme, host and an optional port. Anything else could end
 // the quoted header value or a directive of the policy, so it stops the container instead.
@@ -34,6 +35,14 @@ function fileSource(url: string): string {
     )
   }
   return `${origin}${parsed.pathname}`
+}
+
+// `https://*.opendatahub.com/a.js` names that file on every subdomain; the wildcard is taken out for
+// the parsing and put back, like `originOrWildcard`.
+function fileSourceOrWildcard(url: string): string {
+  originOrWildcard(url)
+  if (!url.includes('://*.')) return fileSource(url)
+  return fileSource(url.replace('*.', '')).replace('://', '://*.')
 }
 
 // `https://*.opendatahub.com` names every subdomain; the wildcard is taken out for the parsing and
@@ -96,7 +105,7 @@ function storeSources(config: PolicyConfig) {
   return {
     script: store.isolation === 'dom' ? store.origins.map(originOf) : [],
     connect: [originOf(store.apiUrl)],
-    frame: [originOf(store.hostUrl)],
+    frame: [originOrWildcard(store.hostUrl)],
   }
 }
 
@@ -169,7 +178,7 @@ type WidgetHostConfig = Pick<AppConfig, 'appUrls' | 'storeWidgets'>
 
 /**
  * The policy of the page that runs one store widget in a sandboxed frame (docs/adr/0001). It
- * repeats the sandbox, so the page has an opaque origin even when opened on its own; it runs its
+ * repeats the sandbox, so the page is sandboxed even when opened on its own; it runs its
  * own script, `/widget-host/host.js`, and the store's, which the page narrows further to the
  * confirmed hashes before it loads any; only the console may frame it. The network is open to any
  * https host, for data, styles, fonts, images, media and websockets: what a widget calls cannot be
@@ -181,8 +190,8 @@ type WidgetHostConfig = Pick<AppConfig, 'appUrls' | 'storeWidgets'>
 export function widgetHostPolicy(config: WidgetHostConfig): string | undefined {
   const store = config.storeWidgets
   if (!store) return undefined
-  const host = originOf(store.hostUrl)
-  const hostScript = fileSource(`${store.hostUrl}/host.js`)
+  const host = originOrWildcard(store.hostUrl)
+  const hostScript = fileSourceOrWildcard(`${store.hostUrl}/host.js`)
   const origins = store.origins.map(originOf)
   const plainHttp = (origin: string) => !origin.startsWith('https:')
   const httpStores = origins.filter(plainHttp)
@@ -201,13 +210,23 @@ export function widgetHostPolicy(config: WidgetHostConfig): string | undefined {
     "base-uri 'none'",
     "form-action 'none'",
     `frame-ancestors ${originOf(config.appUrls.console)}`,
-    'sandbox allow-scripts',
+    sandboxOf(store.hostUrl),
   ].join('; ')
 }
 
+/**
+ * The page keeps its origin only where that origin is one component's own: on a shared host,
+ * same origin would let the widgets on it share storage and script each other's frames.
+ */
+function sandboxOf(hostUrl: string): string {
+  return hasComponentOrigins(hostUrl)
+    ? 'sandbox allow-scripts allow-same-origin'
+    : 'sandbox allow-scripts'
+}
+
 // The host page with its own policy, as nginx directives of the location `/widget-host/`. Its files
-// are read by a page of opaque origin, hence the open CORS header on them, which carry nothing
-// private. A missing file is a 404, never the page.
+// are read by a page of opaque origin on a shared host, hence the open CORS header on them, which
+// carry nothing private. A missing file is a 404, never the page.
 function widgetHostPage(policy: string): string[] {
   return [
     `add_header Content-Security-Policy "${policy}" always;`,
@@ -225,13 +244,18 @@ const notFound = [
   'return 404;',
 ]
 
-/** The host name the widget host has to itself, or undefined while it shares the console's origin. */
-function ownHostName(config: WidgetHostConfig): string | undefined {
+/**
+ * The host names the widget host has to itself, or undefined while it shares the console's origin.
+ * With an origin per component they are the wildcard and its base, so the base name is answered by
+ * the host page's server too, never by the console.
+ */
+function ownHostNames(config: WidgetHostConfig): string[] | undefined {
   const store = config.storeWidgets
   if (!store) return undefined
-  const host = originOf(store.hostUrl)
+  const host = originOrWildcard(store.hostUrl)
   if (host === originOf(config.appUrls.console)) return undefined
-  return new URL(host).hostname
+  const name = new URL(host.replace('*.', '')).hostname
+  return hasComponentOrigins(store.hostUrl) ? [name, `*.${name}`] : [name]
 }
 
 /**
@@ -242,7 +266,7 @@ function ownHostName(config: WidgetHostConfig): string | undefined {
 export function widgetHostInclude(config: WidgetHostConfig): string {
   const policy = widgetHostPolicy(config)
   const lines =
-    policy && !ownHostName(config) ? widgetHostPage(policy) : notFound
+    policy && !ownHostNames(config) ? widgetHostPage(policy) : notFound
   return `${lines.join('\n')}\n`
 }
 
@@ -254,13 +278,13 @@ export function widgetHostInclude(config: WidgetHostConfig): string {
  */
 export function widgetHostServer(config: WidgetHostConfig): string {
   const policy = widgetHostPolicy(config)
-  const hostName = ownHostName(config)
-  if (!policy || !hostName) return ''
+  const hostNames = ownHostNames(config)
+  if (!policy || !hostNames) return ''
   const indent = (lines: string[]) => lines.map((line) => `    ${line}`)
   return [
     'server {',
     '  listen 8080;',
-    `  server_name ${hostName};`,
+    `  server_name ${hostNames.join(' ')};`,
     '  location ^~ /widget-host/ {',
     ...indent(widgetHostPage(policy)),
     '  }',

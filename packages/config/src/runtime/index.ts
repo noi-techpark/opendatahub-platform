@@ -2,6 +2,7 @@ export { getConfig, loadConfig, type ConfigSource } from './load.ts'
 export { robotsContent, robotsTxt, type RobotsOptions } from './indexing.ts'
 export { applyRobotsMeta } from './robots.ts'
 export { elementTag, isElementTag } from './element-tag.ts'
+export { hasComponentOrigins, storeFrameUrl } from './store-frame.ts'
 export {
   ConfigError,
   environments,

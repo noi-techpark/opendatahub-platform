@@ -45,10 +45,11 @@ env:
   OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com
   # Widgets of the webcomponent store (docs/adr/0001): off in production, which is also the default.
   # Turning them on here needs a new security decision; the companion settings are read only when on.
-  # The widget host's name of its own, which then also needs ingress.extraHosts, a DNS record and
+  # The widget host: an origin per store component under a host name of its own, which then also
+  # needs the name and its wildcard in ingress.extraHosts, wildcard DNS, a wildcard certificate and
   # an entry in the production proxy (README, "Before store widgets are turned on in production").
   OPENDATAHUB_STORE_WIDGETS: 'off'
-  OPENDATAHUB_STORE_WIDGET_HOST: https://console-widgets.opendatahub.com/widget-host
+  OPENDATAHUB_STORE_WIDGET_HOST: https://*.console-widgets.opendatahub.com/widget-host
   # Store widgets blocked in this console (docs/adr/0002, README): [{"id":"<uuid>","version":"<tag>","reason":"…"}],
   # version and reason optional; a blocked one is never read, run or added.
   OPENDATAHUB_STORE_WIDGETS_BLOCKED: '[]'

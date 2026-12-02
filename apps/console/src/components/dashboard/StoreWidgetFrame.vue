@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
+import { hasComponentOrigins, storeFrameUrl } from '@opendatahub/config'
 import { onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import type { StoreScript } from '../../dashboard/store-api.ts'
 import {
@@ -13,6 +14,8 @@ import type { Attributes, ConsoleMessage } from '../../widget-host/protocol.ts'
 const props = defineProps<{
   /** The page that runs the widget: `OPENDATAHUB_STORE_WIDGET_HOST`. */
   hostUrl: string
+  /** The store component's uuid, which names its own origin under a wildcard host. */
+  componentId: string
   tag: string
   scripts: StoreScript[]
   attributes: Attributes
@@ -29,7 +32,16 @@ const emit = defineEmits<{
 const { t } = useMessages()
 const frame = ref<HTMLIFrameElement>()
 const titleId = useId()
-const src = frameSource(props.hostUrl, window.location.origin)
+const hostPage = storeFrameUrl(props.hostUrl, props.componentId)
+const src = frameSource(hostPage, window.location.origin)
+// On a host of the component's own the frame keeps its origin, and messages are pinned to it both
+// ways; on a shared host it gets an opaque origin, which no target origin names.
+const frameOrigin = hasComponentOrigins(props.hostUrl)
+  ? new URL(hostPage).origin
+  : undefined
+const sandbox = frameOrigin
+  ? 'allow-scripts allow-same-origin'
+  : 'allow-scripts'
 // One per mount: the host page returns it on every message after `mount`, which a document the
 // frame was navigated to does not know.
 const nonce = crypto.randomUUID()
@@ -39,11 +51,10 @@ let lost = false
 /** The link the widget asked to open, while the person has not answered. */
 const asking = shallowRef<URL>()
 
-// The sandbox gives the frame an opaque origin, which no target origin names; what is sent is the
-// widget's options only, and only while the frame still shows the host page.
+// What is sent is the widget's options only, and only while the frame still shows the host page.
 function post(message: ConsoleMessage) {
   if (lost) return
-  frame.value?.contentWindow?.postMessage(message, '*')
+  frame.value?.contentWindow?.postMessage(message, frameOrigin ?? '*')
 }
 
 function mount() {
@@ -77,6 +88,7 @@ function ask(url: string) {
 function onMessage(event: MessageEvent) {
   const framed = frame.value?.contentWindow
   if (lost || !framed || event.source !== framed) return
+  if (frameOrigin && event.origin !== frameOrigin) return
   const message = hostMessageOf(event.data)
   if (!message) return
   if (message.type === 'ready') {
@@ -119,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
       ref="frame"
       :src="src"
       :title="title"
-      sandbox="allow-scripts"
+      :sandbox="sandbox"
       referrerpolicy="no-referrer"
       loading="lazy"
       class="block h-full w-full border-0"

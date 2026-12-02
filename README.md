@@ -198,26 +198,31 @@ The console's store widgets (`docs/adr/0001-console-store-widgets.md`) are one d
 opt-in in the Danger zone of the profile page (see the console's _Store widgets_ below). When on, the container does
 not start without `OPENDATAHUB_STORE_WIDGET_ORIGINS` (comma-separated origins their scripts may come
 from), `OPENDATAHUB_STORE_API_URL` (the store API that describes a version), `OPENDATAHUB_STORE_WIDGET_HOST`
-(the host page, `<origin>/widget-host`, served by the console image; see below) and
+(the host page, served by the console image: `https://*.<host name>/widget-host`, an origin per store
+component, whose frame loads from `<uuid>.<host name>`; or `<origin>/widget-host`, one host shared by
+all, in the local environment only; see below) and
 `OPENDATAHUB_STORE_URL` (the store's site, for Browse widgets). `OPENDATAHUB_STORE_WIDGET_ISOLATION` is
 `frame` (default) or `dom`, which runs the scripts in the console's page and is allowed in the local
-environment only. Outside local the host page must be on an origin other than the console's.
+environment only. Outside local the host page must give every component its own origin, under a host
+name that is neither the console's nor under it. Only then does the frame keep its origin
+(`allow-same-origin`, which newer MapLibre maps need for their workers); on a shared host it is opaque.
 The console's policy then frames the host page and reads the store API; only `dom` adds the store's
 origins to its `script-src`. The renderer also writes the include of `/widget-host/`: a 404 with
 `nosniff` while off (and `/widget-host` without the slash is a 404 always), and while on the page with
-its own policy (`sandbox allow-scripts`, scripts from `/widget-host/host.js` and the store origins,
+its own policy (`sandbox allow-scripts`, plus `allow-same-origin` on an origin per component, scripts from `/widget-host/host.js` and the store origins,
 narrowed by the page to the confirmed hashes, framed by the console only); a missing file under it is a 404.
 When `OPENDATAHUB_STORE_WIDGET_HOST` is on another origin than the console's, the renderer writes a
-second nginx server instead, for that host name only, which serves `/widget-host/` and answers 404 for
-everything else, and the console's own `/widget-host/` is a 404; the chart routes that name to the same
-service through `ingress.extraHosts`. The host page leaves the network open: store widgets fetch and
+second nginx server instead, for that host name and, with the wildcard, its subdomains, which serves
+`/widget-host/` and answers 404 for everything else, and the console's own `/widget-host/` is a 404; the
+chart routes those names to the same service through `ingress.extraHosts`. The host page leaves the network open: store widgets fetch and
 load stylesheets, images, fonts and media and open websockets on any https host (and on the store's origins, which locally are http),
 because what a widget calls cannot be known in advance and the frame holds no credential; its scripts
 stay limited to the confirmed hashes. Test runs it on (`deploy/chart/console/test.yaml`) with the host
-page on `console-widgets.opendatahub.testingmachine.eu`, production off. That name is a CNAME to
-`proxy.testingmachine.eu` made by hand in the Route53 zone `testingmachine.eu` (not in terraform, like
-`console.*`), with its entry in the infrastructure repository's `proxy-test.yml`. It is a sibling of
-`console.`, not a subdomain: cookies set for `.console.…` would reach a subdomain (ADR 0001, point 5).
+page on `*.console-widgets.opendatahub.testingmachine.eu`, production off. That name and its wildcard
+are CNAMEs to `proxy.testingmachine.eu` made by hand in the Route53 zone `testingmachine.eu` (not in
+terraform, like `console.*`), with their entries in the infrastructure repository's `proxy-test.yml`; the
+wildcard's certificate comes from the DNS challenge. It is a sibling of `console.`, not a subdomain:
+cookies set for `.console.…` would reach a subdomain (ADR 0001, point 5).
 
 `OPENDATAHUB_STORE_WIDGETS_BLOCKED` is the console's block list, read while the switch is on: a JSON
 list of `{"id": "<uuid>"}` (the whole component) or `{"id": "<uuid>", "version": "<tag>"}` (one version),
@@ -229,11 +234,13 @@ is never read from the store or run: on a dashboard it is shown disabled with th
 values files set it empty.
 
 Before store widgets are turned on in production, `docs/adr/0002-store-widgets-in-production.md`
-(proposed) must be accepted, and the host page needs its host name of its own,
-`console-widgets.opendatahub.com` (already in `OPENDATAHUB_STORE_WIDGET_HOST` of
-`deploy/chart/console/prod.yaml`): a DNS record, an entry in the infrastructure repository's production
-proxy that forwards it to the console's ingress, and the name in `ingress.extraHosts` of the console's
-production values; the container refuses the console's own origin there. On one origin
+(proposed) must be accepted, with its open question of a registrable domain of the widget host's own,
+and the host page needs its host names, `console-widgets.opendatahub.com` and its subdomains
+(`*.console-widgets.opendatahub.com` is already in `OPENDATAHUB_STORE_WIDGET_HOST` of
+`deploy/chart/console/prod.yaml`): DNS records for both, an entry in the infrastructure repository's
+production proxy for both, with a wildcard certificate, that forwards them to the console's ingress, and
+both names in `ingress.extraHosts` of the console's production values; the container refuses a host
+without the wildcard there. On one origin
 with the console a widget that navigates its frame lands on a page of that origin, which the console
 then stops talking to but which still runs under the console's host name. Production also needs the
 store's descriptor endpoint, `GET /webcomponent/{uuid}/descriptor/{tag}` with a `sha384-…` integrity
@@ -503,8 +510,8 @@ tools. Its decisions are listed below.
   `distSizeTotalKb`, `tagName`, `scripts[]` with `url`, `integrity` and `parameter`, `options[]` as in
   `wcs-manifest.json`), refuses a script without a hash or outside the allowed origins, and stores the
   confirmed hashes with the widget (`type: store`, `store: { id, version, tag, integrity, title }`); a
-  version whose files changed is not run. Each runs in an iframe with `sandbox="allow-scripts"` of the
-  host page `/widget-host/` (`src/widget-host/`, its own policy, see below), which takes the element's
+  version whose files changed is not run. Each runs in a sandboxed iframe of the host page
+  `/widget-host/` on its component's own origin (`src/widget-host/`, its own policy, see below), which takes the element's
   attributes and reports its size and links by `postMessage`. Store widgets carry a Risky label in the
   add flow and the confirmation, and customisation mode has Highlight risky, which outlines them,
   whatever the opt-in. With the switch off there is no Danger

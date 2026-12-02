@@ -16,10 +16,12 @@ ingress:
   host: console.opendatahub.testingmachine.eu
   # TLS ends at the test Caddy proxy (infrastructure ansible/files/proxy/proxy-test/console.opendatahub.testingmachine.eu.caddy),
   # which forwards over HTTP to the cluster's ingress load balancer, as for the databrowser.
-  # The widget host of store widgets has a host name of its own beside the console's, where the
-  # image serves /widget-host/ and nothing else; TLS for it ends at the same proxy (proxy-test.yml).
+  # The widget host of store widgets has a host name of its own beside the console's, and under it
+  # one origin per store component, <uuid>.console-widgets.…, where the image serves /widget-host/
+  # and nothing else; TLS for both ends at the same proxy (proxy-test.yml).
   extraHosts:
     - console-widgets.opendatahub.testingmachine.eu
+    - '*.console-widgets.opendatahub.testingmachine.eu'
 
 env:
   OPENDATAHUB_ENVIRONMENT: test
@@ -57,14 +59,15 @@ env:
   # trusted, so a switch that is off by default. On here, as the experiment the owner runs: the
   # scripts may come from the store's CDN only, the console reads a version's file, hash and options
   # from the store API, and runs each in a sandboxed frame of the widget host page, served by this
-  # image at /widget-host on a host name of its own (ingress.extraHosts above); every deployed
-  # environment requires one (README "Before store widgets are turned on in production").
+  # image at /widget-host on an origin per component, <uuid>.console-widgets.… (ingress.extraHosts
+  # above); every deployed environment requires one (README "Before store widgets are turned on in
+  # production").
   # "Browse widgets" opens the store's site. The widgets may reach any https host: the frame holds
   # no credential (docs/adr/0001).
   OPENDATAHUB_STORE_WIDGETS: 'on'
   OPENDATAHUB_STORE_WIDGET_ORIGINS: https://cdn.webcomponents.opendatahub.testingmachine.eu
   OPENDATAHUB_STORE_API_URL: https://api.webcomponents.opendatahub.testingmachine.eu
-  OPENDATAHUB_STORE_WIDGET_HOST: https://console-widgets.opendatahub.testingmachine.eu/widget-host
+  OPENDATAHUB_STORE_WIDGET_HOST: https://*.console-widgets.opendatahub.testingmachine.eu/widget-host
   OPENDATAHUB_STORE_URL: https://webcomponents.opendatahub.testingmachine.eu
   OPENDATAHUB_STORE_WIDGET_ISOLATION: frame
   # Store widgets blocked in this console (docs/adr/0002, README): [{"id":"<uuid>","version":"<tag>","reason":"…"}],

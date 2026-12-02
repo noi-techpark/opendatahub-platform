@@ -2,6 +2,7 @@ import type { ConfigIssue } from './errors.ts'
 import { blockedStoreWidgetsField } from './blocked.ts'
 import { urlField } from './fields.ts'
 import type { Environment, RawConfig, StoreWidgets } from './types.ts'
+import { hasComponentOrigins } from '../store-frame.ts'
 
 const switches = ['off', 'on'] as const
 const isolations = ['frame', 'dom'] as const
@@ -55,15 +56,26 @@ function originsField(
   return [...new Set(origins.filter(Boolean))]
 }
 
+const wildcardHost = /^(https?:\/\/)\*\./i
+
+/**
+ * The host page, `<origin>/widget-host`, or `<scheme>://*.<base host>/widget-host` for an origin per
+ * store component (`hasComponentOrigins`). The wildcard is taken out for the validation and put
+ * back.
+ */
 function hostField(
   value: unknown,
   issues: ConfigIssue[],
   requireHttps: boolean,
 ): string {
-  const host = urlField(value, 'storeWidgetHost', issues, {
-    requireHttps,
-    allowPath: true,
-  })
+  const given = text(value)
+  const perComponent = given !== undefined && wildcardHost.test(given)
+  const host = urlField(
+    perComponent ? given.replace('*.', '') : value,
+    'storeWidgetHost',
+    issues,
+    { requireHttps, allowPath: true },
+  )
   if (host && new URL(host).pathname !== widgetHostPath) {
     issues.push({
       key: 'storeWidgetHost',
@@ -71,12 +83,21 @@ function hostField(
     })
     return ''
   }
-  return host
+  if (host && perComponent && !new URL(host).hostname.includes('.')) {
+    issues.push({
+      key: 'storeWidgetHost',
+      problem: `"${given}" needs a base host name of its own under the wildcard, such as *.widgets.example.com`,
+    })
+    return ''
+  }
+  return host && perComponent ? host.replace('://', '://*.') : host
 }
 
-// The sandbox gives the frame an opaque origin, but a frame of the console's own origin can still
-// be navigated to by the widget; every deployed environment puts the host on an origin of its own
-// (docs/adr/0001), only local shares the console's.
+// The sandbox gives a frame without its origin an opaque one, but a frame on the console's own
+// origin can still be navigated to by the widget, and a frame that keeps its origin needs one no
+// other component shares. Every deployed environment therefore gives each component an origin
+// under a host name that is neither the console's nor under it (docs/adr/0001); only local may
+// share one host, or the console's.
 function hostOriginIssue(
   hostUrl: string,
   consoleUrl: string,
@@ -85,11 +106,20 @@ function hostOriginIssue(
   if ((environment ?? 'local') === 'local' || !hostUrl || !consoleUrl) {
     return undefined
   }
-  if (new URL(hostUrl).origin !== new URL(consoleUrl).origin) return undefined
+  if (!hasComponentOrigins(hostUrl)) {
+    return {
+      key: 'storeWidgetHost',
+      problem:
+        'must give every store component an origin of its own outside the local environment: https://*.<host name>/widget-host',
+    }
+  }
+  const base = new URL(hostUrl.replace('*.', '')).hostname
+  const console = new URL(consoleUrl).hostname
+  if (base !== console && !base.endsWith(`.${console}`)) return undefined
   return {
     key: 'storeWidgetHost',
     problem:
-      "must be on an origin other than the console's outside the local environment, a host name of its own",
+      "must be under a host name other than the console's, and not under the console's, outside the local environment",
   }
 }
 
