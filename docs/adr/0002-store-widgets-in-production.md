@@ -75,8 +75,15 @@ What the mitigations below leave:
 
 The only path to the person's token is the trusted registration
 (`apps/console/src/dashboard/trusted.ts`). An element listed there that declares an API gets a
-`fetcher` that adds the person's current access token to that API's requests and to nothing else.
-Untrusted store widgets never get it, whatever the switch, the opt-in or a link says. A store widget
+`fetcher` that adds the person's current access token to requests under that API's origin and path
+(for the catalog its read API, `/v1/`, never the engine under `/orchestrator/`) and to nothing else;
+a redirect of such a request is an error, and the element's 401s never ask the person to sign in.
+The console sets it only on an instance of the class the entry's pinned files defined. Untrusted
+store widgets never get it, whatever the switch, the opt-in or a link says: a store version whose
+element takes the tag of a trusted widget is refused, and with `dom` isolation, in the local
+environment only, such a tag is never loaded. One gap remains there: an untrusted script run in the
+page could still define a trusted tag while the trusted files load; the frame, the only isolation
+outside local, has no such gap. A store widget
 becomes trusted only by a change of the console's code (its entry) and of each environment's values
 (its pinned uuid, version and hashes), reviewed as any other console change, with the checklist of
 the README ("Adding a trusted widget"). The store has no trust mark, and none is needed: the review

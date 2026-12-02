@@ -36,8 +36,9 @@ env:
   # Where the production store keeps the reviewed version of each trusted store widget, by element
   # tag: { "<tag>": { "id": "<uuid>", "version": "<tag>", "scripts": [{ "url", "integrity" }] } },
   # copied from GET https://api.webcomponents.opendatahub.com/webcomponent/<uuid>/descriptor/<version>
-  # (README, "Adding a trusted widget"). Empty: the map is not offered, and a dashboard that holds
-  # one says it is unavailable.
+  # (README, "Adding a trusted widget"), each file on the store's CDN below under the pin's uuid and
+  # version. Empty: the map is not offered, and a dashboard that holds one says it is unavailable.
+  OPENDATAHUB_TRUSTED_STORE_CDN_URL: https://cdn.webcomponents.opendatahub.com
   OPENDATAHUB_TRUSTED_STORE_WIDGETS: ''
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com

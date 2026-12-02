@@ -25,6 +25,7 @@ export type StoreFailure =
   | 'no-integrity'
   | 'origin'
   | 'version'
+  | 'trusted'
 
 export type StoreLookup =
   { ok: true; widget: StoreWidget } | { ok: false; failure: StoreFailure }
@@ -35,6 +36,8 @@ export interface StoreSettings {
   origins: string[]
   /** Outside the local environment a script must be https. */
   requireHttps: boolean
+  /** The tags of the console's trusted elements, which no store version may name. */
+  trustedTags: ReadonlySet<string>
 }
 
 const text = (value: unknown, max: number) =>
@@ -129,6 +132,7 @@ export function widgetOf(
   ) {
     return { ok: false, failure: 'malformed' }
   }
+  if (settings.trustedTags.has(tag)) return { ok: false, failure: 'trusted' }
   const scripts: StoreScript[] = []
   for (const entry of listed) {
     const script = scriptOf(entry, settings)

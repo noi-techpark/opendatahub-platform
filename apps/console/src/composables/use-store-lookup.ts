@@ -1,5 +1,6 @@
 import { useAppContext } from '../context.ts'
 import type { AppContext } from '../context.ts'
+import { trustedElementTags } from '../dashboard/manifests.ts'
 import { lookupStoreWidget } from '../dashboard/store-api.ts'
 import type { StoreLookup } from '../dashboard/store-api.ts'
 import { useStoreGate } from './use-store-gate.ts'
@@ -48,6 +49,7 @@ export function useStoreLookup(now: () => number = Date.now) {
         apiUrl: settings.apiUrl,
         origins: settings.origins,
         requireHttps: config.environment !== 'local',
+        trustedTags: trustedElementTags,
       },
       id,
       version,

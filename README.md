@@ -187,8 +187,11 @@ tool icons). All three are validated alike: an origin, or `*.` in front of a dom
 reviewed version of each trusted store widget of the console (see the console's _Trusted widgets_
 below), as JSON keyed by element tag, `{"odh-map-view": {"id": "<uuid>", "version": "<version tag>",
 "scripts": [{"url": "…", "integrity": "sha384-…"}]}}`: 1 to 5 files, https outside local, each with its
-SHA-384. It reaches the console as `trustedStoreWidgets` of `getConfig()`, and the console's
-Content-Security-Policy allows each file as a script by its whole address, nothing else of the store.
+SHA-384, on the store's CDN, `OPENDATAHUB_TRUSTED_STORE_CDN_URL` (required with them), under the pin's
+uuid and version. Every tag must be one the image lists in `trusted-store-tags.json` (the console's
+trusted store widgets; other apps list none), or the container does not start. It reaches the console
+as `trustedStoreWidgets` of `getConfig()`, and the console's Content-Security-Policy allows each file
+as a script by its whole address, nothing else of the store.
 
 The console's store widgets (`docs/adr/0001-console-store-widgets.md`) are one deployment switch,
 `OPENDATAHUB_STORE_WIDGETS=off|on`, off by default and off in production, and behind it each person's
@@ -278,8 +281,10 @@ Route `/auth/callback` to a page built on `useAuthCallback()`, which reports `si
 page to act on; the prompt shown when a
 sign-in ended is built on `useSessionExpired()`. Both pages belong to `ui-shell`. The bearer goes
 only to the origins in `apiOrigins` (the catalog API and IAM), compared as `URL.origin`.
-`session.fetchFor(apiUrl)` is a `fetch` that adds it for one of those origins only, and throws for
-any other; the console hands it to the trusted elements that declare that API.
+`session.fetchFor(apiUrl)` is a `fetch` that adds it under that URL only, its origin (one of those,
+or it throws) and its path, resolved by the URL parser and without encoded separators; a redirect of
+such a request is an error, and its 401s are retried once after a renewal but never ask the person to
+sign in. The console hands it to the trusted elements that declare that API.
 `authorizeParams: () => ({ ui_locales: uiLocales(current) })` in the session options adds
 parameters to every authorization request (redirect, in-place window, silent restore). Only
 `ui_locales`, `login_hint`, `kc_idp_hint`, `acr_values` and `max_age` are taken; anything else is
@@ -425,23 +430,32 @@ tools. Its decisions are listed below.
   and options come from the generated catalogue. `store`: an element of the webcomponent store by
   `tag`, with its title, description, category, sizes and options schema; the environment pins its
   version in that environment's store (`OPENDATAHUB_TRUSTED_STORE_WIDGETS`: uuid, version tag and
-  every file's SHA-384), and the console loads exactly those files in its page, each with
-  `integrity`. A store entry without a pin is not offered, and a dashboard that holds one keeps it and
-  says it is unavailable; a pin for a tag the registration does not list is ignored. Element entries
+  every file's SHA-384, each file on `OPENDATAHUB_TRUSTED_STORE_CDN_URL` under that uuid and version),
+  and the console loads exactly those files in its page, each with `integrity`. A store entry without
+  a pin is not offered, and a dashboard that holds one keeps it and says it is unavailable. The build
+  writes the tags of the `store` entries to `public/trusted-store-tags.json` (a test keeps it equal to
+  the registration), and the image refuses to start on a pin for any other tag. Element entries
   may also declare `narrow`, `requiredRole`, `hidden`, `embedderOptions(config)` (options only the
-  console sets, such as the map's `apiBase`) and `token`. Every other manifest is derived from the
+  console sets, such as the map's `apiBase`), `addressState` and `token`. Every other manifest is derived from the
   registration; the untrusted tier is the one `store` manifest (`storeWidgetManifest`).
 - _The token of a trusted element._ An element entry that declares `token: '<api>'` (today
   `catalog`, the catalog API) gets the person's own access for that API through its `fetcher`
-  property: the console sets it before the element is placed to the session's `fetchFor(<api url>)`, a
-  `fetch` that adds `Authorization: Bearer <the person's current access token>` to requests of that
-  API's origin and to nothing else, reads the token at each request (the session renews it 30 s before
-  it expires) and, on a 401, renews it and sends the request once more. The element never handles the
-  token itself and sends everything through `fetcher`; an element built for this contract falls back
-  to `fetch` when `fetcher` is unset, as both elements of this repository do. An entry that declares
-  no `token` gets no `fetcher`, and an untrusted store widget never gets one: the frame receives its
-  tag, files and attributes only, and with `dom` isolation the element is placed without it. The map
-  declares `catalog`, so it reads the catalog as the person.
+  property: the console sets it before the element is placed to the session's `fetchFor(<api url>)`
+  (`catalog` is `<catalog>/v1/`, the read API, never the engine under `/orchestrator/`), a `fetch` that
+  adds `Authorization: Bearer <the person's current access token>` to requests under that origin and
+  path and to nothing else (the path as the URL parser resolves it, and none with an encoded `.`, `/`
+  or `\`), makes a redirect of such a request an error, reads the token at each request (the session
+  renews it 30 s before it expires) and, on a 401, renews it and sends the request once more; a
+  further 401 goes back to the element and never asks the person to sign in. The element never
+  handles the token itself and sends everything through `fetcher`; an element built for this contract
+  falls back to `fetch` when `fetcher` is unset, as both elements of this repository do. The console
+  sets `fetcher` only on an instance of the class its pinned files defined: a tag something else
+  defined first, or another class in the registry when the element is made, is refused and shown as
+  failed. An entry that declares no `token` gets no `fetcher`, and an untrusted store widget never
+  gets one: the frame receives its tag, files and attributes only; a store version whose element
+  takes the tag of a trusted widget is refused, and with `dom` isolation such a tag is never loaded
+  and the element is placed without `fetcher`. The map declares `catalog`, so it reads the catalog as
+  the person, and `addressState: 'map'`, so its view is kept in the dashboard's address.
 - _Adding a trusted widget._ A console change, reviewed like any other; the store has no trust
   mark. For a store widget: read the version from the store,
   `curl <store API>/webcomponent/<uuid>/descriptor/<version tag>` (test:
@@ -450,7 +464,8 @@ tools. Its decisions are listed below.
   Add a `store` entry to `trusted.ts` with the tag, title, description, category, sizes and its options
   as a JSON schema (`x-hidden` for what only the console sets), and its `token` only when it must call
   an API as the person. Add the pin to `OPENDATAHUB_TRUSTED_STORE_WIDGETS` of each environment that
-  should offer it (`deploy/chart/console/test.yaml`, `prod.yaml`), and add the translations of its
+  should offer it (`deploy/chart/console/test.yaml`, `prod.yaml`), add its tag to
+  `public/trusted-store-tags.json`, and add the translations of its
   title and options to the `dashboard` area. Review checklist: the source of that exact version was
   read, and its publisher is known and answerable; `uuid`, version tag and every hash in the pin match
   the descriptor and the files the CDN serves (`openssl dgst -sha384 -binary <file> | openssl base64

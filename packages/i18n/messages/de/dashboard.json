@@ -127,6 +127,7 @@
     "failedTitle": "Dieses Widget konnte nicht geladen werden",
     "failedBody": "Die Datei ist nicht erreichbar oder stimmt nicht mit ihrem Integritäts-Hash überein und wurde deshalb nicht ausgeführt. Der Rest des Dashboards ist nicht betroffen.",
     "undefinedBody": "Die Datei wurde geladen, hat das Widget aber nicht definiert, und diese Seite kann sie nicht erneut ausführen. Laden Sie die Seite neu, um es noch einmal zu versuchen.",
+    "takenBody": "Die Seite enthält bereits ein anderes Skript unter dem Namen dieses Widgets, daher führt die Konsole es hier nicht aus. Laden Sie die Seite neu.",
     "reload": "Seite neu laden",
     "retry": "Erneut versuchen",
     "gone": "Dieses Widget ist nicht mehr verfügbar. Es bleibt auf Ihrem Dashboard, bis Sie es entfernen.",
@@ -505,6 +506,7 @@
       "no-integrity": "Der Store veröffentlicht für diese Version keinen Integritäts-Hash, daher kann die Datei nicht geprüft werden.",
       "origin": "Ein Skript dieser Version liegt nicht auf einem Origin, den diese Konsole erlaubt.",
       "version": "Der Store hat mit einer anderen Version geantwortet als der angefragten.",
+      "trusted": "Dieses Widget verwendet den Elementnamen eines vertrauenswürdigen Widgets der Konsole und wird daher nicht ausgeführt.",
       "load": "Das Skript konnte nicht geladen werden oder passt nicht zu seinem Integritäts-Hash.",
       "undefined": "Das Skript wurde geladen, hat sein Element aber nicht definiert.",
       "navigated": "Das Widget hat seine abgeschirmte Seite verlassen, daher spricht die Konsole nicht mehr mit ihm. Versuchen Sie es erneut, um es neu zu starten."

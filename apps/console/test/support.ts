@@ -8,7 +8,13 @@ import type {
 } from '@opendatahub/api'
 import type { AppConfig } from '@opendatahub/config'
 import type { Session } from '@opendatahub/auth'
-import { createAuthFetch, createState, type State } from '@opendatahub/auth'
+import {
+  createAuthFetch,
+  createState,
+  scopeOf,
+  type BearerScope,
+  type State,
+} from '@opendatahub/auth'
 import { sessionPlugin } from '@opendatahub/auth/vue'
 import { createLocale, type LocaleController } from '@opendatahub/i18n'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
@@ -151,13 +157,14 @@ export function appPlugins(options: PluginOptions, page?: Component) {
     (url) => new URL(url).origin,
   )
   // The bearer handling is the session's own; renewal is the session package's to test.
-  const fetchWithBearerFor = (origins: string[]) =>
+  const fetchWithBearerFor = (scopes: BearerScope[]) =>
     createAuthFetch({
       fetch: network,
       accessToken: accessToken.get,
       epoch: () => 0,
       unauthorized: async () => false,
-      origins,
+      scopes,
+      redirect: 'error',
     })
   const session = {
     signedIn: createState(options.signedIn),
@@ -170,12 +177,14 @@ export function appPlugins(options: PluginOptions, page?: Component) {
     canResume: () => false,
     signInPending: () => false,
     signIn: vi.fn(),
-    fetch: fetchWithBearerFor(apiOrigins),
+    fetch: fetchWithBearerFor(
+      apiOrigins.map((origin) => ({ origin, path: '/' })),
+    ),
     fetchFor: vi.fn((apiUrl: string) => {
-      const origin = new URL(apiUrl).origin
-      if (!apiOrigins.includes(origin))
+      const scope = scopeOf(apiUrl)
+      if (!apiOrigins.includes(scope.origin))
         throw new Error(`${apiUrl} is not an API of this session`)
-      return fetchWithBearerFor([origin])
+      return fetchWithBearerFor([scope])
     }),
   } as unknown as Session
   const identity = {

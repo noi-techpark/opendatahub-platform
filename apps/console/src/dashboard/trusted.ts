@@ -11,7 +11,12 @@ import type {
 type ElementDeclarations = Partial<
   Pick<
     WebcomponentManifest,
-    'narrow' | 'token' | 'embedderOptions' | 'requiredRole' | 'hidden'
+    | 'narrow'
+    | 'token'
+    | 'embedderOptions'
+    | 'addressState'
+    | 'requiredRole'
+    | 'hidden'
   >
 >
 
@@ -153,6 +158,7 @@ export const trustedWidgets: TrustedWidget[] = [
     minSize: { w: 4, h: 4 },
     narrow: { xs: { w: 2 } },
     options: map.options,
+    addressState: 'map',
     // Reads the catalog as the person, the API the console itself reads.
     token: 'catalog',
     embedderOptions: (config) => ({

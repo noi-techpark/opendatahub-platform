@@ -8,7 +8,12 @@ import {
 } from '../../test/store.ts'
 import { lookupStoreWidget } from './store-api.ts'
 
-const settings = { apiUrl: storeApi, origins: [storeCdn], requireHttps: true }
+const settings = {
+  apiUrl: storeApi,
+  origins: [storeCdn],
+  requireHttps: true,
+  trustedTags: new Set(['odh-map-view']),
+}
 
 function answering(body: unknown, status = 200) {
   return vi.fn(async () =>
@@ -98,6 +103,17 @@ describe('lookupStoreWidget', () => {
       answering(descriptor(overrides)),
     )
     expect(result).toEqual({ ok: false, failure })
+  })
+
+  it('refuses a version whose element takes the name of a trusted widget', async () => {
+    expect(
+      await lookupStoreWidget(
+        settings,
+        carsharingId,
+        'c577cd12',
+        answering(descriptor({ tagName: 'odh-map-view' })),
+      ),
+    ).toEqual({ ok: false, failure: 'trusted' })
   })
 
   it('tells an unknown version from an unreachable store', async () => {

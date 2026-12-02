@@ -10,14 +10,17 @@ import type { TokenApi, WebcomponentManifest } from '../dashboard/types.ts'
 export function useTrustedElement() {
   const { config } = useAppContext()
   const session = useSession()
-  const tokenApis: Record<TokenApi, string> = { catalog: config.catalogApiUrl }
+  // The catalog's read API; the engine beside it under /orchestrator/ never gets the token.
+  const tokenApis: Record<TokenApi, string> = {
+    catalog: `${config.catalogApiUrl.replace(/\/$/, '')}/v1/`,
+  }
 
   const embedderOptions = (manifest: WebcomponentManifest): Options =>
     manifest.embedderOptions?.(config) ?? {}
 
   /**
    * The element's `fetcher`: the session's `fetch`, which adds the person's current token to the
-   * requests of the declared API and to nothing else, and renews it on a 401. Nothing for an
+   * requests under the declared API's path and to nothing else, and renews it on a 401. Nothing for an
    * element that declares no API.
    */
   const fetcherFor = (

@@ -1,13 +1,14 @@
 import type { ConfigIssue } from './errors.ts'
 import { integrityField, urlField } from './fields.ts'
+import { isElementTag } from '../element-tag.ts'
 import type { RawConfig, TrustedStorePin } from './types.ts'
 
-const elementTag = /^[a-z][a-z0-9._]*-[a-z0-9._-]*$/
 const storeId =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const storeVersion = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/
 const maxScripts = 5
 const key = 'trustedStoreWidgets'
+const cdnKey = 'trustedStoreCdnUrl'
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -27,15 +28,29 @@ function objectOf(value: unknown, issues: ConfigIssue[]) {
   return undefined
 }
 
+/** Whether `url` is a file of the version `id`/`version` on the store's CDN: `…/<id>/<version>/…`. */
+function isFileOf(url: string, cdn: string, id: string, version: string) {
+  const parsed = new URL(url)
+  if (parsed.origin !== cdn) return false
+  const segments = parsed.pathname.split('/')
+  return segments.some(
+    (segment, index) =>
+      segment.toLowerCase() === id.toLowerCase() &&
+      segments[index + 1] === version &&
+      segments.slice(index + 2).join('') !== '',
+  )
+}
+
 function pinOf(
   tag: string,
   value: unknown,
   issues: ConfigIssue[],
   origin: { requireHttps: boolean },
+  cdn: string,
 ): TrustedStorePin | undefined {
   const at = `${key}.${tag}`
   const before = issues.length
-  if (!elementTag.test(tag)) {
+  if (!isElementTag(tag)) {
     issues.push({ key: at, problem: 'is not a custom element tag' })
   }
   if (!isObject(value)) {
@@ -75,6 +90,15 @@ function pinOf(
     }
   })
   if (issues.length > before) return undefined
+  pinned.forEach((script, index) => {
+    if (!isFileOf(script.url, cdn, id as string, version as string)) {
+      issues.push({
+        key: `${at}.scripts[${index}].url`,
+        problem: `must be a file of ${id as string}/${version as string} on ${cdn}`,
+      })
+    }
+  })
+  if (issues.length > before) return undefined
   return {
     id: (id as string).toLowerCase(),
     version: version as string,
@@ -83,9 +107,10 @@ function pinOf(
 }
 
 /**
- * The versions of the trusted store widgets this environment's store holds, by element tag. Which
- * widgets are trusted is the console's registration; the environment only says where its store
- * keeps the reviewed version, since every store gives a component an id of its own.
+ * The versions of the trusted store widgets this environment's store holds, by element tag, each
+ * file on the store's CDN (`trustedStoreCdnUrl`, required with them) under its own uuid and
+ * version. Which widgets are trusted is the console's registration; the environment only says where
+ * its store keeps the reviewed version, since every store gives a component an id of its own.
  */
 export function trustedStoreWidgetsField(
   input: RawConfig,
@@ -94,8 +119,10 @@ export function trustedStoreWidgetsField(
 ): Record<string, TrustedStorePin> | undefined {
   const given = objectOf(input.trustedStoreWidgets, issues)
   if (!given) return undefined
+  const cdn = urlField(input.trustedStoreCdnUrl, cdnKey, issues, origin)
+  if (!cdn) return undefined
   const pins = Object.entries(given).flatMap(([tag, value]) => {
-    const pin = pinOf(tag, value, issues, origin)
+    const pin = pinOf(tag, value, issues, origin, cdn)
     return pin ? [[tag, pin] as const] : []
   })
   return pins.length > 0 ? Object.fromEntries(pins) : undefined

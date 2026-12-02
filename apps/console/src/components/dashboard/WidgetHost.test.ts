@@ -115,7 +115,7 @@ describe('WidgetHost', () => {
 
   it('says a reload is needed when the file ran without defining its element, and offers no retry', async () => {
     loadWidget.mockRejectedValueOnce(
-      new WidgetLoadError('odh-timeseries-chart', false),
+      new WidgetLoadError('odh-timeseries-chart', 'undefined'),
     )
     const wrapper = await host('odh-timeseries-chart', true)
     const alert = wrapper.get('[role="alert"]')
@@ -143,7 +143,9 @@ for (const tag of ['odh-with-token', 'odh-without-token']) {
 describe('the token of a trusted element', () => {
   async function element(type: string) {
     document.body.replaceChildren()
-    loadWidget.mockResolvedValue(undefined)
+    loadWidget.mockImplementation(async (manifest: { tag: string }) =>
+      customElements.get(manifest.tag),
+    )
     const accessToken = createState('token-1')
     const network = vi.fn<typeof fetch>(async () => new Response('{}'))
     mount(WidgetHost, {
@@ -183,8 +185,32 @@ describe('the token of a trusted element', () => {
 
   it('sends the token to the declared API only, never to another host the element calls', async () => {
     const { bearerOf } = await element('odh-with-token')
+    expect(
+      await bearerOf(`${config.catalogApiUrl}/orchestrator/v1/flows`),
+    ).toBeNull()
+    expect(
+      await bearerOf(`${config.catalogApiUrl}/v1/../orchestrator/v1/flows`),
+    ).toBeNull()
     expect(await bearerOf(`${config.iamUrl}/v1/me`)).toBeNull()
     expect(await bearerOf('https://tiles.example/0/0/0.png')).toBeNull()
+  })
+
+  it('gives nothing, and places nothing, when the tag is held by another class than the pinned files defined', async () => {
+    document.body.replaceChildren()
+    class Pinned extends HTMLElement {}
+    loadWidget.mockResolvedValue(Pinned)
+    const wrapper = mount(WidgetHost, {
+      props: { widget: { type: 'odh-with-token', options: {} } },
+      global: { plugins: appPlugins({ signedIn: true }) },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    await flushPromises()
+    expect(document.body.querySelector('odh-with-token')).toBeNull()
+    expect(wrapper.get('[role="alert"]').text()).toContain(
+      "another script under this widget's name",
+    )
+    wrapper.unmount()
   })
 
   it('gives an element that declares no API no token at all', async () => {
@@ -214,7 +240,9 @@ describe('a map widget in the address of the dashboard', () => {
     ],
   ) {
     document.body.replaceChildren()
-    loadWidget.mockResolvedValue(undefined)
+    loadWidget.mockImplementation(async (manifest: { tag: string }) =>
+      customElements.get(manifest.tag),
+    )
     const list = ref(widgets)
     const page = defineComponent({
       render: () =>

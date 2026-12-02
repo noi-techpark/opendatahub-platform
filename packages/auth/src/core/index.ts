@@ -4,7 +4,13 @@ export {
   type AuthFailure,
   type AuthFailureCode,
 } from './errors.ts'
-export { createAuthFetch, type AuthFetchDeps } from './fetch/index.ts'
+export {
+  createAuthFetch,
+  inScope,
+  scopeOf,
+  type AuthFetchDeps,
+  type BearerScope,
+} from './fetch/index.ts'
 export {
   createSession,
   renewBackoff,

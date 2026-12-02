@@ -177,6 +177,11 @@ export interface WebcomponentManifest extends ManifestBase {
   token?: TokenApi
   /** Options only the console sets, from its configuration; never from a document or a link. */
   embedderOptions?: (config: EmbedderConfig) => Options
+  /**
+   * `map`: the element keeps its view in the dashboard's address, reporting it with
+   * `odh-map-state` and taking it back with `flyTo`.
+   */
+  addressState?: 'map'
 }
 
 /** What a dashboard depends on besides its widgets: how many tools the person has, and where the Databrowser is. */

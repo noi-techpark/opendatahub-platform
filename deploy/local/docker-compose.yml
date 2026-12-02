@@ -144,6 +144,7 @@ services:
       # GTFS-RT and SIRI feeds) and the tool icons.
       OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
       OPENDATAHUB_TRUSTED_STORE_WIDGETS: ${TRUSTED_STORE_WIDGETS:-}
+      OPENDATAHUB_TRUSTED_STORE_CDN_URL: http://webcomponents.localhost:8800
       OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
       OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.

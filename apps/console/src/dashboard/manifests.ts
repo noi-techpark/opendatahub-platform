@@ -46,17 +46,11 @@ const categoryOf = (name: string): WidgetCategory => {
     : 'account'
 }
 
-function withoutKind<T extends { kind: string }>(entry: T): Omit<T, 'kind'> {
-  const copy: Partial<T> = { ...entry }
-  delete copy.kind
-  return copy as Omit<T, 'kind'>
-}
-
 function packagedManifest(
   entry: TrustedPackagedWidget,
   catalogue: CatalogueEntry[],
 ): WebcomponentManifest {
-  const { tag, ...declared } = withoutKind(entry)
+  const { kind, tag, ...declared } = entry
   const built = catalogue.find((candidate) => candidate.tag === tag)
   if (!built) {
     throw new Error(
@@ -77,7 +71,7 @@ function packagedManifest(
 }
 
 function storeManifest(entry: TrustedStoreWidget): WebcomponentManifest {
-  const declared = withoutKind(entry)
+  const { kind, ...declared } = entry
   return {
     ...declared,
     source: 'webcomponent',
@@ -96,7 +90,8 @@ export function trustedManifests(
 ): (ConsoleManifest | WebcomponentManifest)[] {
   return registration.map((entry) => {
     if (entry.kind === 'console') {
-      return { ...withoutKind(entry), source: 'console' }
+      const { kind, ...manifest } = entry
+      return { ...manifest, source: 'console' }
     }
     return entry.kind === 'packaged'
       ? packagedManifest(entry, catalogue)
@@ -146,6 +141,13 @@ export function configureTrustedWidgets(
     manifest.unavailable = !pin
   }
 }
+
+/** The tags of the trusted elements: no untrusted store widget may take one. */
+export const trustedElementTags: ReadonlySet<string> = new Set(
+  manifests.flatMap((manifest) =>
+    manifest.source === 'webcomponent' ? [manifest.tag] : [],
+  ),
+)
 
 export const manifestById = (id: string): WidgetManifest | undefined =>
   manifests.find((manifest) => manifest.id === id)

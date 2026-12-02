@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useStoreLookup } from '../../composables/use-store-lookup.ts'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
 import { loadStoreScripts, WidgetLoadError } from '../../dashboard/loader.ts'
+import { trustedElementTags } from '../../dashboard/manifests.ts'
 import type { StoreWidget } from '../../dashboard/store-api.ts'
 import { attributesOf } from '../../dashboard/store-options.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
@@ -72,12 +73,13 @@ let element: HTMLElement | undefined
 
 async function mountInPage(widget: StoreWidget) {
   try {
-    await loadStoreScripts(widget.ref.tag, widget.scripts)
+    await loadStoreScripts(widget.ref.tag, widget.scripts, trustedElementTags)
   } catch (error) {
-    const reason =
-      error instanceof WidgetLoadError && !error.retryable
-        ? 'undefined'
-        : 'load'
+    const reason = !(error instanceof WidgetLoadError)
+      ? 'load'
+      : error.reason === 'taken'
+        ? 'trusted'
+        : error.reason
     state.value = { name: 'failed', reason }
     return
   }

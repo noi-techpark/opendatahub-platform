@@ -6,15 +6,7 @@
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-/** A valid custom element name of plain characters: it becomes `document.createElement`'s argument. */
-export const elementTag = /^[a-z][a-z0-9._]*-[a-z0-9._-]*$/
-
-const MAX_TAG_LENGTH = 100
-
-export const isElementTag = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  value.length <= MAX_TAG_LENGTH &&
-  elementTag.test(value)
+export { elementTag, isElementTag } from '@opendatahub/config'
 
 /** A Subresource Integrity hash of the one algorithm the console accepts. */
 export const sha384 = /^sha384-[A-Za-z0-9+/]{64}$/

@@ -1,4 +1,4 @@
-import { createAuthFetch } from '../fetch/index.ts'
+import { createAuthFetch, scopeOf } from '../fetch/index.ts'
 import type { SessionContext } from './context.ts'
 import { createCallback } from './callback.ts'
 import { normaliseOrigins, type SessionOptions } from './options.ts'
@@ -34,29 +34,35 @@ export function createSession(options: SessionOptions) {
   const silent = createSilentCheck(context, callback.completeLogin)
   const popup = createPopup(context, renewal.forgetRecoveries)
   const origins = normaliseOrigins(options.apiOrigins ?? [])
-  const fetchWithBearerFor = (bearerOrigins: readonly string[]) =>
-    createAuthFetch({
-      fetch: context.send,
-      accessToken: store.accessToken.get,
-      epoch: store.epoch,
-      unauthorized: renewal.unauthorized,
-      origins: bearerOrigins,
-    })
-  const authFetch = fetchWithBearerFor(origins)
+  const authFetch = createAuthFetch({
+    fetch: context.send,
+    accessToken: store.accessToken.get,
+    epoch: store.epoch,
+    unauthorized: renewal.unauthorized,
+    scopes: origins.map((origin) => ({ origin, path: '/' })),
+  })
 
   /**
-   * `fetch` that adds the bearer for the origin of `apiUrl` only, one of the session's API
-   * origins: code the app hands its person's access to cannot send the token anywhere else. The
-   * token is read at each request, so it is the renewed one, and a 401 is retried after a renewal.
+   * `fetch` that adds the bearer to requests under `apiUrl` only (its origin, one of the session's
+   * API origins, and its path), for code the app hands its person's access to. The token is read at
+   * each request, so it is the renewed one; a 401 is sent once more after a renewal and never asks
+   * the person to sign in; a redirect of a request that carries the bearer is an error.
    */
   function fetchFor(apiUrl: string): typeof fetch {
-    const [origin] = normaliseOrigins([apiUrl])
-    if (!origin || !origins.includes(origin)) {
+    const scope = scopeOf(apiUrl)
+    if (!origins.includes(scope.origin)) {
       throw new Error(
         `${apiUrl} is not an API of this session; its origins are ${origins.join(', ')}.`,
       )
     }
-    return fetchWithBearerFor([origin])
+    return createAuthFetch({
+      fetch: context.send,
+      accessToken: store.accessToken.get,
+      epoch: store.epoch,
+      unauthorized: renewal.retryOnce,
+      scopes: [scope],
+      redirect: 'error',
+    })
   }
 
   return {

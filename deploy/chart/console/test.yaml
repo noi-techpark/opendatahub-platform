@@ -43,9 +43,12 @@ env:
   # widget the console's registration lists (apps/console/src/dashboard/trusted.ts): by element tag,
   # the component's uuid, the version tag and every file with its SHA-384, copied from
   # GET https://api.webcomponents.opendatahub.testingmachine.eu/webcomponent/<uuid>/descriptor/<version>
-  # (README, "Adding a trusted widget"). The Content-Security-Policy allows each file as a script by
-  # its whole address and nothing else of the store. A registered widget missing here is not
+  # (README, "Adding a trusted widget"). Every file must be on the store's CDN below, under the pin's
+  # uuid and version, and every tag must be one the console's registration lists, or the container
+  # does not start. The Content-Security-Policy allows each file as a script by its whole address and
+  # nothing else of the store. A registered widget missing here is not
   # offered, and a dashboard that holds one says it is unavailable.
+  OPENDATAHUB_TRUSTED_STORE_CDN_URL: https://cdn.webcomponents.opendatahub.testingmachine.eu
   OPENDATAHUB_TRUSTED_STORE_WIDGETS: '{"odh-map-view":{"id":"736baa8c-0dd7-461f-8e2b-58f4f2a7e5e0","version":"b1516d9e","scripts":[{"url":"https://cdn.webcomponents.opendatahub.testingmachine.eu/dist/736baa8c-0dd7-461f-8e2b-58f4f2a7e5e0/b1516d9e/odh-map-view.js","integrity":"sha384-lr/dtFXCnDQJCxX5fgLZA2P0+qfRVykMlElAFaUBeQjofKBaZic0pmwxSUjMxqi0"}]}}'
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser-v2.opendatahub.testingmachine.eu

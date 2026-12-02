@@ -23,6 +23,7 @@ export interface RawConfig {
   databrowserUrl?: unknown
   analyticsUrl?: unknown
   trustedStoreWidgets?: unknown
+  trustedStoreCdnUrl?: unknown
   traceUrlTemplate?: unknown
   storeWidgets?: unknown
   storeWidgetOrigins?: unknown

@@ -202,6 +202,12 @@ describe('the trusted store widgets', () => {
   const id = '0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10'
   const url = `https://cdn.webcomponents.example/dist/${id}/1.0.0/odh-map-view.js`
   const pin = { id, version: '1.0.0', scripts: [{ url, integrity }] }
+  const cdn = 'https://cdn.webcomponents.example'
+  const withPins = (base: object, pins: unknown) => ({
+    ...base,
+    trustedStoreCdnUrl: cdn,
+    trustedStoreWidgets: typeof pins === 'string' ? pins : JSON.stringify(pins),
+  })
 
   it('are absent unless given', () => {
     expect(parseConfig(prod)).not.toHaveProperty('trustedStoreWidgets')
@@ -212,28 +218,18 @@ describe('the trusted store widgets', () => {
 
   it('keep the uuid, the version and every file with its hash, by element tag, from JSON', () => {
     expect(
-      parseConfig({
-        ...prod,
-        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': pin }),
-      }).trustedStoreWidgets,
+      parseConfig(withPins(prod, { 'odh-map-view': pin })).trustedStoreWidgets,
     ).toEqual({ 'odh-map-view': pin })
   })
 
   it('refuses what is not JSON or not an object', () => {
-    expect(issuesOf({ ...prod, trustedStoreWidgets: '{' })).toEqual([
-      'trustedStoreWidgets',
-    ])
-    expect(issuesOf({ ...prod, trustedStoreWidgets: '[]' })).toEqual([
-      'trustedStoreWidgets',
-    ])
+    expect(issuesOf(withPins(prod, '{'))).toEqual(['trustedStoreWidgets'])
+    expect(issuesOf(withPins(prod, '[]'))).toEqual(['trustedStoreWidgets'])
   })
 
   it('refuses a pin without its uuid, its version or a hashed file', () => {
     const with_ = (value: unknown) =>
-      issuesOf({
-        ...prod,
-        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': value }),
-      })
+      issuesOf(withPins(prod, { 'odh-map-view': value }))
     expect(with_({ ...pin, id: 'map' })).toEqual([
       'trustedStoreWidgets.odh-map-view.id',
     ])
@@ -246,31 +242,71 @@ describe('the trusted store widgets', () => {
     expect(
       with_({ ...pin, scripts: [{ url, integrity: 'sha256-abc' }] }),
     ).toEqual(['trustedStoreWidgets.odh-map-view.scripts[0].integrity'])
+    expect(issuesOf(withPins(prod, { map: pin }))).toEqual([
+      'trustedStoreWidgets.map',
+    ])
     expect(
-      issuesOf({
-        ...prod,
-        trustedStoreWidgets: JSON.stringify({ map: pin }),
-      }),
-    ).toEqual(['trustedStoreWidgets.map'])
+      issuesOf(withPins(prod, { [`odh-${'x'.repeat(100)}`]: pin })),
+    ).toHaveLength(1)
   })
 
   it('wants https outside the local environment', () => {
+    const local = 'http://webcomponents.localhost:8800'
     const http = {
       ...pin,
-      scripts: [{ url: url.replace('https', 'http'), integrity }],
+      scripts: [
+        { url: `${local}/dist/${id}/1.0.0/odh-map-view.js`, integrity },
+      ],
     }
     expect(
       issuesOf({
-        ...prod,
-        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': http }),
+        ...withPins(prod, { 'odh-map-view': http }),
+        trustedStoreCdnUrl: local,
       }),
-    ).toEqual(['trustedStoreWidgets.odh-map-view.scripts[0].url'])
+    ).toEqual(['trustedStoreCdnUrl'])
     expect(
       issuesOf({
-        ...localConfig,
-        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': http }),
+        ...withPins(localConfig, { 'odh-map-view': http }),
+        trustedStoreCdnUrl: local,
       }),
     ).toEqual([])
+  })
+
+  it('want the CDN of the store with them', () => {
+    expect(
+      issuesOf({
+        ...withPins(prod, { 'odh-map-view': pin }),
+        trustedStoreCdnUrl: '',
+      }),
+    ).toEqual(['trustedStoreCdnUrl'])
+  })
+
+  it.each([
+    ['another origin', `https://evil.example/dist/${id}/1.0.0/odh-map-view.js`],
+    [
+      'another uuid',
+      `${'https://cdn.webcomponents.example'}/dist/0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d11/1.0.0/odh-map-view.js`,
+    ],
+    [
+      'another version',
+      `https://cdn.webcomponents.example/dist/${id}/2.0.0/odh-map-view.js`,
+    ],
+    [
+      'the version before the uuid',
+      `https://cdn.webcomponents.example/dist/1.0.0/${id}/odh-map-view.js`,
+    ],
+    [
+      'no file under the version',
+      `https://cdn.webcomponents.example/dist/${id}/1.0.0/`,
+    ],
+  ])('refuse a file on %s', (_case, address) => {
+    expect(
+      issuesOf(
+        withPins(prod, {
+          'odh-map-view': { ...pin, scripts: [{ url: address, integrity }] },
+        }),
+      ),
+    ).toEqual(['trustedStoreWidgets.odh-map-view.scripts[0].url'])
   })
 })
 

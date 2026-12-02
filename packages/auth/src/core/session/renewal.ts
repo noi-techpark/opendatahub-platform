@@ -123,6 +123,23 @@ export function createRenewal({ oidc, store, send }: SessionContext) {
     return (await refresh(true)) === 'renewed'
   }
 
+  /**
+   * Whether a request of code the app handed a `fetchFor` to may be sent once more after a 401.
+   * Such code is not the app: its 401s say nothing about the session, so they never count towards
+   * asking the person to sign in. Only the session's own renewal, refused, ends it.
+   */
+  async function retryOnce(
+    sentToken = '',
+    sentEpoch = store.epoch(),
+  ): Promise<boolean> {
+    const current = store.held.get()
+    if (!current || store.signInNeeded.get()) return false
+    if (sentEpoch !== store.epoch()) return false
+    if (sentToken && sentToken !== current.tokens.accessToken) return true
+    if (!inflight && Date.now() - renewedAt < renewalGrace) return false
+    return (await refresh()) === 'renewed'
+  }
+
   store.onAdopted((tokens) => {
     renewedAt = Date.now()
     schedule(tokens)
@@ -136,6 +153,7 @@ export function createRenewal({ oidc, store, send }: SessionContext) {
 
   return {
     unauthorized,
+    retryOnce,
     /** A fresh sign-in starts the 401 bookkeeping over. */
     forgetRecoveries(): void {
       recoveries = 0

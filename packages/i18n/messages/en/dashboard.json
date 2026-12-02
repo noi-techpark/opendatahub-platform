@@ -127,6 +127,7 @@
     "failedTitle": "This widget could not be loaded",
     "failedBody": "The file is unreachable or does not match its integrity hash, so it was not run. The rest of the dashboard is not affected.",
     "undefinedBody": "The file loaded but did not define the widget, and this page cannot run it again. Reload the page to try once more.",
+    "takenBody": "The page already holds another script under this widget's name, so the console does not run it here. Reload the page.",
     "reload": "Reload the page",
     "retry": "Try again",
     "gone": "This widget is no longer available. It stays on your dashboard until you remove it.",
@@ -505,6 +506,7 @@
       "no-integrity": "The store publishes no integrity hash for this version, so its file cannot be checked.",
       "origin": "A script of this version is not on an origin this console allows.",
       "version": "The store answered with another version than the one asked for.",
+      "trusted": "This widget uses the element name of a widget the console trusts, so it is not run.",
       "load": "The script could not be loaded, or it does not match its integrity hash.",
       "undefined": "The script loaded but did not define its element.",
       "navigated": "The widget left its sandboxed page, so the console stopped talking to it. Try again to run it anew."

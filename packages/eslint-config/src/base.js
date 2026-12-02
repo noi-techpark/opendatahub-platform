@@ -23,4 +23,13 @@ export default [
       globals: { ...globals.browser, ...globals.node },
     },
   },
+  {
+    // `const { kind, ...rest } = entry` is how a field is left out of a copy.
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { ignoreRestSiblings: true },
+      ],
+    },
+  },
 ]

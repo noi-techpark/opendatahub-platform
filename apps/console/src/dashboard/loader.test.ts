@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadWidget, WidgetLoadError } from './loader.ts'
-import { manifestById, manifests } from './manifests.ts'
+import { loadStoreScripts, loadWidget, WidgetLoadError } from './loader.ts'
+import { manifestById, manifests, trustedElementTags } from './manifests.ts'
 import type { WebcomponentManifest } from './types.ts'
 import { mapPin } from '../../test/store-widgets.ts'
 
@@ -89,9 +89,10 @@ describe('the trusted elements', () => {
     expect(scripts.map((script) => script.integrity)).toEqual(
       widget.scripts.map((script) => script.integrity),
     )
-    customElements.define(widget.tag, class extends HTMLElement {})
+    class TwoFiles extends HTMLElement {}
+    customElements.define(widget.tag, TwoFiles)
     scripts[1]!.dispatchEvent(new Event('load'))
-    await expect(loading).resolves.toBeUndefined()
+    await expect(loading).resolves.toBe(TwoFiles)
   })
 
   it('are the two trusted elements and nothing else: a link to a table is not a webcomponent', () => {
@@ -110,14 +111,17 @@ const entry = (): WebcomponentManifest => ({
 })
 
 describe('loadWidget', () => {
-  it('adds one script per tag and resolves when it loads', async () => {
+  it('adds one script per tag and resolves with the class it defined', async () => {
     const widget = entry()
     const first = loadWidget(widget)
     expect(loadWidget(widget)).toBe(first)
+    await Promise.resolve()
     expect(scripts).toHaveLength(1)
-    customElements.define(widget.tag, class extends HTMLElement {})
+    class Defined extends HTMLElement {}
+    customElements.define(widget.tag, Defined)
     scripts[0]!.dispatchEvent(new Event('load'))
-    await expect(first).resolves.toBeUndefined()
+    await expect(first).resolves.toBe(Defined)
+    await expect(loadWidget(widget)).resolves.toBe(Defined)
   })
 
   it('rejects when the browser refuses the file, as it does for a hash mismatch', async () => {
@@ -136,7 +140,7 @@ describe('loadWidget', () => {
     expect(scripts).toHaveLength(2)
     customElements.define(widget.tag, class extends HTMLElement {})
     scripts[1]!.dispatchEvent(new Event('load'))
-    await expect(retried).resolves.toBeUndefined()
+    await expect(retried).resolves.toBe(customElements.get(widget.tag))
   })
 
   it('rejects a file that loaded but defined no element, and says a retry cannot help', async () => {
@@ -156,10 +160,30 @@ describe('loadWidget', () => {
     expect((error as WidgetLoadError).retryable).toBe(true)
   })
 
-  it('adds no script for an element that is already defined', async () => {
+  it('refuses a tag something else defined before its pinned files, and loads nothing', async () => {
     customElements.define('odh-already-there', class extends HTMLElement {})
     const entry = { ...manifest, tag: 'odh-already-there' }
-    await expect(loadWidget(entry)).resolves.toBeUndefined()
+    const error = await loadWidget(entry).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(WidgetLoadError)
+    expect((error as WidgetLoadError).reason).toBe('taken')
+    expect(scripts).toHaveLength(0)
+  })
+})
+
+describe('loadStoreScripts', () => {
+  it('refuses the tag of a trusted element and runs nothing', async () => {
+    const error = await loadStoreScripts(
+      'odh-map-view',
+      [
+        {
+          url: 'https://cdn.example/x.js',
+          integrity: 'sha384-x',
+          module: true,
+        },
+      ],
+      trustedElementTags,
+    ).catch((e: unknown) => e)
+    expect((error as WidgetLoadError).reason).toBe('taken')
     expect(scripts).toHaveLength(0)
   })
 })

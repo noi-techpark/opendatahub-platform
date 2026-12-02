@@ -22,10 +22,17 @@ const scanned = [
   'packages/i18n/messages/de/dashboard.json',
   'docs/adr',
   'deploy/chart/console',
+  'deploy/local',
+  'packages/config',
+  'packages/auth',
+  'apps/map-element',
   'README.md',
 ]
 
-const skipped = new Set(['node_modules', 'dist'])
+const skipped = new Set(['node_modules', 'dist', '.turbo', '.env'])
+
+// The word in English, German and Italian, and never a longer word such as "accurate".
+const curated = /\bcurated?\b|\bkuratiert|\bcurat[oaie]\b/i
 
 function filesUnder(path: string): string[] {
   if (!statSync(path).isDirectory()) return [path]
@@ -35,6 +42,17 @@ function filesUnder(path: string): string[] {
 }
 
 describe('the trusted widgets', () => {
+  it('are found by a pattern that knows the word from a longer one', () => {
+    expect(
+      ['curated', 'Curate', 'kuratierte', 'curati', 'curato'].every((word) =>
+        curated.test(word),
+      ),
+    ).toBe(true)
+    expect(
+      ['accurate', 'accurato', 'procurato'].some((word) => curated.test(word)),
+    ).toBe(false)
+  })
+
   it('are never called curated: one tier is trusted, the other is the store', () => {
     const self = join(
       repository,
@@ -43,7 +61,7 @@ describe('the trusted widgets', () => {
     const found = scanned
       .flatMap((path) => filesUnder(join(repository, path)))
       .filter((file) => file !== self)
-      .filter((file) => /curat|kurati/i.test(readFileSync(file, 'utf8')))
+      .filter((file) => curated.test(readFileSync(file, 'utf8')))
       .map((file) => relative(repository, file))
     expect(found).toEqual([])
   })

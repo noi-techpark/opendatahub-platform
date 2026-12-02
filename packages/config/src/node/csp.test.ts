@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contentSecurityPolicy, cspInclude } from './csp.ts'
-import { renderCspFromEnv } from './render.ts'
+import { renderConfigFromEnv, renderCspFromEnv } from './render.ts'
 
 const config = {
   catalogApiUrl: 'https://catalog.opendatahub.testingmachine.eu',
@@ -194,14 +194,28 @@ describe('the trusted widgets of the webcomponent store', () => {
     expect(local).not.toContain('unsafe')
   })
 
-  it('is read from the environment of the image', () => {
-    const include = renderCspFromEnv({
-      ...localEnvForStore,
-      OPENDATAHUB_TRUSTED_STORE_WIDGETS: JSON.stringify(
-        store.trustedStoreWidgets,
-      ),
+  const env = {
+    ...localEnvForStore,
+    OPENDATAHUB_TRUSTED_STORE_CDN_URL: 'https://cdn.webcomponents.example',
+    OPENDATAHUB_TRUSTED_STORE_WIDGETS: JSON.stringify(
+      store.trustedStoreWidgets,
+    ),
+  }
+
+  it('is read from the environment of the image, for a tag the image trusts', () => {
+    const include = renderCspFromEnv(env, {
+      trustedStoreTags: ['odh-map-view'],
     })
     expect(include).toContain(`script-src 'self' ${file('1.0.0')};`)
+  })
+
+  it('refuses to start on a pin for a tag the image does not trust', () => {
+    expect(() => renderCspFromEnv(env)).toThrow(
+      /OPENDATAHUB_TRUSTED_STORE_WIDGETS: odh-map-view is not a trusted store widget/,
+    )
+    expect(() =>
+      renderConfigFromEnv(env, { trustedStoreTags: ['odh-other'] }),
+    ).toThrow(/odh-map-view is not a trusted store widget/)
   })
 })
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Lock } from '@lucide/vue'
 import { Button, InlineNotice, SmartLink } from 'opendatahub-vue-design'
+import type { MessageKey } from '@opendatahub/i18n'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { mailtoHref } from '@opendatahub/ui-shell'
 import { computed, onBeforeUnmount, ref, shallowRef, toRef, watch } from 'vue'
@@ -16,6 +17,7 @@ import { useTrustedElement } from '../../composables/use-trusted-element.ts'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
 import { useAppContext } from '../../context.ts'
 import { loadWidget, WidgetLoadError } from '../../dashboard/loader.ts'
+import type { WidgetLoadFailure } from '../../dashboard/loader.ts'
 import { hasAccess, manifestById } from '../../dashboard/manifests.ts'
 import type {
   PlacedWidget,
@@ -66,14 +68,17 @@ const allowed = computed(
 )
 const host = ref<HTMLElement>()
 const state = ref<'loading' | 'ready' | 'error'>('loading')
-// A file that ran without defining its element is not run again by this document.
-const retryable = ref(true)
+// A file that ran without defining its element, or a tag something else defined, is not run again by this document.
+const failure = ref<WidgetLoadFailure>('load')
 let element: Element | undefined
 
-// The map widget's state is in the dashboard's address, a prefix of its own id apart from the others.
+// A map widget's state is in the dashboard's address, a prefix of its own id apart from the others.
 const flyTarget = shallowRef<MapFlyTarget>()
+const declared = manifestById(props.widget.type)
 const mapUrl =
-  props.linkId && props.widget.type === 'odh-map-view'
+  props.linkId &&
+  declared?.source === 'webcomponent' &&
+  declared.addressState === 'map'
     ? useMapWidgetUrl(
         props.linkId,
         toRef(() => props.widget.options),
@@ -92,16 +97,28 @@ async function mountElement() {
   if (!current || current.source !== 'webcomponent' || !allowed.value) return
   if (!host.value) return
   state.value = 'loading'
-  try {
-    await loadWidget(current)
-  } catch (error) {
-    retryable.value = !(error instanceof WidgetLoadError) || error.retryable
+  const defined = await loadWidget(current).catch((error: unknown) => {
+    failure.value = error instanceof WidgetLoadError ? error.reason : 'load'
+    return undefined
+  })
+  if (!defined) {
     state.value = 'error'
     return
   }
   if (!host.value) return
   element?.remove()
-  element = document.createElement(current.tag) as Element
+  element = undefined
+  const created = document.createElement(current.tag)
+  // The token goes only to the class the pinned files defined, never to one another script put in its place.
+  if (
+    customElements.get(current.tag) !== defined ||
+    !(created instanceof defined)
+  ) {
+    failure.value = 'taken'
+    state.value = 'error'
+    return
+  }
+  element = created as Element
   element.setAttribute('lang', environment.lang.value)
   const fetcher = trusted.fetcherFor(current)
   if (fetcher) element.fetcher = fetcher
@@ -146,6 +163,12 @@ watch(() => mapUrl?.overrides.value, reconfigure)
 watch(environment.lang, (lang) => element?.setAttribute('lang', lang))
 
 const reloadPage = () => window.location.reload()
+
+const failureBody = {
+  load: 'dashboard.host.failedBody',
+  undefined: 'dashboard.host.undefinedBody',
+  taken: 'dashboard.host.takenBody',
+} as const satisfies Record<WidgetLoadFailure, MessageKey>
 
 onBeforeUnmount(() => {
   flyTarget.value = undefined
@@ -236,13 +259,9 @@ const requestHref = computed(() =>
     >
       <p class="text-body font-bold">{{ t('dashboard.host.failedTitle') }}</p>
       <p class="text-body-sm text-ink-muted">
-        {{
-          retryable
-            ? t('dashboard.host.failedBody')
-            : t('dashboard.host.undefinedBody')
-        }}
+        {{ t(failureBody[failure]) }}
       </p>
-      <Button v-if="retryable" size="sm" @click="mountElement">{{
+      <Button v-if="failure === 'load'" size="sm" @click="mountElement">{{
         t('dashboard.host.retry')
       }}</Button>
       <Button v-else size="sm" @click="reloadPage">{{

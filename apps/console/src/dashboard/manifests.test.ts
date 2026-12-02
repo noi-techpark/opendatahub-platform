@@ -11,6 +11,7 @@ import {
 } from './manifests.ts'
 import { mapPin } from '../../test/store-widgets.ts'
 import { trustedWidgets } from './trusted.ts'
+import trustedStoreTags from '../../public/trusted-store-tags.json'
 import type { TrustedWidget } from './trusted.ts'
 import { holderOf } from './roles.ts'
 import { storedOptions } from './options.ts'
@@ -309,5 +310,15 @@ describe('the trusted widgets of the webcomponent store', () => {
     )
     expect(map.options.properties.apiBase!['x-hidden']).toBe(true)
     expect(map.options.properties.styleUrl!['x-hidden']).toBe(true)
+  })
+})
+
+describe('the tags the image trusts', () => {
+  it('are the store entries of the registration, which the renderer refuses every other pin by', () => {
+    expect(trustedStoreTags).toEqual(
+      trustedWidgets.flatMap((entry) =>
+        entry.kind === 'store' ? [entry.tag] : [],
+      ),
+    )
   })
 })

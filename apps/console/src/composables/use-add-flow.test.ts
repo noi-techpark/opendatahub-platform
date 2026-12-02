@@ -137,6 +137,7 @@ describe('the add flow', () => {
       apiUrl: storeApi,
       origins: [storeCdn],
       requireHttps: true,
+      trustedTags: new Set<string>(),
     })
     if (!lookup.ok) throw new Error('fixture')
     flow.start()

@@ -127,6 +127,7 @@
     "failedTitle": "Impossibile caricare questo widget",
     "failedBody": "Il file non è raggiungibile o non corrisponde al suo hash di integrità, quindi non è stato eseguito. Il resto della dashboard non è interessato.",
     "undefinedBody": "Il file è stato caricato ma non ha definito il widget, e questa pagina non può eseguirlo di nuovo. Ricarica la pagina per riprovare.",
+    "takenBody": "La pagina contiene già un altro script con il nome di questo widget, quindi la console non lo esegue qui. Ricarica la pagina.",
     "reload": "Ricarica la pagina",
     "retry": "Riprova",
     "gone": "Questo widget non è più disponibile. Resta nella dashboard finché non lo rimuovi.",
@@ -505,6 +506,7 @@
       "no-integrity": "Lo store non pubblica un hash di integrità per questa versione, quindi il file non può essere verificato.",
       "origin": "Uno script di questa versione non è su un’origine ammessa da questa console.",
       "version": "Lo store ha risposto con una versione diversa da quella richiesta.",
+      "trusted": "Questo widget usa il nome di elemento di un widget affidabile della console, quindi non viene eseguito.",
       "load": "Impossibile caricare lo script, oppure non corrisponde al suo hash di integrità.",
       "undefined": "Lo script è stato caricato ma non ha definito il suo elemento.",
       "navigated": "Il widget ha lasciato la sua pagina isolata, quindi la console ha smesso di comunicare con esso. Riprova per eseguirlo di nuovo."

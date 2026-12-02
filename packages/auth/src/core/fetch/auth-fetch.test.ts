@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import createClient from 'openapi-fetch'
 import { createAuthFetch } from './auth-fetch.ts'
+import { scopeOf } from './scope.ts'
 import { apiUrl } from '../../../test/support.ts'
 
 interface Calls {
@@ -35,7 +36,7 @@ function setup(options: { token?: string; renewable?: boolean } = {}) {
     accessToken: () => token,
     epoch: () => epoch,
     unauthorized,
-    origins: [apiUrl],
+    scopes: [scopeOf(apiUrl)],
   })
   return {
     authFetch,

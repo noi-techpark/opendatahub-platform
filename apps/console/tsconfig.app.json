@@ -13,6 +13,7 @@
     "src/**/*",
     "src/**/*.vue",
     "src/**/*.json",
-    "test/**/*"
+    "test/**/*",
+    "public/trusted-store-tags.json"
   ]
 }
