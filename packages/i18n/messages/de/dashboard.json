@@ -548,6 +548,16 @@
       "toDashboard": "Zu meinem Dashboard",
       "curated": "Kuratierte Widgets"
     },
+    "optIn": {
+      "title": "Widgets aus dem Store sind für Ihr Konto ausgeschaltet",
+      "what": "Widgets aus dem Webcomponent-Store sind Code Dritter. Jedes läuft in einem abgeschotteten Frame (Sandbox), erreicht nur die Hosts, die diese Konsole erlaubt, und wird von Open Data Hub nicht geprüft.",
+      "why": "Diese Konsole nimmt sie an, aber Sie haben sie nicht eingeschaltet. Aus dem Link wurde daher nichts geladen oder gespeichert.",
+      "how": "Um dieses Widget hinzuzufügen, schalten Sie Widgets aus dem Store im Gefahrenbereich Ihres Profils ein. Der Link bleibt erhalten: Nach der Bestätigung kommen Sie hierher zurück und das Hinzufügen geht weiter.",
+      "toDangerZone": "Zum Gefahrenbereich",
+      "widgetTitle": "Widgets aus dem Store sind für Ihr Konto ausgeschaltet",
+      "widgetBody": "Dieses Widget stammt aus dem Webcomponent-Store und wird erst geladen, wenn Sie Widgets aus dem Store im Gefahrenbereich Ihres Profils einschalten. Es behält Platz und Optionen.",
+      "unreadable": "Ihre Einstellung für Widgets aus dem Store konnte nicht gelesen werden, daher wird kein Widget aus dem Store geladen."
+    },
     "open": {
       "title": "Einen Link aus diesem Widget öffnen?",
       "body": "Das Widget möchte eine Seite auf {host} in einem neuen Tab öffnen. Öffnen Sie sie nur, wenn Sie das erwartet haben.",

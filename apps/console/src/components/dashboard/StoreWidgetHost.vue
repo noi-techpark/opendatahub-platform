@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Lock } from '@lucide/vue'
-import { Button } from 'opendatahub-vue-design'
+import { Button, SmartLink } from 'opendatahub-vue-design'
 import { normalizeOptions } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { MessageKey } from '@opendatahub/i18n'
@@ -11,6 +11,8 @@ import { loadStoreScripts, WidgetLoadError } from '../../dashboard/loader.ts'
 import type { StoreWidget } from '../../dashboard/store-api.ts'
 import { attributesOf } from '../../dashboard/store-options.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
+import { dangerZoneHref } from '../../settings/danger-zone.ts'
+import { linkClass } from '../../ui/classes.ts'
 import RiskyTag from './RiskyTag.vue'
 import StoreWidgetFrame from './StoreWidgetFrame.vue'
 
@@ -20,6 +22,7 @@ const props = defineProps<{
 
 const { t } = useMessages()
 const store = useStoreLookup()
+const gate = store.gate.state
 const environment = useWidgetEnvironment()
 
 type State =
@@ -38,7 +41,7 @@ const sameFiles = (a: string[], b: string[]) =>
 
 async function resolve() {
   const wanted = stored.value
-  if (!wanted || !store.enabled.value) return
+  if (!wanted || gate.value !== 'on') return
   state.value = { name: 'loading' }
   const result = await store.lookup(wanted.id, wanted.version)
   if (!result.ok) {
@@ -50,7 +53,7 @@ async function resolve() {
   }
 }
 
-watch(() => [stored.value?.id, stored.value?.version], resolve, {
+watch(() => [stored.value?.id, stored.value?.version, gate.value], resolve, {
   immediate: true,
 })
 
@@ -117,17 +120,53 @@ onBeforeUnmount(() => element?.remove())
     </div>
 
     <div
-      v-if="!store.enabled.value"
+      v-if="gate === 'off' || gate === 'opted-out'"
       class="flex flex-1 flex-col items-start justify-center gap-2 p-4"
       data-testid="store-widget-off"
+      :data-reason="gate"
     >
       <span class="text-body flex items-center gap-2 font-bold">
         <Lock class="size-4" aria-hidden="true" />
-        {{ t('dashboard.store.offTitle') }}
+        {{
+          gate === 'off'
+            ? t('dashboard.store.offTitle')
+            : t('dashboard.store.optIn.widgetTitle')
+        }}
       </span>
       <p class="text-body-sm text-ink-muted">
-        {{ t('dashboard.store.offBody') }}
+        {{
+          gate === 'off'
+            ? t('dashboard.store.offBody')
+            : t('dashboard.store.optIn.widgetBody')
+        }}
       </p>
+      <SmartLink
+        v-if="gate === 'opted-out'"
+        :href="dangerZoneHref()"
+        :class="[linkClass, 'text-body-sm']"
+        >{{ t('dashboard.store.optIn.toDangerZone') }}</SmartLink
+      >
+    </div>
+
+    <p
+      v-else-if="gate === 'checking'"
+      class="text-body-sm text-ink-muted p-4"
+      role="status"
+    >
+      {{ t('dashboard.store.loading', { title }) }}
+    </p>
+
+    <div
+      v-else-if="gate === 'unreadable'"
+      class="flex flex-1 flex-col items-start justify-center gap-3 p-4"
+      role="alert"
+    >
+      <p class="text-body-sm text-ink-muted">
+        {{ t('dashboard.store.optIn.unreadable') }}
+      </p>
+      <Button size="sm" @click="store.gate.retry">{{
+        t('dashboard.store.retry')
+      }}</Button>
     </div>
 
     <p v-else-if="!widget.store" class="text-body-sm text-ink-muted p-4">

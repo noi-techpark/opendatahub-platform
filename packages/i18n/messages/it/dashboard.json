@@ -548,6 +548,16 @@
       "toDashboard": "Vai alla mia dashboard",
       "curated": "Widget curati"
     },
+    "optIn": {
+      "title": "I widget dello store sono disattivati per il tuo account",
+      "what": "I widget del webcomponent store sono codice di terze parti. Ognuno gira in un frame isolato (sandbox), raggiunge solo gli host che questa console consente e non è verificato da Open Data Hub.",
+      "why": "Questa console li accetta, ma non li hai attivati, quindi nulla del link è stato caricato o salvato.",
+      "how": "Per aggiungere questo widget, attiva i widget dello store nella Zona pericolosa del tuo profilo. Il link viene conservato: dopo la conferma torni qui e l’aggiunta prosegue.",
+      "toDangerZone": "Vai alla Zona pericolosa",
+      "widgetTitle": "I widget dello store sono disattivati per il tuo account",
+      "widgetBody": "Questo widget viene dal webcomponent store e non viene caricato finché non attivi i widget dello store nella Zona pericolosa del tuo profilo. Mantiene posizione e opzioni.",
+      "unreadable": "Non è stato possibile leggere la tua impostazione dei widget dello store, quindi nessun widget dello store viene caricato."
+    },
     "open": {
       "title": "Aprire un link da questo widget?",
       "body": "Il widget chiede di aprire una pagina su {host} in una nuova scheda. Aprila solo se te lo aspettavi.",

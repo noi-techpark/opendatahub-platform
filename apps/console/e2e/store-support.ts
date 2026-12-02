@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import type { Page } from '@playwright/test'
+import { expect, type Browser, type Page } from '@playwright/test'
 import { encodePayload } from '@opendatahub/pin'
 import { consoleUrl } from './dashboard-support.ts'
+import { captureBearer, iamUrl, signInAs } from './support.ts'
 
 /** The local webcomponent store the console's compose service names (OPENDATAHUB_STORE_*). */
 export const storeOrigin =
@@ -120,3 +121,34 @@ export const addLink = (options: Record<string, string> = { language: 'de' }) =>
     version: widgetVersion,
     options: encodePayload(options),
   })}`
+
+const settingsUrl = `${iamUrl}/v1/me/data/console.settings`
+
+/**
+ * Sets the persona's opt-in to store widgets as the Danger zone stores it, or forgets it (`null`), so
+ * the next sign-in reads it anew.
+ */
+export async function setStoreOptIn(
+  browser: Browser,
+  persona: string,
+  storeWidgets: boolean | null,
+) {
+  const context = await browser.newContext()
+  try {
+    const page = await context.newPage()
+    const bearer = captureBearer(page)
+    await signInAs(page, persona)
+    const headers = { Authorization: await bearer }
+    if (storeWidgets === null) {
+      await page.request.delete(settingsUrl, { headers })
+      return
+    }
+    const response = await page.request.put(settingsUrl, {
+      headers,
+      data: { schema: 1, updatedAt: new Date().toISOString(), storeWidgets },
+    })
+    expect(response.ok()).toBe(true)
+  } finally {
+    await context.close()
+  }
+}

@@ -9,8 +9,8 @@ The console dashboard runs only curated widgets: the console's own components an
 environment names by exact address and hash. The current security assessment and policy allow
 nothing else in the console. The owner chose to try widgets of the webcomponent store on the
 dashboard anyway, chosen in the store and sent back with "Add to console". This record states what
-that risks, what limits it, and that it stays off unless an operator turns it on. It knowingly
-departs from the current policy.
+that risks, what limits it, and that it stays off unless an operator turns it on and each person
+opts in. It knowingly departs from the current policy.
 
 ## Risks
 
@@ -27,13 +27,29 @@ departs from the current policy.
 
 ## Decision
 
-One deployment setting, `OPENDATAHUB_STORE_WIDGETS=off|on`, **off by default** and off in production.
-Off means the feature does not exist: no "Browse widgets", the `/add` link is refused with an
-explanation page, the host page answers 404, the store's origins are in no policy, and a store widget
-already saved keeps its place and options but is shown disabled and never loaded. Turning it off
-again is the kill switch; it never rewrites a saved dashboard.
+Two switches decide, the operator's first, then the person's.
 
-When on, these hold together:
+The deployment setting `OPENDATAHUB_STORE_WIDGETS=off|on` is **off by default** and off in production.
+Off means the feature does not exist: no "Browse widgets", the `/add` link is refused with an
+explanation page that names the operator's decision, the host page answers 404, the store's origins
+are in no policy, a store widget already saved keeps its place and options but is shown disabled and
+never loaded, and nobody's opt-in is read or offered. Turning it off again is the kill switch; it
+never rewrites a saved dashboard.
+
+While it is on, each person opts in or not. The profile page has a Danger zone, shown only while the
+switch is on, with "Run widgets from the webcomponent store": off by default, turned on only after a
+confirmation that repeats the risks below in short (third-party code, a sandboxed frame, what it can
+reach, nothing reviewed by Open Data Hub), turned off at once. The choice is IAM user data
+`console.settings` (`storeWidgets`, with `updatedAt`), written by the person's own session with the
+version it read, so it follows the person to every browser; anything but an explicit `true`, and a
+setting that cannot be read, runs nothing. Until the person opts in, the console behaves as if the
+switch were off for them, with one difference: the `/add` link is answered with a page that says
+what store widgets are, why they are off for this account and links to the Danger zone with the link
+kept, which opens again once they turn them on, and a saved store widget says where to turn them on.
+The console asks one gate (`useStoreGate`) for both everywhere it offers, reads or runs a store
+widget, so no consumer checks the switch alone. "Highlight risky" finds store widgets either way.
+
+When both are on, these hold together:
 
 1. **Allowlisted origins.** `OPENDATAHUB_STORE_WIDGET_ORIGINS` (required; the container does not
    start without it) names the store's delivery origins. A script outside them is refused before
@@ -95,4 +111,8 @@ When on, these hold together:
   `sha384-…` `integrity`; until it does, the console refuses the component. A component split into
   chunks it loads itself does not run.
 - Production keeps `off`. Turning it on in production needs the dedicated host name of point 5 and a
-  new record that replaces the current security policy.
+  new record that replaces the current security policy. Once on, only the people who opt in run
+  store widgets; everyone else sees the curated dashboard as before.
+- The opt-in is per person, not per browser: the console reads `console.settings` once per session
+  while the switch is on, and a person who turns it off stops every store widget on their dashboard
+  without the dashboard being rewritten.

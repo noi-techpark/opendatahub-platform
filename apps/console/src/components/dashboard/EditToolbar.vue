@@ -10,7 +10,7 @@ const props = defineProps<{
   dirty: boolean
   saving: boolean
   breakpoint: Breakpoint
-  /** The webcomponent store's site, while store widgets are on. */
+  /** The webcomponent store's site, while store widgets run for this person (`useStoreGate`). */
   browseUrl?: string
   /** How many widgets of the webcomponent store the dashboard holds. */
   risky: number

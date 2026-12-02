@@ -3,8 +3,8 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import type { AddFlow } from '../../composables/use-add-flow.ts'
 import type { Dashboard } from '../../composables/use-dashboard.ts'
 import { useStoreRequest } from '../../composables/use-store-request.ts'
-import { useAppContext } from '../../context.ts'
 import { panelClass } from '../../ui/classes.ts'
+import ErrorNotice from '../ErrorNotice.vue'
 import SignInPrompt from './SignInPrompt.vue'
 import StoreConfirm from './StoreConfirm.vue'
 import StoreRefused from './StoreRefused.vue'
@@ -21,8 +21,8 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useMessages()
-const settings = useAppContext().config.storeWidgets
 const request = useStoreRequest(props.flow, props.dash, () => props.signedIn)
+const settings = request.settings
 const state = request.state
 
 function continueStore() {
@@ -33,7 +33,22 @@ function continueStore() {
 
 <!-- An "Add to console" link of the webcomponent store, answered in front of the dashboard (docs/adr/0001). -->
 <template>
-  <StoreRefused v-if="state.name === 'refused'" @dashboard="request.leave()" />
+  <StoreRefused
+    v-if="state.name === 'refused'"
+    reason="deployment"
+    @dashboard="request.leave()"
+  />
+  <StoreRefused
+    v-else-if="state.name === 'opted-out'"
+    reason="account"
+    :link="state.link"
+    @dashboard="request.leave()"
+  />
+  <ErrorNotice
+    v-else-if="state.name === 'unreadable'"
+    :message="t('dashboard.store.optIn.unreadable')"
+    @retry="request.retry"
+  />
   <SignInPrompt
     v-else-if="state.name === 'signed-out'"
     :title="t('dashboard.store.signedOut.title')"

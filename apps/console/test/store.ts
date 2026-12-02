@@ -1,4 +1,7 @@
+import type { StoredData } from '@opendatahub/api'
 import type { StoreWidgets } from '@opendatahub/config'
+import { vi } from 'vitest'
+import { SETTINGS_NAMESPACE } from '../src/settings/console-settings.ts'
 
 /** The test store of the "Add to console" contract: its API, its CDN and one component. */
 export const storeApi =
@@ -54,4 +57,26 @@ export function descriptor(overrides: Record<string, unknown> = {}) {
     ],
     ...overrides,
   }
+}
+
+/** IAM's answer for the person's console settings, with store widgets turned on or off. */
+export const storedSettings = (storeWidgets: boolean) => ({
+  data: { schema: 1, updatedAt: '2026-12-01T10:00:00Z', storeWidgets },
+  version: '"7"',
+})
+
+/**
+ * A `getData` that answers the console settings with the person's opt-in and every other namespace
+ * with `other`.
+ */
+export function withOptIn(
+  optedIn: boolean,
+  other: (namespace: string) => Promise<StoredData | undefined> = async () =>
+    undefined,
+) {
+  return vi.fn(async (namespace: string) =>
+    namespace === SETTINGS_NAMESPACE
+      ? storedSettings(optedIn)
+      : other(namespace),
+  )
 }

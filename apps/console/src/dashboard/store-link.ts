@@ -84,3 +84,14 @@ export function parseStoreLink(
   if (!options) return { ok: false, failure: 'options' }
   return { ok: true, request: { id: id.toLowerCase(), version, options } }
 }
+
+/**
+ * A store link kept while the person turns store widgets on, to be opened again afterwards: only a
+ * path of this console's `/add`, never another page or origin.
+ */
+export function resumableStoreLink(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value.startsWith(`${STORE_LINK_PATH}?`)) {
+    return undefined
+  }
+  return value
+}

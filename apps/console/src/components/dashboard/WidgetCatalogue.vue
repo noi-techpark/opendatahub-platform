@@ -23,7 +23,7 @@ import { linkClass } from '../../ui/classes.ts'
 defineProps<{
   /** The dashboard is at the widget limit. */
   full: boolean
-  /** The webcomponent store's site, while store widgets are on. */
+  /** The webcomponent store's site, while store widgets run for this person (`useStoreGate`). */
   browseUrl?: string
 }>()
 

@@ -1,8 +1,8 @@
-import { computed } from 'vue'
 import { useAppContext } from '../context.ts'
 import type { AppContext } from '../context.ts'
 import { lookupStoreWidget } from '../dashboard/store-api.ts'
 import type { StoreLookup } from '../dashboard/store-api.ts'
+import { useStoreGate } from './use-store-gate.ts'
 
 /** How long a descriptor the store answered is reused before it is read again. */
 export const STORE_LOOKUP_TTL_MS = 5 * 60_000
@@ -26,18 +26,18 @@ function cacheOf(context: AppContext): Map<string, Entry> {
 
 /**
  * The store's descriptors of the versions on the dashboard: every frame and the add flow of one
- * version share an answer for `STORE_LOOKUP_TTL_MS`. A failed read is tried again next time.
+ * version share an answer for `STORE_LOOKUP_TTL_MS`. A failed read is tried again next time. Nothing
+ * is read while the store gate keeps store widgets from this person.
  */
 export function useStoreLookup(now: () => number = Date.now) {
   const context = useAppContext()
   const { config } = context
-  const settings = config.storeWidgets
+  const gate = useStoreGate()
+  const settings = gate.deployment
   const cache = cacheOf(context)
 
-  const enabled = computed(() => settings !== undefined)
-
   function lookup(id: string, version: string): Promise<StoreLookup> {
-    if (!settings) {
+    if (!settings || !gate.allowed.value) {
       return Promise.resolve({ ok: false, failure: 'unreachable' })
     }
     const key = `${id}@${version}`
@@ -59,5 +59,5 @@ export function useStoreLookup(now: () => number = Date.now) {
     return answer
   }
 
-  return { enabled, settings, lookup }
+  return { gate, settings, lookup }
 }

@@ -1,11 +1,12 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { appPlugins, config } from '../../../test/support.ts'
+import { appPlugins, config, fakeIam } from '../../../test/support.ts'
 import {
   carsharingHash,
   carsharingId,
   descriptor,
   storeWidgets,
+  withOptIn,
 } from '../../../test/store.ts'
 import StoreWidgetHost from './StoreWidgetHost.vue'
 
@@ -24,8 +25,9 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
+/** `on`: the switch is on and the person opted in; `opted-out`: only the switch is on. */
 async function host(
-  on: boolean,
+  gate: 'on' | 'opted-out' | 'off',
   widget: { options: Record<string, unknown>; store: typeof store } = {
     options: { language: 'de' },
     store,
@@ -36,7 +38,8 @@ async function host(
     global: {
       plugins: appPlugins({
         signedIn: true,
-        config: on ? { ...config, storeWidgets } : config,
+        config: gate === 'off' ? config : { ...config, storeWidgets },
+        iam: fakeIam({ getData: withOptIn(gate === 'on') }),
       }),
     },
     attachTo: document.body,
@@ -47,14 +50,14 @@ async function host(
 
 describe('StoreWidgetHost', () => {
   it('is labelled Risky in words, with the reason as its tooltip', async () => {
-    const wrapper = await host(true)
+    const wrapper = await host('on')
     const tag = wrapper.get('[data-risky]')
     expect(tag.text()).toBe('Risky')
     expect(tag.attributes('title')).toContain('sandboxed frame')
   })
 
   it('runs the widget in a sandboxed frame of the host page, without the same origin', async () => {
-    const wrapper = await host(true)
+    const wrapper = await host('on')
     const frame = wrapper.get('iframe')
     expect(frame.attributes('sandbox')).toBe('allow-scripts')
     expect(frame.attributes('src')).toBe(
@@ -66,7 +69,7 @@ describe('StoreWidgetHost', () => {
   })
 
   it('shows a disabled widget and loads nothing while store widgets are off', async () => {
-    const wrapper = await host(false)
+    const wrapper = await host('off')
     expect(wrapper.find('[data-testid="store-widget-off"]').text()).toContain(
       'Store widgets are switched off',
     )
@@ -74,8 +77,17 @@ describe('StoreWidgetHost', () => {
     expect(fetcher).not.toHaveBeenCalled()
   })
 
+  it('shows a disabled widget, loads nothing and points to the Danger zone while the person has not opted in', async () => {
+    const wrapper = await host('opted-out')
+    const off = wrapper.get('[data-testid="store-widget-off"]')
+    expect(off.text()).toContain('Store widgets are off for your account')
+    expect(off.get('a').attributes('href')).toBe('/profile#danger-zone')
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
   it('does not run a version whose file changed since it was confirmed', async () => {
-    const wrapper = await host(true, {
+    const wrapper = await host('on', {
       options: {},
       store: { ...store, integrity: [`sha384-${'Y'.repeat(64)}`] },
     })
@@ -85,7 +97,7 @@ describe('StoreWidgetHost', () => {
 
   it('says why the store could not be read, and tries again', async () => {
     fetcher.mockResolvedValueOnce(Response.json({}, { status: 503 }))
-    const wrapper = await host(true, {
+    const wrapper = await host('on', {
       options: {},
       store: { ...store, version: 'other1' },
     })

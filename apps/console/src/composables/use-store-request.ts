@@ -14,10 +14,16 @@ export type StoreRefusal = 'full' | 'unavailable'
 
 export type StoreRequestState =
   | { name: 'none' }
-  /** Store widgets are off: the link is refused before anything is read. */
+  /** The deployment's switch is off: the link is refused before anything is read. */
   | { name: 'refused' }
   /** Nothing is read from the store before the person is signed in; the link is kept. */
   | { name: 'signed-out' }
+  /** The person's opt-in is still being read. */
+  | { name: 'checking' }
+  /** The person's opt-in could not be read; nothing is read from the store. */
+  | { name: 'unreadable' }
+  /** The person has not turned store widgets on; `link` is opened again once they do. */
+  | { name: 'opted-out'; link: string }
   | { name: 'invalid'; failure: StoreLinkFailure }
   | { name: 'loading'; request: StoreRequest }
   | { name: 'failed'; request: StoreRequest; failure: StoreFailure }
@@ -30,8 +36,8 @@ export type StoreRequestState =
 
 /**
  * An "Add to console" link of the webcomponent store (`/add`): with the switch off it is refused;
- * with it on and the person signed in, the version it names is looked up in the store, and the
- * person confirms before anything reaches the dashboard. A later link replaces an earlier one. The
+ * with it on, the person signed in and opted in, the version it names is looked up in the store, and
+ * the person confirms before anything reaches the dashboard. A later link replaces an earlier one. The
  * link's options are the only thing taken from it.
  */
 export function useStoreRequest(
@@ -50,12 +56,21 @@ export function useStoreRequest(
 
   async function read() {
     const ticket = ++reads
-    if (!store.enabled.value) {
+    const gate = store.gate.state.value
+    if (gate === 'off') {
       state.value = { name: 'refused' }
       return
     }
     if (!signedIn()) {
       state.value = { name: 'signed-out' }
+      return
+    }
+    if (gate === 'checking' || gate === 'unreadable') {
+      state.value = { name: gate }
+      return
+    }
+    if (gate === 'opted-out') {
+      state.value = { name: 'opted-out', link: route.fullPath }
       return
     }
     const parsed = parseStoreLink(route.query)
@@ -106,6 +121,7 @@ export function useStoreRequest(
     [
       () => (route.path === STORE_LINK_PATH ? route.fullPath : undefined),
       signedIn,
+      store.gate.state,
     ],
     ([link]) => {
       if (link) void read()
@@ -113,5 +129,13 @@ export function useStoreRequest(
     { immediate: true },
   )
 
-  return { state, active, accept, leave }
+  return {
+    state,
+    active,
+    accept,
+    leave,
+    retry: store.gate.retry,
+    /** The deployment's settings the confirmation names, while its switch is on. */
+    settings: store.settings,
+  }
 }

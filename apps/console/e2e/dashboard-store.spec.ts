@@ -9,6 +9,7 @@ import {
   integrity,
   script,
   scriptUrl,
+  setStoreOptIn,
   storeWidgetsOff,
   stubStore,
   widgetId,
@@ -25,7 +26,8 @@ import {
 } from './support.ts'
 
 // Widgets of the webcomponent store (docs/adr/0001). The local console runs them on; the specs of
-// the switch turned off serve it a configuration that says off.
+// the switch turned off serve it a configuration that says off. Each group sets the persona's
+// opt-in (IAM user data `console.settings`) before it signs in.
 const persona = 'user'
 
 const storeWidget = placed(
@@ -57,6 +59,7 @@ test.describe('store widgets', () => {
   test.afterAll(async ({ browser }) => {
     test.setTimeout(120_000)
     await resetDashboard(browser, persona)
+    await setStoreOptIn(browser, persona, null)
   })
 
   async function signIn(page: Page, path = '/') {
@@ -65,7 +68,78 @@ test.describe('store widgets', () => {
     return bearer
   }
 
+  test.describe('switched on, not opted in', () => {
+    test.beforeAll(async ({ browser }) => {
+      test.setTimeout(120_000)
+      await setStoreOptIn(browser, persona, null)
+    })
+
+    test('refuses the link for this account, keeps it through the Danger zone and continues once opted in', async ({
+      page,
+    }) => {
+      await stubStore(page)
+      await signIn(page, addLink())
+      const refused = page.getByTestId('store-refused')
+      await expect(
+        refused.getByRole('heading', {
+          name: 'Store widgets are off for your account',
+        }),
+      ).toBeVisible()
+      await shot(page, 'store-opted-out-1280')
+      await refused.getByRole('link', { name: 'Go to the Danger zone' }).click()
+      await expect(page).toHaveURL(/\/profile\?return=.*#danger-zone$/)
+      const zone = page.getByTestId('danger-zone')
+      await expect(zone).toContainText('Turn this on to go back')
+      await zone
+        .getByRole('switch', {
+          name: 'Run widgets from the webcomponent store',
+        })
+        .click()
+      await page
+        .getByRole('dialog', {
+          name: 'Run widgets from the webcomponent store?',
+        })
+        .getByRole('button', { name: 'Turn on store widgets' })
+        .click()
+      await expect(page).toHaveURL(/\/add\?/)
+      await expect(
+        page.getByRole('dialog', {
+          name: 'Add a widget from the webcomponent store?',
+        }),
+      ).toContainText(integrity)
+    })
+
+    test('turns store widgets off at once and shows a saved one disabled', async ({
+      page,
+    }) => {
+      const bearer = await signIn(page, '/profile')
+      const toggle = page.getByTestId('danger-zone').getByRole('switch', {
+        name: 'Run widgets from the webcomponent store',
+      })
+      await expect(toggle).toHaveAttribute('aria-checked', 'true')
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-checked', 'false')
+      await shot(page, 'store-danger-zone-off-1280')
+      await putDashboard(page, await bearer, [withRef])
+      await page.goto('/')
+      await expect(page.getByTestId('store-widget-off')).toContainText(
+        'Store widgets are off for your account',
+      )
+      await expect(page.locator('iframe')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Customise dashboard' }).click()
+      await expect(
+        page.getByRole('link', { name: /Browse widgets/ }),
+      ).toHaveCount(0)
+    })
+  })
+
   test.describe('switched on', () => {
+    test.beforeAll(async ({ browser }) => {
+      test.setTimeout(120_000)
+      await resetDashboard(browser, persona)
+      await setStoreOptIn(browser, persona, true)
+    })
+
     test('offers Browse widgets in a new tab, never store components in the rail', async ({
       page,
     }) => {
@@ -243,6 +317,15 @@ test.describe('store widgets', () => {
         page.getByRole('link', { name: /Browse widgets/ }),
       ).toHaveCount(0)
       await shot(page, 'store-off-1280')
+    })
+
+    test('shows no Danger zone on the profile', async ({ page }) => {
+      await storeWidgetsOff(page)
+      await signIn(page, '/profile')
+      await expect(
+        page.getByRole('heading', { name: 'Your details' }),
+      ).toBeVisible()
+      await expect(page.getByTestId('danger-zone')).toHaveCount(0)
     })
   })
 })

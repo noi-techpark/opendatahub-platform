@@ -183,8 +183,9 @@ policy beyond that: `OPENDATAHUB_MAP_URLS` for map tiles, glyphs or sprites on o
 `https://*.opendatahub.com`) and `OPENDATAHUB_IMG_URLS` for hosts it loads images from (the backoffice's
 tool icons). All three are validated alike: an origin, or `*.` in front of a domain of its own.
 
-The console's store widgets (`docs/adr/0001-console-store-widgets.md`) are one switch,
-`OPENDATAHUB_STORE_WIDGETS=off|on`, off by default and off in production. When on, the container does
+The console's store widgets (`docs/adr/0001-console-store-widgets.md`) are one deployment switch,
+`OPENDATAHUB_STORE_WIDGETS=off|on`, off by default and off in production, and behind it each person's
+opt-in in the Danger zone of the profile page (see the console's _Store widgets_ below). When on, the container does
 not start without `OPENDATAHUB_STORE_WIDGET_ORIGINS` (comma-separated origins their scripts may come
 from), `OPENDATAHUB_STORE_API_URL` (the store API that describes a version), `OPENDATAHUB_STORE_WIDGET_HOST`
 (the host page, `<origin>/widget-host`, served by the console image; see below) and
@@ -213,7 +214,12 @@ Before store widgets are turned on in production, the host page needs its host n
 proxy that forwards it to the console's ingress, and the name in `ingress.extraHosts` of the console's
 production values; the container refuses the console's own origin there. On one origin
 with the console a widget that navigates its frame lands on a page of that origin, which the console
-then stops talking to but which still runs under the console's host name.
+then stops talking to but which still runs under the console's host name. Production also needs the
+store's descriptor endpoint, `GET /webcomponent/{uuid}/descriptor/{tag}` with a `sha384-…` integrity
+per script (today only on the store's `feat/add-to-console` branch), deployed there, and the companion
+values `OPENDATAHUB_STORE_WIDGET_ORIGINS`, `OPENDATAHUB_STORE_API_URL`, `OPENDATAHUB_STORE_URL` and
+`OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` in the production values. Once the switch is on, only the
+people who opt in in their Danger zone run store widgets.
 
 `OPENDATAHUB_INDEXABLE=true` in the values of
 production lets discovery, the only app that is indexed, say so in its `robots.txt`.
@@ -396,7 +402,16 @@ tools. Its decisions are listed below.
   rail is open the grid keeps the breakpoint it had, so opening it never flips the layout. Save in the
   toolbar keeps a pending widget and saves.
 - _Store widgets._ Components of the webcomponent store are risky and off by default
-  (`docs/adr/0001-console-store-widgets.md`). With `OPENDATAHUB_STORE_WIDGETS=on` the toolbar and the
+  (`docs/adr/0001-console-store-widgets.md`). Two switches decide, in one gate (`use-store-gate.ts`):
+  the deployment's `OPENDATAHUB_STORE_WIDGETS` first, then the person's opt-in. While the switch is on
+  the profile page shows a Danger zone with "Run widgets from the webcomponent store", off by default;
+  turning it on asks for confirmation, turning it off is immediate, and the choice is IAM user data
+  `console.settings` (`{ schema: 1, updatedAt, storeWidgets }`, written with If-Match like the
+  dashboard), so it follows the person. Until they opt in there is no Browse widgets, the `/add` link
+  shows why store widgets are off for this account with a link to the Danger zone that keeps it
+  (`/profile?return=<link>#danger-zone`; once they confirm, the console opens the link again), and a
+  saved store widget is shown disabled, not read from the store, with the same hint. With the switch
+  and the opt-in on, the toolbar and the
   rail offer Browse widgets (the store, in a new tab), and the store's Add to console link,
   `/add?v=1&source=store&id=<uuid>&version=<tag>&options=<base64url JSON of strings>`, opens a
   confirmation (`StoreConfirm.vue`) with the script, its hash and the risks before the add flow
@@ -408,8 +423,9 @@ tools. Its decisions are listed below.
   version whose files changed is not run. Each runs in an iframe with `sandbox="allow-scripts"` of the
   host page `/widget-host/` (`src/widget-host/`, its own policy, see below), which takes the element's
   attributes and reports its size and links by `postMessage`. Store widgets carry a Risky label, and
-  customisation mode has Highlight risky. With the switch off there is no Browse widgets, `/add` shows
-  why it is refused, and a saved store widget keeps its place but is shown disabled and not loaded.
+  customisation mode has Highlight risky, whatever the opt-in. With the switch off there is no Danger
+  zone and no Browse widgets, `/add` shows that the console refuses them (the operator's decision),
+  and a saved store widget keeps its place but is shown disabled and not loaded.
 - _Delivery._ The image serves the files under `/widgets/` with a one-year `immutable` cache, on the
   console's own origin, so `script-src 'self'` holds. The loader adds
   `<script type="module" src integrity crossorigin="anonymous" referrerpolicy="no-referrer">` once per

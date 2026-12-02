@@ -4,17 +4,21 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { useMe } from '@opendatahub/identity/vue'
 import { computed } from 'vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
+import DangerZoneSection from '../components/profile/DangerZoneSection.vue'
 import EmailSection from '../components/profile/EmailSection.vue'
 import NameSection from '../components/profile/NameSection.vue'
 import PasswordSection from '../components/profile/PasswordSection.vue'
 import { useAccountCapabilities } from '../composables/use-account-capabilities.ts'
 import { useLanguage } from '../composables/use-language.ts'
+import { useStoreGate } from '../composables/use-store-gate.ts'
 import { fieldLabelClass, panelClass } from '../ui/classes.ts'
 
 const { t } = useMessages()
 const me = useMe()
 const language = useLanguage()
 const account = useAccountCapabilities()
+// The person's choice exists only while the operator's switch lets store widgets run at all.
+const { deployment: storeWidgets } = useStoreGate()
 
 const person = computed(() => me.data.value)
 </script>
@@ -108,5 +112,7 @@ const person = computed(() => me.data.value)
         {{ t('console.profile.managedElsewhere') }}
       </p>
     </template>
+
+    <DangerZoneSection v-if="storeWidgets" />
   </div>
 </template>

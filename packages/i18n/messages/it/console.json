@@ -169,6 +169,22 @@
       "savedOthersEnded": "La password è stata cambiata. Gli altri accessi sono stati chiusi. I tuoi token API continuano a funzionare; revocali in Credenziali e token se necessario.",
       "savedOthersKept": "La password è stata cambiata, ma non siamo riusciti a chiudere gli altri accessi. Esci dai dispositivi di cui non ti fidi. I tuoi token API continuano a funzionare; revocali in Credenziali e token se necessario."
     },
+    "danger": {
+      "title": "Zona pericolosa",
+      "storeWidgets": "Esegui i widget del webcomponent store",
+      "storeWidgetsBody": "Consente alla tua dashboard di aggiungere ed eseguire widget del webcomponent store. Sono codice di terze parti che gira in un frame isolato (sandbox), raggiunge solo gli host che questa console consente e non è verificato da Open Data Hub. Disattivato finché non lo attivi; l’impostazione segue il tuo account.",
+      "loadFailed": "Non è stato possibile leggere la tua impostazione dei widget dello store.",
+      "confirmTitle": "Eseguire i widget del webcomponent store?",
+      "pointCode": "I widget dello store sono codice di terze parti: lo controllano i loro editori, non Open Data Hub.",
+      "pointFrame": "Ognuno gira in un frame isolato, senza la tua sessione, i tuoi token o gli altri widget.",
+      "pointReach": "Un widget può inviare ciò che mostra allo store e agli host di dati che questa console consente.",
+      "pointReview": "Nulla nello store è verificato da Open Data Hub. Confermi comunque ogni versione prima che venga aggiunta.",
+      "confirm": "Attiva i widget dello store",
+      "resume": "Attiva questa opzione per tornare al widget che il webcomponent store ha chiesto di aggiungere.",
+      "savedOn": "I widget dello store sono attivi per il tuo account.",
+      "savedOff": "I widget dello store sono disattivati per il tuo account. Quelli nella tua dashboard mantengono il loro posto e non vengono più caricati.",
+      "saveFailed": "Non è stato possibile salvare l’impostazione. Riprova."
+    },
     "managedElsewhere": "Questo account accede tramite un altro servizio, quindi password e indirizzo email non si gestiscono qui.",
     "capabilitiesFailed": "Non è stato possibile verificare cosa puoi modificare.",
     "errors": {

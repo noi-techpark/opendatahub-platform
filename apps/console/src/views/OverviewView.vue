@@ -30,6 +30,7 @@ import { useWidgetUrlCleanup } from '../composables/use-widget-url-cleanup.ts'
 import { usePinPreset } from '../composables/use-pin-preset.ts'
 import { useOverview } from '../composables/use-overview.ts'
 import { useStarterOptions } from '../composables/use-starter-options.ts'
+import { useStoreGate } from '../composables/use-store-gate.ts'
 import { useWidgetEnvironment } from '../composables/use-widget-environment.ts'
 import { useAppContext } from '../context.ts'
 import { defaultWidgets } from '../dashboard/defaults.ts'
@@ -38,7 +39,7 @@ import { hasAccess, isRisky, manifestById } from '../dashboard/manifests.ts'
 import type { Breakpoint, Cell } from '../dashboard/types.ts'
 
 const { t } = useMessages()
-const { iam, config } = useAppContext()
+const { iam } = useAppContext()
 const text = useManifestText()
 const route = useRoute()
 const overview = useOverview()
@@ -60,7 +61,7 @@ useWidgetUrlCleanup(() => dash.widgets.map((widget) => widget.id), mapWidgetUrl)
 const pin = usePinPreset(dash)
 const starterOptions = useStarterOptions()
 const flow = useAddFlow(dash, starterOptions)
-const browseUrl = config.storeWidgets?.storeUrl
+const { browseUrl } = useStoreGate()
 const { notice, say } = useNotice()
 const guard = useLeaveGuard(dash)
 useUndoShortcut(dash)

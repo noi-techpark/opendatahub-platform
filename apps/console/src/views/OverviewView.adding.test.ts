@@ -8,6 +8,7 @@ import {
   carsharingId,
   descriptor,
   storeWidgets,
+  withOptIn,
 } from '../../test/store.ts'
 import { serialize } from '../dashboard/document.ts'
 import type { PlacedWidget } from '../dashboard/types.ts'
@@ -74,10 +75,16 @@ afterEach(() => {
 })
 
 async function view(
-  options: Partial<PluginOptions> & { widgets?: PlacedWidget[] },
+  options: Partial<PluginOptions> & {
+    widgets?: PlacedWidget[]
+    /** Whether the person turned store widgets on; read only while the switch is on. */
+    optedIn?: boolean
+  },
 ) {
   const iam = fakeIam({
-    getData: vi.fn(async () => stored(options.widgets ?? two)),
+    getData: withOptIn(options.optedIn ?? true, async () =>
+      stored(options.widgets ?? two),
+    ),
   })
   const wrapper = await mountPage(OverviewView, {
     signedIn: true,
@@ -347,6 +354,79 @@ describe('store widgets switched on', () => {
   })
 })
 
+describe('store widgets switched on, but not for this person', () => {
+  const on = { ...config, storeWidgets }
+  const link = `/add?${new URLSearchParams({
+    v: '1',
+    source: 'store',
+    id: carsharingId,
+    version: 'c577cd12',
+  })}`
+  const withStore = [
+    ...two,
+    placed('s', 'store', cell(0, 4, 6, 4), { store: storeRef }),
+  ]
+
+  it('offers no Browse widgets', async () => {
+    await view({ config: on, optedIn: false })
+    await click('Customise dashboard')
+    await click('Add widget')
+    expect(document.body.textContent).not.toContain('Browse widgets')
+    expect(
+      [...document.querySelectorAll('a')].some(
+        (a) => a.getAttribute('href') === storeWidgets.storeUrl,
+      ),
+    ).toBe(false)
+  })
+
+  it('refuses the link, says why and how to opt in, keeps the link and reads nothing from the store', async () => {
+    const { wrapper, iam } = await view({
+      config: on,
+      optedIn: false,
+      location: link,
+    })
+    const refused = document.querySelector('[data-testid="store-refused"]')!
+    expect(refused.getAttribute('data-reason')).toBe('account')
+    expect(refused.textContent).toContain(
+      'Store widgets are off for your account',
+    )
+    expect(refused.textContent).toContain('not reviewed by Open Data Hub')
+    const toDangerZone = [...refused.querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Go to the Danger zone',
+    )!
+    expect(toDangerZone.getAttribute('href')).toBe(
+      `/profile?${new URLSearchParams({ return: link })}#danger-zone`,
+    )
+    expect(wrapper.vm.$route.fullPath).toBe(link)
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.stringContaining('/descriptor/'),
+      expect.anything(),
+    )
+    expect(iam.putData).not.toHaveBeenCalled()
+  })
+
+  it('keeps a saved store widget in place, disabled, unread, and still finds it with Highlight risky', async () => {
+    await view({ config: on, optedIn: false, widgets: withStore })
+    const off = document.querySelector('[data-testid="store-widget-off"]')!
+    expect(off.getAttribute('data-reason')).toBe('opted-out')
+    expect(off.textContent).toContain('Danger zone')
+    expect(document.querySelector('iframe')).toBeNull()
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.stringContaining('/descriptor/'),
+      expect.anything(),
+    )
+    await click('Customise dashboard')
+    const toggle = [...document.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Highlight risky'),
+    )!
+    toggle.click()
+    await flushPromises()
+    expect(document.querySelector('[data-widget-id="s"]')!.className).toContain(
+      'ring-warning',
+    )
+  })
+})
+
 describe('an Add to console link while signed out', () => {
   it('asks to sign in, keeps the link and reads nothing from the store', async () => {
     const link = `/add?${new URLSearchParams({
@@ -378,9 +458,11 @@ describe('store widgets switched off', () => {
       location: `/add?v=1&source=store&id=${carsharingId}&version=c577cd12`,
     })
     const refused = document.querySelector('[data-testid="store-refused"]')!
+    expect(refused.getAttribute('data-reason')).toBe('deployment')
     expect(refused.textContent).toContain(
       'This console does not accept store widgets',
     )
+    expect(refused.textContent).not.toContain('Danger zone')
     expect(refused.textContent).toContain('OPENDATAHUB_STORE_WIDGETS=off')
     expect(fetcher).not.toHaveBeenCalledWith(
       expect.stringContaining('/descriptor/'),
@@ -397,15 +479,18 @@ describe('store widgets switched off', () => {
   })
 
   it('keeps a saved store widget in place, disabled, and does not load it', async () => {
-    await view({
+    const { iam } = await view({
       widgets: [
         ...two,
         placed('s', 'store', cell(0, 4, 6, 4), { store: storeRef }),
       ],
     })
     expect(
-      document.querySelector('[data-testid="store-widget-off"]'),
-    ).not.toBeNull()
+      document
+        .querySelector('[data-testid="store-widget-off"]')!
+        .getAttribute('data-reason'),
+    ).toBe('off')
     expect(document.querySelector('iframe')).toBeNull()
+    expect(iam.getData).not.toHaveBeenCalledWith('console.settings')
   })
 })

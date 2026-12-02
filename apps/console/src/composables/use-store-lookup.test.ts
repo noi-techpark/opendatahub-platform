@@ -1,8 +1,13 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
-import { appPlugins, config } from '../../test/support.ts'
-import { carsharingId, descriptor, storeWidgets } from '../../test/store.ts'
+import { appPlugins, config, fakeIam } from '../../test/support.ts'
+import {
+  carsharingId,
+  descriptor,
+  storeWidgets,
+  withOptIn,
+} from '../../test/store.ts'
 import { STORE_LOOKUP_TTL_MS, useStoreLookup } from './use-store-lookup.ts'
 
 let fetcher: ReturnType<typeof vi.fn>
@@ -12,8 +17,8 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-/** The lookup of one app, read at the time `clock` says. */
-function lookupOfApp(clock: { now: number }) {
+/** The lookup of one app, read at the time `clock` says, for a person who opted in or not. */
+function lookupOfApp(clock: { now: number }, optedIn = true) {
   let lookup!: ReturnType<typeof useStoreLookup>['lookup']
   mount(
     defineComponent({
@@ -27,11 +32,15 @@ function lookupOfApp(clock: { now: number }) {
         plugins: appPlugins({
           signedIn: true,
           config: { ...config, storeWidgets },
+          iam: fakeIam({ getData: withOptIn(optedIn) }),
         }),
       },
     },
   )
-  return (version = 'c577cd12') => lookup(carsharingId, version)
+  return async (version = 'c577cd12') => {
+    await flushPromises()
+    return lookup(carsharingId, version)
+  }
 }
 
 describe('useStoreLookup', () => {
@@ -61,5 +70,11 @@ describe('useStoreLookup', () => {
     expect(await lookup()).toEqual({ ok: false, failure: 'unreachable' })
     expect((await lookup()).ok).toBe(true)
     expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads nothing for a person who has not opted in', async () => {
+    const lookup = lookupOfApp({ now: 0 }, false)
+    expect(await lookup()).toEqual({ ok: false, failure: 'unreachable' })
+    expect(fetcher).not.toHaveBeenCalled()
   })
 })
