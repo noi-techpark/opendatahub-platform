@@ -63,7 +63,6 @@ const note = computed(() => {
         variant="primary"
         :href="href ?? undefined"
         :disabled="!href"
-        :target="external ? '_blank' : undefined"
         class="mt-1 max-w-full"
       >
         <span class="truncate">{{ label }}</span>

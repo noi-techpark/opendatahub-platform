@@ -12,8 +12,6 @@ const emit = defineEmits<{
 <template>
   <a
     :href="action.href"
-    target="_blank"
-    rel="noopener noreferrer"
     :title="action.description"
     :data-action="action.kind"
     :class="[

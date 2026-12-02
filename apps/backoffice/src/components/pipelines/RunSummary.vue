@@ -175,8 +175,6 @@ const area = 'backoffice.pipelines.runs.summary'
         <dd>
           <a
             :href="traceLink(run.traceId)"
-            target="_blank"
-            rel="noopener"
             class="inline-flex items-center gap-1 underline"
           >
             {{ t(`${area}.openTrace`) }}

@@ -273,7 +273,7 @@ describe('RecordDetail', () => {
     ).toBe(false)
   })
 
-  it('opens each action in a new tab without handing over the opener, and tells the page first', async () => {
+  it('opens each action in the same tab, and tells the page first', async () => {
     const view = mount(RecordDetail, {
       props: {
         record,
@@ -285,11 +285,8 @@ describe('RecordDetail', () => {
       },
     })
     const link = view.get('a')
-    expect(link.attributes()).toMatchObject({
-      href: 'https://databrowser.example/r/490',
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    })
+    expect(link.attributes('href')).toBe('https://databrowser.example/r/490')
+    expect(link.attributes('target')).toBeUndefined()
     link.element.addEventListener('click', (event) => event.preventDefault())
     await link.trigger('click')
     expect(view.emitted('navigate')?.[0]?.[0]).toEqual(action)

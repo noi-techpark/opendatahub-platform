@@ -43,8 +43,6 @@ const openLabel = computed(() =>
     </IconButton>
     <a
       :href="url"
-      target="_blank"
-      rel="noopener noreferrer"
       :aria-label="openLabel"
       :title="openLabel"
       :class="[

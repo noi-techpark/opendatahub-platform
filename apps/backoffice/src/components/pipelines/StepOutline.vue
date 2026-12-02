@@ -188,8 +188,6 @@ const groups = computed(() => {
             <a
               v-if="row.trace"
               :href="row.trace"
-              target="_blank"
-              rel="noopener"
               class="text-caption inline-flex items-center gap-1 underline"
               :aria-label="t(`${area}.traceAria`, { id: row.stepId })"
             >

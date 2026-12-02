@@ -3,6 +3,7 @@ import vue from 'eslint-plugin-vue'
 import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 import base from './base.js'
+import { noNewTabs } from './new-tabs.js'
 
 export default [
   ...base,
@@ -27,4 +28,5 @@ export default [
     files: ['**/*.test.ts'],
     rules: { 'vue/one-component-per-file': 'off' },
   },
+  ...noNewTabs,
 ]

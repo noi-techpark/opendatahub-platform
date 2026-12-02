@@ -174,8 +174,6 @@ const distributionsLine = (row: RailRow) =>
               <a
                 v-if="child.href"
                 :href="child.href"
-                target="_blank"
-                rel="noopener noreferrer"
                 :aria-label="fill(text.rail.openPageOf, { title: child.title })"
                 :class="[
                   'text-caption shrink-0 whitespace-nowrap py-1.5 underline underline-offset-2',

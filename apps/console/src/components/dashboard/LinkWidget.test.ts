@@ -52,11 +52,10 @@ describe('LinkWidget', () => {
     ).toBe('help@opendatahub.com')
   })
 
-  it('opens another site in a new tab that cannot reach back, with the arrow', () => {
+  it('opens another site in the same tab, with the arrow', () => {
     const wrapper = link({ url: 'https://docs.opendatahub.com/guide' })
     const anchor = wrapper.get('a')
-    expect(anchor.attributes('target')).toBe('_blank')
-    expect(anchor.attributes('rel')).toBe('noopener noreferrer')
+    expect(anchor.attributes('target')).toBeUndefined()
     expect(wrapper.find('svg').exists()).toBe(true)
   })
 

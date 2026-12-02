@@ -7,7 +7,8 @@
   "exports": {
     "./base": "./src/base.js",
     "./vue": "./src/vue.js",
-    "./boundaries": "./src/boundaries.js"
+    "./boundaries": "./src/boundaries.js",
+    "./new-tabs": "./src/new-tabs.js"
   },
   "dependencies": {
     "@eslint/js": "catalog:",

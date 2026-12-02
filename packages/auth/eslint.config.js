@@ -4,6 +4,7 @@ import {
   noVue,
   noVueFolder,
 } from '@opendatahub/eslint-config/boundaries'
+import { allowNewTabs } from '@opendatahub/eslint-config/new-tabs'
 
 export default [
   ...vue,
@@ -11,4 +12,6 @@ export default [
     { dir: 'src/core', patterns: [noVue, noVueFolder] },
     { dir: 'test', patterns: [noVue] },
   ]),
+  // The sign-in popup is a window of the session, not a link.
+  ...allowNewTabs(['src/core/session/popup.ts']),
 ]

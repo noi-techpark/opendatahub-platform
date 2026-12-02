@@ -183,8 +183,9 @@ test.describe('laying out the dashboard', () => {
       'href',
       'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
     )
-    await expect(button).toHaveAttribute('target', '_blank')
-    await expect(button).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(button, 'a link opens in the same tab').not.toHaveAttribute(
+      'target',
+    )
   })
 
   test('shows a link without a description as a title and a button, with no placeholder', async ({
@@ -213,7 +214,7 @@ test.describe('laying out the dashboard', () => {
     await expect(
       mail,
       'a mail address opens the mail program, not a new tab',
-    ).not.toHaveAttribute('target', '_blank')
+    ).not.toHaveAttribute('target')
     await expect(
       tile.locator('p:not([role="status"])'),
       'only where the link leads, no description and no placeholder',
