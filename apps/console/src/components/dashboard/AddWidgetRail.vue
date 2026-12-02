@@ -27,7 +27,10 @@ const emit = defineEmits<{
 const { t } = useMessages()
 const text = useManifestText()
 
-/** Folded into a tab, so the dashboard under the drawer can be seen and the draft placed. */
+/**
+ * Folded into a tab, so the dashboard under the drawer can be seen and the draft placed. A bottom
+ * sheet's tab stays centred on the lower edge, clear of the dashboard's top.
+ */
 const minimized = ref(false)
 
 const pending = computed(() => props.flow.pending)
@@ -74,6 +77,8 @@ function onEscape(event: KeyboardEvent) {
     :side="side"
     :modal="false"
     minimizable
+    :tab-position="side === 'right' ? 'start' : 'center'"
+    tab-tone="accent"
     :minimize-label="t('dashboard.rail.minimize')"
     :close-label="t('common.close')"
     @update:open="onOpen"
