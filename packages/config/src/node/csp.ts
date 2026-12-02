@@ -172,9 +172,11 @@ type WidgetHostConfig = Pick<AppConfig, 'appUrls' | 'storeWidgets'>
  * repeats the sandbox, so the page has an opaque origin even when opened on its own; it runs its
  * own script, `/widget-host/host.js`, and the store's, which the page narrows further to the
  * confirmed hashes before it loads any; only the console may frame it. The network is open to any
- * https host: what a widget calls cannot be known in advance, and the frame holds no credential to
- * protect. The store's origins stay named for a local store served over http. Widgets style
- * themselves at run time, which is why inline styles are allowed here and nowhere else.
+ * https host, for data, styles, fonts, images, media and websockets: what a widget calls cannot be
+ * known in advance, and the frame holds no credential to protect. Origins served over plain http,
+ * the store and the host page locally, stay named. Widgets style themselves at run time, which is
+ * why inline styles are allowed here and nowhere else. Scripts stay the confirmed files: no
+ * `'unsafe-eval'`, no inline handlers, and no frames inside the frame.
  */
 export function widgetHostPolicy(config: WidgetHostConfig): string | undefined {
   const store = config.storeWidgets
@@ -182,15 +184,15 @@ export function widgetHostPolicy(config: WidgetHostConfig): string | undefined {
   const host = originOf(store.hostUrl)
   const hostScript = fileSource(`${store.hostUrl}/host.js`)
   const origins = store.origins.map(originOf)
-  const network = [
-    'https:',
-    ...origins.filter((origin) => !origin.startsWith('https:')),
-  ]
+  const plainHttp = (origin: string) => !origin.startsWith('https:')
+  const httpStores = origins.filter(plainHttp)
+  const network = ['https:', ...httpStores]
+  const styles = [...new Set([host, ...origins])].filter(plainHttp)
   return [
     "default-src 'none'",
     `script-src ${[hostScript, ...origins].join(' ')}`,
-    `style-src ${[host, "'unsafe-inline'", ...origins].join(' ')}`,
-    `connect-src ${network.join(' ')}`,
+    `style-src ${["'unsafe-inline'", 'https:', ...styles].join(' ')}`,
+    `connect-src ${['https:', 'wss:', ...httpStores].join(' ')}`,
     `img-src data: blob: ${network.join(' ')}`,
     `font-src data: ${network.join(' ')}`,
     `media-src data: blob: ${network.join(' ')}`,

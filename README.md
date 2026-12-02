@@ -211,7 +211,7 @@ When `OPENDATAHUB_STORE_WIDGET_HOST` is on another origin than the console's, th
 second nginx server instead, for that host name only, which serves `/widget-host/` and answers 404 for
 everything else, and the console's own `/widget-host/` is a 404; the chart routes that name to the same
 service through `ingress.extraHosts`. The host page leaves the network open: store widgets fetch and
-load images, fonts and media from any https host (and from the store's origins, which locally are http),
+load stylesheets, images, fonts and media and open websockets on any https host (and on the store's origins, which locally are http),
 because what a widget calls cannot be known in advance and the frame holds no credential; its scripts
 stay limited to the confirmed hashes. Test runs it on (`deploy/chart/console/test.yaml`) with the host
 page on `console-widgets.opendatahub.testingmachine.eu`, production off. That name is a CNAME to

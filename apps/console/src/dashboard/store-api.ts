@@ -80,6 +80,18 @@ export function scriptOf(
   }
 }
 
+/**
+ * A `nomodule` script is the fallback for browsers without modules; every browser that runs the
+ * console skips it, so it is neither loaded nor pinned.
+ */
+function isFallback(entry: unknown): boolean {
+  return (
+    isObject(entry) &&
+    typeof entry.parameter === 'string' &&
+    /\bnomodule\b/i.test(entry.parameter)
+  )
+}
+
 function publisherOf(descriptor: Record<string, unknown>): string {
   const first = Array.isArray(descriptor.authors)
     ? descriptor.authors[0]
@@ -139,10 +151,12 @@ export function widgetOf(
   if (settings.trustedTags.has(tag)) return { ok: false, failure: 'trusted' }
   const scripts: StoreScript[] = []
   for (const entry of listed) {
+    if (isFallback(entry)) continue
     const script = scriptOf(entry, settings)
     if (typeof script === 'string') return { ok: false, failure: script }
     scripts.push(script)
   }
+  if (scripts.length === 0) return { ok: false, failure: 'malformed' }
   const size = descriptor.distSizeTotalKb
   return {
     ok: true,

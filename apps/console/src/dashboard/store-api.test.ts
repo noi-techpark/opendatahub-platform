@@ -95,6 +95,13 @@ describe('lookupStoreWidget', () => {
     ],
     ['a tag that is no element name', { tagName: 'script' }, 'malformed'],
     ['no script', { scripts: [] }, 'malformed'],
+    [
+      'a nomodule fallback alone',
+      {
+        scripts: [{ ...descriptor().scripts[0], parameter: 'nomodule=""' }],
+      },
+      'malformed',
+    ],
   ])('refuses %s', async (_name, overrides, failure) => {
     const result = await lookupStoreWidget(
       settings,
@@ -103,6 +110,29 @@ describe('lookupStoreWidget', () => {
       answering(descriptor(overrides)),
     )
     expect(result).toEqual({ ok: false, failure })
+  })
+
+  it('neither loads nor pins the nomodule fallback of a module build', async () => {
+    const module = descriptor().scripts[0]!
+    const fallback = {
+      ...module,
+      url: `${storeCdn}/dist/${carsharingId}/c577cd12/carsharing.js`,
+      integrity: `sha384-${'F'.repeat(64)}`,
+      parameter: 'nomodule',
+    }
+    const result = await lookupStoreWidget(
+      settings,
+      carsharingId,
+      'c577cd12',
+      answering(descriptor({ scripts: [module, fallback] })),
+    )
+    expect(result).toMatchObject({
+      ok: true,
+      widget: {
+        ref: { integrity: [carsharingHash] },
+        scripts: [{ url: module.url, module: true }],
+      },
+    })
   })
 
   it('refuses a version whose element takes the name of a trusted widget', async () => {

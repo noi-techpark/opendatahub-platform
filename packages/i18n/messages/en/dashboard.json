@@ -510,7 +510,7 @@
       "version": "The store answered with another version than the one asked for.",
       "trusted": "This widget uses the element name of a widget the console trusts, so it is not run.",
       "load": "The script could not be loaded, or it does not match its integrity hash.",
-      "undefined": "The script loaded but did not define its element.",
+      "undefined": "The script loaded, but it neither defined its element nor rendered anything in it.",
       "navigated": "The widget left its sandboxed page, so the console stopped talking to it. Try again to run it anew.",
       "blocked": "The administrator of this console has blocked this widget: it is not loaded and cannot be added."
     },

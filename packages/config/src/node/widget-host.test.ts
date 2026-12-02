@@ -133,8 +133,9 @@ describe('the widget host policy', () => {
     expect(directive(policy, 'form-action')).toBe("'none'")
   })
 
-  it('reaches any https host, and nothing but https', () => {
-    expect(directive(policy, 'connect-src')).toBe('https:')
+  it('reaches any https host, and nothing but https and its websockets', () => {
+    expect(directive(policy, 'connect-src')).toBe('https: wss:')
+    expect(directive(policy, 'style-src')).toBe("'unsafe-inline' https:")
     expect(directive(policy, 'img-src')).toBe('data: blob: https:')
     expect(directive(policy, 'font-src')).toBe('data: https:')
     expect(directive(policy, 'media-src')).toBe('data: blob: https:')
@@ -149,8 +150,30 @@ describe('the widget host policy', () => {
       },
     })!
     expect(directive(local, 'connect-src')).toBe(
-      'https: http://webcomponents.localhost:8800',
+      'https: wss: http://webcomponents.localhost:8800',
     )
+  })
+
+  it('names the host page for its stylesheet when it is served over http, as locally', () => {
+    const local = widgetHostPolicy({
+      ...config,
+      storeWidgets: {
+        ...storeWidgets,
+        hostUrl: 'http://console.localhost:8800/widget-host',
+      },
+    })!
+    expect(directive(local, 'style-src')).toBe(
+      "'unsafe-inline' https: http://console.localhost:8800",
+    )
+  })
+
+  it('refuses eval, frames inside the frame and inline handlers', () => {
+    expect(policy).not.toContain('unsafe-eval')
+    expect(policy).not.toContain('unsafe-hashes')
+    expect(directive(policy, 'script-src')).not.toContain('unsafe-inline')
+    expect(directive(policy, 'frame-src')).toBeUndefined()
+    expect(directive(policy, 'child-src')).toBeUndefined()
+    expect(directive(policy, 'default-src')).toBe("'none'")
   })
 
   it('has no wildcard', () => {
@@ -167,7 +190,7 @@ describe('the widget host policy', () => {
     expect(renderWidgetHostFromEnv(env)).toContain('return 404;')
     const rendered = renderWidgetHostServerFromEnv(onEnv)
     const host = /Content-Security-Policy "([^"]*)"/.exec(rendered)![1]!
-    expect(directive(host, 'connect-src')).toBe('https:')
+    expect(directive(host, 'connect-src')).toBe('https: wss:')
     expect(host).not.toContain('*')
     expect(directive(host, 'script-src')).toBe(
       'https://console-widgets.example/widget-host/host.js https://cdn.store.example',

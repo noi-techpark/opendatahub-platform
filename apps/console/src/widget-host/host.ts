@@ -16,6 +16,7 @@ export interface HostWindow {
   customElements: CustomElementRegistry
   addEventListener: Window['addEventListener']
   setTimeout: (handler: () => void, ms: number) => unknown
+  open: (url?: string | URL, target?: string, features?: string) => unknown
 }
 
 const DEFINE_TIMEOUT_MS = 10_000
@@ -46,19 +47,24 @@ function apply(element: Element, attributes: unknown, lang: unknown) {
 
 /**
  * The policy the page adds to itself before it loads the widget: scripts with the confirmed hashes
- * and its own file, nothing else, so a chunk or a script the widget adds later is refused.
+ * and its own file, nothing else, so a chunk or a script the widget adds later is refused. Without
+ * its own `worker-src`, this `script-src` would also govern workers and refuse the `blob:` workers
+ * of map libraries that the response's policy allows: of two policies the narrower wins.
  */
 export function scriptPolicy(hashes: string[], hostScript: string): string {
-  return `script-src ${[...hashes.map((hash) => `'${hash}'`), hostScript].join(' ')}`
+  const scripts = [...hashes.map((hash) => `'${hash}'`), hostScript]
+  return `script-src ${scripts.join(' ')}; worker-src blob:`
 }
 
 /**
- * The widget host: told by the console which element to run, it narrows its own policy to the
- * confirmed hashes, loads the store's scripts with them (the response's policy allows the store's
- * origins only), and puts the element in the page. Links are handed to the console, which asks the
- * person before it opens them in a new tab, since the sandbox lets the page open nothing itself.
- * Messages count only from the console's origin, named in `?parent=`, and after `mount` only with
- * its nonce; the page takes one element in its life.
+ * The widget host: told by the console which element to run, it puts the element in the page with
+ * its attributes, narrows its own policy to the confirmed hashes and loads the store's scripts with
+ * them (the response's policy allows the store's origins only). The element comes first because some
+ * store scripts look for their tag once, when they run, instead of defining a custom element. Links
+ * and `window.open` are handed to the console, which asks the person before it opens them in a new
+ * tab, since the sandbox lets the page open nothing itself. Messages count only from the console's
+ * origin, named in `?parent=`, and after `mount` only with its nonce; the page takes one element in
+ * its life.
  */
 export function startHost(win: HostWindow): void {
   const parent = new URLSearchParams(win.location.search).get('parent')
@@ -85,6 +91,14 @@ export function startHost(win: HostWindow): void {
         win.setTimeout(() => resolve(false), DEFINE_TIMEOUT_MS),
       ),
     ])
+  // A script that fills elements of its tag instead of defining one renders all the same.
+  const rendered = (element: Element) =>
+    element.hasChildNodes() || element.shadowRoot !== null
+
+  const openLink = (url: string) => {
+    if (!nonce) return
+    send({ source: 'opendatahub-widget-host', type: 'open', nonce, url })
+  }
 
   function restrictScripts(scripts: HostScript[]) {
     const meta = doc.createElement('meta')
@@ -103,20 +117,21 @@ export function startHost(win: HostWindow): void {
     if (typeof message.nonce !== 'string' || !noncePattern.test(message.nonce))
       return
     nonce = message.nonce
+    const element = doc.createElement(tag)
+    apply(element, message.attributes, message.lang)
+    doc.body.append(element)
+    mounted = element
     restrictScripts(scripts)
     try {
       await loadScripts(doc, scripts)
     } catch {
+      element.remove()
       fail('load')
       return
     }
-    if (!(await defined(tag))) {
+    if (!rendered(element) && !(await defined(tag)) && !rendered(element)) {
       fail('undefined')
-      return
     }
-    mounted = doc.createElement(tag)
-    apply(mounted, message.attributes, message.lang)
-    doc.body.append(mounted)
   }
 
   win.addEventListener('message', (event: MessageEvent) => {
@@ -141,16 +156,19 @@ export function startHost(win: HostWindow): void {
         )
       if (!anchor) return
       event.preventDefault()
-      if (!nonce) return
-      send({
-        source: 'opendatahub-widget-host',
-        type: 'open',
-        nonce,
-        url: anchor.href,
-      })
+      openLink(anchor.href)
     },
     true,
   )
+
+  // The sandbox refuses popups; a widget's window.open becomes a link the person is asked about.
+  win.open = (url) => {
+    const given = url === undefined ? '' : String(url)
+    if (given !== '' && URL.canParse(given, win.location.href)) {
+      openLink(new URL(given, win.location.href).href)
+    }
+    return null
+  }
 
   send({ source: 'opendatahub-widget-host', type: 'ready' })
 }

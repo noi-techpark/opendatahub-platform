@@ -510,7 +510,7 @@
       "version": "Der Store hat mit einer anderen Version geantwortet als der angefragten.",
       "trusted": "Dieses Widget verwendet den Elementnamen eines vertrauenswürdigen Widgets der Konsole und wird daher nicht ausgeführt.",
       "load": "Das Skript konnte nicht geladen werden oder passt nicht zu seinem Integritäts-Hash.",
-      "undefined": "Das Skript wurde geladen, hat sein Element aber nicht definiert.",
+      "undefined": "Das Skript wurde geladen, hat sein Element aber weder definiert noch etwas darin angezeigt.",
       "navigated": "Das Widget hat seine abgeschirmte Seite verlassen, daher spricht die Konsole nicht mehr mit ihm. Versuchen Sie es erneut, um es neu zu starten.",
       "blocked": "Die Administration dieser Konsole hat dieses Widget gesperrt: Es wird nicht geladen und kann nicht hinzugefügt werden."
     },

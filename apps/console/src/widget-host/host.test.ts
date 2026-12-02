@@ -23,6 +23,7 @@ function host(search = `?parent=${encodeURIComponent(parentOrigin)}`) {
       if (type === 'message') listeners.push(listener)
     }) as HostWindow['addEventListener'],
     setTimeout: (handler, ms) => setTimeout(handler, ms),
+    open: () => window,
   }
   startHost(win)
   const deliver = (
@@ -38,7 +39,7 @@ function host(search = `?parent=${encodeURIComponent(parentOrigin)}`) {
       ...(message as object),
       target,
     }))
-  return { deliver, sent, parent }
+  return { deliver, sent, parent, win }
 }
 
 const policies = () =>
@@ -125,18 +126,19 @@ describe('the widget host page', () => {
     await vi.waitFor(() =>
       expect(document.body.querySelector('host-test-p')).not.toBeNull(),
     )
-    const expected = `script-src '${hash}' '${second}' https://widgets.example/widget-host/host.js`
+    const expected = `script-src '${hash}' '${second}' https://widgets.example/widget-host/host.js; worker-src blob:`
     expect(policies()).toEqual([expected])
     expect(policyAtLoad).toEqual([[expected], [expected]])
   })
 
   it('leaves out of its policy every file the hashes do not name, so a chunk is refused', () => {
     const policy = scriptPolicy([hash], 'https://w.example/widget-host/host.js')
-    const sources = policy.replace('script-src ', '').split(' ')
-    expect(sources).toEqual([
+    const [scripts, workers] = policy.split('; ')
+    expect(scripts!.replace('script-src ', '').split(' ')).toEqual([
       `'${hash}'`,
       'https://w.example/widget-host/host.js',
     ])
+    expect(workers).toBe('worker-src blob:')
     expect(policy).not.toMatch(/unsafe|strict-dynamic|https:\/\/cdn/)
   })
 
@@ -218,5 +220,70 @@ describe('the widget host page', () => {
         url: 'https://example.org/details',
       }),
     )
+  })
+
+  it('puts the element in the page with its attributes before any script runs', async () => {
+    const present: boolean[] = []
+    vi.spyOn(document.head, 'append').mockImplementation((node) => {
+      const element = document.body.querySelector('host-test-f')
+      present.push(element?.getAttribute('title') === 'Cars')
+      ;(node as HTMLScriptElement).dispatchEvent(new Event('load'))
+    })
+    const { deliver } = host()
+    deliver(mount('host-test-f', { title: 'Cars' }))
+    await vi.waitFor(() => expect(present).toEqual([true]))
+  })
+
+  it('accepts a script that fills its elements without defining one', async () => {
+    vi.spyOn(document.head, 'append').mockImplementation((node) => {
+      document.body
+        .querySelectorAll('host-test-g')
+        .forEach((element) => (element.textContent = 'Cases today'))
+      ;(node as HTMLScriptElement).dispatchEvent(new Event('load'))
+    })
+    const { deliver, sent } = host()
+    deliver(mount('host-test-g'))
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('host-test-g')?.textContent).toBe(
+        'Cases today',
+      ),
+    )
+    await Promise.resolve()
+    expect(sent()).not.toContainEqual(
+      expect.objectContaining({ type: 'error' }),
+    )
+  })
+
+  it('reports an element that is neither defined nor rendered', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(document.head, 'append').mockImplementation((node) =>
+      (node as HTMLScriptElement).dispatchEvent(new Event('load')),
+    )
+    const { deliver, sent } = host()
+    deliver(mount('host-test-h'))
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(sent()).toContainEqual(
+      expect.objectContaining({ type: 'error', reason: 'undefined', nonce }),
+    )
+    vi.useRealTimers()
+  })
+
+  it('turns window.open into a link the console asks about, and opens nothing itself', async () => {
+    scriptsDefine('host-test-i')
+    const { deliver, sent, win } = host()
+    deliver(mount('host-test-i'))
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('host-test-i')).not.toBeNull(),
+    )
+    expect(win.open('https://example.org/book', '_blank')).toBeNull()
+    expect(win.open('/relative')).toBeNull()
+    win.open('')
+    expect(sent().filter((message) => message.type === 'open')).toEqual([
+      expect.objectContaining({ nonce, url: 'https://example.org/book' }),
+      expect.objectContaining({
+        nonce,
+        url: 'https://widgets.example/relative',
+      }),
+    ])
   })
 })

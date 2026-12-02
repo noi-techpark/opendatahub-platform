@@ -86,12 +86,17 @@ When both are on, these hold together:
 3. **Subresource Integrity, and nothing but the confirmed files.** Every entry of `scripts` must
    carry a `sha384-…` hash in `scripts[].integrity`, or the version is refused. The hashes the
    person confirmed are saved with the widget, and a version whose hashes changed since is not
-   loaded. Before it loads anything, the host page adds a `<meta http-equiv="Content-Security-Policy">`
-   whose `script-src` holds exactly those hashes and its own script, and the policy of its response
+   loaded. The host page puts the element, with its attributes, in the page first (some store scripts
+   fill the elements of their tag once, when they run, instead of defining a custom element; the
+   host accepts either). Before it loads any script it adds a `<meta http-equiv="Content-Security-Policy">`
+   whose `script-src` holds exactly those hashes and its own script, with `worker-src blob:` of its
+   own so the map libraries' workers are not refused by that `script-src`, and the policy of its response
    allows its own script only as `/widget-host/host.js`. A file the confirmed hashes do not name is
    refused by the browser, even from the store's origin: a module that imports further chunks, or
    a script that adds others at run time, does not load. That is the intended trade-off: a store
-   component must ship each of its files in `scripts`, at most five, each with its hash.
+   component must ship each of its files in `scripts`, at most five, each with its hash. A script the
+   descriptor marks `nomodule` is the fallback for browsers without modules: it is neither loaded
+   nor pinned.
 4. **A sandboxed frame.** With `OPENDATAHUB_STORE_WIDGET_ISOLATION=frame` (the default) the widget
    runs in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, on the host page
    `OPENDATAHUB_STORE_WIDGET_HOST`. The page is served with its own policy, which repeats
@@ -103,7 +108,8 @@ When both are on, these hold together:
    `mount` and the host page returns on every later message; a message without it is dropped, and
    once the frame has loaded a second document (the widget navigated it) the console stops sending
    to it and shows the widget as failed. A link the widget asks for opens only after the person
-   confirms it in the console, which names the destination host; while one such question is open,
+   confirms it in the console, which names the destination host, whether it is a link the person
+   clicked or a `window.open` of the widget, which the host page turns into the same request; while one such question is open,
    further requests are dropped, and it opens in a new tab with `noopener`. `dom` runs the script
    in the console's page and is allowed in the local environment only.
 5. **Its own origin outside local.** The sandbox gives the frame an opaque origin, but the frame
@@ -125,9 +131,10 @@ When both are on, these hold together:
    and word) in the add flow and the confirmation, which states the risks. On the dashboard its card
    is named by its header like any other; customisation mode offers "Highlight risky", which
    outlines store widgets and dims the rest, to find and remove them. The rail lists trusted widgets only, never an untrusted store component, and a pin link never adds one.
-8. **The network is not restricted.** The host page's policy allows `connect-src https:`,
-   `img-src https: data: blob:`, and fonts and media from `https:` (plus the store's origins, which
-   are http locally). What a store widget calls cannot be known in advance: the carsharing widget,
+8. **The network is not restricted.** The host page's policy allows `connect-src https: wss:`,
+   `img-src https: data: blob:`, and stylesheets, fonts and media from `https:` (plus the store's
+   origins, which are http locally); `'unsafe-eval'`, inline event handlers and frames inside the
+   frame stay refused. What a store widget calls cannot be known in advance: the carsharing widget,
    for one, reads the production mobility API and OpenStreetMap tiles even on test, and a list of
    allowed hosts breaks such widgets without protecting anything. The frame holds no credential, no session
    and no storage of the console, on an opaque origin under a domain of its own, so an open network

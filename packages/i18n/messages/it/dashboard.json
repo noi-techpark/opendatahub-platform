@@ -510,7 +510,7 @@
       "version": "Lo store ha risposto con una versione diversa da quella richiesta.",
       "trusted": "Questo widget usa il nome di elemento di un widget affidabile della console, quindi non viene eseguito.",
       "load": "Impossibile caricare lo script, oppure non corrisponde al suo hash di integrità.",
-      "undefined": "Lo script è stato caricato ma non ha definito il suo elemento.",
+      "undefined": "Lo script è stato caricato, ma non ha definito il suo elemento né vi ha mostrato nulla.",
       "navigated": "Il widget ha lasciato la sua pagina isolata, quindi la console ha smesso di comunicare con esso. Riprova per eseguirlo di nuovo.",
       "blocked": "L’amministratore di questa console ha bloccato questo widget: non viene caricato e non può essere aggiunto."
     },

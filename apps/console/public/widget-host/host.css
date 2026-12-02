@@ -5,7 +5,8 @@ body {
   overflow: auto;
 }
 
+/* A widget sized `height: 100%` resolves against a height, never against a min-height. */
 body > * {
   display: block;
-  min-height: 100%;
+  height: 100%;
 }
