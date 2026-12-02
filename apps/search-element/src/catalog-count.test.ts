@@ -8,7 +8,7 @@ import {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('resolveApiUrl', () => {
-  it('is the production catalog when the host names none', () => {
+  it('is the default catalog of the build when the host names none', () => {
     expect(resolveApiUrl(undefined)).toBe(defaultApiUrl)
     expect(resolveApiUrl('')).toBe(defaultApiUrl)
   })

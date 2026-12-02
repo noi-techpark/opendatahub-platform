@@ -15,7 +15,7 @@ describe('resolveDiscoveryUrl', () => {
     )
   })
 
-  it('falls back to production for nothing, nonsense or a script URL', () => {
+  it('falls back to the default of the build for nothing, nonsense or a script URL', () => {
     for (const value of [
       undefined,
       null,

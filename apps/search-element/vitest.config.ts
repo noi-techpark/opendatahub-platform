@@ -3,5 +3,16 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [vue()],
-  test: { environment: 'happy-dom', include: ['src/**/*.test.ts'] },
+  define: {
+    __SEARCH_DEFAULT_API_URL__: JSON.stringify(
+      'https://catalog.default.example',
+    ),
+    __SEARCH_DEFAULT_DISCOVERY_URL__: JSON.stringify(
+      'https://discovery.default.example',
+    ),
+  },
+  test: {
+    environment: 'happy-dom',
+    include: ['src/**/*.test.ts', 'build-defaults.test.ts'],
+  },
 })

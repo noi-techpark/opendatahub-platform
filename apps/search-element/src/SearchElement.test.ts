@@ -96,12 +96,12 @@ describe('odh-search', () => {
       ])
     })
 
-    it('reads the production catalog when api-url is not set', async () => {
+    it('reads the default catalog of the build when api-url is not set', async () => {
       await mount()
       await vi.waitFor(() => expect(catalog).toHaveBeenCalledTimes(2))
       expect(
         catalog.mock.calls.map(([request]) => (request as Request).url),
-      ).toContain('https://catalog.opendatahub.com/v1/distributions?pagesize=1')
+      ).toContain('https://catalog.default.example/v1/distributions?pagesize=1')
     })
 
     it('states the count without a number when the request fails', async () => {
@@ -218,7 +218,7 @@ describe('odh-search', () => {
     type(root, 'x')
     submit(root)
     expect(searches[0]!.detail.url).toBe(
-      'https://discovery.opendatahub.com/?q=x',
+      'https://discovery.default.example/?q=x',
     )
   })
 

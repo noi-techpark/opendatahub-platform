@@ -1,9 +1,9 @@
 import { createCatalogClient } from '@opendatahub/api'
 
-export const defaultApiUrl = 'https://catalog.opendatahub.com'
+export const defaultApiUrl = __SEARCH_DEFAULT_API_URL__
 
 /**
- * The catalog API the count is read from: the production one when the host names none, nothing
+ * The catalog API the count is read from: the build's default when the host names none, nothing
  * when the attribute is not an http(s) URL, so no request goes to a `javascript:` or other scheme.
  */
 export function resolveApiUrl(

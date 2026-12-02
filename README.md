@@ -559,8 +559,8 @@ opens.
 (`pnpm --filter @opendatahub/search-element build`, then `dist/odh-search.js`, with `dist/demo.html`). Top to bottom it
 shows the hero writings (headline and the count line with the number of datasets), the search box with its
 Search button, and, when asked, a row of link buttons. Attributes: `discovery-url` (an http or https URL, default
-`https://discovery.opendatahub.com`); `api-url` (the catalog API the count is read from with `GET /v1/datasets?pagesize=1`,
-default `https://catalog.opendatahub.com`; when it fails, or the attribute is not an http(s) URL, the count line is
+the discovery of the build's environment); `api-url` (the catalog API the count is read from with `GET /v1/datasets?pagesize=1`,
+default the catalog of the build's environment; when it fails, or the attribute is not an http(s) URL, the count line is
 shown without a number); `hide-hero` (boolean, so its presence alone counts, whatever its value: leaves out the headline and the count line); `links` (a JSON array
 `[{"label":"Datasets","href":"https://…","variant":"primary"}]` of pill buttons under the box, no row without it;
 each button is `primary` (filled with the accent) or `secondary` (white, the default); malformed JSON and an href that
@@ -576,6 +576,9 @@ with CSS custom properties set on the element or an ancestor: `--odh-search-back
 `--odh-search-box-text` (`#1f2125`), `--odh-search-max-width` (`54rem`, the width of the content column), for the primary buttons `--odh-search-primary-background`, `-text` and `-hover` (the accent colours by default), and for the secondary ones `--odh-search-secondary-background` (`#fff`), `-text` (`#1f2125`), `-border` (`#e3e4e7`) and `-hover` (`#f3f3f3`).
 It sends the visitor to `<discovery-url>/?q=`, the search at the root of discovery; the page may take over by cancelling
 the `odh-search` event (`detail: { url, q }`). The website loads it from the webcomponent store by its URL and SHA-384 hash.
+The defaults are baked in at build time from `SEARCH_ELEMENT_DEFAULT_DISCOVERY_URL` and `SEARCH_ELEMENT_DEFAULT_API_URL`
+(the environment or `.env.local`; `build-defaults.ts`), and a build without either fails; the workflow takes them from the
+repository variables `SEARCH_ELEMENT_DEFAULT_*_URL_TEST` for the test store and `_PROD` for a tag.
 It is a hidden widget of the store (`wcs-manifest.json`, `wcs-logo.png` and its own `REUSE.toml` next to the app;
 `build` fails over a size budget, `scripts/size.mjs`); `.github/workflows/search-element.yml` pushes it to the test
 store from `main`, tagged with the commit, and to the production store from a tag `search-element-v<version>`, as

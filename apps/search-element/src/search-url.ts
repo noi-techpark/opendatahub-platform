@@ -1,4 +1,4 @@
-export const defaultDiscoveryUrl = 'https://discovery.opendatahub.com'
+export const defaultDiscoveryUrl = __SEARCH_DEFAULT_DISCOVERY_URL__
 
 /**
  * The origin and path of discovery the element sends visitors to. An attribute that is not an
