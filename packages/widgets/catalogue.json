@@ -5,8 +5,8 @@
     {
       "source": "webcomponent",
       "tag": "odh-timeseries-chart",
-      "version": "0.3.2",
-      "url": "https://widgets.opendatahub.com/odh-timeseries-chart/0.3.2/odh-timeseries-chart.js",
+      "version": "0.3.3",
+      "url": "https://widgets.opendatahub.com/odh-timeseries-chart/0.3.3/odh-timeseries-chart.js",
       "title": "Time series chart",
       "description": "One measurement for up to four stations over a period, from the timeseries API.",
       "category": "Charts",
@@ -18,7 +18,7 @@
         "w": 4,
         "h": 4
       },
-      "integrity": "sha384-A+vefEOK9J02Als3q+840nOqLXC3z4F9NXl7FwtTvypv/9Y5Zt7kDwdAtLPTXTIW",
+      "integrity": "sha384-LUnlHit+S1EQbkR2v73CK1qMJlQLdLXyxMcw3GRKYCHP27TL41qOZ0Epk5p7n29/",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Time series chart",
@@ -202,7 +202,7 @@
           }
         }
       },
-      "bytes": 138169
+      "bytes": 140176
     }
   ]
 }

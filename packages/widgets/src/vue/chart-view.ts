@@ -96,6 +96,8 @@ export const ChartView = defineComponent({
                   series: state.lines,
                   range: state.range,
                   loading: state.status === 'loading',
+                  // Many sensors report only on change, so a pause holds the last value, as in the databrowser
+                  gaps: 'hold',
                   valueRow: false,
                   labels: chartLabels[props.language],
                   locale: intlLocale[props.language],
