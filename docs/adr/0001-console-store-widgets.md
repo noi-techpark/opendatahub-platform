@@ -168,6 +168,17 @@ When both are on, these hold together:
    `script-src` limited to the confirmed hashes and the host page's own script, the sandbox,
    `frame-ancestors` the console, the origin per component, the deployment switch and the person's
    opt-in. The leakage named under Risks, "An open network", is accepted.
+
+   The host page's referrer policy is `strict-origin-when-cross-origin`, by header and meta tag,
+   the browsers' default and that of the console's own pages: OpenStreetMap's tile servers answer
+   a browser request without a `Referer` with an "Access blocked" tile, which `no-referrer` drew in
+   the widgets using them. A request to another host carries only the frame's origin,
+   `https://<uuid>.<host name>`, which names the component and nothing of the console, and none
+   goes over plain http. The console still frames the page with `referrerpolicy="no-referrer"`, so
+   the page never learns the console's address. The page sends no `Cross-Origin-Embedder-Policy`,
+   `Cross-Origin-Resource-Policy` or `Permissions-Policy`, so none of them blocks tiles or map
+   libraries; a widget's "locate me" fails anyway, as the frame is delegated no geolocation.
+
 9. **No token, ever.** The frame receives the widget's tag, its confirmed files, its attributes and
    the language; no message carries a credential, and with `dom` isolation the element is placed in
    the page without a `fetcher`. The person's token reaches trusted widgets only.

@@ -226,12 +226,14 @@ function sandboxOf(hostUrl: string): string {
 
 // The host page with its own policy, as nginx directives of the location `/widget-host/`. Its files
 // are read by a page of opaque origin on a shared host, hence the open CORS header on them, which
-// carry nothing private. A missing file is a 404, never the page.
+// carry nothing private. A missing file is a 404, never the page. The referrer policy is the
+// browser's default, not no-referrer: OpenStreetMap's tile servers refuse a browser request without
+// a Referer, and a request to another origin carries only the host page's origin.
 function widgetHostPage(policy: string): string[] {
   return [
     `add_header Content-Security-Policy "${policy}" always;`,
     'add_header X-Content-Type-Options "nosniff" always;',
-    'add_header Referrer-Policy "no-referrer" always;',
+    'add_header Referrer-Policy "strict-origin-when-cross-origin" always;',
     'add_header Access-Control-Allow-Origin "*" always;',
     'add_header Cache-Control "no-cache" always;',
     'index index.html;',

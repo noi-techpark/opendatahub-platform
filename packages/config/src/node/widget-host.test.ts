@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   contentSecurityPolicy,
+  cspInclude,
   widgetHostInclude,
   widgetHostPolicy,
   widgetHostServer,
@@ -239,6 +240,26 @@ describe('where the widget host is served', () => {
     expect(rest).not.toContain('try_files')
   })
 
+  it('sends its origin as the Referer, once, so tile servers that require one serve the frame', () => {
+    for (const page of [
+      widgetHostServer({ ...config, storeWidgets }),
+      widgetHostInclude(shared),
+    ]) {
+      expect(page.match(/Referrer-Policy "[^"]*"/g)).toEqual([
+        'Referrer-Policy "strict-origin-when-cross-origin"',
+      ])
+    }
+    expect(widgetHostInclude({ ...config, storeWidgets })).not.toContain(
+      'Referrer-Policy',
+    )
+  })
+
+  it("leaves the referrer policy of the console's own pages to their shared headers", () => {
+    expect(
+      cspInclude({ ...config, storeWidgets }, { styleNonce: true }),
+    ).not.toContain('Referrer-Policy')
+  })
+
   it('is a 404 on the console then', () => {
     expect(widgetHostInclude({ ...config, storeWidgets })).toBe(
       'add_header X-Content-Type-Options "nosniff" always;\nreturn 404;\n',
@@ -279,8 +300,13 @@ describe('the renderer', () => {
     expect(readFileSync(join(dir, 'host.conf'), 'utf8')).toContain(
       'return 404;',
     )
-    expect(readFileSync(join(dir, 'server.conf'), 'utf8')).toContain(
-      'sandbox allow-scripts allow-same-origin',
+    const server = readFileSync(join(dir, 'server.conf'), 'utf8')
+    expect(server).toContain('sandbox allow-scripts allow-same-origin')
+    expect(server).toContain(
+      'add_header Referrer-Policy "strict-origin-when-cross-origin" always;',
+    )
+    expect(readFileSync(join(dir, 'csp.conf'), 'utf8')).not.toContain(
+      'Referrer-Policy',
     )
   })
 })
