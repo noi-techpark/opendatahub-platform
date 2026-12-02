@@ -46,6 +46,9 @@ What the mitigations below leave:
   dashboard), within one frame of the person's browser.
 - **The store and its CDN.** The descriptor and the files come from the store's API and CDN. A
   compromised store can describe a new version with new hashes; it cannot change a confirmed one.
+- **Nobody is on call for it.** With no owner, no time from a report and no reporting channel
+  (Governance), a bad widget runs until someone of the Open Data Hub team happens to act; every
+  mitigation below that needs a person, removal, the kill switch, the review, waits for one.
 - **A browser flaw.** The boundary is the browser's sandbox and same-origin policy; a flaw in them
   would expose what the frame's origin can reach, which is nothing of the console's (no cookie,
   storage or token is on that origin).
@@ -107,19 +110,25 @@ publishers, the hosts they contact, whether each is still maintained; the truste
 the risks above still hold and whether the network can now be narrowed. The outcome is recorded by
 editing this record or, when a decision changes, by a new one.
 
-## Open questions
+## Governance
 
-- Who answers for removing or hiding a store component in production, who may delete a version in
-  the production store, and in what time from a report (for example within one working day, within
-  four hours for an active abuse)?
-- Who may turn the kill switch, and how fast must a deploy of the console's production values be
-  possible, outside working hours included?
-- Who owns the periodic review, and who signs off on this record replacing the current security
-  policy?
-- Who reviews a store widget that asks to become trusted, besides the console's code review?
-- Does production need a list of blocked components in the console, so that one component can be
-  stopped without the store's operators?
-- Who answers to a person who reports a widget, and where do they report it?
+No process is in place for any of the questions below. This record is a proposal for the future
+Open Data Hub ecosystem; today the Open Data Hub team is the only author of the store's
+webcomponents, and the console's trusted registration, a reviewed code change, is the only trust
+mechanism at this stage. Trusting and certifying store widgets, and the roles below, come later.
+
+- **Removing or hiding a component in production, and how fast.** No owner and no time from a
+  report are set. Whoever operates the production store can delete a version or a component; who
+  may, and within what time, is not decided.
+- **The kill switch.** No owner and no on-call deploy are set. Turning store widgets off is a change
+  of the console's production values and a deploy, by whoever may deploy the console.
+- **The periodic review and the sign-off.** No owner of the review and no one who signs off on this
+  record replacing the current security policy are named. Until someone is, production keeps the
+  switch off.
+- **A store widget that asks to become trusted.** No review exists beyond the console's code review
+  of its entry and pins; that review is the whole trust decision today.
+- **Reports from people.** There is no channel for reporting a widget and no one assigned to answer
+  a report.
 
 ## Consequences
 
@@ -127,4 +136,6 @@ editing this record or, when a decision changes, by a new one.
   name; until then it stays off.
 - Store widgets in production stay untrusted: a widget that needs the person's token or the
   console's page goes through the trusted registration instead.
-- The answers to the open questions become part of this record before it is accepted.
+- Accepting this record needs the roles above to exist: an owner for removal, the kill switch, the
+  periodic review and reports, and someone who signs off. Until then it stays proposed and
+  production stays off.
