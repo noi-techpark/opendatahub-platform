@@ -1,3 +1,4 @@
+import type { BlockedStoreWidget } from '@opendatahub/config'
 import { computed } from 'vue'
 import { useAppContext } from '../context.ts'
 import { useConsoleSettings } from './use-console-settings.ts'
@@ -17,9 +18,9 @@ export type StoreGateState =
 export type StoreNoticeState = Exclude<StoreGateState, 'on'>
 
 /**
- * The one gate of store widgets: the deployment switch first, then the person's opt-in. Everything
- * that offers, reads or runs a store widget asks it; the person's settings are read only while the
- * switch is on.
+ * The one gate of store widgets: the deployment switch first, then the person's opt-in, then the
+ * operator's block list for one component or version. Everything that offers, reads or runs a store
+ * widget asks it; the person's settings are read only while the switch is on.
  */
 export function useStoreGate() {
   const deployment = useAppContext().config.storeWidgets
@@ -44,5 +45,12 @@ export function useStoreGate() {
       state.value === 'on' ? deployment?.storeUrl : undefined,
     ),
     retry: settings.load,
+    /** The operator's block of this component or version (docs/adr/0002), if there is one. */
+    blockOf: (id: string, version: string): BlockedStoreWidget | undefined =>
+      deployment?.blocked.find(
+        (entry) =>
+          entry.id === id.toLowerCase() &&
+          (entry.version === undefined || entry.version === version),
+      ),
   }
 }

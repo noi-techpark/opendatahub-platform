@@ -277,6 +277,28 @@ describe('store widgets switched on', () => {
     expect(iam.putData).not.toHaveBeenCalled()
   })
 
+  it('refuses a link to a blocked version with the reason, and reads nothing from the store', async () => {
+    const blocked = {
+      ...config,
+      storeWidgets: {
+        ...storeWidgets,
+        blocked: [
+          { id: carsharingId, version: 'c577cd12', reason: 'Withdrawn.' },
+        ],
+      },
+    }
+    await view({ config: blocked, location: link })
+    expect(document.querySelector('[data-testid="store-confirm"]')).toBeNull()
+    const dialog = document.querySelector('[role="dialog"]')!
+    expect(dialog.textContent).toContain('has blocked this widget')
+    expect(dialog.textContent).toContain('Reason given: Withdrawn.')
+    expect(button('Continue to add flow')).toBeUndefined()
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.stringContaining('/descriptor/'),
+      expect.anything(),
+    )
+  })
+
   it('opens the add flow prefilled after the person trusts the version', async () => {
     await view({ config: on, location: link })
     ;(

@@ -31,6 +31,7 @@ export interface RawConfig {
   storeWidgetHost?: unknown
   storeWidgetIsolation?: unknown
   storeUrl?: unknown
+  storeWidgetsBlocked?: unknown
 }
 
 /**
@@ -48,6 +49,17 @@ export interface StoreWidgets {
   storeUrl: string
   /** `frame`: a sandboxed iframe. `dom`: the console's own page, in the local environment only. */
   isolation: 'frame' | 'dom'
+  /** Components or versions the operator blocked: never read from the store, run or added. */
+  blocked: BlockedStoreWidget[]
+}
+
+/** A store component, or one version of it when `version` is set, that this console refuses. */
+export interface BlockedStoreWidget {
+  /** The component's uuid in this environment's store, lower case. */
+  id: string
+  version?: string
+  /** What the console shows in the widget's place. */
+  reason?: string
 }
 
 /** One version of a store component, as the store's descriptor names it. */

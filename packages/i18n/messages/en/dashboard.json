@@ -495,6 +495,8 @@
     "offBody": "This widget comes from the webcomponent store, which this console does not load. It keeps its place and options: remove it, or ask the administrator of this console.",
     "goneBody": "This widget from the webcomponent store is not described well enough to load. Remove it and add it again.",
     "failedTitle": "This widget could not be loaded",
+    "blockedTitle": "This widget is blocked",
+    "blockedReason": "Reason given: {reason}",
     "changedTitle": "This widget changed in the store",
     "changedBody": "The store now publishes another file for version {version} than the one you confirmed, so it is not loaded. Add the widget again to trust the new file.",
     "retry": "Try again",
@@ -509,7 +511,8 @@
       "trusted": "This widget uses the element name of a widget the console trusts, so it is not run.",
       "load": "The script could not be loaded, or it does not match its integrity hash.",
       "undefined": "The script loaded but did not define its element.",
-      "navigated": "The widget left its sandboxed page, so the console stopped talking to it. Try again to run it anew."
+      "navigated": "The widget left its sandboxed page, so the console stopped talking to it. Try again to run it anew.",
+      "blocked": "The administrator of this console has blocked this widget: it is not loaded and cannot be added."
     },
     "confirm": {
       "title": "Add a widget from the webcomponent store?",

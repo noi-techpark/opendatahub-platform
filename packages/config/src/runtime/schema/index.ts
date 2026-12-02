@@ -3,6 +3,7 @@ export { parseConfig } from './parse.ts'
 export {
   environments,
   type AppConfig,
+  type BlockedStoreWidget,
   type Badge,
   type Environment,
   type RawConfig,

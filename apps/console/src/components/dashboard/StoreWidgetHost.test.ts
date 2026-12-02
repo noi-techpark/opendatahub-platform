@@ -136,6 +136,33 @@ describe('StoreWidgetHost', () => {
     expect(wrapper.find('iframe').exists()).toBe(false)
   })
 
+  it('shows a blocked widget disabled with the reason, without a retry, and reads nothing', async () => {
+    const wrapper = mount(StoreWidgetHost, {
+      props: { widget: { options: {}, store } },
+      global: {
+        plugins: appPlugins({
+          signedIn: true,
+          config: {
+            ...config,
+            storeWidgets: {
+              ...storeWidgets,
+              blocked: [{ id: carsharingId, reason: 'Abused its frame.' }],
+            },
+          },
+          iam: fakeIam({ getData: withOptIn(true) }),
+        }),
+      },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    const blocked = wrapper.get('[data-testid="store-blocked"]')
+    expect(blocked.text()).toContain('This widget is blocked')
+    expect(blocked.text()).toContain('Reason given: Abused its frame.')
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
   it('says why the store could not be read, and tries again', async () => {
     fetcher.mockResolvedValueOnce(Response.json({}, { status: 503 }))
     const wrapper = await host('on', {

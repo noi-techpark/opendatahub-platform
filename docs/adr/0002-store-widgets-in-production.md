@@ -67,6 +67,8 @@ What the mitigations below leave:
 - **The opt-in.** Each person turns store widgets on in the Danger zone after a confirmation that
   states the risks; the choice follows the person, and turning it off stops every store widget on
   their dashboards on every device at the next read.
+- **The block list.** `OPENDATAHUB_STORE_WIDGETS_BLOCKED` stops one component or version in the
+  console without the store (Removing or hiding a widget).
 - **The kill switch.** `OPENDATAHUB_STORE_WIDGETS=off` removes the feature: no store is read, no
   frame is drawn, saved store widgets keep their place but are disabled, nobody's opt-in is read. It
   takes one change of the production values and a deploy.
@@ -94,12 +96,18 @@ of the console is the review of the trusted widget.
 
 ## Removing or hiding a widget
 
-- **One version or component.** Deleting the version, or the component, from the production store
-  makes its descriptor answer 404: the console runs it no more on any dashboard, at the next page
-  load (an open page keeps the descriptor for at most five minutes, and a widget already running
-  keeps running until the page is left). Hiding it in the store does not stop it: a hidden
-  component keeps its descriptor. The console has no list of blocked components; it is all or one
-  version through the store.
+- **One version or component, in the console.** The operator's block list,
+  `OPENDATAHUB_STORE_WIDGETS_BLOCKED` in the console's values, names a component by its uuid or one
+  version of it, with an optional reason. The store gate refuses a blocked version in one place: it
+  is never read from the store or run, a dashboard shows it disabled with the reason, and its `/add`
+  link is refused. It takes a change of the values and a deploy of the console, and needs nothing of
+  the store's operators (README, "store widgets"); it holds from the next page load, while a widget
+  already running keeps running until its page is left.
+- **One version or component, in the store.** Deleting the version, or the component, from the
+  production store makes its descriptor answer 404: the console runs it no more on any dashboard, at
+  the next page load (an open page keeps the descriptor for at most five minutes, and a widget
+  already running keeps running until the page is left). Hiding it in the store does not stop it: a
+  hidden component keeps its descriptor.
 - **Everything.** The kill switch, in the console's production values.
 - **A trusted widget.** Its entry or its pin is removed by a console change and a deploy.
 

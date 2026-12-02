@@ -219,6 +219,15 @@ page on `console-widgets.opendatahub.testingmachine.eu`, production off. That na
 `console.*`), with its entry in the infrastructure repository's `proxy-test.yml`. It is a sibling of
 `console.`, not a subdomain: cookies set for `.console.…` would reach a subdomain (ADR 0001, point 5).
 
+`OPENDATAHUB_STORE_WIDGETS_BLOCKED` is the console's block list, read while the switch is on: a JSON
+list of `{"id": "<uuid>"}` (the whole component) or `{"id": "<uuid>", "version": "<tag>"}` (one version),
+each with an optional `"reason"` of at most 200 characters, validated at start. A blocked store widget
+is never read from the store or run: on a dashboard it is shown disabled with the reason, and its
+`/add` link is refused. To block a widget fast, add its entry to the environment's values
+(`deploy/chart/console/test.yaml` or `prod.yaml`) and deploy the console; for example
+`'[{"id":"cb25f9ff-de41-4d26-8b90-cf233c3a3b11","reason":"Sends the options to a tracker."}]'`. Both
+values files set it empty.
+
 Before store widgets are turned on in production, `docs/adr/0002-store-widgets-in-production.md`
 (proposed) must be accepted, and the host page needs its host name of its own,
 `console-widgets.opendatahub.com` (already in `OPENDATAHUB_STORE_WIDGET_HOST` of

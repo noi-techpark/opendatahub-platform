@@ -1,4 +1,5 @@
 import type { ConfigIssue } from './errors.ts'
+import { blockedStoreWidgetsField } from './blocked.ts'
 import { urlField } from './fields.ts'
 import type { Environment, RawConfig, StoreWidgets } from './types.ts'
 
@@ -138,5 +139,6 @@ export function storeWidgetsField(
   }
   const hostIssue = hostOriginIssue(hostUrl, consoleUrl, environment)
   if (hostIssue) issues.push(hostIssue)
-  return { origins, apiUrl, hostUrl, storeUrl, isolation }
+  const blocked = blockedStoreWidgetsField(input.storeWidgetsBlocked, issues)
+  return { origins, apiUrl, hostUrl, storeUrl, isolation, blocked }
 }

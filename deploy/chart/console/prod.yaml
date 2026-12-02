@@ -49,3 +49,6 @@ env:
   # an entry in the production proxy (README, "Before store widgets are turned on in production").
   OPENDATAHUB_STORE_WIDGETS: 'off'
   OPENDATAHUB_STORE_WIDGET_HOST: https://console-widgets.opendatahub.com/widget-host
+  # Store widgets blocked in this console (docs/adr/0002, README): [{"id":"<uuid>","version":"<tag>","reason":"…"}],
+  # version and reason optional; a blocked one is never read, run or added.
+  OPENDATAHUB_STORE_WIDGETS_BLOCKED: '[]'

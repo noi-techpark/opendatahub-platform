@@ -18,7 +18,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 /** The lookup of one app, read at the time `clock` says, for a person who opted in or not. */
-function lookupOfApp(clock: { now: number }, optedIn = true) {
+function lookupOfApp(
+  clock: { now: number },
+  optedIn = true,
+  blocked: typeof storeWidgets.blocked = [],
+) {
   let lookup!: ReturnType<typeof useStoreLookup>['lookup']
   mount(
     defineComponent({
@@ -31,7 +35,7 @@ function lookupOfApp(clock: { now: number }, optedIn = true) {
       global: {
         plugins: appPlugins({
           signedIn: true,
-          config: { ...config, storeWidgets },
+          config: { ...config, storeWidgets: { ...storeWidgets, blocked } },
           iam: fakeIam({ getData: withOptIn(optedIn) }),
         }),
       },
@@ -76,5 +80,29 @@ describe('useStoreLookup', () => {
     const lookup = lookupOfApp({ now: 0 }, false)
     expect(await lookup()).toEqual({ ok: false, failure: 'unreachable' })
     expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it("reads nothing for a blocked component and gives the operator's reason", async () => {
+    const lookup = lookupOfApp({ now: 0 }, true, [
+      { id: carsharingId, reason: 'Sends options to a tracker.' },
+    ])
+    expect(await lookup()).toEqual({
+      ok: false,
+      failure: 'blocked',
+      reason: 'Sends options to a tracker.',
+    })
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('blocks one version and reads the others', async () => {
+    const lookup = lookupOfApp({ now: 0 }, true, [
+      { id: carsharingId, version: 'c577cd12' },
+    ])
+    expect(await lookup('c577cd12')).toEqual({ ok: false, failure: 'blocked' })
+    fetcher.mockResolvedValueOnce(
+      Response.json(descriptor({ versionTag: 'd1' })),
+    )
+    expect((await lookup('d1')).ok).toBe(true)
+    expect(fetcher).toHaveBeenCalledTimes(1)
   })
 })

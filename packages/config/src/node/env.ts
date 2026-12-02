@@ -25,6 +25,7 @@ export const envNames = {
   storeWidgetHost: 'OPENDATAHUB_STORE_WIDGET_HOST',
   storeWidgetIsolation: 'OPENDATAHUB_STORE_WIDGET_ISOLATION',
   storeUrl: 'OPENDATAHUB_STORE_URL',
+  storeWidgetsBlocked: 'OPENDATAHUB_STORE_WIDGETS_BLOCKED',
 } as const
 
 export type Env = Record<string, string | undefined>
@@ -60,5 +61,6 @@ export function rawConfigFromEnv(env: Env): RawConfig {
     storeWidgetHost: value('storeWidgetHost'),
     storeWidgetIsolation: value('storeWidgetIsolation'),
     storeUrl: value('storeUrl'),
+    storeWidgetsBlocked: value('storeWidgetsBlocked'),
   }
 }

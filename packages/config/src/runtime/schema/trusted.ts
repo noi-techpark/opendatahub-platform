@@ -1,11 +1,9 @@
 import type { ConfigIssue } from './errors.ts'
 import { integrityField, urlField } from './fields.ts'
 import { isElementTag } from '../element-tag.ts'
+import { storeId, storeVersion } from './store-ids.ts'
 import type { RawConfig, TrustedStorePin } from './types.ts'
 
-const storeId =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const storeVersion = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/
 const maxScripts = 5
 const key = 'trustedStoreWidgets'
 const cdnKey = 'trustedStoreCdnUrl'

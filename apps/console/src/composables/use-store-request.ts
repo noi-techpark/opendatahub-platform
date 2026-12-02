@@ -27,7 +27,13 @@ export type StoreRequestState =
   | { name: 'signed-out' }
   | { name: 'invalid'; failure: StoreLinkFailure }
   | { name: 'loading'; request: StoreRequest }
-  | { name: 'failed'; request: StoreRequest; failure: StoreFailure }
+  | {
+      name: 'failed'
+      request: StoreRequest
+      failure: StoreFailure
+      /** The operator's reason for a `blocked` version. */
+      reason?: string
+    }
   | {
       name: 'confirm'
       request: StoreRequest
@@ -86,7 +92,12 @@ export function useStoreRequest(
     if (ticket !== reads) return
     state.value = result.ok
       ? { name: 'confirm', request, widget: result.widget }
-      : { name: 'failed', request, failure: result.failure }
+      : {
+          name: 'failed',
+          request,
+          failure: result.failure,
+          ...(result.reason ? { reason: result.reason } : {}),
+        }
   }
 
   /** Leaves `/add`, so a reload does not ask again. */

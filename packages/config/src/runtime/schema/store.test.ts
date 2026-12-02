@@ -43,6 +43,7 @@ describe('store widgets', () => {
         'https://console-widgets.opendatahub.testingmachine.eu/widget-host',
       storeUrl: 'https://webcomponents.opendatahub.testingmachine.eu',
       isolation: 'frame',
+      blocked: [],
     })
   })
 
@@ -168,5 +169,80 @@ describe('store widgets', () => {
         storeUrl: 'http://webcomponents.localhost:8800',
       }).storeWidgets?.hostUrl,
     ).toBe('http://console.localhost:8800/widget-host')
+  })
+})
+
+describe('blocked store widgets', () => {
+  const component = '9C081309-EF5B-46AE-B725-4316DE74A461'
+  const blockedOf = (value: unknown) =>
+    parseConfig({
+      ...secureConfig('test', 'console'),
+      ...testStore,
+      storeWidgetsBlocked:
+        typeof value === 'string' ? value : JSON.stringify(value),
+    }).storeWidgets?.blocked
+  const keysOf = (value: unknown) =>
+    issuesOf({
+      ...secureConfig('test', 'console'),
+      ...testStore,
+      storeWidgetsBlocked: JSON.stringify(value),
+    }).map((issue) => issue.key)
+
+  it('are none when the setting is empty', () => {
+    expect(blockedOf('')).toEqual([])
+    expect(blockedOf('[]')).toEqual([])
+  })
+
+  it('take a component, or one version of it, with an optional reason', () => {
+    expect(
+      blockedOf([
+        { id: component },
+        { id: component, version: 'b1516d9e', reason: '  Leaks options. ' },
+      ]),
+    ).toEqual([
+      { id: component.toLowerCase() },
+      {
+        id: component.toLowerCase(),
+        version: 'b1516d9e',
+        reason: 'Leaks options.',
+      },
+    ])
+  })
+
+  it('refuse a list that is not JSON or not a list', () => {
+    expect(keysOf({ id: component })).toEqual(['storeWidgetsBlocked'])
+    expect(
+      issuesOf({
+        ...secureConfig('test', 'console'),
+        ...testStore,
+        storeWidgetsBlocked: '[{',
+      }).map((issue) => issue.key),
+    ).toEqual(['storeWidgetsBlocked'])
+  })
+
+  it('refuse an entry without a store uuid, with a bad version, reason or field', () => {
+    expect(
+      keysOf([
+        { id: 'parking' },
+        { id: component, version: '../x' },
+        { id: component, reason: 'x'.repeat(201) },
+        { id: component, reason: '' },
+        { id: component, tag: 'odh-map-view' },
+        'x',
+      ]),
+    ).toEqual([
+      'storeWidgetsBlocked[0].id',
+      'storeWidgetsBlocked[1].version',
+      'storeWidgetsBlocked[2].reason',
+      'storeWidgetsBlocked[3].reason',
+      'storeWidgetsBlocked[4]',
+      'storeWidgetsBlocked[5]',
+    ])
+  })
+
+  it('are not read while store widgets are off', () => {
+    expect(
+      parseConfig({ ...localConfig, storeWidgetsBlocked: '{' }).storeWidgets,
+    ).toBeUndefined()
   })
 })

@@ -26,9 +26,13 @@ export type StoreFailure =
   | 'origin'
   | 'version'
   | 'trusted'
+  /** The operator blocked the component or the version in this console; never read from the store. */
+  | 'blocked'
 
 export type StoreLookup =
-  { ok: true; widget: StoreWidget } | { ok: false; failure: StoreFailure }
+  | { ok: true; widget: StoreWidget }
+  /** `reason`: the operator's, with `blocked` only. */
+  | { ok: false; failure: StoreFailure; reason?: string }
 
 export interface StoreSettings {
   apiUrl: string

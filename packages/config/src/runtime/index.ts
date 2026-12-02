@@ -7,6 +7,7 @@ export {
   environments,
   parseConfig,
   type AppConfig,
+  type BlockedStoreWidget,
   type Badge,
   type ConfigIssue,
   type Environment,

@@ -28,7 +28,7 @@ function cacheOf(context: AppContext): Map<string, Entry> {
 /**
  * The store's descriptors of the versions on the dashboard: every frame and the add flow of one
  * version share an answer for `STORE_LOOKUP_TTL_MS`. A failed read is tried again next time. Nothing
- * is read while the store gate keeps store widgets from this person.
+ * is read while the store gate keeps store widgets from this person, or for a blocked version.
  */
 export function useStoreLookup(now: () => number = Date.now) {
   const context = useAppContext()
@@ -40,6 +40,14 @@ export function useStoreLookup(now: () => number = Date.now) {
   function lookup(id: string, version: string): Promise<StoreLookup> {
     if (!settings || !gate.allowed.value) {
       return Promise.resolve({ ok: false, failure: 'unreachable' })
+    }
+    const block = gate.blockOf(id, version)
+    if (block) {
+      return Promise.resolve({
+        ok: false,
+        failure: 'blocked',
+        ...(block.reason ? { reason: block.reason } : {}),
+      })
     }
     const key = `${id}@${version}`
     const known = cache.get(key)

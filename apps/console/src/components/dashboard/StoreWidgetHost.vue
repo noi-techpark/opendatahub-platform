@@ -28,6 +28,7 @@ type State =
   | { name: 'ready'; widget: StoreWidget }
   | { name: 'failed'; reason: string }
   | { name: 'changed' }
+  | { name: 'blocked'; reason?: string }
 
 const state = shallowRef<State>({ name: 'loading' })
 const stored = computed(() => props.widget.store)
@@ -42,7 +43,9 @@ async function resolve() {
   if (!wanted || gate.value !== 'on') return
   state.value = { name: 'loading' }
   const result = await store.lookup(wanted.id, wanted.version)
-  if (!result.ok) {
+  if (!result.ok && result.failure === 'blocked') {
+    state.value = { name: 'blocked', reason: result.reason }
+  } else if (!result.ok) {
     state.value = { name: 'failed', reason: result.failure }
   } else if (!sameFiles(result.widget.ref.integrity, wanted.integrity)) {
     state.value = { name: 'changed' }
@@ -130,6 +133,26 @@ onBeforeUnmount(() => element?.remove())
     >
       {{ t('dashboard.store.loading', { title }) }}
     </p>
+
+    <div
+      v-else-if="state.name === 'blocked'"
+      class="flex flex-1 flex-col items-start justify-center gap-3 p-4"
+      role="alert"
+      data-testid="store-blocked"
+    >
+      <p class="text-body font-bold">
+        {{ t('dashboard.store.blockedTitle') }}
+      </p>
+      <p class="text-body-sm text-ink-muted">
+        {{ t('dashboard.store.failures.blocked') }}
+      </p>
+      <p
+        v-if="state.reason"
+        class="text-body-sm text-ink-muted [overflow-wrap:anywhere]"
+      >
+        {{ t('dashboard.store.blockedReason', { reason: state.reason }) }}
+      </p>
+    </div>
 
     <div
       v-else-if="state.name === 'changed' || state.name === 'failed'"

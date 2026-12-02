@@ -67,3 +67,6 @@ env:
   OPENDATAHUB_STORE_WIDGET_HOST: https://console-widgets.opendatahub.testingmachine.eu/widget-host
   OPENDATAHUB_STORE_URL: https://webcomponents.opendatahub.testingmachine.eu
   OPENDATAHUB_STORE_WIDGET_ISOLATION: frame
+  # Store widgets blocked in this console (docs/adr/0002, README): [{"id":"<uuid>","version":"<tag>","reason":"…"}],
+  # version and reason optional; a blocked one is never read, run or added.
+  OPENDATAHUB_STORE_WIDGETS_BLOCKED: '[]'

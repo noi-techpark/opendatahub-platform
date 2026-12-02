@@ -28,6 +28,7 @@ const storeWidgets = {
   hostUrl: 'https://console-widgets.example/widget-host',
   storeUrl: 'https://store.example',
   isolation: 'frame' as const,
+  blocked: [],
 }
 
 const config = {

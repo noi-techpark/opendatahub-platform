@@ -495,6 +495,8 @@
     "offBody": "Dieses Widget stammt aus dem Webcomponent-Store, den diese Konsole nicht lädt. Es behält Platz und Optionen: Entfernen Sie es oder fragen Sie die Administration dieser Konsole.",
     "goneBody": "Dieses Widget aus dem Webcomponent-Store ist nicht genug beschrieben, um es zu laden. Entfernen Sie es und fügen Sie es neu hinzu.",
     "failedTitle": "Dieses Widget konnte nicht geladen werden",
+    "blockedTitle": "Dieses Widget ist gesperrt",
+    "blockedReason": "Angegebener Grund: {reason}",
     "changedTitle": "Dieses Widget hat sich im Store geändert",
     "changedBody": "Der Store veröffentlicht für Version {version} jetzt eine andere Datei als die, die Sie bestätigt haben, deshalb wird sie nicht geladen. Fügen Sie das Widget neu hinzu, um der neuen Datei zu vertrauen.",
     "retry": "Erneut versuchen",
@@ -509,7 +511,8 @@
       "trusted": "Dieses Widget verwendet den Elementnamen eines vertrauenswürdigen Widgets der Konsole und wird daher nicht ausgeführt.",
       "load": "Das Skript konnte nicht geladen werden oder passt nicht zu seinem Integritäts-Hash.",
       "undefined": "Das Skript wurde geladen, hat sein Element aber nicht definiert.",
-      "navigated": "Das Widget hat seine abgeschirmte Seite verlassen, daher spricht die Konsole nicht mehr mit ihm. Versuchen Sie es erneut, um es neu zu starten."
+      "navigated": "Das Widget hat seine abgeschirmte Seite verlassen, daher spricht die Konsole nicht mehr mit ihm. Versuchen Sie es erneut, um es neu zu starten.",
+      "blocked": "Die Administration dieser Konsole hat dieses Widget gesperrt: Es wird nicht geladen und kann nicht hinzugefügt werden."
     },
     "confirm": {
       "title": "Ein Widget aus dem Webcomponent-Store hinzufügen?",

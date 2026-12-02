@@ -17,6 +17,7 @@ export const storeWidgets: StoreWidgets = {
   hostUrl: 'https://console.opendatahub.testingmachine.eu/widget-host',
   storeUrl: 'https://webcomponents.opendatahub.testingmachine.eu',
   isolation: 'frame',
+  blocked: [],
 }
 
 /** The store's descriptor of one version, as `GET /webcomponent/{uuid}/descriptor/{versionTag}` answers. */

@@ -71,7 +71,12 @@ const problem = computed(() => {
     return t(`dashboard.store.link.${props.state.failure}` as MessageKey)
   }
   if (props.state.name === 'failed') {
-    return t(`dashboard.store.failures.${props.state.failure}` as MessageKey)
+    const failure = t(
+      `dashboard.store.failures.${props.state.failure}` as MessageKey,
+    )
+    return props.state.reason
+      ? `${failure} ${t('dashboard.store.blockedReason', { reason: props.state.reason })}`
+      : failure
   }
   return ''
 })

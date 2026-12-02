@@ -495,6 +495,8 @@
     "offBody": "Questo widget viene dal webcomponent store, che questa console non carica. Mantiene posizione e opzioni: rimuovilo o chiedi all’amministratore di questa console.",
     "goneBody": "Questo widget del webcomponent store non è descritto abbastanza per essere caricato. Rimuovilo e aggiungilo di nuovo.",
     "failedTitle": "Impossibile caricare questo widget",
+    "blockedTitle": "Questo widget è bloccato",
+    "blockedReason": "Motivo indicato: {reason}",
     "changedTitle": "Questo widget è cambiato nello store",
     "changedBody": "Lo store pubblica ora per la versione {version} un file diverso da quello che hai confermato, quindi non viene caricato. Aggiungi di nuovo il widget per fidarti del nuovo file.",
     "retry": "Riprova",
@@ -509,7 +511,8 @@
       "trusted": "Questo widget usa il nome di elemento di un widget affidabile della console, quindi non viene eseguito.",
       "load": "Impossibile caricare lo script, oppure non corrisponde al suo hash di integrità.",
       "undefined": "Lo script è stato caricato ma non ha definito il suo elemento.",
-      "navigated": "Il widget ha lasciato la sua pagina isolata, quindi la console ha smesso di comunicare con esso. Riprova per eseguirlo di nuovo."
+      "navigated": "Il widget ha lasciato la sua pagina isolata, quindi la console ha smesso di comunicare con esso. Riprova per eseguirlo di nuovo.",
+      "blocked": "L’amministratore di questa console ha bloccato questo widget: non viene caricato e non può essere aggiunto."
     },
     "confirm": {
       "title": "Aggiungere un widget dal webcomponent store?",
