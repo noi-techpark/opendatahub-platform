@@ -61,10 +61,10 @@ What the mitigations below leave:
   carry the `SameSite=Lax` or `Strict` cookies of those hosts, as the console's own would. Today the
   console, IAM and the catalog API set no cookie, and Keycloak's are host-only with `SameSite=None`,
   so nothing of the person's account is exposed; but the ecosystem has no rule that keeps it so, and
-  on test the registrable domain holds unrelated services too. The remedy is a registrable domain of
-  the widget host's own, outside `opendatahub.com` (or one on the Public Suffix List): its frames
-  would then be cross-site and could toss cookies only to each other. It needs a decision before
-  production.
+  on test the registrable domain holds unrelated services too. This is accepted for now. A later
+  hardening is a registrable domain of the widget host's own, outside `opendatahub.com` (or one on
+  the Public Suffix List): its frames would then be cross-site and could toss cookies only to each
+  other.
 - **Instances of one component.** Two frames of the same component share its origin, and so its
   storage and cookies, and can reach each other's documents; they run the same publisher's code.
 - **A browser flaw.** The boundary is the browser's sandbox and same-origin policy; a flaw in them

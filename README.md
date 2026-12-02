@@ -234,8 +234,7 @@ is never read from the store or run: on a dashboard it is shown disabled with th
 values files set it empty.
 
 Before store widgets are turned on in production, `docs/adr/0002-store-widgets-in-production.md`
-(proposed) must be accepted, with its open question of a registrable domain of the widget host's own,
-and the host page needs its host names, `console-widgets.opendatahub.com` and its subdomains
+(proposed) must be accepted, and the host page needs its host names, `console-widgets.opendatahub.com` and its subdomains
 (`*.console-widgets.opendatahub.com` is already in `OPENDATAHUB_STORE_WIDGET_HOST` of
 `deploy/chart/console/prod.yaml`): DNS records for both, an entry in the infrastructure repository's
 production proxy for both, with a wildcard certificate, that forwards them to the console's ingress, and
