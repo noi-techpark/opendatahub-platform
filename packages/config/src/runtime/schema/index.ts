@@ -8,5 +8,6 @@ export {
   type RawConfig,
   type Robots,
   type StoreWidgets,
+  type TrustedStorePin,
 } from './types.ts'
 export { widgetHostPath } from './store.ts'

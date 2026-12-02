@@ -120,8 +120,8 @@ const widgetIds = () =>
     el.getAttribute('data-widget-id'),
   )
 
-describe('adding a curated widget in place', () => {
-  it('opens the rail from the toolbar, lists curated widgets only and offers no store', async () => {
+describe('adding a trusted widget in place', () => {
+  it('opens the rail from the toolbar, lists trusted widgets only and offers no store', async () => {
     await view({})
     await click('Customise dashboard')
     await click('Add widget')
@@ -129,7 +129,7 @@ describe('adding a curated widget in place', () => {
     expect(
       document.querySelector('[data-testid="store-browse-card"]'),
     ).toBeNull()
-    expect(rail()!.textContent).toContain('Curated')
+    expect(rail()!.textContent).toContain('Trusted')
     expect(rail()!.textContent).not.toContain('Browse widgets')
     expect(button('Place Text in the dashboard')).toBeDefined()
   })

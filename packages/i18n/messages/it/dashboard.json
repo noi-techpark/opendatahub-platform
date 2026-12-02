@@ -449,7 +449,7 @@
     "placeOf": "Inserisci {title} nella dashboard",
     "place": "Inserisci",
     "back": "Tutti i widget",
-    "curated": "Curato",
+    "trusted": "Affidabile",
     "where": "Nella tua dashboard",
     "position": "Riga {row}, colonna {column} · {w} × {h} celle",
     "show": "Mostra",
@@ -483,8 +483,8 @@
   },
   "risky": {
     "label": "Rischioso",
-    "why": "Script di terze parti dal webcomponent store. Non è nella lista dei widget curati e viene eseguito in un frame isolato, non nella console.",
-    "whyDom": "Script di terze parti dal webcomponent store. Non è nella lista dei widget curati e viene eseguito nella pagina della console, cosa ammessa solo in sviluppo.",
+    "why": "Script di terze parti dal webcomponent store. Non è tra i widget affidabili della console e viene eseguito in un frame isolato, non nella console.",
+    "whyDom": "Script di terze parti dal webcomponent store. Non è tra i widget affidabili della console e viene eseguito nella pagina della console, cosa ammessa solo in sviluppo.",
     "by": "{publisher} · versione {version}",
     "byUnknown": "Versione {version}"
   },
@@ -552,9 +552,9 @@
     "refused": {
       "title": "Questa console non accetta widget dello store",
       "body": "I widget del webcomponent store sono script di terze parti e sono disattivati in questa console (OPENDATAHUB_STORE_WIDGETS=off). Nulla del link è stato caricato o salvato.",
-      "ask": "Se ti servono, chiedi all’amministratore di questa console. I widget curati qui sotto restano disponibili.",
+      "ask": "Se ti servono, chiedi all’amministratore di questa console. I widget affidabili qui sotto restano disponibili.",
       "toDashboard": "Vai alla mia dashboard",
-      "curated": "Widget curati"
+      "trusted": "Widget affidabili"
     },
     "optIn": {
       "title": "I widget dello store sono disattivati per il tuo account",

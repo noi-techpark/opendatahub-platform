@@ -45,15 +45,16 @@ else the API, whose `/admin` routes need a bearer token of the realm `noi`.
 2. the store's CLI image (`odh-wcstore-cli:local`, built from the store checkout) pushes the element as
    a hidden widget with the version tag `<package version>-<hash of the file>`, so the same build is
    published once and a changed one is a new immutable version;
-3. the address of the file and its SHA-384 are written to `deploy/local/.env` as `MAP_ELEMENT_URL` and
-   `MAP_ELEMENT_INTEGRITY` (ignored by git) and the console is recreated when they changed. The
-   console's `OPENDATAHUB_MAP_ELEMENT_URL` and `_INTEGRITY` take them, and its Content-Security-Policy
-   adds the store's origin to `script-src`. While they are empty the console does not offer the map.
+3. the version is written to `deploy/local/.env` (ignored by git) as `TRUSTED_STORE_WIDGETS`, the JSON
+   `{"odh-map-view": {"id", "version", "scripts": [{"url", "integrity"}]}}`, and the console is
+   recreated when it changed. The console's `OPENDATAHUB_TRUSTED_STORE_WIDGETS` takes it: the map is a
+   trusted store widget of the console's registration, and its Content-Security-Policy adds the file
+   to `script-src`. While it is empty the console does not offer the map.
 
 See it: sign in at `http://console.localhost:8800`, add "Map with dataset rail"; the page loads
 `http://webcomponents.localhost:8800/dist/<id>/<tag>/odh-map-view.js`. The store lists no hidden widget,
 but `curl http://webcomponents.localhost:8800/webcomponent/odh-map-view` describes it.
-Test and prod set the same two values in `deploy/chart/console/test.yaml` and `prod.yaml`.
+Test and prod set the same value in `deploy/chart/console/test.yaml` and `prod.yaml`.
 
 `make search-element` (also run by `make up`) does the same for `apps/search-element`, the element
 `<odh-search>` of the website: `publish.sh search-element` pushes it as a hidden widget (with the

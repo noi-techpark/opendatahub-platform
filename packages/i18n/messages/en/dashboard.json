@@ -449,7 +449,7 @@
     "placeOf": "Place {title} in the dashboard",
     "place": "Place it",
     "back": "All widgets",
-    "curated": "Curated",
+    "trusted": "Trusted",
     "where": "In your dashboard",
     "position": "Row {row}, column {column} · {w} × {h} cells",
     "show": "Show",
@@ -483,8 +483,8 @@
   },
   "risky": {
     "label": "Risky",
-    "why": "Third-party script from the webcomponent store. It is not on the curated allowlist and runs in a sandboxed frame, not in the console itself.",
-    "whyDom": "Third-party script from the webcomponent store. It is not on the curated allowlist and runs in the console page itself, which is for development only.",
+    "why": "Third-party script from the webcomponent store. It is not one of the console's trusted widgets and runs in a sandboxed frame, not in the console itself.",
+    "whyDom": "Third-party script from the webcomponent store. It is not one of the console's trusted widgets and runs in the console page itself, which is for development only.",
     "by": "{publisher} · version {version}",
     "byUnknown": "Version {version}"
   },
@@ -552,9 +552,9 @@
     "refused": {
       "title": "This console does not accept store widgets",
       "body": "Widgets from the webcomponent store are third-party scripts, and they are switched off in this console (OPENDATAHUB_STORE_WIDGETS=off). Nothing from the link was loaded or saved.",
-      "ask": "If you need them, ask the administrator of this console. The curated widgets below are still available.",
+      "ask": "If you need them, ask the administrator of this console. The trusted widgets below are still available.",
       "toDashboard": "Go to my dashboard",
-      "curated": "Curated widgets"
+      "trusted": "Trusted widgets"
     },
     "optIn": {
       "title": "Store widgets are off for your account",

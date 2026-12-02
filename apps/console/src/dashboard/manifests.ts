@@ -1,10 +1,15 @@
-import { nativeSchemas } from '@opendatahub/widgets/core'
 import type { WidgetSchema } from '@opendatahub/widgets/core'
 import type { AppConfig } from '@opendatahub/config'
 import catalogue from './catalogue.generated.json'
 import type { Hints } from './layout.ts'
 import { storeOptions } from './store-options.ts'
 import { categories } from './types.ts'
+import { trustedWidgets } from './trusted.ts'
+import type {
+  TrustedPackagedWidget,
+  TrustedStoreWidget,
+  TrustedWidget,
+} from './trusted.ts'
 import type {
   ConsoleManifest,
   LayoutContext,
@@ -18,91 +23,11 @@ import type {
 
 const noOptions: WidgetSchema = { type: 'object', properties: {} }
 
-/** Grid rows that hold `rows` stacked tool cards under the frame's header, at 72 px a row and 16 px between rows. */
-const cellsFor = (rows: number) =>
-  Math.max(3, Math.ceil((36 + 24 + rows * 162 + 16) / 88))
-
-/** Widgets the console draws itself: they need the session or the console's own data, so they are Vue components. */
-export const consoleManifests: ConsoleManifest[] = [
-  {
-    source: 'console',
-    id: 'console.section-title',
-    title: 'Section title',
-    description:
-      'A heading, with an optional line under it, to name a part of the dashboard.',
-    category: 'layout',
-    frame: 'plain',
-    defaultSize: { w: 12, h: 1 },
-    minSize: { w: 2, h: 1 },
-    maxSize: { w: 12, h: 2 },
-    narrow: { xs: { w: 2 } },
-    options: nativeSchemas['console.section-title']!,
-  },
-  {
-    source: 'console',
-    id: 'console.text',
-    title: 'Text',
-    description: 'A short paragraph of plain text.',
-    category: 'layout',
-    frame: 'plain',
-    defaultSize: { w: 6, h: 2 },
-    minSize: { w: 2, h: 1 },
-    maxSize: { w: 12, h: 6 },
-    narrow: { xs: { w: 2 } },
-    options: nativeSchemas['console.text']!,
-  },
-  {
-    source: 'console',
-    id: 'console.link',
-    title: 'Link',
-    description:
-      'A title, an optional description and one button that opens any address.',
-    category: 'shortcuts',
-    // Draws its own tile, centred: the title is part of it, so the frame adds no title bar.
-    frame: 'plain',
-    defaultSize: { w: 4, h: 2 },
-    minSize: { w: 2, h: 2 },
-    maxSize: { w: 12, h: 3 },
-    options: nativeSchemas['console.link']!,
-  },
-  {
-    source: 'console',
-    id: 'console.tools',
-    title: 'My tools',
-    description: 'Links to the tools you may open.',
-    category: 'account',
-    defaultSize: { w: 8, h: 3 },
-    // Two cards fit a row of the wide grid, so the frame is as tall as its rows of cards.
-    defaultSizeFor: ({ tools }) => ({
-      w: 8,
-      h: cellsFor(Math.ceil(tools / 2)),
-    }),
-    minSize: { w: 4, h: 3 },
-    // Its cards stack where the grid is narrow, so the frame is as tall as they are.
-    narrowFor: ({ tools }) => ({
-      md: { h: cellsFor(Math.ceil(tools / 2)) },
-      xs: { h: cellsFor(tools) },
-    }),
-    options: noOptions,
-  },
-  {
-    source: 'console',
-    id: 'console.tokens',
-    title: 'Tokens',
-    description: 'Your API tokens and when they expire.',
-    category: 'account',
-    defaultSize: { w: 4, h: 3 },
-    minSize: { w: 3, h: 3 },
-    options: noOptions,
-  },
-]
-
 interface CatalogueEntry {
   tag: string
   version: string
-  url?: string
-  integrity?: string
-  store?: boolean
+  url: string
+  integrity: string
   title: string
   description: string
   category: string
@@ -121,28 +46,65 @@ const categoryOf = (name: string): WidgetCategory => {
     : 'account'
 }
 
-/** What the console knows about the curated widgets on a narrow grid; the catalogue carries sizes for the wide one only. */
-const narrowOf: Record<string, WebcomponentManifest['narrow']> = {
-  'odh-timeseries-chart': { xs: { w: 2 } },
-  'odh-map-view': { xs: { w: 2 } },
+function withoutKind<T extends { kind: string }>(entry: T): Omit<T, 'kind'> {
+  const copy: Partial<T> = { ...entry }
+  delete copy.kind
+  return copy as Omit<T, 'kind'>
 }
 
-export function webcomponentManifests(
-  entries: CatalogueEntry[],
-): WebcomponentManifest[] {
-  return entries.map((entry) => ({
-    ...entry,
-    url: entry.url ?? '',
-    integrity: entry.integrity ?? '',
-    ...(entry.store ? { unavailable: true } : {}),
+function packagedManifest(
+  entry: TrustedPackagedWidget,
+  catalogue: CatalogueEntry[],
+): WebcomponentManifest {
+  const { tag, ...declared } = withoutKind(entry)
+  const built = catalogue.find((candidate) => candidate.tag === tag)
+  if (!built) {
+    throw new Error(
+      `${tag} is trusted but @opendatahub/widgets builds no such widget; run pnpm --filter @opendatahub/console run catalogue.`,
+    )
+  }
+  const { url, integrity, category, ...described } = built
+  return {
+    ...described,
+    ...declared,
     source: 'webcomponent',
-    id: entry.tag,
-    category: categoryOf(entry.category),
-    ...(narrowOf[entry.tag] ? { narrow: narrowOf[entry.tag] } : {}),
-  }))
+    delivery: 'packaged',
+    id: tag,
+    tag,
+    category: categoryOf(category),
+    scripts: [{ url, integrity }],
+  }
 }
 
-/** Every widget of the webcomponent store that is not curated; see `StoreManifest`. */
+function storeManifest(entry: TrustedStoreWidget): WebcomponentManifest {
+  const declared = withoutKind(entry)
+  return {
+    ...declared,
+    source: 'webcomponent',
+    delivery: 'store',
+    id: declared.tag,
+    version: '',
+    scripts: [],
+    unavailable: true,
+  }
+}
+
+/** The manifests of the trusted widgets, in the order the registration lists them. */
+export function trustedManifests(
+  registration: TrustedWidget[],
+  catalogue: CatalogueEntry[],
+): (ConsoleManifest | WebcomponentManifest)[] {
+  return registration.map((entry) => {
+    if (entry.kind === 'console') {
+      return { ...withoutKind(entry), source: 'console' }
+    }
+    return entry.kind === 'packaged'
+      ? packagedManifest(entry, catalogue)
+      : storeManifest(entry)
+  })
+}
+
+/** Every widget of the webcomponent store that the console does not trust; see `StoreManifest`. */
 export const storeWidgetManifest: StoreManifest = {
   source: 'store',
   id: 'store',
@@ -161,35 +123,27 @@ export const storeWidgetManifest: StoreManifest = {
   risky: true,
 }
 
+/** The two tiers: the trusted widgets of the registration, then the one manifest of every untrusted store widget. */
 export const manifests: WidgetManifest[] = [
-  ...webcomponentManifests(
-    (catalogue as unknown as { widgets: CatalogueEntry[] }).widgets,
-  ),
-  ...consoleManifests,
+  ...trustedManifests(trustedWidgets, catalogue.widgets as CatalogueEntry[]),
   storeWidgetManifest,
 ]
 
-/** Where the environment keeps each widget of the webcomponent store. */
-const storeLocations = (config: Pick<AppConfig, 'mapElement'>) => ({
-  'odh-map-view': config.mapElement,
-})
-
 /**
- * Points the widgets of the webcomponent store at the files the environment names. One without a
- * file stays in the manifests, so a dashboard that holds it keeps its place and options, but is
+ * Points the trusted store widgets at the version the environment pins in its store. One without
+ * a pin stays in the manifests, so a dashboard that holds it keeps its place and options, but is
  * not offered. Called once, before the dashboard is read.
  */
-export function configureStoreWidgets(config: Pick<AppConfig, 'mapElement'>) {
-  const locations: Record<
-    string,
-    { url: string; integrity: string } | undefined
-  > = storeLocations(config)
+export function configureTrustedWidgets(
+  config: Pick<AppConfig, 'trustedStoreWidgets'>,
+) {
   for (const manifest of manifests) {
-    if (manifest.source !== 'webcomponent' || !manifest.store) continue
-    const location = locations[manifest.tag]
-    manifest.url = location?.url ?? ''
-    manifest.integrity = location?.integrity ?? ''
-    manifest.unavailable = !location
+    if (manifest.source !== 'webcomponent' || manifest.delivery !== 'store')
+      continue
+    const pin = config.trustedStoreWidgets?.[manifest.tag]
+    manifest.version = pin?.version ?? ''
+    manifest.scripts = pin ? pin.scripts.map((script) => ({ ...script })) : []
+    manifest.unavailable = !pin
   }
 }
 

@@ -13,8 +13,8 @@ const links: WidgetManifest = {
   id: 'odh-links',
   tag: 'odh-links',
   version: '1.0.0',
-  url: '/widgets/odh-links@1.0.0.js',
-  integrity: 'sha384-x',
+  delivery: 'packaged',
+  scripts: [{ url: '/widgets/odh-links@1.0.0.js', integrity: 'sha384-x' }],
   title: 'Links',
   description: '',
   category: 'shortcuts',
@@ -312,7 +312,7 @@ describe('a widget of the webcomponent store', () => {
     expect(parsed(stored({ ...ref, version: '../x' })).store).toBeUndefined()
   })
 
-  it('takes no store reference on a curated widget', () => {
+  it('takes no store reference on a trusted widget', () => {
     const result = parseDocument(
       { schema: 1, custom: [], widgets: [{ ...widget('w'), store: ref }] },
       lookup,

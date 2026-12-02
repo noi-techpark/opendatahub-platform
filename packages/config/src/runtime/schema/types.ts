@@ -22,8 +22,7 @@ export interface RawConfig {
   mapStyleUrl?: unknown
   databrowserUrl?: unknown
   analyticsUrl?: unknown
-  mapElementUrl?: unknown
-  mapElementIntegrity?: unknown
+  trustedStoreWidgets?: unknown
   traceUrlTemplate?: unknown
   storeWidgets?: unknown
   storeWidgetOrigins?: unknown
@@ -48,6 +47,16 @@ export interface StoreWidgets {
   storeUrl: string
   /** `frame`: a sandboxed iframe. `dom`: the console's own page, in the local environment only. */
   isolation: 'frame' | 'dom'
+}
+
+/** One version of a store component, as the store's descriptor names it. */
+export interface TrustedStorePin {
+  /** The component's uuid in this environment's store. */
+  id: string
+  /** The store's version tag. */
+  version: string
+  /** Every file of the version, in the descriptor's order, each with its `sha384-…`. */
+  scripts: { url: string; integrity: string }[]
 }
 
 export interface AppConfig {
@@ -83,11 +92,12 @@ export interface AppConfig {
   /** Origin of the Analytics tool whose pins the console accepts; absent where there is none. */
   analyticsUrl?: string
   /**
-   * The map element the console's map widget loads from the webcomponent store: the immutable URL
-   * of its file and that file's `sha384-…` hash. Both or neither; without them the widget is not
-   * offered and a dashboard that holds one says so.
+   * Where this environment's webcomponent store keeps the reviewed version of each trusted store
+   * widget, by element tag (docs/adr/0001). The console's registration decides which widgets are
+   * trusted; a registered one without a version here is not offered, and a dashboard that holds
+   * one says so.
    */
-  mapElement?: { url: string; integrity: string }
+  trustedStoreWidgets?: Record<string, TrustedStorePin>
   /**
    * Where the backoffice sends a person to look at a run's trace: an https URL with `{traceId}`
    * and, optionally, `{spanId}`. Absent when the environment has no trace viewer.

@@ -196,59 +196,79 @@ describe('databrowserUrl and analyticsUrl', () => {
   })
 })
 
-describe('the map element', () => {
+describe('the trusted store widgets', () => {
   const prod = secureConfig('prod', 'app')
   const integrity = `sha384-${'A'.repeat(64)}`
-  const url =
-    'https://cdn.webcomponents.example/dist/0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10/1.0.0/odh-map-view.js'
+  const id = '0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10'
+  const url = `https://cdn.webcomponents.example/dist/${id}/1.0.0/odh-map-view.js`
+  const pin = { id, version: '1.0.0', scripts: [{ url, integrity }] }
 
-  it('is absent unless given', () => {
-    expect(parseConfig(prod)).not.toHaveProperty('mapElement')
+  it('are absent unless given', () => {
+    expect(parseConfig(prod)).not.toHaveProperty('trustedStoreWidgets')
     expect(
-      parseConfig({ ...prod, mapElementUrl: ' ', mapElementIntegrity: '' }),
-    ).not.toHaveProperty('mapElement')
+      parseConfig({ ...prod, trustedStoreWidgets: ' ' }),
+    ).not.toHaveProperty('trustedStoreWidgets')
   })
 
-  it('keeps the address of the file and its hash', () => {
+  it('keep the uuid, the version and every file with its hash, by element tag, from JSON', () => {
     expect(
       parseConfig({
         ...prod,
-        mapElementUrl: url,
-        mapElementIntegrity: integrity,
-      }).mapElement,
-    ).toEqual({ url, integrity })
+        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': pin }),
+      }).trustedStoreWidgets,
+    ).toEqual({ 'odh-map-view': pin })
   })
 
-  it('wants the address and the hash together', () => {
-    expect(issuesOf({ ...prod, mapElementUrl: url })).toEqual([
-      'mapElementIntegrity',
+  it('refuses what is not JSON or not an object', () => {
+    expect(issuesOf({ ...prod, trustedStoreWidgets: '{' })).toEqual([
+      'trustedStoreWidgets',
     ])
-    expect(issuesOf({ ...prod, mapElementIntegrity: integrity })).toEqual([
-      'mapElementUrl',
+    expect(issuesOf({ ...prod, trustedStoreWidgets: '[]' })).toEqual([
+      'trustedStoreWidgets',
     ])
   })
 
-  it('refuses a hash that is not SHA-384, and an address that is not https outside the local environment', () => {
+  it('refuses a pin without its uuid, its version or a hashed file', () => {
+    const with_ = (value: unknown) =>
+      issuesOf({
+        ...prod,
+        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': value }),
+      })
+    expect(with_({ ...pin, id: 'map' })).toEqual([
+      'trustedStoreWidgets.odh-map-view.id',
+    ])
+    expect(with_({ ...pin, version: '' })).toEqual([
+      'trustedStoreWidgets.odh-map-view.version',
+    ])
+    expect(with_({ ...pin, scripts: [] })).toEqual([
+      'trustedStoreWidgets.odh-map-view.scripts',
+    ])
+    expect(
+      with_({ ...pin, scripts: [{ url, integrity: 'sha256-abc' }] }),
+    ).toEqual(['trustedStoreWidgets.odh-map-view.scripts[0].integrity'])
     expect(
       issuesOf({
         ...prod,
-        mapElementUrl: url,
-        mapElementIntegrity: 'sha256-abc',
+        trustedStoreWidgets: JSON.stringify({ map: pin }),
       }),
-    ).toEqual(['mapElementIntegrity'])
+    ).toEqual(['trustedStoreWidgets.map'])
+  })
+
+  it('wants https outside the local environment', () => {
+    const http = {
+      ...pin,
+      scripts: [{ url: url.replace('https', 'http'), integrity }],
+    }
     expect(
       issuesOf({
         ...prod,
-        mapElementUrl: url.replace('https', 'http'),
-        mapElementIntegrity: integrity,
+        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': http }),
       }),
-    ).toEqual(['mapElementUrl'])
+    ).toEqual(['trustedStoreWidgets.odh-map-view.scripts[0].url'])
     expect(
       issuesOf({
         ...localConfig,
-        mapElementUrl:
-          'http://webcomponents.localhost:8800/dist/a/1/odh-map-view.js',
-        mapElementIntegrity: integrity,
+        trustedStoreWidgets: JSON.stringify({ 'odh-map-view': http }),
       }),
     ).toEqual([])
   })

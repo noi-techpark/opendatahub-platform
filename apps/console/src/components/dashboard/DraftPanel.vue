@@ -72,7 +72,7 @@ const by = computed(() =>
       <div class="flex flex-wrap items-center gap-2">
         <h3 class="text-heading">{{ title }}</h3>
         <RiskyTag v-if="store" />
-        <Tag v-else tone="success">{{ t('dashboard.rail.curated') }}</Tag>
+        <Tag v-else tone="success">{{ t('dashboard.rail.trusted') }}</Tag>
       </div>
       <p v-if="description" class="text-body text-ink-muted mt-2">
         {{ description }}

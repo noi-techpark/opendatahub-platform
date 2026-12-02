@@ -12,11 +12,11 @@ import { identityPlugin } from '@opendatahub/identity/vue'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { appContextPlugin } from './context.ts'
-import { configureStoreWidgets } from './dashboard/manifests.ts'
+import { configureTrustedWidgets } from './dashboard/manifests.ts'
 import { createAppRouter } from './router/index.ts'
 
 const config = getConfig()
-configureStoreWidgets(config)
+configureTrustedWidgets(config)
 const controller = createLocale()
 const session = createSession(
   sessionOptions(config, {

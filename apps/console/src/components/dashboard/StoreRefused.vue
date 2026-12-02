@@ -24,14 +24,14 @@ const { t } = useMessages()
 const text = useManifestText()
 const environment = useWidgetEnvironment()
 
-const curated = computed(() =>
+const trusted = computed(() =>
   offeredTo(environment.holder.value)
     .map((manifest) => text.title(manifest))
     .join(', '),
 )
 </script>
 
-<!-- A store link the gate keeps out, answered with why and the curated widgets still offered. -->
+<!-- A store link the gate keeps out, answered with why and the trusted widgets still offered. -->
 <template>
   <section
     class="mx-auto flex w-full max-w-2xl flex-col gap-4"
@@ -54,9 +54,9 @@ const curated = computed(() =>
     </div>
     <div :class="panelClass">
       <h3 class="text-body font-bold">
-        {{ t('dashboard.store.refused.curated') }}
+        {{ t('dashboard.store.refused.trusted') }}
       </h3>
-      <p class="text-body-sm text-ink-muted">{{ curated }}</p>
+      <p class="text-body-sm text-ink-muted">{{ trusted }}</p>
     </div>
   </section>
 </template>

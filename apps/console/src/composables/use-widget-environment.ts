@@ -1,4 +1,3 @@
-import type { Options } from '@opendatahub/widgets/core'
 import { resolveLanguage } from '@opendatahub/widgets/core'
 import { useLocale } from '@opendatahub/i18n/vue'
 import { useAccess } from '@opendatahub/identity/vue'
@@ -9,8 +8,7 @@ import type { ToolOrigins } from '../dashboard/pin.ts'
 
 /**
  * What the dashboard knows about where it runs: the roles of the person, the addresses of the
- * tools, and the options only an embedder may set (the API addresses and the map style), which
- * never come from a document or a link.
+ * tools and the language.
  */
 export function useWidgetEnvironment() {
   const { config } = useAppContext()
@@ -27,22 +25,10 @@ export function useWidgetEnvironment() {
     catalog: config.appUrls.discovery,
   }
 
-  function embedderOptions(type: string): Options {
-    if (type === 'odh-map-view') {
-      return {
-        apiBase: `${config.catalogApiUrl.replace(/\/$/, '')}/v1`,
-        catalogSite: config.appUrls.discovery,
-        ...(config.mapStyleUrl ? { styleUrl: config.mapStyleUrl } : {}),
-      }
-    }
-    return {}
-  }
-
   return {
     holder,
     accessReady: access.ready,
     toolOrigins,
-    embedderOptions,
     lang: computed(() => resolveLanguage(locale.current.value)),
     catalogApiUrl: config.catalogApiUrl,
   }

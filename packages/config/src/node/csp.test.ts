@@ -161,18 +161,22 @@ describe('contentSecurityPolicy', () => {
   })
 })
 
-describe('the map element of the webcomponent store', () => {
+describe('the trusted widgets of the webcomponent store', () => {
+  const file = (version: string) =>
+    `https://cdn.webcomponents.example/dist/0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10/${version}/odh-map-view.js`
+  const pin = (url: string) => ({
+    id: '0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10',
+    version: '1.0.0',
+    scripts: [{ url, integrity: `sha384-${'A'.repeat(64)}` }],
+  })
   const store = {
     ...config,
-    mapElement: {
-      url: 'https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js',
-      integrity: `sha384-${'A'.repeat(64)}`,
-    },
+    trustedStoreWidgets: { 'odh-map-view': pin(file('1.0.0')) },
   }
 
-  it('lets the one file come from the store, by its whole address, and nothing else', () => {
+  it('lets their files come from the store, each by its whole address, and nothing else', () => {
     expect(directive(contentSecurityPolicy(store), 'script-src')).toBe(
-      "'self' https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js",
+      `'self' ${file('1.0.0')}`,
     )
     expect(directive(contentSecurityPolicy(config), 'script-src')).toBe(
       "'self'",
@@ -180,28 +184,24 @@ describe('the map element of the webcomponent store', () => {
   })
 
   it('names the store with its port locally', () => {
+    const url =
+      'http://webcomponents.localhost:8800/dist/u/1.0.0/odh-map-view.js'
     const local = contentSecurityPolicy({
-      ...store,
-      mapElement: {
-        ...store.mapElement,
-        url: 'http://webcomponents.localhost:8800/dist/u/1.0.0/odh-map-view.js',
-      },
+      ...config,
+      trustedStoreWidgets: { 'odh-map-view': pin(url) },
     })
-    expect(directive(local, 'script-src')).toBe(
-      "'self' http://webcomponents.localhost:8800/dist/u/1.0.0/odh-map-view.js",
-    )
+    expect(directive(local, 'script-src')).toBe(`'self' ${url}`)
     expect(local).not.toContain('unsafe')
   })
 
   it('is read from the environment of the image', () => {
     const include = renderCspFromEnv({
       ...localEnvForStore,
-      OPENDATAHUB_MAP_ELEMENT_URL: store.mapElement.url,
-      OPENDATAHUB_MAP_ELEMENT_INTEGRITY: store.mapElement.integrity,
+      OPENDATAHUB_TRUSTED_STORE_WIDGETS: JSON.stringify(
+        store.trustedStoreWidgets,
+      ),
     })
-    expect(include).toContain(
-      "script-src 'self' https://cdn.webcomponents.example/dist/u/1.0.0/odh-map-view.js;",
-    )
+    expect(include).toContain(`script-src 'self' ${file('1.0.0')};`)
   })
 })
 

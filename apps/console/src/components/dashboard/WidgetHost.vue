@@ -12,11 +12,15 @@ import type {
   MapElementState,
   MapReady,
 } from '../../composables/use-map-widget-url.ts'
+import { useTrustedElement } from '../../composables/use-trusted-element.ts'
 import { useWidgetEnvironment } from '../../composables/use-widget-environment.ts'
 import { useAppContext } from '../../context.ts'
 import { loadWidget, WidgetLoadError } from '../../dashboard/loader.ts'
 import { hasAccess, manifestById } from '../../dashboard/manifests.ts'
-import type { PlacedWidget } from '../../dashboard/types.ts'
+import type {
+  PlacedWidget,
+  WebcomponentManifest,
+} from '../../dashboard/types.ts'
 import { linkClass } from '../../ui/classes.ts'
 import ConsoleWidget from './ConsoleWidget.vue'
 import { widgetRenderers } from './renderers.ts'
@@ -31,8 +35,12 @@ const { t } = useMessages()
 const { config } = useAppContext()
 const text = useManifestText()
 const environment = useWidgetEnvironment()
+const trusted = useTrustedElement()
 
-type Element = HTMLElement & { config: unknown } & Partial<MapFlyTarget>
+type Element = HTMLElement & {
+  config: unknown
+  fetcher?: typeof fetch
+} & Partial<MapFlyTarget>
 
 const manifest = computed(() => manifestById(props.widget.type))
 const title = computed(() => (manifest.value ? text.title(manifest.value) : ''))
@@ -73,10 +81,10 @@ const mapUrl =
       )
     : undefined
 
-const configFor = () => ({
+const configFor = (current: WebcomponentManifest) => ({
   ...props.widget.options,
   ...mapUrl?.overrides.value,
-  ...environment.embedderOptions(props.widget.type),
+  ...trusted.embedderOptions(current),
 })
 
 async function mountElement() {
@@ -95,7 +103,9 @@ async function mountElement() {
   element?.remove()
   element = document.createElement(current.tag) as Element
   element.setAttribute('lang', environment.lang.value)
-  element.config = configFor()
+  const fetcher = trusted.fetcherFor(current)
+  if (fetcher) element.fetcher = fetcher
+  element.config = configFor(current)
   if (mapUrl) {
     const mounted = element
     // An element of before the address was kept has no `flyTo`: it stays where it is.
@@ -123,20 +133,15 @@ watch(
   { flush: 'post' },
 )
 
-watch(
-  () => props.widget.options,
-  () => {
-    if (element) element.config = configFor()
-  },
-  { deep: true },
-)
+function reconfigure() {
+  const current = manifest.value
+  if (element && current?.source === 'webcomponent')
+    element.config = configFor(current)
+}
 
-watch(
-  () => mapUrl?.overrides.value,
-  () => {
-    if (element) element.config = configFor()
-  },
-)
+watch(() => props.widget.options, reconfigure, { deep: true })
+
+watch(() => mapUrl?.overrides.value, reconfigure)
 
 watch(environment.lang, (lang) => element?.setAttribute('lang', lang))
 

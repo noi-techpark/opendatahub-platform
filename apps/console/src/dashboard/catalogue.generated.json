@@ -3,20 +3,211 @@
   "widgets": [
     {
       "source": "webcomponent",
-      "tag": "odh-map-view",
-      "version": "1.1.0",
-      "store": true,
-      "title": "Map with dataset rail",
-      "description": "A map with a left rail to switch the catalogue's geographic datasets and live vehicle feeds on and off.",
-      "category": "Maps",
+      "tag": "odh-timeseries-chart",
+      "version": "0.3.2",
+      "url": "/widgets/odh-timeseries-chart@0.3.2.js",
+      "title": "Time series chart",
+      "description": "One measurement for up to four stations over a period, from the timeseries API.",
+      "category": "Charts",
       "defaultSize": {
-        "w": 8,
-        "h": 6
+        "w": 6,
+        "h": 5
       },
       "minSize": {
         "w": 4,
         "h": 4
       },
+      "integrity": "sha384-Rpf318l4cEi0hBnz0DKDsE0m61jZX0qEyDIsFGjqpbfLxE5YapWjh8z3jRG/o94e",
+      "options": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Time series chart",
+        "description": "A line chart of measurements of the Open Data Hub timeseries API: one measurement for up to four stations over a period, or the series a pin from another tool names.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "",
+            "maxLength": 80
+          },
+          "stationType": {
+            "type": "string",
+            "title": "Station type",
+            "enum": [
+              "ParkingStation",
+              "EChargingStation",
+              "MeteoStation",
+              "TrafficSensor"
+            ],
+            "x-enum-labels": [
+              "Parking",
+              "E-charging",
+              "Weather",
+              "Traffic"
+            ],
+            "default": "ParkingStation",
+            "x-replaced-by": "series"
+          },
+          "stations": {
+            "type": "array",
+            "title": "Stations",
+            "description": "Station codes, up to four.",
+            "maxItems": 4,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "x-control": "stations",
+            "x-replaced-by": "series"
+          },
+          "dataType": {
+            "type": "string",
+            "title": "Measurement",
+            "enum": [
+              "free",
+              "occupied",
+              "number-available",
+              "air-temperature",
+              "vehicle-count"
+            ],
+            "x-enum-labels": [
+              "Free places",
+              "Occupied places",
+              "Available charging points",
+              "Air temperature",
+              "Vehicle count"
+            ],
+            "default": "free",
+            "x-replaced-by": "series"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period",
+            "description": "The timeseries API allows at most five days to anonymous callers.",
+            "enum": [
+              "24h",
+              "3d",
+              "5d"
+            ],
+            "x-enum-labels": [
+              "Last 24 hours",
+              "Last 3 days",
+              "Last 5 days"
+            ],
+            "default": "3d"
+          },
+          "aggregation": {
+            "type": "string",
+            "title": "Group values by",
+            "description": "Raw values, one about every five minutes, are only shown for the last 24 hours.",
+            "enum": [
+              "none",
+              "hour",
+              "day",
+              "week"
+            ],
+            "x-enum-labels": [
+              "No grouping",
+              "Hour",
+              "Day",
+              "Week"
+            ],
+            "default": "hour"
+          },
+          "statistic": {
+            "type": "string",
+            "title": "Value per group",
+            "enum": [
+              "mean",
+              "min",
+              "max",
+              "sum"
+            ],
+            "x-enum-labels": [
+              "Average",
+              "Minimum",
+              "Maximum",
+              "Sum"
+            ],
+            "default": "mean"
+          },
+          "from": {
+            "type": "string",
+            "title": "From",
+            "description": "Start of the window, ISO 8601. With `to`, in place of the period.",
+            "default": "",
+            "maxLength": 40,
+            "x-pinned": true
+          },
+          "to": {
+            "type": "string",
+            "title": "To",
+            "description": "End of the window, ISO 8601; at most five days after `from`.",
+            "default": "",
+            "maxLength": 40,
+            "x-pinned": true
+          },
+          "series": {
+            "type": "array",
+            "title": "Series",
+            "description": "Set by a pin: measurements of stations of any type. When there are any they replace the station type, stations and measurement above.",
+            "maxItems": 8,
+            "default": [],
+            "items": {
+              "type": "object",
+              "properties": {
+                "distribution": {
+                  "type": "string",
+                  "title": "Distribution",
+                  "default": "",
+                  "maxLength": 120
+                },
+                "stationType": {
+                  "type": "string",
+                  "title": "Station type",
+                  "default": "",
+                  "maxLength": 80
+                },
+                "station": {
+                  "type": "string",
+                  "title": "Station",
+                  "default": "",
+                  "maxLength": 80
+                },
+                "dataType": {
+                  "type": "string",
+                  "title": "Measurement",
+                  "default": "",
+                  "maxLength": 80
+                },
+                "period": {
+                  "type": "number",
+                  "title": "Seconds between values",
+                  "minimum": 0,
+                  "maximum": 2678400,
+                  "default": 0
+                }
+              }
+            },
+            "x-pinned": true
+          },
+          "apiBase": {
+            "type": "string",
+            "title": "Timeseries API",
+            "default": "https://mobility.api.opendatahub.com",
+            "maxLength": 200,
+            "x-hidden": true
+          }
+        }
+      },
+      "bytes": 138156
+    }
+  ],
+  "elements": {
+    "odh-map-view": {
+      "title": "Map with dataset rail",
+      "description": "A map with a left rail to switch the catalogue's geographic datasets and live vehicle feeds on and off.",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Map with dataset rail",
@@ -228,208 +419,6 @@
           }
         }
       }
-    },
-    {
-      "source": "webcomponent",
-      "tag": "odh-timeseries-chart",
-      "version": "0.3.2",
-      "url": "/widgets/odh-timeseries-chart@0.3.2.js",
-      "title": "Time series chart",
-      "description": "One measurement for up to four stations over a period, from the timeseries API.",
-      "category": "Charts",
-      "defaultSize": {
-        "w": 6,
-        "h": 5
-      },
-      "minSize": {
-        "w": 4,
-        "h": 4
-      },
-      "integrity": "sha384-Rpf318l4cEi0hBnz0DKDsE0m61jZX0qEyDIsFGjqpbfLxE5YapWjh8z3jRG/o94e",
-      "options": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "Time series chart",
-        "description": "A line chart of measurements of the Open Data Hub timeseries API: one measurement for up to four stations over a period, or the series a pin from another tool names.",
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "title": "Title",
-            "default": "",
-            "maxLength": 80
-          },
-          "stationType": {
-            "type": "string",
-            "title": "Station type",
-            "enum": [
-              "ParkingStation",
-              "EChargingStation",
-              "MeteoStation",
-              "TrafficSensor"
-            ],
-            "x-enum-labels": [
-              "Parking",
-              "E-charging",
-              "Weather",
-              "Traffic"
-            ],
-            "default": "ParkingStation",
-            "x-replaced-by": "series"
-          },
-          "stations": {
-            "type": "array",
-            "title": "Stations",
-            "description": "Station codes, up to four.",
-            "maxItems": 4,
-            "default": [],
-            "items": {
-              "type": "string",
-              "maxLength": 80
-            },
-            "x-control": "stations",
-            "x-replaced-by": "series"
-          },
-          "dataType": {
-            "type": "string",
-            "title": "Measurement",
-            "enum": [
-              "free",
-              "occupied",
-              "number-available",
-              "air-temperature",
-              "vehicle-count"
-            ],
-            "x-enum-labels": [
-              "Free places",
-              "Occupied places",
-              "Available charging points",
-              "Air temperature",
-              "Vehicle count"
-            ],
-            "default": "free",
-            "x-replaced-by": "series"
-          },
-          "period": {
-            "type": "string",
-            "title": "Period",
-            "description": "The timeseries API allows at most five days to anonymous callers.",
-            "enum": [
-              "24h",
-              "3d",
-              "5d"
-            ],
-            "x-enum-labels": [
-              "Last 24 hours",
-              "Last 3 days",
-              "Last 5 days"
-            ],
-            "default": "3d"
-          },
-          "aggregation": {
-            "type": "string",
-            "title": "Group values by",
-            "description": "Raw values, one about every five minutes, are only shown for the last 24 hours.",
-            "enum": [
-              "none",
-              "hour",
-              "day",
-              "week"
-            ],
-            "x-enum-labels": [
-              "No grouping",
-              "Hour",
-              "Day",
-              "Week"
-            ],
-            "default": "hour"
-          },
-          "statistic": {
-            "type": "string",
-            "title": "Value per group",
-            "enum": [
-              "mean",
-              "min",
-              "max",
-              "sum"
-            ],
-            "x-enum-labels": [
-              "Average",
-              "Minimum",
-              "Maximum",
-              "Sum"
-            ],
-            "default": "mean"
-          },
-          "from": {
-            "type": "string",
-            "title": "From",
-            "description": "Start of the window, ISO 8601. With `to`, in place of the period.",
-            "default": "",
-            "maxLength": 40,
-            "x-pinned": true
-          },
-          "to": {
-            "type": "string",
-            "title": "To",
-            "description": "End of the window, ISO 8601; at most five days after `from`.",
-            "default": "",
-            "maxLength": 40,
-            "x-pinned": true
-          },
-          "series": {
-            "type": "array",
-            "title": "Series",
-            "description": "Set by a pin: measurements of stations of any type. When there are any they replace the station type, stations and measurement above.",
-            "maxItems": 8,
-            "default": [],
-            "items": {
-              "type": "object",
-              "properties": {
-                "distribution": {
-                  "type": "string",
-                  "title": "Distribution",
-                  "default": "",
-                  "maxLength": 120
-                },
-                "stationType": {
-                  "type": "string",
-                  "title": "Station type",
-                  "default": "",
-                  "maxLength": 80
-                },
-                "station": {
-                  "type": "string",
-                  "title": "Station",
-                  "default": "",
-                  "maxLength": 80
-                },
-                "dataType": {
-                  "type": "string",
-                  "title": "Measurement",
-                  "default": "",
-                  "maxLength": 80
-                },
-                "period": {
-                  "type": "number",
-                  "title": "Seconds between values",
-                  "minimum": 0,
-                  "maximum": 2678400,
-                  "default": 0
-                }
-              }
-            },
-            "x-pinned": true
-          },
-          "apiBase": {
-            "type": "string",
-            "title": "Timeseries API",
-            "default": "https://mobility.api.opendatahub.com",
-            "maxLength": 200,
-            "x-hidden": true
-          }
-        }
-      },
-      "bytes": 138156
     }
-  ]
+  }
 }

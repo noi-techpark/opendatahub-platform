@@ -227,7 +227,7 @@ export const addRail = (page: Page) =>
   page.getByRole('dialog', { name: 'Add a widget' })
 
 /**
- * Opens Add widget from the toolbar and places a curated widget in the dashboard; the rail then
+ * Opens Add widget from the toolbar and places a trusted widget in the dashboard; the rail then
  * edits it in place, and Add to dashboard keeps it.
  */
 export async function placeWidget(page: Page, title: string) {

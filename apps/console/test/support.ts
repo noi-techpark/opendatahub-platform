@@ -8,7 +8,7 @@ import type {
 } from '@opendatahub/api'
 import type { AppConfig } from '@opendatahub/config'
 import type { Session } from '@opendatahub/auth'
-import { createState } from '@opendatahub/auth'
+import { createAuthFetch, createState, type State } from '@opendatahub/auth'
 import { sessionPlugin } from '@opendatahub/auth/vue'
 import { createLocale, type LocaleController } from '@opendatahub/i18n'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
@@ -136,22 +136,47 @@ export interface PluginOptions {
   location?: string
   /** The runtime configuration, for a test of a setting; `config` otherwise. */
   config?: AppConfig
+  /** The person's access token, which a test may change as a renewal would. */
+  accessToken?: State<string>
+  /** What the session sends its requests to. */
+  network?: typeof fetch
 }
 
 /** The plugins an app needs, over a session and an identity that answer without a network. */
 export function appPlugins(options: PluginOptions, page?: Component) {
+  const accessToken = options.accessToken ?? createState('')
+  const network = options.network ?? fetch
+  const appConfig = options.config ?? config
+  const apiOrigins = [appConfig.catalogApiUrl, appConfig.iamUrl].map(
+    (url) => new URL(url).origin,
+  )
+  // The bearer handling is the session's own; renewal is the session package's to test.
+  const fetchWithBearerFor = (origins: string[]) =>
+    createAuthFetch({
+      fetch: network,
+      accessToken: accessToken.get,
+      epoch: () => 0,
+      unauthorized: async () => false,
+      origins,
+    })
   const session = {
     signedIn: createState(options.signedIn),
     user: createState(options.signedIn ? 'editor' : ''),
     subject: createState(options.signedIn ? 'user-1' : ''),
-    accessToken: createState(''),
+    accessToken,
     signInNeeded: createState(false),
     recovered: createState(0),
     notice: createState(null),
     canResume: () => false,
     signInPending: () => false,
     signIn: vi.fn(),
-    fetch: fetch,
+    fetch: fetchWithBearerFor(apiOrigins),
+    fetchFor: vi.fn((apiUrl: string) => {
+      const origin = new URL(apiUrl).origin
+      if (!apiOrigins.includes(origin))
+        throw new Error(`${apiUrl} is not an API of this session`)
+      return fetchWithBearerFor([origin])
+    }),
   } as unknown as Session
   const identity = {
     me: createResource(async () => options.me ?? person()),
@@ -173,7 +198,7 @@ export function appPlugins(options: PluginOptions, page?: Component) {
     identityPlugin(identity),
     createI18nPlugin(controller),
     appContextPlugin({
-      config: options.config ?? config,
+      config: appConfig,
       iam: options.iam ?? fakeIam(),
     }),
   ]

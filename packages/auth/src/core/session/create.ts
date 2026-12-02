@@ -33,13 +33,31 @@ export function createSession(options: SessionOptions) {
   const callback = createCallback(context, renewal.forgetRecoveries)
   const silent = createSilentCheck(context, callback.completeLogin)
   const popup = createPopup(context, renewal.forgetRecoveries)
-  const authFetch = createAuthFetch({
-    fetch: context.send,
-    accessToken: store.accessToken.get,
-    epoch: store.epoch,
-    unauthorized: renewal.unauthorized,
-    origins: normaliseOrigins(options.apiOrigins ?? []),
-  })
+  const origins = normaliseOrigins(options.apiOrigins ?? [])
+  const fetchWithBearerFor = (bearerOrigins: readonly string[]) =>
+    createAuthFetch({
+      fetch: context.send,
+      accessToken: store.accessToken.get,
+      epoch: store.epoch,
+      unauthorized: renewal.unauthorized,
+      origins: bearerOrigins,
+    })
+  const authFetch = fetchWithBearerFor(origins)
+
+  /**
+   * `fetch` that adds the bearer for the origin of `apiUrl` only, one of the session's API
+   * origins: code the app hands its person's access to cannot send the token anywhere else. The
+   * token is read at each request, so it is the renewed one, and a 401 is retried after a renewal.
+   */
+  function fetchFor(apiUrl: string): typeof fetch {
+    const [origin] = normaliseOrigins([apiUrl])
+    if (!origin || !origins.includes(origin)) {
+      throw new Error(
+        `${apiUrl} is not an API of this session; its origins are ${origins.join(', ')}.`,
+      )
+    }
+    return fetchWithBearerFor([origin])
+  }
 
   return {
     signedIn: store.signedIn,
@@ -52,6 +70,7 @@ export function createSession(options: SessionOptions) {
     notice: store.notice,
     /** `fetch` that adds the bearer for the API origins and retries once after a 401. */
     fetch: authFetch,
+    fetchFor,
     signIn: signing.signIn,
     register: signing.register,
     signOut: signing.signOut,

@@ -1,5 +1,5 @@
 {
-  "$comment": "The curated widget list the console reads. The console never loads a script that is not listed here, from the pinned url, with the integrity hash. `pnpm --filter @opendatahub/widgets run catalogue` recomputes integrity, bytes and options.",
+  "$comment": "The widgets this package builds, each pinned by its integrity hash. The console serves them from its own origin and offers those its trusted registration lists (apps/console/src/dashboard/trusted.ts). `pnpm --filter @opendatahub/widgets run catalogue` recomputes integrity, bytes and options.",
   "schemaVersion": 1,
   "widgets": [
     {

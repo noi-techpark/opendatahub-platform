@@ -138,12 +138,12 @@ services:
       OPENDATAHUB_WEBSITE_URL: http://website.localhost:8800
       OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
       OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
-      # The dashboard's map widget: its base map, the map element's file in the webcomponent store
-      # (written to .env by `make map-element`; the widget is not offered while they are empty), the
-      # public APIs the widgets read (timeseries, the live GTFS-RT and SIRI feeds) and the tool icons.
+      # The dashboard's map widget: its base map, the version of the map element in the local
+      # webcomponent store (a trusted store widget, written to .env by `make map-element`; the widget
+      # is not offered while it is empty), the public APIs the widgets read (timeseries, the live
+      # GTFS-RT and SIRI feeds) and the tool icons.
       OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
-      OPENDATAHUB_MAP_ELEMENT_URL: ${MAP_ELEMENT_URL:-}
-      OPENDATAHUB_MAP_ELEMENT_INTEGRITY: ${MAP_ELEMENT_INTEGRITY:-}
+      OPENDATAHUB_TRUSTED_STORE_WIDGETS: ${TRUSTED_STORE_WIDGETS:-}
       OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
       OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.

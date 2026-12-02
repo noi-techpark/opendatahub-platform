@@ -4,10 +4,10 @@ Status: accepted as an experiment, off by default.
 
 ## Context
 
-The console dashboard runs only curated widgets: the console's own components and the files of
-`packages/widgets`, served by the console and pinned by SHA-384, plus the map element, which the
-environment names by exact address and hash. The current security assessment and policy allow
-nothing else in the console. The owner chose to try widgets of the webcomponent store on the
+The console dashboard runs trusted widgets: the console's own components, the files of
+`packages/widgets`, served by the console and pinned by SHA-384, and the map element, a widget of
+the webcomponent store pinned by exact version and hash. The current security assessment and policy
+allow nothing else in the console. The owner chose to try widgets of the webcomponent store on the
 dashboard anyway, chosen in the store and sent back with "Add to console". This record states what
 that risks, what limits it, and that it stays off unless an operator turns it on and each person
 opts in. It knowingly departs from the current policy.
@@ -30,7 +30,25 @@ opts in. It knowingly departs from the current policy.
 
 ## Decision
 
-Two switches decide, the operator's first, then the person's.
+There are two kinds of widget.
+
+- **Trusted.** One registration in the console's code (`apps/console/src/dashboard/trusted.ts`)
+  lists them: console-built widgets (the console's Vue components and the elements of
+  `packages/widgets`) and store widgets pinned to one version. A trusted store widget's entry is the
+  console's decision; each environment pins the version its own store holds by the component's uuid,
+  the version tag and the SHA-384 of every file (`OPENDATAHUB_TRUSTED_STORE_WIDGETS`), because every
+  store gives a component its own uuid. Trusted widgets run in the console's page, are offered in
+  the Add widget rail and need neither switch below. They are the only widgets that may get the
+  person's token: an element whose entry declares an API (`token: 'catalog'`) gets a `fetcher`
+  that adds the person's current access token to that API's requests and to nothing else; an entry
+  that declares none gets none. Adding a store widget to the list is a reviewed change of the
+  console (registration entry and pins); the store has no trust mark, and nothing a store, a link or
+  a person does makes a widget trusted.
+- **Store (untrusted).** Every other widget of the webcomponent store, under the rest of this
+  record: the sandboxed frame on a host name of its own, the open network, the opt-in, "Highlight
+  risky". It never gets a token.
+
+Two switches decide about untrusted store widgets, the operator's first, then the person's.
 
 The deployment setting `OPENDATAHUB_STORE_WIDGETS=off|on` is **off by default** and off in production.
 Off means the feature does not exist: no "Browse widgets", the `/add` link is refused with an
@@ -106,7 +124,7 @@ When both are on, these hold together:
 7. **Risky where it is chosen, found when editing.** A store widget carries a "Risky" label (icon
    and word) in the add flow and the confirmation, which states the risks. On the dashboard its card
    is named by its header like any other; customisation mode offers "Highlight risky", which
-   outlines store widgets and dims the rest, to find and remove them. The rail of curated widgets never lists store components, and a pin link never adds one.
+   outlines store widgets and dims the rest, to find and remove them. The rail lists trusted widgets only, never an untrusted store component, and a pin link never adds one.
 8. **The network is not restricted.** The host page's policy allows `connect-src https:`,
    `img-src https: data: blob:`, and fonts and media from `https:` (plus the store's origins, which
    are http locally). What a store widget calls cannot be known in advance: the carsharing widget,
@@ -117,6 +135,9 @@ When both are on, these hold together:
    `script-src` limited to the confirmed hashes and the host page's own script, the sandbox,
    `frame-ancestors` the console, the dedicated domain, the deployment switch and the person's
    opt-in. The leakage named under Risks, "An open network", is accepted.
+9. **No token, ever.** The frame receives the widget's tag, its confirmed files, its attributes and
+   the language; no message carries a credential, and with `dom` isolation the element is placed in
+   the page without a `fetcher`. The person's token reaches trusted widgets only.
 
 ## Consequences
 
@@ -128,9 +149,12 @@ When both are on, these hold together:
 - The store must publish, per version, a descriptor with 1 to 5 `scripts`, each with its
   `sha384-…` `integrity`; until it does, the console refuses the component. A component split into
   chunks it loads itself does not run.
-- Production keeps `off`. Turning it on in production needs the dedicated host name of point 5 and a
-  new record that replaces the current security policy. Once on, only the people who opt in run
-  store widgets; everyone else sees the curated dashboard as before.
+- Production keeps `off`. Turning it on in production needs the dedicated host name of point 5 and
+  the security record that replaces the current policy, `0002-store-widgets-in-production.md`, once
+  it is accepted. Once on, only the people who opt in run store widgets; everyone else sees the
+  trusted widgets as before.
+- A widget that needs the person's token, or that must run in the console's page, is not a store
+  widget but a trusted one, and goes through the console's review.
 - The opt-in is per person, not per browser: while the switch is on the console reads
   `console.settings` when a person signs in and again whenever the page comes back into view, so a
   person who turns it off on one device stops every store widget on their dashboard on the others

@@ -1,6 +1,7 @@
 import type { StoredData } from '@opendatahub/api'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createState } from '@opendatahub/auth'
 import { appPlugins, config, fakeIam } from '../../../test/support.ts'
 import {
   carsharingHash,
@@ -11,6 +12,12 @@ import {
   withOptIn,
 } from '../../../test/store.ts'
 import StoreWidgetHost from './StoreWidgetHost.vue'
+
+const loadStoreScripts = vi.hoisted(() => vi.fn())
+vi.mock('../../dashboard/loader.ts', async (original) => ({
+  ...(await original<typeof import('../../dashboard/loader.ts')>()),
+  loadStoreScripts,
+}))
 
 const store = {
   id: carsharingId,
@@ -142,5 +149,60 @@ describe('StoreWidgetHost', () => {
     await wrapper.get('button').trigger('click')
     await flushPromises()
     expect(wrapper.find('iframe').exists()).toBe(true)
+  })
+})
+
+describe("an untrusted store widget and the person's token", () => {
+  const secret = 'the-persons-access-token'
+
+  async function untrusted(isolation: 'frame' | 'dom') {
+    const wrapper = mount(StoreWidgetHost, {
+      props: { widget: { options: { language: 'de' }, store } },
+      global: {
+        plugins: appPlugins({
+          signedIn: true,
+          accessToken: createState(secret),
+          config: { ...config, storeWidgets: { ...storeWidgets, isolation } },
+          iam: fakeIam({ getData: withOptIn(true) }),
+        }),
+      },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return wrapper
+  }
+
+  it('never sends it into the sandboxed frame', async () => {
+    const wrapper = await untrusted('frame')
+    const iframe = wrapper.get('iframe').element as HTMLIFrameElement
+    const posted = vi.spyOn(iframe.contentWindow!, 'postMessage')
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: { source: 'opendatahub-widget-host', type: 'ready' },
+        source: iframe.contentWindow,
+      }),
+    )
+    await flushPromises()
+    await wrapper.setProps({
+      widget: { options: { language: 'it' }, store },
+    })
+    await flushPromises()
+    expect(posted).toHaveBeenCalled()
+    const sent = JSON.stringify(posted.mock.calls)
+    expect(sent).not.toContain(secret)
+    expect(sent).not.toMatch(/token|fetcher|authorization/i)
+  })
+
+  it('gives the element no fetcher even when it runs in the page', async () => {
+    loadStoreScripts.mockImplementation(async (tag: string) => {
+      if (!customElements.get(tag))
+        customElements.define(tag, class extends HTMLElement {})
+    })
+    const wrapper = await untrusted('dom')
+    await flushPromises()
+    const element = wrapper.element.querySelector('carsharing-widget')!
+    expect(element).not.toBeNull()
+    expect('fetcher' in element).toBe(false)
+    expect(element.getAttributeNames().join(' ')).not.toMatch(/token/i)
   })
 })

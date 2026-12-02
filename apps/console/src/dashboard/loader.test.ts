@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadWidget, scriptFor, WidgetLoadError } from './loader.ts'
+import { loadWidget, WidgetLoadError } from './loader.ts'
 import { manifestById, manifests } from './manifests.ts'
 import type { WebcomponentManifest } from './types.ts'
+import { mapPin } from '../../test/store-widgets.ts'
 
 const webcomponents = manifests.filter(
   (manifest): manifest is WebcomponentManifest =>
@@ -23,41 +24,77 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('scriptFor', () => {
-  it('pins the module by address and hash and sends no credentials', () => {
-    const script = scriptFor(manifest)
-    expect(script.type).toBe('module')
-    expect(script.getAttribute('src')).toBe(manifest.url)
-    expect(script.integrity).toMatch(/^sha384-[A-Za-z0-9+/]+=*$/)
-    expect(script.integrity).toBe(manifest.integrity)
-    expect(script.crossOrigin).toBe('anonymous')
-    expect(script.referrerPolicy).toBe('no-referrer')
+describe('the trusted elements', () => {
+  it('pin each file by address and hash and send no credentials', async () => {
+    void loadWidget({ ...manifest, tag: 'odh-pinned-check' })
+    await Promise.resolve()
+    const [script] = scripts
+    expect(script!.type).toBe('module')
+    expect(script!.getAttribute('src')).toBe(manifest.scripts[0]!.url)
+    expect(script!.integrity).toBe(manifest.scripts[0]!.integrity)
+    expect(script!.crossOrigin).toBe('anonymous')
+    expect(script!.referrerPolicy).toBe('no-referrer')
   })
-})
 
-describe('the catalogue the console serves', () => {
-  const served = webcomponents.filter((entry) => !entry.store)
-
-  it.each(served.map((entry) => [entry.tag, entry] as const))(
+  it.each(
+    webcomponents
+      .filter((entry) => entry.delivery === 'packaged')
+      .map((entry) => [entry.tag, entry] as const),
+  )(
     '%s is on the console origin under an immutable path with its integrity hash',
     (_tag, entry) => {
-      expect(entry.url).toBe(`/widgets/${entry.tag}@${entry.version}.js`)
-      expect(entry.integrity).toMatch(/^sha384-[A-Za-z0-9+/]+=*$/)
+      expect(entry.scripts).toEqual([
+        {
+          url: `/widgets/${entry.tag}@${entry.version}.js`,
+          integrity: expect.stringMatching(/^sha384-[A-Za-z0-9+/]+=*$/),
+        },
+      ])
     },
   )
 
-  it('loads the map from the store at the address and hash the environment names', () => {
+  it('load a trusted store element in the page from the pinned files and nothing else', async () => {
     const map = manifestById('odh-map-view') as WebcomponentManifest
-    expect(map.store).toBe(true)
-    const script = scriptFor(map)
-    expect(script.getAttribute('src')).toMatch(
-      /^http:\/\/webcomponents\.localhost:8800\/dist\/[^/]+\/1\.0\.0\/odh-map-view\.js$/,
-    )
-    expect(script.integrity).toMatch(/^sha384-[A-Za-z0-9+/]{64}$/)
-    expect(script.crossOrigin).toBe('anonymous')
+    expect(map.delivery).toBe('store')
+    void loadWidget(map)
+    await Promise.resolve()
+    expect(scripts).toHaveLength(1)
+    expect(scripts[0]!.getAttribute('src')).toBe(mapPin.scripts[0]!.url)
+    expect(scripts[0]!.integrity).toBe(mapPin.scripts[0]!.integrity)
+    expect(scripts[0]!.crossOrigin).toBe('anonymous')
   })
 
-  it('lists the curated two and nothing else: a link to a table is not a webcomponent', () => {
+  it('load every pinned file of a store version, in order, and define the element only after the last', async () => {
+    const widget: WebcomponentManifest = {
+      ...manifest,
+      tag: 'odh-two-files',
+      delivery: 'store',
+      scripts: [
+        {
+          url: 'https://cdn.example/a.js',
+          integrity: `sha384-${'A'.repeat(64)}`,
+        },
+        {
+          url: 'https://cdn.example/b.js',
+          integrity: `sha384-${'B'.repeat(64)}`,
+        },
+      ],
+    }
+    const loading = loadWidget(widget)
+    await Promise.resolve()
+    expect(scripts.map((script) => script.getAttribute('src'))).toEqual([
+      'https://cdn.example/a.js',
+    ])
+    scripts[0]!.dispatchEvent(new Event('load'))
+    await Promise.resolve()
+    expect(scripts.map((script) => script.integrity)).toEqual(
+      widget.scripts.map((script) => script.integrity),
+    )
+    customElements.define(widget.tag, class extends HTMLElement {})
+    scripts[1]!.dispatchEvent(new Event('load'))
+    await expect(loading).resolves.toBeUndefined()
+  })
+
+  it('are the two trusted elements and nothing else: a link to a table is not a webcomponent', () => {
     expect(webcomponents.map((entry) => entry.tag).sort()).toEqual([
       'odh-map-view',
       'odh-timeseries-chart',

@@ -71,7 +71,8 @@ export interface CspOptions {
  * talks to. The values come from the validated config, so one image serves every environment.
  * An app with a map also names its map servers (the origin of `mapStyleUrl` and any in
  * `mapUrls`), for data and images, and may start map workers from blobs. `imgUrls` and
- * `connectUrls` add hosts for images and fetches. Every list is validated the same way: an
+ * `connectUrls` add hosts for images and fetches. The files of the trusted store widgets
+ * (`trustedStoreWidgets`) are scripts by their whole address, never their store's origin. Every list is validated the same way: an
  * origin, or a wildcard under a domain of its own. The page may frame Keycloak and itself, for the
  * hidden frame of the single sign-on check, and nothing may frame the page.
  */
@@ -81,7 +82,7 @@ type PolicyConfig = Pick<
   | 'iamUrl'
   | 'keycloak'
   | 'mapStyleUrl'
-  | 'mapElement'
+  | 'trustedStoreWidgets'
   | 'storeWidgets'
 >
 
@@ -132,7 +133,9 @@ export function contentSecurityPolicy(
   ]
   const scripts = [
     "'self'",
-    ...(config.mapElement ? [fileSource(config.mapElement.url)] : []),
+    ...Object.values(config.trustedStoreWidgets ?? {}).flatMap((pin) =>
+      pin.scripts.map((script) => fileSource(script.url)),
+    ),
     ...store.script,
   ]
   const frames = [...new Set(["'self'", keycloak, ...store.frame])]

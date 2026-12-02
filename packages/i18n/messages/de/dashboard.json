@@ -449,7 +449,7 @@
     "placeOf": "{title} ins Dashboard setzen",
     "place": "Einsetzen",
     "back": "Alle Widgets",
-    "curated": "Kuratiert",
+    "trusted": "Vertrauenswürdig",
     "where": "In Ihrem Dashboard",
     "position": "Zeile {row}, Spalte {column} · {w} × {h} Zellen",
     "show": "Zeigen",
@@ -483,8 +483,8 @@
   },
   "risky": {
     "label": "Riskant",
-    "why": "Skript eines Dritten aus dem Webcomponent-Store. Es steht nicht auf der Liste der kuratierten Widgets und läuft in einem abgeschotteten Frame, nicht in der Konsole selbst.",
-    "whyDom": "Skript eines Dritten aus dem Webcomponent-Store. Es steht nicht auf der Liste der kuratierten Widgets und läuft in der Seite der Konsole selbst, was nur für die Entwicklung gedacht ist.",
+    "why": "Skript eines Dritten aus dem Webcomponent-Store. Es gehört nicht zu den vertrauenswürdigen Widgets der Konsole und läuft in einem abgeschotteten Frame, nicht in der Konsole selbst.",
+    "whyDom": "Skript eines Dritten aus dem Webcomponent-Store. Es gehört nicht zu den vertrauenswürdigen Widgets der Konsole und läuft in der Seite der Konsole selbst, was nur für die Entwicklung gedacht ist.",
     "by": "{publisher} · Version {version}",
     "byUnknown": "Version {version}"
   },
@@ -552,9 +552,9 @@
     "refused": {
       "title": "Diese Konsole nimmt keine Widgets aus dem Store an",
       "body": "Widgets aus dem Webcomponent-Store sind Skripte Dritter und in dieser Konsole ausgeschaltet (OPENDATAHUB_STORE_WIDGETS=off). Aus dem Link wurde nichts geladen oder gespeichert.",
-      "ask": "Wenn Sie sie brauchen, fragen Sie die Administration dieser Konsole. Die kuratierten Widgets unten bleiben verfügbar.",
+      "ask": "Wenn Sie sie brauchen, fragen Sie die Administration dieser Konsole. Die vertrauenswürdigen Widgets unten bleiben verfügbar.",
       "toDashboard": "Zu meinem Dashboard",
-      "curated": "Kuratierte Widgets"
+      "trusted": "Vertrauenswürdige Widgets"
     },
     "optIn": {
       "title": "Widgets aus dem Store sind für Ihr Konto ausgeschaltet",

@@ -12,5 +12,6 @@ export {
   type RawConfig,
   type Robots,
   type StoreWidgets,
+  type TrustedStorePin,
   widgetHostPath,
 } from './schema/index.ts'

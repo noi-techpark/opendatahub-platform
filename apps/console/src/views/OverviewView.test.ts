@@ -13,8 +13,8 @@ import type { WebcomponentManifest } from '../dashboard/types.ts'
 import { MAX_WIDGETS } from '../dashboard/types.ts'
 import { serialize } from '../dashboard/document.ts'
 import { defaultWidgets } from '../dashboard/defaults.ts'
-import { configureStoreWidgets } from '../dashboard/manifests.ts'
-import { mapElementLocation } from '../../test/store-widgets.ts'
+import { configureTrustedWidgets } from '../dashboard/manifests.ts'
+import { mapPin as mapElementPin } from '../../test/store-widgets.ts'
 import OverviewView from './OverviewView.vue'
 
 // The widget scripts are the browser's business; the page is tested around them.
@@ -491,7 +491,7 @@ describe('OverviewView with a pin link', () => {
     second.unmount()
   })
 
-  it('keeps a stored map in its place and says so where the environment names no map element', async () => {
+  it('keeps a stored map in its place and says so where the environment pins no map element', async () => {
     const map = {
       id: 'm',
       type: 'odh-map-view',
@@ -502,7 +502,7 @@ describe('OverviewView with a pin link', () => {
         xs: { x: 0, y: 9, w: 2, h: 6 },
       },
     }
-    configureStoreWidgets({})
+    configureTrustedWidgets({})
     try {
       const wrapper = await view({
         signedIn: true,
@@ -517,7 +517,9 @@ describe('OverviewView with a pin link', () => {
       ).toContain('This map is not available in this environment.')
       expect(wrapper.find('odh-map-view').exists()).toBe(false)
     } finally {
-      configureStoreWidgets({ mapElement: mapElementLocation })
+      configureTrustedWidgets({
+        trustedStoreWidgets: { 'odh-map-view': mapElementPin },
+      })
     }
   })
 

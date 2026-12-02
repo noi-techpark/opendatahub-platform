@@ -33,13 +33,12 @@ env:
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
   OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
-  # The map is a hidden widget of the webcomponent store, loaded by exact version and hash. Set both
-  # to the dist path and the SHA-384 `webcompstore-cli --push` prints and `openssl dgst -sha384 -binary
-  # dist/odh-map-view.js | openssl base64 -A` gives, e.g. https://cdn.webcomponents.opendatahub.com/dist/<id>/<version>/odh-map-view.js
-  # and `sha384-…`; the Content-Security-Policy then allows that one file as a script, by its whole address, and nothing else of the store. While they are
-  # empty the console does not offer the map and a dashboard that holds one says it is unavailable.
-  OPENDATAHUB_MAP_ELEMENT_URL: ''
-  OPENDATAHUB_MAP_ELEMENT_INTEGRITY: ''
+  # Where the production store keeps the reviewed version of each trusted store widget, by element
+  # tag: { "<tag>": { "id": "<uuid>", "version": "<tag>", "scripts": [{ "url", "integrity" }] } },
+  # copied from GET https://api.webcomponents.opendatahub.com/webcomponent/<uuid>/descriptor/<version>
+  # (README, "Adding a trusted widget"). Empty: the map is not offered, and a dashboard that holds
+  # one says it is unavailable.
+  OPENDATAHUB_TRUSTED_STORE_WIDGETS: ''
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser.opendatahub.com
   OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.com

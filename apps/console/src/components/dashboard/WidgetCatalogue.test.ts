@@ -9,8 +9,8 @@ const gated: WebcomponentManifest = {
   id: 'odh-gated',
   tag: 'odh-gated',
   version: '1.0.0',
-  url: '/widgets/odh-gated@1.0.0.js',
-  integrity: 'sha384-x',
+  delivery: 'packaged',
+  scripts: [{ url: '/widgets/odh-gated@1.0.0.js', integrity: 'sha384-x' }],
   title: 'Gated widget',
   description: 'Only for editors.',
   category: 'charts',
@@ -59,7 +59,7 @@ const titles = (wrapper: Awaited<ReturnType<typeof catalogue>>) =>
   wrapper.findAll('h3').map((heading) => heading.text())
 
 describe('WidgetCatalogue', () => {
-  it('lists the curated widgets and the console ones, and nothing that does not exist', async () => {
+  it('lists the trusted widgets, console-built and pinned, and nothing that does not exist', async () => {
     const wrapper = await catalogue(false)
     expect(titles(wrapper)).toEqual(
       expect.arrayContaining([
@@ -137,12 +137,12 @@ describe('WidgetCatalogue', () => {
     ])
   })
 
-  it('marks every widget it lists as curated', async () => {
+  it('marks every widget it lists as trusted', async () => {
     const wrapper = await catalogue(false)
     expect(wrapper.findAll('li article')).toHaveLength(
       wrapper
         .findAll('li article')
-        .filter((card) => card.text().includes('Curated')).length,
+        .filter((card) => card.text().includes('Trusted')).length,
     )
   })
 

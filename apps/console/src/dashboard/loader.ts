@@ -1,23 +1,8 @@
-import { loadScripts, scriptElement } from './scripts.ts'
+import { loadScripts } from './scripts.ts'
 import type { PinnedScript } from './scripts.ts'
 import type { WebcomponentManifest } from './types.ts'
 
 const loading = new Map<string, Promise<void>>()
-
-/**
- * The tag the console injects for a catalogue entry: the immutable module, on the console's own
- * origin or, for a widget of the webcomponent store, at the address its environment names,
- * fetched without credentials and refused by the browser when its SHA-384 differs from the
- * pinned one. Subresource Integrity covers this file and nothing it imports, which is why every
- * widget is one file without imports.
- */
-export function scriptFor(manifest: WebcomponentManifest): HTMLScriptElement {
-  return scriptElement(document, {
-    url: manifest.url,
-    integrity: manifest.integrity,
-    module: true,
-  })
-}
 
 export class WidgetLoadError extends Error {
   readonly tag: string
@@ -39,35 +24,13 @@ export class WidgetLoadError extends Error {
   }
 }
 
-/** Defines the custom element of a widget once; later calls share the first result. A failure can be retried. */
-export function loadWidget(manifest: WebcomponentManifest): Promise<void> {
-  if (customElements.get(manifest.tag)) return Promise.resolve()
-  const pending = loading.get(manifest.tag)
-  if (pending) return pending
-  const promise = new Promise<void>((resolve, reject) => {
-    const script = scriptFor(manifest)
-    script.addEventListener('load', () => {
-      if (customElements.get(manifest.tag)) resolve()
-      else reject(new WidgetLoadError(manifest.tag, false))
-    })
-    script.addEventListener('error', () => {
-      script.remove()
-      reject(new WidgetLoadError(manifest.tag))
-    })
-    document.head.append(script)
-  }).catch((error: unknown) => {
-    loading.delete(manifest.tag)
-    throw error
-  })
-  loading.set(manifest.tag, promise)
-  return promise
-}
-
 /**
- * Runs the scripts of a store version in this page, in order, each against its hash: only with
- * `OPENDATAHUB_STORE_WIDGET_ISOLATION=dom`, which production refuses (docs/adr/0001).
+ * Defines the custom element `tag` once by running its pinned files in this page, in order, each
+ * fetched without credentials and refused by the browser when its SHA-384 differs. Subresource
+ * Integrity covers each file and nothing it imports, which is why every file is listed. Later
+ * calls share the first result; a failure can be retried.
  */
-export function loadStoreScripts(
+function loadElement(
   tag: string,
   scripts: readonly PinnedScript[],
 ): Promise<void> {
@@ -90,3 +53,16 @@ export function loadStoreScripts(
   loading.set(tag, promise)
   return promise
 }
+
+/** Defines a trusted element from the files its manifest pins, as ES modules. */
+export const loadWidget = (manifest: WebcomponentManifest): Promise<void> =>
+  loadElement(
+    manifest.tag,
+    manifest.scripts.map((script) => ({ ...script, module: true })),
+  )
+
+/**
+ * Runs the scripts of an untrusted store version in this page: only with
+ * `OPENDATAHUB_STORE_WIDGET_ISOLATION=dom`, which production refuses (docs/adr/0001).
+ */
+export const loadStoreScripts = loadElement

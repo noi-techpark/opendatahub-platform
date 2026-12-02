@@ -1,0 +1,123 @@
+# 0002. Widgets of the webcomponent store in production
+
+Status: proposed. It is the security record that ADR 0001 requires before production turns store
+widgets on (`OPENDATAHUB_STORE_WIDGETS=on` in `deploy/chart/console/prod.yaml`). Until it is
+accepted, production keeps them off.
+
+## Context
+
+ADR 0001 runs widgets of the webcomponent store on the console dashboard as an experiment, off by
+default, on in test only. The console has two kinds of widget:
+
+- **trusted** widgets, one registration in the console's code: its own components, the elements of
+  `packages/widgets` and store widgets pinned to one version. They run in the console's page, and
+  only they may get the person's token;
+- **store** widgets, every other component of the webcomponent store. They are untrusted and run in
+  a sandboxed frame on a host name of their own.
+
+This record is about the second kind in production. The spike on real store components
+(`docs/design/console-widgets/spike-store-widgets.html`) does not exist yet; this record rests on
+the test environment, where the switch has been on since ADR 0001, and on the carsharing widget,
+which runs there in the frame, reading the production mobility API and OpenStreetMap tiles.
+
+## What is accepted
+
+Third-party code that Open Data Hub does not review runs on the dashboards of the people who opt in.
+The store is not a review gate: publishers push their versions themselves. The code runs in a
+sandboxed frame with an open network: it may contact any https host for data, images, fonts and
+media, because what a widget calls cannot be known in advance (ADR 0001, point 8).
+
+## Residual risks
+
+What the mitigations below leave:
+
+- **Tracking and leakage.** A widget may tell any host the person's IP address, when and how they
+  use the dashboard, and the options they entered. The person is told so before opting in.
+- **Deception inside the frame.** A widget draws what it wants inside its frame: a fake sign-in form,
+  a fake error, misleading data. It cannot draw outside the frame, navigate the console or open a
+  window, and a link it asks for opens only after the person confirms the named host.
+- **A bad version that is confirmed.** Hash pinning stops a changed file, not a version that was bad
+  when the person confirmed it. A compromised publisher can publish a new version and send links to
+  it; each person who confirms it runs it.
+- **Forged links.** Anyone can make an "Add to console" link to any store component with any
+  options. The confirmation names publisher, version, files and hashes, but a person may confirm
+  without reading.
+- **Abuse of the person's machine.** A widget may use processor, memory and network (mining, a slow
+  dashboard), within one frame of the person's browser.
+- **The store and its CDN.** The descriptor and the files come from the store's API and CDN. A
+  compromised store can describe a new version with new hashes; it cannot change a confirmed one.
+- **A browser flaw.** The boundary is the browser's sandbox and same-origin policy; a flaw in them
+  would expose what the frame's origin can reach, which is nothing of the console's (no cookie,
+  storage or token is on that origin).
+
+## Mitigations
+
+- **The sandbox.** `sandbox="allow-scripts"` without `allow-same-origin`: an opaque origin, no
+  cookies, storage, popups, forms or top-level navigation. Messages in and out are checked on both
+  sides and carry a nonce per mount; a frame that loads a second document is stopped.
+- **The separate domain.** The host page is served on `console-widgets.opendatahub.com`, a sibling
+  of `console.opendatahub.com`, not a subdomain, so no cookie of the console reaches it; the
+  container refuses the console's own origin outside local.
+- **Hash pinning.** Every file of a version carries a SHA-384 in the store's descriptor; the
+  hashes the person confirmed are saved with the widget, the host page allows exactly those in its
+  `script-src`, and a version whose files changed is not run.
+- **The opt-in.** Each person turns store widgets on in the Danger zone after a confirmation that
+  states the risks; the choice follows the person, and turning it off stops every store widget on
+  their dashboards on every device at the next read.
+- **The kill switch.** `OPENDATAHUB_STORE_WIDGETS=off` removes the feature: no store is read, no
+  frame is drawn, saved store widgets keep their place but are disabled, nobody's opt-in is read. It
+  takes one change of the production values and a deploy.
+- **"Highlight risky".** Store widgets carry a Risky label where they are chosen, and customisation
+  mode outlines them so they can be found and removed.
+- **No token in the frame.** The frame never receives a credential (ADR 0001, point 9).
+
+## The person's token: trusted widgets only
+
+The only path to the person's token is the trusted registration
+(`apps/console/src/dashboard/trusted.ts`). An element listed there that declares an API gets a
+`fetcher` that adds the person's current access token to that API's requests and to nothing else.
+Untrusted store widgets never get it, whatever the switch, the opt-in or a link says. A store widget
+becomes trusted only by a change of the console's code (its entry) and of each environment's values
+(its pinned uuid, version and hashes), reviewed as any other console change, with the checklist of
+the README ("Adding a trusted widget"). The store has no trust mark, and none is needed: the review
+of the console is the review of the trusted widget.
+
+## Removing or hiding a widget
+
+- **One version or component.** Deleting the version, or the component, from the production store
+  makes its descriptor answer 404: the console runs it no more on any dashboard, at the next page
+  load (an open page keeps the descriptor for at most five minutes, and a widget already running
+  keeps running until the page is left). Hiding it in the store does not stop it: a hidden
+  component keeps its descriptor. The console has no list of blocked components; it is all or one
+  version through the store.
+- **Everything.** The kill switch, in the console's production values.
+- **A trusted widget.** Its entry or its pin is removed by a console change and a deploy.
+
+## Periodic review
+
+Every six months, and after any incident: the store components people run in production, their
+publishers, the hosts they contact, whether each is still maintained; the trusted registration and its pins; whether
+the risks above still hold and whether the network can now be narrowed. The outcome is recorded by
+editing this record or, when a decision changes, by a new one.
+
+## Open questions
+
+- Who answers for removing or hiding a store component in production, who may delete a version in
+  the production store, and in what time from a report (for example within one working day, within
+  four hours for an active abuse)?
+- Who may turn the kill switch, and how fast must a deploy of the console's production values be
+  possible, outside working hours included?
+- Who owns the periodic review, and who signs off on this record replacing the current security
+  policy?
+- Who reviews a store widget that asks to become trusted, besides the console's code review?
+- Does production need a list of blocked components in the console, so that one component can be
+  stopped without the store's operators?
+- Who answers to a person who reports a widget, and where do they report it?
+
+## Consequences
+
+- When accepted, production may turn the switch on with the companion values ADR 0001 and the README
+  name; until then it stays off.
+- Store widgets in production stay untrusted: a widget that needs the person's token or the
+  console's page goes through the trusted registration instead.
+- The answers to the open questions become part of this record before it is accepted.

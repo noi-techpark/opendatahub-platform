@@ -1,3 +1,4 @@
+import type { AppConfig } from '@opendatahub/config'
 import type { Options, WidgetSchema } from '@opendatahub/widgets/core'
 
 export type Breakpoint = 'lg' | 'md' | 'xs'
@@ -63,7 +64,7 @@ export interface PlacedWidget {
   options: Options
   layout: WidgetLayout
   pinned?: Pinned
-  /** Set on a widget of the webcomponent store (type `store`), which is not curated. */
+  /** Set on an untrusted widget of the webcomponent store (type `store`). */
   store?: StoreRef
 }
 
@@ -140,18 +141,42 @@ export interface NormalisedOptions {
 /** The renderers a manifest may name; each is registered once, in `widgetRenderers`. */
 export type WidgetRenderer = 'store-frame'
 
+/**
+ * An API the console sends the person's token to. A trusted element that declares one gets a
+ * `fetcher` that adds the token to that API's requests and to nothing else.
+ */
+export type TokenApi = 'catalog'
+
+/** The configuration an element's embedder options are read from. */
+export type EmbedderConfig = Pick<
+  AppConfig,
+  'catalogApiUrl' | 'appUrls' | 'mapStyleUrl'
+>
+
+/** A file of a trusted element and its `sha384-…`; the browser refuses it when it differs. */
+export interface ElementScript {
+  url: string
+  integrity: string
+}
+
 export interface WebcomponentManifest extends ManifestBase {
   source: 'webcomponent'
   tag: string
+  /**
+   * `packaged`: built in `@opendatahub/widgets` and served by the console from its own origin.
+   * `store`: a version of the webcomponent store the environment pins.
+   */
+  delivery: 'packaged' | 'store'
+  /** The version of the console's file, or the store's version tag once the environment pinned one. */
   version: string
-  /** Immutable path of the single-file ES module on the console's own origin, or the store's address once `configureStoreWidgets` has set it. */
-  url: string
-  /** `sha384-…` of the file at `url`. */
-  integrity: string
-  /** Loaded from the webcomponent store at the address the environment names, not served by the console. */
-  store?: boolean
-  /** A store widget the environment names no file for: not offered, and where a dashboard holds one it says so and keeps it. */
+  /** The files that define the element, loaded in order; none for a store element without a pin. */
+  scripts: ElementScript[]
+  /** A store element the environment pins no version of: not offered, and where a dashboard holds one it says so and keeps it. */
   unavailable?: boolean
+  /** The API whose requests carry the person's token; without it the element gets no token. */
+  token?: TokenApi
+  /** Options only the console sets, from its configuration; never from a document or a link. */
+  embedderOptions?: (config: EmbedderConfig) => Options
 }
 
 /** What a dashboard depends on besides its widgets: how many tools the person has, and where the Databrowser is. */
@@ -170,7 +195,7 @@ export interface ConsoleManifest extends ManifestBase {
 }
 
 /**
- * The one manifest of every widget of the webcomponent store: what it is comes from the store at
+ * The one manifest of every untrusted widget of the webcomponent store: what it is comes from the store at
  * run time (`PlacedWidget.store`), so the manifest holds only the grid's limits. Never offered by
  * the catalogue; its options are kept as given and checked against the store's list when drawn.
  */

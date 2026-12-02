@@ -2,10 +2,12 @@
 # Usage: publish.sh map-element|search-element
 #
 # Publishes a built element (apps/<element>/dist) to the local webcomponent store as a hidden widget
-# with the store's CLI, then writes where its consumer finds it to deploy/local/.env
-# (<PREFIX>_URL and <PREFIX>_INTEGRITY) and recreates that service when it changed:
-#   map-element     odh-map-view.js  MAP_ELEMENT_*     console
-#   search-element  odh-search.js    SEARCH_ELEMENT_*  website
+# with the store's CLI, then writes where its consumer finds it to deploy/local/.env and recreates
+# that service when it changed:
+#   map-element     odh-map-view.js  TRUSTED_STORE_WIDGETS              console
+#   search-element  odh-search.js    SEARCH_ELEMENT_URL, _INTEGRITY     website
+# The console takes the map element as a trusted store widget: its uuid, version tag and file with
+# its hash, as JSON by element tag (OPENDATAHUB_TRUSTED_STORE_WIDGETS).
 #
 # A published version never changes, so the version tag carries a hash of the file: the same build
 # is published once and found again, a changed build is a new version. Each element carries its own
@@ -19,8 +21,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
 ELEMENT=${1:-map-element}
 case "$ELEMENT" in
-  map-element) BUNDLE=odh-map-view.js WIDGET=odh-map-view PREFIX=MAP_ELEMENT SERVICE=console ;;
-  search-element) BUNDLE=odh-search.js WIDGET=odh-search PREFIX=SEARCH_ELEMENT SERVICE=website ;;
+  map-element) BUNDLE=odh-map-view.js WIDGET=odh-map-view SERVICE=console ;;
+  search-element) BUNDLE=odh-search.js WIDGET=odh-search SERVICE=website ;;
   *) echo "Usage: $0 map-element|search-element" >&2; exit 2 ;;
 esac
 APP="$ROOT/apps/$ELEMENT"
@@ -78,12 +80,22 @@ URL="$PUBLIC/dist/$ID/$TAG/$BUNDLE"
 
 curl -fsS -o /dev/null -H "Host: webcomponents.localhost:8800" "http://127.0.0.1:8800/dist/$ID/$TAG/$BUNDLE"
 
+case "$ELEMENT" in
+  map-element)
+    KEYS='^TRUSTED_STORE_WIDGETS='
+    WANTED="TRUSTED_STORE_WIDGETS='{\"$WIDGET\":{\"id\":\"$ID\",\"version\":\"$TAG\",\"scripts\":[{\"url\":\"$URL\",\"integrity\":\"$INTEGRITY\"}]}}'"
+    ;;
+  search-element)
+    KEYS='^SEARCH_ELEMENT_'
+    WANTED="SEARCH_ELEMENT_URL=$URL
+SEARCH_ELEMENT_INTEGRITY=$INTEGRITY"
+    ;;
+esac
+
 touch "$ENV_FILE"
-CURRENT=$(grep -s "^${PREFIX}_" "$ENV_FILE" || true)
-WANTED="${PREFIX}_URL=$URL
-${PREFIX}_INTEGRITY=$INTEGRITY"
+CURRENT=$(grep -sE "$KEYS" "$ENV_FILE" || true)
 if [ "$CURRENT" != "$WANTED" ]; then
-  { grep -v "^${PREFIX}_" "$ENV_FILE" || true; echo "$WANTED"; } > "$ENV_FILE.tmp"
+  { grep -vE "$KEYS" "$ENV_FILE" || true; echo "$WANTED"; } > "$ENV_FILE.tmp"
   mv "$ENV_FILE.tmp" "$ENV_FILE"
   $COMPOSE up -d --no-deps $SERVICE
 fi

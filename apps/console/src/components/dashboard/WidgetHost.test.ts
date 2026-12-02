@@ -2,7 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import type { Router } from 'vue-router'
-import { appPlugins, catalogAccess } from '../../../test/support.ts'
+import { createState } from '@opendatahub/auth'
+import { appPlugins, catalogAccess, config } from '../../../test/support.ts'
 import type { WebcomponentManifest } from '../../dashboard/types.ts'
 import { WidgetLoadError } from '../../dashboard/loader.ts'
 import WidgetHost from './WidgetHost.vue'
@@ -12,8 +13,8 @@ const gated: WebcomponentManifest = {
   id: 'odh-gated',
   tag: 'odh-gated',
   version: '1.0.0',
-  url: '/widgets/odh-gated@1.0.0.js',
-  integrity: 'sha384-x',
+  delivery: 'packaged',
+  scripts: [{ url: '/widgets/odh-gated@1.0.0.js', integrity: 'sha384-x' }],
   title: 'Gated widget',
   description: '',
   category: 'charts',
@@ -29,12 +30,27 @@ vi.mock('../../dashboard/loader.ts', async (original) => ({
   ...(await original<typeof import('../../dashboard/loader.ts')>()),
   loadWidget,
 }))
+const withToken: WebcomponentManifest = {
+  ...gated,
+  id: 'odh-with-token',
+  tag: 'odh-with-token',
+  requiredRole: undefined,
+  token: 'catalog',
+}
+const withoutToken: WebcomponentManifest = {
+  ...withToken,
+  id: 'odh-without-token',
+  tag: 'odh-without-token',
+  token: undefined,
+}
+
 vi.mock('../../dashboard/manifests.ts', async (original) => {
   const real = await original<typeof import('../../dashboard/manifests.ts')>()
   return {
     ...real,
     manifestById: (id: string) =>
-      id === 'odh-gated' ? gated : real.manifestById(id),
+      [gated, withToken, withoutToken].find((stub) => stub.id === id) ??
+      real.manifestById(id),
   }
 })
 
@@ -115,6 +131,68 @@ describe('WidgetHost', () => {
   })
 })
 
+class StubElement extends HTMLElement {
+  config: Record<string, unknown> = {}
+  fetcher?: typeof fetch
+}
+for (const tag of ['odh-with-token', 'odh-without-token']) {
+  if (!customElements.get(tag))
+    customElements.define(tag, class extends StubElement {})
+}
+
+describe('the token of a trusted element', () => {
+  async function element(type: string) {
+    document.body.replaceChildren()
+    loadWidget.mockResolvedValue(undefined)
+    const accessToken = createState('token-1')
+    const network = vi.fn<typeof fetch>(async () => new Response('{}'))
+    mount(WidgetHost, {
+      props: { widget: { type, options: {} } },
+      global: {
+        plugins: appPlugins({
+          signedIn: true,
+          accessToken,
+          network,
+        }),
+      },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    await flushPromises()
+    const placed = document.body.querySelector(type) as StubElement
+    const bearerOf = async (url: string) => {
+      await placed.fetcher!(url)
+      return (network.mock.calls.at(-1)![0] as Request).headers.get(
+        'Authorization',
+      )
+    }
+    return { placed, accessToken, bearerOf }
+  }
+
+  it("gives an element that declares an API the person's token for that API, and the renewed one after a renewal", async () => {
+    const { placed, accessToken, bearerOf } = await element('odh-with-token')
+    expect(placed.fetcher).toBeTypeOf('function')
+    expect(await bearerOf(`${config.catalogApiUrl}/v1/datasets`)).toBe(
+      'Bearer token-1',
+    )
+    accessToken.set('token-2')
+    expect(await bearerOf(`${config.catalogApiUrl}/v1/datasets`)).toBe(
+      'Bearer token-2',
+    )
+  })
+
+  it('sends the token to the declared API only, never to another host the element calls', async () => {
+    const { bearerOf } = await element('odh-with-token')
+    expect(await bearerOf(`${config.iamUrl}/v1/me`)).toBeNull()
+    expect(await bearerOf('https://tiles.example/0/0/0.png')).toBeNull()
+  })
+
+  it('gives an element that declares no API no token at all', async () => {
+    const { placed } = await element('odh-without-token')
+    expect(placed.fetcher).toBeUndefined()
+  })
+})
+
 class StubMap extends HTMLElement {
   config: Record<string, unknown> = {}
   flyTo = vi.fn()
@@ -185,6 +263,15 @@ describe('a map widget in the address of the dashboard', () => {
       query: '',
     })
     expect(maps[1]!.config).not.toHaveProperty('lng')
+  })
+
+  it('reads the catalog as the person: the registration gives the map a fetcher for the catalog API', async () => {
+    const { maps } = await dashboard('/')
+    const map = maps[0] as StubMap & { fetcher?: typeof fetch }
+    expect(map.fetcher).toBeTypeOf('function')
+    expect(map.config).toMatchObject({
+      apiBase: `${config.catalogApiUrl}/v1`,
+    })
   })
 
   it("keeps the widget's own options where the address says nothing", async () => {

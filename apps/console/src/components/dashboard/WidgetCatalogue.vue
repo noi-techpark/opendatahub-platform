@@ -36,7 +36,7 @@ const environment = useWidgetEnvironment()
 const query = ref('')
 const category = ref<string | undefined>('all')
 
-// Curated widgets only: the store's components are never listed here (docs/adr/0001).
+// Trusted widgets only: the untrusted store components are never listed here (docs/adr/0001).
 const available = computed(() =>
   offeredTo(environment.holder.value).sort(
     (a, b) => categories.indexOf(a.category) - categories.indexOf(b.category),
@@ -106,7 +106,7 @@ function clear() {
           @select="emit('choose', manifest)"
         >
           <template #meta>
-            <Tag tone="success">{{ t('dashboard.rail.curated') }}</Tag>
+            <Tag tone="success">{{ t('dashboard.rail.trusted') }}</Tag>
             <Tag tone="muted">{{ text.category(manifest.category) }}</Tag>
             <Tag v-if="manifest.requiredRole" tone="dark">{{
               roleTag(manifest)

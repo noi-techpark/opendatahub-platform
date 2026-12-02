@@ -1,18 +1,21 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  configureStoreWidgets,
+  configureTrustedWidgets,
   hasAccess,
   hasOptions,
   manifestById,
   manifests,
   offeredTo,
-  webcomponentManifests,
+  storeWidgetManifest,
+  trustedManifests,
 } from './manifests.ts'
-import { mapElementLocation } from '../../test/store-widgets.ts'
+import { mapPin } from '../../test/store-widgets.ts'
+import { trustedWidgets } from './trusted.ts'
+import type { TrustedWidget } from './trusted.ts'
 import { holderOf } from './roles.ts'
 import { storedOptions } from './options.ts'
 import { categories } from './types.ts'
-import type { WidgetManifest } from './types.ts'
+import type { WebcomponentManifest, WidgetManifest } from './types.ts'
 
 const editor = holderOf([
   {
@@ -90,38 +93,27 @@ describe('the catalogue', () => {
   })
 
   it('maps catalogue categories onto the console ones and leaves an unknown one in Account', () => {
-    const [entry] = webcomponentManifests([
-      {
-        tag: 'odh-x',
-        version: '1.0.0',
-        url: '/widgets/odh-x@1.0.0.js',
-        integrity: 'sha384-x',
-        title: 'X',
-        description: '',
-        category: 'Shortcuts',
-        defaultSize: { w: 1, h: 1 },
-        minSize: { w: 1, h: 1 },
-        options: { type: 'object', properties: {} },
-      },
-      {
-        tag: 'odh-y',
-        version: '1.0.0',
-        url: '/widgets/odh-y@1.0.0.js',
-        integrity: 'sha384-y',
-        title: 'Y',
-        description: '',
-        category: 'Operations',
-        defaultSize: { w: 1, h: 1 },
-        minSize: { w: 1, h: 1 },
-        options: { type: 'object', properties: {} },
-      },
-    ])
-    expect(entry).toMatchObject({ id: 'odh-x', category: 'shortcuts' })
-    expect(
-      webcomponentManifests([
-        { ...entry!, category: 'Operations' } as never,
-      ])[0]!.category,
-    ).toBe('account')
+    const built = (tag: string, category: string) => ({
+      tag,
+      version: '1.0.0',
+      url: `/widgets/${tag}@1.0.0.js`,
+      integrity: 'sha384-x',
+      title: tag,
+      description: '',
+      category,
+      defaultSize: { w: 1, h: 1 },
+      minSize: { w: 1, h: 1 },
+      options: { type: 'object' as const, properties: {} },
+    })
+    const [x, y] = trustedManifests(
+      [
+        { kind: 'packaged', tag: 'odh-x' },
+        { kind: 'packaged', tag: 'odh-y' },
+      ],
+      [built('odh-x', 'Shortcuts'), built('odh-y', 'Operations')],
+    )
+    expect(x).toMatchObject({ id: 'odh-x', category: 'shortcuts' })
+    expect(y!.category).toBe('account')
   })
 
   it('lists the layout widgets first, then the account ones', () => {
@@ -185,33 +177,109 @@ describe('storedOptions', () => {
   })
 })
 
-describe('the widgets of the webcomponent store', () => {
-  const location = {
-    url: 'https://cdn.example/dist/u/2.0.0/odh-map-view.js',
-    integrity: `sha384-${'B'.repeat(64)}`,
+describe('the trusted registration', () => {
+  it('drives both tiers: every manifest but the one of untrusted store widgets comes from it, in its order', () => {
+    const trustedIds = trustedWidgets.map((entry) =>
+      entry.kind === 'console' ? entry.id : entry.tag,
+    )
+    expect(manifests.map((manifest) => manifest.id)).toEqual([
+      ...trustedIds,
+      storeWidgetManifest.id,
+    ])
+    expect(manifests.filter((manifest) => manifest.risky)).toEqual([
+      storeWidgetManifest,
+    ])
+    expect(offeredTo(nobody).map((manifest) => manifest.id)).not.toContain(
+      storeWidgetManifest.id,
+    )
+  })
+
+  it('offers a packaged widget only when it lists it', () => {
+    const chart = {
+      ...(manifestById('odh-timeseries-chart') as WebcomponentManifest),
+    }
+    const built = {
+      tag: chart.tag,
+      version: chart.version,
+      url: chart.scripts[0]!.url,
+      integrity: chart.scripts[0]!.integrity,
+      title: chart.title,
+      description: chart.description,
+      category: 'Charts',
+      defaultSize: chart.defaultSize,
+      minSize: chart.minSize,
+      options: chart.options,
+    }
+    expect(trustedManifests([], [built])).toEqual([])
+    expect(
+      trustedManifests([{ kind: 'packaged', tag: chart.tag }], [built]),
+    ).toHaveLength(1)
+  })
+
+  it('refuses a packaged entry whose widget is not built', () => {
+    expect(() =>
+      trustedManifests([{ kind: 'packaged', tag: 'odh-missing' }], []),
+    ).toThrow(/odh-missing is trusted but/)
+  })
+
+  it('declares a token only for the API an element names, and none for the others', () => {
+    const declared = (entry: TrustedWidget) =>
+      entry.kind === 'console' ? undefined : entry.token
+    expect(
+      Object.fromEntries(
+        trustedWidgets
+          .filter((entry) => declared(entry))
+          .map((entry) => [
+            entry.kind === 'console' ? '' : entry.tag,
+            declared(entry),
+          ]),
+      ),
+    ).toEqual({ 'odh-map-view': 'catalog' })
+    expect(storeWidgetManifest).not.toHaveProperty('token')
+  })
+})
+
+describe('the trusted widgets of the webcomponent store', () => {
+  const pin = {
+    id: '0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10',
+    version: '2.0.0',
+    scripts: [
+      {
+        url: 'https://cdn.example/dist/0b1f5e2e-7f0a-4d7c-9c52-2f6a8b1c9d10/2.0.0/odh-map-view.js',
+        integrity: `sha384-${'B'.repeat(64)}`,
+      },
+    ],
   }
 
   afterEach(() => {
-    configureStoreWidgets({ mapElement: mapElementLocation })
+    configureTrustedWidgets({ trustedStoreWidgets: { 'odh-map-view': mapPin } })
   })
 
-  it('take the address and the hash the environment names', () => {
-    configureStoreWidgets({ mapElement: location })
+  it('take the version and the files the environment pins', () => {
+    configureTrustedWidgets({ trustedStoreWidgets: { 'odh-map-view': pin } })
     expect(manifestById('odh-map-view')).toMatchObject({
-      ...location,
-      store: true,
+      delivery: 'store',
+      version: '2.0.0',
+      scripts: pin.scripts,
       unavailable: false,
     })
   })
 
-  it('are not offered where the environment names no file, but stay known so a dashboard keeps them', () => {
-    configureStoreWidgets({})
+  it('are not offered where the environment pins no version, but stay known so a dashboard keeps them', () => {
+    configureTrustedWidgets({})
     expect(offeredTo(nobody).map((m) => m.id)).not.toContain('odh-map-view')
     expect(manifestById('odh-map-view')).toMatchObject({
       unavailable: true,
-      url: '',
+      scripts: [],
     })
     expect(offeredTo(nobody).map((m) => m.id)).toContain('odh-timeseries-chart')
+  })
+
+  it('ignore a pin for an element the registration does not list', () => {
+    configureTrustedWidgets({
+      trustedStoreWidgets: { 'odh-map-view': mapPin, 'evil-widget': pin },
+    })
+    expect(manifestById('evil-widget')).toBeUndefined()
   })
 
   it('carry the options of the map element, and keep every option of the console widget they replace', () => {

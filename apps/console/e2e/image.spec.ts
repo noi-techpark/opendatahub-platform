@@ -111,18 +111,16 @@ test.describe('the console image', () => {
       widgets: {
         tag: string
         version: string
-        url?: string
-        integrity?: string
-        store?: boolean
+        url: string
+        integrity: string
       }[]
+      elements: Record<string, unknown>
     }
-    // The map is a widget of the webcomponent store: the catalogue names no file for it.
-    const hosted = catalogue.widgets.filter((widget) => !widget.store)
+    // The map is a widget of the webcomponent store: the catalogue holds its options, no file.
+    const hosted = catalogue.widgets
     expect(hosted.length).toBeGreaterThan(0)
-    expect(catalogue.widgets.filter((w) => w.store).map((w) => w.tag)).toEqual([
-      'odh-map-view',
-    ])
-    for (const widget of hosted as Required<(typeof hosted)[number]>[]) {
+    expect(Object.keys(catalogue.elements)).toEqual(['odh-map-view'])
+    for (const widget of hosted) {
       expect(widget.url).toBe(`/widgets/${widget.tag}@${widget.version}.js`)
       const response = await request.get(widget.url)
       expect(response.status(), widget.url).toBe(200)
