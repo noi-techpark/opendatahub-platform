@@ -46,7 +46,7 @@ export interface StoreWidgets {
   hostUrl: string
   /** The store's site, which "Browse widgets" opens. */
   storeUrl: string
-  /** `frame`: a sandboxed iframe. `dom`: the console's own page, for development only. */
+  /** `frame`: a sandboxed iframe. `dom`: the console's own page, in the local environment only. */
   isolation: 'frame' | 'dom'
 }
 

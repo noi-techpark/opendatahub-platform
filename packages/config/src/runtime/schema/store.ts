@@ -73,15 +73,32 @@ function hostField(
   return host
 }
 
+// The sandbox gives the frame an opaque origin, but a frame of the console's own origin can still
+// be navigated to by the widget; production puts the host on an origin of its own (docs/adr/0001).
+function hostOriginIssue(
+  hostUrl: string,
+  consoleUrl: string,
+  environment: Environment | undefined,
+): ConfigIssue | undefined {
+  if (environment !== 'prod' || !hostUrl || !consoleUrl) return undefined
+  if (new URL(hostUrl).origin !== new URL(consoleUrl).origin) return undefined
+  return {
+    key: 'storeWidgetHost',
+    problem:
+      "must be on an origin other than the console's in production, a host name of its own",
+  }
+}
+
 /**
  * The widgets of the webcomponent store (docs/adr/0001): absent unless switched on, and then every
  * companion setting is required. `dom` runs store scripts in the console's own page and is
- * refused in production.
+ * allowed in the local environment only.
  */
 export function storeWidgetsField(
   input: RawConfig,
   issues: ConfigIssue[],
   environment: Environment | undefined,
+  consoleUrl: string,
 ): StoreWidgets | undefined {
   const state = choice(
     input.storeWidgets,
@@ -109,12 +126,14 @@ export function storeWidgetsField(
     'frame',
     issues,
   )
-  if (isolation === 'dom' && environment === 'prod') {
+  if (isolation === 'dom' && (environment ?? 'local') !== 'local') {
     issues.push({
       key: 'storeWidgetIsolation',
       problem:
-        '"dom" runs store scripts in the console page and is refused in production',
+        '"dom" runs store scripts in the console page and is allowed in the local environment only',
     })
   }
+  const hostIssue = hostOriginIssue(hostUrl, consoleUrl, environment)
+  if (hostIssue) issues.push(hostIssue)
   return { origins, apiUrl, hostUrl, storeUrl, isolation }
 }

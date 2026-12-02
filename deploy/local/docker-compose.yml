@@ -155,6 +155,8 @@ services:
       OPENDATAHUB_STORE_API_URL: http://webcomponents.localhost:8800
       OPENDATAHUB_STORE_WIDGET_HOST: http://console.localhost:8800/widget-host
       OPENDATAHUB_STORE_URL: http://webcomponents.localhost:8800
+      # What a store widget may fetch besides the store: the public data APIs, by explicit origin.
+      OPENDATAHUB_STORE_WIDGET_CONNECT_URLS: https://mobility.api.opendatahub.com,https://tourism.api.opendatahub.com
     # As in the cluster: nothing is written outside the two tmpfs mounts.
     read_only: true
     tmpfs:

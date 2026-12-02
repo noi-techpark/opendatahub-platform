@@ -163,32 +163,42 @@ export function cspInclude(
 }
 
 /**
+ * What the widget host may reach besides the store's origins: explicit origins only, never a
+ * wildcard, so a widget cannot reach IAM, the catalog or the console under a domain they share.
+ */
+export interface WidgetHostOptions {
+  /** Origins a store widget may fetch from, such as the public data APIs. */
+  connectUrls?: string[]
+  /** Origins a store widget may load images from. */
+  imgUrls?: string[]
+}
+
+/**
  * The policy of the page that runs one store widget in a sandboxed frame (docs/adr/0001). It
  * repeats the sandbox, so the page has an opaque origin even when opened on its own; it runs its
- * own script and the store's, fetches and loads images from the store and the app's
- * `connectUrls` and `imgUrls`, and only the console may frame it. Widgets style themselves at run
- * time, which is why inline styles are allowed here and nowhere else.
+ * own script, `/widget-host/host.js`, and the store's, which the page narrows further to the
+ * confirmed hashes before it loads any; it fetches and loads images from the store and the origins
+ * of `WidgetHostOptions`, and only the console may frame it. Widgets style themselves at run time,
+ * which is why inline styles are allowed here and nowhere else.
  */
 export function widgetHostPolicy(
   config: Pick<AppConfig, 'appUrls' | 'storeWidgets'>,
-  options: Pick<CspOptions, 'connectUrls' | 'imgUrls'> = {},
+  options: WidgetHostOptions = {},
 ): string | undefined {
   const store = config.storeWidgets
   if (!store) return undefined
   const host = originOf(store.hostUrl)
+  const hostScript = fileSource(`${store.hostUrl}/host.js`)
   const origins = store.origins.map(originOf)
   const connect = [
-    ...new Set([
-      ...origins,
-      ...(options.connectUrls ?? []).map(originOrWildcard),
-    ]),
+    ...new Set([...origins, ...(options.connectUrls ?? []).map(originOf)]),
   ]
   const img = [
-    ...new Set([...connect, ...(options.imgUrls ?? []).map(originOrWildcard)]),
+    ...new Set([...origins, ...(options.imgUrls ?? []).map(originOf)]),
   ]
   return [
     "default-src 'none'",
-    `script-src ${[host, ...origins].join(' ')}`,
+    `script-src ${[hostScript, ...origins].join(' ')}`,
     `style-src ${[host, "'unsafe-inline'", ...origins].join(' ')}`,
     `connect-src ${connect.join(' ')}`,
     `img-src data: blob: ${img.join(' ')}`,
@@ -204,22 +214,26 @@ export function widgetHostPolicy(
 
 /**
  * The nginx include of `/widget-host/`: the host page with its own policy, or a 404 while store
- * widgets are off, so the page does not exist then. Its files are read by a page of opaque origin,
- * hence the open CORS header on them, which carry nothing private.
+ * widgets are off, so the page does not exist then. A missing file is a 404, never the page. Its
+ * files are read by a page of opaque origin, hence the open CORS header on them, which carry
+ * nothing private.
  */
 export function widgetHostInclude(
   config: Pick<AppConfig, 'appUrls' | 'storeWidgets'>,
-  options: Pick<CspOptions, 'connectUrls' | 'imgUrls'> = {},
+  options: WidgetHostOptions = {},
 ): string {
   const policy = widgetHostPolicy(config, options)
-  if (!policy) return 'return 404;\n'
+  if (!policy) {
+    return 'add_header X-Content-Type-Options "nosniff" always;\nreturn 404;\n'
+  }
   return [
     `add_header Content-Security-Policy "${policy}" always;`,
     'add_header X-Content-Type-Options "nosniff" always;',
     'add_header Referrer-Policy "no-referrer" always;',
     'add_header Access-Control-Allow-Origin "*" always;',
     'add_header Cache-Control "no-cache" always;',
-    'try_files $uri /widget-host/index.html =404;',
+    'index index.html;',
+    'try_files $uri $uri/ =404;',
     '',
   ].join('\n')
 }

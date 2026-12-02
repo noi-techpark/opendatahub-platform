@@ -26,6 +26,9 @@ export const mapUrlsName = 'OPENDATAHUB_MAP_URLS'
 export const connectUrlsName = 'OPENDATAHUB_CONNECT_URLS'
 export const imgUrlsName = 'OPENDATAHUB_IMG_URLS'
 export const styleNonceName = 'OPENDATAHUB_STYLE_NONCE'
+export const storeWidgetConnectUrlsName =
+  'OPENDATAHUB_STORE_WIDGET_CONNECT_URLS'
+export const storeWidgetImgUrlsName = 'OPENDATAHUB_STORE_WIDGET_IMG_URLS'
 
 function list(value: string | undefined) {
   return (value ?? '')
@@ -81,11 +84,14 @@ export function renderRobotsFromEnv(env: Env): string {
 
 /**
  * The nginx include of the console's widget host (`/widget-host/`): its page and policy while
- * `OPENDATAHUB_STORE_WIDGETS=on`, a 404 otherwise and in every other app.
+ * `OPENDATAHUB_STORE_WIDGETS=on`, a 404 otherwise and in every other app. Store widgets reach the
+ * store's origins and the explicit origins of `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and
+ * `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, never the app's own lists, whose wildcards cover IAM and
+ * the catalog.
  */
 export function renderWidgetHostFromEnv(env: Env): string {
   return widgetHostInclude(parseEnv(env).config, {
-    connectUrls: list(env[connectUrlsName]),
-    imgUrls: list(env[imgUrlsName]),
+    connectUrls: list(env[storeWidgetConnectUrlsName]),
+    imgUrls: list(env[storeWidgetImgUrlsName]),
   })
 }

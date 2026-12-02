@@ -39,35 +39,57 @@ When on, these hold together:
    start without it) names the store's delivery origins. A script outside them is refused before
    anything is loaded, and the widget host's Content-Security-Policy allows scripts from them only.
 2. **The link carries data, not code.** `/add?v=1&source=store&id=…&version=…&options=…` holds the
-   component id, the version tag and the option values (base64url JSON, at most 2048 characters). The
-   console asks the store API (`OPENDATAHUB_STORE_API_URL`) for the script address, its integrity
-   hash, the element's tag and the option list; a forged link cannot name another script.
-3. **Subresource Integrity.** The store publishes a `sha384-…` hash per version, the script is loaded
-   with `integrity`, and the hash the person confirmed is saved with the widget. A version whose
-   hash changed since is not loaded. A version without a hash is refused.
-4. **A sandboxed frame on its own origin.** With `OPENDATAHUB_STORE_WIDGET_ISOLATION=frame` (the
-   default) the widget runs in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`,
-   on the host page `OPENDATAHUB_STORE_WIDGET_HOST`. The page is served with its own policy, which
-   repeats `sandbox allow-scripts` (so it is sandboxed even when opened on its own), allows scripts
-   from the store's origins, fetches from the console's `OPENDATAHUB_CONNECT_URLS` only, and may be
-   framed by the console only. The frame has no cookies, no storage of the console and no token:
-   options go in, and size and link requests come out, by `postMessage`, checked on both sides. A
-   separate origin is preferred; a path of the console's origin is opaque all the same because of
-   the sandbox. `dom` runs the script in the console's page, for development only, and the
-   container refuses it in production.
-5. **Confirmation per version.** Before the add flow opens, the person sees the publisher, version,
-   script address, hash, where it runs and the options from the link, and confirms that they trust
-   that publisher for that version. A later version is another script and asks again.
-6. **Risky, everywhere.** A store widget carries a "Risky" label (icon and word) in the add flow,
+   component id, the version tag and the option values (base64url JSON, at most 2048 characters); a
+   link with another parameter, or one of these twice, is refused whole. The console reads the
+   version's descriptor from the store API (`OPENDATAHUB_STORE_API_URL`),
+   `GET /webcomponent/{uuid}/descriptor/{tag}`, where `{tag}` is the version tag: it names the
+   element's `tagName`, the option list and 1 to 5 `scripts`, each with its `url` and
+   `scripts[].integrity`. A forged link cannot name another script. Nothing is read from the store
+   before the person is signed in.
+3. **Subresource Integrity, and nothing but the confirmed files.** Every entry of `scripts` must
+   carry a `sha384-…` hash in `scripts[].integrity`, or the version is refused. The hashes the
+   person confirmed are saved with the widget, and a version whose hashes changed since is not
+   loaded. Before it loads anything, the host page adds a `<meta http-equiv="Content-Security-Policy">`
+   whose `script-src` holds exactly those hashes and its own script, and the policy of its response
+   allows its own script only as `/widget-host/host.js`. A file the confirmed hashes do not name is
+   refused by the browser, even from the store's origin: a module that imports further chunks, or
+   a script that adds others at run time, does not load. That is the intended trade-off: a store
+   component must ship each of its files in `scripts`, at most five, each with its hash.
+4. **A sandboxed frame.** With `OPENDATAHUB_STORE_WIDGET_ISOLATION=frame` (the default) the widget
+   runs in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, on the host page
+   `OPENDATAHUB_STORE_WIDGET_HOST`. The page is served with its own policy, which repeats
+   `sandbox allow-scripts` (so it is sandboxed even when opened on its own), fetches and loads
+   images from the store's origins and the explicit origins of
+   `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS` only (never a
+   wildcard, so never IAM, the catalog or the console), and may be framed by the console only. The
+   frame has no cookies, no storage of the console and no token: options go in and link requests
+   come out by `postMessage`, checked on both sides. Each mount has a nonce the console sends with
+   `mount` and the host page returns on every later message; a message without it is dropped, and
+   once the frame has loaded a second document (the widget navigated it) the console stops sending
+   to it and shows the widget as failed. A link the widget asks for opens only after the person
+   confirms it in the console, which names the destination host; while one such question is open,
+   further requests are dropped, and it opens in a new tab with `noopener`. `dom` runs the script
+   in the console's page and is allowed in the local environment only.
+5. **Its own origin in production.** The sandbox gives the frame an opaque origin, but the frame
+   can still navigate itself to another page of its host's origin. Production therefore requires
+   the host page on an origin other than the console's; the container refuses the console's own
+   origin there. Test keeps it on the console's origin for now, since a dedicated host needs a DNS
+   name and an entry in the proxy of the infrastructure repository; that is the step before
+   turning the switch on in production (README, "Before store widgets are turned on in production").
+6. **Confirmation per version.** Before the add flow opens, the person sees the publisher, version,
+   script addresses, hashes, where it runs and the options from the link that will be applied, and
+   confirms that they trust that publisher for that version. A later version is another script and
+   asks again. When the dashboard cannot take the widget, the dialog says why and nothing is added.
+7. **Risky, everywhere.** A store widget carries a "Risky" label (icon and word) in the add flow,
    the confirmation and its frame; customisation mode offers "Highlight risky" to find and remove
-   them. The rail of curated widgets never lists store components.
+   them. The rail of curated widgets never lists store components, and a pin link never adds one.
 
 ## Consequences
 
 - Store components must work without the console's session, storage or DOM; a component built for
   same-page hosting may fail in the frame.
-- The store must publish, per version, one ES module file and its `sha384-…` hash (`dist.integrity`
-  of `GET /webcomponent/{id}/config/{version}`); until it does, the console refuses every store
-  component.
-- Production keeps `off`. Turning it on in production needs a new record that replaces the current
-  security policy.
+- The store must publish, per version, a descriptor with 1 to 5 `scripts`, each with its
+  `sha384-…` `integrity`; until it does, the console refuses the component. A component split into
+  chunks it loads itself does not run.
+- Production keeps `off`. Turning it on in production needs the dedicated host name of point 5 and a
+  new record that replaces the current security policy.

@@ -94,22 +94,28 @@ describe('store widgets', () => {
     ).toEqual(['storeWidgetHost'])
   })
 
-  it('run in the page itself only outside production', () => {
+  it('run in the page itself in the local environment only', () => {
     expect(
       parseConfig({
-        ...secureConfig('test', 'console'),
-        ...testStore,
+        ...localConfig,
+        storeWidgets: 'on',
+        storeWidgetOrigins: 'http://webcomponents.localhost:8800',
+        storeApiUrl: 'http://webcomponents.localhost:8800',
+        storeWidgetHost: 'http://console.localhost:8800/widget-host',
+        storeUrl: 'http://webcomponents.localhost:8800',
         storeWidgetIsolation: 'dom',
       }).storeWidgets?.isolation,
     ).toBe('dom')
-    expect(
-      issuesOf({
-        ...secureConfig('prod', 'console'),
-        ...testStore,
-        storeWidgetOrigins: 'https://cdn.webcomponents.opendatahub.com',
-        storeWidgetIsolation: 'dom',
-      }).map((issue) => issue.key),
-    ).toEqual(['storeWidgetIsolation'])
+    for (const environment of ['test', 'prod'] as const) {
+      expect(
+        issuesOf({
+          ...secureConfig(environment, 'console'),
+          ...testStore,
+          storeWidgetHost: 'https://widgets.example/widget-host',
+          storeWidgetIsolation: 'dom',
+        }).map((issue) => issue.key),
+      ).toEqual(['storeWidgetIsolation'])
+    }
     expect(
       issuesOf({
         ...localConfig,
@@ -117,5 +123,35 @@ describe('store widgets', () => {
         storeWidgetIsolation: 'shadow',
       }).map((issue) => issue.key),
     ).toContain('storeWidgetIsolation')
+  })
+
+  it('put the host page on an origin of its own in production, and allow the console origin elsewhere', () => {
+    const prodStore = {
+      ...testStore,
+      storeWidgetOrigins: 'https://cdn.webcomponents.opendatahub.com',
+    }
+    expect(
+      issuesOf({
+        ...secureConfig('prod', 'console'),
+        ...prodStore,
+        storeWidgetHost: 'https://console.opendatahub.com/widget-host',
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        key: 'storeWidgetHost',
+        problem: expect.stringContaining('origin other than the console'),
+      }),
+    ])
+    expect(
+      parseConfig({
+        ...secureConfig('prod', 'console'),
+        ...prodStore,
+        storeWidgetHost: 'https://widgets.opendatahub.com/widget-host',
+      }).storeWidgets?.hostUrl,
+    ).toBe('https://widgets.opendatahub.com/widget-host')
+    expect(
+      parseConfig({ ...secureConfig('test', 'console'), ...testStore })
+        .storeWidgets?.hostUrl,
+    ).toBe('https://console.opendatahub.testingmachine.eu/widget-host')
   })
 })

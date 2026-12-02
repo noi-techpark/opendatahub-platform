@@ -178,12 +178,26 @@ not start without `OPENDATAHUB_STORE_WIDGET_ORIGINS` (comma-separated origins th
 from), `OPENDATAHUB_STORE_API_URL` (the store API that describes a version), `OPENDATAHUB_STORE_WIDGET_HOST`
 (the host page, `<origin>/widget-host`, served by the console image on any host routed to it) and
 `OPENDATAHUB_STORE_URL` (the store's site, for Browse widgets). `OPENDATAHUB_STORE_WIDGET_ISOLATION` is
-`frame` (default) or `dom`, which runs the scripts in the console's page and is refused in production.
+`frame` (default) or `dom`, which runs the scripts in the console's page and is allowed in the local
+environment only. In production the host page must be on an origin other than the console's.
 The console's policy then frames the host page and reads the store API; only `dom` adds the store's
-origins to its `script-src`. The renderer also writes the include of `/widget-host/`: a 404 while off,
-and while on the page with its own policy (`sandbox allow-scripts`, scripts from itself and the store
-origins, `connect-src` and `img-src` from the store and `OPENDATAHUB_CONNECT_URLS`/`IMG_URLS`, framed by
-the console only). Test runs it on (`deploy/chart/console/test.yaml`), production off. `OPENDATAHUB_INDEXABLE=true` in the values of
+origins to its `script-src`. The renderer also writes the include of `/widget-host/`: a 404 with
+`nosniff` while off (and `/widget-host` without the slash is a 404 always), and while on the page with
+its own policy (`sandbox allow-scripts`, scripts from `/widget-host/host.js` and the store origins,
+narrowed by the page to the confirmed hashes, framed by the console only); a missing file under it is a 404. Store widgets fetch and load images from the store origins and from
+`OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, comma-separated
+explicit origins (a wildcard is refused), never from `OPENDATAHUB_CONNECT_URLS`/`IMG_URLS`, whose
+wildcards cover IAM, the catalog and the console. Test runs it on (`deploy/chart/console/test.yaml`) with the host
+page on the console's own origin, production off.
+
+Before store widgets are turned on in production, the host page needs a host name of its own: a DNS
+name (for example `console-widgets.opendatahub.com`) and an entry in the infrastructure repository's
+proxy that forwards it to the console's service, then `OPENDATAHUB_STORE_WIDGET_HOST` set to
+`https://<that name>/widget-host`; the container refuses the console's own origin there. On one origin
+with the console a widget that navigates its frame lands on a page of that origin, which the console
+then stops talking to but which still runs under the console's host name.
+
+`OPENDATAHUB_INDEXABLE=true` in the values of
 production lets discovery, the only app that is indexed, say so in its `robots.txt`.
 
 Per-environment values (API URLs, Keycloak URL, realm, client, badge, robots) come from

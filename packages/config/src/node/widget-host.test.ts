@@ -43,17 +43,18 @@ const directive = (policy: string, name: string) =>
     .find((part) => part === name || part.startsWith(`${name} `))
     ?.slice(name.length + 1)
 
+// Every app of the environment under one domain, as in test and production.
 const env = {
   OPENDATAHUB_ENVIRONMENT: 'test',
-  OPENDATAHUB_CATALOG_API_URL: 'https://catalog.example',
-  OPENDATAHUB_IAM_URL: 'https://account.example',
-  OPENDATAHUB_KEYCLOAK_URL: 'https://auth.example/auth',
+  OPENDATAHUB_CATALOG_API_URL: 'https://catalog.opendatahub.example',
+  OPENDATAHUB_IAM_URL: 'https://account.opendatahub.example',
+  OPENDATAHUB_KEYCLOAK_URL: 'https://auth.opendatahub.example/auth',
   OPENDATAHUB_KEYCLOAK_REALM: 'noi',
   OPENDATAHUB_KEYCLOAK_CLIENT_ID: 'opendatahub-console',
-  OPENDATAHUB_DISCOVERY_URL: 'https://discovery.example',
-  OPENDATAHUB_CONSOLE_URL: 'https://console.example',
-  OPENDATAHUB_BACKOFFICE_URL: 'https://backoffice.example',
-  OPENDATAHUB_WEBSITE_URL: 'https://example.org',
+  OPENDATAHUB_DISCOVERY_URL: 'https://discovery.opendatahub.example',
+  OPENDATAHUB_CONSOLE_URL: 'https://console.opendatahub.example',
+  OPENDATAHUB_BACKOFFICE_URL: 'https://backoffice.opendatahub.example',
+  OPENDATAHUB_WEBSITE_URL: 'https://opendatahub.example',
 }
 
 const onEnv = {
@@ -63,7 +64,11 @@ const onEnv = {
   OPENDATAHUB_STORE_API_URL: 'https://api.store.example',
   OPENDATAHUB_STORE_WIDGET_HOST: 'https://widgets.console.example/widget-host',
   OPENDATAHUB_STORE_URL: 'https://store.example',
-  OPENDATAHUB_CONNECT_URLS: 'https://*.data.example',
+  // The app's own lists name every host under the domain, IAM, the catalog and the console too.
+  OPENDATAHUB_CONNECT_URLS: 'https://*.opendatahub.example',
+  OPENDATAHUB_IMG_URLS: 'https://*.opendatahub.example',
+  OPENDATAHUB_STORE_WIDGET_CONNECT_URLS:
+    'https://mobility.api.opendatahub.example, https://tourism.api.opendatahub.example',
 }
 
 describe('the console policy with store widgets', () => {
@@ -105,7 +110,6 @@ describe('the widget host policy', () => {
 
   it('does not exist while store widgets are off', () => {
     expect(widgetHostPolicy(config)).toBeUndefined()
-    expect(widgetHostInclude(config)).toBe('return 404;\n')
   })
 
   it('sandboxes the page itself, without its own origin', () => {
@@ -117,38 +121,64 @@ describe('the widget host policy', () => {
     expect(directive(policy, 'frame-ancestors')).toBe('https://console.example')
   })
 
-  it('runs its own script and the store scripts, nothing else', () => {
+  it('runs its own script by its whole address and the store scripts, nothing else', () => {
     expect(directive(policy, 'script-src')).toBe(
-      'https://widgets.console.example https://cdn.store.example',
+      'https://widgets.console.example/widget-host/host.js https://cdn.store.example',
     )
     expect(directive(policy, 'default-src')).toBe("'none'")
     expect(directive(policy, 'form-action')).toBe("'none'")
   })
 
-  it('fetches from the store and the hosts the app names, never from the console APIs', () => {
+  it('fetches from the store and the origins named for it, never a wildcard', () => {
     const wide = widgetHostPolicy(
       { ...config, storeWidgets },
-      { connectUrls: ['https://*.data.example'] },
+      { connectUrls: ['https://mobility.api.example'] },
     )!
     expect(directive(wide, 'connect-src')).toBe(
-      'https://cdn.store.example https://*.data.example',
+      'https://cdn.store.example https://mobility.api.example',
     )
-    expect(wide).not.toContain('account.example')
-    expect(wide).not.toContain('catalog.example')
+    expect(() =>
+      widgetHostPolicy(
+        { ...config, storeWidgets },
+        { connectUrls: ['https://*.example'] },
+      ),
+    ).toThrow()
   })
 
-  it('is an nginx include with the policy, no framing ban and the page as fallback', () => {
+  it('is an nginx include with the policy, no framing ban and a 404 for a missing file', () => {
     const include = widgetHostInclude({ ...config, storeWidgets })
     expect(include).toContain(`Content-Security-Policy "${policy}" always;`)
     expect(include).not.toContain('X-Frame-Options')
-    expect(include).toContain('try_files $uri /widget-host/index.html =404;')
+    expect(include).toContain('try_files $uri $uri/ =404;')
+    expect(include).not.toContain('index.html =404')
   })
 
-  it('is rendered from the environment, beside the other files', () => {
-    expect(renderWidgetHostFromEnv(env)).toBe('return 404;\n')
-    expect(renderWidgetHostFromEnv(onEnv)).toContain(
-      'connect-src https://cdn.store.example https://*.data.example',
+  it('is a 404 with nosniff while store widgets are off', () => {
+    expect(widgetHostInclude(config)).toBe(
+      'add_header X-Content-Type-Options "nosniff" always;\nreturn 404;\n',
     )
+  })
+
+  it('is rendered from its own lists, not the wildcards of the app', () => {
+    expect(renderWidgetHostFromEnv(env)).toContain('return 404;')
+    const rendered = renderWidgetHostFromEnv(onEnv)
+    const host = /Content-Security-Policy "([^"]*)"/.exec(rendered)![1]!
+    expect(directive(host, 'connect-src')).toBe(
+      'https://cdn.store.example https://mobility.api.opendatahub.example https://tourism.api.opendatahub.example',
+    )
+    expect(directive(host, 'img-src')).toBe(
+      'data: blob: https://cdn.store.example',
+    )
+    expect(host).not.toContain('*.')
+    for (const excluded of [
+      'account.opendatahub.example',
+      'catalog.opendatahub.example',
+      'auth.opendatahub.example',
+      'console.opendatahub.example',
+    ]) {
+      expect(directive(host, 'connect-src')).not.toContain(excluded)
+      expect(directive(host, 'img-src')).not.toContain(excluded)
+    }
   })
 })
 

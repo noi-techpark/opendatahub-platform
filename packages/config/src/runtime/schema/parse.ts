@@ -129,7 +129,7 @@ export function parseConfig(raw: unknown): AppConfig {
     origin,
   )
 
-  const storeWidgets = storeWidgetsField(input, issues, given)
+  const storeWidgets = storeWidgetsField(input, issues, given, consoleUrl)
 
   if (issues.length > 0) {
     throw new ConfigError(issues)
