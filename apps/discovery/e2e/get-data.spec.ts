@@ -238,7 +238,7 @@ test.describe('the API & download tab', () => {
         .locator('[data-test="token-notice"]')
         .getByText('A token gives you greater quotas'),
     ).toBeVisible()
-    await expect(panel.locator('a[target="_blank"]')).toHaveCount(0)
+    await expect(panel.locator('[data-test="service-link"]')).toHaveCount(0)
     await expect(
       panel.getByRole('heading', { name: /^Download / }),
     ).toBeVisible()

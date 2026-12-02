@@ -277,12 +277,7 @@ const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2
           class="border-line text-body mt-4 flex flex-col gap-1.5 border-t pt-4"
         >
           <li v-for="link in plan.links" :key="link.href">
-            <a
-              :href="link.href"
-              target="_blank"
-              rel="noopener noreferrer"
-              :class="linkClass"
-            >
+            <a :href="link.href" data-test="service-link" :class="linkClass">
               {{ t(`${key}.links.${link.kind}`, { service: serviceTitle }) }}
               <ExternalLink class="size-3.5 shrink-0" aria-hidden="true" />
             </a>

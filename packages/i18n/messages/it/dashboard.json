@@ -33,7 +33,6 @@
     "tablet": "tablet",
     "phone": "smartphone",
     "browse": "Sfoglia widget",
-    "browseLabel": "Sfoglia i widget nel webcomponent store (si apre in una nuova scheda)",
     "highlightRisky": "Evidenzia rischiosi"
   },
   "failure": {
@@ -477,7 +476,6 @@
     "storeCard": {
       "title": "Ti serve altro?",
       "body": "Il webcomponent store ha altri widget. Ne configuri uno lì e torna qui per essere aggiunto. Portano l’etichetta «Rischioso» perché sono codice di terze parti.",
-      "newTab": "Si apre in una nuova scheda, così le modifiche non salvate restano in questa.",
       "optInTitle": "Altri widget sono nel webcomponent store",
       "optInBody": "Sono codice di terze parti, disattivati per il tuo account finché non li attivi nella Zona pericolosa del tuo profilo."
     }

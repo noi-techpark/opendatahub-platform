@@ -112,7 +112,7 @@ describe('the token notice', () => {
       'A token gives you greater quotas',
     )
     expect(wrapper.text()).toContain('No token needed')
-    expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="service-link"]').exists()).toBe(false)
   })
 
   it('offers an optional token with the steps and the console page', async () => {
@@ -344,21 +344,21 @@ describe('the language of the code', () => {
 })
 
 describe('the facts and the links', () => {
-  it('link to the documentation and the OpenAPI description of the data service', async () => {
+  it('link to the documentation and the OpenAPI description of the data service, in the same tab', async () => {
     const { wrapper } = await open()
     const links = wrapper
-      .findAll('a[target="_blank"]')
-      .map((a) => [a.text(), a.attributes('href'), a.attributes('rel')])
+      .findAll('[data-test="service-link"]')
+      .map((a) => [a.text(), a.attributes('href'), a.attributes('target')])
     expect(links).toEqual([
       [
         'Content API: documentation',
         'https://docs.example.test/content',
-        'noopener noreferrer',
+        undefined,
       ],
       [
         'Content API: OpenAPI description',
         'https://content.example.test/v1/apispec',
-        'noopener noreferrer',
+        undefined,
       ],
     ])
   })
@@ -367,7 +367,7 @@ describe('the facts and the links', () => {
     const { wrapper } = await open({
       service: { documentation: undefined },
     })
-    expect(wrapper.findAll('a[target="_blank"]')).toHaveLength(1)
+    expect(wrapper.findAll('[data-test="service-link"]')).toHaveLength(1)
   })
 
   it('show the request, paging and response of the API', async () => {

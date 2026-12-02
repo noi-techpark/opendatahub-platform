@@ -20,12 +20,12 @@ async function card(gate: 'on' | 'opted-out' | 'off') {
 }
 
 describe('StoreBrowseCard', () => {
-  it('opens the store in a new tab once the person runs store widgets', async () => {
+  it('links to the store in the same tab once the person runs store widgets', async () => {
     const wrapper = await card('on')
     expect(wrapper.text()).toContain('Need something else?')
     const link = wrapper.get(`a[href="${storeWidgets.storeUrl}"]`)
-    expect(link.attributes('target')).toBe('_blank')
-    expect(link.attributes('rel')).toContain('noopener')
+    expect(link.attributes('target')).toBeUndefined()
+    expect(link.text()).toBe('Browse widgets')
   })
 
   it('says why the store is off for the person and links to the Danger zone', async () => {

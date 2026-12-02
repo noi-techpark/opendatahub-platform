@@ -140,7 +140,7 @@ test.describe('store widgets', () => {
       await setStoreOptIn(browser, persona, true)
     })
 
-    test('offers Browse widgets in a new tab, never store components in the rail', async ({
+    test('offers Browse widgets in the same tab, never store components in the rail', async ({
       page,
     }) => {
       await signIn(page)
@@ -148,7 +148,7 @@ test.describe('store widgets', () => {
       const browse = page
         .getByRole('toolbar')
         .getByRole('link', { name: /Browse widgets/ })
-      await expect(browse).toHaveAttribute('target', '_blank')
+      await expect(browse).not.toHaveAttribute('target')
       await page.getByRole('button', { name: 'Add widget' }).first().click()
       await expect(
         addRail(page).getByTestId('store-browse-card'),

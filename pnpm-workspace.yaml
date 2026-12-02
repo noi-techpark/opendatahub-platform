@@ -38,7 +38,7 @@ catalog:
   happy-dom: ^20.14.6
   maplibre-gl: ^6.19.0
   msw: ^2.15.0
-  opendatahub-vue-design: github:noi-techpark/opendatahub-vue-design#v0.1.17
+  opendatahub-vue-design: github:noi-techpark/opendatahub-vue-design#v0.1.18
   openapi-fetch: ^0.15.2
   openapi-typescript: ^7.13.0
   postcss: ^8.5.33

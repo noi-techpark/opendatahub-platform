@@ -1,6 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  config,
   mountPage,
   catalogAccess,
   fakeIam,
@@ -17,6 +18,7 @@ import {
   configureSpecWidgets,
   mapPin as mapElementPin,
 } from '../../test/store-widgets.ts'
+import { storeWidgets, withOptIn } from '../../test/store.ts'
 import OverviewView from './OverviewView.vue'
 
 // The widget scripts are the browser's business; the page is tested around them.
@@ -295,6 +297,83 @@ const drawerButton = (name: string) =>
   [...drawer()!.querySelectorAll('button')].find(
     (button) => button.textContent?.trim() === name,
   )
+
+describe('OverviewView linking to the webcomponent store', () => {
+  afterEach(() => document.body.replaceChildren())
+
+  async function editing() {
+    const wrapper = await view({
+      signedIn: true,
+      config: { ...config, storeWidgets },
+      iam: fakeIam({ getData: withOptIn(true, async () => stored()) }),
+    })
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Customise dashboard')!
+      .trigger('click')
+    return wrapper
+  }
+
+  // Whether the browser would follow the link: the page's handler has run when the click reaches
+  // the document, which then stops happy-dom from navigating the test window.
+  async function click(wrapper: Awaited<ReturnType<typeof view>>) {
+    let followed = false
+    const record = (event: Event) => {
+      followed = !event.defaultPrevented
+      event.preventDefault()
+    }
+    document.addEventListener('click', record)
+    await wrapper
+      .get('[role="toolbar"]')
+      .get(`a[href="${storeWidgets.storeUrl}"]`)
+      .trigger('click')
+    document.removeEventListener('click', record)
+    return followed
+  }
+
+  const leaveDialog = () =>
+    [...document.body.querySelectorAll('[role="dialog"]')].find((dialog) =>
+      dialog.textContent?.includes('Leave without saving?'),
+    )
+  const dialogButton = (name: string) =>
+    [...leaveDialog()!.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === name,
+    )!
+
+  it('follows Browse widgets in the same tab when nothing is unsaved', async () => {
+    const wrapper = await editing()
+    const link = wrapper
+      .get('[role="toolbar"]')
+      .get(`a[href="${storeWidgets.storeUrl}"]`)
+    expect(link.attributes('target')).toBeUndefined()
+    expect(await click(wrapper)).toBe(true)
+    expect(leaveDialog()).toBeUndefined()
+  })
+
+  it('asks before leaving unsaved changes: Keep editing stays, Leave goes to the store', async () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    const wrapper = await editing()
+    await wrapper.get('button[aria-label="Remove Tokens"]').trigger('click')
+
+    expect(await click(wrapper)).toBe(false)
+    await flushPromises()
+    expect(leaveDialog()).toBeDefined()
+    dialogButton('Keep editing').click()
+    await flushPromises()
+    expect(leaveDialog()).toBeUndefined()
+    expect(assign).not.toHaveBeenCalled()
+    expect(wrapper.get('[role="toolbar"]').text()).toContain(
+      'You have unsaved changes.',
+    )
+
+    expect(await click(wrapper)).toBe(false)
+    await flushPromises()
+    dialogButton('Leave').click()
+    await flushPromises()
+    expect(assign).toHaveBeenCalledWith(new URL(storeWidgets.storeUrl).href)
+  })
+})
 
 describe('OverviewView with a pin link', () => {
   beforeEach(() => {

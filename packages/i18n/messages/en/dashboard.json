@@ -33,7 +33,6 @@
     "tablet": "tablet",
     "phone": "phone",
     "browse": "Browse widgets",
-    "browseLabel": "Browse widgets in the webcomponent store (opens a new tab)",
     "highlightRisky": "Highlight risky"
   },
   "failure": {
@@ -477,7 +476,6 @@
     "storeCard": {
       "title": "Need something else?",
       "body": "The webcomponent store has more widgets. You configure one there, and it comes back here to be added. They are marked Risky because they are third-party code.",
-      "newTab": "Opens in a new tab, so the changes you have not saved stay in this one.",
       "optInTitle": "More widgets are in the webcomponent store",
       "optInBody": "They are third-party code, off for your account until you turn them on in the Danger zone of your profile."
     }

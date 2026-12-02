@@ -3,6 +3,7 @@ import { ExternalLink, Plus, Puzzle, TriangleAlert } from '@lucide/vue'
 import { Button, ChoiceChip, StickyToolbar } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
+import { useLinkOut } from '../../composables/use-leave-guard.ts'
 import type { Breakpoint } from '../../dashboard/types.ts'
 
 const props = defineProps<{
@@ -28,6 +29,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useMessages()
+const linkOut = useLinkOut()
 
 const layoutName = computed(() =>
   t(
@@ -59,9 +61,7 @@ const status = computed(() =>
       variant="secondary"
       size="sm"
       :href="browseUrl"
-      target="_blank"
-      rel="noopener noreferrer"
-      :aria-label="t('dashboard.toolbar.browseLabel')"
+      @click="linkOut"
     >
       <template #leading><Puzzle class="size-4" aria-hidden="true" /></template>
       {{ t('dashboard.toolbar.browse') }}

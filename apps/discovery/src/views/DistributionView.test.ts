@@ -829,7 +829,7 @@ describe('DistributionView API & download', () => {
     expect(text).toContain('Token optional')
     expect(text).toContain('limit (200 here, default 200)')
     const links = wrapper
-      .findAll('a[target="_blank"]')
+      .findAll('[data-test="service-link"]')
       .map((a) => a.attributes('href'))
     expect(links).toEqual(['https://docs.example/timeseries'])
     expect(
@@ -844,7 +844,7 @@ describe('DistributionView API & download', () => {
     const { wrapper } = await open(path)
     expect(wrapper.text()).toContain('No token needed')
     expect(wrapper.find('[data-test="token-notice"]').exists()).toBe(true)
-    expect(wrapper.find('a[target="_blank"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="service-link"]').exists()).toBe(false)
   })
 
   it('needs a token for closed records whatever the data service says', async () => {
@@ -958,7 +958,7 @@ describe('DistributionView API & download', () => {
       expect(text).toContain('limit (200 here, default 200)')
       expect(
         wrapper
-          .findAll('a[target="_blank"]')
+          .findAll('[data-test="service-link"]')
           .map((link) => link.attributes('href')),
       ).toEqual(['https://docs.example/timeseries'])
     })

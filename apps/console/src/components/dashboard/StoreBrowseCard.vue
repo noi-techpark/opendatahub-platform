@@ -2,6 +2,7 @@
 import { ExternalLink, Lock, Puzzle } from '@lucide/vue'
 import { Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
+import { useLinkOut } from '../../composables/use-leave-guard.ts'
 import { useStoreGate } from '../../composables/use-store-gate.ts'
 import { dangerZoneHref } from '../../settings/danger-zone.ts'
 
@@ -9,6 +10,7 @@ const { t } = useMessages()
 const gate = useStoreGate()
 const state = gate.state
 const storeUrl = gate.browseUrl
+const linkOut = useLinkOut()
 </script>
 
 <template>
@@ -25,23 +27,13 @@ const storeUrl = gate.browseUrl
     <p class="text-body-sm text-ink-muted">
       {{ t('dashboard.rail.storeCard.body') }}
     </p>
-    <Button
-      variant="secondary"
-      size="sm"
-      :href="storeUrl"
-      target="_blank"
-      rel="noopener noreferrer"
-      :aria-label="t('dashboard.toolbar.browseLabel')"
-    >
+    <Button variant="secondary" size="sm" :href="storeUrl" @click="linkOut">
       <template #leading><Puzzle class="size-4" aria-hidden="true" /></template>
       {{ t('dashboard.toolbar.browse') }}
       <template #trailing
         ><ExternalLink class="size-4" aria-hidden="true"
       /></template>
     </Button>
-    <p class="text-body-sm text-ink-muted">
-      {{ t('dashboard.rail.storeCard.newTab') }}
-    </p>
   </section>
   <section
     v-else-if="state === 'opted-out'"

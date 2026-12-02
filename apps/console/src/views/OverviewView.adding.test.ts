@@ -224,16 +224,14 @@ describe('store widgets switched on', () => {
     options: encodePayload({ language: 'de', showAvailability: 'true' }),
   })}`
 
-  it('offers Browse widgets in the toolbar and the store card on top of the rail, in a new tab', async () => {
+  it('offers Browse widgets in the toolbar and the store card on top of the rail, in the same tab', async () => {
     await view({ config: on })
     await click('Customise dashboard')
     const browse = [...document.querySelectorAll('a')].filter(
       (a) => a.getAttribute('href') === storeWidgets.storeUrl,
     )
     expect(browse.length).toBeGreaterThan(0)
-    expect(browse.every((a) => a.getAttribute('target') === '_blank')).toBe(
-      true,
-    )
+    expect(browse.every((a) => !a.hasAttribute('target'))).toBe(true)
     await click('Add widget')
     const card = rail()!.querySelector('[data-testid="store-browse-card"]')!
     expect(card.textContent).toContain('Browse widgets')
