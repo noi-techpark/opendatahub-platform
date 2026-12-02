@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { schemas } from '@opendatahub/widgets/core'
 import { Button, FormField, TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useAppContext } from '../../context.ts'
 import { createStationFinder } from '../../dashboard/stations.ts'
 import type { Station } from '@opendatahub/widgets/core'
 
@@ -16,8 +16,9 @@ const props = defineProps<{
 const model = defineModel<string[]>({ required: true })
 
 const { t } = useMessages()
-const defaultBase = schemas['odh-timeseries-chart']!.properties.apiBase
-const finder = createStationFinder(String(defaultBase?.default ?? ''))
+const { config } = useAppContext()
+// Shown only for the chart, which the console offers only where the environment names this API.
+const finder = createStationFinder(config.timeseriesApiUrl ?? '')
 
 const query = ref('')
 const found = ref<Station[]>([])

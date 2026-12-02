@@ -58,6 +58,7 @@ export const config = {
   helpEmail: 'help@example.org',
   databrowserUrl: 'https://databrowser.example',
   analyticsUrl: 'https://analytics.example',
+  timeseriesApiUrl: 'https://timeseries.example',
 } as const satisfies AppConfig
 
 export const catalogAccess: ApiAccess = {

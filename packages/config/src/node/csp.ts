@@ -77,7 +77,8 @@ export interface CspOptions {
 
 /**
  * The Content-Security-Policy of an app: its own files only, and the APIs, Keycloak and IAM it
- * talks to. The values come from the validated config, so one image serves every environment.
+ * talks to, the timeseries API among them where the environment names one. The values come from
+ * the validated config, so one image serves every environment.
  * An app with a map also names its map servers (the origin of `mapStyleUrl` and any in
  * `mapUrls`), for data and images, and may start map workers from blobs. `imgUrls` and
  * `connectUrls` add hosts for images and fetches. The files of the trusted store widgets
@@ -91,6 +92,7 @@ type PolicyConfig = Pick<
   | 'iamUrl'
   | 'keycloak'
   | 'mapStyleUrl'
+  | 'timeseriesApiUrl'
   | 'trustedStoreWidgets'
   | 'storeWidgets'
 >
@@ -128,6 +130,7 @@ export function contentSecurityPolicy(
       originOf(config.iamUrl),
       keycloak,
       originOf(config.catalogApiUrl),
+      ...(config.timeseriesApiUrl ? [originOf(config.timeseriesApiUrl)] : []),
       ...mapOrigins,
       ...connectOrigins,
       ...store.connect,

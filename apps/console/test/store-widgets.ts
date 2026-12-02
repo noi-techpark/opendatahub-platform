@@ -1,5 +1,6 @@
-import type { TrustedStorePin } from '@opendatahub/config'
+import type { AppConfig, TrustedStorePin } from '@opendatahub/config'
 import { configureTrustedWidgets } from '../src/dashboard/manifests.ts'
+import { config } from './support.ts'
 
 /** Where the environment of the specs pins the map element, as the local ecosystem does. */
 export const mapPin: TrustedStorePin = {
@@ -13,4 +14,9 @@ export const mapPin: TrustedStorePin = {
   ],
 }
 
-configureTrustedWidgets({ trustedStoreWidgets: { 'odh-map-view': mapPin } })
+/** Configures the trusted widgets for the environment of the specs, with these pins. */
+export const configureSpecWidgets = (
+  environment: Partial<AppConfig> = {},
+): void => configureTrustedWidgets({ ...config, ...environment })
+
+configureSpecWidgets({ trustedStoreWidgets: { 'odh-map-view': mapPin } })

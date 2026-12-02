@@ -22,6 +22,7 @@ export interface RawConfig {
   mapStyleUrl?: unknown
   databrowserUrl?: unknown
   analyticsUrl?: unknown
+  timeseriesApiUrl?: unknown
   trustedStoreWidgets?: unknown
   trustedStoreCdnUrl?: unknown
   traceUrlTemplate?: unknown
@@ -108,6 +109,8 @@ export interface AppConfig {
   databrowserUrl?: string
   /** Origin of the Analytics tool whose pins the console accepts; absent where there is none. */
   analyticsUrl?: string
+  /** Origin of the timeseries API the console's chart reads; absent, the chart is not offered. */
+  timeseriesApiUrl?: string
   /**
    * Where this environment's webcomponent store keeps the reviewed version of each trusted store
    * widget, by element tag (docs/adr/0001). The console's registration decides which widgets are

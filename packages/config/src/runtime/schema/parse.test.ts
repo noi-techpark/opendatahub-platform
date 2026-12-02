@@ -196,6 +196,33 @@ describe('databrowserUrl and analyticsUrl', () => {
   })
 })
 
+describe('timeseriesApiUrl', () => {
+  const prod = secureConfig('prod', 'app')
+
+  it('is absent unless given, with no production address filled in', () => {
+    expect(parseConfig(prod)).not.toHaveProperty('timeseriesApiUrl')
+    expect(parseConfig({ ...prod, timeseriesApiUrl: ' ' })).not.toHaveProperty(
+      'timeseriesApiUrl',
+    )
+  })
+
+  it('keeps a normalised origin', () => {
+    expect(
+      parseConfig({ ...prod, timeseriesApiUrl: 'https://Timeseries.example/' })
+        .timeseriesApiUrl,
+    ).toBe('https://timeseries.example')
+  })
+
+  it('must be an https origin outside the local environment', () => {
+    expect(
+      issuesOf({ ...prod, timeseriesApiUrl: 'http://timeseries.example' }),
+    ).toEqual(['timeseriesApiUrl'])
+    expect(
+      issuesOf({ ...prod, timeseriesApiUrl: 'https://timeseries.example/v2' }),
+    ).toEqual(['timeseriesApiUrl'])
+  })
+})
+
 describe('the trusted store widgets', () => {
   const prod = secureConfig('prod', 'app')
   const integrity = `sha384-${'A'.repeat(64)}`

@@ -33,6 +33,8 @@ env:
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
   OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
+  # The timeseries API the chart widget and its station search read; without it the chart is not offered.
+  OPENDATAHUB_TIMESERIES_API_URL: https://mobility.api.opendatahub.com
   # Where the production store keeps the reviewed version of each trusted store widget, by element
   # tag: { "<tag>": { "id": "<uuid>", "version": "<tag>", "scripts": [{ "url", "integrity" }] } },
   # copied from GET https://api.webcomponents.opendatahub.com/webcomponent/<uuid>/descriptor/<version>

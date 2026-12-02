@@ -12,6 +12,7 @@ import type {
 } from './trusted.ts'
 import type {
   ConsoleManifest,
+  EmbedderConfig,
   LayoutContext,
   Holder,
   Size,
@@ -125,20 +126,27 @@ export const manifests: WidgetManifest[] = [
 ]
 
 /**
- * Points the trusted store widgets at the version the environment pins in its store. One without
- * a pin stays in the manifests, so a dashboard that holds it keeps its place and options, but is
- * not offered. Called once, before the dashboard is read.
+ * Points the trusted store widgets at the version the environment pins in its store, and checks
+ * that the environment gives every trusted element the options only it may set. One without a pin,
+ * or whose embedder options the environment cannot fill, stays in the manifests, so a dashboard
+ * that holds it keeps its place and options, but is not offered. Called once, before the dashboard
+ * is read.
  */
 export function configureTrustedWidgets(
-  config: Pick<AppConfig, 'trustedStoreWidgets'>,
+  config: EmbedderConfig & Pick<AppConfig, 'trustedStoreWidgets'>,
 ) {
   for (const manifest of manifests) {
-    if (manifest.source !== 'webcomponent' || manifest.delivery !== 'store')
+    if (manifest.source !== 'webcomponent') continue
+    const embeddable =
+      !manifest.embedderOptions || !!manifest.embedderOptions(config)
+    if (manifest.delivery !== 'store') {
+      manifest.unavailable = !embeddable
       continue
+    }
     const pin = config.trustedStoreWidgets?.[manifest.tag]
     manifest.version = pin?.version ?? ''
     manifest.scripts = pin ? pin.scripts.map((script) => ({ ...script })) : []
-    manifest.unavailable = !pin
+    manifest.unavailable = !pin || !embeddable
   }
 }
 

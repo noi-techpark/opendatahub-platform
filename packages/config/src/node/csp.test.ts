@@ -28,6 +28,16 @@ describe('contentSecurityPolicy', () => {
     )
   })
 
+  it('lets the page also read the timeseries API the environment names', () => {
+    const withChart = contentSecurityPolicy({
+      ...config,
+      timeseriesApiUrl: 'https://mobility.api.opendatahub.testingmachine.eu',
+    })
+    expect(directive(withChart, 'connect-src')).toBe(
+      "'self' https://account.opendatahub.testingmachine.eu https://auth.opendatahub.testingmachine.eu https://catalog.opendatahub.testingmachine.eu https://mobility.api.opendatahub.testingmachine.eu",
+    )
+  })
+
   it('sends forms only to itself and Keycloak, and forbids framing and foreign bases', () => {
     expect(directive(policy, 'form-action')).toBe(
       "'self' https://auth.opendatahub.testingmachine.eu",

@@ -147,6 +147,8 @@ services:
       OPENDATAHUB_TRUSTED_STORE_CDN_URL: http://webcomponents.localhost:8800
       OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
       OPENDATAHUB_IMG_URLS: https://*.opendatahub.com
+      # The local ecosystem has no timeseries API: the chart reads the public one, as the local Analytics does.
+      OPENDATAHUB_TIMESERIES_API_URL: https://mobility.api.opendatahub.com
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.
       OPENDATAHUB_DATABROWSER_URL: http://databrowser.localhost:8800
       OPENDATAHUB_ANALYTICS_URL: http://analytics.localhost:8800

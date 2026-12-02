@@ -150,7 +150,7 @@ export type TokenApi = 'catalog'
 /** The configuration an element's embedder options are read from. */
 export type EmbedderConfig = Pick<
   AppConfig,
-  'catalogApiUrl' | 'appUrls' | 'mapStyleUrl'
+  'catalogApiUrl' | 'appUrls' | 'mapStyleUrl' | 'timeseriesApiUrl'
 >
 
 /** A file of a trusted element and its `sha384-…`; the browser refuses it when it differs. */
@@ -175,8 +175,11 @@ export interface WebcomponentManifest extends ManifestBase {
   unavailable?: boolean
   /** The API whose requests carry the person's token; without it the element gets no token. */
   token?: TokenApi
-  /** Options only the console sets, from its configuration; never from a document or a link. */
-  embedderOptions?: (config: EmbedderConfig) => Options
+  /**
+   * Options only the console sets, from its configuration; never from a document or a link.
+   * Undefined where the environment lacks what the element needs: it is then not offered.
+   */
+  embedderOptions?: (config: EmbedderConfig) => Options | undefined
   /**
    * `map`: the element keeps its view in the dashboard's address, reporting it with
    * `odh-map-state` and taking it back with `flyTo`.

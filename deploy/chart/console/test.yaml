@@ -41,6 +41,8 @@ env:
   OPENDATAHUB_MAP_STYLE_URL: https://tiles.openfreemap.org/styles/positron
   OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.testingmachine.eu,https://siri.api.dev.testingmachine.eu
   OPENDATAHUB_IMG_URLS: https://*.opendatahub.testingmachine.eu
+  # The timeseries API the chart widget and its station search read; without it the chart is not offered.
+  OPENDATAHUB_TIMESERIES_API_URL: https://mobility.api.opendatahub.testingmachine.eu
   # Where this environment's webcomponent store keeps the reviewed version of each trusted store
   # widget the console's registration lists (apps/console/src/dashboard/trusted.ts): by element tag,
   # the component's uuid, the version tag and every file with its SHA-384, copied from

@@ -65,7 +65,7 @@ export function usePinPreset(dash: Dashboard) {
   const environment = useWidgetEnvironment()
   const text = useManifestText()
   const option = useOptionText()
-  const names = usePinNames(config.catalogApiUrl)
+  const names = usePinNames(config.catalogApiUrl, config.timeseriesApiUrl)
 
   const captured = ref<PinResult>()
   const open = ref(false)

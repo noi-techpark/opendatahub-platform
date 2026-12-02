@@ -169,6 +169,11 @@ image on `main` (`ghcr.io/noi-techpark/opendatahub-<app>:<commit>`, built from
 and never builds. Each app goes through that on its own, so one app's image does not hold another's deploy. A
 new app is one more entry in the matrix and a folder under `deploy/chart/`. It does nothing until the repository variable `DEPLOY_ENABLED` is `true`.
 
+`OPENDATAHUB_TIMESERIES_API_URL` is the optional origin of the timeseries API (`timeseriesApiUrl`,
+https outside local, no path). The console gives it to its chart widget as `apiBase` and searches
+stations there, and the Content-Security-Policy lets the page fetch from it; without it the chart is
+not offered, so no environment reads another's timeseries API.
+
 `OPENDATAHUB_DATABROWSER_URL` and `OPENDATAHUB_ANALYTICS_URL` are optional origins of those tools
 (`databrowserUrl`, `analyticsUrl` of `getConfig()`, https outside local, no path). The console's
 table links and pin validation use them; a tool the environment does not name is unknown, and a

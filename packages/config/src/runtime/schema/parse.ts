@@ -98,6 +98,10 @@ export function parseConfig(raw: unknown): AppConfig {
       : undefined
   const databrowserUrl = toolOrigin(input.databrowserUrl, 'databrowserUrl')
   const analyticsUrl = toolOrigin(input.analyticsUrl, 'analyticsUrl')
+  const timeseriesApiUrl = toolOrigin(
+    input.timeseriesApiUrl,
+    'timeseriesApiUrl',
+  )
 
   const trustedStoreWidgets = trustedStoreWidgetsField(input, issues, origin)
 
@@ -125,6 +129,7 @@ export function parseConfig(raw: unknown): AppConfig {
     ...(mapStyleUrl ? { mapStyleUrl } : {}),
     ...(databrowserUrl ? { databrowserUrl } : {}),
     ...(analyticsUrl ? { analyticsUrl } : {}),
+    ...(timeseriesApiUrl ? { timeseriesApiUrl } : {}),
     ...(trustedStoreWidgets ? { trustedStoreWidgets } : {}),
     ...(traceUrlTemplate ? { traceUrlTemplate } : {}),
     ...(storeWidgets ? { storeWidgets } : {}),

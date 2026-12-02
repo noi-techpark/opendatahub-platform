@@ -13,8 +13,10 @@ import type { WebcomponentManifest } from '../dashboard/types.ts'
 import { MAX_WIDGETS } from '../dashboard/types.ts'
 import { serialize } from '../dashboard/document.ts'
 import { defaultWidgets } from '../dashboard/defaults.ts'
-import { configureTrustedWidgets } from '../dashboard/manifests.ts'
-import { mapPin as mapElementPin } from '../../test/store-widgets.ts'
+import {
+  configureSpecWidgets,
+  mapPin as mapElementPin,
+} from '../../test/store-widgets.ts'
 import OverviewView from './OverviewView.vue'
 
 // The widget scripts are the browser's business; the page is tested around them.
@@ -522,7 +524,7 @@ describe('OverviewView with a pin link', () => {
         xs: { x: 0, y: 9, w: 2, h: 6 },
       },
     }
-    configureTrustedWidgets({})
+    configureSpecWidgets({})
     try {
       const wrapper = await view({
         signedIn: true,
@@ -537,7 +539,7 @@ describe('OverviewView with a pin link', () => {
       ).toContain('This map is not available in this environment.')
       expect(wrapper.find('odh-map-view').exists()).toBe(false)
     } finally {
-      configureTrustedWidgets({
+      configureSpecWidgets({
         trustedStoreWidgets: { 'odh-map-view': mapElementPin },
       })
     }

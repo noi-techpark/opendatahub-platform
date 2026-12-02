@@ -147,6 +147,10 @@ export const trustedWidgets: TrustedWidget[] = [
     kind: 'packaged',
     tag: 'odh-timeseries-chart',
     narrow: { xs: { w: 2 } },
+    embedderOptions: (config) =>
+      config.timeseriesApiUrl
+        ? { apiBase: config.timeseriesApiUrl }
+        : undefined,
   },
   {
     kind: 'store',

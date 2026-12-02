@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  configureTrustedWidgets,
   hasAccess,
   hasOptions,
   manifestById,
@@ -9,7 +8,8 @@ import {
   storeWidgetManifest,
   trustedManifests,
 } from './manifests.ts'
-import { mapPin } from '../../test/store-widgets.ts'
+import { configureSpecWidgets, mapPin } from '../../test/store-widgets.ts'
+import { config } from '../../test/support.ts'
 import { trustedWidgets } from './trusted.ts'
 import trustedStoreTags from '../../public/trusted-store-tags.json'
 import type { TrustedWidget } from './trusted.ts'
@@ -253,11 +253,11 @@ describe('the trusted widgets of the webcomponent store', () => {
   }
 
   afterEach(() => {
-    configureTrustedWidgets({ trustedStoreWidgets: { 'odh-map-view': mapPin } })
+    configureSpecWidgets({ trustedStoreWidgets: { 'odh-map-view': mapPin } })
   })
 
   it('take the version and the files the environment pins', () => {
-    configureTrustedWidgets({ trustedStoreWidgets: { 'odh-map-view': pin } })
+    configureSpecWidgets({ trustedStoreWidgets: { 'odh-map-view': pin } })
     expect(manifestById('odh-map-view')).toMatchObject({
       delivery: 'store',
       version: '2.0.0',
@@ -267,7 +267,7 @@ describe('the trusted widgets of the webcomponent store', () => {
   })
 
   it('are not offered where the environment pins no version, but stay known so a dashboard keeps them', () => {
-    configureTrustedWidgets({})
+    configureSpecWidgets({})
     expect(offeredTo(nobody).map((m) => m.id)).not.toContain('odh-map-view')
     expect(manifestById('odh-map-view')).toMatchObject({
       unavailable: true,
@@ -276,8 +276,20 @@ describe('the trusted widgets of the webcomponent store', () => {
     expect(offeredTo(nobody).map((m) => m.id)).toContain('odh-timeseries-chart')
   })
 
+  it('offer the chart only where the environment names its timeseries API, which it reads', () => {
+    const chart = manifestById('odh-timeseries-chart') as WebcomponentManifest
+    expect(chart.embedderOptions?.(config)).toEqual({
+      apiBase: 'https://timeseries.example',
+    })
+    configureSpecWidgets({ timeseriesApiUrl: undefined })
+    expect(offeredTo(nobody).map((m) => m.id)).not.toContain(
+      'odh-timeseries-chart',
+    )
+    expect(chart.unavailable).toBe(true)
+  })
+
   it('ignore a pin for an element the registration does not list', () => {
-    configureTrustedWidgets({
+    configureSpecWidgets({
       trustedStoreWidgets: { 'odh-map-view': mapPin, 'evil-widget': pin },
     })
     expect(manifestById('evil-widget')).toBeUndefined()
