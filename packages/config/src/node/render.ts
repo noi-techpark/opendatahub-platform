@@ -1,4 +1,4 @@
-import { cspInclude, widgetHostInclude } from './csp.ts'
+import { cspInclude, widgetHostInclude, widgetHostServer } from './csp.ts'
 import { robotsTxt } from '../runtime/indexing.ts'
 import {
   ConfigError,
@@ -82,16 +82,28 @@ export function renderRobotsFromEnv(env: Env): string {
   return robotsTxt(config, { indexable: env[indexableName] !== 'false' })
 }
 
-/**
- * The nginx include of the console's widget host (`/widget-host/`): its page and policy while
- * `OPENDATAHUB_STORE_WIDGETS=on`, a 404 otherwise and in every other app. Store widgets reach the
- * store's origins and the explicit origins of `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and
- * `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, never the app's own lists, whose wildcards cover IAM and
- * the catalog.
- */
-export function renderWidgetHostFromEnv(env: Env): string {
-  return widgetHostInclude(parseEnv(env).config, {
+function widgetHostOptions(env: Env) {
+  return {
     connectUrls: list(env[storeWidgetConnectUrlsName]),
     imgUrls: list(env[storeWidgetImgUrlsName]),
-  })
+  }
+}
+
+/**
+ * The nginx include of the console's widget host (`/widget-host/`): its page and policy while
+ * `OPENDATAHUB_STORE_WIDGETS=on` and `OPENDATAHUB_STORE_WIDGET_HOST` is on the console's origin, a
+ * 404 otherwise and in every other app. Store widgets reach the store's origins and the explicit
+ * origins of `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, never
+ * the app's own lists, whose wildcards cover IAM and the catalog.
+ */
+export function renderWidgetHostFromEnv(env: Env): string {
+  return widgetHostInclude(parseEnv(env).config, widgetHostOptions(env))
+}
+
+/**
+ * The nginx server of the widget host when `OPENDATAHUB_STORE_WIDGET_HOST` names a host of its own:
+ * the same page there and nothing else; empty otherwise.
+ */
+export function renderWidgetHostServerFromEnv(env: Env): string {
+  return widgetHostServer(parseEnv(env).config, widgetHostOptions(env))
 }

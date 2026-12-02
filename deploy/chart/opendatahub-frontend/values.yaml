@@ -14,7 +14,10 @@ ingress:
   host: ''
   className: nginx
   annotations: {}
-  # Secret of the host's certificate. Set it together with a cert-manager.io/issuer annotation when the
+  # Further host names routed to the same service, such as the console's widget host, which the
+  # image answers on its own (docs/adr/0001).
+  extraHosts: []
+  # Secret of the hosts' certificate. Set it together with a cert-manager.io/issuer annotation when the
   # ingress terminates TLS itself; left empty, TLS is terminated in front of the cluster.
   tlsSecretName: ''
 

@@ -7,8 +7,13 @@ import {
   contentSecurityPolicy,
   widgetHostInclude,
   widgetHostPolicy,
+  widgetHostServer,
 } from './csp.ts'
-import { renderCspFromEnv, renderWidgetHostFromEnv } from './render.ts'
+import {
+  renderCspFromEnv,
+  renderWidgetHostFromEnv,
+  renderWidgetHostServerFromEnv,
+} from './render.ts'
 
 const keycloak = {
   url: 'https://auth.example/auth',
@@ -145,23 +150,15 @@ describe('the widget host policy', () => {
     ).toThrow()
   })
 
-  it('is an nginx include with the policy, no framing ban and a 404 for a missing file', () => {
-    const include = widgetHostInclude({ ...config, storeWidgets })
-    expect(include).toContain(`Content-Security-Policy "${policy}" always;`)
-    expect(include).not.toContain('X-Frame-Options')
-    expect(include).toContain('try_files $uri $uri/ =404;')
-    expect(include).not.toContain('index.html =404')
-  })
-
   it('is a 404 with nosniff while store widgets are off', () => {
     expect(widgetHostInclude(config)).toBe(
       'add_header X-Content-Type-Options "nosniff" always;\nreturn 404;\n',
     )
+    expect(widgetHostServer(config)).toBe('')
   })
-
   it('is rendered from its own lists, not the wildcards of the app', () => {
     expect(renderWidgetHostFromEnv(env)).toContain('return 404;')
-    const rendered = renderWidgetHostFromEnv(onEnv)
+    const rendered = renderWidgetHostServerFromEnv(onEnv)
     const host = /Content-Security-Policy "([^"]*)"/.exec(rendered)![1]!
     expect(directive(host, 'connect-src')).toBe(
       'https://cdn.store.example https://mobility.api.opendatahub.example https://tourism.api.opendatahub.example',
@@ -182,21 +179,69 @@ describe('the widget host policy', () => {
   })
 })
 
+describe('where the widget host is served', () => {
+  const policy = widgetHostPolicy({ ...config, storeWidgets })!
+  const shared = {
+    ...config,
+    storeWidgets: {
+      ...storeWidgets,
+      hostUrl: 'https://console.example/widget-host',
+    },
+  }
+
+  it('is a server of its own host name with the page and a 404 for everything else', () => {
+    const server = widgetHostServer({ ...config, storeWidgets })
+    expect(server).toContain('server_name widgets.console.example;')
+    const [page, rest] = server.split('location / {')
+    expect(page).toContain('location ^~ /widget-host/ {')
+    expect(page).toContain(`Content-Security-Policy "${policy}" always;`)
+    expect(page).toContain('try_files $uri $uri/ =404;')
+    expect(page).not.toContain('X-Frame-Options')
+    expect(rest).toContain('return 404;')
+    expect(rest).not.toContain('try_files')
+  })
+
+  it('is a 404 on the console then', () => {
+    expect(widgetHostInclude({ ...config, storeWidgets })).toBe(
+      'add_header X-Content-Type-Options "nosniff" always;\nreturn 404;\n',
+    )
+  })
+
+  it('is a location of the console when it shares its origin, with no server of its own', () => {
+    const include = widgetHostInclude(shared)
+    expect(include).toContain(
+      `Content-Security-Policy "${widgetHostPolicy(shared)!}" always;`,
+    )
+    expect(include).toContain('try_files $uri $uri/ =404;')
+    expect(include).not.toContain('index.html =404')
+    expect(widgetHostServer(shared)).toBe('')
+  })
+})
+
 describe('the renderer', () => {
   const directories: string[] = []
   afterEach(() => {
     directories.splice(0).forEach((dir) => rmSync(dir, { recursive: true }))
   })
 
-  it('writes the widget host include as its fourth file', () => {
+  it('writes the widget host include and its server as its fourth and fifth files', () => {
     const dir = mkdtempSync(join(tmpdir(), 'opendatahub-config-'))
     directories.push(dir)
     const cli = new URL('./bin.ts', import.meta.url).pathname
-    const files = ['config.js', 'robots.txt', 'csp.conf', 'host.conf']
+    const files = [
+      'config.js',
+      'robots.txt',
+      'csp.conf',
+      'host.conf',
+      'server.conf',
+    ]
     execFileSync('node', [cli, ...files.map((name) => join(dir, name))], {
       env: { ...onEnv, PATH: process.env.PATH },
     })
     expect(readFileSync(join(dir, 'host.conf'), 'utf8')).toContain(
+      'return 404;',
+    )
+    expect(readFileSync(join(dir, 'server.conf'), 'utf8')).toContain(
       'sandbox allow-scripts',
     )
   })

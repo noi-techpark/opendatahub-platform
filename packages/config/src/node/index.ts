@@ -4,6 +4,7 @@ export {
   cspInclude,
   widgetHostInclude,
   widgetHostPolicy,
+  widgetHostServer,
 } from './csp.ts'
 export {
   indexableName,
@@ -12,4 +13,5 @@ export {
   renderCspFromEnv,
   renderRobotsFromEnv,
   renderWidgetHostFromEnv,
+  renderWidgetHostServerFromEnv,
 } from './render.ts'

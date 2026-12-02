@@ -162,6 +162,8 @@ export function cspInclude(
   return `${header}sub_filter '<head>' '<head><meta name="csp-nonce" content="$request_id">';\nsub_filter_once on;\n`
 }
 
+type WidgetHostConfig = Pick<AppConfig, 'appUrls' | 'storeWidgets'>
+
 /**
  * What the widget host may reach besides the store's origins: explicit origins only, never a
  * wildcard, so a widget cannot reach IAM, the catalog or the console under a domain they share.
@@ -182,7 +184,7 @@ export interface WidgetHostOptions {
  * which is why inline styles are allowed here and nowhere else.
  */
 export function widgetHostPolicy(
-  config: Pick<AppConfig, 'appUrls' | 'storeWidgets'>,
+  config: WidgetHostConfig,
   options: WidgetHostOptions = {},
 ): string | undefined {
   const store = config.storeWidgets
@@ -212,20 +214,10 @@ export function widgetHostPolicy(
   ].join('; ')
 }
 
-/**
- * The nginx include of `/widget-host/`: the host page with its own policy, or a 404 while store
- * widgets are off, so the page does not exist then. A missing file is a 404, never the page. Its
- * files are read by a page of opaque origin, hence the open CORS header on them, which carry
- * nothing private.
- */
-export function widgetHostInclude(
-  config: Pick<AppConfig, 'appUrls' | 'storeWidgets'>,
-  options: WidgetHostOptions = {},
-): string {
-  const policy = widgetHostPolicy(config, options)
-  if (!policy) {
-    return 'add_header X-Content-Type-Options "nosniff" always;\nreturn 404;\n'
-  }
+// The host page with its own policy, as nginx directives of the location `/widget-host/`. Its files
+// are read by a page of opaque origin, hence the open CORS header on them, which carry nothing
+// private. A missing file is a 404, never the page.
+function widgetHostPage(policy: string): string[] {
   return [
     `add_header Content-Security-Policy "${policy}" always;`,
     'add_header X-Content-Type-Options "nosniff" always;',
@@ -234,6 +226,63 @@ export function widgetHostInclude(
     'add_header Cache-Control "no-cache" always;',
     'index index.html;',
     'try_files $uri $uri/ =404;',
+  ]
+}
+
+const notFound = [
+  'add_header X-Content-Type-Options "nosniff" always;',
+  'return 404;',
+]
+
+/** The host name the widget host has to itself, or undefined while it shares the console's origin. */
+function ownHostName(config: WidgetHostConfig): string | undefined {
+  const store = config.storeWidgets
+  if (!store) return undefined
+  const host = originOf(store.hostUrl)
+  if (host === originOf(config.appUrls.console)) return undefined
+  return new URL(host).hostname
+}
+
+/**
+ * The nginx include of the console's `/widget-host/`: the host page while store widgets are on and
+ * it shares the console's origin, a 404 otherwise, so the console's host name never serves it
+ * when it has a host name of its own.
+ */
+export function widgetHostInclude(
+  config: WidgetHostConfig,
+  options: WidgetHostOptions = {},
+): string {
+  const policy = widgetHostPolicy(config, options)
+  const lines =
+    policy && !ownHostName(config) ? widgetHostPage(policy) : notFound
+  return `${lines.join('\n')}\n`
+}
+
+/**
+ * The nginx server of the widget host on a host name of its own (docs/adr/0001): the host page
+ * under `/widget-host/` and a 404 for everything else. Empty while store widgets are off or the
+ * host shares the console's origin. It listens on the port of the image's nginx.conf, whose
+ * default server stays the console.
+ */
+export function widgetHostServer(
+  config: WidgetHostConfig,
+  options: WidgetHostOptions = {},
+): string {
+  const policy = widgetHostPolicy(config, options)
+  const hostName = ownHostName(config)
+  if (!policy || !hostName) return ''
+  const indent = (lines: string[]) => lines.map((line) => `    ${line}`)
+  return [
+    'server {',
+    '  listen 8080;',
+    `  server_name ${hostName};`,
+    '  location ^~ /widget-host/ {',
+    ...indent(widgetHostPage(policy)),
+    '  }',
+    '  location / {',
+    ...indent(notFound),
+    '  }',
+    '}',
     '',
   ].join('\n')
 }

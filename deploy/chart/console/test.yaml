@@ -16,6 +16,10 @@ ingress:
   host: console.opendatahub.testingmachine.eu
   # TLS ends at the test Caddy proxy (infrastructure ansible/files/proxy/proxy-test/console.opendatahub.testingmachine.eu.caddy),
   # which forwards over HTTP to the cluster's ingress load balancer, as for the databrowser.
+  # The widget host of store widgets has a host name of its own under the store's domain, where the
+  # image serves /widget-host/ and nothing else; TLS for it ends at the same proxy (proxy-test.yml).
+  extraHosts:
+    - widgets.webcomponents.opendatahub.testingmachine.eu
 
 env:
   OPENDATAHUB_ENVIRONMENT: test

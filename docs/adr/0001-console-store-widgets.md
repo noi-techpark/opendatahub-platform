@@ -73,9 +73,12 @@ When on, these hold together:
 5. **Its own origin in production.** The sandbox gives the frame an opaque origin, but the frame
    can still navigate itself to another page of its host's origin. Production therefore requires
    the host page on an origin other than the console's; the container refuses the console's own
-   origin there. Test keeps it on the console's origin for now, since a dedicated host needs a DNS
-   name and an entry in the proxy of the infrastructure repository; that is the step before
-   turning the switch on in production (README, "Before store widgets are turned on in production").
+   origin there. The host name of its own sits under the store's domain
+   (`widgets.webcomponents.opendatahub.com`, on test `widgets.webcomponents.opendatahub.testingmachine.eu`):
+   the console image answers it with the host page under `/widget-host/` and a 404 for everything
+   else, and the console's own `/widget-host/` is then a 404. Test keeps the console's origin until
+   that name resolves and its proxy serves it; production needs the same before the switch is
+   turned on (README, "Before store widgets are turned on in production").
 6. **Confirmation per version.** Before the add flow opens, the person sees the publisher, version,
    script addresses, hashes, where it runs and the options from the link that will be applied, and
    confirms that they trust that publisher for that version. A later version is another script and

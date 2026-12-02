@@ -7,19 +7,24 @@ metadata:
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
+  {{- $hosts := prepend .Values.ingress.extraHosts (required "ingress.host is required: set it in the values file of the app" .Values.ingress.host) }}
   {{- with .Values.ingress.tlsSecretName }}
   tls:
     - hosts:
-        - {{ $.Values.ingress.host | quote }}
+        {{- range $hosts }}
+        - {{ . | quote }}
+        {{- end }}
       secretName: {{ . }}
   {{- end }}
   rules:
-    - host: {{ required "ingress.host is required: set it in the values file of the app" .Values.ingress.host }}
+    {{- range $hosts }}
+    - host: {{ . | quote }}
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: {{ .Release.Name }}
+                name: {{ $.Release.Name }}
                 port: { name: http }
+    {{- end }}

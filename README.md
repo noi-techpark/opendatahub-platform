@@ -187,7 +187,7 @@ The console's store widgets (`docs/adr/0001-console-store-widgets.md`) are one s
 `OPENDATAHUB_STORE_WIDGETS=off|on`, off by default and off in production. When on, the container does
 not start without `OPENDATAHUB_STORE_WIDGET_ORIGINS` (comma-separated origins their scripts may come
 from), `OPENDATAHUB_STORE_API_URL` (the store API that describes a version), `OPENDATAHUB_STORE_WIDGET_HOST`
-(the host page, `<origin>/widget-host`, served by the console image on any host routed to it) and
+(the host page, `<origin>/widget-host`, served by the console image; see below) and
 `OPENDATAHUB_STORE_URL` (the store's site, for Browse widgets). `OPENDATAHUB_STORE_WIDGET_ISOLATION` is
 `frame` (default) or `dom`, which runs the scripts in the console's page and is allowed in the local
 environment only. In production the host page must be on an origin other than the console's.
@@ -195,16 +195,21 @@ The console's policy then frames the host page and reads the store API; only `do
 origins to its `script-src`. The renderer also writes the include of `/widget-host/`: a 404 with
 `nosniff` while off (and `/widget-host` without the slash is a 404 always), and while on the page with
 its own policy (`sandbox allow-scripts`, scripts from `/widget-host/host.js` and the store origins,
-narrowed by the page to the confirmed hashes, framed by the console only); a missing file under it is a 404. Store widgets fetch and load images from the store origins and from
+narrowed by the page to the confirmed hashes, framed by the console only); a missing file under it is a 404.
+When `OPENDATAHUB_STORE_WIDGET_HOST` is on another origin than the console's, the renderer writes a
+second nginx server instead, for that host name only, which serves `/widget-host/` and answers 404 for
+everything else, and the console's own `/widget-host/` is a 404; the chart routes that name to the same
+service through `ingress.extraHosts`. Store widgets fetch and load images from the store origins and from
 `OPENDATAHUB_STORE_WIDGET_CONNECT_URLS` and `OPENDATAHUB_STORE_WIDGET_IMG_URLS`, comma-separated
 explicit origins (a wildcard is refused), never from `OPENDATAHUB_CONNECT_URLS`/`IMG_URLS`, whose
 wildcards cover IAM, the catalog and the console. Test runs it on (`deploy/chart/console/test.yaml`) with the host
 page on the console's own origin, production off.
 
-Before store widgets are turned on in production, the host page needs a host name of its own: a DNS
-name (for example `console-widgets.opendatahub.com`) and an entry in the infrastructure repository's
-proxy that forwards it to the console's service, then `OPENDATAHUB_STORE_WIDGET_HOST` set to
-`https://<that name>/widget-host`; the container refuses the console's own origin there. On one origin
+Before store widgets are turned on in production, the host page needs its host name of its own,
+`widgets.webcomponents.opendatahub.com` (already in `OPENDATAHUB_STORE_WIDGET_HOST` of
+`deploy/chart/console/prod.yaml`): a DNS record, an entry in the infrastructure repository's production
+proxy that forwards it to the console's ingress, and the name in `ingress.extraHosts` of the console's
+production values; the container refuses the console's own origin there. On one origin
 with the console a widget that navigates its frame lands on a page of that origin, which the console
 then stops talking to but which still runs under the console's host name.
 
@@ -227,7 +232,7 @@ segments; realm and client are plain identifiers. The file is rendered from
 `OPENDATAHUB_ENVIRONMENT`, `OPENDATAHUB_CATALOG_API_URL`, `OPENDATAHUB_IAM_URL`,
 `OPENDATAHUB_KEYCLOAK_URL`, `OPENDATAHUB_KEYCLOAK_REALM`, `OPENDATAHUB_KEYCLOAK_CLIENT_ID`,
 `OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL`, `OPENDATAHUB_BACKOFFICE_URL`, `OPENDATAHUB_WEBSITE_URL` (the website of the same environment, which the header's About and the footer link to) and, optional, `OPENDATAHUB_DOCS_URL` (default `https://docs.opendatahub.com`), `OPENDATAHUB_HELP_EMAIL` (default `help@opendatahub.com`, where "Send a request" writes) and `OPENDATAHUB_MAP_STYLE_URL` by
-`opendatahub-render-config [config.js path [robots.txt path]]` (`@opendatahub/config/node`; an app image runs it at start and it
+`opendatahub-render-config [config.js [robots.txt [csp.conf [widget-host.conf [widget-host-server.conf]]]]]` (paths) (`@opendatahub/config/node`; an app image runs it at start and it
 refuses to start on a bad environment). In the dev server the `openDataHubConfig()` Vite plugin of
 `@opendatahub/config/vite` serves the same file from those variables in `.env.local`. `badge` and
 `robots` are derived from the environment. The renderer is TypeScript run by Node's type
