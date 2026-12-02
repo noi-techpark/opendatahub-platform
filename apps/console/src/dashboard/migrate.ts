@@ -2,6 +2,7 @@ import { tableUrl } from '@opendatahub/widgets/core'
 import { strings, tableFilters } from './table.ts'
 import { breakpointOrder } from './types.ts'
 import type { Breakpoint } from './types.ts'
+import { isObject } from './untrusted.ts'
 
 /** The widget that held several buttons, until a link became one widget of its own. */
 const OLD_LINKS = 'odh-databrowser-links'
@@ -25,9 +26,6 @@ export interface MigrationContext {
   /** Where the Databrowser is; a table is turned into its address with it. */
   databrowserOrigin?: string
 }
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const text = (value: unknown): string =>
   typeof value === 'string' ? value : ''

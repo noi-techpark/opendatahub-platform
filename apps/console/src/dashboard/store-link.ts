@@ -1,5 +1,6 @@
 import { decodePayload, MAX_PAYLOAD_CHARS } from '@opendatahub/pin'
 import { storeId, storeVersion } from './store-ref.ts'
+import { isObject } from './untrusted.ts'
 
 /** The path of an "Add to console" link of the webcomponent store. */
 export const STORE_LINK_PATH = '/add'
@@ -16,6 +17,7 @@ export interface StoreRequest {
 }
 
 export type StoreLinkFailure =
+  | 'parameters'
   | 'unsupported-version'
   | 'not-store'
   | 'id'
@@ -25,9 +27,6 @@ export type StoreLinkFailure =
 
 export type StoreLinkResult =
   { ok: true; request: StoreRequest } | { ok: false; failure: StoreLinkFailure }
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 function optionsOf(encoded: string): Record<string, string> | undefined {
   if (encoded === '') return {}
@@ -43,20 +42,41 @@ function optionsOf(encoded: string): Record<string, string> | undefined {
   return Object.fromEntries(entries) as Record<string, string>
 }
 
-/** Reads the query of `/add`; the link is untrusted, so anything unexpected refuses it whole. */
-export function parseStoreLink(params: URLSearchParams): StoreLinkResult {
-  if (params.get('v') !== STORE_LINK_VERSION) {
+const parameters = ['v', 'source', 'id', 'version', 'options'] as const
+
+type StoreLinkQuery = Partial<Record<(typeof parameters)[number], string>>
+
+/** The query as plain strings, or nothing when it has another parameter or one of them twice. */
+function queryOf(query: Record<string, unknown>): StoreLinkQuery | undefined {
+  const out: StoreLinkQuery = {}
+  for (const [key, value] of Object.entries(query)) {
+    const known = parameters.find((name) => name === key)
+    if (!known || typeof value !== 'string') return undefined
+    out[known] = value
+  }
+  return out
+}
+
+/**
+ * Reads the query of `/add`, as the router parsed it (a parameter given twice is a list). The link
+ * is untrusted, so anything unexpected refuses it whole.
+ */
+export function parseStoreLink(
+  query: Record<string, unknown>,
+): StoreLinkResult {
+  const params = queryOf(query)
+  if (!params) return { ok: false, failure: 'parameters' }
+  if (params.v !== STORE_LINK_VERSION) {
     return { ok: false, failure: 'unsupported-version' }
   }
-  if (params.get('source') !== 'store')
-    return { ok: false, failure: 'not-store' }
-  const id = params.get('id') ?? ''
+  if (params.source !== 'store') return { ok: false, failure: 'not-store' }
+  const id = params.id ?? ''
   if (!storeId.test(id)) return { ok: false, failure: 'id' }
-  const version = params.get('version') ?? ''
+  const version = params.version ?? ''
   if (!storeVersion.test(version) || version === 'latest') {
     return { ok: false, failure: 'version' }
   }
-  const encoded = params.get('options') ?? ''
+  const encoded = params.options ?? ''
   if (encoded.length > MAX_PAYLOAD_CHARS) {
     return { ok: false, failure: 'too-large' }
   }

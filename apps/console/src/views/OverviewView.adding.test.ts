@@ -161,6 +161,32 @@ describe('adding a curated widget in place', () => {
     ])
   })
 
+  it('locks the other widgets while one is pending, so Cancel keeps every earlier change', async () => {
+    const { iam } = await view({})
+    await click('Customise dashboard')
+    await click('Remove Text')
+    await click('Add widget')
+    await click('Place Text in the dashboard')
+    const tokens = document.querySelector('[data-widget-id="tok"]')!
+    expect(tokens.hasAttribute('data-locked')).toBe(true)
+    expect(tokens.hasAttribute('inert')).toBe(true)
+    expect(button('Remove Tokens')).toBeUndefined()
+    expect(button('Configure Tokens')).toBeUndefined()
+    ;[...rail()!.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Cancel')!
+      .click()
+    await flushPromises()
+    expect(widgetIds()).toEqual(['tok'])
+    expect(
+      document
+        .querySelector('[data-widget-id="tok"]')!
+        .hasAttribute('data-locked'),
+    ).toBe(false)
+    await click('Undo')
+    expect(widgetIds()).toEqual(['tok', 'txt'])
+    expect(iam.putData).not.toHaveBeenCalled()
+  })
+
   it('offers Add here in a free area and the Add widget tile at the end', async () => {
     await view({})
     await click('Customise dashboard')
@@ -236,6 +262,66 @@ describe('store widgets switched on', () => {
     ).not.toBeNull()
   })
 
+  it('lists only the options the widget will get, and refuses a link with another parameter', async () => {
+    const extra = `/add?${new URLSearchParams({
+      v: '1',
+      source: 'store',
+      id: carsharingId,
+      version: 'c577cd12',
+      options: encodePayload({ language: 'de', unknown: 'x'.repeat(300) }),
+    })}`
+    await view({ config: on, location: extra })
+    const listed = [
+      ...document.querySelectorAll('[data-testid="store-confirm-option"]'),
+    ].map((item) => item.textContent?.trim())
+    expect(listed).toEqual(['language = de'])
+    document.body.replaceChildren()
+    await view({ config: on, location: `${link}&script=x.js` })
+    expect(document.body.textContent).toContain(
+      'The link carries a parameter the console does not expect',
+    )
+  })
+
+  it('reads a second link that arrives while the first is asked', async () => {
+    fetcher.mockImplementation(async (url: string) => {
+      const version = /\/descriptor\/([^/?]+)/.exec(String(url))?.[1]
+      return version
+        ? Response.json(descriptor({ versionTag: version }))
+        : Response.json({ items: [], data: [] })
+    })
+    const { wrapper } = await view({ config: on, location: link })
+    expect(document.body.textContent).toContain('version c577cd12')
+    await wrapper.vm.$router.push(link.replace('c577cd12', 'd123'))
+    await flushPromises()
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringContaining('/descriptor/d123'),
+      expect.anything(),
+    )
+    expect(document.body.textContent).toContain('version d123')
+  })
+
+  it('says why a full dashboard cannot take the widget, and adds nothing', async () => {
+    const full = Array.from({ length: 24 }, (_, index) =>
+      placed(`w${index}`, 'console.text', cell((index % 3) * 4, index, 4, 1)),
+    )
+    const { iam } = await view({ config: on, location: link, widgets: full })
+    ;(
+      document.querySelector(
+        '[role="dialog"] input[type="checkbox"]',
+      ) as HTMLInputElement
+    ).click()
+    await flushPromises()
+    await click('Continue to add flow')
+    const refusal = document.querySelector(
+      '[data-testid="store-confirm-refusal"]',
+    )!
+    expect(refusal.textContent).toContain('holds the most widgets it can (24)')
+    expect(button('Continue to add flow')!.disabled).toBe(true)
+    expect(widgetIds()).toHaveLength(24)
+    expect(rail()).toBeNull()
+    expect(iam.putData).not.toHaveBeenCalled()
+  })
+
   it('outlines the risky widgets and dims the rest on Highlight risky', async () => {
     await view({
       config: on,
@@ -258,6 +344,31 @@ describe('store widgets switched on', () => {
     expect(
       document.querySelector('[data-widget-id="tok"]')!.className,
     ).toContain('opacity-40')
+  })
+})
+
+describe('an Add to console link while signed out', () => {
+  it('asks to sign in, keeps the link and reads nothing from the store', async () => {
+    const link = `/add?${new URLSearchParams({
+      v: '1',
+      source: 'store',
+      id: carsharingId,
+      version: 'c577cd12',
+    })}`
+    const { wrapper } = await view({
+      signedIn: false,
+      config: { ...config, storeWidgets },
+      location: link,
+    })
+    expect(
+      document.querySelector('[data-testid="store-signed-out"]'),
+    ).not.toBeNull()
+    expect(button('Sign in')).toBeDefined()
+    expect(wrapper.vm.$route.fullPath).toBe(link)
+    expect(fetcher).not.toHaveBeenCalledWith(
+      expect.stringContaining('/descriptor/'),
+      expect.anything(),
+    )
   })
 })
 

@@ -1,18 +1,15 @@
+import { normalizeOptions } from '@opendatahub/widgets/core'
 import type {
   OptionSchema,
   Options,
   WidgetSchema,
 } from '@opendatahub/widgets/core'
+import type { NormalisedOptions } from './types.ts'
+import { isObject, isWidgetAttribute } from './untrusted.ts'
 
 /** Options a store widget may have: the store's list is the publisher's, so it is bounded here. */
 export const MAX_STORE_OPTIONS = 30
 const MAX_TEXT = 2000
-
-// Option keys become attributes of the element in the frame, so only attribute-safe names pass.
-const optionKey = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value)
@@ -98,7 +95,10 @@ export function storeOptionList(list: unknown): StoreOptionList {
   for (const entry of Array.isArray(list) ? list : []) {
     if (Object.keys(properties).length >= MAX_STORE_OPTIONS) break
     if (!isObject(entry) || typeof entry.key !== 'string') continue
-    if (!optionKey.test(entry.key) || entry.key in properties) continue
+    // Option keys become attributes of the element in the frame.
+    if (!isWidgetAttribute(entry.key) || Object.hasOwn(properties, entry.key)) {
+      continue
+    }
     const settings = isObject(entry.options) ? entry.options : {}
     const schema = schemaOf(entry.type, settings)
     if (!schema) continue
@@ -148,7 +148,7 @@ export function attributesOf(
 ): Record<string, string | null> {
   const out: Record<string, string | null> = {}
   for (const key of Object.keys(schema.properties)) {
-    const value = options[key]
+    const value = Object.hasOwn(options, key) ? options[key] : undefined
     switch (kinds[key]) {
       case 'flag':
         out[key] = value === true ? '' : null
@@ -180,7 +180,7 @@ export function keptOptions(input: unknown): Options {
   const out: Options = {}
   for (const [key, value] of Object.entries(input)) {
     if (Object.keys(out).length >= MAX_STORE_OPTIONS) break
-    if (!optionKey.test(key)) continue
+    if (!isWidgetAttribute(key)) continue
     if (plain(value)) {
       out[key] = typeof value === 'string' ? value.slice(0, MAX_TEXT) : value
     } else if (Array.isArray(value) && value.every(plain)) {
@@ -188,4 +188,20 @@ export function keptOptions(input: unknown): Options {
     }
   }
   return out
+}
+
+/**
+ * The options of a store widget: checked against its option list when the form has it, and kept
+ * as `keptOptions` holds them before the list is known, when they come from a document.
+ */
+export function storeOptions(
+  input: unknown,
+  schema?: WidgetSchema,
+): NormalisedOptions {
+  return {
+    options: keptOptions(
+      schema ? normalizeOptions(schema, input).options : input,
+    ),
+    errors: [],
+  }
 }

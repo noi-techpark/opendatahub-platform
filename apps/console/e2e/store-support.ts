@@ -10,15 +10,37 @@ export const widgetId = 'cb25f9ff-de41-4d26-8b90-cf233c3a3b11'
 export const widgetVersion = 'c577cd12'
 export const scriptUrl = `${storeOrigin}/dist/${widgetId}/${widgetVersion}/carsharing.min.js`
 
-/** A store component small enough to read: it shows its attributes as text. */
+/** A store component small enough to read: it shows its attributes as text, and one link. */
 export const script = `customElements.define('carsharing-widget', class extends HTMLElement {
   static observedAttributes = ['language', 'show-availability']
   connectedCallback() { this.render() }
   attributeChangedCallback() { this.render() }
-  render() { this.textContent = 'Cars in ' + this.getAttribute('language') }
+  render() {
+    const link = document.createElement('a')
+    link.href = 'https://example.org/carsharing'
+    link.textContent = 'Details'
+    this.replaceChildren('Cars in ' + this.getAttribute('language') + ' ', link)
+  }
 })`
 
-export const integrity = `sha384-${createHash('sha384').update(script).digest('base64')}`
+const sri = (body: string) =>
+  `sha384-${createHash('sha384').update(body).digest('base64')}`
+
+export const integrity = sri(script)
+
+/** A component split in two files, as a bundler makes it: its chunk is in no descriptor. */
+export const chunkUrl = `${storeOrigin}/dist/${widgetId}/${widgetVersion}/chunk.js`
+export const chunkedScript = `import './chunk.js'`
+export const chunked = descriptor({
+  scripts: [
+    {
+      file: 'carsharing.min.js',
+      url: scriptUrl,
+      integrity: sri(chunkedScript),
+      parameter: 'type="module"',
+    },
+  ],
+})
 
 const cors = { 'access-control-allow-origin': '*' }
 
@@ -57,18 +79,24 @@ export function descriptor(overrides: Record<string, unknown> = {}) {
  * Answers the store's descriptor and serves its script from the page, so the specs depend on no
  * published component. Requests of the host frame are answered too.
  */
-export async function stubStore(page: Page, body = descriptor()) {
+export async function stubStore(
+  page: Page,
+  body = descriptor(),
+  files: Record<string, string> = { [scriptUrl]: script },
+) {
   await page.route(`${storeOrigin}/webcomponent/**`, (route) =>
     route.fulfill({ status: 200, headers: cors, json: body }),
   )
-  await page.route(scriptUrl, (route) =>
-    route.fulfill({
-      status: 200,
-      headers: cors,
-      contentType: 'text/javascript',
-      body: script,
-    }),
-  )
+  for (const [url, source] of Object.entries(files)) {
+    await page.route(url, (route) =>
+      route.fulfill({
+        status: 200,
+        headers: cors,
+        contentType: 'text/javascript',
+        body: source,
+      }),
+    )
+  }
 }
 
 /** Serves the console a configuration with store widgets switched off, as production has it. */

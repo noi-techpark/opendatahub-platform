@@ -169,7 +169,11 @@
       "notSet": "Imposta l'indirizzo nelle opzioni del widget.",
       "invalid": "L'indirizzo non è valido. Usa uno che inizia con https:// o mailto:."
     },
-    "tokensEmpty": "Non hai ancora token."
+    "tokensEmpty": "Non hai ancora token.",
+    "store": {
+      "title": "Widget dal webcomponent store",
+      "description": "Un componente del webcomponent store, eseguito in un frame isolato."
+    }
   },
   "options": {
     "optional": "facoltativo",
@@ -494,7 +498,8 @@
       "origin": "Uno script di questa versione non è su un’origine ammessa da questa console.",
       "version": "Lo store ha risposto con una versione diversa da quella richiesta.",
       "load": "Impossibile caricare lo script, oppure non corrisponde al suo hash di integrità.",
-      "undefined": "Lo script è stato caricato ma non ha definito il suo elemento."
+      "undefined": "Lo script è stato caricato ma non ha definito il suo elemento.",
+      "navigated": "Il widget ha lasciato la sua pagina isolata, quindi la console ha smesso di comunicare con esso. Riprova per eseguirlo di nuovo."
     },
     "confirm": {
       "title": "Aggiungere un widget dal webcomponent store?",
@@ -522,7 +527,10 @@
       "trustUnknown": "Ho capito i rischi e mi fido dell’editore della versione {version}.",
       "cancel": "Annulla",
       "continue": "Continua ad aggiungere",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "refusedTitle": "La dashboard non può accogliere questo widget",
+      "full": "La tua dashboard contiene già il numero massimo di widget ({max}). Rimuovine uno, poi apri di nuovo il link.",
+      "unavailable": "La dashboard non può accogliere un widget in questo momento. Ricarica la pagina e apri di nuovo il link."
     },
     "link": {
       "unsupported-version": "Questo link è stato creato per un’altra versione della console.",
@@ -530,7 +538,8 @@
       "id": "Il link non indica un widget dello store.",
       "version": "Il link non indica una versione del widget.",
       "too-large": "Le opzioni nel link sono troppo lunghe.",
-      "options": "Le opzioni nel link non possono essere lette."
+      "options": "Le opzioni nel link non possono essere lette.",
+      "parameters": "Il link contiene un parametro che la console non si aspetta, o uno dei parametri due volte."
     },
     "refused": {
       "title": "Questa console non accetta widget dello store",
@@ -538,6 +547,17 @@
       "ask": "Se ti servono, chiedi all’amministratore di questa console. I widget curati qui sotto restano disponibili.",
       "toDashboard": "Vai alla mia dashboard",
       "curated": "Widget curati"
+    },
+    "open": {
+      "title": "Aprire un link da questo widget?",
+      "body": "Il widget chiede di aprire una pagina su {host} in una nuova scheda. Aprila solo se te lo aspettavi.",
+      "confirm": "Apri",
+      "cancel": "Annulla"
+    },
+    "signedOut": {
+      "title": "Accedi per aggiungere questo widget",
+      "body": "Il webcomponent store chiede di aggiungere uno dei suoi widget alla tua dashboard. Accedi prima: il link viene conservato e nulla viene letto dallo store finché non hai effettuato l’accesso.",
+      "signIn": "Accedi"
     }
   }
 }

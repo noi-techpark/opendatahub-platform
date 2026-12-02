@@ -11,7 +11,7 @@
     "dev": "vite",
     "catalogue": "node scripts/catalogue.mjs",
     "catalogue:check": "node scripts/catalogue.mjs --check",
-    "build": "node scripts/catalogue.mjs && vue-tsc --build && vite build",
+    "build": "node scripts/catalogue.mjs && vue-tsc --build && vite build && vite build --config vite.widget-host.config.ts",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "vue-tsc --build",

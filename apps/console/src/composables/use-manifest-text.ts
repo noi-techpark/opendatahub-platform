@@ -16,6 +16,7 @@ const messageId: Record<string, string> = {
   'console.section-title': 'sectionTitle',
   'console.text': 'text',
   'console.link': 'link',
+  store: 'store',
 }
 
 export function useManifestText() {

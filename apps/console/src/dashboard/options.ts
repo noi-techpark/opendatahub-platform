@@ -1,7 +1,10 @@
-import type { OptionSchema, Options } from '@opendatahub/widgets/core'
+import type {
+  OptionSchema,
+  Options,
+  WidgetSchema,
+} from '@opendatahub/widgets/core'
 import { normalizeOptions } from '@opendatahub/widgets/core'
-import { keptOptions } from './store-options.ts'
-import type { WidgetManifest } from './types.ts'
+import type { NormalisedOptions, WidgetManifest } from './types.ts'
 
 /** Removes the options only an embedder may set, at every depth; a link or a document must never reach an address or a style URL. */
 export function withoutHidden(schema: OptionSchema, value: unknown): unknown {
@@ -25,16 +28,26 @@ export function withoutHidden(schema: OptionSchema, value: unknown): unknown {
   return value
 }
 
-/** The options a person can set, corrected against the widget's schema: what is stored and what a pin carries. */
-export function storedOptions(manifest: WidgetManifest, input: unknown) {
-  // A store widget's option list is the store's, read when it is drawn.
-  if (manifest.source === 'store') {
-    return { options: keptOptions(input), errors: [] as string[] }
+/**
+ * The options a person can set, corrected against the widget's schema, or the one the form edits
+ * them with: what is stored and what a pin carries. A manifest may bring its own normaliser.
+ */
+export function storedOptions(
+  manifest: WidgetManifest,
+  input: unknown,
+  schema?: WidgetSchema,
+): NormalisedOptions {
+  if (manifest.normaliseOptions) {
+    return manifest.normaliseOptions(input, schema)
   }
-  const visible = withoutHidden(manifest.options, input)
-  const { options, errors } = normalizeOptions(manifest.options, visible)
+  return checkedOptions(schema ?? manifest.options, input)
+}
+
+function checkedOptions(schema: WidgetSchema, input: unknown) {
+  const visible = withoutHidden(schema, input)
+  const { options, errors } = normalizeOptions(schema, visible)
   return {
-    options: withoutHidden(manifest.options, options) as Options,
+    options: withoutHidden(schema, options) as Options,
     errors,
   }
 }

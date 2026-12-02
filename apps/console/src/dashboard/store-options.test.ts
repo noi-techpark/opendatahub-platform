@@ -43,6 +43,10 @@ const manifestOptions = [
   { key: 'config', type: 'object', label: 'Config', options: {} },
   { key: 'on click', type: 'text', label: 'Bad key', options: { default: '' } },
   { key: 'odd', type: 'colour', label: 'Unknown', options: {} },
+  { key: 'style', type: 'text', label: 'Style', options: {} },
+  { key: 'onload', type: 'text', label: 'Handler', options: {} },
+  { key: 'toString', type: 'text', label: 'Inherited name', options: {} },
+  { key: 'title', type: 'number', label: 'Second title', options: {} },
 ]
 
 describe('storeOptionList', () => {
@@ -69,6 +73,13 @@ describe('storeOptionList', () => {
     expect(list.schema.properties).not.toHaveProperty('config')
     expect(list.schema.properties).not.toHaveProperty('on click')
     expect(list.schema.properties).not.toHaveProperty('odd')
+  })
+
+  it('never sets style or an event handler, and takes a key once, inherited names too', () => {
+    expect(Object.hasOwn(list.schema.properties, 'style')).toBe(false)
+    expect(Object.hasOwn(list.schema.properties, 'onload')).toBe(false)
+    expect(list.schema.properties.toString).toMatchObject({ type: 'string' })
+    expect(list.schema.properties.title).toMatchObject({ type: 'string' })
   })
 
   it('reads the strings of a link by the option list', () => {
@@ -109,6 +120,8 @@ describe('storeOptionList', () => {
       layers: 'cars,stations',
       showAvailability: 'false',
       dark: null,
+      // Unset, so not the name of the object's own method.
+      toString: null,
     })
   })
 })
@@ -119,13 +132,15 @@ describe('keptOptions', () => {
       keptOptions({
         title: 'x',
         zoom: 3,
-        on: true,
+        dark: true,
         layers: ['a', 'b'],
         nested: { a: 1 },
         'bad key': 'y',
         nan: Number.NaN,
+        style: 'color: red',
+        onclick: 'x',
       }),
-    ).toEqual({ title: 'x', zoom: 3, on: true, layers: ['a', 'b'] })
+    ).toEqual({ title: 'x', zoom: 3, dark: true, layers: ['a', 'b'] })
     expect(keptOptions('x')).toEqual({})
   })
 })

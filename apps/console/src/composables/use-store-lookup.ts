@@ -1,17 +1,38 @@
 import { computed } from 'vue'
 import { useAppContext } from '../context.ts'
+import type { AppContext } from '../context.ts'
 import { lookupStoreWidget } from '../dashboard/store-api.ts'
 import type { StoreLookup } from '../dashboard/store-api.ts'
 
-const lookups = new Map<string, Promise<StoreLookup>>()
+/** How long a descriptor the store answered is reused before it is read again. */
+export const STORE_LOOKUP_TTL_MS = 5 * 60_000
+
+interface Entry {
+  at: number
+  answer: Promise<StoreLookup>
+}
+
+// One cache per app, keyed by its context, so two apps (or two tests) never share an answer.
+const caches = new WeakMap<AppContext, Map<string, Entry>>()
+
+function cacheOf(context: AppContext): Map<string, Entry> {
+  let cache = caches.get(context)
+  if (!cache) {
+    cache = new Map()
+    caches.set(context, cache)
+  }
+  return cache
+}
 
 /**
- * The store's descriptors of the versions on the dashboard, each read once per page: every frame
- * and the add flow of one version share the answer. A failed read is tried again next time.
+ * The store's descriptors of the versions on the dashboard: every frame and the add flow of one
+ * version share an answer for `STORE_LOOKUP_TTL_MS`. A failed read is tried again next time.
  */
-export function useStoreLookup() {
-  const { config } = useAppContext()
+export function useStoreLookup(now: () => number = Date.now) {
+  const context = useAppContext()
+  const { config } = context
   const settings = config.storeWidgets
+  const cache = cacheOf(context)
 
   const enabled = computed(() => settings !== undefined)
 
@@ -20,9 +41,9 @@ export function useStoreLookup() {
       return Promise.resolve({ ok: false, failure: 'unreachable' })
     }
     const key = `${id}@${version}`
-    const known = lookups.get(key)
-    if (known) return known
-    const pending = lookupStoreWidget(
+    const known = cache.get(key)
+    if (known && now() - known.at < STORE_LOOKUP_TTL_MS) return known.answer
+    const answer = lookupStoreWidget(
       {
         apiUrl: settings.apiUrl,
         origins: settings.origins,
@@ -31,11 +52,11 @@ export function useStoreLookup() {
       id,
       version,
     ).then((result) => {
-      if (!result.ok) lookups.delete(key)
+      if (!result.ok && cache.get(key)?.answer === answer) cache.delete(key)
       return result
     })
-    lookups.set(key, pending)
-    return pending
+    cache.set(key, { at: now(), answer })
+    return answer
   }
 
   return { enabled, settings, lookup }

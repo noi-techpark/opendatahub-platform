@@ -19,7 +19,7 @@ import { hasAccess, manifestById } from '../../dashboard/manifests.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
 import { linkClass } from '../../ui/classes.ts'
 import ConsoleWidget from './ConsoleWidget.vue'
-import StoreWidgetHost from './StoreWidgetHost.vue'
+import { widgetRenderers } from './renderers.ts'
 
 const props = defineProps<{
   widget: Pick<PlacedWidget, 'type' | 'options' | 'store'>
@@ -36,6 +36,11 @@ type Element = HTMLElement & { config: unknown } & Partial<MapFlyTarget>
 
 const manifest = computed(() => manifestById(props.widget.type))
 const title = computed(() => (manifest.value ? text.title(manifest.value) : ''))
+const renderer = computed(() =>
+  manifest.value?.renderer
+    ? widgetRenderers[manifest.value.renderer]
+    : undefined,
+)
 // A person's roles arrive after the page; until they do, a gated widget is neither shown nor refused.
 const access = computed<'pending' | 'granted' | 'denied'>(() => {
   if (!manifest.value || !manifest.value.requiredRole) return 'granted'
@@ -195,7 +200,7 @@ const requestHref = computed(() =>
     }}</SmartLink>
   </div>
 
-  <StoreWidgetHost v-else-if="manifest.source === 'store'" :widget="widget" />
+  <component :is="renderer" v-else-if="renderer" :widget="widget" />
 
   <ConsoleWidget
     v-else-if="manifest.source === 'console'"

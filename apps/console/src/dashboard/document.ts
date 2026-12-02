@@ -16,6 +16,7 @@ import type {
   StoreRef,
   WidgetManifest,
 } from './types.ts'
+import { isObject } from './untrusted.ts'
 
 /** IAM refuses a namespace over 64 KiB; the console stops a little earlier and says why. */
 export const MAX_DOCUMENT_BYTES = 60 * 1024
@@ -25,9 +26,6 @@ export type ParsedDocument =
   | { ok: false; reason: 'unsupported' | 'malformed' }
 
 type Lookup = (id: string) => WidgetManifest | undefined
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const isCell = (value: unknown): value is Cell =>
   isObject(value) &&

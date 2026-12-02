@@ -169,7 +169,11 @@
       "notSet": "Set the address in the widget options.",
       "invalid": "The address is not valid. Use one that starts with https:// or mailto:."
     },
-    "tokensEmpty": "You have no tokens yet."
+    "tokensEmpty": "You have no tokens yet.",
+    "store": {
+      "title": "Widget from the webcomponent store",
+      "description": "A component of the webcomponent store, run in a sandboxed frame."
+    }
   },
   "options": {
     "optional": "optional",
@@ -494,7 +498,8 @@
       "origin": "A script of this version is not on an origin this console allows.",
       "version": "The store answered with another version than the one asked for.",
       "load": "The script could not be loaded, or it does not match its integrity hash.",
-      "undefined": "The script loaded but did not define its element."
+      "undefined": "The script loaded but did not define its element.",
+      "navigated": "The widget left its sandboxed page, so the console stopped talking to it. Try again to run it anew."
     },
     "confirm": {
       "title": "Add a widget from the webcomponent store?",
@@ -522,7 +527,10 @@
       "trustUnknown": "I understand the risks and I trust the publisher of version {version}.",
       "cancel": "Cancel",
       "continue": "Continue to add flow",
-      "close": "Close"
+      "close": "Close",
+      "refusedTitle": "The dashboard cannot take this widget",
+      "full": "Your dashboard holds the most widgets it can ({max}). Remove one, then open the link again.",
+      "unavailable": "The dashboard cannot take a widget right now. Reload the page and open the link again."
     },
     "link": {
       "unsupported-version": "This link was made for another version of the console.",
@@ -530,7 +538,8 @@
       "id": "The link does not name a widget of the store.",
       "version": "The link does not name a version of the widget.",
       "too-large": "The options in the link are too long.",
-      "options": "The options in the link cannot be read."
+      "options": "The options in the link cannot be read.",
+      "parameters": "The link carries a parameter the console does not expect, or one of them twice."
     },
     "refused": {
       "title": "This console does not accept store widgets",
@@ -538,6 +547,17 @@
       "ask": "If you need them, ask the administrator of this console. The curated widgets below are still available.",
       "toDashboard": "Go to my dashboard",
       "curated": "Curated widgets"
+    },
+    "open": {
+      "title": "Open a link from this widget?",
+      "body": "The widget asks to open a page on {host} in a new tab. Open it only if you expected this.",
+      "confirm": "Open",
+      "cancel": "Cancel"
+    },
+    "signedOut": {
+      "title": "Sign in to add this widget",
+      "body": "The webcomponent store asks to add one of its widgets to your dashboard. Sign in first: the link is kept, and nothing is read from the store until you have.",
+      "signIn": "Sign in"
     }
   }
 }

@@ -6,6 +6,8 @@ import type { MessageKey } from '@opendatahub/i18n'
 import { computed, ref, watch } from 'vue'
 import type { StoreRequestState } from '../../composables/use-store-request.ts'
 import type { StoreWidgets } from '@opendatahub/config'
+import { optionsFromLink } from '../../dashboard/store-options.ts'
+import { MAX_WIDGETS } from '../../dashboard/types.ts'
 import RiskyTag from './RiskyTag.vue'
 
 const props = defineProps<{
@@ -32,11 +34,26 @@ const widget = computed(() =>
 watch(widget, () => (trusted.value = false))
 
 const host = computed(() => new URL(props.settings.hostUrl).host)
+// What the widget will get: the link's values its option list names, as the form takes them.
 const linkOptions = computed(() =>
   props.state.name === 'confirm'
-    ? Object.entries(props.state.request.options)
+    ? Object.entries(
+        optionsFromLink(
+          props.state.widget.options,
+          props.state.request.options,
+        ),
+      ).map(([key, value]) => [
+        key,
+        Array.isArray(value) ? value.join(', ') : String(value),
+      ])
     : [],
 )
+const refusal = computed(() => {
+  if (props.state.name !== 'confirm' || !props.state.refusal) return ''
+  return props.state.refusal === 'full'
+    ? t('dashboard.store.confirm.full', { max: MAX_WIDGETS })
+    : t('dashboard.store.confirm.unavailable')
+})
 const trust = computed(() => {
   const current = widget.value
   if (!current) return ''
@@ -104,7 +121,9 @@ const code =
             : t('dashboard.risky.why')
         }}
       </Alert>
-      <dl class="text-body grid gap-x-6 gap-y-3 sm:grid-cols-[10rem_1fr]">
+      <dl
+        class="text-body grid gap-x-6 gap-y-3 sm:grid-cols-[10rem_minmax(0,1fr)]"
+      >
         <dt class="font-semibold">
           {{ t('dashboard.store.confirm.scriptSource') }}
         </dt>
@@ -158,9 +177,14 @@ const code =
         <dt class="font-semibold">
           {{ t('dashboard.store.confirm.fromLink') }}
         </dt>
-        <dd>
-          <ul v-if="linkOptions.length" class="flex flex-wrap gap-x-3">
-            <li v-for="[key, value] in linkOptions" :key="key">
+        <dd class="min-w-0">
+          <ul v-if="linkOptions.length" class="flex min-w-0 flex-col gap-1">
+            <li
+              v-for="[key, value] in linkOptions"
+              :key="key"
+              class="min-w-0 [overflow-wrap:anywhere]"
+              data-testid="store-confirm-option"
+            >
               <code class="font-mono">{{ key }}</code> = {{ value }}
             </li>
           </ul>
@@ -170,6 +194,14 @@ const code =
           </p>
         </dd>
       </dl>
+      <Alert
+        v-if="refusal"
+        tone="danger"
+        :title="t('dashboard.store.confirm.refusedTitle')"
+        data-testid="store-confirm-refusal"
+      >
+        {{ refusal }}
+      </Alert>
       <ul class="text-body list-disc pl-5">
         <li>{{ t('dashboard.store.confirm.pointPublisher') }}</li>
         <li>{{ t('dashboard.store.confirm.pointVersion') }}</li>
@@ -185,7 +217,7 @@ const code =
       }}</Button>
       <Button
         v-if="widget"
-        :disabled="!trusted || !ready"
+        :disabled="!trusted || !ready || !!refusal"
         @click="emit('continue')"
       >
         {{ t('dashboard.store.confirm.continue') }}

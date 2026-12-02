@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { parsePin } from './pin.ts'
 import type { ToolOrigins } from './pin.ts'
 import { withoutHidden } from './options.ts'
-import { manifestById } from './manifests.ts'
+import { manifestById, storeWidgetManifest } from './manifests.ts'
 
 const origins: ToolOrigins = {
   databrowser: 'https://databrowser.opendatahub.com',
@@ -15,6 +15,22 @@ const search = (link: string | undefined) =>
   new URL(link!, consoleUrl).searchParams
 
 describe('parsePin', () => {
+  it('never adds a widget of the webcomponent store, whatever the link names', () => {
+    const link = pinLink(consoleUrl, 'catalog', 'map', {} as never)
+    expect(
+      parsePin(search(link), origins, () => storeWidgetManifest),
+    ).toMatchObject({
+      ok: false,
+      failure: { reason: 'invalid-payload', detail: 'widget-unavailable' },
+    })
+    const forged = new URLSearchParams(search(link))
+    forged.set('kind', 'store')
+    expect(parsePin(forged, origins)).toMatchObject({
+      ok: false,
+      failure: { reason: 'unknown-kind', kind: 'store' },
+    })
+  })
+
   it('turns a Databrowser table address into a link that opens it again', () => {
     const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
       label: 'Hotels in Merano',

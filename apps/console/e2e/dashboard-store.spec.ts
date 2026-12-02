@@ -2,8 +2,12 @@ import { expect, test, type Page } from '@playwright/test'
 import { addRail, placed } from './dashboard-support.ts'
 import {
   addLink,
+  chunked,
+  chunkedScript,
+  chunkUrl,
   descriptor,
   integrity,
+  script,
   scriptUrl,
   storeWidgetsOff,
   stubStore,
@@ -105,7 +109,7 @@ test.describe('store widgets', () => {
         page
           .frameLocator('iframe[sandbox="allow-scripts"]')
           .locator('carsharing-widget'),
-      ).toHaveText('Cars in de')
+      ).toContainText('Cars in de')
       await shot(page, 'store-prefilled-1280', false)
       await rail.getByRole('button', { name: 'Add to dashboard' }).click()
       await page
@@ -117,6 +121,54 @@ test.describe('store widgets', () => {
       expect(stored.find((w) => w.type === 'store')).toMatchObject({
         options: { language: 'de' },
       })
+    })
+
+    test('asks before it opens a link of the widget, and names its host', async ({
+      page,
+    }) => {
+      await stubStore(page)
+      const bearer = await signIn(page)
+      await putDashboard(page, await bearer, [withRef])
+      await page.reload()
+      await page
+        .frameLocator('iframe[sandbox="allow-scripts"]')
+        .getByRole('link', { name: 'Details' })
+        .click()
+      const question = page.getByRole('alertdialog', {
+        name: 'Open a link from this widget?',
+      })
+      await expect(question).toContainText('example.org')
+      const popup = page.waitForEvent('popup')
+      await page.route('https://example.org/**', (route) =>
+        route.fulfill({ status: 200, body: 'ok' }),
+      )
+      await question.getByRole('button', { name: 'Open' }).click()
+      const opened = await popup
+      expect(await opened.evaluate(() => window.opener)).toBeNull()
+      await expect(question).toBeHidden()
+    })
+
+    test('does not run a module whose chunk the confirmed hashes do not name', async ({
+      page,
+    }) => {
+      await stubStore(page, chunked, {
+        [scriptUrl]: chunkedScript,
+        [chunkUrl]: script,
+      })
+      const bearer = await signIn(page)
+      await putDashboard(page, await bearer, [
+        {
+          ...withRef,
+          store: {
+            ...withRef.store,
+            integrity: [chunked.scripts[0]!.integrity],
+          },
+        },
+      ])
+      await page.reload()
+      await expect(page.locator('[data-widget-id="s1"]')).toContainText(
+        'This widget could not be loaded',
+      )
     })
 
     test('refuses a version whose script has no hash', async ({ page }) => {

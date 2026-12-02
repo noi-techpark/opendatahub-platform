@@ -1,9 +1,7 @@
-import { normalizeOptions } from '@opendatahub/widgets/core'
 import type { Options, WidgetSchema } from '@opendatahub/widgets/core'
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { sizeFor } from '../dashboard/manifests.ts'
 import { storedOptions } from '../dashboard/options.ts'
-import { keptOptions } from '../dashboard/store-options.ts'
 import type { StoreWidget } from '../dashboard/store-api.ts'
 import type { Cell, Size, WidgetManifest } from '../dashboard/types.ts'
 import type { Dashboard } from './use-dashboard.ts'
@@ -99,10 +97,7 @@ export function useAddFlow(
     schema: WidgetSchema,
     options: Options,
   ): Options {
-    if (manifest.source !== 'store') {
-      return storedOptions(manifest, options).options
-    }
-    return keptOptions(normalizeOptions(schema, options).options)
+    return storedOptions(manifest, options, schema).options
   }
 
   /** The options the form holds now, corrected, shown by the widget in the grid at once. */

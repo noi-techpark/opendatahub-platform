@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { frameSource, hostMessageOf, openableUrl } from './messages.ts'
 
 const source = 'opendatahub-widget-host'
+const nonce = '0f8fad5b-d9cb-469f-a165-70867728950e'
 
 describe('hostMessageOf', () => {
   it('takes the messages of the host page', () => {
@@ -9,24 +10,27 @@ describe('hostMessageOf', () => {
       source,
       type: 'ready',
     })
-    expect(hostMessageOf({ source, type: 'size', height: 320 })).toEqual({
-      source,
-      type: 'size',
-      height: 320,
-    })
     expect(
-      hostMessageOf({ source, type: 'error', reason: 'load' }),
-    ).toMatchObject({
-      reason: 'load',
-    })
+      hostMessageOf({ source, type: 'error', nonce, reason: 'load' }),
+    ).toEqual({ source, type: 'error', nonce, reason: 'load' })
+    expect(
+      hostMessageOf({ source, type: 'open', nonce, url: 'https://a.example' }),
+    ).toEqual({ source, type: 'open', nonce, url: 'https://a.example' })
   })
 
-  it('drops anything else', () => {
+  it('drops a message after ready without a nonce, and anything else', () => {
     expect(hostMessageOf({ type: 'ready' })).toBeUndefined()
-    expect(hostMessageOf({ source, type: 'eval', code: 'x' })).toBeUndefined()
-    expect(hostMessageOf({ source, type: 'size', height: -1 })).toBeUndefined()
     expect(
-      hostMessageOf({ source, type: 'error', reason: 'other' }),
+      hostMessageOf({ source, type: 'open', url: 'https://a.example' }),
+    ).toBeUndefined()
+    expect(
+      hostMessageOf({ source, type: 'open', nonce: 'x', url: 'https://a.e' }),
+    ).toBeUndefined()
+    expect(
+      hostMessageOf({ source, type: 'eval', nonce, code: 'x' }),
+    ).toBeUndefined()
+    expect(
+      hostMessageOf({ source, type: 'error', nonce, reason: 'other' }),
     ).toBeUndefined()
     expect(hostMessageOf('ready')).toBeUndefined()
   })
@@ -34,7 +38,9 @@ describe('hostMessageOf', () => {
 
 describe('openableUrl', () => {
   it('opens web addresses only', () => {
-    expect(openableUrl('https://example.org/a')).toBe('https://example.org/a')
+    expect(openableUrl('https://example.org/a')?.href).toBe(
+      'https://example.org/a',
+    )
     expect(openableUrl('javascript:alert(1)')).toBeUndefined()
     expect(openableUrl('data:text/html,x')).toBeUndefined()
     expect(openableUrl('/relative')).toBeUndefined()

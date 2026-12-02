@@ -1,3 +1,5 @@
+import { loadScripts, scriptElement } from './scripts.ts'
+import type { PinnedScript } from './scripts.ts'
 import type { WebcomponentManifest } from './types.ts'
 
 const loading = new Map<string, Promise<void>>()
@@ -10,13 +12,11 @@ const loading = new Map<string, Promise<void>>()
  * widget is one file without imports.
  */
 export function scriptFor(manifest: WebcomponentManifest): HTMLScriptElement {
-  const script = document.createElement('script')
-  script.type = 'module'
-  script.src = manifest.url
-  script.integrity = manifest.integrity
-  script.crossOrigin = 'anonymous'
-  script.referrerPolicy = 'no-referrer'
-  return script
+  return scriptElement(document, {
+    url: manifest.url,
+    integrity: manifest.integrity,
+    module: true,
+  })
 }
 
 export class WidgetLoadError extends Error {
@@ -69,36 +69,20 @@ export function loadWidget(manifest: WebcomponentManifest): Promise<void> {
  */
 export function loadStoreScripts(
   tag: string,
-  scripts: { url: string; integrity: string; module: boolean }[],
+  scripts: readonly PinnedScript[],
 ): Promise<void> {
   if (customElements.get(tag)) return Promise.resolve()
   const pending = loading.get(tag)
   if (pending) return pending
-  const promise = scripts
-    .reduce(
-      (previous, entry) =>
-        previous.then(
-          () =>
-            new Promise<void>((resolve, reject) => {
-              const script = document.createElement('script')
-              if (entry.module) script.type = 'module'
-              script.src = entry.url
-              script.integrity = entry.integrity
-              script.crossOrigin = 'anonymous'
-              script.referrerPolicy = 'no-referrer'
-              script.addEventListener('load', () => resolve())
-              script.addEventListener('error', () => {
-                script.remove()
-                reject(new WidgetLoadError(tag))
-              })
-              document.head.append(script)
-            }),
-        ),
-      Promise.resolve(),
+  const promise = loadScripts(document, scripts)
+    .then(
+      () => {
+        if (!customElements.get(tag)) throw new WidgetLoadError(tag, false)
+      },
+      () => {
+        throw new WidgetLoadError(tag)
+      },
     )
-    .then(() => {
-      if (!customElements.get(tag)) throw new WidgetLoadError(tag, false)
-    })
     .catch((error: unknown) => {
       loading.delete(tag)
       throw error

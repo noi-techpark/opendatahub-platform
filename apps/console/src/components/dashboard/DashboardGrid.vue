@@ -14,8 +14,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
 import { breakpointFor, cellsOf, readingOrder } from '../../dashboard/layout.ts'
 import type { CellMap } from '../../dashboard/layout.ts'
-import { hasOptions, manifestById } from '../../dashboard/manifests.ts'
-import { isStoreWidget } from '../../dashboard/store-ref.ts'
+import { hasOptions, isRisky, manifestById } from '../../dashboard/manifests.ts'
 import { breakpoints, gridMargin, rowHeight } from '../../dashboard/types.ts'
 import type { Breakpoint, Cell, PlacedWidget } from '../../dashboard/types.ts'
 import GridSlots from './GridSlots.vue'
@@ -32,7 +31,10 @@ interface Item {
 const props = defineProps<{
   widgets: PlacedWidget[]
   editing: boolean
-  /** The widget being added: outlined and marked New. */
+  /**
+   * The widget being added: outlined and marked New. While it is there the other widgets are
+   * locked, so Cancel, which takes the draft back to before it, loses no other change.
+   */
   pendingId?: string
   /**
    * Keeps the breakpoint while a panel beside the grid narrows it: the person edits the layout
@@ -145,8 +147,9 @@ const configurable = (id: string) => {
 const stacked = computed(() => breakpoint.value === 'xs')
 const risky = (id: string) => {
   const widget = byId.value.get(id)
-  return !!widget && isStoreWidget(widget)
+  return !!widget && isRisky(widget)
 }
+const locked = (id: string) => !!props.pendingId && id !== props.pendingId
 const emphasis = (id: string) => [
   'relative h-full',
   id === props.pendingId ? 'rounded-control ring-accent/40 ring-4' : '',
@@ -154,8 +157,14 @@ const emphasis = (id: string) => [
     ? 'rounded-control ring-warning ring-4'
     : '',
   props.highlightRisky && !risky(id) ? 'opacity-40' : '',
+  locked(id) && !props.highlightRisky ? 'opacity-60' : '',
 ]
 const pointerEditing = computed(() => props.editing && !stacked.value)
+const editable = (id: string) => props.editing && !locked(id)
+// The phone's list edits every widget at once, so a pending widget is shown in the grid instead.
+const listEditing = computed(
+  () => props.editing && stacked.value && !props.pendingId,
+)
 
 function announcement(id: string): string {
   const cell = cells.value[id]!
@@ -238,7 +247,7 @@ const listItems = computed(() =>
     ]"
     @focusout="onFocusout"
   >
-    <div v-if="editing && stacked" class="p-4">
+    <div v-if="listEditing" class="p-4">
       <p class="text-body-sm text-ink-muted mb-3">
         {{ t('dashboard.phone.note') }}
       </p>
@@ -289,7 +298,7 @@ const listItems = computed(() =>
     </div>
 
     <GridLayout
-      v-if="measured && !(editing && stacked)"
+      v-if="measured && !listEditing"
       :class="{ arranging: pointerEditing }"
       :layout="layout"
       :col-num="cols"
@@ -313,6 +322,8 @@ const listItems = computed(() =>
         :min-h="manifestOf(item.i)?.minSize.h"
         :max-w="manifestOf(item.i)?.maxSize?.w"
         :max-h="manifestOf(item.i)?.maxSize?.h"
+        :is-draggable="pointerEditing && !locked(item.i)"
+        :is-resizable="pointerEditing && !locked(item.i)"
         drag-allow-from=".widget-handle"
         drag-ignore-from=".no-drag"
         @moved="commit"
@@ -322,6 +333,8 @@ const listItems = computed(() =>
           :class="emphasis(item.i)"
           :data-widget-id="item.i"
           :data-risky="risky(item.i) || undefined"
+          :data-locked="locked(item.i) || undefined"
+          :inert="locked(item.i) || undefined"
         >
           <Tag
             v-if="item.i === pendingId"
@@ -332,7 +345,7 @@ const listItems = computed(() =>
           <WidgetFrame
             :title="titleOf(item.i)"
             :variant="manifestOf(item.i)?.frame ?? 'card'"
-            :editing="editing"
+            :editing="editable(item.i)"
             :configurable="configurable(item.i)"
             :handle-label="t('dashboard.frame.handle', { title: '{title}' })"
             :configure-label="

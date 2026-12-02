@@ -1,31 +1,23 @@
 import type { HostMessage } from './protocol.ts'
+import { noncePattern } from './protocol.ts'
+import { isObject } from '../dashboard/untrusted.ts'
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
+const source = 'opendatahub-widget-host'
 
 /** A message of the widget host as the console accepts it; anything else is not one. */
 export function hostMessageOf(data: unknown): HostMessage | undefined {
-  if (!isObject(data) || data.source !== 'opendatahub-widget-host') {
-    return undefined
-  }
-  const source = 'opendatahub-widget-host'
+  if (!isObject(data) || data.source !== source) return undefined
+  if (data.type === 'ready') return { source, type: 'ready' }
+  const nonce = data.nonce
+  if (typeof nonce !== 'string' || !noncePattern.test(nonce)) return undefined
   switch (data.type) {
-    case 'ready':
-    case 'mounted':
-      return { source, type: data.type }
     case 'error':
       return data.reason === 'load' || data.reason === 'undefined'
-        ? { source, type: 'error', reason: data.reason }
-        : undefined
-    case 'size':
-      return typeof data.height === 'number' &&
-        Number.isFinite(data.height) &&
-        data.height >= 0
-        ? { source, type: 'size', height: Math.min(data.height, 10_000) }
+        ? { source, type: 'error', nonce, reason: data.reason }
         : undefined
     case 'open':
       return typeof data.url === 'string'
-        ? { source, type: 'open', url: data.url }
+        ? { source, type: 'open', nonce, url: data.url }
         : undefined
     default:
       return undefined
@@ -33,11 +25,11 @@ export function hostMessageOf(data: unknown): HostMessage | undefined {
 }
 
 /** A link a widget asks the console to open: only a web address, never script or data. */
-export function openableUrl(url: string): string | undefined {
+export function openableUrl(url: string): URL | undefined {
   try {
     const parsed = new URL(url)
     return parsed.protocol === 'https:' || parsed.protocol === 'http:'
-      ? parsed.href
+      ? parsed
       : undefined
   } catch {
     return undefined

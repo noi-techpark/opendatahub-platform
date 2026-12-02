@@ -12,6 +12,7 @@ import { manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { strings, tableFilters, tableOfUrl } from './table.ts'
 import type { WidgetManifest } from './types.ts'
+import { isObject } from './untrusted.ts'
 
 /** The widget each allowlisted kind becomes. */
 const widgetOf: Record<PinTool, Record<string, string>> = {
@@ -74,9 +75,6 @@ export interface ResolvedPin {
 
 export type PinResult =
   { ok: true; pin: ResolvedPin } | { ok: false; failure: PinFailure }
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /** A payload the widget cannot be made from, and what to tell about it. */
 class Refusal {
@@ -243,7 +241,8 @@ export function parsePin(
     })
   }
   const manifest = lookup(widgetOf[known][kind]!)
-  if (!manifest) {
+  // A hidden widget is never added anew; the store's is one, and comes only from its own link.
+  if (!manifest || manifest.hidden) {
     return fail({
       reason: 'invalid-payload',
       detail: 'widget-unavailable',

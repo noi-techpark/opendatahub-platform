@@ -1,15 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { startHost } from './host.ts'
+import { scriptPolicy, startHost } from './host.ts'
 import type { HostWindow } from './host.ts'
 
 const parentOrigin = 'https://console.example'
+const hostPage = 'https://widgets.example/widget-host/'
 const hash = `sha384-${'A'.repeat(64)}`
+const second = `sha384-${'B'.repeat(64)}`
+const nonce = '0f8fad5b-d9cb-469f-a165-70867728950e'
 
 function host(search = `?parent=${encodeURIComponent(parentOrigin)}`) {
   const listeners: ((event: MessageEvent) => void)[] = []
   const parent = { postMessage: vi.fn() }
   const win: HostWindow = {
-    location: { search },
+    location: { search, href: `${hostPage}${search}` },
     parent,
     document,
     customElements,
@@ -19,11 +22,6 @@ function host(search = `?parent=${encodeURIComponent(parentOrigin)}`) {
     ) => {
       if (type === 'message') listeners.push(listener)
     }) as HostWindow['addEventListener'],
-    ResizeObserver: class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    } as unknown as typeof ResizeObserver,
     setTimeout: (handler, ms) => setTimeout(handler, ms),
   }
   startHost(win)
@@ -43,22 +41,39 @@ function host(search = `?parent=${encodeURIComponent(parentOrigin)}`) {
   return { deliver, sent, parent }
 }
 
+const policies = () =>
+  [
+    ...document.head.querySelectorAll(
+      'meta[http-equiv="Content-Security-Policy"]',
+    ),
+  ].map((meta) => meta.getAttribute('content'))
+
 /** The store's file, as the browser would run it: it defines the element. */
 function scriptsDefine(tag: string, fail = false) {
-  return vi.spyOn(document.head, 'append').mockImplementation((node) => {
-    const script = node as HTMLScriptElement
-    if (!fail && !customElements.get(tag)) {
-      customElements.define(tag, class extends HTMLElement {})
-    }
-    script.dispatchEvent(new Event(fail ? 'error' : 'load'))
-  })
+  const policyAtLoad: (string | null)[][] = []
+  const append = vi
+    .spyOn(document.head, 'append')
+    .mockImplementation((node) => {
+      policyAtLoad.push(policies())
+      const script = node as HTMLScriptElement
+      if (!fail && !customElements.get(tag)) {
+        customElements.define(tag, class extends HTMLElement {})
+      }
+      script.dispatchEvent(new Event(fail ? 'error' : 'load'))
+    })
+  return { append, policyAtLoad }
 }
 
-const mount = (tag: string, attributes = {}) => ({
+const mount = (tag: string, attributes = {}, hashes = [hash]) => ({
   source: 'opendatahub-console',
   type: 'mount',
+  nonce,
   tag,
-  scripts: [{ url: 'https://cdn.example/x.js', integrity: hash, module: true }],
+  scripts: hashes.map((integrity, index) => ({
+    url: `https://cdn.example/${index}.js`,
+    integrity,
+    module: true,
+  })),
   attributes,
   lang: 'it',
 })
@@ -66,6 +81,7 @@ const mount = (tag: string, attributes = {}) => ({
 afterEach(() => {
   vi.restoreAllMocks()
   document.body.replaceChildren()
+  document.head.replaceChildren()
 })
 
 describe('the widget host page', () => {
@@ -86,11 +102,11 @@ describe('the widget host page', () => {
   })
 
   it('loads the scripts with their hashes, without credentials, then runs the element', async () => {
-    const append = scriptsDefine('host-test-a')
-    const { deliver, sent } = host()
+    const { append } = scriptsDefine('host-test-a')
+    const { deliver } = host()
     deliver(mount('host-test-a', { title: 'Cars', dark: '' }))
     await vi.waitFor(() =>
-      expect(sent().map((m) => m.type)).toContain('mounted'),
+      expect(document.body.querySelector('host-test-a')).not.toBeNull(),
     )
     const script = append.mock.calls[0]![0] as HTMLScriptElement
     expect(script.integrity).toBe(hash)
@@ -102,24 +118,69 @@ describe('the widget host page', () => {
     expect(element.getAttribute('lang')).toBe('it')
   })
 
-  it('updates the attributes, and removes one set to null', async () => {
+  it('narrows its scripts to the confirmed hashes and its own file before it loads any', async () => {
+    const { policyAtLoad } = scriptsDefine('host-test-p')
+    const { deliver } = host()
+    deliver(mount('host-test-p', {}, [hash, second]))
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('host-test-p')).not.toBeNull(),
+    )
+    const expected = `script-src '${hash}' '${second}' https://widgets.example/widget-host/host.js`
+    expect(policies()).toEqual([expected])
+    expect(policyAtLoad).toEqual([[expected], [expected]])
+  })
+
+  it('leaves out of its policy every file the hashes do not name, so a chunk is refused', () => {
+    const policy = scriptPolicy([hash], 'https://w.example/widget-host/host.js')
+    const sources = policy.replace('script-src ', '').split(' ')
+    expect(sources).toEqual([
+      `'${hash}'`,
+      'https://w.example/widget-host/host.js',
+    ])
+    expect(policy).not.toMatch(/unsafe|strict-dynamic|https:\/\/cdn/)
+  })
+
+  it('refuses a script without a sha384 hash, an unsafe tag or a mount without a nonce', async () => {
+    const { append } = scriptsDefine('host-test-r')
+    const { deliver } = host()
+    deliver(mount('host-test-r', {}, ['sha256-x']))
+    deliver(mount('Host-Test-R'))
+    deliver({ ...mount('host-test-r'), nonce: undefined })
+    await Promise.resolve()
+    expect(append).not.toHaveBeenCalled()
+    expect(policies()).toEqual([])
+  })
+
+  it('updates the attributes with the nonce only, never style or an event handler', async () => {
     scriptsDefine('host-test-b')
-    const { deliver, sent } = host()
-    deliver(mount('host-test-b', { dark: '' }))
-    await vi.waitFor(() => expect(sent()).toHaveLength(2))
+    const { deliver } = host()
+    deliver(mount('host-test-b', { dark: '', onclick: 'x', style: 'x' }))
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('host-test-b')).not.toBeNull(),
+    )
+    const element = document.body.querySelector('host-test-b')!
+    expect(element.hasAttribute('onclick')).toBe(false)
+    expect(element.hasAttribute('style')).toBe(false)
     deliver({
       source: 'opendatahub-console',
       type: 'attributes',
+      attributes: { dark: null },
+      lang: 'de',
+    })
+    expect(element.hasAttribute('dark')).toBe(true)
+    deliver({
+      source: 'opendatahub-console',
+      type: 'attributes',
+      nonce,
       attributes: { dark: null, title: 'New' },
       lang: 'de',
     })
-    const element = document.body.querySelector('host-test-b')!
     expect(element.hasAttribute('dark')).toBe(false)
     expect(element.getAttribute('title')).toBe('New')
   })
 
   it('ignores messages from another window or origin', async () => {
-    const append = scriptsDefine('host-test-c')
+    const { append } = scriptsDefine('host-test-c')
     const { deliver } = host()
     deliver(mount('host-test-c'), {}, parentOrigin)
     deliver(mount('host-test-c'), undefined, 'https://evil.example')
@@ -127,20 +188,25 @@ describe('the widget host page', () => {
     expect(append).not.toHaveBeenCalled()
   })
 
-  it('reports a script that does not load', async () => {
+  it('reports a script that does not load, with the nonce', async () => {
     scriptsDefine('host-test-d', true)
     const { deliver, sent } = host()
     deliver(mount('host-test-d'))
     await vi.waitFor(() =>
       expect(sent()).toContainEqual(
-        expect.objectContaining({ type: 'error', reason: 'load' }),
+        expect.objectContaining({ type: 'error', reason: 'load', nonce }),
       ),
     )
     expect(document.body.querySelector('host-test-d')).toBeNull()
   })
 
-  it('hands a link to the console instead of following it', () => {
-    const { sent } = host()
+  it('hands a link to the console, with the nonce, instead of following it', async () => {
+    scriptsDefine('host-test-e')
+    const { deliver, sent } = host()
+    deliver(mount('host-test-e'))
+    await vi.waitFor(() =>
+      expect(document.body.querySelector('host-test-e')).not.toBeNull(),
+    )
     const anchor = document.createElement('a')
     anchor.href = 'https://example.org/details'
     document.body.append(anchor)
@@ -148,6 +214,7 @@ describe('the widget host page', () => {
     expect(sent()).toContainEqual(
       expect.objectContaining({
         type: 'open',
+        nonce,
         url: 'https://example.org/details',
       }),
     )

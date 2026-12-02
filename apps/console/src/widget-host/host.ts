@@ -1,27 +1,24 @@
-import type {
-  Attributes,
-  ConsoleMessage,
-  HostMessage,
-  HostScript,
-} from './protocol.ts'
+import { loadScripts } from '../dashboard/scripts.ts'
+import {
+  isElementTag,
+  isObject,
+  isWidgetAttribute,
+  sha384,
+} from '../dashboard/untrusted.ts'
+import { noncePattern } from './protocol.ts'
+import type { HostMessage, HostScript } from './protocol.ts'
 
 // What the page needs of its window, so a test can hand it one.
 export interface HostWindow {
-  location: { search: string }
+  location: { search: string; href: string }
   parent: { postMessage: (message: unknown, targetOrigin: string) => void }
   document: Document
   customElements: CustomElementRegistry
   addEventListener: Window['addEventListener']
-  ResizeObserver: typeof ResizeObserver
   setTimeout: (handler: () => void, ms: number) => unknown
 }
 
-const tagPattern = /^[a-z][a-z0-9._]*-[a-z0-9._-]*$/
-const attributeName = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 const DEFINE_TIMEOUT_MS = 10_000
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 function scriptsOf(value: unknown): HostScript[] | undefined {
   if (!Array.isArray(value) || value.length === 0) return undefined
@@ -30,6 +27,7 @@ function scriptsOf(value: unknown): HostScript[] | undefined {
       isObject(entry) &&
       typeof entry.url === 'string' &&
       typeof entry.integrity === 'string' &&
+      sha384.test(entry.integrity) &&
       typeof entry.module === 'boolean',
   )
   return scripts.length === value.length ? scripts : undefined
@@ -38,7 +36,7 @@ function scriptsOf(value: unknown): HostScript[] | undefined {
 function apply(element: Element, attributes: unknown, lang: unknown) {
   if (isObject(attributes)) {
     for (const [name, value] of Object.entries(attributes)) {
-      if (!attributeName.test(name)) continue
+      if (!isWidgetAttribute(name)) continue
       if (value === null) element.removeAttribute(name)
       else if (typeof value === 'string') element.setAttribute(name, value)
     }
@@ -47,32 +45,37 @@ function apply(element: Element, attributes: unknown, lang: unknown) {
 }
 
 /**
- * The widget host: told by the console which element to run, it loads the store's scripts with
- * their hashes (the page's policy allows the store's origins only), puts the element in the page
- * and reports its height. Links are handed to the console, which opens them in a new tab, since
- * the sandbox lets the page open nothing itself. Messages count only from the console's origin,
- * named in `?parent=`, and the page takes one element in its life.
+ * The policy the page adds to itself before it loads the widget: scripts with the confirmed hashes
+ * and its own file, nothing else, so a chunk or a script the widget adds later is refused.
+ */
+export function scriptPolicy(hashes: string[], hostScript: string): string {
+  return `script-src ${[...hashes.map((hash) => `'${hash}'`), hostScript].join(' ')}`
+}
+
+/**
+ * The widget host: told by the console which element to run, it narrows its own policy to the
+ * confirmed hashes, loads the store's scripts with them (the response's policy allows the store's
+ * origins only), and puts the element in the page. Links are handed to the console, which asks the
+ * person before it opens them in a new tab, since the sandbox lets the page open nothing itself.
+ * Messages count only from the console's origin, named in `?parent=`, and after `mount` only with
+ * its nonce; the page takes one element in its life.
  */
 export function startHost(win: HostWindow): void {
   const parent = new URLSearchParams(win.location.search).get('parent')
   if (!parent) return
   const doc = win.document
+  const ownScript = new URL('host.js', win.location.href)
+  const hostScript = `${ownScript.origin}${ownScript.pathname}`
   let mounted: Element | undefined
-  let busy = false
+  let nonce: string | undefined
 
   const send = (message: HostMessage) => win.parent.postMessage(message, parent)
-
-  const load = (script: HostScript) =>
-    new Promise<void>((resolve, reject) => {
-      const element = doc.createElement('script')
-      if (script.module) element.type = 'module'
-      element.src = script.url
-      element.integrity = script.integrity
-      element.crossOrigin = 'anonymous'
-      element.referrerPolicy = 'no-referrer'
-      element.addEventListener('load', () => resolve())
-      element.addEventListener('error', () => reject(new Error(script.url)))
-      doc.head.append(element)
+  const fail = (reason: 'load' | 'undefined') =>
+    send({
+      source: 'opendatahub-widget-host',
+      type: 'error',
+      nonce: nonce!,
+      reason,
     })
 
   const defined = (tag: string) =>
@@ -83,50 +86,48 @@ export function startHost(win: HostWindow): void {
       ),
     ])
 
+  function restrictScripts(scripts: HostScript[]) {
+    const meta = doc.createElement('meta')
+    meta.httpEquiv = 'Content-Security-Policy'
+    meta.content = scriptPolicy(
+      scripts.map((script) => script.integrity),
+      hostScript,
+    )
+    doc.head.prepend(meta)
+  }
+
   async function mount(message: Record<string, unknown>) {
     const scripts = scriptsOf(message.scripts)
-    const tag = message.tag
-    if (busy || mounted || !scripts) return
-    if (typeof tag !== 'string' || !tagPattern.test(tag)) return
-    busy = true
+    const { tag } = message
+    if (nonce || !scripts || !isElementTag(tag)) return
+    if (typeof message.nonce !== 'string' || !noncePattern.test(message.nonce))
+      return
+    nonce = message.nonce
+    restrictScripts(scripts)
     try {
-      for (const script of scripts) await load(script)
+      await loadScripts(doc, scripts)
     } catch {
-      send({ source: 'opendatahub-widget-host', type: 'error', reason: 'load' })
+      fail('load')
       return
     }
     if (!(await defined(tag))) {
-      send({
-        source: 'opendatahub-widget-host',
-        type: 'error',
-        reason: 'undefined',
-      })
+      fail('undefined')
       return
     }
     mounted = doc.createElement(tag)
     apply(mounted, message.attributes, message.lang)
     doc.body.append(mounted)
-    send({ source: 'opendatahub-widget-host', type: 'mounted' })
   }
 
   win.addEventListener('message', (event: MessageEvent) => {
     if (event.source !== win.parent || event.origin !== parent) return
     const data: unknown = event.data
     if (!isObject(data) || data.source !== 'opendatahub-console') return
-    const type = data.type as ConsoleMessage['type']
-    if (type === 'mount') void mount(data)
-    if (type === 'attributes' && mounted) {
-      apply(mounted, data.attributes as Attributes, data.lang)
+    if (data.type === 'mount') void mount(data)
+    if (data.type === 'attributes' && mounted && data.nonce === nonce) {
+      apply(mounted, data.attributes, data.lang)
     }
   })
-
-  new win.ResizeObserver(() =>
-    send({
-      source: 'opendatahub-widget-host',
-      type: 'size',
-      height: Math.ceil(doc.documentElement.scrollHeight),
-    }),
-  ).observe(doc.body)
 
   doc.addEventListener(
     'click',
@@ -140,9 +141,11 @@ export function startHost(win: HostWindow): void {
         )
       if (!anchor) return
       event.preventDefault()
+      if (!nonce) return
       send({
         source: 'opendatahub-widget-host',
         type: 'open',
+        nonce,
         url: anchor.href,
       })
     },

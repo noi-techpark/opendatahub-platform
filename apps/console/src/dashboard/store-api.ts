@@ -1,15 +1,12 @@
+import type { PinnedScript } from './scripts.ts'
 import { storeOptionList } from './store-options.ts'
 import type { StoreOptionList } from './store-options.ts'
-import { MAX_STORE_SCRIPTS, elementTag, sha384 } from './store-ref.ts'
+import { MAX_STORE_SCRIPTS } from './store-ref.ts'
 import type { StoreRef } from './types.ts'
+import { isElementTag, isObject, sha384 } from './untrusted.ts'
 
-/** One script of a store version, loaded with its hash. */
-export interface StoreScript {
-  url: string
-  integrity: string
-  /** The store names `type="module"` in the script's `parameter`; otherwise a classic script. */
-  module: boolean
-}
+/** One script of a store version, loaded with its hash; `module` when the store's `parameter` says `type="module"`. */
+export type StoreScript = PinnedScript
 
 /** A version of a store component as the console runs it, read from the store's API, never from a link. */
 export interface StoreWidget {
@@ -39,9 +36,6 @@ export interface StoreSettings {
   /** Outside the local environment a script must be https. */
   requireHttps: boolean
 }
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const text = (value: unknown, max: number) =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''
@@ -129,9 +123,7 @@ export function widgetOf(
   const tag = descriptor.tagName
   const listed = Array.isArray(descriptor.scripts) ? descriptor.scripts : []
   if (
-    typeof tag !== 'string' ||
-    !elementTag.test(tag) ||
-    tag.length > 100 ||
+    !isElementTag(tag) ||
     listed.length === 0 ||
     listed.length > MAX_STORE_SCRIPTS
   ) {

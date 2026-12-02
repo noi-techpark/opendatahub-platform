@@ -1,21 +1,21 @@
 <script setup lang="ts">
-import { Alert, Button, container, PageHeader } from 'opendatahub-vue-design'
-import { useSession } from '@opendatahub/auth/vue'
+import { Alert, Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { useRoute } from 'vue-router'
 import type { PinPreset } from '../../composables/use-pin-preset.ts'
 import { panelClass } from '../../ui/classes.ts'
+import SignInPrompt from './SignInPrompt.vue'
 
 defineProps<{ pin: PinPreset }>()
 
 const { t } = useMessages()
-const route = useRoute()
-const session = useSession()
 </script>
 
 <template>
-  <div :class="[container, 'flex max-w-[920px] flex-col gap-6 py-6 sm:py-8']">
-    <PageHeader :title="t('dashboard.pin.signedOutTitle')" />
+  <SignInPrompt
+    :title="t('dashboard.pin.signedOutTitle')"
+    :sign-in-label="t('dashboard.pin.signIn')"
+    :can-sign-in="!!pin.pin"
+  >
     <section
       v-if="pin.pin"
       :class="[panelClass, 'flex flex-col gap-3']"
@@ -32,13 +32,10 @@ const session = useSession()
     <Alert v-else-if="pin.problem" tone="danger" :title="pin.problem.title">{{
       pin.problem.text
     }}</Alert>
-    <div v-if="pin.pin" class="flex flex-wrap gap-3">
-      <Button size="lg" @click="session.signIn(route.fullPath)">{{
-        t('dashboard.pin.signIn')
-      }}</Button>
+    <template #actions>
       <Button v-if="pin.toolOrigin" variant="ghost" :href="pin.toolOrigin">{{
         t('dashboard.pin.cancelTo', { tool: pin.toolLabel })
       }}</Button>
-    </div>
-  </div>
+    </template>
+  </SignInPrompt>
 </template>

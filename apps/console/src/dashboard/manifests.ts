@@ -3,6 +3,7 @@ import type { WidgetSchema } from '@opendatahub/widgets/core'
 import type { AppConfig } from '@opendatahub/config'
 import catalogue from './catalogue.generated.json'
 import type { Hints } from './layout.ts'
+import { storeOptions } from './store-options.ts'
 import { categories } from './types.ts'
 import type {
   ConsoleManifest,
@@ -155,6 +156,9 @@ export const storeWidgetManifest: StoreManifest = {
   maxSize: { w: 12, h: 12 },
   narrow: { xs: { w: 2 } },
   options: noOptions,
+  normaliseOptions: storeOptions,
+  renderer: 'store-frame',
+  risky: true,
 }
 
 export const manifests: WidgetManifest[] = [
@@ -236,6 +240,9 @@ export function hintsOf(
     }),
   )
 }
+
+export const isRisky = (widget: { type: string }): boolean =>
+  !!manifestById(widget.type)?.risky
 
 export const hasOptions = (manifest: WidgetManifest): boolean =>
   Object.values(manifest.options.properties).some(

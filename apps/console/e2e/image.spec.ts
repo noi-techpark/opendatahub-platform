@@ -4,6 +4,10 @@ import { expect, test } from '@playwright/test'
 import { links } from './dashboard-support.ts'
 import { signInAtKeycloak } from './support.ts'
 
+/** An app of the same image that runs without store widgets. */
+const switchedOffApp =
+  process.env.DISCOVERY_URL ?? 'http://discovery.localhost:8800'
+
 // What only the nginx image of the app does; the Vite dev server serves none of it.
 test.describe('the console image', () => {
   test('runs under its Content-Security-Policy without a violation', async ({
@@ -182,11 +186,44 @@ test.describe('the console image', () => {
     expect(policy).toContain('sandbox allow-scripts')
     expect(policy).not.toContain('allow-same-origin')
     expect(policy).toContain('frame-ancestors http://console.localhost:8800')
-    expect(policy).toContain('http://webcomponents.localhost:8800')
+    expect(policy).toContain(
+      'script-src http://console.localhost:8800/widget-host/host.js http://webcomponents.localhost:8800;',
+    )
+    expect(policy).not.toContain('*.')
     expect(headers['x-frame-options']).toBeUndefined()
     const script = await request.get('/widget-host/host.js')
     expect(script.headers()['access-control-allow-origin']).toBe('*')
     expect(await script.text()).not.toMatch(/\bimport\b/)
+  })
+
+  test('answers 404 under the widget host for a missing file, and for the path without its slash', async ({
+    request,
+  }) => {
+    for (const path of ['/widget-host/missing.js', '/widget-host']) {
+      const response = await request.get(path)
+      expect(response.status(), path).toBe(404)
+      expect(response.headers()['x-content-type-options'], path).toBe('nosniff')
+      expect(await response.text(), path).not.toContain('<div id="app">')
+    }
+  })
+
+  // Discovery is the same image with the switch off, as production runs the console.
+  test('answers 404 with nosniff for the widget host where store widgets are off', async ({
+    request,
+  }) => {
+    for (const path of [
+      '/widget-host/',
+      '/widget-host/host.js',
+      '/widget-host',
+    ]) {
+      const response = await request.get(`${switchedOffApp}${path}`)
+      expect(response.status(), path).toBe(404)
+      expect(response.headers()['x-content-type-options'], path).toBe('nosniff')
+      expect(
+        response.headers()['content-security-policy'],
+        path,
+      ).toBeUndefined()
+    }
   })
 
   test('frames the widget host and reads the store API, but runs no store script itself', async ({

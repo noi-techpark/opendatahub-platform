@@ -4,21 +4,18 @@ import { parseStoreLink } from './store-link.ts'
 
 const id = 'cb25f9ff-de41-4d26-8b90-cf233c3a3b11'
 
-const link = (overrides: Record<string, string> = {}) =>
-  new URLSearchParams({
-    v: '1',
-    source: 'store',
-    id,
-    version: 'c577cd12',
-    options: encodePayload({ language: 'en', showAvailability: 'true' }),
-    ...overrides,
-  })
+const link = (overrides: Record<string, unknown> = {}) => ({
+  v: '1',
+  source: 'store',
+  id,
+  version: 'c577cd12',
+  options: encodePayload({ language: 'en', showAvailability: 'true' }),
+  ...overrides,
+})
 
 describe('parseStoreLink', () => {
-  it('reads the widget, its version and the option strings, and nothing else', () => {
-    expect(
-      parseStoreLink(link({ script: 'https://evil.example/x.js' })),
-    ).toEqual({
+  it('reads the widget, its version and the option strings', () => {
+    expect(parseStoreLink(link())).toEqual({
       ok: true,
       request: {
         id,
@@ -29,15 +26,18 @@ describe('parseStoreLink', () => {
   })
 
   it('takes a link without options', () => {
-    const params = link()
-    params.delete('options')
-    expect(parseStoreLink(params)).toMatchObject({
+    const query: Record<string, unknown> = link()
+    delete query.options
+    expect(parseStoreLink(query)).toMatchObject({
       ok: true,
       request: { options: {} },
     })
   })
 
   it.each([
+    [{ script: 'https://evil.example/x.js' }, 'parameters'],
+    [{ version: ['c577cd12', 'other1'] }, 'parameters'],
+    [{ v: null }, 'parameters'],
     [{ v: '2' }, 'unsupported-version'],
     [{ source: 'pin' }, 'not-store'],
     [{ id: 'carsharing' }, 'id'],

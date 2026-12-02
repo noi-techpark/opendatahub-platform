@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Button } from 'opendatahub-vue-design'
+import { useMessages } from '@opendatahub/i18n/vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import type { StoreScript } from '../../dashboard/store-api.ts'
 import {
   frameSource,
@@ -20,26 +22,36 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  mounted: []
-  failed: [reason: 'load' | 'undefined']
-  /** The height of the widget's content, as the host page measures it. */
-  size: [height: number]
+  /** `navigated`: the frame left the host page, and the console stopped talking to it. */
+  failed: [reason: 'load' | 'undefined' | 'navigated']
 }>()
 
+const { t } = useMessages()
 const frame = ref<HTMLIFrameElement>()
+const titleId = useId()
 const src = frameSource(props.hostUrl, window.location.origin)
-let ready = false
+// One per mount: the host page returns it on every message after `mount`, which a document the
+// frame was navigated to does not know.
+const nonce = crypto.randomUUID()
+let mountSent = false
+let loads = 0
+let lost = false
+/** The link the widget asked to open, while the person has not answered. */
+const asking = shallowRef<URL>()
 
 // The sandbox gives the frame an opaque origin, which no target origin names; what is sent is the
-// widget's options only, and messages are taken from this frame's window and nothing else.
+// widget's options only, and only while the frame still shows the host page.
 function post(message: ConsoleMessage) {
+  if (lost) return
   frame.value?.contentWindow?.postMessage(message, '*')
 }
 
 function mount() {
+  mountSent = true
   post({
     source: 'opendatahub-console',
     type: 'mount',
+    nonce,
     tag: props.tag,
     scripts: props.scripts.map((script) => ({ ...script })),
     attributes: { ...props.attributes },
@@ -47,39 +59,49 @@ function mount() {
   })
 }
 
+// The host page is the frame's first document; a second one is a page the widget navigated to.
+function onLoad() {
+  loads += 1
+  if (loads > 1 && !lost) {
+    lost = true
+    asking.value = undefined
+    emit('failed', 'navigated')
+  }
+}
+
+function ask(url: string) {
+  const target = openableUrl(url)
+  if (target && !asking.value) asking.value = target
+}
+
 function onMessage(event: MessageEvent) {
-  if (!frame.value || event.source !== frame.value.contentWindow) return
+  const framed = frame.value?.contentWindow
+  if (lost || !framed || event.source !== framed) return
   const message = hostMessageOf(event.data)
   if (!message) return
-  switch (message.type) {
-    case 'ready':
-      ready = true
-      mount()
-      break
-    case 'mounted':
-      emit('mounted')
-      break
-    case 'error':
-      emit('failed', message.reason)
-      break
-    case 'size':
-      emit('size', message.height)
-      break
-    case 'open': {
-      const url = openableUrl(message.url)
-      if (url) window.open(url, '_blank', 'noopener,noreferrer')
-      break
-    }
+  if (message.type === 'ready') {
+    if (!mountSent) mount()
+    return
   }
+  if (!mountSent || message.nonce !== nonce) return
+  if (message.type === 'error') emit('failed', message.reason)
+  else ask(message.url)
+}
+
+function openAsked() {
+  const target = asking.value
+  asking.value = undefined
+  if (target) window.open(target.href, '_blank', 'noopener,noreferrer')
 }
 
 watch(
   () => [props.attributes, props.lang] as const,
   () => {
-    if (!ready) return
+    if (!mountSent) return
     post({
       source: 'opendatahub-console',
       type: 'attributes',
+      nonce,
       attributes: { ...props.attributes },
       lang: props.lang,
     })
@@ -92,14 +114,39 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 </script>
 
 <template>
-  <iframe
-    ref="frame"
-    :src="src"
-    :title="title"
-    sandbox="allow-scripts"
-    referrerpolicy="no-referrer"
-    loading="lazy"
-    class="block h-full w-full border-0"
-    data-testid="store-widget-frame"
-  />
+  <div class="relative min-h-0">
+    <iframe
+      ref="frame"
+      :src="src"
+      :title="title"
+      sandbox="allow-scripts"
+      referrerpolicy="no-referrer"
+      loading="lazy"
+      class="block h-full w-full border-0"
+      data-testid="store-widget-frame"
+      @load="onLoad"
+    />
+    <div
+      v-if="asking"
+      role="alertdialog"
+      :aria-labelledby="titleId"
+      class="bg-surface absolute inset-0 flex flex-col items-start justify-center gap-3 p-4"
+      data-testid="store-open"
+    >
+      <p :id="titleId" class="text-body font-bold">
+        {{ t('dashboard.store.open.title') }}
+      </p>
+      <p class="text-body-sm text-ink-muted [overflow-wrap:anywhere]">
+        {{ t('dashboard.store.open.body', { host: asking.host }) }}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <Button size="sm" @click="openAsked">{{
+          t('dashboard.store.open.confirm')
+        }}</Button>
+        <Button size="sm" variant="ghost" @click="asking = undefined">{{
+          t('dashboard.store.open.cancel')
+        }}</Button>
+      </div>
+    </div>
+  </div>
 </template>

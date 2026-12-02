@@ -113,10 +113,32 @@ interface ManifestBase {
   narrow?: { md?: { h: number }; xs?: { w?: 1 | 2; h?: number } }
   /** `<client id>:<role>` in the person's access (`/v1/me/access`); neither offered nor drawn without it. */
   requiredRole?: string
-  /** Removed from the catalogue for new additions; widgets already placed keep working. */
+  /** Removed from the catalogue and refused by pin links; widgets already placed keep working. */
   hidden?: boolean
   options: WidgetSchema
+  /**
+   * Corrects the options a link, a document or the form gives the widget; `schema` is the one the
+   * form edits them with. Without it they are checked against `schema` (or `options`) and the
+   * options only an embedder sets are removed.
+   */
+  normaliseOptions?: (
+    input: unknown,
+    schema?: WidgetSchema,
+  ) => NormalisedOptions
+  /** Draws the widget in place of the console's own hosts: a name in the components' `widgetRenderers`. */
+  renderer?: WidgetRenderer
+  /** Third-party code the console did not review: labelled Risky and found by Highlight risky. */
+  risky?: boolean
 }
+
+export interface NormalisedOptions {
+  options: Options
+  /** The options that were changed or dropped, as the schema validator names them. */
+  errors: string[]
+}
+
+/** The renderers a manifest may name; each is registered once, in `widgetRenderers`. */
+export type WidgetRenderer = 'store-frame'
 
 export interface WebcomponentManifest extends ManifestBase {
   source: 'webcomponent'

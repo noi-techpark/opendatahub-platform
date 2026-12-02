@@ -169,7 +169,11 @@
       "notSet": "Legen Sie die Adresse in den Widget-Optionen fest.",
       "invalid": "Die Adresse ist ungültig. Verwenden Sie eine, die mit https:// oder mailto: beginnt."
     },
-    "tokensEmpty": "Sie haben noch keine Token."
+    "tokensEmpty": "Sie haben noch keine Token.",
+    "store": {
+      "title": "Widget aus dem Webcomponent-Store",
+      "description": "Eine Komponente des Webcomponent-Stores, ausgeführt in einem abgeschirmten Frame."
+    }
   },
   "options": {
     "optional": "optional",
@@ -494,7 +498,8 @@
       "origin": "Ein Skript dieser Version liegt nicht auf einem Origin, den diese Konsole erlaubt.",
       "version": "Der Store hat mit einer anderen Version geantwortet als der angefragten.",
       "load": "Das Skript konnte nicht geladen werden oder passt nicht zu seinem Integritäts-Hash.",
-      "undefined": "Das Skript wurde geladen, hat sein Element aber nicht definiert."
+      "undefined": "Das Skript wurde geladen, hat sein Element aber nicht definiert.",
+      "navigated": "Das Widget hat seine abgeschirmte Seite verlassen, daher spricht die Konsole nicht mehr mit ihm. Versuchen Sie es erneut, um es neu zu starten."
     },
     "confirm": {
       "title": "Ein Widget aus dem Webcomponent-Store hinzufügen?",
@@ -522,7 +527,10 @@
       "trustUnknown": "Ich verstehe die Risiken und vertraue dem Herausgeber von Version {version}.",
       "cancel": "Abbrechen",
       "continue": "Weiter zum Hinzufügen",
-      "close": "Schließen"
+      "close": "Schließen",
+      "refusedTitle": "Das Dashboard kann dieses Widget nicht aufnehmen",
+      "full": "Ihr Dashboard enthält bereits die höchste Zahl an Widgets ({max}). Entfernen Sie eines und öffnen Sie den Link dann erneut.",
+      "unavailable": "Das Dashboard kann gerade kein Widget aufnehmen. Laden Sie die Seite neu und öffnen Sie den Link erneut."
     },
     "link": {
       "unsupported-version": "Dieser Link wurde für eine andere Version der Konsole erstellt.",
@@ -530,7 +538,8 @@
       "id": "Der Link nennt kein Widget des Stores.",
       "version": "Der Link nennt keine Version des Widgets.",
       "too-large": "Die Optionen im Link sind zu lang.",
-      "options": "Die Optionen im Link können nicht gelesen werden."
+      "options": "Die Optionen im Link können nicht gelesen werden.",
+      "parameters": "Der Link enthält einen Parameter, den die Konsole nicht erwartet, oder einen davon doppelt."
     },
     "refused": {
       "title": "Diese Konsole nimmt keine Widgets aus dem Store an",
@@ -538,6 +547,17 @@
       "ask": "Wenn Sie sie brauchen, fragen Sie die Administration dieser Konsole. Die kuratierten Widgets unten bleiben verfügbar.",
       "toDashboard": "Zu meinem Dashboard",
       "curated": "Kuratierte Widgets"
+    },
+    "open": {
+      "title": "Einen Link aus diesem Widget öffnen?",
+      "body": "Das Widget möchte eine Seite auf {host} in einem neuen Tab öffnen. Öffnen Sie sie nur, wenn Sie das erwartet haben.",
+      "confirm": "Öffnen",
+      "cancel": "Abbrechen"
+    },
+    "signedOut": {
+      "title": "Melden Sie sich an, um dieses Widget hinzuzufügen",
+      "body": "Der Webcomponent-Store möchte eines seiner Widgets zu Ihrem Dashboard hinzufügen. Melden Sie sich zuerst an: Der Link bleibt erhalten, und bis dahin wird nichts aus dem Store gelesen.",
+      "signIn": "Anmelden"
     }
   }
 }
