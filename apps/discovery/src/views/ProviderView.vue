@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Globe, Mail } from '@lucide/vue'
 import {
-  Breadcrumb,
   Button,
   CollectionHeader,
   EmptyState,
@@ -169,16 +168,6 @@ const hasStory = computed(() => Boolean(item.value?.profile?.trim()))
       @retry="provider.refetch()"
     />
     <template v-else>
-      <div class="text-caption text-ink-muted mb-4">
-        <Breadcrumb
-          size="sm"
-          :label="t('discovery.provider.breadcrumb')"
-          :items="[
-            { label: t('shell.nav.collections'), href: '/' },
-            { label: item.name },
-          ]"
-        />
-      </div>
       <!-- Desktop: the contact panel beside the title, the story and the data under it. Phone: title, story, contact, data. -->
       <div
         class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-10 lg:gap-y-10"
