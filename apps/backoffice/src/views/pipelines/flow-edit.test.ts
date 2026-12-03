@@ -771,7 +771,7 @@ describe('the trigger panel', () => {
   it('summarises when the flow runs on the first node', async () => {
     const { wrapper } = await open(edit, 12, false)
     const node = wrapper.find('.vue-flow__node[data-id="@trigger"]')
-    expect(node.text()).toContain('Every distribution (Open Data Hub content)')
+    expect(node.text()).toContain('Every distribution (Content)')
     expect(node.text()).toMatch(/and \d+ more/)
   })
 
@@ -785,17 +785,16 @@ describe('the trigger panel', () => {
     expect(panel.find('[data-testid="trigger-note"]').text()).toContain(
       'immediately',
     )
-    expect(panel.text()).toContain('Every distribution (Open Data Hub content)')
+    expect(panel.text()).toContain('Every distribution (Content)')
     expect(panel.text()).toContain('museums.pois · own schedule')
   })
 
   it('edits a binding at once, without storing the flow', async () => {
     const { wrapper } = await openTrigger()
     const panel = panelOf(wrapper)
-    await button(
-      panel,
-      'Edit binding Every distribution (Open Data Hub content)',
-    ).trigger('click')
+    await button(panel, 'Edit binding Every distribution (Content)').trigger(
+      'click',
+    )
     await settle(8)
     const form = panel.find('form[aria-label="Edit binding"]')
     expect(form.exists()).toBe(true)

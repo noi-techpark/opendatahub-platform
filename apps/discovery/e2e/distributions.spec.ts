@@ -14,6 +14,7 @@ const operator = {
   name: 'Private operator',
   technicalProvider: 'NOI Techpark',
   closed: true,
+  accessRequest: 'https://ask.example/operator',
 }
 
 const dataset = {
@@ -28,7 +29,7 @@ const dataset = {
   natures: [],
   licenses: [],
   owners: [],
-  closed: false,
+  access: 'partly',
   dataServices: [],
 }
 
@@ -61,6 +62,21 @@ const cors = {
 }
 
 async function stubCatalog(page: Page) {
+  await page.route(/\/v1\/distributions\/transport\.d\d+$/, (route) => {
+    const id = route.request().url().split('/').pop()
+    const found = distributions.find((item) => item.id === id)!
+    return route.request().method() === 'OPTIONS'
+      ? route.fulfill({ status: 204, headers: cors })
+      : route.fulfill({
+          json: {
+            ...found,
+            detail: found.title,
+            hasLanguage: ['en'],
+            enhancement: { facts: [] },
+          },
+          headers: cors,
+        })
+  })
   await page.route(/\/v1\/datasets\/transport$/, (route) =>
     route.request().method() === 'OPTIONS'
       ? route.fulfill({ status: 204, headers: cors })
@@ -91,7 +107,7 @@ test.describe('the distributions of a dataset', () => {
     await expect(first).toContainText('Municipality of Bolzano')
     await expect(first).toContainText('via NOI Techpark')
     await expect(first).toContainText('CC0-1.0')
-    await expect(rows(page).nth(3)).toContainText('No licence')
+    await expect(rows(page).nth(3)).toContainText('Given with access')
     await expect(pagesTop(page)).toContainText('1–10 of 25')
   })
 
@@ -189,6 +205,99 @@ test.describe('the distributions of a dataset', () => {
   })
 })
 
+test.describe('access in the table of a dataset that is partly on request', () => {
+  test.beforeEach(async ({ page }) => {
+    await stubCatalog(page)
+  })
+
+  const closedRows = (page: Page) =>
+    rows(page).filter({ hasText: 'On request' })
+
+  test('marks the rows on request and says nothing on the open ones but Open', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    await expect(page.locator('thead')).toContainText('Access')
+    await expect(closedRows(page)).toHaveCount(2)
+    await expect(rows(page).first()).toContainText('Open')
+    await expect(closedRows(page).first()).toContainText('Given with access')
+  })
+
+  test('the choice All, Open and On request is in the URL and narrows the table', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    const choice = page.getByRole('group', { name: 'Access' })
+    await expect(choice.getByRole('button', { name: /^All/ })).toBeVisible()
+    await choice.getByRole('button', { name: /^On request/ }).click()
+    await expect(page).toHaveURL(/access=closed/)
+    await expect(rows(page)).toHaveCount(6)
+    for (const text of await rows(page).allTextContents()) {
+      expect(text).toContain('On request')
+    }
+    await page.goBack()
+    await expect(rows(page)).toHaveCount(10)
+    await page.goto('/datasets/transport?access=open')
+    await expect(closedRows(page)).toHaveCount(0)
+  })
+
+  test('the whole row opens the distribution, and the Request access link of a row goes to its request step instead', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    await rows(page)
+      .first()
+      .click({ position: { x: 400, y: 20 } })
+    await expect(page).toHaveURL(/\/distributions\/transport\.d00$/)
+
+    await page.goto('/datasets/transport')
+    await closedRows(page)
+      .first()
+      .getByRole('link', { name: /^Request access to/ })
+      .click()
+    await expect(page).toHaveURL(/\/distributions\/transport\.d03\/request$/)
+    await expect(
+      page.getByRole('heading', { name: 'Request access', level: 1 }),
+    ).toBeVisible()
+  })
+
+  test('keeps one real link per row, which shows the focus; text in the row can be selected without opening it', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    const row = rows(page).first()
+    await expect(row.getByRole('link')).toHaveCount(1)
+    const link = row.getByRole('link').first()
+    await link.focus()
+    await expect(link).toBeFocused()
+    const ring = await link.evaluate(
+      (element) => getComputedStyle(element).outlineStyle,
+    )
+    expect(ring).toBe('solid')
+    // Dragging over text selects it; the click that ends the drag must not open the page.
+    const box = (await row.locator('td').nth(3).boundingBox())!
+    await page.mouse.move(box.x + 4, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2, {
+      steps: 5,
+    })
+    await page.mouse.up()
+    await expect(page).toHaveURL(/\/datasets\/transport$/)
+  })
+
+  test('a provider cut to the first name keeps the others in a popover', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    const more = page.getByRole('button', { name: /All providers/ }).first()
+    await more.click()
+    await expect(
+      page.getByRole('dialog', { name: 'All providers' }),
+    ).toContainText('SASA')
+    await expect(page).toHaveURL(/\/datasets\/transport$/)
+  })
+})
+
 test.describe('the distributions of a dataset on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
@@ -216,6 +325,24 @@ test.describe('the distributions of a dataset on a phone', () => {
     await expect(page.getByText('Timetable d02')).toBeVisible()
     expect(await sideways(page)).toBe(false)
     await scan(page, 'distributions-phone')
+  })
+
+  test('has the request link on a card on request, and the whole card opens the distribution', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport?access=closed')
+    const card = page.locator(
+      'ul[aria-label="Distributions of this dataset"] > li',
+    )
+    await expect(card.first()).toContainText('On request')
+    await card
+      .first()
+      .getByRole('link', { name: /^Request access to/ })
+      .click()
+    await expect(page).toHaveURL(/\/request$/)
+    await page.goBack()
+    await card.first().click({ position: { x: 150, y: 20 } })
+    await expect(page).toHaveURL(/\/distributions\/transport\.d03$/)
   })
 
   test('opens the filters in a sheet with the count to show', async ({

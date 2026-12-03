@@ -8,6 +8,7 @@ import {
   TextInput,
 } from 'opendatahub-vue-design'
 import {
+  datasetAccessValues,
   datasetLifecycleValues,
   categoryValues,
   natureValues,
@@ -32,7 +33,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   toggle: [key: FacetKey, value: string, on: boolean]
-  closed: [closed: boolean | undefined]
   geospatial: [geospatial: boolean | undefined]
   coverage: [from: string, to: string]
   area: []
@@ -161,21 +161,14 @@ const selected = (key: FacetKey, value: string) =>
   <FilterGroup :title="t('discovery.search.groups.access')">
     <div class="flex flex-wrap gap-1.5">
       <ChoiceChip
-        :selected="state.closed === false"
-        @update:selected="emit('closed', $event ? false : undefined)"
+        v-for="access in datasetAccessValues"
+        :key="access"
+        :selected="selected('access', access)"
+        @update:selected="emit('toggle', 'access', access, $event)"
       >
-        {{ t('discovery.access.open')
+        {{ labels.access(access)
         }}<template v-if="facets">
-          ({{ count(facets.closed, 'false') }})</template
-        >
-      </ChoiceChip>
-      <ChoiceChip
-        :selected="state.closed === true"
-        @update:selected="emit('closed', $event ? true : undefined)"
-      >
-        {{ t('discovery.access.closed')
-        }}<template v-if="facets">
-          ({{ count(facets.closed, 'true') }})</template
+          ({{ count(facets.access, access) }})</template
         >
       </ChoiceChip>
     </div>

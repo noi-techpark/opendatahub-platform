@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  accessOf,
+  closedDistributions,
   isArchived,
   mediaLabel,
   sortDistributions,
@@ -120,16 +120,19 @@ describe('distributions', () => {
     expect(sorted.map((item) => item.id)).toEqual(['a', 'b', 'c'])
   })
 
-  it('tells all, some or no closed distributions, leaving the retired ones out', () => {
+  it('keeps the closed distributions still served, which a dataset access is made of', () => {
     const d = (
+      id: string,
       closed: boolean,
       lifecycle: 'supported' | 'retired' = 'supported',
-    ) => ({ closed, lifecycle })
-    expect(accessOf([d(false), d(true, 'retired')])).toBe('open')
-    expect(accessOf([d(false), d(true)])).toBe('partly-closed')
-    expect(accessOf([d(true), d(true)])).toBe('closed')
-    expect(accessOf([d(true, 'retired')])).toBeUndefined()
-    expect(accessOf([])).toBeUndefined()
+    ) => ({ id, closed, lifecycle })
+    expect(
+      closedDistributions([
+        d('a', false),
+        d('b', true),
+        d('c', true, 'retired'),
+      ]).map((item) => item.id),
+    ).toEqual(['b'])
   })
 
   it('names a media type by its subtype', () => {

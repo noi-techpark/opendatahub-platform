@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { Key, Lock } from '@lucide/vue'
 import {
+  Alert,
   Breadcrumb,
   Button,
   CopyButton,
@@ -11,8 +13,9 @@ import {
   type TabNavItem,
 } from 'opendatahub-vue-design'
 import {
+  accessPlanOf,
+  accessRequestPath,
   httpUrl,
-  isArchived,
   contentSampleUrl,
   isNotFound,
   labelIn,
@@ -191,8 +194,16 @@ function retryService() {
   else void readService.refetch()
 }
 
+// The supported lifecycle is the ordinary state; only the others are said.
+const lifecycle = computed(() => item.value?.lifecycle ?? 'supported')
 const closed = computed(
   () => item.value?.providers.some((provider) => provider.closed) ?? false,
+)
+const accessPlan = computed(() => accessPlanOf(item.value ? [item.value] : []))
+const closedProviders = computed(() =>
+  new Intl.ListFormat(lang.value, { type: 'conjunction' }).format(
+    accessPlan.value.providers,
+  ),
 )
 const providers = computed(() =>
   summarize(item.value?.providers.map((provider) => provider.name) ?? [], 3),
@@ -251,14 +262,15 @@ const partItems = computed(
           <Tag tone="dark">{{ t('discovery.distribution.badge') }}</Tag>
           <Tag tone="muted">{{ labels.standard(item.standard.name) }}</Tag>
           <Tag tone="plain">{{ labels.nature(item.nature) }}</Tag>
-          <Tag :tone="lifecycleTones[item.lifecycle]">
-            {{
-              labels.lifecycle(isArchived(item) ? 'retired' : item.lifecycle)
-            }}
+          <Tag
+            v-if="lifecycle !== 'supported'"
+            :tone="lifecycleTones[lifecycle]"
+          >
+            {{ labels.lifecycle(lifecycle) }}
           </Tag>
-          <Tag :tone="closed ? 'warning' : 'success'">
-            {{
-              closed ? t('discovery.access.closed') : t('discovery.access.open')
+          <Tag v-if="closed" tone="warning" class="gap-1">
+            <Lock class="size-3 shrink-0" aria-hidden="true" />{{
+              t('discovery.access.closed')
             }}
           </Tag>
         </template>
@@ -279,8 +291,18 @@ const partItems = computed(
         <template #actions>
           <div class="flex flex-wrap items-center gap-2">
             <Button
-              v-if="httpUrl(item.accessURL)"
+              v-if="closed && accessPlan.targets.length"
               variant="primary"
+              :href="accessRequestPath('distribution', item.id)"
+            >
+              <template #leading
+                ><Key class="size-4" aria-hidden="true"
+              /></template>
+              {{ t('discovery.access.request') }}
+            </Button>
+            <Button
+              v-if="httpUrl(item.accessURL)"
+              :variant="closed ? 'secondary' : 'primary'"
               :href="httpUrl(item.accessURL)"
             >
               {{ t('discovery.distribution.download') }}
@@ -302,6 +324,22 @@ const partItems = computed(
           </div>
         </template>
       </DistributionHeader>
+
+      <Alert
+        v-if="closed && active === 'overview'"
+        tone="warning"
+        class="mt-6"
+        data-test="closed-notice"
+      >
+        {{
+          t(
+            accessPlan.providers.length > 1
+              ? 'discovery.distribution.closedMany'
+              : 'discovery.distribution.closedOne',
+            { providers: closedProviders },
+          )
+        }}
+      </Alert>
 
       <div class="mt-6 sm:mt-8">
         <OverviewTab

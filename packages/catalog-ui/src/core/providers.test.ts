@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { accessRequestFor, providerLicenses, summarize } from './providers.ts'
+import {
+  accessPlanOf,
+  accessRequestFor,
+  accessRequestPath,
+  licenseStateOf,
+  providerLicenses,
+  summarize,
+} from './providers.ts'
 
 describe('accessRequestFor', () => {
   it('names the address of a mailto link without its subject', () => {
@@ -33,6 +40,108 @@ describe('accessRequestFor', () => {
       accessRequestFor({ closed: false, accessRequest: 'mailto:a@b.c' }),
     ).toBeUndefined()
     expect(accessRequestFor({ closed: true })).toBeUndefined()
+  })
+})
+
+describe('accessPlanOf', () => {
+  const closed = (name: string, accessRequest?: string) => ({
+    name,
+    closed: true,
+    accessRequest,
+  })
+
+  it('names each closed provider once and groups them by distinct link', () => {
+    const plan = accessPlanOf([
+      {
+        providers: [
+          { name: 'Open', closed: false },
+          closed('A22', 'https://forms.example/ask'),
+        ],
+      },
+      {
+        providers: [
+          closed(' A22 ', 'https://forms.example/ask'),
+          closed('IDM', 'https://forms.example/ask'),
+          closed('LTS', 'mailto:ask@example.org'),
+        ],
+      },
+    ])
+    expect(plan.providers).toEqual(['A22', 'IDM', 'LTS'])
+    expect(plan.targets).toEqual([
+      {
+        href: 'https://forms.example/ask',
+        target: 'forms.example',
+        kind: 'web',
+        providers: ['A22', 'IDM'],
+      },
+      {
+        href: 'mailto:ask@example.org',
+        target: 'ask@example.org',
+        kind: 'email',
+        providers: ['LTS'],
+      },
+    ])
+    expect(plan.withoutTarget).toEqual([])
+  })
+
+  it('names the closed providers that gave no link, whatever the others gave', () => {
+    const plan = accessPlanOf([
+      {
+        providers: [
+          closed('A22'),
+          closed('IDM', 'https://forms.example/ask'),
+          closed('LTS', 'javascript:alert(1)'),
+        ],
+      },
+    ])
+    expect(plan.targets.map((target) => target.providers)).toEqual([['IDM']])
+    expect(plan.withoutTarget).toEqual(['A22', 'LTS'])
+  })
+
+  it('has nothing for open distributions or none', () => {
+    const none = { providers: [], targets: [], withoutTarget: [] }
+    expect(
+      accessPlanOf([{ providers: [{ name: 'Open', closed: false }] }, {}]),
+    ).toEqual(none)
+    expect(accessPlanOf([])).toEqual(none)
+  })
+
+  it('narrows to one provider', () => {
+    const plan = accessPlanOf(
+      [
+        {
+          providers: [
+            closed('A22', 'https://a.example'),
+            closed('IDM', 'https://b.example'),
+          ],
+        },
+      ],
+      'IDM',
+    )
+    expect(plan.providers).toEqual(['IDM'])
+    expect(plan.targets.map((target) => target.href)).toEqual([
+      'https://b.example',
+    ])
+  })
+})
+
+describe('licenseStateOf', () => {
+  it('is given, given with the access for a closed provider, or not stated', () => {
+    expect(licenseStateOf({ license: 'CC0-1.0', closed: true })).toBe('given')
+    expect(licenseStateOf({ closed: true })).toBe('with-access')
+    expect(licenseStateOf({ closed: false })).toBe('none')
+  })
+})
+
+describe('accessRequestPath', () => {
+  it('names the request step of a distribution or a dataset, encoded, with a provider when narrowed', () => {
+    expect(accessRequestPath('distribution', 'a.b')).toBe(
+      '/distributions/a.b/request',
+    )
+    expect(accessRequestPath('dataset', 'a b')).toBe('/datasets/a%20b/request')
+    expect(accessRequestPath('distribution', 'a.b', 'Bolzano & Co')).toBe(
+      '/distributions/a.b/request?provider=Bolzano%20%26%20Co',
+    )
   })
 })
 

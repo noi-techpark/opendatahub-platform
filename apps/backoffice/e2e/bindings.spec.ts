@@ -26,7 +26,7 @@ test.describe('the bindings tab', () => {
 
     const row = page
       .getByRole('row')
-      .filter({ hasText: 'Every distribution (Open Data Hub content, Static)' })
+      .filter({ hasText: 'Every distribution (Content, Static)' })
     await expect(row).toContainText('every day')
     await expect(row).toContainText('Enabled')
     await expect(page.getByRole('link', { name: 'New binding' })).toBeVisible()

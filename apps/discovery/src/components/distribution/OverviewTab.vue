@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import {
-  DataTable,
   FactList,
   InlineNotice,
   MetadataBlock,
   SmartLink,
   Tag,
   focusRing,
-  type DataTableColumn,
   type FactItem,
   type MetadataSection,
 } from 'opendatahub-vue-design'
@@ -17,6 +15,7 @@ import {
   labelIn,
   langOf,
   liveFeed,
+  schemaFacts,
   schemaRows,
   validBbox,
   type Dataset,
@@ -51,11 +50,8 @@ const props = defineProps<{
 
 defineEmits<{ moreParts: [] }>()
 
-// The data dictionary shows the first fields; the schema tab has them all.
-const dictionaryRows = 6
-
 const { t } = useMessages()
-const { lang } = useContentLanguage()
+const { lang, number } = useContentLanguage()
 const labels = useLabels()
 
 const enhancement = computed(() => props.distribution.enhancement)
@@ -99,6 +95,19 @@ const sections = computed<MetadataSection[]>(() => {
   ]
 })
 
+// The providers are what a person on a closed distribution needs first, so that section starts open.
+const openSections = computed(() =>
+  props.distribution.providers.some((provider) => provider.closed)
+    ? ['endpoints', 'providers']
+    : ['endpoints'],
+)
+
+// Addresses are shown as they are written, so both are monospace; both are links, so both are the link colour.
+const addressLink = [
+  'text-accent text-body-sm break-all font-mono underline underline-offset-2',
+  focusRing,
+]
+
 const accessURL = computed(() => httpUrl(props.distribution.accessURL))
 const documentation = computed(() =>
   httpUrl(props.service?.endpointDescription),
@@ -137,32 +146,8 @@ const bbox = computed(() =>
   validBbox(enhancement.value.bbox) ? enhancement.value.bbox : undefined,
 )
 
-const dictionaryColumns = computed<DataTableColumn[]>(() => [
-  {
-    key: 'id',
-    label: t('discovery.distribution.dictionary.field'),
-    class: 'w-[28%]',
-    mobile: 'title',
-  },
-  {
-    key: 'type',
-    label: t('discovery.distribution.dictionary.type'),
-    class: 'w-[20%]',
-    mobile: 'meta',
-  },
-  {
-    key: 'description',
-    label: t('discovery.distribution.dictionary.description'),
-    mobile: 'field',
-  },
-])
 const dictionary = computed(() =>
-  props.schema
-    ? schemaRows(props.schema.fields)
-        .filter((row) => !row.parent)
-        .slice(0, dictionaryRows)
-        .map((row) => ({ ...row, description: row.description ?? '' }))
-    : [],
+  props.schema ? schemaFacts(schemaRows(props.schema.fields)) : undefined,
 )
 
 const others = computed(() =>
@@ -189,27 +174,21 @@ const others = computed(() =>
       </InlineNotice>
 
       <div class="mt-7">
-        <MetadataBlock :sections="sections" :default-open="['endpoints']">
+        <MetadataBlock :sections="sections" :default-open="openSections">
           <template #endpoints>
             <FactList variant="wide" :items="endpoint">
               <template #value="{ item }">
-                <a
+                <SmartLink
                   v-if="item.value === distribution.accessURL && accessURL"
                   :href="accessURL"
-                  :class="[
-                    'text-body-sm break-all font-mono underline underline-offset-2',
-                    focusRing,
-                  ]"
+                  :class="addressLink"
                 >
                   {{ item.value }}
-                </a>
+                </SmartLink>
                 <SmartLink
                   v-else-if="item.value === documentation && documentation"
                   :href="documentation"
-                  :class="[
-                    'text-accent break-all underline underline-offset-2',
-                    focusRing,
-                  ]"
+                  :class="addressLink"
                 >
                   {{ item.value }}
                 </SmartLink>
@@ -226,7 +205,10 @@ const others = computed(() =>
             <p class="text-body text-ink-muted mb-3">
               {{ t('discovery.distribution.providerList.hint') }}
             </p>
-            <ProviderList :providers="distribution.providers" />
+            <ProviderList
+              :providers="distribution.providers"
+              :distribution-id="distribution.id"
+            />
           </template>
           <template #keywords>
             <ul class="flex flex-wrap gap-2">
@@ -274,31 +256,27 @@ const others = computed(() =>
       </section>
 
       <section
-        v-if="dictionary.length"
+        v-if="dictionary && dictionary.fields"
         class="mt-10"
         aria-labelledby="dictionary"
       >
-        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="dictionary" class="text-kpi">
-            {{ t('discovery.distribution.dictionary.title') }}
-          </h2>
-          <SmartLink :href="`${base}/schema`" :class="['text-body', focusRing]">
+        <h2 id="dictionary" class="text-kpi mb-2">
+          {{ t('discovery.distribution.dictionary.title') }}
+        </h2>
+        <p class="text-body">
+          {{
+            t('discovery.distribution.dictionary.summary', {
+              count: number(dictionary.fields),
+              withData: number(dictionary.withData),
+            })
+          }}
+          <SmartLink
+            :href="`${base}/schema`"
+            :class="['font-bold underline underline-offset-2', focusRing]"
+          >
             {{ t('discovery.distribution.dictionary.open') }}
           </SmartLink>
-        </div>
-        <DataTable
-          :caption="t('discovery.distribution.dictionary.title')"
-          row-key="id"
-          :columns="dictionaryColumns"
-          :rows="dictionary"
-        >
-          <template #cell-id="{ value }">
-            <span class="text-body-sm break-all font-mono">{{ value }}</span>
-          </template>
-          <template #cell-type="{ value }">
-            <span class="text-ink-muted">{{ value }}</span>
-          </template>
-        </DataTable>
+        </p>
       </section>
     </div>
 

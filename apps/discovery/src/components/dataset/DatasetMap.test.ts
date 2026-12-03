@@ -12,6 +12,7 @@ vi.mock('../map/map-view.ts', async () => {
       props: {
         layers: { type: Array, default: () => [] },
         visible: { type: Array, default: undefined },
+        showLegend: { type: Boolean, default: true },
       },
       emits: ['state', 'ready', 'update:visible', 'update:selected'],
       render() {
@@ -141,7 +142,7 @@ describe('DatasetMap', () => {
       'StopsTitle a',
       'Title bStatic',
     ])
-    expect(wrapper.text()).toContain('2 distributions · 2 on the map')
+    expect(wrapper.text()).toContain('3 of 3 layers on')
     const layers = wrapper
       .findComponent({ name: 'MapView' })
       .props('layers') as Array<{ id: string; marker?: object }>
@@ -166,24 +167,56 @@ describe('DatasetMap', () => {
     expect(wrapper.text()).toContain(
       'The map of some distributions could not be loaded.',
     )
-    expect(labels(wrapper)).toEqual([
-      'Title aStatic',
-      'bbNot on the mapOpen page',
-    ])
+    expect(labels(wrapper)).toEqual(['Title aStatic'])
     expect(wrapper.find('[data-test="map"]').exists()).toBe(true)
   })
 
-  it('lists a distribution the map cannot draw, with a link to its page and the counts', async () => {
+  it('leaves a distribution the map cannot draw out of the tab, and counts only what it draws', async () => {
     const failing = () => ({
       error: { title: 'No', detail: 'no' },
       response: new Response(null, { status: 403 }),
     })
     const wrapper = mountMap(['a', 'b'], { a: answer('a'), b: failing })
     await flushPromises()
-    const listed = wrapper.findAll('fieldset li')[1]!
-    expect(listed.find('input').exists()).toBe(false)
-    expect(listed.find('a').attributes('href')).toBe('/distributions/b')
-    expect(wrapper.text()).toContain('2 distributions · 1 on the map')
+    expect(wrapper.findAll('fieldset li')).toHaveLength(1)
+    expect(wrapper.find('fieldset a').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Not on the map')
+    expect(wrapper.text()).toContain('1 of 1 layers on')
+  })
+
+  it('puts show all and hide all above the list, and ties the rail to the height of the map', async () => {
+    const wrapper = mountMap(['a'], { a: answer('a') })
+    await flushPromises()
+    const fieldset = wrapper.get('fieldset')
+    const order = fieldset
+      .findAll('button, ul')
+      .map((node) => (node.element.tagName === 'UL' ? 'list' : node.text()))
+    expect(order).toEqual(['Show all', 'Hide all', 'list'])
+    expect(fieldset.classes()).toContain('absolute')
+  })
+
+  it('draws no key over the map: the rail beside it, or the sheet, is the key', async () => {
+    const wrapper = mountMap(['a'], { a: answer('a') })
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'MapView' }).props('showLegend')).toBe(
+      false,
+    )
+  })
+
+  it('has a filter for the layers only when there are more than eight', async () => {
+    const ids = Array.from({ length: 9 }, (_, index) => `n${index}`)
+    const many = mountMap(
+      ids,
+      Object.fromEntries(ids.map((id) => [id, answer(id)])),
+    )
+    await flushPromises()
+    expect(many.find('input[type="search"]').exists()).toBe(true)
+    await many.get('input[type="search"]').setValue('title n4')
+    expect(labels(many)).toHaveLength(1)
+
+    const few = mountMap(['a'], { a: answer('a') })
+    await flushPromises()
+    expect(few.find('input[type="search"]').exists()).toBe(false)
   })
 
   it('leaves the rail alone while a distribution has still to answer, then takes a change', async () => {
@@ -255,18 +288,13 @@ describe('DatasetMap', () => {
       vi.unstubAllGlobals()
     })
 
-    it('are rail layers drawn as callouts, and the feeds that cannot be drawn stay listed', async () => {
+    it('are rail layers drawn as callouts, and the feeds that cannot be drawn are not on the tab', async () => {
       vi.stubGlobal('fetch', reads)
       const wrapper = mountMap(['a'], { a: answer('a') }, feeds)
       await flushPromises()
       expect(wrapper.findAll('fieldset li input')).toHaveLength(2)
-      expect(labels(wrapper)).toEqual([
-        'Title aStatic',
-        'd.vpRealtime',
-        'd.alertsd.alertsNot on the mapOpen page',
-        'd.binaryd.binaryNot on the mapOpen page',
-      ])
-      expect(wrapper.text()).toContain('4 distributions · 2 on the map')
+      expect(labels(wrapper)).toEqual(['Title aStatic', 'd.vpRealtime'])
+      expect(wrapper.text()).toContain('2 of 2 layers on')
       const live = layersOf(wrapper).find((layer) => layer.id === 'd.vp')!
       expect(live.source.type).toBe('live')
       expect(live.source.marker).toBe('callout')
@@ -346,7 +374,76 @@ describe('DatasetMap', () => {
       const wrapper = mountMap([], {}, feeds)
       await flushPromises()
       expect(labels(wrapper)[0]).toBe('d.vpRealtime')
-      expect(wrapper.text()).toContain('3 distributions · 1 on the map')
+      expect(wrapper.text()).toContain('1 of 1 layers on')
+    })
+  })
+
+  it('keeps the very same map when the screen crosses the width of the rail', async () => {
+    const listeners: Array<(event: { matches: boolean }) => void> = []
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: true,
+          media: query,
+          addEventListener: (_: string, listener: never) =>
+            listeners.push(listener),
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+    const wrapper = mountMap(['a', 'b'], { a: answer('a'), b: answer('b') })
+    await flushPromises()
+    const before = wrapper.get('[data-test="map"]').element
+    expect(wrapper.find('fieldset').exists()).toBe(true)
+    listeners.forEach((listener) => listener({ matches: false }))
+    await flushPromises()
+    expect(wrapper.find('fieldset').exists()).toBe(false)
+    expect(wrapper.get('[data-test="map"]').element).toBe(before)
+    listeners.forEach((listener) => listener({ matches: true }))
+    await flushPromises()
+    expect(wrapper.get('[data-test="map"]').element).toBe(before)
+    vi.unstubAllGlobals()
+  })
+
+  describe('on a narrow screen', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+      document.body.innerHTML = ''
+    })
+
+    function narrow() {
+      vi.stubGlobal(
+        'matchMedia',
+        (query: string) =>
+          ({
+            matches: false,
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }) as unknown as MediaQueryList,
+      )
+    }
+
+    it('draws the map first with the count of layers, and keeps the layers in a sheet', async () => {
+      narrow()
+      const wrapper = mountMap(['a', 'b'], { a: answer('a'), b: answer('b') })
+      await flushPromises()
+      expect(wrapper.find('[data-test="map"]').exists()).toBe(true)
+      expect(wrapper.find('fieldset').exists()).toBe(false)
+      expect(wrapper.text()).toContain('2 of 2 layers on')
+      expect(
+        wrapper.findComponent({ name: 'MapView' }).props('showLegend'),
+      ).toBe(false)
+      const open = wrapper
+        .findAll('button')
+        .find((button) => button.text() === 'Layers')!
+      await open.trigger('click')
+      await flushPromises()
+      const sheet = document.body.querySelector('[role="dialog"]')!
+      expect(sheet).not.toBeNull()
+      expect(sheet.querySelectorAll('input[type="checkbox"]')).toHaveLength(2)
+      expect(sheet.textContent).toContain('Show all')
+      expect(sheet.textContent).toContain('Done')
     })
   })
 })

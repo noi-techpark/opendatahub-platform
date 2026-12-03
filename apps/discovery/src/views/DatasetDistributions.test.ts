@@ -39,13 +39,17 @@ const dataset = {
   natures: [],
   licenses: [],
   owners: [],
-  closed: false,
+  access: 'open',
   dataServices: [],
 }
 
-async function open(distributions: object[], path = '/datasets/bus') {
+async function open(
+  distributions: object[],
+  path = '/datasets/bus',
+  over: object = {},
+) {
   const client = fakeCatalog({
-    '/v1/datasets/{id}': () => ok({ ...dataset, distributions }),
+    '/v1/datasets/{id}': () => ok({ ...dataset, ...over, distributions }),
     '/v1/tools': () => ok({ items: [] }),
   })
   const { plugins, router } = appPlugins(client)
@@ -97,14 +101,92 @@ describe('the table of distributions', () => {
     expect(alpha!.text()).toContain('CC0-1.0')
     expect(bravo!.text()).toContain('+1')
     expect(bravo!.text()).toContain('2 providers')
-    expect(charlie!.text()).toContain('No licence')
-    expect(charlie!.text()).toContain('Closed')
+    expect(charlie!.text()).toContain('Given with access')
     expect(delta!.text()).toContain('—')
-    expect(alpha!.text().replace(/\s+/g, ' ')).toContain(
-      'Reachable · 20 Nov 2026',
+    expect(charlie!.text()).toContain('Beta')
+    expect(alpha!.text()).not.toMatch(/Reachable|Unreachable|Supported/)
+  })
+
+  it('says no licence, as quiet text, for an open provider that has none', async () => {
+    const { wrapper } = await open([
+      distribution('x', { providers: [{ name: 'Open co', closed: false }] }),
+    ])
+    const cell = rows(wrapper)[0]!
+    expect(cell.text()).toContain('No licence')
+    expect(cell.html()).not.toContain('bg-warning-soft')
+  })
+
+  it('shows the type as a chip and the updates with the nature, under the headings of the prototype', async () => {
+    const { wrapper } = await open(mixed)
+    expect(
+      wrapper
+        .findAll('thead th')
+        .map((th) => th.text())
+        .filter(Boolean),
+    ).toEqual(['Distribution', 'Type', 'Updates', 'Provider', 'Licence'])
+    const [alpha, bravo] = rows(wrapper)
+    expect(alpha!.text()).toContain('GTFS')
+    expect(alpha!.text()).toContain('Static')
+    expect(bravo!.text()).toContain('SIRI')
+    expect(bravo!.text()).toContain('Realtime')
+  })
+
+  it('has no technical details: no media type, no identifier, no health', async () => {
+    const { wrapper } = await open(mixed)
+    const text = wrapper.get('table').text()
+    expect(text).not.toContain('application/')
+    expect(text).not.toContain('bus.alpha')
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+    expect(text).not.toMatch(/Technical details/i)
+  })
+
+  it('makes the whole row one link to the distribution', async () => {
+    const { wrapper } = await open(mixed)
+    const row = rows(wrapper)[0]!
+    expect(row.findAll('a')).toHaveLength(1)
+    const link = row.get('a')
+    expect(link.attributes('href')).toBe('/distributions/bus.alpha')
+    expect(link.attributes('data-row-link')).toBeDefined()
+    expect(link.classes()).not.toContain('after:absolute')
+    expect(row.classes()).toContain('cursor-pointer')
+  })
+
+  it('passes a click on the row to its link, but not one on a control of the row or on a selection', async () => {
+    const { wrapper } = await open(
+      [
+        distribution('x', {
+          closed: true,
+          providers: [
+            {
+              name: 'A22',
+              closed: true,
+              accessRequest: 'https://ask.example/a',
+            },
+          ],
+        }),
+      ],
+      '/datasets/bus',
+      { access: 'closed' },
     )
-    expect(bravo!.text()).toContain('Unreachable')
-    expect(charlie!.text()).toContain('R&D / Beta')
+    const row = rows(wrapper)[0]!
+    const opened = vi.fn()
+    row.get('a[data-row-link]').element.addEventListener('click', opened)
+    await row.get('td:nth-child(2)').trigger('click')
+    expect(opened).toHaveBeenCalledTimes(1)
+    const ask = row
+      .findAll('a')
+      .find((a) => a.attributes('href')?.endsWith('/request'))!
+    await ask.trigger('click')
+    expect(opened).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the providers after the first reachable in a popover, with a name', async () => {
+    const { wrapper } = await open(mixed)
+    const more = rows(wrapper)[1]!.get('button[title="All providers"]')
+    expect(more.text()).toBe('+1 All providers')
+    await more.trigger('click')
+    await flushPromises()
+    expect(document.body.textContent).toContain('Municipality of Bolzano')
   })
 
   it('treats a catalog that sends no providers as a list without any', async () => {
@@ -118,6 +200,137 @@ describe('the table of distributions', () => {
     expect(button(wrapper, 'Filters')).toBeDefined()
     await button(wrapper, 'Filters').trigger('click')
     expect(wrapper.text()).not.toContain('Find a provider')
+  })
+})
+
+describe('access in the table', () => {
+  const request = {
+    name: 'A22',
+    closed: true,
+    accessRequest: 'https://ask.example/a22',
+  }
+  const partly = [
+    distribution('open1'),
+    distribution('closed1', { closed: true, providers: [request] }),
+    distribution('closed2', {
+      closed: true,
+      providers: [{ name: 'IDM', closed: true }],
+    }),
+  ]
+  const segment = (wrapper: VueWrapper, name: string) =>
+    wrapper
+      .findAll('[role="radio"], button[data-state]')
+      .find((item) => item.text().startsWith(name))!
+
+  it('has no access column and no choice between open and on request for open data', async () => {
+    const { wrapper } = await open([distribution('a'), distribution('b')])
+    expect(wrapper.get('thead').text()).not.toContain('Access')
+    expect(wrapper.text()).not.toContain('On request')
+    expect(segment(wrapper, 'All')).toBeUndefined()
+  })
+
+  it('marks the rows on request with the tag and, where the provider says where to ask, a link to the request step', async () => {
+    const { wrapper } = await open(partly, '/datasets/bus', {
+      access: 'partly',
+    })
+    const [closed1, closed2, open1] = rows(wrapper)
+    expect(wrapper.get('thead').text()).toContain('Access')
+    expect(open1!.text()).toContain('Open')
+    expect(open1!.text()).not.toContain('On request')
+    expect(closed1!.text()).toContain('On request')
+    const ask = closed1!.findAll('a')[1]!
+    expect(ask.text()).toBe('Request access')
+    expect(ask.attributes('href')).toBe('/distributions/bus.closed1/request')
+    expect(ask.attributes('aria-label')).toBe('Request access to Title closed1')
+    expect(closed1!.findAll('a')).toHaveLength(2)
+    expect(closed2!.text()).toContain('On request')
+    expect(closed2!.findAll('a')).toHaveLength(1)
+  })
+
+  it('shows the licence of closed data as given with the access, quietly, never as a warning', async () => {
+    const { wrapper } = await open(partly, '/datasets/bus', {
+      access: 'partly',
+    })
+    const closed = rows(wrapper)[0]!
+    expect(closed.text()).toContain('Given with access')
+    expect(closed.text()).not.toContain('No licence')
+  })
+
+  it('narrows to the distributions on request from the choice, which the URL holds', async () => {
+    const { wrapper, router } = await open(partly, '/datasets/bus', {
+      access: 'partly',
+    })
+    expect(segment(wrapper, 'All').text()).toContain('3')
+    expect(segment(wrapper, 'Open').text()).toContain('1')
+    await segment(wrapper, 'On request').trigger('click')
+    await flushPromises()
+    expect(query(router).access).toBe('closed')
+    expect(titles(wrapper)).toEqual(['Title closed1', 'Title closed2'])
+    await segment(wrapper, 'All').trigger('click')
+    await flushPromises()
+    expect(query(router).access).toBeUndefined()
+    expect(rows(wrapper)).toHaveLength(3)
+  })
+
+  it('offers the choice only for a dataset that is partly on request', async () => {
+    const closedThroughout = [
+      distribution('c1', { closed: true, providers: [request] }),
+      distribution('c2', { closed: true, providers: [request] }),
+    ]
+    const { wrapper } = await open(closedThroughout, '/datasets/bus', {
+      access: 'closed',
+    })
+    expect(wrapper.get('thead').text()).toContain('Access')
+    expect(segment(wrapper, 'All')).toBeUndefined()
+  })
+
+  it('ignores and strips a choice the page does not offer, and resets it with Clear filters', async () => {
+    const open_ = await open(
+      [distribution('a'), distribution('b')],
+      '/datasets/bus?access=closed',
+      { access: 'open' },
+    )
+    expect(rows(open_.wrapper)).toHaveLength(2)
+    await flushPromises()
+    expect(query(open_.router).access).toBeUndefined()
+
+    const { wrapper, router } = await open(
+      partly,
+      '/datasets/bus?access=open&q=zzz',
+      { access: 'partly' },
+    )
+    expect(wrapper.text()).toContain('No distribution matches')
+    await button(wrapper, 'Clear filters').trigger('click')
+    await flushPromises()
+    expect(query(router).access).toBeUndefined()
+    expect(rows(wrapper)).toHaveLength(3)
+  })
+
+  it('counts open and on request over what is still served, as the dataset does', async () => {
+    const withRetired = [
+      ...partly,
+      distribution('old', {
+        closed: true,
+        lifecycle: 'retired',
+        providers: [request],
+      }),
+    ]
+    const { wrapper } = await open(withRetired, '/datasets/bus', {
+      access: 'partly',
+    })
+    expect(segment(wrapper, 'All').text()).toContain('4')
+    expect(segment(wrapper, 'Open').text()).toContain('1')
+    expect(segment(wrapper, 'On request').text()).toContain('2')
+    await segment(wrapper, 'On request').trigger('click')
+    await flushPromises()
+    expect(titles(wrapper)).not.toContain('Title old')
+  })
+
+  it('reads the choice from a link', async () => {
+    const { wrapper } = await open(partly, '/datasets/bus?access=open', {
+      access: 'partly',
+    })
+    expect(titles(wrapper)).toEqual(['Title open1'])
   })
 })
 
@@ -216,7 +429,7 @@ describe('the filters of the table', () => {
   it('counts the filters on the button', async () => {
     const { wrapper } = await open(
       mixed,
-      '/datasets/bus?nature=realtime&nature=archive&health=unreachable',
+      '/datasets/bus?nature=realtime&nature=archive&lifecycle=beta',
     )
     expect(wrapper.text()).toContain('Filters (3)')
   })

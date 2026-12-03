@@ -72,8 +72,7 @@ async function serveFeeds(page: Page) {
   return reads
 }
 
-const rail = (page: Page) =>
-  page.getByRole('group', { name: 'Distributions on the map' })
+const rail = (page: Page) => page.getByRole('group', { name: 'Layers' })
 const query = (page: Page) => new URL(page.url()).searchParams
 
 // The design system's checkbox is a visually hidden input under its label, so a person clicks the label.
@@ -108,20 +107,17 @@ test.describe('the vehicle feeds of a dataset map', () => {
     ]) {
       await expect(rail(page).getByRole('checkbox', { name })).toBeChecked()
     }
-    await expect(
-      rail(page).getByText('11 distributions · 5 on the map'),
-    ).toBeVisible()
-    await expect(rail(page).getByText('Not on the map')).toHaveCount(6)
+    await expect(rail(page).getByText('7 of 7 layers on')).toBeVisible()
+    // What the map cannot draw is not on this tab at all.
     for (const name of [
       'STA service alerts (GTFS-RT JSON)',
       'STA trip updates (GTFS-RT JSON)',
       'STA situation exchange (SIRI SX)',
       'STA estimated timetables (SIRI ET)',
     ]) {
-      await expect(
-        rail(page).getByRole('listitem').filter({ hasText: name }),
-      ).toContainText('Not on the map')
+      await expect(page.getByText(name)).toHaveCount(0)
     }
+    await expect(page.getByText('Not on the map')).toHaveCount(0)
   })
 
   test('are read while on and say how many vehicles they hold', async ({

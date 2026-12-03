@@ -5,6 +5,7 @@ import {
   Button,
   Drawer,
   EmptyState,
+  SegmentedControl,
   Select,
   TextInput,
   useMediaQuery,
@@ -12,6 +13,8 @@ import {
 import {
   distributionPageSizes,
   distributionSorts,
+  type DatasetAccess,
+  type DistributionAccess,
   type DistributionSort,
   type DistributionSummary,
 } from '@opendatahub/catalog-ui'
@@ -24,16 +27,32 @@ import DistributionFilterControls from './DistributionFilterControls.vue'
 import DistributionPagination from './DistributionPagination.vue'
 import DistributionsTable from './DistributionsTable.vue'
 
-const props = defineProps<{ distributions: DistributionSummary[] }>()
+const props = defineProps<{
+  distributions: DistributionSummary[]
+  /** The dataset's own access level, as the catalog projects it: it decides whether the table has an Access column and the choice between open and on request. */
+  access?: DatasetAccess
+}>()
 
 const { t } = useMessages()
 const { number } = useContentLanguage()
-const table = useDistributionTable(toRef(props, 'distributions'))
+// Open and on request are chosen between only where both exist; the column is there wherever some are on request.
+const choiceOffered = computed(() => props.access === 'partly')
+const columnShown = computed(
+  () => props.access === 'partly' || props.access === 'closed',
+)
+const table = useDistributionTable(toRef(props, 'distributions'), choiceOffered)
 const { state, window } = table
 
 const isWide = useMediaQuery('(min-width: 768px)')
 const panelOpen = ref(false)
 const sheetOpen = ref(false)
+
+const accessOptions = computed(() =>
+  (['all', 'open', 'closed'] as const).map((value) => ({
+    value,
+    label: `${t(`discovery.dataset.table.access.${value}`)} ${number(table.accessCounts.value[value])}`,
+  })),
+)
 
 const filterCount = computed(() => table.chips.value.length)
 const total = computed(() => props.distributions.length)
@@ -81,6 +100,18 @@ const showLabel = computed(() =>
 
 <template>
   <div class="flex flex-col gap-4">
+    <SegmentedControl
+      v-if="choiceOffered"
+      class="self-start"
+      :model-value="table.access.value ?? 'all'"
+      :options="accessOptions"
+      :aria-label="t('discovery.dataset.table.access.label')"
+      @update:model-value="
+        table.setAccess(
+          $event === 'all' ? undefined : ($event as DistributionAccess),
+        )
+      "
+    />
     <div class="flex items-start gap-2">
       <TextInput
         v-model="table.draft.value"
@@ -196,7 +227,10 @@ const showLabel = computed(() =>
         </DistributionPagination>
       </div>
 
-      <DistributionsTable :distributions="table.rows.value">
+      <DistributionsTable
+        :distributions="table.rows.value"
+        :show-access="columnShown"
+      >
         <template #footer>
           <DistributionPagination
             class="ml-auto w-fit"

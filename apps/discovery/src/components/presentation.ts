@@ -1,10 +1,20 @@
-import { Cloud, Compass, House, Navigation, Sun } from '@lucide/vue'
+import {
+  Activity,
+  Archive,
+  Cloud,
+  Compass,
+  FileText,
+  House,
+  Navigation,
+  Sun,
+} from '@lucide/vue'
 import type { TagTone } from 'opendatahub-vue-design'
 import type {
   Category,
   DatasetLifecycle,
   Health,
   Lifecycle,
+  Nature,
 } from '@opendatahub/catalog-ui'
 import type { Component } from 'vue'
 
@@ -15,6 +25,12 @@ export const categoryIcons: Record<Category, Component> = {
   environment: Cloud,
   agriculture: Sun,
   municipality: House,
+}
+
+export const natureIcons: Record<Nature, Component> = {
+  static: FileText,
+  realtime: Activity,
+  archive: Archive,
 }
 
 export const lifecycleTones: Record<Lifecycle | DatasetLifecycle, TagTone> = {

@@ -8,8 +8,8 @@
     "municipality": "Gemeinde"
   },
   "standards": {
-    "opendatahub-content": "Open Data Hub Content",
-    "opendatahub-timeseries": "Open Data Hub Zeitreihen",
+    "opendatahub-content": "Inhalte",
+    "opendatahub-timeseries": "Zeitreihen",
     "gtfs": "GTFS",
     "gtfs-rt": "GTFS-RT",
     "siri": "SIRI",
@@ -22,8 +22,8 @@
     "archive": "Archiv"
   },
   "lifecycles": {
-    "supported": "Kern / Produktion",
-    "beta": "F&E / Beta",
+    "supported": "Unterstützt",
+    "beta": "Beta",
     "deprecated": "Veraltet",
     "retired": "Archiviert"
   },
@@ -35,7 +35,8 @@
   "access": {
     "open": "Offen",
     "partly": "Teilweise auf Anfrage",
-    "closed": "Auf Anfrage"
+    "closed": "Auf Anfrage",
+    "request": "Zugang anfragen"
   },
   "notFound": {
     "back": "Alle Datensätze"
@@ -167,7 +168,8 @@
       "announceCleared": "Gebiet entfernt",
       "announceInvalid": "Das Gebiet ist ungültig: {reason}"
     },
-    "countOf": "{count} von {total} Datensätzen"
+    "countOf": "{count} von {total} Datensätzen",
+    "clearQuery": "Suche leeren"
   },
   "card": {
     "distributions": "{count} Distributionen",
@@ -187,18 +189,13 @@
     "title": "Karte",
     "datasetLabel": "Karte der Distributionen dieses Datensatzes",
     "distributionLabel": "Karte dieser Distribution",
-    "railTitle": "Distributionen auf der Karte",
     "entriesTitle": "Teile der Distribution auf der Karte",
     "showAll": "Alle anzeigen",
     "hideAll": "Alle ausblenden",
-    "distributions": "{count} Distributionen · {shown} auf der Karte",
-    "distributionsOne": "1 Distribution · {shown} auf der Karte",
-    "notOnMap": "Nicht auf der Karte",
     "entries": {
       "routes": "Linien",
       "stops": "Haltestellen"
     },
-    "openPage": "Seite öffnen",
     "nothingOn": "Schalten Sie eine Distribution ein, um sie auf der Karte zu sehen.",
     "loading": "Die Karten der Distributionen werden geladen…",
     "loadingMore": "Weitere Distributionen werden geladen…",
@@ -250,15 +247,19 @@
       "zoomIn": "Hineinzoomen",
       "zoomOut": "Herauszoomen",
       "attribution": "Quellenangaben ein- oder ausblenden"
-    }
+    },
+    "layersTitle": "Ebenen",
+    "layersOn": "{shown} von {count} Ebenen an",
+    "filterLayers": "Ebenen filtern",
+    "noLayerMatches": "Keine Ebene passt.",
+    "openLayers": "Ebenen",
+    "layersDone": "Fertig"
   },
   "dataset": {
     "title": "Datensatz",
     "notFoundTitle": "Datensatz nicht gefunden",
     "notFoundBody": "Kein Datensatz hat diese Kennung. Er wurde möglicherweise umbenannt.",
     "breadcrumb": "Pfad",
-    "requestAccess": "Zugang anfragen",
-    "requestNote": "Distributionen, die nicht offen sind, sind auf Anfrage verfügbar.",
     "updated": "Aktualisiert am {date}",
     "languageNote": "In Ihrer Sprache nicht verfügbar; auf Englisch angezeigt.",
     "distributions": "Distributionen",
@@ -266,11 +267,11 @@
     "noDistributions": "Es ist noch keine Distribution registriert.",
     "columns": {
       "name": "Distribution",
-      "format": "Format",
-      "type": "Typ",
       "provider": "Anbieter",
       "license": "Lizenz",
-      "status": "Status"
+      "access": "Zugang",
+      "standard": "Typ",
+      "nature": "Aktualisierung"
     },
     "services": "Datendienste",
     "noServices": "Für diesen Datensatz ist keine API registriert.",
@@ -305,7 +306,6 @@
       "services": "Datendienste",
       "tools": "In einem Werkzeug öffnen"
     },
-    "banner": "Dieser Datensatz ist auf Anfrage verfügbar. Nutzen Sie „Zugang anfragen“: Der Anbieter antwortet unter {target}.",
     "tabsLabel": "Abschnitte des Datensatzes",
     "tabs": {
       "overview": "Überblick",
@@ -333,8 +333,7 @@
       "sortPrefix": "Sortierung:",
       "sort": {
         "title": "Titel",
-        "provider": "Anbieter",
-        "modified": "Zuletzt aktualisiert"
+        "provider": "Anbieter"
       },
       "sizeLabel": "Distributionen pro Seite",
       "sizePrefix": "Pro Seite:",
@@ -353,10 +352,7 @@
         "anyMediaType": "Beliebiger Medientyp",
         "type": "Typ",
         "typeHint": "Datentyp",
-        "status": "Status",
-        "statusHint": "Lebenszyklus und Erreichbarkeit",
         "lifecycle": "Lebenszyklus",
-        "health": "Erreichbarkeit",
         "provider": "Anbieter",
         "providerTotal": "{count} Anbieter",
         "providerTotalOne": "1 Anbieter",
@@ -373,14 +369,23 @@
         "media": "Medientyp: {value}",
         "nature": "Typ: {value}",
         "lifecycle": "Lebenszyklus: {value}",
-        "health": "Erreichbarkeit: {value}",
         "provider": "Anbieter: {value}",
         "license": "Lizenz: {value}"
       },
       "noLicense": "Keine Lizenz",
-      "closed": "Geschlossen",
       "providerCount": "{count} Anbieter",
-      "via": "über {name}"
+      "via": "über {name}",
+      "access": {
+        "label": "Zugang",
+        "all": "Alle",
+        "open": "Offen",
+        "closed": "Auf Anfrage",
+        "openMark": "Offen"
+      },
+      "requestAccessTo": "Zugang anfragen: {title}",
+      "licenseGivenWithAccess": "Wird mit dem Zugang genannt",
+      "allProviders": "Alle Anbieter",
+      "allLicenses": "Alle Lizenzen"
     }
   },
   "distribution": {
@@ -433,8 +438,7 @@
       "technical": "Technischer Anbieter: {name}",
       "license": "Lizenz: {license}",
       "open": "Offen",
-      "closed": "Auf Anfrage",
-      "ask": "Zugang anfragen ({target})"
+      "closed": "Auf Anfrage"
     },
     "facts": {
       "records": "Datensätze",
@@ -469,21 +473,44 @@
     },
     "schema": {
       "title": "Schema",
-      "intro": "Basierend auf {count} Einträgen.",
-      "search": "Felder suchen",
-      "searchPlaceholder": "Nach Name oder Beschreibung suchen",
+      "search": "Feld suchen",
+      "searchPlaceholder": "Feld nach Name, Beschreibung oder Wert suchen",
       "none": "Kein Feld entspricht „{query}“.",
       "caption": "Felder der Distribution",
-      "field": "Feld",
-      "type": "Typ",
-      "completeness": "Vollständigkeit",
-      "distinct": "Verschiedene Werte",
-      "null": "Null",
-      "showAll": "Alle {count} Felder anzeigen",
-      "showFewer": "Weniger Felder anzeigen",
       "loadFailed": "Das Schema konnte nicht geladen werden.",
       "help": "Zur Schreibweise der Felder",
-      "notation": "Ein Feld mit * ist ein Wildcard-Schlüssel. [*] steht für die Elemente eines Arrays."
+      "notation": "Ein Feld mit * ist ein freier Schlüssel. [] steht für die Elemente einer Liste.",
+      "summary": "{fields} Felder · {withData} mit Daten · ausgewertet über {records} Datensätze",
+      "summaryDeprecated": "{fields} Felder · {withData} mit Daten · {deprecated} veraltet · ausgewertet über {records} Datensätze",
+      "summaryMatching": "{count} passende Felder, an ihrer Stelle im Baum gezeigt · ausgewertet über {records} Datensätze",
+      "hideEmpty": "{count} Felder ohne Daten ausblenden",
+      "hideEmptyOne": "{count} Feld ohne Daten ausblenden",
+      "hideDeprecated": "{count} veraltete Felder ausblenden",
+      "hideDeprecatedOne": "{count} veraltetes Feld ausblenden",
+      "hiddenMatches": "{count} weitere Felder passen, sind aber durch einen Filter ausgeblendet.",
+      "hiddenMatchesOne": "{count} weiteres Feld passt, ist aber durch einen Filter ausgeblendet.",
+      "showHidden": "Anzeigen",
+      "labels": {
+        "field": "Feld",
+        "type": "Typ",
+        "filled": "Befüllt",
+        "description": "Beschreibung",
+        "noData": "keine Daten",
+        "deprecated": "veraltet",
+        "details": "Details",
+        "hideDetails": "Details ausblenden",
+        "detailsFor": "Details zu {path}",
+        "copyPath": "Pfad kopieren",
+        "copyLink": "Link kopieren",
+        "copied": "Kopiert",
+        "copyFailed": "Kopieren fehlgeschlagen",
+        "distinctOne": "{count} verschiedener Wert",
+        "distinctOther": "{count} verschiedene Werte",
+        "topValues": "Häufigste Werte",
+        "topValuesKept": "erste {shown} von {total} behalten",
+        "showAllValues": "Alle {count} Werte zeigen",
+        "showFewerValues": "Weniger Werte zeigen"
+      }
     },
     "live": {
       "title": "Beispiel",
@@ -529,9 +556,7 @@
     "dictionary": {
       "title": "Datenwörterbuch",
       "open": "Tab Schema öffnen →",
-      "field": "Spaltenname",
-      "type": "Typ",
-      "description": "Beschreibung"
+      "summary": "{count} Felder, {withData} mit Daten."
     },
     "timeseries": {
       "title": "Zeitreihen",
@@ -570,8 +595,6 @@
         "stepPick": "Geben Sie ihm einen Namen, wählen Sie den nötigen Zugang und ein Ablaufdatum und kopieren Sie dann den Wert: Er wird nur einmal angezeigt.",
         "stepExport": "Führen Sie `export {env}=odh_pat_…` dort aus, wo der Code läuft.",
         "createToken": "Token erstellen",
-        "requestAccess": "Zugang anfragen",
-        "requestAccessFor": "Zugang anfragen: {provider}",
         "none": "Dieser Code braucht kein Token. Ein Token gibt dir trotzdem höhere Kontingente und die dir gewährten Zugriffe: Registriere dich, erstelle eines und sende es als `Authorization: Bearer …` mit deinen Anfragen."
       },
       "address": "Adresse",
@@ -674,7 +697,9 @@
           "required": "nötig für geschlossene Daten"
         }
       }
-    }
+    },
+    "closedOne": "{providers} entscheidet, wer diese Daten nutzen darf. Ohne Zugang sind diese Daten nicht abrufbar.",
+    "closedMany": "{providers} entscheiden, wer diese Daten nutzen darf. Ohne Zugang sind diese Daten nicht abrufbar."
   },
   "searchElement": {
     "label": "Im Katalog von Open Data Hub suchen",
@@ -687,5 +712,40 @@
   },
   "url": {
     "overflow": "Diese Ansicht ist zu detailliert, um sie als Link zu teilen. Entfernen Sie einige Filter, Ebenen oder Bereiche, damit ein Link sie wieder öffnet."
+  },
+  "request": {
+    "title": "Zugang anfragen",
+    "to": "zu {title}",
+    "back": "Zurück zu {title}",
+    "breadcrumb": "Brotkrumen",
+    "what": "Daten",
+    "whatMany": "{count} Distributionen von {dataset}",
+    "decidedBy": "Entscheidet",
+    "goesTo": "Ihre Anfrage geht an",
+    "writeTitle": "Was Sie schreiben",
+    "writeWho": "wer Sie sind und Ihre Organisation",
+    "writeUse": "wofür Sie die Daten nutzen",
+    "writeAccount": "die E-Mail-Adresse Ihres Open Data Hub Kontos, damit der Zugang dafür gewährt werden kann",
+    "writeData": "welche Daten Sie anfragen: {reference}",
+    "copyReference": "Namen der Daten kopieren",
+    "referenceCopied": "Kopiert",
+    "referenceFailed": "Kopieren fehlgeschlagen",
+    "nextTitle": "Wie es weitergeht",
+    "nextSendWeb": "Sie senden die Anfrage. {target} öffnet sich in diesem Tab.",
+    "nextSendEmail": "Sie senden die Anfrage. Ihr E-Mail-Programm öffnet sich mit einer Nachricht an {target}.",
+    "nextDecide": "{providers} entscheidet, wer diese Daten nutzen darf.",
+    "nextDecideMany": "{providers} entscheiden, wer diese Daten nutzen darf.",
+    "nextUse": "Wird der Zugang gewährt, erstellen Sie in der Konsole ein Token und nutzen es mit der Adresse der Daten; der Tab API & Download zeigt, wie.",
+    "continueWeb": "Weiter zu {target}",
+    "continueEmail": "E-Mail an {target} schreiben",
+    "cancel": "Abbrechen",
+    "noteWeb": "Weiter auf {target}, in diesem Tab.",
+    "noteEmail": "Öffnet Ihr E-Mail-Programm.",
+    "notNeededTitle": "Diese Daten sind offen",
+    "notNeededBody": "Hier braucht nichts eine Zugangsanfrage.",
+    "nextSendMany": "Sie senden an jede der Stellen unten eine Anfrage, für die genannten Anbieter.",
+    "noWhereOne": "{providers} hat noch nicht angegeben, wohin eine Anfrage geht.",
+    "noWhereMany": "{providers} haben noch nicht angegeben, wohin eine Anfrage geht.",
+    "forProviders": "Für {providers}"
   }
 }

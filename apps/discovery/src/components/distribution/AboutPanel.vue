@@ -82,11 +82,16 @@ const described = computed<Row[]>(() => {
       : []
   return [
     ...row('coverage', timeCoverage),
-    {
-      id: 'lifecycle',
-      label: t('discovery.distribution.facts.lifecycle'),
-      kind: 'lifecycle',
-    },
+    // The supported lifecycle is the ordinary state and is not said.
+    ...(props.distribution.lifecycle === 'supported'
+      ? []
+      : [
+          {
+            id: 'lifecycle',
+            label: t('discovery.distribution.facts.lifecycle'),
+            kind: 'lifecycle' as const,
+          },
+        ]),
     {
       id: 'availability',
       label: t('discovery.distribution.facts.availability'),

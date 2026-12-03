@@ -55,7 +55,7 @@ test.describe('the search keeps its state in the URL', () => {
   }) => {
     await page.goto(link)
     await expect(results(page)).toBeVisible()
-    await tick(page, 'Open Data Hub time series')
+    await tick(page, 'Time series')
     await expect(page).toHaveURL(/standard=opendatahub-timeseries/)
     expect(query(page).get('utm_source')).toBe('mail')
     expect(query(page).get('q')).toBe('parking')
@@ -65,11 +65,9 @@ test.describe('the search keeps its state in the URL', () => {
     expect(page.url()).toBe(url)
     await expect(searchBox(page)).toHaveValue('parking')
     await expect(chips(page)).toContainText('Mobility')
-    await expect(chips(page)).toContainText('Open Data Hub time series')
+    await expect(chips(page)).toContainText('Time series')
     await expect(
-      page
-        .locator('label', { hasText: 'Open Data Hub time series' })
-        .locator('input'),
+      page.locator('label', { hasText: 'Time series' }).locator('input'),
     ).toBeChecked()
   })
 
@@ -86,14 +84,14 @@ test.describe('the search keeps its state in the URL', () => {
     await tick(page, 'Mobility')
     await expect(page).toHaveURL(/category=mobility/)
 
-    await tick(page, 'Open Data Hub time series')
+    await tick(page, 'Time series')
     await expect(page).toHaveURL(/standard=opendatahub-timeseries/)
 
     await page.goBack()
     await expect(page).not.toHaveURL(/standard=/)
     await expect(page).toHaveURL(/category=mobility/)
     await expect(chips(page)).toContainText('Mobility')
-    await expect(chips(page)).not.toContainText('Open Data Hub time series')
+    await expect(chips(page)).not.toContainText('Time series')
 
     await page.goBack()
     await expect(page).toHaveURL(/\?q=parking$/)
@@ -230,13 +228,15 @@ test.describe('a distribution keeps its tab and its filter in the URL', () => {
       .getByRole('link', { name: 'Schema' })
       .click()
     await expect(page).toHaveURL(/\/schema$/)
-    await page.getByLabel('Search fields').fill('pname')
+    await page.getByLabel('Find a field').fill('pname')
     await expect(page).toHaveURL(/\/schema\?q=pname$/)
-    await expect(page.getByRole('cell', { name: 'pname' })).toBeVisible()
+    await expect(
+      page.getByRole('cell', { name: 'pname' }).first(),
+    ).toBeVisible()
     await expect(page.getByRole('cell', { name: 'scode' })).toHaveCount(0)
 
     await page.reload()
-    await expect(page.getByLabel('Search fields')).toHaveValue('pname')
+    await expect(page.getByLabel('Find a field')).toHaveValue('pname')
     await expect(page.getByRole('cell', { name: 'scode' })).toHaveCount(0)
 
     await page.goBack()
@@ -247,15 +247,16 @@ test.describe('a distribution keeps its tab and its filter in the URL', () => {
 
   test('opens the schema filter of a link', async ({ page }) => {
     await page.goto(`${overview}/schema?q=scode`)
-    await expect(page.getByLabel('Search fields')).toHaveValue('scode')
-    await expect(page.getByRole('cell', { name: 'scode' })).toBeVisible()
+    await expect(page.getByLabel('Find a field')).toHaveValue('scode')
+    await expect(
+      page.getByRole('cell', { name: 'scode' }).first(),
+    ).toBeVisible()
     await expect(page.getByRole('cell', { name: 'pname' })).toHaveCount(0)
   })
 })
 
 test.describe('the map of a dataset keeps its layers, its view and its record in the URL', () => {
-  const rail = (page: Page) =>
-    page.getByRole('group', { name: 'Distributions on the map' })
+  const rail = (page: Page) => page.getByRole('group', { name: 'Layers' })
   const layerBox = (page: Page, name: RegExp | string) =>
     rail(page).getByRole('checkbox', { name })
 
@@ -333,7 +334,7 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
   }) => {
     await openMapTab(page)
     await page
-      .getByRole('group', { name: 'Distributions on the map' })
+      .getByRole('group', { name: 'Layers' })
       .locator('label', { hasText: facilitiesTitle })
       .click()
     await expect(page).toHaveURL(/layers=/)

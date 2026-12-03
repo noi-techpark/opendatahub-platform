@@ -7,7 +7,7 @@ const square = 'POLYGON((11 46,12 46,12 47,11 47,11 46))'
 describe('the URL of the search', () => {
   it('reads and writes the same link', () => {
     const link =
-      'utm_source=mail&q=park&category=mobility&category=tourism&standard=gtfs&nature=realtime&lifecycle=beta&license=CC0-1.0&closed=false&geospatial=true&from=2019&to=2021-06&sort=modified&page=2'
+      'utm_source=mail&q=park&category=mobility&category=tourism&standard=gtfs&nature=realtime&lifecycle=beta&license=CC0-1.0&access=open&access=partly&geospatial=true&from=2019&to=2021-06&sort=modified&page=2'
     const state = searchUrl.read(`?${link}`)
     expect(state).toMatchObject({
       q: 'park',
@@ -16,7 +16,7 @@ describe('the URL of the search', () => {
       nature: ['realtime'],
       lifecycle: ['beta'],
       license: ['CC0-1.0'],
-      closed: false,
+      access: ['open', 'partly'],
       geospatial: true,
       from: '2019',
       to: '2021-06',
@@ -44,7 +44,7 @@ describe('the URL of the search', () => {
 
   it('drops what is invalid, parameter by parameter', () => {
     const state = searchUrl.read(
-      '?page=0&sort=nonsense&category=weather&category=tourism&standard=ftp&nature=live&lifecycle=retired&closed=yes&geospatial=1&from=20x1&to=2021-02-30&bbox=1,2,3&shape=POINT(1 2)',
+      '?page=0&sort=nonsense&category=weather&category=tourism&standard=ftp&nature=live&lifecycle=retired&access=maybe&access=closed&geospatial=1&from=20x1&to=2021-02-30&bbox=1,2,3&shape=POINT(1 2)',
     )
     expect(state.page).toBe(1)
     expect(state.sort).toBeUndefined()
@@ -52,7 +52,7 @@ describe('the URL of the search', () => {
     expect(state.standard).toEqual([])
     expect(state.nature).toEqual([])
     expect(state.lifecycle).toEqual([])
-    expect(state.closed).toBeUndefined()
+    expect(state.access).toEqual(['closed'])
     expect(state.geospatial).toBeUndefined()
     expect(state.from).toBe('')
     expect(state.to).toBe('')
@@ -103,7 +103,7 @@ describe('the URL of the search', () => {
       { category: ['mobility'] },
       { page: 2 },
       { sort: 'title' as const },
-      { closed: true },
+      { access: ['closed'] },
       { from: '2020' },
     ]) {
       expect(searchUrl.diff(before, { ...before, ...change }).history).toBe(

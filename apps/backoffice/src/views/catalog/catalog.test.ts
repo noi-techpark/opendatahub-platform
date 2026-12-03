@@ -305,8 +305,8 @@ describe('the dataset page', () => {
   it('shows the plain format label of a distribution, without version or entity', async () => {
     const { wrapper } = await open('/catalog/datasets/parking-stations')
     const section = wrapper.find('#distributions')
-    expect(section.text()).toContain('Open Data Hub timeseries')
-    expect(section.text()).not.toContain('Open Data Hub timeseries ·')
+    expect(section.text()).toContain('Time series')
+    expect(section.text()).not.toContain('Time series ·')
   })
 })
 

@@ -31,6 +31,15 @@ describe('the discovery router', () => {
     expect(route.query.view).toBe('python')
   })
 
+  it('has the request step of a distribution and of a dataset, each in its own view', async () => {
+    const distribution = await resolve('/distributions/a.b/request')
+    expect(distribution.params.id).toBe('a.b')
+    expect(distribution.matched[0]?.path).toBe('/distributions/:id/request')
+    const dataset = await resolve('/datasets/parking-stations/request')
+    expect(dataset.params.id).toBe('parking-stations')
+    expect(dataset.matched[0]?.path).toBe('/datasets/:id/request')
+  })
+
   it('has the sign-up address of pages outside the apps', async () => {
     expect((await resolve('/register')).matched[0]?.path).toBe('/register')
   })

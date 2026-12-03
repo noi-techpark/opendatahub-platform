@@ -62,7 +62,7 @@ test.describe('the distributions tab', () => {
     await expect(page).toHaveURL(/q=museums/)
     await expect(rowOf(page, 'museums.pois')).toBeVisible()
     await expect(cards).not.toHaveCount(all)
-    await pick(page.getByLabel('Standard'), { label: 'Open Data Hub content' })
+    await pick(page.getByLabel('Standard'), { label: 'Content' })
     await pick(page.getByLabel('Nature'), { label: 'Static' })
     await expect(page).toHaveURL(/standard=opendatahub-content/)
     await page.reload()

@@ -65,7 +65,7 @@ const dataset = {
   natures: [],
   licenses: [],
   owners: [],
-  closed: false,
+  access: 'open',
   distributions: [],
   dataServices: [service],
 }
@@ -207,7 +207,7 @@ test.describe('the API & download tab', () => {
     )
   })
 
-  test('asks for a token for closed records and links to the request', async ({
+  test('asks for a token for closed records and leads to the request step', async ({
     page,
   }) => {
     await page.goto('/distributions/sample.closed/get-data')
@@ -219,7 +219,7 @@ test.describe('the API & download tab', () => {
     await expect(notice).toContainText('Municipality of Merano restricts')
     await expect(
       notice.getByRole('link', { name: 'Request access' }),
-    ).toHaveAttribute('href', 'mailto:ask@example.test')
+    ).toHaveAttribute('href', '/distributions/sample.closed/request')
     await expect(
       notice.getByRole('link', { name: 'Create a token' }),
     ).toBeVisible()

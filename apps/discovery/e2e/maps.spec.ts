@@ -119,7 +119,7 @@ test.describe('details without an answer are left out', () => {
 })
 
 test.describe('the map of a dataset', () => {
-  test('lists the distributions with geometry, all on, and draws them', async ({
+  test('lists only the distributions with geometry, all on, and draws them', async ({
     page,
   }) => {
     const first = tileRequests(page, 'parking-stations.')
@@ -129,7 +129,7 @@ test.describe('the map of a dataset', () => {
       .getByRole('link', { name: 'Map' })
       .click()
     await expect(page).toHaveURL(/\/datasets\/parking-stations\/map$/)
-    const rail = page.getByRole('group', { name: 'Distributions on the map' })
+    const rail = page.getByRole('group', { name: 'Layers' })
     await expect(rail.getByRole('checkbox')).toHaveCount(drawn)
     for (const box of await rail.getByRole('checkbox').all()) {
       await expect(box).toBeChecked()
@@ -137,11 +137,12 @@ test.describe('the map of a dataset', () => {
     await expect(
       rail.getByRole('checkbox', { name: /timeseries/ }),
     ).toHaveCount(0)
+    // A distribution with no places to draw is not on this tab, not even listed.
     await expect(
-      rail.getByText(
+      page.getByText(
         'Parking stations by the Municipality of Bolzano, timeseries',
       ),
-    ).toBeVisible()
+    ).toHaveCount(0)
     await expect(
       page.getByRole('region', {
         name: 'Map of the distributions of this dataset',
@@ -154,7 +155,7 @@ test.describe('the map of a dataset', () => {
     page,
   }) => {
     await page.goto(`${parking}/map`)
-    const rail = page.getByRole('group', { name: 'Distributions on the map' })
+    const rail = page.getByRole('group', { name: 'Layers' })
     await expect(rail.getByRole('checkbox')).toHaveCount(drawn)
     await rail.locator('label', { hasText: 'Parking facilities' }).click()
     await expect(
@@ -172,6 +173,31 @@ test.describe('the map of a dataset', () => {
     await expect(
       rail.getByRole('checkbox', { name: /Parking facilities/ }),
     ).toBeChecked()
+  })
+
+  test('has show all and hide all above the list, a rail as tall as the map and no key over the map', async ({
+    page,
+  }) => {
+    await page.goto(`${parking}/map`)
+    const rail = page.getByRole('group', { name: 'Layers' })
+    await expect(rail.getByRole('checkbox')).toHaveCount(drawn)
+    const all = await rail
+      .getByRole('button', { name: 'Show all' })
+      .boundingBox()
+    const first = await rail.getByRole('checkbox').first().boundingBox()
+    expect(all!.y).toBeLessThan(first!.y)
+    const map = page.getByRole('region', {
+      name: 'Map of the distributions of this dataset',
+    })
+    const railBox = await rail.boundingBox()
+    const mapBox = await map.boundingBox()
+    expect(Math.abs(railBox!.height - mapBox!.height)).toBeLessThan(4)
+    // Ten layers are more than eight, so the rail has its filter, which narrows the list only.
+    const filter = rail.getByRole('searchbox', { name: 'Filter layers' })
+    await filter.fill('Parking facilities')
+    await expect(rail.getByRole('checkbox')).toHaveCount(1)
+    await filter.fill('')
+    await expect(rail.getByRole('checkbox')).toHaveCount(drawn)
   })
 
   test('requests the tiles of the distributions that are on, from the catalog origin', async ({
@@ -258,9 +284,7 @@ test.describe('the map of a dataset in German', () => {
 
   test('shows its texts in the language of the browser', async ({ page }) => {
     await page.goto(`${parking}/map`)
-    await expect(
-      page.getByRole('group', { name: 'Distributionen auf der Karte' }),
-    ).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Ebenen' })).toBeVisible()
     await expect(
       page.getByRole('region', {
         name: 'Karte der Distributionen dieses Datensatzes',
@@ -299,9 +323,7 @@ test.describe('the map of a distribution', () => {
     await expect(
       page.getByRole('region', { name: 'Map of this distribution' }),
     ).toBeVisible()
-    await expect(
-      page.getByRole('group', { name: 'Distributions on the map' }),
-    ).toHaveCount(0)
+    await expect(page.getByRole('group', { name: 'Layers' })).toHaveCount(0)
     await tiles
   })
 
@@ -329,7 +351,7 @@ test.describe('the schema tab', () => {
     page,
   }) => {
     await page.goto(schema)
-    await expect(page.getByText(/Based on [\d,]+ records\./)).toBeVisible()
+    await expect(page.getByText(/\d+ fields · \d+ with data/)).toBeVisible()
     await expect(page.getByText('Fields with * are wildcard keys')).toHaveCount(
       0,
     )
@@ -375,7 +397,37 @@ test.describe('the schema tab', () => {
       name: 'About the field notation',
     })
     await expect(popover).toBeVisible()
-    await page.getByLabel('Search fields').focus()
+    await page.getByLabel('Find a field').focus()
     await expect(popover).toHaveCount(0)
+  })
+})
+
+test.describe('the map of a dataset on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  test('shows the map first and keeps the layers in a bottom sheet', async ({
+    page,
+  }) => {
+    await page.goto(`${parking}/map`)
+    const map = page.getByRole('region', {
+      name: 'Map of the distributions of this dataset',
+    })
+    await expect(map).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Layers' })).toHaveCount(0)
+    await expect(page.getByText(`${drawn} of ${drawn} layers on`)).toBeVisible()
+    await page.getByRole('button', { name: 'Layers' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Layers' })
+    await expect(sheet.getByRole('checkbox')).toHaveCount(drawn)
+    await sheet.getByRole('button', { name: 'Hide all' }).click()
+    await expect(page.getByText('Turn on a distribution')).toBeAttached()
+    await sheet.getByRole('button', { name: 'Done' }).click()
+    await expect(sheet).toBeHidden()
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(false)
   })
 })

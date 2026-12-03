@@ -78,9 +78,7 @@ test.describe('accessibility of the public catalog', () => {
 
   test('the maps of a dataset and of a distribution', async ({ page }) => {
     await page.goto('/datasets/parking-stations/map')
-    await expect(
-      page.getByRole('group', { name: 'Distributions on the map' }),
-    ).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Layers' })).toBeVisible()
     await expect(
       page.getByRole('region', {
         name: 'Map of the distributions of this dataset',
@@ -99,9 +97,17 @@ test.describe('accessibility of the public catalog', () => {
     await page.setViewportSize({ width: 375, height: 800 })
     await page.goto('/datasets/parking-stations/map')
     await expect(
-      page.getByRole('group', { name: 'Distributions on the map' }),
+      page.getByRole('region', {
+        name: 'Map of the distributions of this dataset',
+      }),
     ).toBeVisible()
     await scan(page, 'dataset-map-narrow')
+    await page.getByRole('button', { name: 'Layers' }).click()
+    await expect(
+      page.getByRole('dialog').getByRole('group', { name: 'Layers' }),
+    ).toBeVisible()
+    await scan(page, 'dataset-map-layers-sheet')
+    await page.keyboard.press('Escape')
     await page.goto('/distributions/bike-sharing.merano')
     await expect(
       page.getByRole('heading', { name: 'Geographic coverage' }),

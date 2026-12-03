@@ -12,6 +12,7 @@ export const facetKeys = [
   'nature',
   'lifecycle',
   'license',
+  'access',
 ] as const
 
 export type FacetKey = (typeof facetKeys)[number]
@@ -19,8 +20,6 @@ export type FacetKey = (typeof facetKeys)[number]
 export interface SearchState {
   q: string
   facets: Record<FacetKey, string[]>
-  /** `false` is open data only, `true` includes datasets with a closed provider. */
-  closed?: boolean
   geospatial?: boolean
   /** ISO 8601 dates of the time coverage, as precise as the link gave them (`2020`, `2020-03`, `2020-03-15`); empty is open. */
   from: string
@@ -94,7 +93,9 @@ export function toRequest(state: SearchState, lang: Language): SearchRequest {
     request.lifecycle = state.facets.lifecycle as SearchRequest['lifecycle']
   }
   if (state.facets.license.length) request.license = state.facets.license
-  if (state.closed !== undefined) request.closed = state.closed
+  if (state.facets.access.length) {
+    request.access = state.facets.access as SearchRequest['access']
+  }
   if (state.geospatial !== undefined) request.geospatial = state.geospatial
   const temporal = temporalInterval(state.from, state.to)
   if (temporal) request.temporal = temporal
@@ -118,7 +119,6 @@ export function activeFilterCount(state: SearchState) {
   )
   return (
     facets +
-    (state.closed === undefined ? 0 : 1) +
     (state.geospatial === undefined ? 0 : 1) +
     (state.from || state.to ? 1 : 0) +
     (state.shape ? 1 : 0) +
@@ -135,6 +135,7 @@ export function emptySearch(): SearchState {
       nature: [],
       lifecycle: [],
       license: [],
+      access: [],
     },
     from: '',
     to: '',

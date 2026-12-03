@@ -111,7 +111,7 @@ describe('flows list', () => {
     expect(content.text()).toContain('Crawl a content API endpoint')
     expect(content.text()).toContain('Per distribution')
     expect(content.text()).toContain(
-      'Every day, for every distribution (Open Data Hub content',
+      'Every day, for every distribution (Content',
     )
     expect(content.text()).toContain('r8 stored, not active')
     expect(content.text()).toMatch(/Failed|Succeeded|Running/)
@@ -287,7 +287,7 @@ describe('flows list', () => {
       'pipeline-operator',
     ])
     expect(wrapper.text()).toContain(
-      'content · Every distribution (Open Data Hub content, Static) is paused',
+      'content · Every distribution (Content, Static) is paused',
     )
     await wrapper
       .find('button[aria-label="Resume the paused binding of content"]')
@@ -369,7 +369,7 @@ describe('run a flow from the list', () => {
     await submit(dialog)
     await settle(8)
     expect(dialog.text()).toContain(
-      'Held by the pause on Every distribution (Open Data Hub content, Static)',
+      'Held by the pause on Every distribution (Content, Static)',
     )
     expect(
       dialog

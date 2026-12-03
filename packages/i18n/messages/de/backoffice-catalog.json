@@ -8,8 +8,8 @@
     "timeseries": "Zeitreihenindex"
   },
   "standards": {
-    "opendatahub-content": "Open Data Hub content",
-    "opendatahub-timeseries": "Open Data Hub timeseries",
+    "opendatahub-content": "Inhalte",
+    "opendatahub-timeseries": "Zeitreihen",
     "gtfs": "GTFS",
     "gtfs-rt": "GTFS-RT",
     "siri": "SIRI",

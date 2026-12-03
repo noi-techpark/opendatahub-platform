@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ArrowDown, Key, Navigation } from '@lucide/vue'
+import { ArrowDown, Key, Lock, Navigation } from '@lucide/vue'
 import {
-  Banner,
   Breadcrumb,
   Button,
   DatasetHeader,
@@ -18,8 +17,9 @@ import {
   type TabNavItem,
 } from 'opendatahub-vue-design'
 import {
-  accessOf,
-  accessRequestFor,
+  accessPlanOf,
+  accessRequestPath,
+  closedDistributions,
   httpUrl,
   humanize,
   isNotFound,
@@ -63,25 +63,17 @@ const text = computed(() =>
 )
 usePageTitle(() => text.value?.title)
 
-const access = computed(() => accessOf(item.value?.distributions ?? []))
-const accessText = computed(() => {
-  if (access.value === 'open') return t('discovery.access.open')
-  if (access.value === 'closed') return t('discovery.access.closed')
-  return t('discovery.access.partly')
-})
-const accessRequest = computed(() => {
-  const closed = item.value?.distributions.find(
-    (distribution) =>
-      distribution.closed &&
-      accessRequestFor({
-        closed: true,
-        accessRequest: distribution.accessRequest,
-      }),
-  )
-  return closed
-    ? accessRequestFor({ closed: true, accessRequest: closed.accessRequest })
-    : undefined
-})
+const access = computed(() => item.value?.access)
+const accessText = computed(() =>
+  access.value ? labels.access(access.value) : '',
+)
+// A request is made for the dataset only when every distribution asks for one; for a part, per distribution.
+const accessRequest = computed(() =>
+  access.value === 'closed'
+    ? accessPlanOf(closedDistributions(item.value?.distributions ?? [])).targets
+        .length > 0
+    : false,
+)
 
 const distributions = computed(() =>
   sortDistributions(item.value?.distributions ?? [], lang.value),
@@ -98,6 +90,11 @@ const bbox = computed(() =>
   validBbox(item.value?.bbox) ? item.value?.bbox : undefined,
 )
 
+// The supported lifecycle is the ordinary state and is never shown as a tag.
+const hasLifecycleTag = computed(
+  () =>
+    item.value?.lifecycle === 'beta' || item.value?.lifecycle === 'deprecated',
+)
 const lifecycleLabel = computed(() => t('discovery.dataset.facts.lifecycle'))
 
 const facts = computed<FactItem[]>(() => {
@@ -107,14 +104,18 @@ const facts = computed<FactItem[]>(() => {
     ...(timeCoverage
       ? [{ label: t('discovery.dataset.facts.coverage'), value: timeCoverage }]
       : []),
-    ...(item.value.lifecycle
+    ...(hasLifecycleTag.value
       ? [{ label: lifecycleLabel.value, value: '' }]
       : []),
-    {
-      label: t('discovery.dataset.facts.availability'),
-      value: accessText.value,
-      strong: true,
-    },
+    ...(access.value
+      ? [
+          {
+            label: t('discovery.dataset.facts.availability'),
+            value: accessText.value,
+            strong: true,
+          },
+        ]
+      : []),
     {
       label: t('discovery.dataset.facts.licenses'),
       value:
@@ -233,10 +234,6 @@ function scrollToTable() {
       @retry="dataset.refetch()"
     />
     <template v-else-if="text">
-      <Banner v-if="accessRequest" class="mb-6">
-        {{ t('discovery.dataset.banner', { target: accessRequest.target }) }}
-      </Banner>
-
       <DatasetHeader
         :title="text.title"
         :description="text.description"
@@ -254,10 +251,13 @@ function scrollToTable() {
           />
         </template>
         <template #badges>
-          <Tag v-if="access" :tone="access === 'open' ? 'success' : 'warning'">
-            {{ accessText }}
+          <Tag v-if="access === 'closed'" tone="warning" class="gap-1">
+            <Lock class="size-3 shrink-0" aria-hidden="true" />{{ accessText }}
           </Tag>
-          <Tag v-if="item.lifecycle" :tone="lifecycleTones[item.lifecycle]">
+          <Tag
+            v-if="item.lifecycle && hasLifecycleTag"
+            :tone="lifecycleTones[item.lifecycle]"
+          >
             {{ labels.lifecycle(item.lifecycle) }}
           </Tag>
           <span
@@ -299,11 +299,14 @@ function scrollToTable() {
           </button>
         </p>
         <template v-if="accessRequest" #actions>
-          <Button variant="primary" :href="accessRequest.href">
+          <Button
+            variant="primary"
+            :href="accessRequestPath('dataset', item.id)"
+          >
             <template #leading
               ><Key class="size-4" aria-hidden="true"
             /></template>
-            {{ t('discovery.dataset.requestAccess') }}
+            {{ t('discovery.access.request') }}
           </Button>
         </template>
       </DatasetHeader>
@@ -327,13 +330,6 @@ function scrollToTable() {
                   {{ item.distributions.length }}
                 </span>
               </h2>
-              <a
-                v-if="accessRequest && access === 'closed'"
-                :href="accessRequest.href"
-                :class="['text-body underline', focusRing]"
-              >
-                {{ t('discovery.dataset.requestAccess') }}
-              </a>
             </div>
             <p
               v-if="!item.distributions.length"
@@ -341,7 +337,11 @@ function scrollToTable() {
             >
               {{ t('discovery.dataset.noDistributions') }}
             </p>
-            <DistributionExplorer v-else :distributions="item.distributions" />
+            <DistributionExplorer
+              v-else
+              :distributions="item.distributions"
+              :access="access"
+            />
           </section>
 
           <div class="mt-8">
@@ -412,7 +412,8 @@ function scrollToTable() {
                 <Tag
                   v-if="
                     fact.label === t('discovery.dataset.facts.lifecycle') &&
-                    item.lifecycle
+                    item.lifecycle &&
+                    hasLifecycleTag
                   "
                   :tone="lifecycleTones[item.lifecycle]"
                 >

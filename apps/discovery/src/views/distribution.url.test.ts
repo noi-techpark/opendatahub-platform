@@ -18,11 +18,45 @@ describe('the URL of a distribution', () => {
       '',
     )
     expect(
-      distributionUrl.diff(distributionUrl.defaults(), { q: 'a' }).history,
+      distributionUrl.diff(distributionUrl.defaults(), {
+        ...distributionUrl.defaults(),
+        q: 'a',
+      }).history,
     ).toBe('replace')
   })
 
   it('drops a text over its length', () => {
     expect(distributionUrl.read(`?q=${'a'.repeat(501)}`).q).toBe('')
+  })
+
+  it('carries the open field and the two filters of the schema tab, pushing an entry for each', () => {
+    const state = distributionUrl.read(
+      '?q=x&field=a.b[]&empty=hide&deprecated=hide',
+    )
+    expect(state).toMatchObject({
+      q: 'x',
+      field: 'a.b[]',
+      empty: 'hide',
+      deprecated: 'hide',
+    })
+    expect(serialize(distributionUrl.write(state))).toBe(
+      'q=x&field=a.b%5B%5D&empty=hide&deprecated=hide',
+    )
+    const base = distributionUrl.defaults()
+    for (const change of [
+      { field: 'a' },
+      { empty: 'hide' as const },
+      { deprecated: 'hide' as const },
+    ]) {
+      expect(distributionUrl.diff(base, { ...base, ...change }).history).toBe(
+        'push',
+      )
+    }
+  })
+
+  it('drops a filter value it does not know', () => {
+    const state = distributionUrl.read('?empty=show&deprecated=1')
+    expect(state.empty).toBeUndefined()
+    expect(state.deprecated).toBeUndefined()
   })
 })

@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { Lock } from '@lucide/vue'
 import { DatasetCard, type DatasetTag } from 'opendatahub-vue-design'
 import {
   coverageYears,
   localized,
+  type DatasetAccess,
   type DatasetSummary,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -22,28 +24,35 @@ const specialNatures = ['realtime', 'archive'] as const
 
 const text = computed(() => localized(props.dataset.detail, lang.value))
 
-const tags = computed<DatasetTag[]>(() => [
-  {
-    label: props.dataset.closed
-      ? t('discovery.access.closed')
-      : t('discovery.access.open'),
-    tone: props.dataset.closed ? 'warning' : 'success',
-  },
-  ...(props.dataset.lifecycle && props.dataset.lifecycle !== 'supported'
-    ? [
-        {
-          label: labels.lifecycle(props.dataset.lifecycle),
-          tone: lifecycleTones[props.dataset.lifecycle],
-        },
-      ]
-    : []),
-  ...specialNatures
-    .filter((nature) => props.dataset.natures.includes(nature))
-    .map((nature) => ({
-      label: labels.nature(nature),
-      tone: 'outline' as const,
-    })),
-])
+// Open data says nothing: a tag appears only where a person has to act or take care.
+const accessLooks: Partial<
+  Record<DatasetAccess, Pick<DatasetTag, 'tone' | 'icon'>>
+> = {
+  partly: { tone: 'outline', icon: Lock },
+  closed: { tone: 'warning', icon: Lock },
+}
+
+const tags = computed<DatasetTag[]>(() => {
+  const { access, lifecycle, natures } = props.dataset
+  const look = access && accessLooks[access]
+  return [
+    ...(access && look ? [{ ...look, label: labels.access(access) }] : []),
+    ...(lifecycle === 'beta' || lifecycle === 'deprecated'
+      ? [
+          {
+            label: labels.lifecycle(lifecycle),
+            tone: lifecycleTones[lifecycle],
+          },
+        ]
+      : []),
+    ...specialNatures
+      .filter((nature) => natures.includes(nature))
+      .map((nature) => ({
+        label: labels.nature(nature),
+        tone: 'outline' as const,
+      })),
+  ]
+})
 
 const meta = computed(() => {
   const updated = date(props.dataset.modified)
@@ -73,6 +82,7 @@ const distributions = (count: number) =>
     :tags="tags"
     :distribution-count="dataset.distributionCount"
     :distribution-types="dataset.standards.map(labels.standard)"
+    type-chips
     :distributions-label="distributions"
     :meta="meta"
     :previewable="false"

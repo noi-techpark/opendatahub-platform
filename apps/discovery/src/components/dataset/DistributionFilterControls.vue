@@ -14,8 +14,7 @@ import type { useDistributionTable } from '../../composables/use-distribution-ta
 
 const props = defineProps<{ table: ReturnType<typeof useDistributionTable> }>()
 
-type Facet =
-  'standard' | 'nature' | 'lifecycle' | 'health' | 'provider' | 'license'
+type Facet = 'standard' | 'nature' | 'lifecycle' | 'provider' | 'license'
 
 const { t } = useMessages()
 const labels = useLabels()
@@ -97,49 +96,20 @@ const mediaOptions = computed(() => [
         </div>
       </FilterGroup>
 
-      <FilterGroup :title="t('discovery.dataset.table.groups.status')">
-        <template #aside>{{
-          t('discovery.dataset.table.groups.statusHint')
-        }}</template>
-        <div class="flex flex-col gap-3">
-          <div>
-            <p class="text-caption text-ink-muted mb-1.5">
-              {{ t('discovery.dataset.table.groups.lifecycle') }}
-            </p>
-            <div class="flex flex-wrap gap-1.5">
-              <ChoiceChip
-                v-for="value in table.available.value.lifecycle"
-                :key="value"
-                :selected="selected('lifecycle', value)"
-                :disabled="unavailable('lifecycle', value)"
-                @update:selected="table.toggle('lifecycle', value, $event)"
-              >
-                {{ labels.lifecycle(value) }}
-                <span class="ml-1.5 opacity-70">{{
-                  count('lifecycle', value)
-                }}</span>
-              </ChoiceChip>
-            </div>
-          </div>
-          <div>
-            <p class="text-caption text-ink-muted mb-1.5">
-              {{ t('discovery.dataset.table.groups.health') }}
-            </p>
-            <div class="flex flex-wrap gap-1.5">
-              <ChoiceChip
-                v-for="value in table.available.value.health"
-                :key="value"
-                :selected="selected('health', value)"
-                :disabled="unavailable('health', value)"
-                @update:selected="table.toggle('health', value, $event)"
-              >
-                {{ labels.health(value) }}
-                <span class="ml-1.5 opacity-70">{{
-                  count('health', value)
-                }}</span>
-              </ChoiceChip>
-            </div>
-          </div>
+      <FilterGroup :title="t('discovery.dataset.table.groups.lifecycle')">
+        <div class="flex flex-wrap gap-1.5">
+          <ChoiceChip
+            v-for="value in table.available.value.lifecycle"
+            :key="value"
+            :selected="selected('lifecycle', value)"
+            :disabled="unavailable('lifecycle', value)"
+            @update:selected="table.toggle('lifecycle', value, $event)"
+          >
+            {{ labels.lifecycle(value) }}
+            <span class="ml-1.5 opacity-70">{{
+              count('lifecycle', value)
+            }}</span>
+          </ChoiceChip>
         </div>
       </FilterGroup>
     </div>

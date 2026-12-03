@@ -6,8 +6,8 @@ source repository, record the commit below and regenerate.
 
 | File                        | Source repository     | Path in the source                    | Commit                                     |
 | --------------------------- | --------------------- | ------------------------------------- | ------------------------------------------ |
-| `catalog.openapi.yaml`      | `opendatahub-catalog` | `contracts/catalog.openapi.yaml`      | `075420aa0388cc2bb244545e2987b4a306ee3b69` |
-| `orchestrator.openapi.yaml` | `opendatahub-catalog` | `contracts/orchestrator.openapi.yaml` | `3ba4703c0cd4387295e2f06eeb3dd4c5a2e88550` |
+| `catalog.openapi.yaml`      | `opendatahub-catalog` | `contracts/catalog.openapi.yaml`      | `f7849d4dad77c3292e78d5b56ce5f77f8fbf257b` |
+| `orchestrator.openapi.yaml` | `opendatahub-catalog` | `contracts/orchestrator.openapi.yaml` | `f7849d4dad77c3292e78d5b56ce5f77f8fbf257b` |
 
 IAM has no OpenAPI document yet. `src/iam/` is a hand-written stopgap for its self-service
 endpoints (`/v1/me`, `/v1/me/apps`, `/v1/me/access`, `/v1/apis`, `/v1/me/tokens`,

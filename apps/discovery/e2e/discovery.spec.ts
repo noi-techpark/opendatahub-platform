@@ -33,6 +33,49 @@ test.describe('discovery on the local ecosystem', () => {
     ).toBeVisible()
   })
 
+  test('the search box has a clear button: it empties the box, drops q from the address and keeps the focus', async ({
+    page,
+  }) => {
+    await page.goto('/?q=parking')
+    const box = page.getByPlaceholder('Search datasets')
+    await expect(box).toHaveValue('parking')
+    await page.getByRole('button', { name: 'Clear the search' }).click()
+    await expect(box).toHaveValue('')
+    await expect(box).toBeFocused()
+    await expect(page).not.toHaveURL(/q=/)
+    await expect(
+      page.getByRole('button', { name: 'Clear the search' }),
+    ).toHaveCount(0)
+
+    await box.fill('bike')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/q=bike/)
+    await page.keyboard.press('Escape')
+    await expect(box).toHaveValue('')
+    await expect(page).not.toHaveURL(/q=/)
+  })
+
+  test('a card tags access only where it needs care, and the types are short chips', async ({
+    page,
+  }) => {
+    await page.goto('/?q=parking')
+    const card = page.locator('article', {
+      has: page.getByRole('link', { name: 'Parking stations', exact: true }),
+    })
+    await expect(card).toContainText('Partly on request')
+    await expect(
+      card.locator('ul li').filter({ hasText: 'Time series' }),
+    ).toBeVisible()
+    await expect(card).not.toContainText(
+      /Core|Production|Open Data Hub time series/,
+    )
+    const open = page
+      .locator('article')
+      .filter({ hasNotText: 'request' })
+      .first()
+    await expect(open).not.toContainText(/\bOpen\b/)
+  })
+
   test('has no search page of its own at /datasets', async ({ page }) => {
     await page.goto('/datasets')
     await expect(
@@ -65,7 +108,7 @@ test.describe('discovery on the local ecosystem', () => {
     await pick(page.getByLabel('Sort by'), 'modified')
     await expect(page).toHaveURL(/sort=modified/)
 
-    await tick(page, 'Open Data Hub time series')
+    await tick(page, 'Time series')
     await expect(page).toHaveURL(/standard=opendatahub-timeseries/)
     await expect(page.getByRole('link', { name: 'Air quality' })).toHaveCount(0)
 
@@ -95,7 +138,7 @@ test.describe('discovery on the local ecosystem', () => {
       (r) =>
         r.url().includes('/v1/datasets') && r.url().includes('lifecycle=beta'),
     )
-    await tick(page, 'R&D')
+    await tick(page, 'Beta')
     await request
     await expect(page.getByText('No dataset matches')).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()
@@ -299,9 +342,9 @@ test.describe('discovery on the local ecosystem', () => {
       .click()
     await expect(page).toHaveURL(new RegExp(`${dottedId}/schema$`))
     await expect(page.getByRole('heading', { name: 'Schema' })).toBeVisible()
-    await page.getByLabel('Search fields').fill('code')
+    await page.getByLabel('Find a field').fill('code')
     await expect(page.getByRole('cell', { name: /code/ }).first()).toBeVisible()
-    await page.getByLabel('Search fields').fill('zzzz-no-field')
+    await page.getByLabel('Find a field').fill('zzzz-no-field')
     await expect(page.getByText(/No field matches/)).toBeVisible()
   })
 

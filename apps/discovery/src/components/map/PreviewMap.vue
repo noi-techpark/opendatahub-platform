@@ -15,17 +15,22 @@ import FeatureDetail from './FeatureDetail.vue'
 import { MapView } from './map-view.ts'
 import { tileZooms, type PreviewLayerMeta } from './preview-layers.ts'
 
-const props = defineProps<{
-  layers: MapLayerSpec[]
-  bbox: BBox | undefined
-  label: string
-  /** Names the distribution of a record in its details; off when the map has only one. */
-  showSource?: boolean
-  /** The view the URL gave, which the map starts at instead of fitting the extent. */
-  initial?: { center?: Position; zoom?: number }
-  /** What a live marker shows: its label, its bearing, whether it is stale. */
-  featureStyle?: (feature: MapLayerFeature) => MapFeatureStyle | undefined
-}>()
+const props = withDefaults(
+  defineProps<{
+    layers: MapLayerSpec[]
+    bbox: BBox | undefined
+    label: string
+    /** Names the distribution of a record in its details; off when the map has only one. */
+    showSource?: boolean
+    /** The view the URL gave, which the map starts at instead of fitting the extent. */
+    initial?: { center?: Position; zoom?: number }
+    /** The key to the pins over the map; off where a list of the layers beside it is the key. */
+    showLegend?: boolean
+    /** What a live marker shows: its label, its bearing, whether it is stale. */
+    featureStyle?: (feature: MapLayerFeature) => MapFeatureStyle | undefined
+  }>(),
+  { showLegend: true, initial: undefined, featureStyle: undefined },
+)
 
 const emit = defineEmits<{
   state: [event: MapStateEvent]
@@ -134,6 +139,7 @@ defineExpose({
       v-model:visible="visible"
       v-model:selected="selected"
       :layers="layers"
+      :show-legend="showLegend"
       :center="initial?.center"
       :zoom="initial?.zoom"
       :feature-style="featureStyle"

@@ -132,7 +132,7 @@ describe('the token notice', () => {
     expect(notice.text()).not.toContain('Request access')
   })
 
-  it('names the closed providers and links to the request of each', async () => {
+  it('names the closed providers and leads to the request step of the distribution', async () => {
     const { wrapper } = await open({
       distribution: { providers: closedProviders },
     })
@@ -147,9 +147,8 @@ describe('the token notice', () => {
       .findAll('a')
       .map((a) => [a.text(), a.attributes('href')])
     expect(links).toEqual([
+      ['Request access', '/distributions/museums.pois/request'],
       ['Create a token', 'https://console.example/credentials/new'],
-      ['Request access: Municipality A', 'mailto:ask@example.test'],
-      ['Request access: Municipality B', 'https://ask.example.test/b'],
     ])
   })
 
@@ -170,7 +169,7 @@ describe('the token notice', () => {
     expect(none.wrapper.text()).not.toContain('Request access')
   })
 
-  it('refuses an access request that is not a web or mail address', async () => {
+  it('offers no request step for an address that is not a web or mail address', async () => {
     const { wrapper } = await open({
       distribution: {
         providers: [
@@ -183,6 +182,7 @@ describe('the token notice', () => {
       },
     })
     expect(wrapper.html()).not.toContain('javascript:')
+    expect(wrapper.text()).not.toContain('Request access')
   })
 })
 

@@ -223,7 +223,9 @@ describe('DistributionView redirect', () => {
       '/distributions/parking.inventory/schema',
     )
     expect(wrapper.text()).toContain('scode')
-    expect(wrapper.text()).toContain('Based on 12 records.')
+    expect(wrapper.text()).toContain(
+      '1 fields · 1 with data · analysed over 12 records',
+    )
     expect(wrapper.text()).not.toContain('wildcard keys')
   })
 
@@ -237,11 +239,13 @@ describe('DistributionView redirect', () => {
     })
     expect(wrapper.text()).not.toContain('wildcard key')
     const help = wrapper.get('button[aria-label="About the field notation"]')
-    expect(help.element.closest('th')?.textContent).toContain('Field')
+    expect(
+      help.element.closest('[role="columnheader"]')?.textContent,
+    ).toContain('Field')
     await help.trigger('click')
     await flushPromises()
     expect(document.body.textContent).toContain(
-      'A field with * is a wildcard key.',
+      'A field with * is a wildcard key. [] marks the elements of a list.',
     )
 
     const plain = await open('/distributions/parking.inventory/schema')
@@ -263,7 +267,9 @@ describe('DistributionView schema filter in the URL', () => {
   }
   const path = '/distributions/parking.inventory/schema'
   const rowsOf = (wrapper: ReturnType<typeof mount>) =>
-    wrapper.findAll('tbody th, tbody td').map((cell) => cell.text())
+    wrapper
+      .findAll('[role="rowgroup"] [role="cell"]')
+      .map((cell) => cell.text())
 
   it('opens the filter of the link', async () => {
     const { wrapper } = await open(`${path}?q=sname`, {
@@ -287,6 +293,133 @@ describe('DistributionView schema filter in the URL', () => {
     )
     expect(window.history.length).toBe(length)
     expect(rowsOf(wrapper).length).toBeGreaterThan(0)
+  })
+})
+
+describe('DistributionView schema tab', () => {
+  const path = '/distributions/parking.inventory/schema'
+  const field = (p: string, over: object = {}) => ({
+    ...schema.fields[0],
+    path: p,
+    ...over,
+  })
+  const tree = {
+    ...schema,
+    recordCount: 1200,
+    fields: [
+      field('scode', {
+        topValues: [{ value: 'Bolzano', count: 5 }],
+        description: 'Station code',
+      }),
+      field('blank', { fillPercentage: 0 }),
+      field('old', { deprecated: true }),
+      field('address', {
+        type: 'object',
+        children: [
+          field('address.city'),
+          field('address.zip', { fillPercentage: 0 }),
+        ],
+      }),
+    ],
+  }
+  const open_ = (suffix = '') =>
+    open(`${path}${suffix}`, { schema: () => ok(tree) })
+  const names = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('[role="row"]').map((row) => row.text())
+
+  it('says how many fields there are, with data and deprecated, over how many records', async () => {
+    const { wrapper } = await open_()
+    expect(wrapper.text()).toContain(
+      '6 fields · 4 with data · 1 deprecated · analysed over 1,200 records',
+    )
+  })
+
+  it('hides the fields without data and the deprecated ones from the filters, which the URL holds', async () => {
+    const { wrapper, router } = await open_()
+    const box = (label: RegExp) =>
+      wrapper
+        .findAll('label')
+        .find((l) => label.test(l.text()))!
+        .get('input')
+    expect(names(wrapper).join(' ')).toContain('blank')
+    await box(/Hide 2 fields without data/).setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query.empty).toBe('hide')
+    expect(wrapper.text()).not.toContain('blank')
+    expect(wrapper.text()).not.toContain('address.zip')
+    await box(/Hide 1 deprecated field/).setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query.deprecated).toBe('hide')
+    expect(wrapper.text()).not.toContain('old')
+    expect(wrapper.text()).toContain('scode')
+  })
+
+  it('opens the filters of a link, and says when a filter keeps a match out of view', async () => {
+    const { wrapper, router } = await open_('?empty=hide&q=zip')
+    expect(wrapper.text()).toContain(
+      '1 more field matches but is hidden by a filter.',
+    )
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Show them')!
+      .trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.empty).toBeUndefined()
+    expect(wrapper.text()).toContain('zip')
+  })
+
+  it('marks what the text finds, in names, descriptions and values', async () => {
+    const { wrapper } = await open_('?q=bolz')
+    expect(wrapper.findAll('mark').map((m) => m.text())).toEqual([])
+    expect(wrapper.text()).toContain('1 matching fields')
+    const byDescription = await open_('?q=station')
+    expect(byDescription.wrapper.findAll('mark').map((m) => m.text())).toEqual([
+      'Station',
+    ])
+  })
+
+  it('opens the field of a link, shows it whatever the filters hide, and writes the field into the URL when one is opened', async () => {
+    const { wrapper, router } = await open_('?empty=hide&field=blank')
+    expect(wrapper.text()).toContain('blank')
+    expect(wrapper.find('[id$="-details"]').exists()).toBe(true)
+    await wrapper.get('button[aria-label="Details for scode"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.field).toBe('scode')
+  })
+
+  it('copies a link that keeps the filters and names the field', async () => {
+    const writes: string[] = []
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (v: string) => void writes.push(v) },
+    })
+    const { wrapper } = await open_('?deprecated=hide&field=scode')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Copy link')!
+      .trigger('click')
+    await flushPromises()
+    expect(writes[0]).toContain('/distributions/parking.inventory/schema?')
+    expect(writes[0]).toContain('deprecated=hide')
+    expect(writes[0]).toContain('field=scode')
+  })
+
+  it('shows the labels of the table in the language of the page', async () => {
+    const { wrapper } = await open_()
+    expect(wrapper.text()).toContain('no data')
+    expect(wrapper.text()).toContain('deprecated')
+  })
+
+  it('puts one line about the data dictionary on the overview, with a link to the schema tab, and no table', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      schema: () => ok(tree),
+    })
+    const section = wrapper.get('section[aria-labelledby="dictionary"]')
+    expect(section.text()).toContain('6 fields, 4 with data.')
+    expect(section.get('a').attributes('href')).toBe(
+      '/distributions/parking.inventory/schema',
+    )
+    expect(section.find('table, [role="table"]').exists()).toBe(false)
   })
 })
 
@@ -867,7 +1000,7 @@ describe('DistributionView API & download', () => {
         .findAll('a')
         .find((a) => a.text() === 'Request access')
         ?.attributes('href'),
-    ).toBe('mailto:ask@example.org')
+    ).toBe('/distributions/parking.inventory/request')
   })
 
   it('keeps the language of the link', async () => {
@@ -989,5 +1122,145 @@ describe('DistributionView API & download', () => {
         .trigger('click')
       await vi.waitFor(() => expect(wrapper.text()).toContain('Token optional'))
     })
+  })
+})
+
+describe('DistributionView on request', () => {
+  const asking = {
+    name: 'A22',
+    closed: true,
+    accessRequest: 'https://ask.example/a22',
+  }
+  const closed = { providers: [asking] }
+  const main = (wrapper: ReturnType<typeof mount>) => wrapper.get('header')
+
+  it('has Request access as the one primary action, with the open data link demoted', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: closed,
+    })
+    const actions = main(wrapper).findAll('a')
+    const request = actions.find((a) => a.text() === 'Request access')!
+    expect(request.attributes('href')).toBe(
+      '/distributions/parking.inventory/request',
+    )
+    expect(request.classes()).toContain('bg-primary')
+    const data = actions.find((a) => a.text() === 'Open the data')!
+    expect(data.classes()).not.toContain('bg-primary')
+    expect(main(wrapper).text()).toContain('On request')
+  })
+
+  it('says in one plain sentence who decides and what the address returns without access', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: closed,
+    })
+    const notice = wrapper.get('[data-test="closed-notice"]')
+    expect(notice.text()).toBe(
+      'A22 decides who may use this data. Without access, you cannot get this data.',
+    )
+  })
+
+  it('names several closed providers and agrees the verb', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        providers: [asking, { name: 'IDM', closed: true }],
+      },
+    })
+    expect(wrapper.get('[data-test="closed-notice"]').text()).toContain(
+      'A22 and IDM decide who may use this data.',
+    )
+  })
+
+  it('leads each closed provider row to its own request when there are several', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        providers: [
+          asking,
+          {
+            name: 'IDM',
+            closed: true,
+            accessRequest: 'https://ask.example/idm',
+          },
+        ],
+      },
+    })
+    const links = wrapper
+      .findAll('a')
+      .filter(
+        (a) =>
+          a.text() === 'Request access' &&
+          a.attributes('href')!.includes('provider='),
+      )
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      '/distributions/parking.inventory/request?provider=A22',
+      '/distributions/parking.inventory/request?provider=IDM',
+    ])
+  })
+
+  it('opens the providers section at once, with its request link to the request step', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: closed,
+    })
+    const providers = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Providers'))!
+    expect(providers.attributes('aria-expanded')).toBe('true')
+    const links = wrapper
+      .findAll('a')
+      .filter((a) => a.text() === 'Request access')
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      '/distributions/parking.inventory/request',
+      '/distributions/parking.inventory/request',
+    ])
+  })
+
+  it('leaves the providers section closed for open data, which has no notice and no Open tag', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory')
+    const providers = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Providers'))!
+    expect(providers.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('[data-test="closed-notice"]').exists()).toBe(false)
+    expect(main(wrapper).text()).not.toMatch(/Open$|On request/)
+    expect(
+      main(wrapper)
+        .findAll('a')
+        .find((a) => a.text() === 'Open the data')!
+        .classes(),
+    ).toContain('bg-primary')
+  })
+
+  it('shows the access URL and the API documentation as the same kind of link', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: { accessService: 'timeseries-api' },
+      service: () =>
+        ok({
+          id: 'timeseries-api',
+          title: { en: 'Timeseries API' },
+          endpointURL: 'https://api.example/v2',
+          endpointDescription: 'https://api.example/docs',
+          authentication: 'optional',
+        }),
+      dataset: {
+        dataServices: [
+          {
+            id: 'timeseries-api',
+            title: { en: 'Timeseries API' },
+            endpointURL: 'https://api.example/v2',
+            endpointDescription: 'https://api.example/docs',
+            authentication: 'optional',
+          },
+        ],
+      },
+    })
+    const address = wrapper
+      .findAll('a[href="https://api.example/v2/parking"]')
+      .find((a) => a.classes().includes('font-mono'))!
+    const docs = wrapper
+      .findAll('a[href="https://api.example/docs"]')
+      .find((a) => a.classes().includes('font-mono'))!
+    expect(docs.classes().sort()).toEqual(address.classes().sort())
+    expect(address.classes()).toEqual(
+      expect.arrayContaining(['text-accent', 'font-mono', 'underline']),
+    )
   })
 })

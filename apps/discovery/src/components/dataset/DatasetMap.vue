@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { InlineNotice } from 'opendatahub-vue-design'
+import { SlidersHorizontal } from '@lucide/vue'
 import {
-  MapLayerRail,
+  Button,
+  Drawer,
+  InlineNotice,
+  useMediaQuery,
+} from 'opendatahub-vue-design'
+import {
+  MapLayerList,
   type MapLayerEntry,
   type MapLayerSpec,
 } from 'opendatahub-vue-design/map'
@@ -19,7 +25,7 @@ import {
 } from '@opendatahub/catalog-ui'
 import { useDistributions, useLiveLayers } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref, watchEffect } from 'vue'
+import { computed, ref } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useEntryTitles } from '../../composables/use-entry-titles.ts'
 import { useLabels } from '../../composables/use-labels.ts'
@@ -142,28 +148,6 @@ const bbox = computed(() =>
 )
 
 // The rail has no disabled state of its own: its checkboxes leave the tab order and the pointer while layers load.
-const railFrame = ref<{ $el: HTMLElement } | null>(null)
-watchEffect(() => {
-  const fieldset = railFrame.value?.$el.querySelector('fieldset')
-  if (fieldset) fieldset.inert = pending.value
-})
-
-// The distributions the map cannot draw stay listed, so none is lost from the map.
-const listed = computed<MapLayerEntry[]>(() => {
-  if (pending.value) return []
-  const drawn = new Set(specs.value.map((layer) => entryBase(layer.id)))
-  return sortDistributions(props.dataset.distributions, lang.value)
-    .filter((item) => item.lifecycle !== 'retired' && !drawn.has(item.id))
-    .map((item) => ({
-      kind: 'listed',
-      id: item.id,
-      label: labelIn(item.title, lang.value) ?? item.id,
-      meta: item.id,
-      note: t('discovery.map.notOnMap'),
-      href: href(item.id),
-      linkLabel: t('discovery.map.openPage'),
-    }))
-})
 
 const natureOf = (id: string) =>
   layers.value.find((layer) => layer.id === entryBase(id))?.nature
@@ -193,16 +177,19 @@ const rail = computed<MapLayerEntry[]>(() => [
     description: labels.nature(nature),
     ...look,
   })),
-  ...listed.value,
 ])
 
-const railSummary = computed(() => {
-  const shown = new Set(specs.value.map((layer) => entryBase(layer.id))).size
-  const count = shown + listed.value.length
-  return count === 1
-    ? t('discovery.map.distributionsOne', { shown })
-    : t('discovery.map.distributions', { count, shown })
-})
+// Only what the map draws is a layer; a distribution with no places to draw is not on this tab.
+const railSummary = computed(() =>
+  t('discovery.map.layersOn', {
+    shown: rail.value.filter((entry) => on.value.includes(entry.id)).length,
+    count: rail.value.length,
+  }),
+)
+
+// The rail sits beside the map where there is room; below that the layers are one tap away in a sheet.
+const beside = useMediaQuery('(min-width: 1024px)')
+const sheetOpen = ref(false)
 </script>
 
 <template>
@@ -227,20 +214,32 @@ const railSummary = computed(() => {
         {{ t('discovery.map.loadingMore') }}
       </p>
       <UrlOverflow :overflow="overflow" class="mb-4" />
-      <MapLayerRail
+      <div
         v-if="specs.length"
-        ref="railFrame"
-        v-model:selected="on"
-        :aria-busy="pending"
-        :class="
-          pending && '[&_fieldset]:pointer-events-none [&_fieldset]:opacity-60'
-        "
-        :layers="rail"
-        :summary="railSummary"
-        :title="t('discovery.map.railTitle')"
-        :all-label="t('discovery.map.showAll')"
-        :clear-label="t('discovery.map.hideAll')"
+        :class="[
+          'grid gap-3',
+          beside && 'grid-cols-[280px_minmax(0,1fr)] gap-4',
+        ]"
       >
+        <!-- One map in the same place at every width: only what is beside it changes, so it is never built again. -->
+        <div v-if="beside" class="relative min-w-0">
+          <MapLayerList
+            v-model:selected="on"
+            :inert="pending"
+            :aria-busy="pending"
+            :class="[
+              'border-line bg-surface rounded-control absolute inset-0 border p-4',
+              pending && 'opacity-60',
+            ]"
+            :layers="rail"
+            :summary="railSummary"
+            :title="t('discovery.map.layersTitle')"
+            :all-label="t('discovery.map.showAll')"
+            :clear-label="t('discovery.map.hideAll')"
+            :filter-label="t('discovery.map.filterLayers')"
+            :no-match-label="t('discovery.map.noLayerMatches')"
+          />
+        </div>
         <PreviewMap
           ref="map"
           v-model:visible="binding.visible.value"
@@ -249,6 +248,7 @@ const railSummary = computed(() => {
           :bbox="bbox"
           :initial="binding.initial"
           :feature-style="live.featureStyle"
+          :show-legend="false"
           :label="t('discovery.map.datasetLabel')"
           show-source
           @state="binding.onState"
@@ -263,7 +263,42 @@ const railSummary = computed(() => {
             />
           </template>
         </PreviewMap>
-      </MapLayerRail>
+        <div v-if="!beside" class="flex items-center justify-between gap-3">
+          <p class="text-body-sm" aria-live="polite">{{ railSummary }}</p>
+          <Button aria-haspopup="dialog" @click="sheetOpen = true">
+            <template #leading>
+              <SlidersHorizontal class="size-4" aria-hidden="true" />
+            </template>
+            {{ t('discovery.map.openLayers') }}
+          </Button>
+        </div>
+        <Drawer
+          v-if="!beside"
+          v-model:open="sheetOpen"
+          side="bottom"
+          :title="t('discovery.map.layersTitle')"
+          :close-label="t('common.close')"
+        >
+          <div class="p-4" :inert="pending">
+            <MapLayerList
+              v-model:selected="on"
+              :layers="rail"
+              :summary="railSummary"
+              :title="t('discovery.map.layersTitle')"
+              :all-label="t('discovery.map.showAll')"
+              :clear-label="t('discovery.map.hideAll')"
+              :filter-label="t('discovery.map.filterLayers')"
+              :no-match-label="t('discovery.map.noLayerMatches')"
+              class="[&>legend]:sr-only"
+            />
+          </div>
+          <template #footer>
+            <Button variant="primary" block @click="sheetOpen = false">
+              {{ t('discovery.map.layersDone') }}
+            </Button>
+          </template>
+        </Drawer>
+      </div>
       <PreviewMap
         v-else
         ref="map"

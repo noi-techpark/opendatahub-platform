@@ -11,7 +11,8 @@ import {
   type CodeTab,
 } from 'opendatahub-vue-design'
 import {
-  accessRequestFor,
+  accessPlanOf,
+  accessRequestPath,
   getDataPlan,
   labelIn,
   snippetLanguages,
@@ -51,16 +52,11 @@ const providerNames = computed(() =>
     closedProviders.value.map((provider) => provider.name),
   ),
 )
-const accessRequests = computed(() => {
-  const requests = closedProviders.value.flatMap((provider) => {
-    const request = accessRequestFor(provider)
-    return request ? [{ name: provider.name, href: request.href }] : []
-  })
-  return requests.filter(
-    (request, index) =>
-      requests.findIndex((other) => other.href === request.href) === index,
-  )
-})
+const requestHref = computed(() =>
+  accessPlanOf([props.distribution]).targets.length
+    ? accessRequestPath('distribution', props.distribution.id)
+    : undefined,
+)
 
 const serviceTitle = computed(() =>
   props.service
@@ -154,26 +150,20 @@ const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2
       </ol>
       <div class="mt-3 flex flex-wrap items-center gap-3">
         <Button
-          :variant="plan.token === 'required' ? 'primary' : 'secondary'"
+          v-if="plan.token === 'required' && requestHref"
+          variant="primary"
+          :href="requestHref"
+        >
+          {{ t('discovery.access.request') }}
+        </Button>
+        <Button
+          :variant="
+            plan.token === 'required' && !requestHref ? 'primary' : 'secondary'
+          "
           :href="tokenPageUrl(consoleUrl)"
         >
           {{ t(`${key}.notice.createToken`) }}
         </Button>
-        <template v-if="plan.token === 'required'">
-          <Button
-            v-for="request in accessRequests"
-            :key="request.href"
-            :href="request.href"
-          >
-            {{
-              accessRequests.length > 1
-                ? t(`${key}.notice.requestAccessFor`, {
-                    provider: request.name,
-                  })
-                : t(`${key}.notice.requestAccess`)
-            }}
-          </Button>
-        </template>
       </div>
     </Alert>
 

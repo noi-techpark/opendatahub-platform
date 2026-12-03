@@ -113,7 +113,7 @@ function rows(): SearchRow[] {
         licenses: dataset.licenses,
         standards: dataset.standards,
         natures: dataset.natures,
-        closed: dataset.closed,
+        ...(dataset.access ? { access: dataset.access } : {}),
         distributionCount: distributionsOf(dataset.id).filter(
           (item) => item.lifecycle !== 'retired',
         ).length,
@@ -143,6 +143,7 @@ function searchFromQuery(url: URL): SearchRequest {
     'nature',
     'lifecycle',
     'timeseries',
+    'access',
   ]) {
     const values = query.getAll(key)
     if (values.length) request[key] = values
@@ -151,7 +152,6 @@ function searchFromQuery(url: URL): SearchRequest {
     const value = query.get(key)
     if (value) request[key] = value
   }
-  if (query.has('closed')) request.closed = query.get('closed') === 'true'
   if (query.has('geospatial'))
     request.geospatial = query.get('geospatial') === 'true'
   return request as SearchRequest
@@ -200,7 +200,7 @@ export const catalogHandlers: HttpHandler[] = [
       standards: existing?.standards ?? [],
       mediaTypes: existing?.mediaTypes ?? [],
       natures: existing?.natures ?? [],
-      closed: existing?.closed ?? false,
+      ...(existing?.access ? { access: existing.access } : {}),
       dataServices: existing?.dataServices ?? [],
       ...(existing?.bbox ? { bbox: existing.bbox } : {}),
       ...(existing?.temporal ? { temporal: existing.temporal } : {}),

@@ -127,8 +127,10 @@ const settled = computed(() => !results.query.isPending.value)
         :submit-label="t('discovery.search.submit')"
         :sort-label="t('discovery.search.sortLabel')"
         :sort-prefix="t('discovery.search.sortPrefix')"
+        :clear-label="t('discovery.search.clearQuery')"
         @update:sort="(value) => search.setSort(value as SearchSort)"
         @submit="search.setQuery"
+        @clear="search.setQuery('')"
       />
       <ActiveFilters
         :filters="chips"
@@ -152,7 +154,6 @@ const settled = computed(() => !results.query.isPending.value)
         :state="search.state.value"
         :facets="results.facets.value"
         @toggle="search.toggle"
-        @closed="search.setClosed"
         @geospatial="search.setGeospatial"
         @coverage="search.setCoverage"
         @area="areaOpen = true"

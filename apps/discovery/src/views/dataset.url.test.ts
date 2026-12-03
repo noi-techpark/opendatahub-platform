@@ -20,7 +20,7 @@ describe('the URL of a dataset', () => {
 
   it('reads and writes the whole table state as one link', () => {
     const link =
-      'q=all+operators&standard=gtfs&standard=siri&media=application/xml&nature=realtime&lifecycle=beta&health=unreachable&provider=Municipality+of+Bolzano&provider=SASA&license=CC0-1.0&license=none&sort=provider&page=2&pagesize=20'
+      'q=all+operators&standard=gtfs&standard=siri&media=application/xml&nature=realtime&lifecycle=beta&access=closed&provider=Municipality+of+Bolzano&provider=SASA&license=CC0-1.0&license=none&sort=provider&page=2&pagesize=20'
     const state = datasetUrl.read(`?${link}`)
     expect(state).toEqual({
       q: 'all operators',
@@ -28,7 +28,7 @@ describe('the URL of a dataset', () => {
       media: 'application/xml',
       nature: ['realtime'],
       lifecycle: ['beta'],
-      health: ['unreachable'],
+      access: 'closed',
       provider: ['Municipality of Bolzano', 'SASA'],
       license: ['CC0-1.0', 'none'],
       sort: 'provider',
@@ -42,7 +42,7 @@ describe('the URL of a dataset', () => {
 
   it('drops what the catalog does not know and writes nothing for the defaults', () => {
     const state = datasetUrl.read(
-      '?nature=live&standard=ftp&health=sleeping&sort=nonsense&page=0&pagesize=15',
+      '?nature=live&standard=ftp&access=maybe&health=sleeping&sort=nonsense&page=0&pagesize=15',
     )
     expect(state).toEqual(datasetUrl.defaults())
     expect(serialize(datasetUrl.write(datasetUrl.defaults()))).toBe('')
