@@ -67,8 +67,8 @@ const titles = (wrapper: VueWrapper) =>
   rows(wrapper).map((row) => row.find('a')!.text())
 const button = (wrapper: VueWrapper, name: string) =>
   wrapper.findAll('button').find((item) => item.text().startsWith(name))!
-const pager = (wrapper: VueWrapper, label: string) =>
-  wrapper.get(`nav[aria-label="${label}"]`)
+const pager = (wrapper: VueWrapper) =>
+  wrapper.get('nav[aria-label="Pages of distributions"]')
 const query = (router: Awaited<ReturnType<typeof open>>['router']) =>
   router.currentRoute.value.query
 
@@ -226,6 +226,7 @@ describe('access in the table', () => {
     const { wrapper } = await open([distribution('a'), distribution('b')])
     expect(wrapper.get('thead').text()).not.toContain('Access')
     expect(wrapper.text()).not.toContain('On request')
+    await button(wrapper, 'Filters').trigger('click')
     expect(segment(wrapper, 'All')).toBeUndefined()
   })
 
@@ -238,6 +239,7 @@ describe('access in the table', () => {
     expect(open1!.text()).toContain('Open')
     expect(open1!.text()).not.toContain('On request')
     expect(closed1!.text()).toContain('On request')
+    expect(closed1!.classes().join(' ')).not.toMatch(/warning/)
     const ask = closed1!.findAll('a')[1]!
     expect(ask.text()).toBe('Request access')
     expect(ask.attributes('href')).toBe('/distributions/bus.closed1/request')
@@ -260,6 +262,7 @@ describe('access in the table', () => {
     const { wrapper, router } = await open(partly, '/datasets/bus', {
       access: 'partly',
     })
+    await button(wrapper, 'Filters').trigger('click')
     expect(segment(wrapper, 'All').text()).toContain('3')
     expect(segment(wrapper, 'Open').text()).toContain('1')
     await segment(wrapper, 'On request').trigger('click')
@@ -281,6 +284,7 @@ describe('access in the table', () => {
       access: 'closed',
     })
     expect(wrapper.get('thead').text()).toContain('Access')
+    await button(wrapper, 'Filters').trigger('click')
     expect(segment(wrapper, 'All')).toBeUndefined()
   })
 
@@ -318,6 +322,7 @@ describe('access in the table', () => {
     const { wrapper } = await open(withRetired, '/datasets/bus', {
       access: 'partly',
     })
+    await button(wrapper, 'Filters').trigger('click')
     expect(segment(wrapper, 'All').text()).toContain('4')
     expect(segment(wrapper, 'Open').text()).toContain('1')
     expect(segment(wrapper, 'On request').text()).toContain('2')
@@ -335,31 +340,54 @@ describe('access in the table', () => {
 })
 
 describe('the pages of the table', () => {
-  it('has a pager above and one below the table, both showing the range', async () => {
+  it('has one pager, below the table, with the range and the page size beside it, and none above', async () => {
     const { wrapper } = await open(many)
     expect(rows(wrapper)).toHaveLength(10)
-    expect(pager(wrapper, 'Distributions, top').text()).toContain('1–10 of 25')
-    expect(pager(wrapper, 'Distributions, bottom').text()).toContain(
-      '1–10 of 25',
-    )
+    expect(
+      wrapper.findAll('nav[aria-label="Pages of distributions"]'),
+    ).toHaveLength(1)
+    const footer = pager(wrapper).element.parentElement!
+    expect(footer.textContent).toContain('1–10 of 25')
+    expect(footer.textContent).toContain('Per page')
+    expect(
+      wrapper
+        .get('table')
+        .element.compareDocumentPosition(pager(wrapper).element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
-  it('changes page from either pager and writes the page into the URL', async () => {
+  it('has no line counting the distributions, until a filter narrows them', async () => {
+    const { wrapper } = await open(many)
+    expect(wrapper.find('p.font-semibold[role="status"]').exists()).toBe(false)
+    const narrowed = await open(many, '/datasets/bus?q=d01')
+    expect(narrowed.wrapper.text()).toContain('1 of 25 distributions match')
+  })
+
+  it('keeps sort in the filters, not in the toolbar', async () => {
     const { wrapper, router } = await open(many)
-    const next = pager(wrapper, 'Distributions, bottom').get(
-      'button[aria-label="Next page"]',
-    )
+    expect(wrapper.text()).not.toContain('Sort: Title')
+    await button(wrapper, 'Filters').trigger('click')
+    expect(wrapper.text()).toContain('Sort')
+    const sort = wrapper
+      .findAll('button')
+      .find((b) => b.text().startsWith('Sort:'))!
+    expect(sort).toBeDefined()
+    expect(query(router).sort).toBeUndefined()
+  })
+
+  it('changes page and writes the page into the URL', async () => {
+    const { wrapper, router } = await open(many)
+    const next = pager(wrapper).get('button[aria-label="Next page"]')
     await next.trigger('click')
     await flushPromises()
     expect(query(router).page).toBe('2')
     expect(titles(wrapper)[0]).toBe('Title d10')
-    await pager(wrapper, 'Distributions, top')
-      .get('button[aria-label="Page 3"]')
-      .trigger('click')
+    await pager(wrapper).get('button[aria-label="Page 3"]').trigger('click')
     await flushPromises()
     expect(query(router).page).toBe('3')
     expect(rows(wrapper)).toHaveLength(5)
-    expect(pager(wrapper, 'Distributions, top').text()).toContain('21–25 of 25')
+    expect(pager(wrapper).text()).toContain('21–25 of 25')
     router.back()
     await flushPromises()
     expect(query(router).page).toBe('2')
@@ -390,13 +418,13 @@ describe('the pages of the table', () => {
     await flushPromises()
     expect(query(router).page).toBe('9')
     expect(rows(wrapper)).toHaveLength(5)
-    expect(pager(wrapper, 'Distributions, top').text()).toContain('21–25 of 25')
+    expect(pager(wrapper).text()).toContain('21–25 of 25')
   })
 
   it('offers the page sizes and keeps the one of the link', async () => {
     const { wrapper } = await open(many, '/datasets/bus?pagesize=20')
     expect(rows(wrapper)).toHaveLength(20)
-    expect(pager(wrapper, 'Distributions, top').text()).toContain('1–20 of 25')
+    expect(pager(wrapper).text()).toContain('1–20 of 25')
   })
 })
 

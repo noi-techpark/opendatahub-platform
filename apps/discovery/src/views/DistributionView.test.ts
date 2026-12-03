@@ -908,12 +908,16 @@ describe('DistributionView timeseries', () => {
     { name: 'busy', unit: 'count', type: 'Instantaneous', period: 300 },
   ]
 
-  it('lists the series after the access block, with buttons only where the catalog gave a url', async () => {
+  it('lists the series in an accordion section like the others, open at once, with buttons only where the catalog gave a url', async () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       distribution: { enhancement: { facts: [], timeseries: observed } },
     })
-    const heading = wrapper.get('h2#timeseries')
-    expect(heading.text()).toContain('Timeseries')
+    const trigger = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Timeseries'))!
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(trigger.text()).toContain('2')
+    expect(wrapper.find('h2#timeseries').exists()).toBe(false)
     expect(
       wrapper
         .findAll('a[aria-label^="Open "]')
@@ -921,9 +925,36 @@ describe('DistributionView timeseries', () => {
     ).toEqual(['https://api.example/v2/parking/free/latest'])
   })
 
+  it('follows the access and providers sections and comes before the keywords', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: { enhancement: { facts: [], timeseries: observed } },
+    })
+    const titles = wrapper
+      .findAll('h3 button')
+      .map((button) => button.text().match(/^[A-Za-z]+/)![0])
+    expect(titles.slice(0, 4)).toEqual([
+      'Endpoints',
+      'Providers',
+      'Timeseries',
+      'Keywords',
+    ])
+  })
+
   it('draws no section for a distribution without series', async () => {
     const { wrapper } = await open('/distributions/parking.inventory')
-    expect(wrapper.find('h2#timeseries').exists()).toBe(false)
+    expect(
+      wrapper.findAll('button').some((b) => b.text().startsWith('Timeseries')),
+    ).toBe(false)
+  })
+
+  it('names the update time in the details card as Updated', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        enhancement: { facts: [], modified: '2026-11-20T08:00:00Z' },
+      },
+    })
+    expect(wrapper.text()).toContain('Updated')
+    expect(wrapper.text()).not.toContain('Last changed')
   })
 })
 
@@ -1149,25 +1180,69 @@ describe('DistributionView on request', () => {
     expect(main(wrapper).text()).toContain('On request')
   })
 
-  it('says in one plain sentence who decides and what the address returns without access', async () => {
+  it('has no alert about the closed data and no note about browsers and realtime feeds', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        ...closed,
+        nature: 'realtime',
+        mediaType: 'application/x-protobuf',
+      },
+    })
+    expect(wrapper.find('[data-test="closed-notice"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Without access')
+    expect(wrapper.text()).not.toContain('A browser cannot read')
+  })
+
+  it('keeps the primary Request access in the header row of the title', async () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       distribution: closed,
     })
-    const notice = wrapper.get('[data-test="closed-notice"]')
-    expect(notice.text()).toBe(
-      'A22 decides who may use this data. Without access, you cannot get this data.',
-    )
+    const header = wrapper.get('header')
+    const request = header
+      .findAll('a')
+      .find((a) => a.text() === 'Request access')!
+    expect(request.classes()).toContain('bg-primary')
+    const h1Row = header.get('h1').element.parentElement!.parentElement!
+    expect(h1Row.contains(request.element)).toBe(true)
   })
 
-  it('names several closed providers and agrees the verb', async () => {
+  it('has the link back to the dataset on the row of the badges, above the title, and no switcher, no Updated line', async () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       distribution: {
-        providers: [asking, { name: 'IDM', closed: true }],
+        ...closed,
+        enhancement: { facts: [], modified: '2026-11-20T08:00:00Z' },
+      },
+      dataset: {
+        distributions: [
+          {
+            id: 'parking.inventory',
+            title: { en: 'A' },
+            standard: { name: 'gtfs' },
+            nature: 'static',
+          },
+          {
+            id: 'parking.other',
+            title: { en: 'B' },
+            standard: { name: 'gtfs' },
+            nature: 'static',
+          },
+        ],
       },
     })
-    expect(wrapper.get('[data-test="closed-notice"]').text()).toContain(
-      'A22 and IDM decide who may use this data.',
-    )
+    const header = wrapper.get('header')
+    const badge = header
+      .findAll('span')
+      .find((n) => n.text() === 'Distribution')!
+    const back = header
+      .findAll('a[href="/datasets/parking"]')
+      .find((a) => a.element.parentElement!.contains(badge.element))!
+    expect(back).toBeDefined()
+    expect(
+      back.element.compareDocumentPosition(header.get('h1').element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(header.text()).not.toContain('distributions in this dataset')
+    expect(header.text()).not.toMatch(/Updated/)
   })
 
   it('leads each closed provider row to its own request when there are several', async () => {
@@ -1213,13 +1288,12 @@ describe('DistributionView on request', () => {
     ])
   })
 
-  it('leaves the providers section closed for open data, which has no notice and no Open tag', async () => {
+  it('opens the providers section whether or not the data is on request, and has no Open tag for open data', async () => {
     const { wrapper } = await open('/distributions/parking.inventory')
     const providers = wrapper
       .findAll('button')
       .find((button) => button.text().startsWith('Providers'))!
-    expect(providers.attributes('aria-expanded')).toBe('false')
-    expect(wrapper.find('[data-test="closed-notice"]').exists()).toBe(false)
+    expect(providers.attributes('aria-expanded')).toBe('true')
     expect(main(wrapper).text()).not.toMatch(/Open$|On request/)
     expect(
       main(wrapper)

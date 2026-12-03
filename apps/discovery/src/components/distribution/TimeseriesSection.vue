@@ -72,13 +72,7 @@ const columns = computed<DataTableColumn[]>(() => [
 </script>
 
 <template>
-  <section class="mt-10" aria-labelledby="timeseries">
-    <h2 id="timeseries" class="text-kpi mb-1">
-      {{ t('discovery.distribution.timeseries.title') }}
-      <span class="text-heading text-ink-muted font-normal">{{
-        number(groups.length)
-      }}</span>
-    </h2>
+  <div>
     <p class="text-body text-ink-muted mb-4">
       {{ t('discovery.distribution.timeseries.note') }}
     </p>
@@ -140,5 +134,5 @@ const columns = computed<DataTableColumn[]>(() => [
         }}
       </Button>
     </div>
-  </section>
+  </div>
 </template>

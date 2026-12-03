@@ -361,3 +361,60 @@ describe('DatasetView access', () => {
     }
   })
 })
+
+describe('DatasetView header and details card', () => {
+  const header = (wrapper: ReturnType<typeof mount>) => wrapper.get('header')
+
+  it('shows nothing between the breadcrumb and the title: no category chip', async () => {
+    const { wrapper } = await open({ modified: '2026-11-24T10:00:00Z' })
+    const h = header(wrapper)
+    const between = h.element.querySelector('h1')!.previousElementSibling
+    expect(between?.textContent ?? '').not.toMatch(/Mobility/i)
+    expect(h.text()).not.toMatch(/MOBILITY/i)
+  })
+
+  it('has no Updated line and no distributions line under the description, and the card still names the category and the update', async () => {
+    const { wrapper } = await open({
+      modified: '2026-11-24T10:00:00Z',
+      distributions: [summary('parking-stations.a')],
+    })
+    expect(header(wrapper).text()).not.toContain('Updated')
+    expect(header(wrapper).text()).not.toMatch(/Distributions/)
+    expect(header(wrapper).text()).not.toContain('See the table')
+    const card = wrapper.get('aside')
+    expect(card.text()).toContain('Mobility')
+    expect(card.text()).toContain('Last updated')
+  })
+
+  it('shows the availability in the card as the same tag as the cards, and open as plain text', async () => {
+    const partly = await open({
+      access: 'partly',
+      distributions: [summary('parking-stations.a')],
+    })
+    const tag = partly.wrapper
+      .get('aside')
+      .findAll('span')
+      .find((n) => n.text() === 'Partly on request')!
+    expect(tag.classes()).toContain('border-line-strong')
+    expect(tag.find('svg').exists()).toBe(true)
+    const closed = await open({
+      access: 'closed',
+      distributions: [summary('parking-stations.a')],
+    })
+    const warning = closed.wrapper
+      .get('aside')
+      .findAll('span')
+      .find((n) => n.text() === 'On request')!
+    expect(warning.classes()).toContain('bg-warning-soft')
+    const open_ = await open({
+      access: 'open',
+      distributions: [summary('parking-stations.a')],
+    })
+    const plain = open_.wrapper
+      .get('aside')
+      .findAll('span')
+      .find((n) => n.text() === 'Open')!
+    expect(plain.classes()).not.toContain('uppercase')
+    expect(plain.find('svg').exists()).toBe(false)
+  })
+})

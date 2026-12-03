@@ -96,7 +96,7 @@ test.describe('details without an answer are left out', () => {
     await expect(page.getByText('Time coverage')).toHaveCount(0)
     await expect(page.getByText('Across all distributions')).toHaveCount(0)
     await page.goto(merano)
-    await expect(page.getByText('Last changed')).toBeVisible()
+    await expect(page.getByText('Updated', { exact: true })).toBeVisible()
     await expect(page.getByText('Time covered')).toHaveCount(0)
     await expect(page.getByText('Not applicable')).toHaveCount(0)
   })

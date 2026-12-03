@@ -96,11 +96,6 @@ const rows = computed(() =>
     lifecycle: distribution.lifecycle,
   })),
 )
-
-type Row = (typeof rows.value)[number]
-
-const tone = (row: Row) =>
-  props.showAccess && row.closed ? ('warning' as const) : undefined
 </script>
 
 <template>
@@ -110,7 +105,6 @@ const tone = (row: Row) =>
     dense
     min-width="min-w-[760px]"
     linked-rows
-    :row-tone="tone"
     :columns="columns"
     :rows="rows"
   >

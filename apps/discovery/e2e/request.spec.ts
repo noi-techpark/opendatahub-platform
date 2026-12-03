@@ -123,7 +123,7 @@ test.describe('a distribution on request', () => {
     await stubCatalog(page)
   })
 
-  test('has Request access as its primary action, one plain warning and the providers open', async ({
+  test('has Request access as its primary action level with the title, and the providers open', async ({
     page,
   }) => {
     await page.goto('/distributions/toll.traffic')
@@ -137,9 +137,8 @@ test.describe('a distribution on request', () => {
     await expect(
       header.getByRole('link', { name: 'Open the data' }),
     ).not.toHaveClass(/bg-primary/)
-    await expect(page.locator('[data-test="closed-notice"]')).toHaveText(
-      'A22 decides who may use this data. Without access, you cannot get this data.',
-    )
+    await expect(page.getByText('Without access')).toHaveCount(0)
+    await expect(page.getByText('A browser cannot read')).toHaveCount(0)
     await expect(
       page.getByRole('button', { name: /^Providers/ }),
     ).toHaveAttribute('aria-expanded', 'true')

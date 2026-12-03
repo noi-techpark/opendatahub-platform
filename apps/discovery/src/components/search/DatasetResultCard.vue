@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { Lock } from '@lucide/vue'
 import { DatasetCard, type DatasetTag } from 'opendatahub-vue-design'
 import {
   coverageYears,
   localized,
-  type DatasetAccess,
   type DatasetSummary,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
-import { lifecycleTones } from '../presentation.ts'
+import { accessLooks, lifecycleTones } from '../presentation.ts'
 
 const props = defineProps<{ dataset: DatasetSummary }>()
 
@@ -25,12 +23,6 @@ const specialNatures = ['realtime', 'archive'] as const
 const text = computed(() => localized(props.dataset.detail, lang.value))
 
 // Open data says nothing: a tag appears only where a person has to act or take care.
-const accessLooks: Partial<
-  Record<DatasetAccess, Pick<DatasetTag, 'tone' | 'icon'>>
-> = {
-  partly: { tone: 'outline', icon: Lock },
-  closed: { tone: 'warning', icon: Lock },
-}
 
 const tags = computed<DatasetTag[]>(() => {
   const { access, lifecycle, natures } = props.dataset

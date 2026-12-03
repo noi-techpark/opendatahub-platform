@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { Key, Lock } from '@lucide/vue'
+import { Key } from '@lucide/vue'
 import {
-  Alert,
   Breadcrumb,
   Button,
   CopyButton,
@@ -9,7 +8,6 @@ import {
   EmptyState,
   Tag,
   container,
-  type SiblingDistribution,
   type TabNavItem,
 } from 'opendatahub-vue-design'
 import {
@@ -18,7 +16,6 @@ import {
   httpUrl,
   contentSampleUrl,
   isNotFound,
-  labelIn,
   liveFeed,
   liveKindOf,
   localized,
@@ -45,6 +42,7 @@ import GetDataTab from '../components/distribution/GetDataTab.vue'
 import LiveTab from '../components/distribution/LiveTab.vue'
 import OverviewTab from '../components/distribution/OverviewTab.vue'
 import SchemaTab from '../components/distribution/SchemaTab.vue'
+import AccessTag from '../components/AccessTag.vue'
 import { lifecycleTones } from '../components/presentation.ts'
 import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
@@ -67,7 +65,7 @@ const DistributionMap = defineAsyncComponent(
 
 const { t } = useMessages()
 const config = useAppConfig()
-const { lang, date } = useContentLanguage()
+const { lang } = useContentLanguage()
 const labels = useLabels()
 const route = useRoute()
 const router = useRouter()
@@ -142,14 +140,6 @@ const tabs = computed<TabNavItem[]>(() =>
 const siblings = computed(() =>
   sortDistributions(dataset.data.value?.distributions ?? [], lang.value),
 )
-const siblingLinks = computed<SiblingDistribution[]>(() =>
-  siblings.value.map((sibling) => ({
-    label: labelIn(sibling.title, lang.value) ?? sibling.id,
-    href: `/distributions/${encodeURIComponent(sibling.id)}`,
-    aside: labels.nature(sibling.nature),
-    current: sibling.id === id.value,
-  })),
-)
 // The id is not a title and is spelled otherwise, so it is never shown in its place for the moment
 // before the dataset arrives; a dataset that cannot be read is named by its id.
 const datasetTitle = computed(() => {
@@ -200,11 +190,6 @@ const closed = computed(
   () => item.value?.providers.some((provider) => provider.closed) ?? false,
 )
 const accessPlan = computed(() => accessPlanOf(item.value ? [item.value] : []))
-const closedProviders = computed(() =>
-  new Intl.ListFormat(lang.value, { type: 'conjunction' }).format(
-    accessPlan.value.providers,
-  ),
-)
 const providers = computed(() =>
   summarize(item.value?.providers.map((provider) => provider.name) ?? [], 3),
 )
@@ -240,10 +225,6 @@ const partItems = computed(
         :description="text.description"
         :dataset-title="datasetTitle"
         :dataset-href="datasetHref"
-        :siblings="siblingLinks.length > 1 ? siblingLinks : []"
-        :siblings-label="
-          t('discovery.distribution.siblings', { count: siblingLinks.length })
-        "
         :tabs="tabs"
         :tabs-label="t('discovery.distribution.tabsLabel')"
       >
@@ -268,25 +249,17 @@ const partItems = computed(
           >
             {{ labels.lifecycle(lifecycle) }}
           </Tag>
-          <Tag v-if="closed" tone="warning" class="gap-1">
-            <Lock class="size-3 shrink-0" aria-hidden="true" />{{
-              t('discovery.access.closed')
-            }}
-          </Tag>
+          <AccessTag v-if="closed" access="closed" />
         </template>
         <template #meta>
-          <span v-if="item.enhancement.modified">
-            {{
-              t('discovery.distribution.updated', {
-                date: date(item.enhancement.modified),
-              })
-            }}
-          </span>
           <span v-if="providers.shown.length">
-            · {{ providers.shown.join(', ')
+            {{ providers.shown.join(', ')
             }}<template v-if="providers.more"> +{{ providers.more }}</template>
           </span>
-          <span v-if="licenses.length"> · {{ licenses.join(', ') }}</span>
+          <span v-if="licenses.length">
+            <template v-if="providers.shown.length"> · </template
+            >{{ licenses.join(', ') }}
+          </span>
         </template>
         <template #actions>
           <div class="flex flex-wrap items-center gap-2">
@@ -324,22 +297,6 @@ const partItems = computed(
           </div>
         </template>
       </DistributionHeader>
-
-      <Alert
-        v-if="closed && active === 'overview'"
-        tone="warning"
-        class="mt-6"
-        data-test="closed-notice"
-      >
-        {{
-          t(
-            accessPlan.providers.length > 1
-              ? 'discovery.distribution.closedMany'
-              : 'discovery.distribution.closedOne',
-            { providers: closedProviders },
-          )
-        }}
-      </Alert>
 
       <div class="mt-6 sm:mt-8">
         <OverviewTab

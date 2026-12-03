@@ -179,6 +179,16 @@ export function useDistributionTable(
           }),
         })),
       ),
+      ...(access.value
+        ? [
+            {
+              id: 'access',
+              label: t('discovery.dataset.table.chips.access', {
+                value: t(`discovery.dataset.table.access.${access.value}`),
+              }),
+            },
+          ]
+        : []),
       ...(media
         ? [
             {
@@ -192,6 +202,7 @@ export function useDistributionTable(
 
   function remove(id: string) {
     if (id === 'q') push({ q: '' })
+    else if (id === 'access') push({ access: undefined })
     else if (id === 'media') push({ media: '' })
     else {
       const [facet, ...rest] = id.split(':')
@@ -215,6 +226,7 @@ export function useDistributionTable(
   return {
     state,
     access,
+    accessOffered,
     draft,
     matching,
     rows,

@@ -256,11 +256,9 @@
     "layersDone": "Done"
   },
   "dataset": {
-    "title": "Dataset",
     "notFoundTitle": "Dataset not found",
     "notFoundBody": "No dataset has this identifier. It may have been renamed.",
     "breadcrumb": "Breadcrumb",
-    "updated": "Updated {date}",
     "languageNote": "Not available in your language; shown in English.",
     "distributions": "Distributions",
     "distributionsLabel": "Distributions of this dataset",
@@ -273,14 +271,8 @@
       "standard": "Type",
       "nature": "Updates"
     },
-    "services": "Data services",
     "noServices": "No API is registered for this dataset.",
     "documentation": "API documentation",
-    "summary": "Summary",
-    "stats": {
-      "distributions": "distributions",
-      "services": "data services"
-    },
     "facts": {
       "coverage": "Time coverage",
       "licenses": "Licences",
@@ -296,10 +288,6 @@
       "category": "Category",
       "keywords": "Keywords"
     },
-    "keywords": "Keywords",
-    "categories": "Categories",
-    "seeTable": "See the table",
-    "distributionsLine": "Distributions",
     "sections": {
       "keywords": "Keywords",
       "categories": "Categories",
@@ -338,12 +326,11 @@
       "sizeLabel": "Distributions per page",
       "sizePrefix": "Per page:",
       "pagination": {
-        "labelTop": "Distributions, top",
-        "labelBottom": "Distributions, bottom",
         "previous": "Previous page",
         "next": "Next page",
         "page": "Page {page}",
-        "range": "{from}–{to} of {total}"
+        "range": "{from}–{to} of {total}",
+        "label": "Pages of distributions"
       },
       "groups": {
         "format": "Format",
@@ -361,7 +348,8 @@
         "providerList": "Providers",
         "noProvider": "No provider named “{query}”.",
         "license": "Licence",
-        "licenseHint": "Of a provider"
+        "licenseHint": "Of a provider",
+        "sort": "Sort"
       },
       "chips": {
         "search": "Search: “{value}”",
@@ -370,7 +358,8 @@
         "nature": "Type: {value}",
         "lifecycle": "Lifecycle: {value}",
         "provider": "Provider: {value}",
-        "license": "Licence: {value}"
+        "license": "Licence: {value}",
+        "access": "Access: {value}"
       },
       "noLicense": "No licence",
       "providerCount": "{count} providers",
@@ -401,20 +390,15 @@
       "sample": "Sample",
       "map": "Map"
     },
-    "siblings": "{count} distributions in this dataset",
-    "updated": "Updated {date}",
-    "providers": "Providers",
     "download": "Open the data",
     "copyUrl": "Copy URL",
     "copied": "Copied",
     "copyFailed": "Copy failed",
     "endpoints": {
-      "title": "Endpoint",
       "url": "Access URL",
       "mediaType": "Media type",
       "service": "Data service",
-      "documentation": "API documentation",
-      "format": "Format"
+      "documentation": "API documentation"
     },
     "reachability": {
       "unknown": "Not checked yet",
@@ -431,9 +415,7 @@
         "days": "{count} d ago"
       }
     },
-    "realtimeNote": "A browser cannot read this realtime feed directly ({mediaType}). Fetch it from the access URL.",
     "providerList": {
-      "title": "Providers",
       "hint": "Organisations whose data this endpoint returns, each under its own licence and access terms.",
       "technical": "Technical provider: {name}",
       "license": "Licence: {license}",
@@ -443,7 +425,7 @@
     "facts": {
       "records": "Records",
       "coverage": "Time covered",
-      "modified": "Last changed",
+      "modified": "Updated",
       "unknown": "Unknown",
       "lifecycle": "Lifecycle",
       "availability": "Availability",
@@ -697,9 +679,7 @@
           "required": "required for closed records"
         }
       }
-    },
-    "closedOne": "{providers} decides who may use this data. Without access, you cannot get this data.",
-    "closedMany": "{providers} decide who may use this data. Without access, you cannot get this data."
+    }
   },
   "searchElement": {
     "label": "Search the Open Data Hub catalog",

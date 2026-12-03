@@ -256,11 +256,9 @@
     "layersDone": "Fertig"
   },
   "dataset": {
-    "title": "Datensatz",
     "notFoundTitle": "Datensatz nicht gefunden",
     "notFoundBody": "Kein Datensatz hat diese Kennung. Er wurde möglicherweise umbenannt.",
     "breadcrumb": "Pfad",
-    "updated": "Aktualisiert am {date}",
     "languageNote": "In Ihrer Sprache nicht verfügbar; auf Englisch angezeigt.",
     "distributions": "Distributionen",
     "distributionsLabel": "Distributionen dieses Datensatzes",
@@ -273,14 +271,8 @@
       "standard": "Typ",
       "nature": "Aktualisierung"
     },
-    "services": "Datendienste",
     "noServices": "Für diesen Datensatz ist keine API registriert.",
     "documentation": "API-Dokumentation",
-    "summary": "Zusammenfassung",
-    "stats": {
-      "distributions": "Distributionen",
-      "services": "Datendienste"
-    },
     "facts": {
       "coverage": "Zeitliche Abdeckung",
       "licenses": "Lizenzen",
@@ -296,10 +288,6 @@
       "category": "Kategorie",
       "keywords": "Schlagwörter"
     },
-    "keywords": "Schlagwörter",
-    "categories": "Kategorien",
-    "seeTable": "Zur Tabelle",
-    "distributionsLine": "Distributionen",
     "sections": {
       "keywords": "Schlagwörter",
       "categories": "Kategorien",
@@ -338,12 +326,11 @@
       "sizeLabel": "Distributionen pro Seite",
       "sizePrefix": "Pro Seite:",
       "pagination": {
-        "labelTop": "Distributionen, oben",
-        "labelBottom": "Distributionen, unten",
         "previous": "Vorherige Seite",
         "next": "Nächste Seite",
         "page": "Seite {page}",
-        "range": "{from}–{to} von {total}"
+        "range": "{from}–{to} von {total}",
+        "label": "Seiten der Distributionen"
       },
       "groups": {
         "format": "Format",
@@ -361,7 +348,8 @@
         "providerList": "Anbieter",
         "noProvider": "Kein Anbieter mit dem Namen „{query}“.",
         "license": "Lizenz",
-        "licenseHint": "Eines Anbieters"
+        "licenseHint": "Eines Anbieters",
+        "sort": "Sortierung"
       },
       "chips": {
         "search": "Suche: „{value}“",
@@ -370,7 +358,8 @@
         "nature": "Typ: {value}",
         "lifecycle": "Lebenszyklus: {value}",
         "provider": "Anbieter: {value}",
-        "license": "Lizenz: {value}"
+        "license": "Lizenz: {value}",
+        "access": "Zugang: {value}"
       },
       "noLicense": "Keine Lizenz",
       "providerCount": "{count} Anbieter",
@@ -401,20 +390,15 @@
       "sample": "Beispiel",
       "map": "Karte"
     },
-    "siblings": "{count} Distributionen in diesem Datensatz",
-    "updated": "Aktualisiert am {date}",
-    "providers": "Anbieter",
     "download": "Daten öffnen",
     "copyUrl": "URL kopieren",
     "copied": "Kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
     "endpoints": {
-      "title": "Endpunkt",
       "url": "Zugriffs-URL",
       "mediaType": "Medientyp",
       "service": "Datendienst",
-      "documentation": "API-Dokumentation",
-      "format": "Format"
+      "documentation": "API-Dokumentation"
     },
     "reachability": {
       "unknown": "Noch nicht geprüft",
@@ -431,9 +415,7 @@
         "days": "vor {count} T."
       }
     },
-    "realtimeNote": "Ein Browser kann diesen Echtzeit-Feed nicht direkt lesen ({mediaType}). Rufen Sie ihn über die Zugriffs-URL ab.",
     "providerList": {
-      "title": "Anbieter",
       "hint": "Organisationen, deren Daten dieser Endpunkt liefert, jeweils mit eigener Lizenz und eigenen Zugangsbedingungen.",
       "technical": "Technischer Anbieter: {name}",
       "license": "Lizenz: {license}",
@@ -443,7 +425,7 @@
     "facts": {
       "records": "Datensätze",
       "coverage": "Abgedeckter Zeitraum",
-      "modified": "Zuletzt geändert",
+      "modified": "Aktualisiert",
       "unknown": "Unbekannt",
       "lifecycle": "Lebenszyklus",
       "availability": "Verfügbarkeit",
@@ -697,9 +679,7 @@
           "required": "nötig für geschlossene Daten"
         }
       }
-    },
-    "closedOne": "{providers} entscheidet, wer diese Daten nutzen darf. Ohne Zugang sind diese Daten nicht abrufbar.",
-    "closedMany": "{providers} entscheiden, wer diese Daten nutzen darf. Ohne Zugang sind diese Daten nicht abrufbar."
+    }
   },
   "searchElement": {
     "label": "Im Katalog von Open Data Hub suchen",

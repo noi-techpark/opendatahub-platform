@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   FactList,
-  InlineNotice,
   MetadataBlock,
   SmartLink,
   Tag,
@@ -10,11 +9,11 @@ import {
   type MetadataSection,
 } from 'opendatahub-vue-design'
 import {
+  groupTimeseries,
   httpUrl,
   humanize,
   labelIn,
   langOf,
-  liveFeed,
   schemaFacts,
   schemaRows,
   validBbox,
@@ -56,12 +55,12 @@ const labels = useLabels()
 
 const enhancement = computed(() => props.distribution.enhancement)
 const isArchive = computed(() => props.distribution.nature === 'archive')
-const notLive = computed(
-  () =>
-    props.distribution.nature === 'realtime' && !liveFeed(props.distribution),
-)
 const base = computed(
   () => `/distributions/${encodeURIComponent(props.distribution.id)}`,
+)
+
+const timeseriesCount = computed(
+  () => groupTimeseries(enhancement.value.timeseries ?? []).length,
 )
 
 const sections = computed<MetadataSection[]>(() => {
@@ -73,6 +72,15 @@ const sections = computed<MetadataSection[]>(() => {
       title: t('discovery.distribution.sections.providers'),
       count: props.distribution.providers.length,
     },
+    ...(timeseriesCount.value
+      ? [
+          {
+            id: 'timeseries',
+            title: t('discovery.distribution.timeseries.title'),
+            count: timeseriesCount.value,
+          },
+        ]
+      : []),
     ...(dataset
       ? [
           {
@@ -95,12 +103,8 @@ const sections = computed<MetadataSection[]>(() => {
   ]
 })
 
-// The providers are what a person on a closed distribution needs first, so that section starts open.
-const openSections = computed(() =>
-  props.distribution.providers.some((provider) => provider.closed)
-    ? ['endpoints', 'providers']
-    : ['endpoints'],
-)
+// The first two sections say who the data is from and where it is; the series are what a person came for.
+const openSections = ['endpoints', 'providers', 'timeseries']
 
 // Addresses are shown as they are written, so both are monospace; both are links, so both are the link colour.
 const addressLink = [
@@ -165,13 +169,6 @@ const others = computed(() =>
           :unreachable-since="distribution.unreachableSince"
         />
       </div>
-      <InlineNotice v-if="notLive" class="mt-4">
-        {{
-          t('discovery.distribution.realtimeNote', {
-            mediaType: distribution.mediaType,
-          })
-        }}
-      </InlineNotice>
 
       <div class="mt-7">
         <MetadataBlock :sections="sections" :default-open="openSections">
@@ -210,6 +207,9 @@ const others = computed(() =>
               :distribution-id="distribution.id"
             />
           </template>
+          <template #timeseries>
+            <TimeseriesSection :series="enhancement.timeseries ?? []" />
+          </template>
           <template #keywords>
             <ul class="flex flex-wrap gap-2">
               <li v-for="tag in dataset?.tags ?? []" :key="tag">
@@ -233,11 +233,6 @@ const others = computed(() =>
           </template>
         </MetadataBlock>
       </div>
-
-      <TimeseriesSection
-        v-if="enhancement.timeseries?.length"
-        :series="enhancement.timeseries"
-      />
 
       <section v-if="isArchive" class="mt-10" aria-labelledby="parts">
         <h2 id="parts" class="text-kpi mb-3">

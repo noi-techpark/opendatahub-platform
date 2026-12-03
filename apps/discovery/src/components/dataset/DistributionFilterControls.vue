@@ -4,11 +4,18 @@ import {
   Checkbox,
   ChoiceChip,
   FilterGroup,
+  SegmentedControl,
   Select,
   TextInput,
 } from 'opendatahub-vue-design'
+import {
+  distributionSorts,
+  type DistributionAccess,
+  type DistributionSort,
+} from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
+import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
 import type { useDistributionTable } from '../../composables/use-distribution-table.ts'
 
@@ -18,6 +25,7 @@ type Facet = 'standard' | 'nature' | 'lifecycle' | 'provider' | 'license'
 
 const { t } = useMessages()
 const labels = useLabels()
+const { number } = useContentLanguage()
 
 const state = computed(() => props.table.state.value)
 const count = (facet: keyof typeof props.table.counts.value, value: string) =>
@@ -26,6 +34,19 @@ const selected = (facet: Facet, value: string) =>
   state.value[facet].some((item) => item === value)
 const unavailable = (facet: Facet, value: string) =>
   !selected(facet, value) && count(facet, value) === 0
+
+const accessOptions = computed(() =>
+  (['all', 'open', 'closed'] as const).map((value) => ({
+    value,
+    label: `${t(`discovery.dataset.table.access.${value}`)} ${number(props.table.accessCounts.value[value])}`,
+  })),
+)
+const sortOptions = computed(() =>
+  distributionSorts.map((value) => ({
+    value,
+    label: t(`discovery.dataset.table.sort.${value}`),
+  })),
+)
 
 const providerQuery = ref('')
 const providers = computed(() => {
@@ -49,6 +70,32 @@ const mediaOptions = computed(() => [
 <template>
   <div class="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
     <div class="flex flex-col gap-6">
+      <FilterGroup
+        v-if="table.accessOffered.value"
+        :title="t('discovery.dataset.table.access.label')"
+      >
+        <SegmentedControl
+          :model-value="table.access.value ?? 'all'"
+          :options="accessOptions"
+          @update:model-value="
+            table.setAccess(
+              $event === 'all' ? undefined : ($event as DistributionAccess),
+            )
+          "
+        />
+      </FilterGroup>
+
+      <FilterGroup :title="t('discovery.dataset.table.groups.sort')">
+        <Select
+          :model-value="state.sort"
+          :label="t('discovery.dataset.table.sortLabel')"
+          :prefix="t('discovery.dataset.table.sortPrefix')"
+          block
+          :options="sortOptions"
+          @update:model-value="table.setSort($event as DistributionSort)"
+        />
+      </FilterGroup>
+
       <FilterGroup :title="t('discovery.dataset.table.groups.format')">
         <template #aside>{{
           t('discovery.dataset.table.groups.formatHint')

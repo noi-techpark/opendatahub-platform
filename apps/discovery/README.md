@@ -28,14 +28,17 @@ default and gets none. The standards of the distributions are short chips ("Time
 A distribution is on request when any of its providers is closed. The dataset page has no banner and no
 button for a dataset that is only partly on request: its table of distributions carries the access. Where some
 distributions are on request (`access` of the dataset is `partly` or `closed`) the table has an Access column
-and a "Request access" link in each row on request; only a dataset that is `partly` on request has the choice
-between All, Open and On request (`access` in the URL; a link that asks for it elsewhere is ignored and cleaned).
+and a "Request access" link in each row on request (the row has no colour of its own); only a dataset that is
+`partly` on request has the choice between All, Open and On request, which sits in the Filters panel with the sort
+(`access` and `sort` in the URL; a link that asks for it elsewhere is ignored and cleaned).
 Its counts leave out distributions that are no longer served, as the dataset's own access does. A dataset on
 request throughout is tagged "On request" and has a primary "Request access" in its header; so does a distribution.
 
 The whole row of the table opens the distribution: its title is the one real link (keyboard and screen readers),
 and a click elsewhere in the row goes to it unless it lands on a control or ends a text selection. A distribution
-with several providers has the first one in the cell and the others in a popover.
+with several providers has the first one in the cell and the others in a popover. The toolbar is the search and
+the Filters button; the table ends with the page size and the one pager, and the count of distributions is said only
+while filters narrow it.
 
 "Request access" leads to a step of the app (`/distributions/:id/request`, `/datasets/:id/request`): what the
 data is, who decides, where the request goes, what to write and what happens next. It has one button for each

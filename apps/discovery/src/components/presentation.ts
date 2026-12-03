@@ -5,12 +5,14 @@ import {
   Compass,
   FileText,
   House,
+  Lock,
   Navigation,
   Sun,
 } from '@lucide/vue'
-import type { TagTone } from 'opendatahub-vue-design'
+import type { DatasetTag, TagTone } from 'opendatahub-vue-design'
 import type {
   Category,
+  DatasetAccess,
   DatasetLifecycle,
   Health,
   Lifecycle,
@@ -25,6 +27,14 @@ export const categoryIcons: Record<Category, Component> = {
   environment: Cloud,
   agriculture: Sun,
   municipality: House,
+}
+
+/** How a dataset on request is tagged; open data says nothing. */
+export const accessLooks: Partial<
+  Record<DatasetAccess, Pick<DatasetTag, 'tone' | 'icon'>>
+> = {
+  partly: { tone: 'outline', icon: Lock },
+  closed: { tone: 'warning', icon: Lock },
 }
 
 export const natureIcons: Record<Nature, Component> = {

@@ -308,6 +308,39 @@ test.describe('discovery on the local ecosystem', () => {
     ).toHaveCount(0)
   })
 
+  test('the dataset header has nothing between the breadcrumb and the title, and no Updated or distributions line', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/parking-stations')
+    const header = page.locator('main header').first()
+    await expect(header.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(header).not.toContainText('Mobility')
+    await expect(header).not.toContainText('Updated')
+    await expect(header).not.toContainText('See the table')
+    const card = page.locator('aside').first()
+    await expect(card).toContainText('Mobility')
+    await expect(card.getByText('Partly on request')).toBeVisible()
+  })
+
+  test('the other distributions of a dataset scroll inside a card beside the content, and stack under it on a phone', async ({
+    page,
+  }) => {
+    await page.goto('/distributions/parking-stations.a22.timeseries')
+    const region = page.getByRole('region', {
+      name: 'Other distributions of this dataset',
+    })
+    await expect(region).toBeVisible()
+    const scrolls = () =>
+      region.evaluate(
+        (element) => element.scrollHeight > element.clientHeight + 1,
+      )
+    expect(await scrolls()).toBe(true)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(
+      page.getByRole('region', { name: 'Other distributions of this dataset' }),
+    ).toHaveCount(0)
+  })
+
   test('an unknown dataset says so', async ({ page }) => {
     await page.goto('/datasets/no-such-dataset')
     await expect(page.getByText('Dataset not found')).toBeVisible()
@@ -326,7 +359,7 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       page.getByText(/Reachable|Not checked yet|Unreachable/),
     ).toBeVisible()
-    await expect(page.getByText('Last changed')).toBeVisible()
+    await expect(page.getByText('Updated', { exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Summary' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Overview' })).toHaveAttribute(
       'aria-current',

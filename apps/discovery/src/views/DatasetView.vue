@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, Key, Lock, Navigation } from '@lucide/vue'
+import { Key } from '@lucide/vue'
 import {
   Breadcrumb,
   Button,
@@ -38,6 +38,7 @@ import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import DistributionExplorer from '../components/dataset/DistributionExplorer.vue'
 import CoveragePanel from '../components/extent/CoveragePanel.vue'
+import AccessTag from '../components/AccessTag.vue'
 import { lifecycleTones } from '../components/presentation.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
@@ -78,9 +79,6 @@ const accessRequest = computed(() =>
 const distributions = computed(() =>
   sortDistributions(item.value?.distributions ?? [], lang.value),
 )
-const formats = computed(() => [
-  ...new Set(distributions.value.map((d) => labels.standard(d.standard.name))),
-])
 
 const categories = computed(() =>
   (item.value?.categories ?? []).map(labels.category),
@@ -208,12 +206,6 @@ const tabs = computed<TabNavItem[]>(() =>
 )
 
 const linkClass = ['font-bold underline underline-offset-2', focusRing]
-
-function scrollToTable() {
-  document
-    .getElementById('distributions')
-    ?.scrollIntoView({ behavior: 'smooth' })
-}
 </script>
 
 <template>
@@ -250,53 +242,17 @@ function scrollToTable() {
             ]"
           />
         </template>
-        <template #badges>
-          <Tag v-if="access === 'closed'" tone="warning" class="gap-1">
-            <Lock class="size-3 shrink-0" aria-hidden="true" />{{ accessText }}
-          </Tag>
+        <template v-if="access === 'closed' || hasLifecycleTag" #badges>
+          <AccessTag v-if="access === 'closed'" :access="access" />
           <Tag
             v-if="item.lifecycle && hasLifecycleTag"
             :tone="lifecycleTones[item.lifecycle]"
           >
             {{ labels.lifecycle(item.lifecycle) }}
           </Tag>
-          <span
-            v-if="categories.length"
-            class="text-eyebrow text-ink-muted inline-flex items-center gap-1.5 font-bold uppercase tracking-widest"
-          >
-            <Navigation class="size-4" aria-hidden="true" />
-            {{ categories.join(' · ') }}
-          </span>
         </template>
-        <p v-if="item.modified">
-          {{ t('discovery.dataset.updated', { date: date(item.modified) }) }}
-        </p>
         <p v-if="text.lang !== lang" class="text-body-sm">
           {{ t('discovery.dataset.languageNote') }}
-        </p>
-        <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <span
-            class="text-eyebrow text-ink-muted font-bold uppercase tracking-widest"
-          >
-            {{ t('discovery.dataset.distributionsLine') }}
-          </span>
-          <span class="text-ink font-bold">
-            {{ item.distributions.length
-            }}<template v-if="formats.length">
-              · {{ formats.join(', ') }}</template
-            >
-          </span>
-          <button
-            type="button"
-            :class="[
-              'text-ink inline-flex items-center gap-1 font-bold underline underline-offset-2',
-              focusRing,
-            ]"
-            @click="scrollToTable"
-          >
-            {{ t('discovery.dataset.seeTable') }}
-            <ArrowDown class="size-3.5" aria-hidden="true" />
-          </button>
         </p>
         <template v-if="accessRequest" #actions>
           <Button
@@ -419,6 +375,14 @@ function scrollToTable() {
                 >
                   {{ labels.lifecycle(item.lifecycle) }}
                 </Tag>
+                <AccessTag
+                  v-else-if="
+                    access &&
+                    fact.label === t('discovery.dataset.facts.availability')
+                  "
+                  :access="access"
+                  show-open
+                />
                 <span v-else>{{ fact.value }}</span>
               </template>
             </FactList>

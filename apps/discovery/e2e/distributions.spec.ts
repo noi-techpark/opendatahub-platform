@@ -90,10 +90,8 @@ async function stubCatalog(page: Page) {
 const rows = (page: Page) => page.locator('tbody tr')
 const tick = (page: Page, name: RegExp | string) =>
   page.locator('label', { hasText: name }).click()
-const pagesTop = (page: Page) =>
-  page.getByRole('navigation', { name: 'Distributions, top' })
-const pagesBottom = (page: Page) =>
-  page.getByRole('navigation', { name: 'Distributions, bottom' })
+const pager = (page: Page) =>
+  page.getByRole('navigation', { name: 'Pages of distributions' })
 
 test.describe('the distributions of a dataset', () => {
   test.beforeEach(async ({ page }) => {
@@ -108,7 +106,7 @@ test.describe('the distributions of a dataset', () => {
     await expect(first).toContainText('via NOI Techpark')
     await expect(first).toContainText('CC0-1.0')
     await expect(rows(page).nth(3)).toContainText('Given with access')
-    await expect(pagesTop(page)).toContainText('1–10 of 25')
+    await expect(pager(page)).toContainText('1–10 of 25')
   })
 
   test('filters by provider and by license, in the URL', async ({ page }) => {
@@ -132,7 +130,7 @@ test.describe('the distributions of a dataset', () => {
     await page.getByRole('button', { name: 'Clear all' }).click()
     await expect(page).not.toHaveURL(/provider=/)
     await expect(rows(page)).toHaveCount(10)
-    await expect(pagesTop(page)).toContainText('1–10 of 25')
+    await expect(pager(page)).toContainText('1–10 of 25')
   })
 
   test('a provider and a license match one provider, not two', async ({
@@ -152,15 +150,15 @@ test.describe('the distributions of a dataset', () => {
     page,
   }) => {
     await page.goto('/datasets/transport')
-    await pagesBottom(page).getByRole('button', { name: 'Page 2' }).click()
+    await pager(page).getByRole('button', { name: 'Page 2' }).click()
     await expect(page).toHaveURL(/page=2/)
     await expect(rows(page).first()).toContainText('Timetable d10')
-    await expect(pagesTop(page)).toContainText('11–20 of 25')
+    await expect(pager(page)).toContainText('11–20 of 25')
 
-    await pagesTop(page).getByRole('button', { name: 'Page 3' }).click()
+    await pager(page).getByRole('button', { name: 'Page 3' }).click()
     await expect(page).toHaveURL(/page=3/)
     await expect(rows(page)).toHaveCount(5)
-    await expect(pagesBottom(page)).toContainText('21–25 of 25')
+    await expect(pager(page)).toContainText('21–25 of 25')
 
     await page.goBack()
     await expect(page).toHaveURL(/page=2/)
@@ -173,7 +171,7 @@ test.describe('the distributions of a dataset', () => {
     await page.getByRole('button', { name: /^Realtime/ }).click()
     await expect(page).not.toHaveURL(/page=/)
     await expect(page).toHaveURL(/nature=realtime/)
-    await expect(pagesTop(page)).toContainText('1–9 of 9')
+    await expect(pager(page)).toContainText('1–9 of 9')
   })
 
   test('says when nothing matches and clears from there', async ({ page }) => {
@@ -223,10 +221,32 @@ test.describe('access in the table of a dataset that is partly on request', () =
     await expect(closedRows(page).first()).toContainText('Given with access')
   })
 
+  test('the toolbar is search and Filters only; sort, page size and the access choice are elsewhere, and a request row has no colour of its own', async ({
+    page,
+  }) => {
+    await page.goto('/datasets/transport')
+    await expect(page.locator('p.font-semibold[role="status"]')).toHaveCount(0)
+    await expect(page.getByLabel('Sort distributions')).toHaveCount(0)
+    await expect(page.getByRole('group', { name: 'Access' })).toHaveCount(0)
+    await expect(
+      page.getByRole('navigation', { name: 'Pages of distributions' }),
+    ).toHaveCount(1)
+    await expect(page.getByLabel('Distributions per page')).toBeVisible()
+    const tint = (row: ReturnType<typeof rows>) =>
+      row.evaluate((element) => getComputedStyle(element).backgroundColor)
+    expect(await tint(closedRows(page).first())).toBe(
+      await tint(rows(page).first()),
+    )
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    await expect(page.getByLabel('Sort distributions')).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Access' })).toBeVisible()
+  })
+
   test('the choice All, Open and On request is in the URL and narrows the table', async ({
     page,
   }) => {
     await page.goto('/datasets/transport')
+    await page.getByRole('button', { name: /^Filters/ }).click()
     const choice = page.getByRole('group', { name: 'Access' })
     await expect(choice.getByRole('button', { name: /^All/ })).toBeVisible()
     await choice.getByRole('button', { name: /^On request/ }).click()
