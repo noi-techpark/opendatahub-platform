@@ -1,6 +1,5 @@
 import type {
   DistributionSummary,
-  Health,
   Language,
   Lifecycle,
   Nature,
@@ -12,7 +11,11 @@ import { labelIn } from './text.ts'
 export const noLicense = 'none'
 
 export const distributionPageSizes = [10, 20, 50] as const
-export const distributionSorts = ['title', 'provider', 'modified'] as const
+/** Whether a distribution needs a request for access: any of its providers is closed. */
+export const distributionAccessValues = ['open', 'closed'] as const
+export type DistributionAccess = (typeof distributionAccessValues)[number]
+
+export const distributionSorts = ['title', 'provider'] as const
 export type DistributionSort = (typeof distributionSorts)[number]
 
 export const distributionFacets = [
@@ -20,7 +23,6 @@ export const distributionFacets = [
   'media',
   'nature',
   'lifecycle',
-  'health',
   'provider',
   'license',
 ] as const
@@ -34,11 +36,12 @@ export interface DistributionFilters {
   media: string
   nature: Nature[]
   lifecycle: Lifecycle[]
-  health: Health[]
   /** Provider names. */
   provider: string[]
   /** SPDX ids or URIs as the providers wrote them, and `noLicense`. */
   license: string[]
+  /** One access level, or unset for any. */
+  access?: DistributionAccess
 }
 
 export const emptyDistributionFilters: DistributionFilters = {
@@ -47,7 +50,6 @@ export const emptyDistributionFilters: DistributionFilters = {
   media: '',
   nature: [],
   lifecycle: [],
-  health: [],
   provider: [],
   license: [],
 }
@@ -80,8 +82,6 @@ function valuesOf(
       return [distribution.nature]
     case 'lifecycle':
       return [distribution.lifecycle]
-    case 'health':
-      return [distribution.health]
     case 'provider':
       return providersOf(distribution).map(nameOf)
     case 'license':
@@ -93,6 +93,14 @@ function selectedOf(filters: DistributionFilters, facet: DistributionFacet) {
   const value = filters[facet]
   if (typeof value === 'string') return value ? [value] : []
   return value as string[]
+}
+
+/** What a distribution says about access; one that is no longer served says nothing, as in a dataset's access level. */
+export const accessOfDistribution = (
+  distribution: Pick<DistributionSummary, 'closed' | 'lifecycle'>,
+): DistributionAccess | undefined => {
+  if (distribution.lifecycle === 'retired') return undefined
+  return distribution.closed ? 'closed' : 'open'
 }
 
 function matchesText(
@@ -136,6 +144,9 @@ function matches(
   skip?: DistributionFacet,
 ) {
   if (!matchesText(distribution, filters.q, lang)) return false
+  if (filters.access && accessOfDistribution(distribution) !== filters.access) {
+    return false
+  }
   const plain = distributionFacets.every((facet) => {
     const selected = selectedOf(filters, facet)
     if (facet === 'provider' || facet === 'license') return true
@@ -271,8 +282,6 @@ export function orderDistributions(
         providersOf(b)[0]?.name.trim() ?? '',
         lang,
       ) || byTitle(a, b),
-    modified: (a, b) =>
-      (b.modified ?? '').localeCompare(a.modified ?? '') || byTitle(a, b),
   }
   return [...rows].sort(compare[sort])
 }

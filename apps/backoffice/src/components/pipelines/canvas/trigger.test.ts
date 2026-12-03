@@ -20,9 +20,9 @@ describe('the trigger summary', () => {
   it('says what a binding matches and how often it runs', () => {
     expect(
       bindingLine(english, binding({ schedule: { everySeconds: 21_600 } })),
-    ).toBe('Every distribution (Open Data Hub content), every 6 hours')
+    ).toBe('Every distribution (Content), every 6 hours')
     expect(bindingLine(english, binding({ schedule: null }))).toBe(
-      'Every distribution (Open Data Hub content), manual only',
+      'Every distribution (Content), manual only',
     )
   })
 
@@ -60,7 +60,7 @@ describe('the trigger summary', () => {
     expect(summary).toEqual({
       empty: false,
       lines: [
-        'Every distribution (Open Data Hub content), every hour',
+        'Every distribution (Content), every hour',
         'After a run of content',
       ],
     })

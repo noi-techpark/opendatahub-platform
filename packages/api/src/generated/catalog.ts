@@ -68,7 +68,11 @@ export interface paths {
          */
         put: operations["putDataset"];
         post?: never;
-        delete?: never;
+        /**
+         * Delete a dataset
+         * @description Removes a dataset registered by mistake, with the owned fields it carries; its aliases are free again and a data service no longer lists it in `servesDatasets`. Refused with 409 while the dataset has any distribution, retired ones included: delete them, or register them again under the other dataset, first, so a delete never removes more than the one thing named. The id must be the canonical id, an alias is answered with 404. A distribution that is no longer served retires through `lifecycle` instead. The delete is logged with the writer and the id. Requires a `human` bearer token with the role `catalog-editor`.
+         */
+        delete: operations["deleteDataset"];
         options?: never;
         head?: never;
         patch?: never;
@@ -118,7 +122,11 @@ export interface paths {
          */
         put: operations["putDistribution"];
         post?: never;
-        delete?: never;
+        /**
+         * Delete a distribution
+         * @description Removes a distribution registered by mistake together with what hangs on it: its enhancement slices, schema, probes, archive listing and parts. Its dataset stays, and the dataset's projection stays as it was until the dataset's next projection run, which also runs for a dataset left without any distribution and writes the empty projection. The layer of geo-api and the graphs of public-transport-querify keyed by the id are removed by the flows `geo-prune` and `querify-prune`, and the distribution's flow bindings become orphans the engine lists. A distribution that is no longer served retires through `lifecycle` instead. The delete is logged with the writer and the id. Requires a `human` bearer token with the role `catalog-editor`.
+         */
+        delete: operations["deleteDistribution"];
         options?: never;
         head?: never;
         patch?: never;
@@ -604,6 +612,12 @@ export interface components {
          * @enum {string}
          */
         DatasetLifecycle: "supported" | "beta" | "deprecated";
+        /**
+         * @description How much of a dataset needs a request for access, projected from its non-retired distributions. A distribution is closed when any of its providers is closed (its `closed`). `open`: no non-retired distribution is closed. `partly`: some but not all are closed. `closed`: every one is. A dataset with no non-retired distribution has no access level.
+         * @example partly
+         * @enum {string}
+         */
+        DatasetAccess: "open" | "partly" | "closed";
         /**
          * @description Order of a dataset search: `relevance` (the share of a drawn shape covered, then text relevance, then id), `modified` (newest first) or `title` (alphabetical in the requested language, by that language's collation). Ties always break by id.
          * @example relevance
@@ -1129,10 +1143,10 @@ export interface components {
              */
             natures: components["schemas"]["Nature"][];
             /**
-             * @description Projected; true if any provider of a non-retired distribution is closed.
-             * @example false
+             * @description Projected; whether the non-retired distributions are all open, some closed or all closed. Absent while the dataset has no non-retired distribution or has not been projected yet.
+             * @example open
              */
-            closed: boolean;
+            access?: components["schemas"]["DatasetAccess"];
             /**
              * @description Projected; the most alive lifecycle among the non-retired distributions (`supported`, then `beta`, then `deprecated`). Absent while the dataset has no non-retired distribution or has not been projected yet.
              * @example supported
@@ -1298,10 +1312,10 @@ export interface components {
              */
             natures: components["schemas"]["Nature"][];
             /**
-             * @description Projected; true if any provider of a non-retired distribution is closed.
-             * @example false
+             * @description Projected; whether the non-retired distributions are all open, some closed or all closed. Absent while the dataset has no non-retired distribution or has not been projected yet.
+             * @example open
              */
-            closed: boolean;
+            access?: components["schemas"]["DatasetAccess"];
             /**
              * @description Projected; the most alive lifecycle among the non-retired distributions. Absent while the dataset has no non-retired distribution or has not been projected yet.
              * @example supported
@@ -1440,19 +1454,23 @@ export interface components {
              */
             nature: components["schemas"]["FacetValue"][];
             /**
-             * @description Counts for `true` and `false`.
+             * @description Counts per access level.
              * @example [
              *       {
-             *         "value": "false",
-             *         "count": 6
+             *         "value": "open",
+             *         "count": 5
              *       },
              *       {
-             *         "value": "true",
+             *         "value": "partly",
+             *         "count": 1
+             *       },
+             *       {
+             *         "value": "closed",
              *         "count": 1
              *       }
              *     ]
              */
-            closed: components["schemas"]["FacetValue"][];
+            access: components["schemas"]["FacetValue"][];
             /**
              * @description Counts per dataset lifecycle; datasets without one are not counted.
              * @example [
@@ -1530,7 +1548,7 @@ export interface components {
              *           "static",
              *           "realtime"
              *         ],
-             *         "closed": false,
+             *         "access": "open",
              *         "lifecycle": "supported",
              *         "distributionCount": 2
              *       }
@@ -2040,6 +2058,11 @@ export interface components {
              * @example Title of the record in German.
              */
             description?: string;
+            /**
+             * @description True when the source's OpenAPI document marks the field `deprecated: true`; absent otherwise. Never inferred from the description text. Not inherited: the children of a deprecated field carry their own flag, so a client decides how to show them.
+             * @example true
+             */
+            deprecated?: boolean;
             /**
              * Format: double
              * @description Percentage of records where the field is present and not empty.
@@ -2860,10 +2883,10 @@ export interface components {
              */
             natures: components["schemas"]["Nature"][];
             /**
-             * @description True if any provider of a non-retired distribution is closed.
-             * @example false
+             * @description The access level of the non-retired distributions (`DatasetAccess`); absent when every distribution is retired or there is none.
+             * @example open
              */
-            closed: boolean;
+            access?: components["schemas"]["DatasetAccess"];
             /**
              * @description The most alive lifecycle among the non-retired distributions, `supported` over `beta` over `deprecated`; absent when every distribution is retired or there is none.
              * @example supported
@@ -3857,10 +3880,13 @@ export interface components {
          */
         NatureFilter: components["schemas"]["Nature"][];
         /**
-         * @description `false` keeps datasets whose non-retired distributions have only open providers; `true` keeps datasets with at least one closed provider.
-         * @example false
+         * @description Dataset access levels; matches datasets whose projected `access` is any of them. A dataset with no non-retired distribution has no access level, so no value matches it.
+         * @example [
+         *       "open",
+         *       "partly"
+         *     ]
          */
-        ClosedFilter: boolean;
+        AccessFilter: components["schemas"]["DatasetAccess"][];
         /**
          * @description Result order. `relevance` (default): the share of a drawn shape covered when there is one, then text relevance when `q` is set, then id; without a shape or `q` it is the order by id, so the value is accepted but changes nothing. `modified`: newest `modified` first, datasets without one last. `title`: the title in `lang` (English when the dataset has none or an empty one in that language), case-insensitive, in the collation of that language, so that Ä sorts with A in German. Ties break by id.
          * @example modified
@@ -3988,10 +4014,13 @@ export interface operations {
                  */
                 nature?: components["parameters"]["NatureFilter"];
                 /**
-                 * @description `false` keeps datasets whose non-retired distributions have only open providers; `true` keeps datasets with at least one closed provider.
-                 * @example false
+                 * @description Dataset access levels; matches datasets whose projected `access` is any of them. A dataset with no non-retired distribution has no access level, so no value matches it.
+                 * @example [
+                 *       "open",
+                 *       "partly"
+                 *     ]
                  */
-                closed?: components["parameters"]["ClosedFilter"];
+                access?: components["parameters"]["AccessFilter"];
                 /**
                  * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
                  * @example [
@@ -4121,10 +4150,13 @@ export interface operations {
                  */
                 nature?: components["parameters"]["NatureFilter"];
                 /**
-                 * @description `false` keeps datasets whose non-retired distributions have only open providers; `true` keeps datasets with at least one closed provider.
-                 * @example false
+                 * @description Dataset access levels; matches datasets whose projected `access` is any of them. A dataset with no non-retired distribution has no access level, so no value matches it.
+                 * @example [
+                 *       "open",
+                 *       "partly"
+                 *     ]
                  */
-                closed?: components["parameters"]["ClosedFilter"];
+                access?: components["parameters"]["AccessFilter"];
                 /**
                  * @description Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired` is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no value matches it.
                  * @example [
@@ -4281,6 +4313,50 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    deleteDataset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+                 * @example parking-stations
+                 */
+                id: components["parameters"]["DatasetIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The dataset was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The dataset still has distributions, retired ones included. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "https://opendatahub.com/problems/conflict",
+                     *       "title": "Conflict",
+                     *       "status": 409,
+                     *       "detail": "dataset parking-stations still has distributions [parking-stations.bolzano.inventory]"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     listDistributions: {
@@ -4494,6 +4570,33 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    deleteDistribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+                 * @example parking-stations.bolzano.static
+                 */
+                id: components["parameters"]["DistributionIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The distribution was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getDistributionSchema: {
@@ -4897,7 +5000,7 @@ export interface operations {
                  *         "static",
                  *         "realtime"
                  *       ],
-                 *       "closed": false,
+                 *       "access": "open",
                  *       "timeseries": [
                  *         "free",
                  *         "occupied"
@@ -5749,6 +5852,7 @@ export const standardNameValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const natureValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Nature"]> = ["static", "realtime", "archive"];
 export const lifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Lifecycle"]> = ["beta", "supported", "deprecated", "retired"];
 export const datasetLifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatasetLifecycle"]> = ["supported", "beta", "deprecated"];
+export const datasetAccessValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatasetAccess"]> = ["open", "partly", "closed"];
 export const searchSortValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SearchSort"]> = ["relevance", "modified", "title"];
 export const enhancementStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["EnhancementStatus"]> = ["ok", "partial", "failed"];
 export const pipelineNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PipelineName"]> = ["fetch", "probe", "archive", "projection", "gtfs", "netex", "gtfs-rt", "siri", "gbfs", "timeseries", "timeseries-index", "content"];

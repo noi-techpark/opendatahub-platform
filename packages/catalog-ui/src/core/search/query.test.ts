@@ -7,11 +7,11 @@ describe('searchQuerySerializer', () => {
       searchQuerySerializer({
         q: 'park',
         category: ['mobility', 'tourism'],
-        closed: false,
+        access: ['open', 'partly'],
         pagenumber: 2,
       }),
     ).toBe(
-      'q=park&category=mobility&category=tourism&closed=false&pagenumber=2',
+      'q=park&category=mobility&category=tourism&access=open&access=partly&pagenumber=2',
     )
   })
 

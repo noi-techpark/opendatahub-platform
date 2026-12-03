@@ -102,6 +102,7 @@ const sample = computed(() => live.data.value)
         hide-label
         :code="sample.text"
         :line-numbers="false"
+        copy-icon-only
         :copy-label="t('discovery.distribution.live.copy')"
         :copied-label="t('discovery.distribution.copied')"
         :copy-failed-label="t('discovery.distribution.copyFailed')"

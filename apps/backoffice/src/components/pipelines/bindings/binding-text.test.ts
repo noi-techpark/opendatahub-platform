@@ -22,9 +22,7 @@ const override = orchestratorExamples.getBinding as Binding
 
 describe('what a binding applies to', () => {
   it('names it', () => {
-    expect(matchText(t, rule)).toBe(
-      'Every distribution (Open Data Hub content)',
-    )
+    expect(matchText(t, rule)).toBe('Every distribution (Content)')
     expect(matchText(t, { scope: 'rule', match: {} })).toBe(
       'Every distribution',
     )

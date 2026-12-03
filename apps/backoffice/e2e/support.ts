@@ -72,7 +72,7 @@ export async function distributionWith(
 export async function closedDistribution() {
   const client = catalog()
   const { data } = await client.GET('/v1/datasets', {
-    params: { query: { closed: true, pagesize: 1 } },
+    params: { query: { access: ['partly', 'closed'], pagesize: 1 } },
   })
   const found = data?.items[0]
   if (!found) throw new Error('No dataset has a closed provider.')

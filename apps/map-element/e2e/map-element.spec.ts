@@ -69,7 +69,7 @@ test.describe('the odh-map-view element on its demo page', () => {
         'Belongs to Public transport, GTFS-RT vehicle positions',
       ),
     ).toBeVisible()
-    const tool = details.getByRole('link', { name: 'Open in the Databrowser' })
+    const tool = details.getByRole('link', { name: 'Open in Databrowser' })
     await expect(tool).toHaveAttribute(
       'href',
       `https://databrowser.example/d/${live}/records/490`,
@@ -108,7 +108,7 @@ test.describe('the odh-map-view element on its demo page', () => {
       .getByRole('list', { name: 'Matching places' })
       .getByRole('button', { name: '421' })
       .click()
-    await map.getByRole('link', { name: 'Open in the Databrowser' }).click()
+    await map.getByRole('link', { name: 'Open in Databrowser' }).click()
     await expect(page.locator('#log')).toHaveText(
       `navigate https://databrowser.example/d/${live}/records/5310`,
     )

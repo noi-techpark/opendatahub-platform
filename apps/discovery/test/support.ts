@@ -80,7 +80,7 @@ export const summary = {
   licenses: ['CC0-1.0'],
   standards: ['opendatahub-timeseries', 'gtfs'],
   natures: ['static', 'realtime'],
-  closed: false,
+  access: 'open',
   lifecycle: 'supported',
   distributionCount: 4,
   temporal: { start: '2019-05-01T00:00:00Z' },

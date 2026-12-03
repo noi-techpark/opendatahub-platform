@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterRows, schemaRows, usesWildcards } from './schema.ts'
+import { schemaFacts, schemaRows, schemaView, usesWildcards } from './schema.ts'
 import type { SchemaField } from './types.ts'
 
 const leaf = (path: string, over: Partial<SchemaField> = {}): SchemaField => ({
@@ -57,34 +57,161 @@ describe('schemaRows', () => {
   })
 })
 
-describe('filterRows', () => {
-  const rows = schemaRows(fields)
+const none = { query: '', hideEmpty: false, hideDeprecated: false }
 
-  it('keeps a matching field with the groups that lead to it', () => {
-    expect(filterRows(rows, 'CITY').map((row) => row.id)).toEqual([
+describe('schemaRows details', () => {
+  it('carries the deprecated flag of the field only, and the top values as text', () => {
+    const rows = schemaRows([
+      leaf('old', {
+        deprecated: true,
+        topValues: [
+          { value: 7, count: 4 },
+          { value: true, count: 1 },
+        ],
+        children: [leaf('old.child')],
+        type: 'object',
+      }),
+    ])
+    expect(rows[0]).toMatchObject({
+      deprecated: true,
+      topValues: [
+        { value: '7', count: 4 },
+        { value: 'true', count: 1 },
+      ],
+    })
+    expect(rows[1]!.deprecated).toBeUndefined()
+  })
+
+  it('names list elements and map keys inside their parent', () => {
+    const rows = schemaRows([
+      leaf('Items', {
+        type: 'array',
+        children: [
+          leaf('Items[]', {
+            type: 'object',
+            children: [leaf('Items[].Name')],
+          }),
+        ],
+      }),
+      leaf('Title', { type: 'object', children: [leaf('Title.*')] }),
+    ])
+    expect(rows.map((row) => row.name)).toEqual([
+      'Items',
+      '[]',
+      'Name',
+      'Title',
+      '*',
+    ])
+  })
+})
+
+describe('schemaFacts', () => {
+  it('counts the fields, those with data, those without and the deprecated ones', () => {
+    const rows = schemaRows([
+      leaf('a'),
+      leaf('b', { fillPercentage: 0 }),
+      leaf('c', { deprecated: true, fillPercentage: 0 }),
+    ])
+    expect(schemaFacts(rows)).toEqual({
+      fields: 3,
+      withData: 1,
+      empty: 2,
+      deprecated: 1,
+    })
+  })
+})
+
+describe('schemaView', () => {
+  const tree = schemaRows([
+    leaf('name', {
+      description: 'Display name',
+      topValues: [{ value: 'Bolzano', count: 9 }],
+    }),
+    leaf('address', {
+      type: 'object',
+      children: [
+        leaf('address.city'),
+        leaf('address.zip', { fillPercentage: 0 }),
+      ],
+    }),
+    leaf('old', {
+      deprecated: true,
+      type: 'object',
+      children: [leaf('old.child')],
+    }),
+    leaf('blank', { fillPercentage: 0 }),
+  ])
+  const ids = (view: { rows: { id: string }[] }) =>
+    view.rows.map((row) => row.id)
+
+  it('is every row without a text or a filter', () => {
+    expect(schemaView(tree, none).rows).toEqual(tree)
+  })
+
+  it('keeps a matching field with the fields that lead to it, and matches the description and the values', () => {
+    expect(ids(schemaView(tree, { ...none, query: 'CITY' }))).toEqual([
       'address',
       'address.city',
     ])
+    expect(ids(schemaView(tree, { ...none, query: 'display' }))).toEqual([
+      'name',
+    ])
+    expect(ids(schemaView(tree, { ...none, query: 'bolz' }))).toEqual(['name'])
   })
 
-  it('matches the description, and does not keep a group for its own name alone', () => {
-    expect(filterRows(rows, 'display').map((row) => row.id)).toEqual(['name'])
-    expect(filterRows(rows, 'address').map((row) => row.id)).toEqual([
+  it('hides fields without data, or deprecated ones, with the fields nested in a hidden one', () => {
+    expect(ids(schemaView(tree, { ...none, hideEmpty: true }))).toEqual([
+      'name',
+      'address',
+      'address.city',
+      'old',
+      'old.child',
+    ])
+    expect(ids(schemaView(tree, { ...none, hideDeprecated: true }))).toEqual([
+      'name',
+      'address',
+      'address.city',
+      'address.zip',
+      'blank',
+    ])
+  })
+
+  it('counts the matches a filter keeps out of view', () => {
+    const view = schemaView(tree, { ...none, query: 'zip', hideEmpty: true })
+    expect(ids(view)).toEqual([])
+    expect(view).toMatchObject({ matches: 0, hiddenMatches: 1 })
+    expect(
+      schemaView(tree, { ...none, query: 'address', hideEmpty: true }),
+    ).toMatchObject({ matches: 2, hiddenMatches: 1 })
+  })
+
+  it('shows the field a link points at, and the fields that lead to it, whatever a filter says', () => {
+    const view = schemaView(tree, {
+      ...none,
+      hideEmpty: true,
+      hideDeprecated: true,
+      field: 'address.zip',
+    })
+    expect(ids(view)).toEqual([
+      'name',
       'address',
       'address.city',
       'address.zip',
     ])
-  })
-
-  it('returns every row for an empty query', () => {
-    expect(filterRows(rows, '  ')).toBe(rows)
+    const hiddenParent = schemaView(tree, {
+      ...none,
+      hideDeprecated: true,
+      field: 'old.child',
+    })
+    expect(ids(hiddenParent)).toContain('old.child')
+    expect(ids(hiddenParent)).toContain('old')
   })
 })
 
 describe('usesWildcards', () => {
   it('is true for a wildcard key or an array element path, false otherwise', () => {
     expect(usesWildcards(schemaRows([leaf('values.*')]))).toBe(true)
-    expect(usesWildcards(schemaRows([leaf('items[*].id')]))).toBe(true)
+    expect(usesWildcards(schemaRows([leaf('items[].id')]))).toBe(true)
     expect(usesWildcards(schemaRows(fields))).toBe(false)
   })
 })

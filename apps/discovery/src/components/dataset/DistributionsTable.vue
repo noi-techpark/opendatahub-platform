@@ -2,10 +2,13 @@
 import {
   DataTable,
   SmartLink,
+  Tag,
   focusRing,
   type DataTableColumn,
 } from 'opendatahub-vue-design'
 import {
+  accessPlanOf,
+  accessRequestPath,
   labelIn,
   langOf,
   providersOf,
@@ -15,11 +18,16 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
+import { lifecycleTones, natureIcons } from '../presentation.ts'
+import DistributionAccessCell from './DistributionAccessCell.vue'
 import DistributionProviderList from './DistributionProviderList.vue'
-import DistributionStatus from './DistributionStatus.vue'
 import DistributionSummaryCell from './DistributionSummaryCell.vue'
 
-const props = defineProps<{ distributions: DistributionSummary[] }>()
+const props = defineProps<{
+  distributions: DistributionSummary[]
+  /** Whether the Access column is drawn: a dataset that is open throughout has nothing to say in it. */
+  showAccess: boolean
+}>()
 
 const { t } = useMessages()
 const { lang } = useContentLanguage()
@@ -29,19 +37,19 @@ const columns = computed<DataTableColumn[]>(() => [
   {
     key: 'name',
     label: t('discovery.dataset.columns.name'),
-    class: 'w-[28%]',
+    class: 'w-[26%]',
     mobile: 'title',
   },
   {
-    key: 'format',
-    label: t('discovery.dataset.columns.format'),
-    class: 'w-[12%]',
+    key: 'standard',
+    label: t('discovery.dataset.columns.standard'),
+    class: 'w-[13%]',
     mobile: 'meta',
   },
   {
     key: 'nature',
-    label: t('discovery.dataset.columns.type'),
-    class: 'w-[8%]',
+    label: t('discovery.dataset.columns.nature'),
+    class: 'w-[13%]',
     mobile: 'meta',
   },
   {
@@ -50,36 +58,44 @@ const columns = computed<DataTableColumn[]>(() => [
     class: 'w-[17%]',
     mobile: 'field',
   },
+  ...(props.showAccess
+    ? [
+        {
+          key: 'access',
+          label: t('discovery.dataset.columns.access'),
+          class: 'w-[17%]',
+          mobile: 'meta' as const,
+        },
+      ]
+    : []),
   {
     key: 'license',
     label: t('discovery.dataset.columns.license'),
-    class: 'w-[13%]',
+    class: 'w-[14%]',
     mobile: 'hidden',
   },
-  {
-    key: 'lifecycle',
-    label: t('discovery.dataset.columns.status'),
-    class: 'w-[22%]',
-    mobile: 'field',
-  },
 ])
+
+const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
 
 const rows = computed(() =>
   props.distributions.map((distribution) => ({
     id: distribution.id,
     name: labelIn(distribution.title, lang.value) ?? distribution.id,
     lang: langOf(distribution.title, lang.value),
-    shortId: distribution.id.slice(distribution.datasetId.length + 1),
-    format: labels.standard(distribution.standard.name),
-    mediaType: distribution.mediaType,
+    standard: labels.standard(distribution.standard.name),
     nature: labels.nature(distribution.nature),
+    natureKey: distribution.nature,
     providers: providersOf(distribution),
+    closed: distribution.closed,
+    // A card skips an empty meta cell, so an open distribution has no Access line on a phone.
+    access: distribution.closed ? 'closed' : '',
+    requestHref: accessPlanOf([distribution]).targets.length
+      ? accessRequestPath('distribution', distribution.id)
+      : undefined,
     lifecycle: distribution.lifecycle,
-    summary: distribution,
   })),
 )
-
-const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
 </script>
 
 <template>
@@ -88,53 +104,40 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
     row-key="id"
     dense
     min-width="min-w-[760px]"
+    linked-rows
     :columns="columns"
     :rows="rows"
   >
-    <template #cell-name="{ row, placement }">
-      <template v-if="placement === 'cell'">
-        <SmartLink
-          :href="href(row.id)"
-          :lang="row.lang"
-          :title="`${row.name}\n${row.shortId}`"
-          :class="['block truncate font-bold hover:underline', focusRing]"
-        >
-          {{ row.name }}
-        </SmartLink>
-        <span
-          class="text-caption text-ink-muted block truncate font-mono font-normal"
-        >
-          {{ row.shortId }}
-        </span>
-      </template>
-      <template v-else>
-        <SmartLink
-          :href="href(row.id)"
-          :lang="row.lang"
-          :class="['block font-bold hover:underline', focusRing]"
-        >
-          {{ row.name }}
-        </SmartLink>
-        <span
-          class="text-caption text-ink-muted mt-0.5 block break-all font-mono font-normal"
-        >
-          {{ row.shortId }}
-        </span>
-      </template>
+    <template #cell-name="{ row }">
+      <SmartLink
+        :href="href(row.id)"
+        :lang="row.lang"
+        data-row-link
+        :class="['font-bold hover:underline', focusRing]"
+      >
+        {{ row.name }}
+      </SmartLink>
+      <Tag
+        v-if="row.lifecycle !== 'supported'"
+        :tone="lifecycleTones[row.lifecycle]"
+        class="ml-2 align-middle"
+      >
+        {{ labels.lifecycle(row.lifecycle) }}
+      </Tag>
     </template>
-    <template #cell-format="{ row, placement }">
-      <template v-if="placement === 'cell'">
-        <span
-          class="block truncate font-semibold"
-          :title="`${row.format}, ${row.mediaType}`"
-        >
-          {{ row.format }}
-        </span>
-        <span class="text-caption text-ink-muted block truncate font-mono">
-          {{ row.mediaType }}
-        </span>
-      </template>
-      <template v-else>{{ row.format }}</template>
+    <template #cell-standard="{ row }">
+      <Tag tone="muted" class="whitespace-nowrap">{{ row.standard }}</Tag>
+    </template>
+    <template #cell-nature="{ row }">
+      <span
+        class="text-ink-muted text-body-sm inline-flex items-center gap-1.5 whitespace-nowrap"
+      >
+        <component
+          :is="natureIcons[row.natureKey]"
+          class="size-3.5 shrink-0"
+          aria-hidden="true"
+        />{{ row.nature }}
+      </span>
     </template>
     <template #cell-providers="{ row, placement }">
       <DistributionSummaryCell
@@ -144,11 +147,15 @@ const href = (id: string) => `/distributions/${encodeURIComponent(id)}`
       />
       <DistributionProviderList v-else :providers="row.providers" />
     </template>
+    <template #cell-access="{ row }">
+      <DistributionAccessCell
+        :closed="row.closed"
+        :request-href="row.requestHref"
+        :title="row.name"
+      />
+    </template>
     <template #cell-license="{ row }">
       <DistributionSummaryCell :providers="row.providers" show="license" />
-    </template>
-    <template #cell-lifecycle="{ row }">
-      <DistributionStatus :distribution="row.summary" />
     </template>
     <template #footer>
       <slot name="footer" />

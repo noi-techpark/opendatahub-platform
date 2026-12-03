@@ -223,7 +223,9 @@ describe('DistributionView redirect', () => {
       '/distributions/parking.inventory/schema',
     )
     expect(wrapper.text()).toContain('scode')
-    expect(wrapper.text()).toContain('Based on 12 records.')
+    expect(wrapper.text()).toContain(
+      '1 fields · 1 with data · analysed over 12 records',
+    )
     expect(wrapper.text()).not.toContain('wildcard keys')
   })
 
@@ -237,11 +239,13 @@ describe('DistributionView redirect', () => {
     })
     expect(wrapper.text()).not.toContain('wildcard key')
     const help = wrapper.get('button[aria-label="About the field notation"]')
-    expect(help.element.closest('th')?.textContent).toContain('Field')
+    expect(
+      help.element.closest('[role="columnheader"]')?.textContent,
+    ).toContain('Field')
     await help.trigger('click')
     await flushPromises()
     expect(document.body.textContent).toContain(
-      'A field with * is a wildcard key.',
+      'A field with * is a wildcard key. [] marks the elements of a list.',
     )
 
     const plain = await open('/distributions/parking.inventory/schema')
@@ -263,7 +267,9 @@ describe('DistributionView schema filter in the URL', () => {
   }
   const path = '/distributions/parking.inventory/schema'
   const rowsOf = (wrapper: ReturnType<typeof mount>) =>
-    wrapper.findAll('tbody th, tbody td').map((cell) => cell.text())
+    wrapper
+      .findAll('[role="rowgroup"] [role="cell"]')
+      .map((cell) => cell.text())
 
   it('opens the filter of the link', async () => {
     const { wrapper } = await open(`${path}?q=sname`, {
@@ -287,6 +293,133 @@ describe('DistributionView schema filter in the URL', () => {
     )
     expect(window.history.length).toBe(length)
     expect(rowsOf(wrapper).length).toBeGreaterThan(0)
+  })
+})
+
+describe('DistributionView schema tab', () => {
+  const path = '/distributions/parking.inventory/schema'
+  const field = (p: string, over: object = {}) => ({
+    ...schema.fields[0],
+    path: p,
+    ...over,
+  })
+  const tree = {
+    ...schema,
+    recordCount: 1200,
+    fields: [
+      field('scode', {
+        topValues: [{ value: 'Bolzano', count: 5 }],
+        description: 'Station code',
+      }),
+      field('blank', { fillPercentage: 0 }),
+      field('old', { deprecated: true }),
+      field('address', {
+        type: 'object',
+        children: [
+          field('address.city'),
+          field('address.zip', { fillPercentage: 0 }),
+        ],
+      }),
+    ],
+  }
+  const open_ = (suffix = '') =>
+    open(`${path}${suffix}`, { schema: () => ok(tree) })
+  const names = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('[role="row"]').map((row) => row.text())
+
+  it('says how many fields there are, with data and deprecated, over how many records', async () => {
+    const { wrapper } = await open_()
+    expect(wrapper.text()).toContain(
+      '6 fields · 4 with data · 1 deprecated · analysed over 1,200 records',
+    )
+  })
+
+  it('hides the fields without data and the deprecated ones from the filters, which the URL holds', async () => {
+    const { wrapper, router } = await open_()
+    const box = (label: RegExp) =>
+      wrapper
+        .findAll('label')
+        .find((l) => label.test(l.text()))!
+        .get('input')
+    expect(names(wrapper).join(' ')).toContain('blank')
+    await box(/Hide 2 fields without data/).setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query.empty).toBe('hide')
+    expect(wrapper.text()).not.toContain('blank')
+    expect(wrapper.text()).not.toContain('address.zip')
+    await box(/Hide 1 deprecated field/).setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query.deprecated).toBe('hide')
+    expect(wrapper.text()).not.toContain('old')
+    expect(wrapper.text()).toContain('scode')
+  })
+
+  it('opens the filters of a link, and says when a filter keeps a match out of view', async () => {
+    const { wrapper, router } = await open_('?empty=hide&q=zip')
+    expect(wrapper.text()).toContain(
+      '1 more field matches but is hidden by a filter.',
+    )
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Show them')!
+      .trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.empty).toBeUndefined()
+    expect(wrapper.text()).toContain('zip')
+  })
+
+  it('marks what the text finds, in names, descriptions and values', async () => {
+    const { wrapper } = await open_('?q=bolz')
+    expect(wrapper.findAll('mark').map((m) => m.text())).toEqual([])
+    expect(wrapper.text()).toContain('1 matching fields')
+    const byDescription = await open_('?q=station')
+    expect(byDescription.wrapper.findAll('mark').map((m) => m.text())).toEqual([
+      'Station',
+    ])
+  })
+
+  it('opens the field of a link, shows it whatever the filters hide, and writes the field into the URL when one is opened', async () => {
+    const { wrapper, router } = await open_('?empty=hide&field=blank')
+    expect(wrapper.text()).toContain('blank')
+    expect(wrapper.find('[id$="-details"]').exists()).toBe(true)
+    await wrapper.get('button[aria-label="Details for scode"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.field).toBe('scode')
+  })
+
+  it('copies a link that keeps the filters and names the field', async () => {
+    const writes: string[] = []
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (v: string) => void writes.push(v) },
+    })
+    const { wrapper } = await open_('?deprecated=hide&field=scode')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Copy link')!
+      .trigger('click')
+    await flushPromises()
+    expect(writes[0]).toContain('/distributions/parking.inventory/schema?')
+    expect(writes[0]).toContain('deprecated=hide')
+    expect(writes[0]).toContain('field=scode')
+  })
+
+  it('shows the labels of the table in the language of the page', async () => {
+    const { wrapper } = await open_()
+    expect(wrapper.text()).toContain('no data')
+    expect(wrapper.text()).toContain('deprecated')
+  })
+
+  it('puts one line about the data dictionary on the overview, with a link to the schema tab, and no table', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      schema: () => ok(tree),
+    })
+    const section = wrapper.get('section[aria-labelledby="dictionary"]')
+    expect(section.text()).toContain('6 fields, 4 with data.')
+    expect(section.get('a').attributes('href')).toBe(
+      '/distributions/parking.inventory/schema',
+    )
+    expect(section.find('table, [role="table"]').exists()).toBe(false)
   })
 })
 
@@ -528,17 +661,30 @@ describe('DistributionView links', () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       distribution: { accessURL: 'javascript:alert(1)' },
     })
-    expect(wrapper.findAll('a').some((a) => a.text() === 'Open the data')).toBe(
-      false,
-    )
     const hrefs = wrapper.findAll('[href]').map((a) => a.attributes('href'))
     expect(hrefs.some((href) => href?.startsWith('javascript:'))).toBe(false)
   })
 
-  it('links the data when it is http or https', async () => {
+  it('links the data in the Access URL row when it is http or https, in the same tab, with a copy icon button beside it', async () => {
     const { wrapper } = await open('/distributions/parking.inventory')
-    const link = wrapper.findAll('a').find((a) => a.text() === 'Open the data')
-    expect(link?.attributes('href')).toBe('https://api.example/v2/parking')
+    const link = wrapper
+      .findAll('a')
+      .find((a) => a.attributes('href') === 'https://api.example/v2/parking')!
+    expect(link.attributes('target')).toBeUndefined()
+    const copy =
+      link.element.parentElement!.querySelector('button[aria-label]')!
+    expect(copy.getAttribute('aria-label')).toBe('Copy address')
+    expect(copy.textContent?.trim()).toBe('')
+  })
+
+  it('has neither an Open the data nor a Copy URL button in the header', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory')
+    const header = wrapper.get('header')
+    expect(header.text()).not.toContain('Open the data')
+    expect(header.text()).not.toContain('Copy URL')
+    expect(
+      header.findAll('button').filter((b) => b.text().startsWith('Copy')),
+    ).toHaveLength(0)
   })
 })
 
@@ -718,9 +864,9 @@ describe('DistributionView content sample', () => {
     )
     expect(wrapper.text()).toContain('Records shown: 2 of 120')
     expect(wrapper.text()).toContain('GET https://tourism.api.opendatahub.com')
-    expect(wrapper.findAll('button').some((b) => b.text() === 'Copy')).toBe(
-      true,
-    )
+    expect(
+      wrapper.findAll('button[aria-label="Copy the sample"]').length,
+    ).toBeGreaterThan(0)
   })
 
   it('says so while it reads, when the source does not answer, and when it has no records', async () => {
@@ -775,12 +921,16 @@ describe('DistributionView timeseries', () => {
     { name: 'busy', unit: 'count', type: 'Instantaneous', period: 300 },
   ]
 
-  it('lists the series after the access block, with buttons only where the catalog gave a url', async () => {
+  it('lists the series in an accordion section like the others, open at once, with buttons only where the catalog gave a url', async () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       distribution: { enhancement: { facts: [], timeseries: observed } },
     })
-    const heading = wrapper.get('h2#timeseries')
-    expect(heading.text()).toContain('Timeseries')
+    const trigger = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Timeseries'))!
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(trigger.text()).toContain('2')
+    expect(wrapper.find('h2#timeseries').exists()).toBe(false)
     expect(
       wrapper
         .findAll('a[aria-label^="Open "]')
@@ -788,9 +938,36 @@ describe('DistributionView timeseries', () => {
     ).toEqual(['https://api.example/v2/parking/free/latest'])
   })
 
+  it('follows the access and providers sections and comes before the keywords', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: { enhancement: { facts: [], timeseries: observed } },
+    })
+    const titles = wrapper
+      .findAll('h3 button')
+      .map((button) => button.text().match(/^[A-Za-z]+/)![0])
+    expect(titles.slice(0, 4)).toEqual([
+      'Endpoints',
+      'Providers',
+      'Timeseries',
+      'Keywords',
+    ])
+  })
+
   it('draws no section for a distribution without series', async () => {
     const { wrapper } = await open('/distributions/parking.inventory')
-    expect(wrapper.find('h2#timeseries').exists()).toBe(false)
+    expect(
+      wrapper.findAll('button').some((b) => b.text().startsWith('Timeseries')),
+    ).toBe(false)
+  })
+
+  it('names the update time in the details card as Updated', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        enhancement: { facts: [], modified: '2026-11-20T08:00:00Z' },
+      },
+    })
+    expect(wrapper.text()).toContain('Updated')
+    expect(wrapper.text()).not.toContain('Last changed')
   })
 })
 
@@ -867,7 +1044,7 @@ describe('DistributionView API & download', () => {
         .findAll('a')
         .find((a) => a.text() === 'Request access')
         ?.attributes('href'),
-    ).toBe('mailto:ask@example.org')
+    ).toBe('/distributions/parking.inventory/request')
   })
 
   it('keeps the language of the link', async () => {
@@ -875,8 +1052,9 @@ describe('DistributionView API & download', () => {
     expect(
       wrapper
         .findAll('[role="tab"][aria-selected="true"]')
-        .map((tab) => tab.text()),
-    ).toEqual(['Python', 'Python'])
+        .map((tab) => tab.text())
+        .filter((name) => name === 'Python'),
+    ).toEqual(['Python'])
   })
 
   describe('while the data service is not known yet', () => {
@@ -989,5 +1167,184 @@ describe('DistributionView API & download', () => {
         .trigger('click')
       await vi.waitFor(() => expect(wrapper.text()).toContain('Token optional'))
     })
+  })
+})
+
+describe('DistributionView on request', () => {
+  const asking = {
+    name: 'A22',
+    closed: true,
+    accessRequest: 'https://ask.example/a22',
+  }
+  const closed = { providers: [asking] }
+  const main = (wrapper: ReturnType<typeof mount>) => wrapper.get('header')
+
+  it('has Request access as the one primary action, with the open data link demoted', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: closed,
+    })
+    const actions = main(wrapper).findAll('a')
+    const request = actions.find((a) => a.text() === 'Request access')!
+    expect(request.attributes('href')).toBe(
+      '/distributions/parking.inventory/request',
+    )
+    expect(request.classes()).toContain('bg-primary')
+    expect(main(wrapper).text()).not.toContain('Open the data')
+    expect(main(wrapper).text()).toContain('On request')
+  })
+
+  it('has no alert about the closed data and no note about browsers and realtime feeds', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        ...closed,
+        nature: 'realtime',
+        mediaType: 'application/x-protobuf',
+      },
+    })
+    expect(wrapper.find('[data-test="closed-notice"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Without access')
+    expect(wrapper.text()).not.toContain('A browser cannot read')
+  })
+
+  it('keeps the primary Request access in the header row of the title', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: closed,
+    })
+    const header = wrapper.get('header')
+    const request = header
+      .findAll('a')
+      .find((a) => a.text() === 'Request access')!
+    expect(request.classes()).toContain('bg-primary')
+    const h1Row = header.get('h1').element.parentElement!.parentElement!
+    expect(h1Row.contains(request.element)).toBe(true)
+  })
+
+  it('has the link back to the dataset on the row of the badges, above the title, and no switcher, no Updated line', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        ...closed,
+        enhancement: { facts: [], modified: '2026-11-20T08:00:00Z' },
+      },
+      dataset: {
+        distributions: [
+          {
+            id: 'parking.inventory',
+            title: { en: 'A' },
+            standard: { name: 'gtfs' },
+            nature: 'static',
+          },
+          {
+            id: 'parking.other',
+            title: { en: 'B' },
+            standard: { name: 'gtfs' },
+            nature: 'static',
+          },
+        ],
+      },
+    })
+    const header = wrapper.get('header')
+    const badge = header
+      .findAll('span')
+      .find((n) => n.text() === 'Distribution')!
+    const back = header
+      .findAll('a[href="/datasets/parking"]')
+      .find((a) => a.element.parentElement!.contains(badge.element))!
+    expect(back).toBeDefined()
+    expect(
+      back.element.compareDocumentPosition(header.get('h1').element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(header.text()).not.toContain('distributions in this dataset')
+    expect(header.text()).not.toContain('A22')
+    expect(header.text()).not.toContain('CC0-1.0')
+    expect(header.text()).not.toMatch(/Updated/)
+  })
+
+  it('leads each closed provider row to its own request when there are several', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: {
+        providers: [
+          asking,
+          {
+            name: 'IDM',
+            closed: true,
+            accessRequest: 'https://ask.example/idm',
+          },
+        ],
+      },
+    })
+    const links = wrapper
+      .findAll('a')
+      .filter(
+        (a) =>
+          a.text() === 'Request access' &&
+          a.attributes('href')!.includes('provider='),
+      )
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      '/distributions/parking.inventory/request?provider=A22',
+      '/distributions/parking.inventory/request?provider=IDM',
+    ])
+  })
+
+  it('opens the providers section at once, with its request link to the request step', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: closed,
+    })
+    const providers = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Providers'))!
+    expect(providers.attributes('aria-expanded')).toBe('true')
+    const links = wrapper
+      .findAll('a')
+      .filter((a) => a.text() === 'Request access')
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      '/distributions/parking.inventory/request',
+      '/distributions/parking.inventory/request',
+    ])
+  })
+
+  it('opens the providers section whether or not the data is on request, and has no Open tag for open data', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory')
+    const providers = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Providers'))!
+    expect(providers.attributes('aria-expanded')).toBe('true')
+    expect(main(wrapper).text()).not.toMatch(/Open$|On request/)
+    expect(main(wrapper).text()).not.toContain('Open the data')
+  })
+
+  it('shows the access URL and the API documentation as the same kind of link', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory', {
+      distribution: { accessService: 'timeseries-api' },
+      service: () =>
+        ok({
+          id: 'timeseries-api',
+          title: { en: 'Timeseries API' },
+          endpointURL: 'https://api.example/v2',
+          endpointDescription: 'https://api.example/docs',
+          authentication: 'optional',
+        }),
+      dataset: {
+        dataServices: [
+          {
+            id: 'timeseries-api',
+            title: { en: 'Timeseries API' },
+            endpointURL: 'https://api.example/v2',
+            endpointDescription: 'https://api.example/docs',
+            authentication: 'optional',
+          },
+        ],
+      },
+    })
+    const address = wrapper
+      .findAll('a[href="https://api.example/v2/parking"]')
+      .find((a) => a.classes().includes('font-mono'))!
+    const docs = wrapper
+      .findAll('a[href="https://api.example/docs"]')
+      .find((a) => a.classes().includes('font-mono'))!
+    expect(docs.classes().sort()).toEqual(address.classes().sort())
+    expect(address.classes()).toEqual(
+      expect.arrayContaining(['text-accent', 'font-mono', 'underline']),
+    )
   })
 })

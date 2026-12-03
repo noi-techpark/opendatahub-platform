@@ -99,6 +99,37 @@ describe('filterDistributions', () => {
     ).toEqual(['charlie'])
   })
 
+  it('keeps the open or the closed distributions by their closed flag', () => {
+    const rows = [make('a'), make('b', { closed: true }), make('c')]
+    expect(
+      ids(filterDistributions(rows, filters({ access: 'closed' }), 'en')),
+    ).toEqual(['b'])
+    expect(
+      ids(filterDistributions(rows, filters({ access: 'open' }), 'en')),
+    ).toEqual(['a', 'c'])
+    expect(
+      ids(filterDistributions(rows, filters({ access: undefined }), 'en')),
+    ).toEqual(['a', 'b', 'c'])
+  })
+
+  it('leaves a distribution that is no longer served out of both access choices', () => {
+    const rows = [
+      make('a'),
+      make('b', { closed: true, lifecycle: 'retired' }),
+      make('c', { lifecycle: 'retired' }),
+    ]
+    for (const access of ['open', 'closed'] as const) {
+      expect(ids(filterDistributions(rows, filters({ access }), 'en'))).toEqual(
+        access === 'open' ? ['a'] : [],
+      )
+    }
+    expect(ids(filterDistributions(rows, filters({}), 'en'))).toEqual([
+      'a',
+      'b',
+      'c',
+    ])
+  })
+
   it('searches the title in the language, the id and the media type filter', () => {
     const rows = [
       make('one', { title: { en: 'Bus', it: 'Autobus' } }),
@@ -242,7 +273,7 @@ describe('distinctProviders', () => {
 })
 
 describe('orderDistributions', () => {
-  it('sorts by title, by first provider and by the latest change, with the unchanged last', () => {
+  it('sorts by title and by first provider', () => {
     expect(ids(orderDistributions(all, 'title', 'en'))).toEqual([
       'alpha',
       'bravo',
@@ -254,12 +285,6 @@ describe('orderDistributions', () => {
       'alpha',
       'charlie',
       'bravo',
-    ])
-    expect(ids(orderDistributions(all, 'modified', 'en'))).toEqual([
-      'bravo',
-      'alpha',
-      'charlie',
-      'delta',
     ])
   })
 })

@@ -2941,6 +2941,7 @@ export interface components {
              *       "running": 13,
              *       "queued": 219,
              *       "capacity": 16,
+             *       "maxRunning": 40,
              *       "endedLast15Minutes": 344,
              *       "endedLastHour": 1379,
              *       "failedLastHour": 4
@@ -3060,7 +3061,7 @@ export interface components {
             averageDurationSeconds?: number;
         };
         /**
-         * @description `idle`: nothing running or queued. `running`: running below the cap, nothing queued. `full`: at the cap, nothing queued. `waiting`: runs queued while the cap has room, held by a run of the same target or about to start. `backlog`: at the cap with runs queued; when it lasts, the cap or the workers are too small for the schedule.
+         * @description `idle`: nothing running or queued. `running`: running below the cap, nothing queued. `full`: at the cap, nothing queued. `waiting`: runs queued while the cap has room, held by a run of the same target, by the engine's cap (`totals.maxRunning`) or about to start. `backlog`: at the cap with runs queued; when it lasts, the cap or the workers are too small for the schedule.
          * @example backlog
          * @enum {string}
          */
@@ -3082,6 +3083,11 @@ export interface components {
              * @example 16
              */
             capacity: number;
+            /**
+             * @description The engine's cap on the running runs of every flow together, test runs aside (`ENGINE_MAX_RUNNING_RUNS`): queued runs start oldest first across flows within it and their flows' caps. Absent when the engine has no cap.
+             * @example 40
+             */
+            maxRunning?: number;
             /**
              * Format: date-time
              * @description When the oldest queued run was queued. Absent when nothing is queued.
@@ -4656,7 +4662,7 @@ export interface components {
              */
             expiresAt: string;
         };
-        /** @description One step attempt, published by the engine to the direct exchange `catalog.engine.steps` with routing key = `pool`, consumed from the quorum queue `catalog.engine.steps.<pool>`. The worker acks on receipt, publishes `started`, then `succeeded` or `failed`. File inputs are `FileInput` objects; every other input is plain JSON. */
+        /** @description One step attempt, published by the engine to the direct exchange `catalog.engine.steps` with routing key = `pool`, consumed from the quorum queue `catalog.engine.steps.<pool>`. The worker acks on receipt, publishes `started`, then `succeeded` or `failed`. File inputs are `FileInput` objects; every other input is plain JSON. Delivery is at least once: the engine publishes through an outbox and sends again what the broker did not confirm, so a worker may receive the same attempt (same `stepRunId` and `attempt`) twice, and a cancel of the attempt or its run may reach it before the job does. */
         StepJob: {
             /**
              * @description The attempt.
@@ -4883,7 +4889,7 @@ export interface components {
             content: string;
         };
         /**
-         * @description What a worker reports about a step attempt; the last segment of the event routing key `step.<status>`.
+         * @description What a worker reports about a step attempt; the second segment of the event routing key `step.<status>.<shard>`.
          * @example succeeded
          * @enum {string}
          */
@@ -4943,7 +4949,7 @@ export interface components {
              */
             lines?: number;
         };
-        /** @description A worker's report about a step attempt, published to the topic exchange `catalog.engine.events` with routing key `step.<status>` and consumed by the engine. Events of an attempt that is no longer current are ignored. */
+        /** @description A worker's report about a step attempt, published to the topic exchange `catalog.engine.events` with routing key `step.<status>.<shard>` (the run's shard) and consumed by the engine. Events of an attempt that is no longer current are ignored. */
         StepEvent: {
             /**
              * @description The attempt.
@@ -5072,7 +5078,7 @@ export interface components {
              */
             spanId?: string;
         };
-        /** @description Log records of a step attempt, published by workers to `catalog.engine.events` with routing key `step.log` at most every second or every 200 records. The engine stores them (capped per attempt, with a truncation marker) and fans them out to live streams. Delivery is at least once: a redelivered batch carries the same `batchId`, so the engine stores it once. */
+        /** @description Log records of a step attempt, published by workers to `catalog.engine.events` with routing key `step.log.<shard>` (the run's shard) at most every second or every 200 records. The engine stores them (capped per attempt, with a truncation marker) and fans them out to live streams. Delivery is at least once: a redelivered batch carries the same `batchId`, so the engine stores it once. */
         StepLogBatch: {
             /**
              * Format: uuid
@@ -5118,7 +5124,7 @@ export interface components {
              */
             records: components["schemas"]["StepLogRecord"][];
         };
-        /** @description A control message on the fanout exchange `catalog.engine.control`; every worker binds an exclusive queue to it and kills matching step attempts it is running. */
+        /** @description A control message on the fanout exchange `catalog.engine.control`; every worker binds an exclusive queue to it and kills matching step attempts it is running. Delivery is at least once, and a cancel may arrive before the job it names: a worker remembers it and cancels the job when it arrives. */
         StepControl: {
             /**
              * @description What to do.

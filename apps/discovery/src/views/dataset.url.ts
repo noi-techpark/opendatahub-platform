@@ -7,12 +7,12 @@ import {
   type Codec,
 } from 'opendatahub-vue-design/url-state'
 import {
-  healthValues,
   lifecycleValues,
   natureValues,
   standardNameValues,
 } from '@opendatahub/api'
 import {
+  distributionAccessValues,
   distributionPageSizes,
   distributionSorts,
 } from '@opendatahub/catalog-ui'
@@ -39,15 +39,16 @@ function pageSize(): Codec<number> {
 /**
  * URL schema of /datasets/:id: the search, filters, order and page of the table of distributions.
  * `provider` holds provider names, `license` licenses as written (`none` for a provider without one)
- * and `media` one media type. The map tab has `mapUrl`.
+ * and `media` one media type; `access` is the quick choice between open distributions and those on
+ * request, absent for all. The map tab has `mapUrl`.
  */
 export const datasetUrl = defineUrlSchema({
   q: text({ maxLength: 200 }),
+  access: oneOf(distributionAccessValues, { history: 'push' }),
   standard: facet(standardNameValues),
   media: text({ maxLength: 120, history: 'push' }),
   nature: facet(natureValues),
   lifecycle: facet(lifecycleValues),
-  health: facet(healthValues),
   provider: list(text({ maxLength: 200 }), { style: 'repeat' }),
   license: list(text({ maxLength: 200 }), { style: 'repeat' }),
   sort: oneOf(distributionSorts, { default: 'title' }),

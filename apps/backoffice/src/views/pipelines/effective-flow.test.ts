@@ -77,7 +77,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   it('names the binding that holds a flow of the distribution', async () => {
     const { wrapper } = await open(distributionPage)
     expect(card(wrapper, 'content').text()).toContain(
-      'Held by the pause on Every distribution (Open Data Hub content, Static)',
+      'Held by the pause on Every distribution (Content, Static)',
     )
     expect(card(wrapper, 'probe').text()).not.toContain('Held by')
     const toggle = pauseSwitch(wrapper, 'content')

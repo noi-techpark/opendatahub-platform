@@ -8,8 +8,8 @@
     "municipality": "Municipality"
   },
   "standards": {
-    "opendatahub-content": "Open Data Hub content",
-    "opendatahub-timeseries": "Open Data Hub time series",
+    "opendatahub-content": "Content",
+    "opendatahub-timeseries": "Time series",
     "gtfs": "GTFS",
     "gtfs-rt": "GTFS-RT",
     "siri": "SIRI",
@@ -22,8 +22,8 @@
     "archive": "Archive"
   },
   "lifecycles": {
-    "supported": "Core / Production",
-    "beta": "R&D / Beta",
+    "supported": "Supported",
+    "beta": "Beta",
     "deprecated": "Deprecated",
     "retired": "Archived"
   },
@@ -34,8 +34,9 @@
   },
   "access": {
     "open": "Open",
-    "partly": "Partly upon request",
-    "closed": "Upon request"
+    "partly": "Partly on request",
+    "closed": "On request",
+    "request": "Request access"
   },
   "notFound": {
     "back": "All datasets"
@@ -167,7 +168,8 @@
       "announceCleared": "Area cleared",
       "announceInvalid": "Area is invalid: {reason}"
     },
-    "countOf": "{count} of {total} datasets"
+    "countOf": "{count} of {total} datasets",
+    "clearQuery": "Clear the search"
   },
   "card": {
     "distributions": "{count} distributions",
@@ -187,18 +189,13 @@
     "title": "Map",
     "datasetLabel": "Map of the distributions of this dataset",
     "distributionLabel": "Map of this distribution",
-    "railTitle": "Distributions on the map",
     "entriesTitle": "Parts of the distribution on the map",
     "showAll": "Show all",
     "hideAll": "Hide all",
-    "distributions": "{count} distributions · {shown} on the map",
-    "distributionsOne": "1 distribution · {shown} on the map",
-    "notOnMap": "Not on the map",
     "entries": {
       "routes": "Routes",
       "stops": "Stops"
     },
-    "openPage": "Open page",
     "nothingOn": "Turn on a distribution to see it on the map.",
     "loading": "Loading the maps of the distributions…",
     "loadingMore": "Loading more distributions…",
@@ -250,36 +247,32 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "attribution": "Toggle attribution"
-    }
+    },
+    "layersTitle": "Layers",
+    "layersOn": "{shown} of {count} layers on",
+    "filterLayers": "Filter layers",
+    "noLayerMatches": "No layer matches.",
+    "openLayers": "Layers",
+    "layersDone": "Done"
   },
   "dataset": {
-    "title": "Dataset",
     "notFoundTitle": "Dataset not found",
     "notFoundBody": "No dataset has this identifier. It may have been renamed.",
     "breadcrumb": "Breadcrumb",
-    "requestAccess": "Request access",
-    "requestNote": "Distributions that are not open are available on request.",
-    "updated": "Updated {date}",
     "languageNote": "Not available in your language; shown in English.",
     "distributions": "Distributions",
     "distributionsLabel": "Distributions of this dataset",
     "noDistributions": "No distribution is registered yet.",
     "columns": {
       "name": "Distribution",
-      "format": "Format",
-      "type": "Type",
       "provider": "Provider",
       "license": "Licence",
-      "status": "Status"
+      "access": "Access",
+      "standard": "Type",
+      "nature": "Updates"
     },
-    "services": "Data services",
     "noServices": "No API is registered for this dataset.",
     "documentation": "API documentation",
-    "summary": "Summary",
-    "stats": {
-      "distributions": "distributions",
-      "services": "data services"
-    },
     "facts": {
       "coverage": "Time coverage",
       "licenses": "Licences",
@@ -295,17 +288,12 @@
       "category": "Category",
       "keywords": "Keywords"
     },
-    "keywords": "Keywords",
-    "categories": "Categories",
-    "seeTable": "See the table",
-    "distributionsLine": "Distributions",
     "sections": {
       "keywords": "Keywords",
       "categories": "Categories",
       "services": "Data services",
       "tools": "Open in a tool"
     },
-    "banner": "This dataset is available on request. Use “Request access”: the provider replies at {target}.",
     "tabsLabel": "Dataset sections",
     "tabs": {
       "overview": "Overview",
@@ -333,18 +321,16 @@
       "sortPrefix": "Sort:",
       "sort": {
         "title": "Title",
-        "provider": "Provider",
-        "modified": "Last updated"
+        "provider": "Provider"
       },
       "sizeLabel": "Distributions per page",
       "sizePrefix": "Per page:",
       "pagination": {
-        "labelTop": "Distributions, top",
-        "labelBottom": "Distributions, bottom",
         "previous": "Previous page",
         "next": "Next page",
         "page": "Page {page}",
-        "range": "{from}–{to} of {total}"
+        "range": "{from}–{to} of {total}",
+        "label": "Pages of distributions"
       },
       "groups": {
         "format": "Format",
@@ -353,10 +339,7 @@
         "anyMediaType": "Any media type",
         "type": "Type",
         "typeHint": "Data type",
-        "status": "Status",
-        "statusHint": "Lifecycle and health",
         "lifecycle": "Lifecycle",
-        "health": "Health",
         "provider": "Provider",
         "providerTotal": "{count} providers",
         "providerTotalOne": "1 provider",
@@ -365,7 +348,8 @@
         "providerList": "Providers",
         "noProvider": "No provider named “{query}”.",
         "license": "Licence",
-        "licenseHint": "Of a provider"
+        "licenseHint": "Of a provider",
+        "sort": "Sort"
       },
       "chips": {
         "search": "Search: “{value}”",
@@ -373,14 +357,24 @@
         "media": "Media type: {value}",
         "nature": "Type: {value}",
         "lifecycle": "Lifecycle: {value}",
-        "health": "Health: {value}",
         "provider": "Provider: {value}",
-        "license": "Licence: {value}"
+        "license": "Licence: {value}",
+        "access": "Access: {value}"
       },
       "noLicense": "No licence",
-      "closed": "Closed",
       "providerCount": "{count} providers",
-      "via": "via {name}"
+      "via": "via {name}",
+      "access": {
+        "label": "Access",
+        "all": "All",
+        "open": "Open",
+        "closed": "On request",
+        "openMark": "Open"
+      },
+      "requestAccessTo": "Request access to {title}",
+      "licenseGivenWithAccess": "Given with access",
+      "allProviders": "All providers",
+      "allLicenses": "All licences"
     }
   },
   "distribution": {
@@ -396,20 +390,13 @@
       "sample": "Sample",
       "map": "Map"
     },
-    "siblings": "{count} distributions in this dataset",
-    "updated": "Updated {date}",
-    "providers": "Providers",
-    "download": "Open the data",
-    "copyUrl": "Copy URL",
     "copied": "Copied",
     "copyFailed": "Copy failed",
     "endpoints": {
-      "title": "Endpoint",
       "url": "Access URL",
       "mediaType": "Media type",
       "service": "Data service",
-      "documentation": "API documentation",
-      "format": "Format"
+      "documentation": "API documentation"
     },
     "reachability": {
       "unknown": "Not checked yet",
@@ -426,20 +413,17 @@
         "days": "{count} d ago"
       }
     },
-    "realtimeNote": "A browser cannot read this realtime feed directly ({mediaType}). Fetch it from the access URL.",
     "providerList": {
-      "title": "Providers",
       "hint": "Organisations whose data this endpoint returns, each under its own licence and access terms.",
       "technical": "Technical provider: {name}",
       "license": "Licence: {license}",
       "open": "Open",
-      "closed": "Upon request",
-      "ask": "Ask for access ({target})"
+      "closed": "On request"
     },
     "facts": {
       "records": "Records",
       "coverage": "Time covered",
-      "modified": "Last changed",
+      "modified": "Updated",
       "unknown": "Unknown",
       "lifecycle": "Lifecycle",
       "availability": "Availability",
@@ -469,21 +453,44 @@
     },
     "schema": {
       "title": "Schema",
-      "intro": "Based on {count} records.",
-      "search": "Search fields",
-      "searchPlaceholder": "Search by name or description",
+      "search": "Find a field",
+      "searchPlaceholder": "Find a field by name, description or value",
       "none": "No field matches “{query}”.",
       "caption": "Fields of the distribution",
-      "field": "Field",
-      "type": "Type",
-      "completeness": "Completeness",
-      "distinct": "Distinct values",
-      "null": "null",
-      "showAll": "Show all {count} fields",
-      "showFewer": "Show fewer fields",
       "loadFailed": "The schema could not be loaded.",
       "help": "About the field notation",
-      "notation": "A field with * is a wildcard key. [*] marks the elements of an array."
+      "notation": "A field with * is a wildcard key. [] marks the elements of a list.",
+      "summary": "{fields} fields · {withData} with data · analysed over {records} records",
+      "summaryDeprecated": "{fields} fields · {withData} with data · {deprecated} deprecated · analysed over {records} records",
+      "summaryMatching": "{count} matching fields, shown in their place in the tree · analysed over {records} records",
+      "hideEmpty": "Hide {count} fields without data",
+      "hideEmptyOne": "Hide {count} field without data",
+      "hideDeprecated": "Hide {count} deprecated fields",
+      "hideDeprecatedOne": "Hide {count} deprecated field",
+      "hiddenMatches": "{count} more fields match but are hidden by a filter.",
+      "hiddenMatchesOne": "{count} more field matches but is hidden by a filter.",
+      "showHidden": "Show them",
+      "labels": {
+        "field": "Field",
+        "type": "Type",
+        "filled": "Filled",
+        "description": "Description",
+        "noData": "no data",
+        "deprecated": "deprecated",
+        "details": "Details",
+        "hideDetails": "Hide details",
+        "detailsFor": "Details for {path}",
+        "copyPath": "Copy path",
+        "copyLink": "Copy link",
+        "copied": "Copied",
+        "copyFailed": "Copy failed",
+        "distinctOne": "{count} distinct value",
+        "distinctOther": "{count} distinct values",
+        "topValues": "Most frequent values",
+        "topValuesKept": "first {shown} of {total} kept",
+        "showAllValues": "Show all {count} values",
+        "showFewerValues": "Show fewer values"
+      }
     },
     "live": {
       "title": "Sample",
@@ -499,7 +506,7 @@
       "format": "The feed did not return the expected format.",
       "failed": "The request failed.",
       "label": "Sample payload",
-      "copy": "Copy",
+      "copy": "Copy the sample",
       "waiting": "Reading the feed…"
     },
     "contentSample": {
@@ -529,9 +536,7 @@
     "dictionary": {
       "title": "Data dictionary",
       "open": "Open Schema tab →",
-      "field": "Column name",
-      "type": "Type",
-      "description": "Description"
+      "summary": "{count} fields, {withData} with data."
     },
     "timeseries": {
       "title": "Timeseries",
@@ -570,8 +575,6 @@
         "stepPick": "Name it, pick the access it needs and an expiry, then copy the value: it is shown once.",
         "stepExport": "Run `export {env}=odh_pat_…` where the code runs.",
         "createToken": "Create a token",
-        "requestAccess": "Request access",
-        "requestAccessFor": "Request access: {provider}",
         "none": "The code here needs no token. A token still gives you greater quotas and the access granted to you: register, create one and send it as `Authorization: Bearer …` with your requests."
       },
       "address": "Address",
@@ -673,7 +676,8 @@
           "optional": "optional",
           "required": "required for closed records"
         }
-      }
+      },
+      "waysLabel": "Ways to get this data"
     }
   },
   "searchElement": {
@@ -687,5 +691,40 @@
   },
   "url": {
     "overflow": "This view is too detailed to share as a link. Remove some filters, layers or areas to get a link that opens it again."
+  },
+  "request": {
+    "title": "Request access",
+    "to": "to {title}",
+    "back": "Back to {title}",
+    "breadcrumb": "Breadcrumb",
+    "what": "Data",
+    "whatMany": "{count} distributions of {dataset}",
+    "decidedBy": "Decided by",
+    "goesTo": "Your request goes to",
+    "writeTitle": "What to write",
+    "writeWho": "who you are and your organisation",
+    "writeUse": "what you will use the data for",
+    "writeAccount": "the email of your Open Data Hub account, so access can be granted to it",
+    "writeData": "which data you ask for: {reference}",
+    "copyReference": "Copy the name of the data",
+    "referenceCopied": "Copied",
+    "referenceFailed": "Copy failed",
+    "nextTitle": "What happens next",
+    "nextSendWeb": "You send the request. {target} opens in this tab.",
+    "nextSendEmail": "You send the request. Your email program opens with a message to {target}.",
+    "nextDecide": "{providers} decides who may use this data.",
+    "nextDecideMany": "{providers} decide who may use this data.",
+    "nextUse": "If access is granted, you create a token in the Console and use it with the address of the data; the API & download tab shows how.",
+    "continueWeb": "Continue to {target}",
+    "continueEmail": "Write the email to {target}",
+    "cancel": "Cancel",
+    "noteWeb": "Continues on {target}, in this tab.",
+    "noteEmail": "Opens your email program.",
+    "notNeededTitle": "This data is open",
+    "notNeededBody": "Nothing here needs a request for access.",
+    "nextSendMany": "You send a request to each place below, for the providers named with it.",
+    "noWhereOne": "{providers} has not said where to send a request yet.",
+    "noWhereMany": "{providers} have not said where to send a request yet.",
+    "forProviders": "For {providers}"
   }
 }

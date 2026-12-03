@@ -1,6 +1,7 @@
 import type { ActiveFilter } from 'opendatahub-vue-design'
 import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import {
+  accessOfDistribution,
   distinctProviders,
   distinctValues,
   distributionCounts,
@@ -8,12 +9,12 @@ import {
   noLicense,
   orderDistributions,
   pageWindow,
+  type DistributionAccess,
   type DistributionFacet,
   type DistributionFilters,
   type DistributionSummary,
 } from '@opendatahub/catalog-ui'
 import {
-  healthValues,
   lifecycleValues,
   natureValues,
   standardNameValues,
@@ -31,7 +32,6 @@ const listFacets = [
   'standard',
   'nature',
   'lifecycle',
-  'health',
   'provider',
   'license',
 ] as const satisfies readonly ListFacet[]
@@ -41,22 +41,41 @@ const listFacets = [
  * applied in the browser over every distribution of the dataset. Any change but the page starts again
  * at page 1.
  */
-export function useDistributionTable(all: Ref<DistributionSummary[]>) {
+export function useDistributionTable(
+  all: Ref<DistributionSummary[]>,
+  /** Whether the choice between open and on request is offered; a link that asks for it otherwise is ignored. */
+  accessOffered: Ref<boolean>,
+) {
   const { t } = useMessages()
   const { lang } = useContentLanguage()
   const labels = useLabels()
   const url = useUrlState(datasetUrl, { router: useRouter() })
   const state = url.state
 
+  const access = computed(() =>
+    accessOffered.value ? state.value.access : undefined,
+  )
+  // A link that names a choice the page does not offer is cleaned, so the address says what the page shows.
+  watch(
+    [accessOffered, () => state.value.access],
+    ([offered, asked]) => {
+      if (!offered && asked) {
+        url.set({ access: undefined }, { history: 'replace' })
+        url.flush()
+      }
+    },
+    { immediate: true },
+  )
+
   const filters = computed<DistributionFilters>(() => {
     const { q, media, ...rest } = state.value
     return {
       q,
       media,
+      access: access.value,
       standard: rest.standard,
       nature: rest.nature,
       lifecycle: rest.lifecycle,
-      health: rest.health,
       provider: rest.provider,
       license: rest.license,
     }
@@ -78,6 +97,13 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
   const counts = computed(() =>
     distributionCounts(all.value, filters.value, lang.value),
   )
+  const accessCounts = computed(() => ({
+    all: all.value.length,
+    open: all.value.filter((item) => accessOfDistribution(item) === 'open')
+      .length,
+    closed: all.value.filter((item) => accessOfDistribution(item) === 'closed')
+      .length,
+  }))
   const providers = computed(() => distinctProviders(all.value, lang.value))
   const available = computed(() => {
     const present = (facet: DistributionFacet) =>
@@ -92,7 +118,6 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
       media: distinctValues(all.value, 'media', lang.value),
       nature: inOrder(natureValues, 'nature'),
       lifecycle: inOrder(lifecycleValues, 'lifecycle'),
-      health: inOrder(healthValues, 'health'),
       license: [
         ...licenses.filter((license) => license !== noLicense),
         ...licenses.filter((license) => license === noLicense),
@@ -131,7 +156,6 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
     standard: labels.standard,
     nature: labels.nature,
     lifecycle: labels.lifecycle,
-    health: labels.health,
     provider: (value: string) => value,
     license: labels.license,
   } satisfies Record<ListFacet, (value: string) => string>
@@ -155,6 +179,16 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
           }),
         })),
       ),
+      ...(access.value
+        ? [
+            {
+              id: 'access',
+              label: t('discovery.dataset.table.chips.access', {
+                value: t(`discovery.dataset.table.access.${access.value}`),
+              }),
+            },
+          ]
+        : []),
       ...(media
         ? [
             {
@@ -168,6 +202,7 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
 
   function remove(id: string) {
     if (id === 'q') push({ q: '' })
+    else if (id === 'access') push({ access: undefined })
     else if (id === 'media') push({ media: '' })
     else {
       const [facet, ...rest] = id.split(':')
@@ -179,10 +214,10 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
     push({
       q: '',
       media: '',
+      access: undefined,
       standard: [],
       nature: [],
       lifecycle: [],
-      health: [],
       provider: [],
       license: [],
     })
@@ -190,11 +225,14 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
 
   return {
     state,
+    access,
+    accessOffered,
     draft,
     matching,
     rows,
     window,
     counts,
+    accessCounts,
     providers,
     available,
     chips,
@@ -203,6 +241,7 @@ export function useDistributionTable(all: Ref<DistributionSummary[]>) {
     remove,
     clear,
     setMedia: (media: string) => push({ media }),
+    setAccess: (access: DistributionAccess | undefined) => push({ access }),
     setSort: (sort: typeof state.value.sort) => push({ sort }),
     setPageSize: (pagesize: number) => push({ pagesize }),
     setPage: (page: number) => url.set({ page }, { history: 'push' }),

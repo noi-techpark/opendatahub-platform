@@ -19,7 +19,7 @@ export const catalogExamples = {
         licenses: ['CC0-1.0'],
         standards: ['opendatahub-timeseries'],
         natures: ['static', 'realtime'],
-        closed: false,
+        access: 'open',
         lifecycle: 'supported',
         distributionCount: 2,
         bbox: [11.13, 46.48, 11.37, 46.68],
@@ -47,9 +47,9 @@ export const catalogExamples = {
       { value: 'static', count: 7 },
       { value: 'realtime', count: 5 },
     ],
-    closed: [
-      { value: 'false', count: 6 },
-      { value: 'true', count: 1 },
+    access: [
+      { value: 'open', count: 6 },
+      { value: 'partly', count: 1 },
     ],
     lifecycle: [
       { value: 'supported', count: 5 },
@@ -84,7 +84,7 @@ export const catalogExamples = {
     standards: ['opendatahub-timeseries'],
     mediaTypes: ['application/json'],
     natures: ['static', 'realtime'],
-    closed: false,
+    access: 'open',
     lifecycle: 'supported',
     timeseries: ['free', 'occupied'],
     bbox: [11.13, 46.48, 11.37, 46.68],
@@ -181,7 +181,7 @@ export const catalogExamples = {
     standards: ['opendatahub-timeseries'],
     mediaTypes: ['application/json'],
     natures: ['static', 'realtime'],
-    closed: false,
+    access: 'open',
     lifecycle: 'supported',
     timeseries: ['free', 'occupied'],
     bbox: [11.13, 46.48, 11.37, 46.68],
@@ -606,7 +606,7 @@ export const catalogExamples = {
         id: 'databrowser',
         detail: {
           en: {
-            title: 'Open in the databrowser',
+            title: 'Open in Databrowser',
             description: 'Browse and filter the records of this distribution.',
           },
         },
@@ -629,7 +629,7 @@ export const catalogExamples = {
     id: 'databrowser',
     detail: {
       en: {
-        title: 'Open in the databrowser',
+        title: 'Open in Databrowser',
         description: 'Browse and filter the records of this distribution.',
       },
     },

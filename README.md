@@ -612,7 +612,7 @@ tools. Its decisions are listed below.
   console has no translation for. The widgets take the language from their `lang` attribute.
 
 **Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: the search at the root, with its filters, sort
-and pagination (`/?q=&category=&standard=&nature=&lifecycle=&license=&closed=&geospatial=&from=&to=&shape=&sort=&page=`),
+and pagination (`/?q=&category=&standard=&nature=&lifecycle=&license=&access=&geospatial=&from=&to=&shape=&sort=&page=`),
 dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/sample`, with `/live` redirecting) pages. Texts
 are the `discovery` area of `@opendatahub/i18n`. The area filter loads the map only when its dialog
 opens.

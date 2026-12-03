@@ -22,20 +22,6 @@ export function sortDistributions(
   )
 }
 
-/**
- * What a dataset's distributions say about access: all, some or none of them are closed. A dataset
- * without a live distribution says nothing.
- */
-export function accessOf(
-  distributions: Pick<DistributionSummary, 'closed' | 'lifecycle'>[],
-): 'open' | 'partly-closed' | 'closed' | undefined {
-  const live = distributions.filter((item) => item.lifecycle !== 'retired')
-  if (live.length === 0) return undefined
-  const closed = live.filter((item) => item.closed).length
-  if (closed === 0) return 'open'
-  return closed === live.length ? 'closed' : 'partly-closed'
-}
-
 /** "Archived" is the retired lifecycle; the `archive` nature is a separate kind of data. */
 export function isArchived(
   distribution: Pick<DistributionSummary, 'lifecycle'>,
@@ -47,4 +33,11 @@ export function isArchived(
 export function mediaLabel(mediaType: string) {
   const subtype = mediaType.split(';')[0]!.split('/')[1] ?? mediaType
   return subtype.replace(/^x-/, '').replace(/\+.*$/, '').toUpperCase()
+}
+
+/** The distributions still served that ask for a request: the ones a dataset's access level is made of. */
+export function closedDistributions<
+  T extends Pick<DistributionSummary, 'closed' | 'lifecycle'>,
+>(distributions: T[]): T[] {
+  return distributions.filter((item) => item.closed && !isArchived(item))
 }

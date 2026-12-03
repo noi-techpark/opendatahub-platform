@@ -11,8 +11,7 @@ import {
 } from 'opendatahub-vue-design'
 import {
   distributionPageSizes,
-  distributionSorts,
-  type DistributionSort,
+  type DatasetAccess,
   type DistributionSummary,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -24,11 +23,20 @@ import DistributionFilterControls from './DistributionFilterControls.vue'
 import DistributionPagination from './DistributionPagination.vue'
 import DistributionsTable from './DistributionsTable.vue'
 
-const props = defineProps<{ distributions: DistributionSummary[] }>()
+const props = defineProps<{
+  distributions: DistributionSummary[]
+  /** The dataset's own access level, as the catalog projects it: it decides whether the table has an Access column and the choice between open and on request. */
+  access?: DatasetAccess
+}>()
 
 const { t } = useMessages()
 const { number } = useContentLanguage()
-const table = useDistributionTable(toRef(props, 'distributions'))
+// Open and on request are chosen between only where both exist; the column is there wherever some are on request.
+const choiceOffered = computed(() => props.access === 'partly')
+const columnShown = computed(
+  () => props.access === 'partly' || props.access === 'closed',
+)
+const table = useDistributionTable(toRef(props, 'distributions'), choiceOffered)
 const { state, window } = table
 
 const isWide = useMediaQuery('(min-width: 768px)')
@@ -39,12 +47,6 @@ const filterCount = computed(() => table.chips.value.length)
 const total = computed(() => props.distributions.length)
 const matching = computed(() => table.matching.value.length)
 
-const sortOptions = computed(() =>
-  distributionSorts.map((value) => ({
-    value,
-    label: t(`discovery.dataset.table.sort.${value}`),
-  })),
-)
 const sizeOptions = computed(() =>
   distributionPageSizes.map((size) => ({
     value: String(size),
@@ -52,6 +54,7 @@ const sizeOptions = computed(() =>
   })),
 )
 
+const narrowed = computed(() => matching.value !== total.value)
 const summary = computed(() => {
   if (matching.value === total.value) {
     return total.value === 1
@@ -147,7 +150,12 @@ const showLabel = computed(() =>
     </Drawer>
 
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p class="text-body font-semibold" role="status">{{ summary }}</p>
+      <p
+        :class="narrowed ? 'text-body font-semibold' : 'sr-only'"
+        role="status"
+      >
+        {{ summary }}
+      </p>
       <ActiveFilters
         :filters="table.chips.value"
         :heading="t('discovery.dataset.table.filteredBy')"
@@ -167,16 +175,15 @@ const showLabel = computed(() =>
       </template>
     </EmptyState>
 
-    <template v-else>
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <Select
-            :model-value="state.sort"
-            :label="t('discovery.dataset.table.sortLabel')"
-            :prefix="t('discovery.dataset.table.sortPrefix')"
-            :options="sortOptions"
-            @update:model-value="table.setSort($event as DistributionSort)"
-          />
+    <DistributionsTable
+      v-else
+      :distributions="table.rows.value"
+      :show-access="columnShown"
+    >
+      <template #footer>
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
+        >
           <Select
             :model-value="String(state.pagesize)"
             :label="t('discovery.dataset.table.sizeLabel')"
@@ -184,31 +191,15 @@ const showLabel = computed(() =>
             :options="sizeOptions"
             @update:model-value="table.setPageSize(Number($event))"
           />
-        </div>
-        <DistributionPagination
-          class="ml-auto"
-          position="top"
-          :page="window.page"
-          :page-count="window.pageCount"
-          @update:page="table.setPage"
-        >
-          {{ range }}
-        </DistributionPagination>
-      </div>
-
-      <DistributionsTable :distributions="table.rows.value">
-        <template #footer>
           <DistributionPagination
-            class="ml-auto w-fit"
-            position="bottom"
             :page="window.page"
             :page-count="window.pageCount"
             @update:page="table.setPage"
           >
             {{ range }}
           </DistributionPagination>
-        </template>
-      </DistributionsTable>
-    </template>
+        </div>
+      </template>
+    </DistributionsTable>
   </div>
 </template>

@@ -21,7 +21,27 @@ describe('the URL of the API & download tab', () => {
 
   it('replaces the entry when the language changes', () => {
     expect(
-      getDataUrl.diff({ view: undefined }, { view: 'python' }).history,
+      getDataUrl.diff(
+        { view: undefined, way: undefined },
+        { view: 'python', way: undefined },
+      ).history,
+    ).toBe('replace')
+  })
+
+  it('reads and writes the way to get the data, dropping one it does not know', () => {
+    expect(getDataUrl.read('?way=all&view=go')).toMatchObject({
+      way: 'all',
+      view: 'go',
+    })
+    expect(getDataUrl.read('?way=guess').way).toBeUndefined()
+    expect(serialize(getDataUrl.write({ way: 'try', view: 'curl' }))).toBe(
+      'view=curl&way=try',
+    )
+    expect(
+      getDataUrl.diff(
+        { view: undefined, way: undefined },
+        { view: undefined, way: 'all' },
+      ).history,
     ).toBe('replace')
   })
 })

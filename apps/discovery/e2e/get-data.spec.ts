@@ -65,7 +65,7 @@ const dataset = {
   natures: [],
   licenses: [],
   owners: [],
-  closed: false,
+  access: 'open',
   distributions: [],
   dataServices: [service],
 }
@@ -141,16 +141,25 @@ test.describe('the API & download tab', () => {
       .allTextContents()
     expect(headings).toEqual([
       'Address',
-      'Try it',
-      'Fetch every record',
       'What this request does',
       'Good to know',
     ])
+    const ways = panel.getByRole('tablist', { name: 'Ways to get this data' })
+    await expect(ways.getByRole('tab')).toHaveText([
+      'Try it',
+      'Fetch every record',
+    ])
+    await expect(ways.getByRole('tab', { name: 'Try it' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     await expect(panel).toContainText(`${apiHost}/v1/Poi?tagfilter=museum`)
-    await expect(panel.getByRole('tabpanel').first()).toContainText(
+    await expect(panel.getByRole('tabpanel').last()).toContainText(
       'pagenumber=1&pagesize=10',
     )
-    await expect(panel.getByRole('tabpanel').nth(1)).toContainText(
+    await ways.getByRole('tab', { name: 'Fetch every record' }).click()
+    await expect(page).toHaveURL(/way=all/)
+    await expect(panel.getByRole('tabpanel').last()).toContainText(
       'pagenumber=1&pagesize=50',
     )
     await expect(
@@ -173,7 +182,7 @@ test.describe('the API & download tab', () => {
     await page.goto('/distributions/sample.open/get-data')
     const panel = page.locator('[data-test="get-data"]')
     await expect(panel.locator('.hljs-string').first()).toBeVisible()
-    await panel.getByRole('button', { name: 'Copy code' }).first().click()
+    await panel.getByRole('button', { name: 'Copy code' }).click()
     const copied = await page.evaluate(() => navigator.clipboard.readText())
     expect(copied).toContain(
       `${apiHost}/v1/Poi?tagfilter=museum&pagenumber=1&pagesize=10`,
@@ -182,32 +191,76 @@ test.describe('the API & download tab', () => {
     expect(copied).not.toContain('hljs')
   })
 
-  test('keeps the language in the link, shares it between blocks and remembers it', async ({
+  test('keeps the language in the link, shares it between the ways and remembers it', async ({
     page,
   }) => {
     await page.goto('/distributions/sample.open/get-data')
     const panel = page.locator('[data-test="get-data"]')
-    await panel.getByRole('tab', { name: 'Python' }).nth(1).click()
+    await panel.getByRole('tab', { name: 'Python' }).click()
     await expect(page).toHaveURL(/view=python/)
+    await panel.getByRole('tab', { name: 'Fetch every record' }).click()
     await expect(
       panel.getByRole('tab', { name: 'Python', selected: true }),
-    ).toHaveCount(2)
+    ).toHaveCount(1)
 
     await page.goto('/distributions/sample.closed/get-data')
     await expect(
       panel.getByRole('tab', { name: 'Python', selected: true }),
-    ).toHaveCount(2)
+    ).toHaveCount(1)
 
     await page.goto('/distributions/sample.open/get-data?view=go')
     await expect(
       panel.getByRole('tab', { name: 'Go', selected: true }),
-    ).toHaveCount(2)
-    await expect(panel.getByRole('tabpanel').first()).toContainText(
+    ).toHaveCount(1)
+    await expect(panel.getByRole('tabpanel').last()).toContainText(
       'package main',
     )
   })
 
-  test('asks for a token for closed records and links to the request', async ({
+  test('the two sets of tabs are named apart and reached with the keyboard', async ({
+    page,
+  }) => {
+    await page.goto('/distributions/sample.open/get-data')
+    const panel = page.locator('[data-test="get-data"]')
+    const lists = panel.getByRole('tablist')
+    await expect(lists).toHaveCount(2)
+    await expect(lists.nth(0)).toHaveAccessibleName('Ways to get this data')
+    await expect(lists.nth(1)).toHaveAccessibleName(/^Try it: Language/)
+    await panel.getByRole('tab', { name: 'Try it' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(
+      panel.getByRole('tab', { name: 'Fetch every record' }),
+    ).toBeFocused()
+    await expect(
+      panel.getByRole('tab', { name: 'Fetch every record' }),
+    ).toHaveAttribute('aria-selected', 'true')
+    await panel.getByRole('tab', { name: 'curl' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(panel.getByRole('tab', { name: 'Python' })).toBeFocused()
+  })
+
+  test('the copy buttons are icons with a name, and say Copied', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/distributions/sample.open/get-data')
+    const panel = page.locator('[data-test="get-data"]')
+    for (const name of ['Copy address', 'Copy code']) {
+      const button = panel.getByRole('button', { name })
+      await expect(button).toHaveText('')
+      await expect(button).toHaveAttribute('title', name)
+    }
+    await panel.getByRole('button', { name: 'Copy address' }).click()
+    await expect(
+      panel.getByRole('status').filter({ hasText: 'Copied' }),
+    ).toHaveCount(1)
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `${apiHost}/v1/Poi?tagfilter=museum`,
+    )
+  })
+
+  test('asks for a token for closed records and leads to the request step', async ({
     page,
   }) => {
     await page.goto('/distributions/sample.closed/get-data')
@@ -219,7 +272,7 @@ test.describe('the API & download tab', () => {
     await expect(notice).toContainText('Municipality of Merano restricts')
     await expect(
       notice.getByRole('link', { name: 'Request access' }),
-    ).toHaveAttribute('href', 'mailto:ask@example.test')
+    ).toHaveAttribute('href', '/distributions/sample.closed/request')
     await expect(
       notice.getByRole('link', { name: 'Create a token' }),
     ).toBeVisible()

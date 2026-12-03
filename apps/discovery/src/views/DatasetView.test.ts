@@ -59,7 +59,7 @@ const dataset = {
   natures: [],
   licenses: [],
   owners: [],
-  closed: false,
+  access: 'open',
   distributions: [],
   dataServices: [],
 }
@@ -266,5 +266,155 @@ describe('DatasetView map tab', () => {
       wrapper.get('[data-test="map"]').attributes('data-layers')!,
     )
     expect(layer.source.url).toBe(tiles('all').tiles)
+  })
+})
+
+describe('DatasetView access', () => {
+  const asking = {
+    name: 'A22',
+    closed: true,
+    accessRequest: 'https://ask.example/a22',
+  }
+  const closedSummary = (id: string) => ({
+    ...summary(id),
+    closed: true,
+    providers: [asking],
+  })
+  const header = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.get('header').text()
+  const requestLinks = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('a').filter((a) => a.text() === 'Request access')
+
+  it('says nothing about access for open data', async () => {
+    const { wrapper } = await open({
+      access: 'open',
+      distributions: [summary('parking-stations.a')],
+    })
+    expect(header(wrapper)).not.toMatch(/request|open/i)
+    expect(requestLinks(wrapper)).toHaveLength(0)
+  })
+
+  it('has no banner, no header button and no count of open distributions for a dataset that is partly on request', async () => {
+    const { wrapper } = await open({
+      access: 'partly',
+      distributions: [
+        summary('parking-stations.open'),
+        closedSummary('parking-stations.closed'),
+      ],
+    })
+    expect(wrapper.text()).not.toContain('available on request')
+    expect(wrapper.text()).not.toMatch(/\d+ of \d+ distributions are open/)
+    expect(header(wrapper)).not.toContain('Request access')
+    expect(header(wrapper)).not.toContain('On request')
+    expect(wrapper.get('header').find('a.bg-primary').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Partly on request')
+  })
+
+  it('reads the access the catalog projected, and recomputes nothing', async () => {
+    const { wrapper } = await open({
+      access: 'open',
+      distributions: [closedSummary('parking-stations.closed')],
+    })
+    expect(header(wrapper)).not.toContain('On request')
+    expect(wrapper.text()).not.toContain('Partly')
+  })
+
+  it('tags a dataset that is on request throughout, with a primary Request access in the header', async () => {
+    const { wrapper } = await open({
+      access: 'closed',
+      distributions: [closedSummary('parking-stations.closed')],
+    })
+    expect(header(wrapper)).toContain('On request')
+    const button = wrapper.get('header').get('a.bg-primary')
+    expect(button.text()).toBe('Request access')
+    expect(button.attributes('href')).toBe('/datasets/parking-stations/request')
+    expect(button.classes()).toContain('bg-primary')
+    expect(requestLinks(wrapper).length).toBeGreaterThan(0)
+  })
+
+  it('shows no Request access when no provider says where to ask', async () => {
+    const { wrapper } = await open({
+      access: 'closed',
+      distributions: [
+        {
+          ...summary('parking-stations.closed'),
+          closed: true,
+          providers: [{ name: 'A22', closed: true }],
+        },
+      ],
+    })
+    expect(header(wrapper)).toContain('On request')
+    expect(requestLinks(wrapper)).toHaveLength(0)
+  })
+
+  it('tags only Beta and Deprecated, never the supported lifecycle', async () => {
+    for (const [lifecycle, shown] of [
+      ['supported', false],
+      ['beta', true],
+      ['deprecated', true],
+    ] as const) {
+      const { wrapper } = await open({ lifecycle })
+      expect(
+        header(wrapper).includes(lifecycle === 'beta' ? 'Beta' : 'Deprecated'),
+      ).toBe(shown)
+      expect(wrapper.text()).not.toMatch(/Core|Production/)
+    }
+  })
+})
+
+describe('DatasetView header and details card', () => {
+  const header = (wrapper: ReturnType<typeof mount>) => wrapper.get('header')
+
+  it('shows nothing between the breadcrumb and the title: no category chip', async () => {
+    const { wrapper } = await open({ modified: '2026-11-24T10:00:00Z' })
+    const h = header(wrapper)
+    const between = h.element.querySelector('h1')!.previousElementSibling
+    expect(between?.textContent ?? '').not.toMatch(/Mobility/i)
+    expect(h.text()).not.toMatch(/MOBILITY/i)
+  })
+
+  it('has no Updated line and no distributions line under the description, and the card still names the category and the update', async () => {
+    const { wrapper } = await open({
+      modified: '2026-11-24T10:00:00Z',
+      distributions: [summary('parking-stations.a')],
+    })
+    expect(header(wrapper).text()).not.toContain('Updated')
+    expect(header(wrapper).text()).not.toMatch(/Distributions/)
+    expect(header(wrapper).text()).not.toContain('See the table')
+    const card = wrapper.get('aside')
+    expect(card.text()).toContain('Mobility')
+    expect(card.text()).toContain('Last updated')
+  })
+
+  it('shows the availability in the card as the same tag as the cards, and open as plain text', async () => {
+    const partly = await open({
+      access: 'partly',
+      distributions: [summary('parking-stations.a')],
+    })
+    const tag = partly.wrapper
+      .get('aside')
+      .findAll('span')
+      .find((n) => n.text() === 'Partly on request')!
+    expect(tag.classes()).toContain('border-line-strong')
+    expect(tag.find('svg').exists()).toBe(true)
+    const closed = await open({
+      access: 'closed',
+      distributions: [summary('parking-stations.a')],
+    })
+    const warning = closed.wrapper
+      .get('aside')
+      .findAll('span')
+      .find((n) => n.text() === 'On request')!
+    expect(warning.classes()).toContain('bg-warning-soft')
+    const open_ = await open({
+      access: 'open',
+      distributions: [summary('parking-stations.a')],
+    })
+    const plain = open_.wrapper
+      .get('aside')
+      .findAll('span')
+      .find((n) => n.text() === 'Open')!
+    expect(plain.classes()).not.toContain('uppercase')
+    expect(plain.find('svg').exists()).toBe(false)
   })
 })

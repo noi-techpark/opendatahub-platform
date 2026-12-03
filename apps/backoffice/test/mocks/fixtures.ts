@@ -877,7 +877,13 @@ export function project(
   projected.standards = unique(live.map((item) => item.standard.name))
   projected.mediaTypes = unique(live.map((item) => item.mediaType))
   projected.natures = unique(live.map((item) => item.nature))
-  projected.closed = providers.some((item) => item.closed)
+  const closed = live.filter((item) =>
+    item.providers.some((provider) => provider.closed),
+  ).length
+  if (live.length === 0) delete projected.access
+  else
+    projected.access =
+      closed === 0 ? 'open' : closed === live.length ? 'closed' : 'partly'
   const lifecycle = (['supported', 'beta', 'deprecated'] as const).find(
     (value) => live.some((item) => item.lifecycle === value),
   )
@@ -991,7 +997,6 @@ export function buildCatalog(): MockCatalog {
       standards: [],
       mediaTypes: [],
       natures: [],
-      closed: false,
       dataServices: seed.dataServices ?? [],
     }
     const own = [...distributions.values()].filter(

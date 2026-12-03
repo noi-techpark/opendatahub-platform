@@ -9,9 +9,10 @@ const facets = {
   standard: [{ value: 'gtfs', count: 2 }],
   nature: [],
   lifecycle: [{ value: 'supported', count: 37 }],
-  closed: [
-    { value: 'false', count: 34 },
-    { value: 'true', count: 3 },
+  access: [
+    { value: 'open', count: 34 },
+    { value: 'partly', count: 1 },
+    { value: 'closed', count: 2 },
   ],
   license: [{ value: 'CC0-1.0', count: 35 }],
 }
@@ -37,9 +38,10 @@ describe('FilterSidebar', () => {
     expect(labelOf(wrapper, 'Tourism').text()).toContain('0')
     expect(labelOf(wrapper, 'GTFS').text()).toContain('2')
     expect(labelOf(wrapper, 'Archive')).toBeDefined()
-    expect(labelOf(wrapper, 'Core / Production').text()).toContain('37')
+    expect(labelOf(wrapper, 'Supported').text()).toContain('37')
     expect(wrapper.text()).toContain('Open (34)')
-    expect(wrapper.text()).toContain('Upon request (3)')
+    expect(wrapper.text()).toContain('Partly on request (1)')
+    expect(wrapper.text()).toContain('On request (2)')
   })
 
   it('shows no count before the search has answered, so a zero is not a claim', () => {

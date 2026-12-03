@@ -125,7 +125,7 @@ export const tools = [
     id: 'databrowser',
     detail: {
       en: {
-        title: 'Open in the Databrowser',
+        title: 'Open in Databrowser',
         description: 'Browse the table.',
       },
     },

@@ -8,14 +8,16 @@ export {
 } from './feed.ts'
 export * from './map/index.ts'
 export {
-  accessOf,
+  closedDistributions,
   isArchived,
   mediaLabel,
   sortDistributions,
 } from './distributions.ts'
 export {
+  accessOfDistribution,
   distinctProviders,
   distinctValues,
+  distributionAccessValues,
   distributionCounts,
   distributionFacets,
   distributionPageSizes,
@@ -27,6 +29,7 @@ export {
   orderDistributions,
   pageWindow,
   providersOf,
+  type DistributionAccess,
   type DistributionCounts,
   type DistributionFacet,
   type DistributionFilters,
@@ -69,17 +72,27 @@ export {
   type LiveSample,
 } from './live.ts'
 export {
+  accessPlanOf,
   accessRequestFor,
+  accessRequestPath,
+  licenseStateOf,
   providerLicenses,
   summarize,
+  type AccessPlan,
   type AccessRequest,
+  type AccessTarget,
+  type LicenseState,
 } from './providers.ts'
 export { elapsed, reachability, type Reachability } from './reachability.ts'
 export {
-  filterRows,
+  isEmptyRow,
+  schemaFacts,
   schemaRows,
+  schemaView,
   usesWildcards,
+  type SchemaFacts,
   type SchemaRow,
+  type SchemaViewOptions,
 } from './schema.ts'
 export { searchQuerySerializer } from './search/query.ts'
 export { shapeBounds } from './search/shape.ts'

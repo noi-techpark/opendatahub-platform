@@ -16,6 +16,7 @@ const listKeys = [
   'nature',
   'lifecycle',
   'timeseries',
+  'access',
 ] as const
 
 type Row = DatasetSummary & {
@@ -45,8 +46,8 @@ function valuesOf(row: Row, key: Key): string[] {
       return [String(row.bbox !== undefined)]
     case 'timeseries':
       return row.timeseries
-    case 'closed':
-      return [String(row.closed)]
+    case 'access':
+      return row.access ? [row.access] : []
   }
 }
 
@@ -107,9 +108,6 @@ function matches(row: Row, request: SearchRequest, skip?: Key) {
       !valuesOf(row, key).some((value) => wanted.includes(value))
     )
       return false
-  }
-  if (skip !== 'closed' && request.closed !== undefined) {
-    if (request.closed !== row.closed) return false
   }
   if (skip !== 'geospatial' && request.geospatial !== undefined) {
     if (request.geospatial !== (row.bbox !== undefined)) return false
@@ -180,7 +178,7 @@ export function summaryOf(row: Row): DatasetSummary {
 /** The counts of `GET /v1/datasets/facets`: each facet over the rows every other filter matches. */
 export function facetsOf(rows: Row[], request: SearchRequest): Facets {
   return Object.fromEntries(
-    [...listKeys, 'closed' as const, 'geospatial' as const].map((key) => [
+    [...listKeys, 'geospatial' as const].map((key) => [
       key,
       countFacet(rows, request, key),
     ]),

@@ -27,9 +27,9 @@ function section(
 }
 
 describe('TimeseriesSection', () => {
-  it('lists each series with its name, unit and period under a Timeseries heading', () => {
+  it('lists each series with its name, unit and period, without a heading of its own', () => {
     const wrapper = section(series(2))
-    expect(wrapper.get('h2').text()).toContain('Timeseries')
+    expect(wrapper.find('h2').exists()).toBe(false)
     expect(wrapper.text()).toContain('series-0')
     expect(wrapper.text()).toContain('5 min')
   })
@@ -84,7 +84,6 @@ describe('TimeseriesSection', () => {
     ])
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
     expect(wrapper.text()).toContain('1 min, 5 min')
-    expect(wrapper.get('h2').text()).toContain('1')
     expect(wrapper.findAll('a[aria-label="Open series-0"]')).toHaveLength(1)
   })
 
@@ -101,7 +100,7 @@ describe('TimeseriesSection', () => {
   })
 
   it('speaks the language of the page', () => {
-    expect(section(series(1), 'de').text()).toContain('Zeitreihen')
-    expect(section(series(1), 'it').text()).toContain('Serie temporali')
+    expect(section(series(1), 'de').text()).toContain('Einheit')
+    expect(section(series(1), 'it').text()).toContain('Unità')
   })
 })

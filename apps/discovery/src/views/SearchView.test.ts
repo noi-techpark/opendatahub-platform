@@ -230,3 +230,41 @@ describe('SearchView URL state', () => {
     expect(router.currentRoute.value.fullPath).toBe(before)
   })
 })
+
+describe('SearchView clear button', () => {
+  const clear = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.find('button[aria-label="Clear the search"]')
+
+  it('is there only while the box holds text', async () => {
+    const empty = await open(12, '/')
+    expect(clear(empty.wrapper).exists()).toBe(false)
+    const typed = await open(12, '/?q=bike')
+    expect(clear(typed.wrapper).exists()).toBe(true)
+  })
+
+  it('empties the box, removes q from the URL and keeps the focus in the box', async () => {
+    const { wrapper, router } = await open(12, '/?q=bike&category=mobility')
+    await clear(wrapper).trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ category: 'mobility' })
+    const input = wrapper.get('input[type="text"]')
+    expect((input.element as HTMLInputElement).value).toBe('')
+    expect(document.activeElement).toBe(input.element)
+    expect(clear(wrapper).exists()).toBe(false)
+  })
+
+  it('does the same on Escape', async () => {
+    const { wrapper, router } = await open(12, '/?q=bike')
+    await wrapper
+      .get('input[type="text"]')
+      .trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(router.currentRoute.value.query.q).toBeUndefined()
+  })
+
+  it('searches for the access levels of the link and counts them as filters', async () => {
+    const asked: Query['params']['query'][] = []
+    await open(12, '/?access=partly&access=closed', asked)
+    expect(asked.at(-1)?.access).toEqual(['partly', 'closed'])
+  })
+})

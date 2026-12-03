@@ -22,6 +22,7 @@ export function useActiveFilters(search: Search) {
     lifecycle: (value) =>
       t('discovery.search.chips.lifecycle', { value: labels.lifecycle(value) }),
     license: (value) => value,
+    access: labels.access,
   }
 
   const chips = computed<ActiveFilter[]>(() => {
@@ -31,14 +32,6 @@ export function useActiveFilters(search: Search) {
       for (const value of state.value.facets[key]) {
         list.push({ id: `${key}:${value}`, label: facetLabel[key](value) })
       }
-    }
-    if (state.value.closed !== undefined) {
-      list.push({
-        id: 'closed',
-        label: state.value.closed
-          ? t('discovery.access.closed')
-          : t('discovery.access.open'),
-      })
     }
     if (state.value.geospatial !== undefined) {
       const value = state.value.geospatial
@@ -81,7 +74,6 @@ export function useActiveFilters(search: Search) {
     if ((facetKeys as readonly string[]).includes(kind)) {
       return search.toggle(kind as FacetKey, value, false)
     }
-    if (kind === 'closed') return search.setClosed(undefined)
     if (kind === 'geospatial') return search.setGeospatial(undefined)
     if (kind === 'coverage') return search.setCoverage('', '')
     if (kind === 'area') return search.setShape(undefined)

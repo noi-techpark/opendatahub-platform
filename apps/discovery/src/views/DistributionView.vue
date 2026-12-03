@@ -1,27 +1,23 @@
 <script setup lang="ts">
+import { Key } from '@lucide/vue'
 import {
   Breadcrumb,
   Button,
-  CopyButton,
   DistributionHeader,
   EmptyState,
   Tag,
   container,
-  type SiblingDistribution,
   type TabNavItem,
 } from 'opendatahub-vue-design'
 import {
-  httpUrl,
-  isArchived,
+  accessPlanOf,
+  accessRequestPath,
   contentSampleUrl,
   isNotFound,
-  labelIn,
   liveFeed,
   liveKindOf,
   localized,
-  providerLicenses,
   sortDistributions,
-  summarize,
   summaryOf,
   toolsFor,
 } from '@opendatahub/catalog-ui'
@@ -42,6 +38,7 @@ import GetDataTab from '../components/distribution/GetDataTab.vue'
 import LiveTab from '../components/distribution/LiveTab.vue'
 import OverviewTab from '../components/distribution/OverviewTab.vue'
 import SchemaTab from '../components/distribution/SchemaTab.vue'
+import AccessTag from '../components/AccessTag.vue'
 import { lifecycleTones } from '../components/presentation.ts'
 import { useAppConfig } from '../composables/use-app-config.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
@@ -64,7 +61,7 @@ const DistributionMap = defineAsyncComponent(
 
 const { t } = useMessages()
 const config = useAppConfig()
-const { lang, date } = useContentLanguage()
+const { lang } = useContentLanguage()
 const labels = useLabels()
 const route = useRoute()
 const router = useRouter()
@@ -139,14 +136,6 @@ const tabs = computed<TabNavItem[]>(() =>
 const siblings = computed(() =>
   sortDistributions(dataset.data.value?.distributions ?? [], lang.value),
 )
-const siblingLinks = computed<SiblingDistribution[]>(() =>
-  siblings.value.map((sibling) => ({
-    label: labelIn(sibling.title, lang.value) ?? sibling.id,
-    href: `/distributions/${encodeURIComponent(sibling.id)}`,
-    aside: labels.nature(sibling.nature),
-    current: sibling.id === id.value,
-  })),
-)
 // The id is not a title and is spelled otherwise, so it is never shown in its place for the moment
 // before the dataset arrives; a dataset that cannot be read is named by its id.
 const datasetTitle = computed(() => {
@@ -191,13 +180,12 @@ function retryService() {
   else void readService.refetch()
 }
 
+// The supported lifecycle is the ordinary state; only the others are said.
+const lifecycle = computed(() => item.value?.lifecycle ?? 'supported')
 const closed = computed(
   () => item.value?.providers.some((provider) => provider.closed) ?? false,
 )
-const providers = computed(() =>
-  summarize(item.value?.providers.map((provider) => provider.name) ?? [], 3),
-)
-const licenses = computed(() => providerLicenses(item.value?.providers ?? []))
+const accessPlan = computed(() => accessPlanOf(item.value ? [item.value] : []))
 const toolLinks = computed(() =>
   item.value ? toolsFor(tools.data.value ?? [], item.value) : [],
 )
@@ -229,10 +217,6 @@ const partItems = computed(
         :description="text.description"
         :dataset-title="datasetTitle"
         :dataset-href="datasetHref"
-        :siblings="siblingLinks.length > 1 ? siblingLinks : []"
-        :siblings-label="
-          t('discovery.distribution.siblings', { count: siblingLinks.length })
-        "
         :tabs="tabs"
         :tabs-label="t('discovery.distribution.tabsLabel')"
       >
@@ -251,47 +235,26 @@ const partItems = computed(
           <Tag tone="dark">{{ t('discovery.distribution.badge') }}</Tag>
           <Tag tone="muted">{{ labels.standard(item.standard.name) }}</Tag>
           <Tag tone="plain">{{ labels.nature(item.nature) }}</Tag>
-          <Tag :tone="lifecycleTones[item.lifecycle]">
-            {{
-              labels.lifecycle(isArchived(item) ? 'retired' : item.lifecycle)
-            }}
+          <Tag
+            v-if="lifecycle !== 'supported'"
+            :tone="lifecycleTones[lifecycle]"
+          >
+            {{ labels.lifecycle(lifecycle) }}
           </Tag>
-          <Tag :tone="closed ? 'warning' : 'success'">
-            {{
-              closed ? t('discovery.access.closed') : t('discovery.access.open')
-            }}
-          </Tag>
-        </template>
-        <template #meta>
-          <span v-if="item.enhancement.modified">
-            {{
-              t('discovery.distribution.updated', {
-                date: date(item.enhancement.modified),
-              })
-            }}
-          </span>
-          <span v-if="providers.shown.length">
-            · {{ providers.shown.join(', ')
-            }}<template v-if="providers.more"> +{{ providers.more }}</template>
-          </span>
-          <span v-if="licenses.length"> · {{ licenses.join(', ') }}</span>
+          <AccessTag v-if="closed" access="closed" />
         </template>
         <template #actions>
           <div class="flex flex-wrap items-center gap-2">
             <Button
-              v-if="httpUrl(item.accessURL)"
+              v-if="closed && accessPlan.targets.length"
               variant="primary"
-              :href="httpUrl(item.accessURL)"
+              :href="accessRequestPath('distribution', item.id)"
             >
-              {{ t('discovery.distribution.download') }}
+              <template #leading
+                ><Key class="size-4" aria-hidden="true"
+              /></template>
+              {{ t('discovery.access.request') }}
             </Button>
-            <CopyButton
-              variant="secondary"
-              :value="item.accessURL"
-              :label="t('discovery.distribution.copyUrl')"
-              :copied-label="t('discovery.distribution.copied')"
-              :failed-label="t('discovery.distribution.copyFailed')"
-            />
             <Button
               v-for="entry in toolLinks"
               :key="entry.tool.id"

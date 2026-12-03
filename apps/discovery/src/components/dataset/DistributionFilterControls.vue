@@ -4,21 +4,28 @@ import {
   Checkbox,
   ChoiceChip,
   FilterGroup,
+  SegmentedControl,
   Select,
   TextInput,
 } from 'opendatahub-vue-design'
+import {
+  distributionSorts,
+  type DistributionAccess,
+  type DistributionSort,
+} from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
+import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
 import type { useDistributionTable } from '../../composables/use-distribution-table.ts'
 
 const props = defineProps<{ table: ReturnType<typeof useDistributionTable> }>()
 
-type Facet =
-  'standard' | 'nature' | 'lifecycle' | 'health' | 'provider' | 'license'
+type Facet = 'standard' | 'nature' | 'lifecycle' | 'provider' | 'license'
 
 const { t } = useMessages()
 const labels = useLabels()
+const { number } = useContentLanguage()
 
 const state = computed(() => props.table.state.value)
 const count = (facet: keyof typeof props.table.counts.value, value: string) =>
@@ -27,6 +34,19 @@ const selected = (facet: Facet, value: string) =>
   state.value[facet].some((item) => item === value)
 const unavailable = (facet: Facet, value: string) =>
   !selected(facet, value) && count(facet, value) === 0
+
+const accessOptions = computed(() =>
+  (['all', 'open', 'closed'] as const).map((value) => ({
+    value,
+    label: `${t(`discovery.dataset.table.access.${value}`)} ${number(props.table.accessCounts.value[value])}`,
+  })),
+)
+const sortOptions = computed(() =>
+  distributionSorts.map((value) => ({
+    value,
+    label: t(`discovery.dataset.table.sort.${value}`),
+  })),
+)
 
 const providerQuery = ref('')
 const providers = computed(() => {
@@ -50,6 +70,32 @@ const mediaOptions = computed(() => [
 <template>
   <div class="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
     <div class="flex flex-col gap-6">
+      <FilterGroup
+        v-if="table.accessOffered.value"
+        :title="t('discovery.dataset.table.access.label')"
+      >
+        <SegmentedControl
+          :model-value="table.access.value ?? 'all'"
+          :options="accessOptions"
+          @update:model-value="
+            table.setAccess(
+              $event === 'all' ? undefined : ($event as DistributionAccess),
+            )
+          "
+        />
+      </FilterGroup>
+
+      <FilterGroup :title="t('discovery.dataset.table.groups.sort')">
+        <Select
+          :model-value="state.sort"
+          :label="t('discovery.dataset.table.sortLabel')"
+          :prefix="t('discovery.dataset.table.sortPrefix')"
+          block
+          :options="sortOptions"
+          @update:model-value="table.setSort($event as DistributionSort)"
+        />
+      </FilterGroup>
+
       <FilterGroup :title="t('discovery.dataset.table.groups.format')">
         <template #aside>{{
           t('discovery.dataset.table.groups.formatHint')
@@ -97,49 +143,20 @@ const mediaOptions = computed(() => [
         </div>
       </FilterGroup>
 
-      <FilterGroup :title="t('discovery.dataset.table.groups.status')">
-        <template #aside>{{
-          t('discovery.dataset.table.groups.statusHint')
-        }}</template>
-        <div class="flex flex-col gap-3">
-          <div>
-            <p class="text-caption text-ink-muted mb-1.5">
-              {{ t('discovery.dataset.table.groups.lifecycle') }}
-            </p>
-            <div class="flex flex-wrap gap-1.5">
-              <ChoiceChip
-                v-for="value in table.available.value.lifecycle"
-                :key="value"
-                :selected="selected('lifecycle', value)"
-                :disabled="unavailable('lifecycle', value)"
-                @update:selected="table.toggle('lifecycle', value, $event)"
-              >
-                {{ labels.lifecycle(value) }}
-                <span class="ml-1.5 opacity-70">{{
-                  count('lifecycle', value)
-                }}</span>
-              </ChoiceChip>
-            </div>
-          </div>
-          <div>
-            <p class="text-caption text-ink-muted mb-1.5">
-              {{ t('discovery.dataset.table.groups.health') }}
-            </p>
-            <div class="flex flex-wrap gap-1.5">
-              <ChoiceChip
-                v-for="value in table.available.value.health"
-                :key="value"
-                :selected="selected('health', value)"
-                :disabled="unavailable('health', value)"
-                @update:selected="table.toggle('health', value, $event)"
-              >
-                {{ labels.health(value) }}
-                <span class="ml-1.5 opacity-70">{{
-                  count('health', value)
-                }}</span>
-              </ChoiceChip>
-            </div>
-          </div>
+      <FilterGroup :title="t('discovery.dataset.table.groups.lifecycle')">
+        <div class="flex flex-wrap gap-1.5">
+          <ChoiceChip
+            v-for="value in table.available.value.lifecycle"
+            :key="value"
+            :selected="selected('lifecycle', value)"
+            :disabled="unavailable('lifecycle', value)"
+            @update:selected="table.toggle('lifecycle', value, $event)"
+          >
+            {{ labels.lifecycle(value) }}
+            <span class="ml-1.5 opacity-70">{{
+              count('lifecycle', value)
+            }}</span>
+          </ChoiceChip>
         </div>
       </FilterGroup>
     </div>

@@ -129,7 +129,7 @@ describe('useSearchState', () => {
 
   it('takes the filters off in one step and keeps the text and the order', async () => {
     const { search, router, query } = await setup(
-      '/?q=x&sort=title&category=mobility&category=tourism&closed=true&from=2020&page=2',
+      '/?q=x&sort=title&category=mobility&category=tourism&access=closed&from=2020&page=2',
     )
     search.clearFilters()
     await flushPromises()

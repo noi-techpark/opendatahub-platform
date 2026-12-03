@@ -13,11 +13,10 @@ import { useRouter } from 'vue-router'
 import { searchUrl, type SearchUrlState } from '../views/search.url.ts'
 
 function toSearchState(url: SearchUrlState): SearchState {
-  const { category, standard, nature, lifecycle, license } = url
+  const { category, standard, nature, lifecycle, license, access } = url
   return {
     q: url.q,
-    facets: { category, standard, nature, lifecycle, license },
-    closed: url.closed,
+    facets: { category, standard, nature, lifecycle, license, access },
     geospatial: url.geospatial,
     from: url.from,
     to: url.to,
@@ -59,7 +58,6 @@ export function useSearchState() {
           : values.filter((item) => item !== value),
       })
     },
-    setClosed: (closed: boolean | undefined) => change({ closed }),
     setGeospatial: (geospatial: boolean | undefined) => change({ geospatial }),
     setCoverage: (from: string, to: string) => change({ from, to }),
     setShape: (wkt: string | undefined) =>
@@ -78,7 +76,7 @@ export function useSearchState() {
         'nature',
         'lifecycle',
         'license',
-        'closed',
+        'access',
         'geospatial',
         'from',
         'to',

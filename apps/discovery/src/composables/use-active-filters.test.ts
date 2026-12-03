@@ -24,15 +24,16 @@ async function setup(path: string) {
 describe('useActiveFilters', () => {
   it('has a chip for each active filter, in the words of the page', async () => {
     const { filters } = await setup(
-      '/?category=mobility&standard=gtfs-rt&nature=archive&lifecycle=beta&license=CC0-1.0&closed=true&geospatial=false&from=2020&to=2022',
+      '/?category=mobility&standard=gtfs-rt&nature=archive&lifecycle=beta&license=CC0-1.0&access=partly&access=closed&geospatial=false&from=2020&to=2022',
     )
     expect(filters.chips.value.map((chip) => chip.label)).toEqual([
       'Mobility',
       'GTFS-RT',
       'Archive',
-      'Lifecycle: R&D / Beta',
+      'Lifecycle: Beta',
       'CC0-1.0',
-      'Upon request',
+      'Partly on request',
+      'On request',
       'Geospatial: No',
       'Time coverage: 2020 – 2022',
     ])
@@ -49,10 +50,10 @@ describe('useActiveFilters', () => {
 
   it('takes a filter off by the id of its chip and keeps the others', async () => {
     const { filters, router } = await setup(
-      '/?q=x&category=mobility&category=tourism&closed=false',
+      '/?q=x&category=mobility&category=tourism&access=open',
     )
     await filters.remove('category:mobility')
-    await filters.remove('closed')
+    await filters.remove('access:open')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({
       q: 'x',

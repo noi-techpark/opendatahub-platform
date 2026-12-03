@@ -8,8 +8,8 @@
     "municipality": "Comune"
   },
   "standards": {
-    "opendatahub-content": "Open Data Hub content",
-    "opendatahub-timeseries": "Open Data Hub serie temporali",
+    "opendatahub-content": "Contenuti",
+    "opendatahub-timeseries": "Serie temporali",
     "gtfs": "GTFS",
     "gtfs-rt": "GTFS-RT",
     "siri": "SIRI",
@@ -22,8 +22,8 @@
     "archive": "Archivio"
   },
   "lifecycles": {
-    "supported": "Core / Produzione",
-    "beta": "R&S / Beta",
+    "supported": "Supportato",
+    "beta": "Beta",
     "deprecated": "Obsoleto",
     "retired": "Archiviato"
   },
@@ -35,7 +35,8 @@
   "access": {
     "open": "Aperto",
     "partly": "In parte su richiesta",
-    "closed": "Su richiesta"
+    "closed": "Su richiesta",
+    "request": "Richiedi l'accesso"
   },
   "notFound": {
     "back": "Tutti i dataset"
@@ -167,7 +168,8 @@
       "announceCleared": "Area rimossa",
       "announceInvalid": "L'area non è valida: {reason}"
     },
-    "countOf": "{count} di {total} dataset"
+    "countOf": "{count} di {total} dataset",
+    "clearQuery": "Cancella la ricerca"
   },
   "card": {
     "distributions": "{count} distribuzioni",
@@ -187,18 +189,13 @@
     "title": "Mappa",
     "datasetLabel": "Mappa delle distribuzioni di questo dataset",
     "distributionLabel": "Mappa di questa distribuzione",
-    "railTitle": "Distribuzioni sulla mappa",
     "entriesTitle": "Parti della distribuzione sulla mappa",
     "showAll": "Mostra tutte",
     "hideAll": "Nascondi tutte",
-    "distributions": "{count} distribuzioni · {shown} sulla mappa",
-    "distributionsOne": "1 distribuzione · {shown} sulla mappa",
-    "notOnMap": "Non sulla mappa",
     "entries": {
       "routes": "Linee",
       "stops": "Fermate"
     },
-    "openPage": "Apri la pagina",
     "nothingOn": "Attiva una distribuzione per vederla sulla mappa.",
     "loading": "Caricamento delle mappe delle distribuzioni…",
     "loadingMore": "Caricamento di altre distribuzioni…",
@@ -250,36 +247,32 @@
       "zoomIn": "Ingrandisci",
       "zoomOut": "Riduci",
       "attribution": "Mostra o nascondi le attribuzioni"
-    }
+    },
+    "layersTitle": "Livelli",
+    "layersOn": "{shown} di {count} livelli attivi",
+    "filterLayers": "Filtra i livelli",
+    "noLayerMatches": "Nessun livello corrisponde.",
+    "openLayers": "Livelli",
+    "layersDone": "Fatto"
   },
   "dataset": {
-    "title": "Dataset",
     "notFoundTitle": "Dataset non trovato",
     "notFoundBody": "Nessun dataset ha questo identificativo. Potrebbe essere stato rinominato.",
     "breadcrumb": "Percorso",
-    "requestAccess": "Richiedi l'accesso",
-    "requestNote": "Le distribuzioni che non sono aperte sono disponibili su richiesta.",
-    "updated": "Aggiornato il {date}",
     "languageNote": "Non disponibile nella tua lingua; mostrato in inglese.",
     "distributions": "Distribuzioni",
     "distributionsLabel": "Distribuzioni di questo dataset",
     "noDistributions": "Nessuna distribuzione è ancora registrata.",
     "columns": {
       "name": "Distribuzione",
-      "format": "Formato",
-      "type": "Tipo",
       "provider": "Fornitore",
       "license": "Licenza",
-      "status": "Stato"
+      "access": "Accesso",
+      "standard": "Tipo",
+      "nature": "Aggiornamenti"
     },
-    "services": "Servizi dati",
     "noServices": "Nessuna API è registrata per questo dataset.",
     "documentation": "Documentazione dell'API",
-    "summary": "Riepilogo",
-    "stats": {
-      "distributions": "distribuzioni",
-      "services": "servizi dati"
-    },
     "facts": {
       "coverage": "Copertura temporale",
       "licenses": "Licenze",
@@ -295,17 +288,12 @@
       "category": "Categoria",
       "keywords": "Parole chiave"
     },
-    "keywords": "Parole chiave",
-    "categories": "Categorie",
-    "seeTable": "Vedi la tabella",
-    "distributionsLine": "Distribuzioni",
     "sections": {
       "keywords": "Parole chiave",
       "categories": "Categorie",
       "services": "Servizi dati",
       "tools": "Apri in uno strumento"
     },
-    "banner": "Questo dataset è disponibile su richiesta. Usa «Richiedi l'accesso»: il fornitore risponde a {target}.",
     "tabsLabel": "Sezioni del dataset",
     "tabs": {
       "overview": "Panoramica",
@@ -333,18 +321,16 @@
       "sortPrefix": "Ordine:",
       "sort": {
         "title": "Titolo",
-        "provider": "Fornitore",
-        "modified": "Ultimo aggiornamento"
+        "provider": "Fornitore"
       },
       "sizeLabel": "Distribuzioni per pagina",
       "sizePrefix": "Per pagina:",
       "pagination": {
-        "labelTop": "Distribuzioni, in alto",
-        "labelBottom": "Distribuzioni, in basso",
         "previous": "Pagina precedente",
         "next": "Pagina successiva",
         "page": "Pagina {page}",
-        "range": "{from}–{to} di {total}"
+        "range": "{from}–{to} di {total}",
+        "label": "Pagine delle distribuzioni"
       },
       "groups": {
         "format": "Formato",
@@ -353,10 +339,7 @@
         "anyMediaType": "Qualsiasi tipo di media",
         "type": "Tipo",
         "typeHint": "Tipo di dati",
-        "status": "Stato",
-        "statusHint": "Ciclo di vita e raggiungibilità",
         "lifecycle": "Ciclo di vita",
-        "health": "Raggiungibilità",
         "provider": "Fornitore",
         "providerTotal": "{count} fornitori",
         "providerTotalOne": "1 fornitore",
@@ -365,7 +348,8 @@
         "providerList": "Fornitori",
         "noProvider": "Nessun fornitore chiamato «{query}».",
         "license": "Licenza",
-        "licenseHint": "Di un fornitore"
+        "licenseHint": "Di un fornitore",
+        "sort": "Ordine"
       },
       "chips": {
         "search": "Ricerca: «{value}»",
@@ -373,14 +357,24 @@
         "media": "Tipo di media: {value}",
         "nature": "Tipo: {value}",
         "lifecycle": "Ciclo di vita: {value}",
-        "health": "Raggiungibilità: {value}",
         "provider": "Fornitore: {value}",
-        "license": "Licenza: {value}"
+        "license": "Licenza: {value}",
+        "access": "Accesso: {value}"
       },
       "noLicense": "Nessuna licenza",
-      "closed": "Chiuso",
       "providerCount": "{count} fornitori",
-      "via": "tramite {name}"
+      "via": "tramite {name}",
+      "access": {
+        "label": "Accesso",
+        "all": "Tutte",
+        "open": "Aperte",
+        "closed": "Su richiesta",
+        "openMark": "Aperto"
+      },
+      "requestAccessTo": "Richiedi l'accesso a {title}",
+      "licenseGivenWithAccess": "Fornita con l'accesso",
+      "allProviders": "Tutti i fornitori",
+      "allLicenses": "Tutte le licenze"
     }
   },
   "distribution": {
@@ -396,20 +390,13 @@
       "sample": "Esempio",
       "map": "Mappa"
     },
-    "siblings": "{count} distribuzioni in questo dataset",
-    "updated": "Aggiornata il {date}",
-    "providers": "Fornitori",
-    "download": "Apri i dati",
-    "copyUrl": "Copia URL",
     "copied": "Copiato",
     "copyFailed": "Copia non riuscita",
     "endpoints": {
-      "title": "Endpoint",
       "url": "URL di accesso",
       "mediaType": "Tipo di media",
       "service": "Servizio dati",
-      "documentation": "Documentazione dell'API",
-      "format": "Formato"
+      "documentation": "Documentazione dell'API"
     },
     "reachability": {
       "unknown": "Non ancora verificata",
@@ -426,20 +413,17 @@
         "days": "{count} g fa"
       }
     },
-    "realtimeNote": "Un browser non può leggere direttamente questo feed in tempo reale ({mediaType}). Scaricalo dall'URL di accesso.",
     "providerList": {
-      "title": "Fornitori",
       "hint": "Organizzazioni i cui dati questo endpoint restituisce, ciascuna con la propria licenza e le proprie condizioni di accesso.",
       "technical": "Fornitore tecnico: {name}",
       "license": "Licenza: {license}",
       "open": "Aperto",
-      "closed": "Su richiesta",
-      "ask": "Richiedi l'accesso ({target})"
+      "closed": "Su richiesta"
     },
     "facts": {
       "records": "Record",
       "coverage": "Periodo coperto",
-      "modified": "Ultima modifica",
+      "modified": "Aggiornato",
       "unknown": "Sconosciuta",
       "lifecycle": "Ciclo di vita",
       "availability": "Disponibilità",
@@ -469,21 +453,44 @@
     },
     "schema": {
       "title": "Schema",
-      "intro": "Basato su {count} record.",
-      "search": "Cerca campi",
-      "searchPlaceholder": "Cerca per nome o descrizione",
+      "search": "Cerca un campo",
+      "searchPlaceholder": "Cerca un campo per nome, descrizione o valore",
       "none": "Nessun campo corrisponde a «{query}».",
       "caption": "Campi della distribuzione",
-      "field": "Campo",
-      "type": "Tipo",
-      "completeness": "Completezza",
-      "distinct": "Valori distinti",
-      "null": "nulli",
-      "showAll": "Mostra tutti i {count} campi",
-      "showFewer": "Mostra meno campi",
       "loadFailed": "Non è stato possibile caricare lo schema.",
       "help": "Sulla notazione dei campi",
-      "notation": "Un campo con * è una chiave jolly. [*] indica gli elementi di un array."
+      "notation": "Un campo con * è una chiave libera. [] indica gli elementi di una lista.",
+      "summary": "{fields} campi · {withData} con dati · analizzati su {records} record",
+      "summaryDeprecated": "{fields} campi · {withData} con dati · {deprecated} obsoleti · analizzati su {records} record",
+      "summaryMatching": "{count} campi trovati, mostrati al loro posto nell’albero · analizzati su {records} record",
+      "hideEmpty": "Nascondi {count} campi senza dati",
+      "hideEmptyOne": "Nascondi {count} campo senza dati",
+      "hideDeprecated": "Nascondi {count} campi obsoleti",
+      "hideDeprecatedOne": "Nascondi {count} campo obsoleto",
+      "hiddenMatches": "Altri {count} campi corrispondono ma sono nascosti da un filtro.",
+      "hiddenMatchesOne": "{count} altro campo corrisponde ma è nascosto da un filtro.",
+      "showHidden": "Mostrali",
+      "labels": {
+        "field": "Campo",
+        "type": "Tipo",
+        "filled": "Compilato",
+        "description": "Descrizione",
+        "noData": "nessun dato",
+        "deprecated": "obsoleto",
+        "details": "Dettagli",
+        "hideDetails": "Nascondi i dettagli",
+        "detailsFor": "Dettagli di {path}",
+        "copyPath": "Copia il percorso",
+        "copyLink": "Copia il link",
+        "copied": "Copiato",
+        "copyFailed": "Copia non riuscita",
+        "distinctOne": "{count} valore distinto",
+        "distinctOther": "{count} valori distinti",
+        "topValues": "Valori più frequenti",
+        "topValuesKept": "primi {shown} di {total} conservati",
+        "showAllValues": "Mostra tutti i {count} valori",
+        "showFewerValues": "Mostra meno valori"
+      }
     },
     "live": {
       "title": "Esempio",
@@ -499,7 +506,7 @@
       "format": "Il feed non ha restituito il formato atteso.",
       "failed": "La richiesta non è riuscita.",
       "label": "Contenuto di esempio",
-      "copy": "Copia",
+      "copy": "Copia il campione",
       "waiting": "Lettura del feed in corso…"
     },
     "contentSample": {
@@ -529,9 +536,7 @@
     "dictionary": {
       "title": "Dizionario dei dati",
       "open": "Apri la scheda Schema →",
-      "field": "Nome colonna",
-      "type": "Tipo",
-      "description": "Descrizione"
+      "summary": "{count} campi, {withData} con dati."
     },
     "timeseries": {
       "title": "Serie temporali",
@@ -570,8 +575,6 @@
         "stepPick": "Dagli un nome, scegli l'accesso che serve e una scadenza, poi copia il valore: viene mostrato una sola volta.",
         "stepExport": "Esegui `export {env}=odh_pat_…` dove gira il codice.",
         "createToken": "Crea un token",
-        "requestAccess": "Richiedi l'accesso",
-        "requestAccessFor": "Richiedi l'accesso: {provider}",
         "none": "Questo codice non richiede un token. Un token ti dà comunque quote più alte e gli accessi che ti sono concessi: registrati, creane uno e invialo come `Authorization: Bearer …` con le tue richieste."
       },
       "address": "Indirizzo",
@@ -673,7 +676,8 @@
           "optional": "facoltativa",
           "required": "necessaria per i dati riservati"
         }
-      }
+      },
+      "waysLabel": "Modi per ottenere questi dati"
     }
   },
   "searchElement": {
@@ -687,5 +691,40 @@
   },
   "url": {
     "overflow": "Questa vista è troppo dettagliata per essere condivisa come link. Rimuovi alcuni filtri, livelli o aree per ottenere un link che la riapra."
+  },
+  "request": {
+    "title": "Richiedi l'accesso",
+    "to": "a {title}",
+    "back": "Torna a {title}",
+    "breadcrumb": "Percorso",
+    "what": "Dati",
+    "whatMany": "{count} distribuzioni di {dataset}",
+    "decidedBy": "Decide",
+    "goesTo": "La tua richiesta va a",
+    "writeTitle": "Cosa scrivere",
+    "writeWho": "chi sei e la tua organizzazione",
+    "writeUse": "per cosa userai i dati",
+    "writeAccount": "l'email del tuo account Open Data Hub, così che l'accesso possa essere concesso a quello",
+    "writeData": "quali dati chiedi: {reference}",
+    "copyReference": "Copia il nome dei dati",
+    "referenceCopied": "Copiato",
+    "referenceFailed": "Copia non riuscita",
+    "nextTitle": "Cosa succede dopo",
+    "nextSendWeb": "Invii la richiesta. {target} si apre in questa scheda.",
+    "nextSendEmail": "Invii la richiesta. Si apre il tuo programma di posta con un messaggio a {target}.",
+    "nextDecide": "{providers} decide chi può usare questi dati.",
+    "nextDecideMany": "{providers} decidono chi può usare questi dati.",
+    "nextUse": "Se l'accesso viene concesso, crei un token nella console e lo usi con l'indirizzo dei dati; la scheda API e download mostra come.",
+    "continueWeb": "Continua su {target}",
+    "continueEmail": "Scrivi l'email a {target}",
+    "cancel": "Annulla",
+    "noteWeb": "Continua su {target}, in questa scheda.",
+    "noteEmail": "Apre il tuo programma di posta.",
+    "notNeededTitle": "Questi dati sono aperti",
+    "notNeededBody": "Qui nulla richiede una richiesta di accesso.",
+    "nextSendMany": "Invii una richiesta a ciascuno dei luoghi qui sotto, per i fornitori indicati.",
+    "noWhereOne": "{providers} non ha ancora indicato dove inviare una richiesta.",
+    "noWhereMany": "{providers} non hanno ancora indicato dove inviare una richiesta.",
+    "forProviders": "Per {providers}"
   }
 }

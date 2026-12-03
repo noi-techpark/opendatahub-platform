@@ -22,6 +22,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
+import AccessTag from '../AccessTag.vue'
 import { lifecycleTones } from '../presentation.ts'
 
 const props = defineProps<{
@@ -47,7 +48,7 @@ type DetailKey =
 
 interface Row extends FactItem {
   id: string
-  kind?: 'lifecycle' | 'dataset'
+  kind?: 'lifecycle' | 'dataset' | 'access'
   all?: string[]
 }
 
@@ -82,18 +83,23 @@ const described = computed<Row[]>(() => {
       : []
   return [
     ...row('coverage', timeCoverage),
-    {
-      id: 'lifecycle',
-      label: t('discovery.distribution.facts.lifecycle'),
-      kind: 'lifecycle',
-    },
+    // The supported lifecycle is the ordinary state and is not said.
+    ...(props.distribution.lifecycle === 'supported'
+      ? []
+      : [
+          {
+            id: 'lifecycle',
+            label: t('discovery.distribution.facts.lifecycle'),
+            kind: 'lifecycle' as const,
+          },
+        ]),
     {
       id: 'availability',
       label: t('discovery.distribution.facts.availability'),
       value: closed.value
         ? t('discovery.access.closed')
         : t('discovery.access.open'),
-      strong: true,
+      kind: 'access' as const,
     },
     ...row('license', licenses.join(', ')),
     ...row(
@@ -162,6 +168,11 @@ const datasetHref = computed(
         >
           {{ labels.lifecycle(distribution.lifecycle) }}
         </Tag>
+        <AccessTag
+          v-else-if="rowOf(item).kind === 'access'"
+          :access="closed ? 'closed' : 'open'"
+          show-open
+        />
         <SmartLink
           v-else-if="rowOf(item).kind === 'dataset'"
           :href="datasetHref"

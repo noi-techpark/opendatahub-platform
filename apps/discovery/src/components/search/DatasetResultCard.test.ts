@@ -20,7 +20,7 @@ describe('DatasetResultCard', () => {
     expect(wrapper.findAll('a')).toHaveLength(1)
     const text = wrapper.text()
     expect(text).toContain('Mobility')
-    expect(text).toContain('Open')
+    expect(text).not.toMatch(/\bOpen\b|request/i)
     expect(text).not.toContain('Core')
     expect(text).toContain('Realtime')
     expect(text).not.toContain('Static')
@@ -30,20 +30,29 @@ describe('DatasetResultCard', () => {
     expect(text).toContain('Data from 2019')
   })
 
-  it('shows the lifecycle only when the dataset is not supported', () => {
-    expect(card({ lifecycle: 'supported' }).text()).not.toContain('Core')
-    const beta = card({ lifecycle: 'beta' }).text()
-    expect(beta).toMatch(/R&D|Beta|Experimental/i)
-    expect(card({ lifecycle: 'deprecated' }).text()).toMatch(/Deprecated/i)
+  it('tags only Beta and Deprecated, never the supported lifecycle', () => {
+    const supported = card({ lifecycle: 'supported' }).text()
+    expect(supported).not.toMatch(/Core|Production|Supported/)
+    expect(card({ lifecycle: 'beta' }).text()).toContain('Beta')
+    expect(card({ lifecycle: 'deprecated' }).text()).toContain('Deprecated')
+  })
+
+  it('tags partly closed data with a lock and says nothing for open data', () => {
+    const open = card({ access: 'open' })
+    expect(open.find('svg').exists()).toBe(false)
+    const partly = card({ access: 'partly' })
+    expect(partly.text()).toContain('Partly on request')
+    expect(partly.find('li svg[aria-hidden="true"]').exists()).toBe(true)
+    expect(card({ access: undefined }).text()).not.toContain('request')
   })
 
   it('has no bookmark, bell or preview, which this app leaves out', () => {
     expect(card({}).findAll('button')).toHaveLength(0)
   })
 
-  it('says upon request for closed data and leaves out what the dataset does not have', () => {
+  it('says on request for closed data and leaves out what the dataset does not have', () => {
     const wrapper = card({
-      closed: true,
+      access: 'closed',
       lifecycle: undefined,
       standards: ['gtfs'],
       natures: ['static'],
@@ -52,7 +61,8 @@ describe('DatasetResultCard', () => {
       temporal: undefined,
     })
     const text = wrapper.text()
-    expect(text).toContain('Upon request')
+    expect(text).toContain('On request')
+    expect(text).not.toContain('Partly')
     expect(text).not.toContain('Realtime')
     expect(text).not.toContain('Archive')
     expect(text).not.toContain('Core')
@@ -77,7 +87,14 @@ describe('DatasetResultCard', () => {
       natures: ['static'],
     }).text()
     expect(text).not.toContain('Realtime')
-    expect(text).not.toContain('Time series')
+    expect(text).toContain('Time series')
+  })
+
+  it('shows the distribution types as short chips, one per standard', () => {
+    const chips = card({ standards: ['opendatahub-content', 'gtfs-rt'] })
+      .findAll('li')
+      .map((item) => item.text())
+    expect(chips).toEqual(expect.arrayContaining(['Content', 'GTFS-RT']))
   })
 
   it('reads the catalog text in the language of the page', () => {
