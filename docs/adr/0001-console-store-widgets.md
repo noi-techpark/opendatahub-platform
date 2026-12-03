@@ -149,14 +149,18 @@ When both are on, these hold together:
    the parent domain, may read a cookie any of them sets with `Domain=` that domain, and may set
    one themselves.
 
-6. **Confirmation per version.** Before the add flow opens, the person sees the publisher, version,
-   script addresses, hashes, where it runs and the options from the link that will be applied, and
-   confirms that they trust that publisher for that version. A later version is another script and
-   asks again. When the dashboard cannot take the widget, the dialog says why and nothing is added.
-7. **Risky where it is chosen, found when editing.** A store widget carries a "Risky" label (icon
-   and word) in the add flow and the confirmation, which states the risks. On the dashboard its card
-   is named by its header like any other; customisation mode offers "Highlight risky", which
-   outlines store widgets and dims the rest, to find and remove them. The rail lists trusted widgets only, never an untrusted store component, and a pin link never adds one.
+6. **Confirmation per add.** Before the widget is put into the dashboard, the person is asked one
+   question, "Add {title} to your dashboard?": who made it (louder, with "Trust anyway", when the
+   store names no publisher), what it can do in two sentences, and Cancel, which holds the focus,
+   or one button, "Trust and continue". The version, script addresses, hashes, where it runs and the
+   options from the link that will be applied are behind "More details", closed. Nothing is
+   remembered: every add asks, and a later version is another script. When the dashboard cannot take
+   the widget, the dialog says why and nothing is added.
+7. **Risky where it is chosen, found when editing.** A store widget carries a "Risky" tag (icon and
+   word) in the add rail, where it opens a popover with the consequence and the same details, and in
+   the confirmation. While customising, a "Risky" chip sits in the header of each store widget, and
+   "Highlight risky" outlines store widgets and dims the rest, to find and remove them. The rail
+   lists the console's own widgets only, never an untrusted store component, and a pin link never adds one.
 8. **The network is not restricted.** The host page's policy allows `connect-src https: wss:`,
    `img-src https: data: blob:`, and stylesheets, fonts and media from `https:` (plus the store's
    origins, which are http locally); `'unsafe-eval'`, inline event handlers and frames inside the

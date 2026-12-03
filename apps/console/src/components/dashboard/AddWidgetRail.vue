@@ -1,129 +1,106 @@
 <script setup lang="ts">
-import { ChevronLeft } from '@lucide/vue'
-import { Button, Drawer } from 'opendatahub-vue-design'
-import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, provide, ref } from 'vue'
 import type { AddFlow } from '../../composables/use-add-flow.ts'
-import { useManifestText } from '../../composables/use-manifest-text.ts'
-import type { PlacedWidget, WidgetManifest } from '../../dashboard/types.ts'
-import DraftPanel from './DraftPanel.vue'
-import StoreBrowseCard from './StoreBrowseCard.vue'
-import WidgetCatalogue from './WidgetCatalogue.vue'
+import type { Fact } from '../../dashboard/summary.ts'
+import type { PlacedWidget } from '../../dashboard/types.ts'
+import RailDraft from './RailDraft.vue'
+import RailList from './RailList.vue'
+import RailProblem from './RailProblem.vue'
+import { railPanelsKey } from './rail-context.ts'
 
 const props = defineProps<{
   flow: AddFlow
   widgets: PlacedWidget[]
   full: boolean
-  /** `right` floats over the dashboard's edge on a wide screen, `bottom` over its lower part otherwise. */
-  side: 'right' | 'bottom'
+  /** `beside` takes a column next to the dashboard, `sheet` rises over the lower part of a narrow screen. */
+  side: 'beside' | 'sheet'
+  /** What the pin's tool said about its view, for the draft that came from it. */
+  facts: Fact[]
 }>()
 
 const emit = defineEmits<{
-  /** A widget was put into the dashboard, or asked to be shown again. */
+  /** A widget was asked to be shown again. */
   show: [id: string]
   commit: []
 }>()
 
-const { t } = useMessages()
-const text = useManifestText()
+const HEADING_ID = 'add-widget-rail-heading'
+const draft = ref<InstanceType<typeof RailDraft>>()
+const panel = ref<HTMLElement | null>(null)
+const bar = ref<HTMLElement | null>(null)
+provide(railPanelsKey, { panel, bar })
+
+/** Something open over the page that Escape closes first: a list, a menu, a dialog. */
+const LAYER =
+  '[role="listbox"], [role="menu"], [aria-modal="true"], [aria-expanded="true"]'
 
 /**
- * Folded into a tab, so the dashboard under the drawer can be seen and the draft placed. A bottom
- * sheet's tab stays centred on the lower edge, clear of the dashboard's top.
+ * Escape folds a draft into its bar and never drops it: Cancel and Close are the ways to take it
+ * out. The list of widgets and a problem close. It acts only for focus inside the panel or its bar,
+ * and never while a layer inside it (a select, a popover) is open: that layer takes the key.
  */
-const minimized = ref(false)
-
-const pending = computed(() => props.flow.pending)
-const options = computed(
-  () =>
-    props.widgets.find((widget) => widget.id === pending.value?.id)?.options ??
-    {},
-)
-const tabText = computed(() => {
-  const current = pending.value
-  if (!current) return t('dashboard.catalogue.title')
-  return t('dashboard.rail.tabPending', {
-    title: current.store?.ref.title || text.title(current.manifest),
-  })
-})
-
-watch(
-  () => pending.value?.id,
-  () => (minimized.value = false),
-)
-
-function choose(manifest: WidgetManifest) {
-  const id = props.flow.choose(manifest)
-  if (id) emit('show', id)
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented) return
+  const { target } = event
+  if (!(target instanceof Node)) return
+  const inside = panel.value?.contains(target) || bar.value?.contains(target)
+  if (!inside) return
+  if (target instanceof Element && target.closest(LAYER)) return
+  if (props.flow.pending) {
+    if (!props.flow.minimized) void draft.value?.minimize(true)
+    return
+  }
+  props.flow.close()
 }
 
-function onOpen(open: boolean) {
-  if (!open) props.flow.close()
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+
+function focusHeading() {
+  document.getElementById(HEADING_ID)?.focus({ preventScroll: true })
 }
 
-// Esc on a draft takes it back out and returns to the list; on the list it closes the drawer.
-function onEscape(event: KeyboardEvent) {
-  if (!pending.value) return
-  event.preventDefault()
-  props.flow.discard()
+/**
+ * How far up from the bottom edge the panel reaches when it covers the dashboard: what the last
+ * rows must clear. A sheet counts as tall as it may grow, because its content is still settling
+ * when a widget is shown.
+ */
+function covered(): number {
+  const shown = bar.value ?? (props.side === 'sheet' ? panel.value : null)
+  if (!shown || getComputedStyle(shown).display === 'none') return 0
+  const reach = window.innerHeight - shown.getBoundingClientRect().top
+  const room = Number.parseFloat(getComputedStyle(shown).maxHeight)
+  return Math.max(0, reach, Number.isFinite(room) ? room : 0)
 }
+
+defineExpose({ focusHeading, covered })
 </script>
 
 <template>
-  <Drawer
-    v-model:minimized="minimized"
-    :open="true"
-    :title="t('dashboard.catalogue.title')"
+  <RailDraft
+    v-if="flow.pending"
+    ref="draft"
+    :flow="flow"
+    :pending="flow.pending"
+    :widgets="widgets"
     :side="side"
-    :modal="false"
-    minimizable
-    :tab-position="side === 'right' ? 'start' : 'center'"
-    tab-tone="accent"
-    :minimize-label="t('dashboard.rail.minimize')"
-    :close-label="t('common.close')"
-    @update:open="onOpen"
-    @escape-key-down="onEscape"
-  >
-    <div class="flex flex-col gap-4 p-4" data-testid="add-widget-rail">
-      <template v-if="pending">
-        <Button
-          class="self-start"
-          variant="ghost"
-          size="sm"
-          @click="flow.discard()"
-        >
-          <template #leading
-            ><ChevronLeft class="size-4" aria-hidden="true"
-          /></template>
-          {{ t('dashboard.rail.back') }}
-        </Button>
-        <DraftPanel
-          :pending="pending"
-          :cell="flow.cell"
-          :options="options"
-          @update="(value) => flow.update(value)"
-          @resize="(size) => flow.resize(size)"
-          @nudge="(dx, dy) => flow.nudge(dx, dy)"
-          @show="emit('show', pending.id)"
-        />
-      </template>
-      <template v-else>
-        <StoreBrowseCard />
-        <WidgetCatalogue :full="full" @choose="choose" />
-      </template>
-    </div>
-
-    <template v-if="pending" #footer>
-      <div class="flex items-center justify-end gap-3">
-        <Button variant="ghost" @click="flow.discard()">{{
-          t('dashboard.rail.cancel')
-        }}</Button>
-        <Button variant="primary" @click="emit('commit')">{{
-          t('dashboard.rail.add')
-        }}</Button>
-      </div>
-    </template>
-
-    <template #tab>{{ tabText }}</template>
-  </Drawer>
+    :facts="facts"
+    :heading-id="HEADING_ID"
+    @show="(id) => emit('show', id)"
+    @commit="emit('commit')"
+  />
+  <RailProblem
+    v-else-if="flow.problem"
+    :flow="flow"
+    :problem="flow.problem"
+    :side="side"
+    :heading-id="HEADING_ID"
+  />
+  <RailList
+    v-else
+    :flow="flow"
+    :full="full"
+    :side="side"
+    :heading-id="HEADING_ID"
+  />
 </template>

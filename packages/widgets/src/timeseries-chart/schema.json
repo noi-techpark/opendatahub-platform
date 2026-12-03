@@ -70,14 +70,16 @@
       "description": "Raw values, one about every five minutes, are only shown for the last 24 hours.",
       "enum": ["none", "hour", "day", "week"],
       "x-enum-labels": ["No grouping", "Hour", "Day", "Week"],
-      "default": "hour"
+      "default": "hour",
+      "x-advanced": true
     },
     "statistic": {
       "type": "string",
       "title": "Value per group",
       "enum": ["mean", "min", "max", "sum"],
       "x-enum-labels": ["Average", "Minimum", "Maximum", "Sum"],
-      "default": "mean"
+      "default": "mean",
+      "x-advanced": true
     },
     "from": {
       "type": "string",

@@ -18,6 +18,7 @@ import { hasOptions, isRisky, manifestById } from '../../dashboard/manifests.ts'
 import { breakpoints, gridMargin, rowHeight } from '../../dashboard/types.ts'
 import type { Breakpoint, Cell, PlacedWidget } from '../../dashboard/types.ts'
 import GridSlots from './GridSlots.vue'
+import RiskyTag from './RiskyTag.vue'
 import WidgetHost from './WidgetHost.vue'
 
 interface Item {
@@ -185,14 +186,60 @@ function commit() {
 
 const MAX_FRAMES = 60
 
+/** Room kept between a revealed widget and whatever covers the view's edges. */
+const REVEAL_GAP = 16
+
+/** How far from the top and from the bottom of the view the page is covered: by the header and the toolbar, by a panel. */
+export interface Covered {
+  top: number
+  bottom: number
+}
+
+const reducedMotion = () =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+/** An outline that spreads and fades once, so the eye finds the widget; none for a person who asks for less motion. */
+function pulse(element: Element) {
+  if (reducedMotion() || typeof element.animate !== 'function') return
+  element.animate(
+    [
+      { boxShadow: '0 0 0 0 rgb(var(--color-accent) / 0.7)' },
+      { boxShadow: '0 0 0 16px rgb(var(--color-accent) / 0)' },
+    ],
+    { duration: 1200, easing: 'ease-out' },
+  )
+}
+
+/** Brings a widget into the part of the view that stays free: in the middle of it, or at its top when it is taller. */
+function scrollIntoFree(element: HTMLElement, { top, bottom }: Covered) {
+  const free = window.innerHeight - top - bottom - 2 * REVEAL_GAP
+  // The page already keeps its scroll padding clear of the sticky header.
+  const padding =
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).scrollPaddingTop,
+    ) || 0
+  element.style.scrollMarginTop = `${top + REVEAL_GAP - padding}px`
+  element.style.scrollMarginBottom = `${bottom + REVEAL_GAP}px`
+  element.scrollIntoView({
+    block: element.offsetHeight > free ? 'start' : 'center',
+    behavior: reducedMotion() ? 'auto' : 'smooth',
+  })
+}
+
 /**
- * Scrolls a widget to the middle of the view once the grid has put it at its cell: a new item is
- * drawn at the corner first and moved a few frames later, and a scroll before that aims there.
+ * Scrolls a widget into the part of the view that stays free, once the grid has put it at its
+ * cell, and outlines it once. A new item is drawn at the corner first and moved a few frames
+ * later, and a scroll before that aims there. `covered` is asked when the scroll is made, so it
+ * sees the panel and the toolbar as they are by then.
  */
-function reveal(id: string) {
+function reveal(
+  id: string,
+  covered: () => Covered = () => ({ top: 0, bottom: 0 }),
+) {
   let frames = 0
+  let height = -1
   const step = () => {
-    const element = wrapper.value?.querySelector(
+    const element = wrapper.value?.querySelector<HTMLElement>(
       `[data-widget-id="${CSS.escape(id)}"]`,
     )
     const cell = cells.value[id]
@@ -205,8 +252,12 @@ function reveal(id: string) {
       cell && top !== undefined
         ? Math.abs(top - (gridMargin + cell.y * (rowHeight + gridMargin))) < 2
         : false
-    if (element && (placed || ++frames >= MAX_FRAMES)) {
-      element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    // The grid has grown to hold the item once its height stops changing; a scroll before that is cut short by the page's old end.
+    const settled = wrapper.value?.offsetHeight === height
+    height = wrapper.value?.offsetHeight ?? -1
+    if (element && ((placed && settled) || ++frames >= MAX_FRAMES)) {
+      scrollIntoFree(element, covered())
+      pulse(element)
       return
     }
     if (frames < MAX_FRAMES) requestAnimationFrame(step)
@@ -214,7 +265,14 @@ function reveal(id: string) {
   requestAnimationFrame(step)
 }
 
-defineExpose({ reveal })
+/** Puts focus on a widget's frame, at its handle while editing. */
+function focusWidget(id: string) {
+  wrapper.value
+    ?.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"] button`)
+    ?.focus({ preventScroll: true })
+}
+
+defineExpose({ reveal, focusWidget })
 
 const listItems = computed(() =>
   readingOrder(cells.value).map((id) => ({
@@ -329,12 +387,15 @@ const listItems = computed(() =>
           :data-locked="locked(item.i) || undefined"
           :inert="locked(item.i) || undefined"
         >
-          <Tag
-            v-if="item.i === pendingId"
-            tone="dark"
-            class="absolute -top-2.5 left-3 z-10"
-            >{{ t('dashboard.grid.new') }}</Tag
+          <div
+            v-if="item.i === pendingId || (editing && risky(item.i))"
+            class="absolute -top-2.5 left-3 z-10 flex gap-1"
           >
+            <Tag v-if="item.i === pendingId" tone="dark">{{
+              t('dashboard.grid.new')
+            }}</Tag>
+            <RiskyTag v-if="editing && risky(item.i)" />
+          </div>
           <WidgetFrame
             :title="titleOf(item.i)"
             :variant="manifestOf(item.i)?.frame ?? 'card'"

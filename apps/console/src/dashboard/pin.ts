@@ -69,6 +69,8 @@ export interface ResolvedPin {
   /** Manifest id of the widget the pin becomes. */
   widget: string
   options: Options
+  /** The options the tool's view owns. */
+  fixed: string[]
   /** Names of the options that had to be corrected; shown to the person before they confirm. */
   adjusted: string[]
 }
@@ -267,6 +269,9 @@ export function parsePin(
       kind,
       widget: manifest.id,
       options,
+      fixed: Object.entries(manifest.options.properties)
+        .filter(([, option]) => option['x-pin-fixed'])
+        .map(([name]) => name),
       adjusted: [...new Set(errors.map(optionName))],
     },
   }

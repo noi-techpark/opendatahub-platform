@@ -4,6 +4,7 @@ import { Alert, Button, Modal, Toggle } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAppContext } from '../../context.ts'
 import { useConsoleSettings } from '../../composables/use-console-settings.ts'
 import { resumableStoreLink } from '../../dashboard/store-link.ts'
 import { DANGER_ZONE_ID, RETURN_PARAMETER } from '../../settings/danger-zone.ts'
@@ -15,19 +16,12 @@ const router = useRouter()
 const settings = useConsoleSettings()
 settings.ensure()
 
+// Where store widgets run in the console page itself, they do see the session.
+const dom = useAppContext().config.storeWidgets?.isolation === 'dom'
 const confirming = ref(false)
 const result = ref<'saved' | 'failed' | null>(null)
 
 const riskId = 'danger-zone-store-widgets-risk'
-// The dialog's description, so a screen reader reads the risks with its title.
-const risks = computed(() =>
-  [
-    t('console.profile.danger.pointCode'),
-    t('console.profile.danger.pointFrame'),
-    t('console.profile.danger.pointReach'),
-    t('console.profile.danger.pointReview'),
-  ].join(' '),
-)
 const on = computed(() => settings.settings.value.storeWidgets)
 // The store link that sent the person here, opened again once store widgets are on.
 const resume = computed(() => resumableStoreLink(route.query[RETURN_PARAMETER]))
@@ -107,11 +101,21 @@ async function confirm() {
     <Modal
       v-model:open="confirming"
       :title="t('console.profile.danger.confirmTitle')"
-      :description="risks"
+      :description="t('console.profile.danger.pointOthers')"
       :close-label="t('common.close')"
       size="sm"
     >
       <template #icon><TriangleAlert /></template>
+      <ul class="text-body flex list-disc flex-col gap-2 pl-5">
+        <li>{{ t('console.profile.danger.pointReach') }}</li>
+        <li>
+          {{
+            dom
+              ? t('console.profile.danger.pointNeverDom')
+              : t('console.profile.danger.pointNever')
+          }}
+        </li>
+      </ul>
       <Alert v-if="result === 'failed'" tone="danger">
         {{ t('console.profile.danger.saveFailed') }}
       </Alert>

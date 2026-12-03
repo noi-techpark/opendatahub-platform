@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { Check, ChevronRight } from '@lucide/vue'
-import { Alert, Button, Checkbox, Modal } from 'opendatahub-vue-design'
+import { Puzzle } from '@lucide/vue'
+import { Alert, Button, Modal } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import type { MessageKey } from '@opendatahub/i18n'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useStoreConsequence } from '../../composables/use-store-consequence.ts'
 import type { StoreRequestState } from '../../composables/use-store-request.ts'
-import { storeFrameUrl } from '@opendatahub/config'
 import type { StoreWidgets } from '@opendatahub/config'
-import { optionsFromLink } from '../../dashboard/store-options.ts'
+import {
+  describeOptions,
+  optionsFromLink,
+} from '../../dashboard/store-options.ts'
 import { MAX_WIDGETS } from '../../dashboard/types.ts'
 import RiskyTag from './RiskyTag.vue'
+import StoreDetails from './StoreDetails.vue'
 
 const props = defineProps<{
   state: StoreRequestState
@@ -24,7 +28,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useMessages()
-const trusted = ref(false)
 
 const open = computed(() =>
   ['invalid', 'loading', 'failed', 'confirm'].includes(props.state.name),
@@ -32,25 +35,20 @@ const open = computed(() =>
 const widget = computed(() =>
   props.state.name === 'confirm' ? props.state.widget : undefined,
 )
-watch(widget, () => (trusted.value = false))
-
-const host = computed(() =>
-  widget.value
-    ? new URL(storeFrameUrl(props.settings.hostUrl, widget.value.ref.id)).host
-    : '',
+const publisher = computed(() => widget.value?.publisher ?? '')
+const consequence = useStoreConsequence(
+  () => publisher.value,
+  () => props.settings,
 )
 // What the widget will get: the link's values its option list names, as the form takes them.
 const linkOptions = computed(() =>
   props.state.name === 'confirm'
-    ? Object.entries(
+    ? describeOptions(
         optionsFromLink(
           props.state.widget.options,
           props.state.request.options,
         ),
-      ).map(([key, value]) => [
-        key,
-        Array.isArray(value) ? value.join(', ') : String(value),
-      ])
+      )
     : [],
 )
 const refusal = computed(() => {
@@ -58,18 +56,6 @@ const refusal = computed(() => {
   return props.state.refusal === 'full'
     ? t('dashboard.store.confirm.full', { max: MAX_WIDGETS })
     : t('dashboard.store.confirm.unavailable')
-})
-const trust = computed(() => {
-  const current = widget.value
-  if (!current) return ''
-  return current.publisher
-    ? t('dashboard.store.confirm.trust', {
-        publisher: current.publisher,
-        version: current.ref.version,
-      })
-    : t('dashboard.store.confirm.trustUnknown', {
-        version: current.ref.version,
-      })
 })
 const problem = computed(() => {
   if (props.state.name === 'invalid') {
@@ -85,14 +71,35 @@ const problem = computed(() => {
   }
   return ''
 })
-const code =
-  'text-body-sm bg-surface-sunken rounded-control block break-all p-2 font-mono'
+const title = computed(() =>
+  widget.value
+    ? t('dashboard.store.confirm.titleNamed', { title: widget.value.ref.title })
+    : t('dashboard.store.confirm.title'),
+)
+const source = computed(() =>
+  publisher.value
+    ? t('dashboard.rail.source.store', { publisher: publisher.value })
+    : t('dashboard.rail.source.storeUnknown'),
+)
+
+// Cancel holds the focus, so that Enter is never the way to trust a widget.
+const cancel = ref<InstanceType<typeof Button>>()
+watch(
+  widget,
+  async (current) => {
+    if (!current) return
+    await nextTick()
+    requestAnimationFrame(() => (cancel.value?.$el as HTMLElement)?.focus())
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <Modal
     :open="open"
-    :title="t('dashboard.store.confirm.title')"
+    :title="title"
+    :description="widget ? consequence.text.value : undefined"
     :close-label="t('dashboard.store.confirm.close')"
     size="lg"
     @update:open="(value) => !value && emit('cancel')"
@@ -112,98 +119,27 @@ const code =
       class="flex flex-col gap-4"
       data-testid="store-confirm"
     >
-      <div class="flex flex-wrap items-center gap-2">
-        <h3 class="text-heading">{{ widget.ref.title }}</h3>
+      <p class="text-body-sm text-ink-muted flex flex-wrap items-center gap-2">
+        <Puzzle class="size-5" aria-hidden="true" />
         <RiskyTag />
-        <span class="text-body-sm text-ink-muted">
-          {{
-            t('dashboard.store.confirm.version', {
-              version: widget.ref.version,
-            })
-          }}
-          <template v-if="widget.publisher"> · {{ widget.publisher }}</template>
-        </span>
-      </div>
-      <Alert tone="warning" :title="t('dashboard.risky.label')">
-        {{
-          settings.isolation === 'dom'
-            ? t('dashboard.risky.whyDom')
-            : t('dashboard.risky.why')
-        }}
-      </Alert>
-      <dl
-        class="text-body grid gap-x-6 gap-y-3 sm:grid-cols-[10rem_minmax(0,1fr)]"
+        <span>{{ source }}</span>
+      </p>
+      <p
+        :class="[
+          'text-body',
+          publisher
+            ? ''
+            : 'rounded-control border-danger bg-danger/10 border p-3 font-bold',
+        ]"
+        data-testid="store-trust"
+        :data-named="publisher ? 'true' : 'false'"
       >
-        <dt class="font-semibold">
-          {{ t('dashboard.store.confirm.scriptSource') }}
-        </dt>
-        <dd class="flex flex-col gap-1">
-          <code
-            v-for="script in widget.scripts"
-            :key="script.url"
-            :class="code"
-            >{{ script.url }}</code
-          >
-          <span class="text-body-sm text-success flex items-center gap-1">
-            <Check class="size-4" aria-hidden="true" />
-            {{ t('dashboard.store.confirm.onAllowlist') }}
-          </span>
-        </dd>
-        <dt class="font-semibold">
-          {{ t('dashboard.store.confirm.integrity') }}
-        </dt>
-        <dd class="flex flex-col gap-1">
-          <code
-            v-for="script in widget.scripts"
-            :key="script.integrity"
-            :class="code"
-            >{{ script.integrity }}</code
-          >
-          <span class="text-body-sm text-success flex items-center gap-1">
-            <Check class="size-4" aria-hidden="true" />
-            {{ t('dashboard.store.confirm.integrityNote') }}
-          </span>
-        </dd>
-        <template v-if="widget.sizeKb !== undefined">
-          <dt class="font-semibold">{{ t('dashboard.store.confirm.size') }}</dt>
-          <dd>
-            {{
-              t('dashboard.store.confirm.sizeValue', { size: widget.sizeKb })
-            }}
-          </dd>
-        </template>
-        <dt class="font-semibold">{{ t('dashboard.store.confirm.runsIn') }}</dt>
-        <dd>
-          {{
-            settings.isolation === 'dom'
-              ? t('dashboard.store.confirm.runsDom')
-              : t('dashboard.store.confirm.runsFrame', { host })
-          }}
-        </dd>
-        <dt class="font-semibold">
-          {{ t('dashboard.store.confirm.canReach') }}
-        </dt>
-        <dd>{{ t('dashboard.store.confirm.canReachValue') }}</dd>
-        <dt class="font-semibold">
-          {{ t('dashboard.store.confirm.fromLink') }}
-        </dt>
-        <dd class="min-w-0">
-          <ul v-if="linkOptions.length" class="flex min-w-0 flex-col gap-1">
-            <li
-              v-for="[key, value] in linkOptions"
-              :key="key"
-              class="min-w-0 [overflow-wrap:anywhere]"
-              data-testid="store-confirm-option"
-            >
-              <code class="font-mono">{{ key }}</code> = {{ value }}
-            </li>
-          </ul>
-          <span v-else>{{ t('dashboard.store.confirm.fromLinkNone') }}</span>
-          <p class="text-body-sm text-ink-muted">
-            {{ t('dashboard.store.confirm.fromLinkNote') }}
-          </p>
-        </dd>
-      </dl>
+        {{
+          publisher
+            ? t('dashboard.store.confirm.trustLine', { publisher })
+            : t('dashboard.store.confirm.trustLineUnknown')
+        }}
+      </p>
       <Alert
         v-if="refusal"
         tone="danger"
@@ -212,28 +148,26 @@ const code =
       >
         {{ refusal }}
       </Alert>
-      <ul class="text-body list-disc pl-5">
-        <li>{{ t('dashboard.store.confirm.pointPublisher') }}</li>
-        <li>{{ t('dashboard.store.confirm.pointVersion') }}</li>
-        <li>{{ t('dashboard.store.confirm.pointHighlight') }}</li>
-      </ul>
+      <StoreDetails
+        :widget="widget"
+        :settings="settings"
+        :options="linkOptions"
+      />
     </div>
     <template #footer>
-      <div v-if="widget" class="w-full">
-        <Checkbox v-model="trusted" :label="trust" />
-      </div>
-      <Button variant="ghost" @click="emit('cancel')">{{
+      <Button ref="cancel" variant="ghost" @click="emit('cancel')">{{
         t('dashboard.store.confirm.cancel')
       }}</Button>
       <Button
         v-if="widget"
-        :disabled="!trusted || !ready || !!refusal"
+        :disabled="!ready || !!refusal"
         @click="emit('continue')"
       >
-        {{ t('dashboard.store.confirm.continue') }}
-        <template #trailing
-          ><ChevronRight class="size-4" aria-hidden="true"
-        /></template>
+        {{
+          publisher
+            ? t('dashboard.store.confirm.continue')
+            : t('dashboard.store.confirm.continueUnknown')
+        }}
       </Button>
     </template>
   </Modal>

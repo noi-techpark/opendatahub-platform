@@ -26,22 +26,33 @@ export function useManifestText() {
     const key = `dashboard.widgets.${name}.${part}`
     return name && has(key) ? t(key as MessageKey) : undefined
   }
+  const label = (
+    manifest: WidgetManifest,
+    widget: Pick<PlacedWidget, 'type' | 'options'>,
+  ) => {
+    const title =
+      titleOf(widget.type, widget.options) ||
+      (lookup(manifest.id, 'title') ?? manifest.title)
+    const detail =
+      manifest.frame === 'plain' ? detailOf(widget.type, widget.options) : ''
+    return detail ? `${title}: ${detail}` : title
+  }
   return {
     title: (manifest: WidgetManifest) =>
       lookup(manifest.id, 'title') ?? manifest.title,
     description: (manifest: WidgetManifest) =>
       lookup(manifest.id, 'description') ?? manifest.description,
     /** The name of a placed widget: the title its owner gave it, else the widget's, and for a layout widget the words that tell it from the others. */
-    label: (
+    label,
+    /** What the add panel and its notices call a widget: the title the person gave it, else `label`. */
+    named: (
       manifest: WidgetManifest,
       widget: Pick<PlacedWidget, 'type' | 'options'>,
     ) => {
-      const title =
-        titleOf(widget.type, widget.options) ||
-        (lookup(manifest.id, 'title') ?? manifest.title)
-      const detail =
-        manifest.frame === 'plain' ? detailOf(widget.type, widget.options) : ''
-      return detail ? `${title}: ${detail}` : title
+      const given = widget.options.title
+      return typeof given === 'string' && given.trim()
+        ? given.trim()
+        : label(manifest, widget)
     },
     category: (category: WidgetCategory) =>
       t(`dashboard.categories.${category}` as MessageKey),

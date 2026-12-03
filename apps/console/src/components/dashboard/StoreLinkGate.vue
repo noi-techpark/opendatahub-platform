@@ -15,20 +15,10 @@ const props = defineProps<{
   signedIn: boolean
 }>()
 
-const emit = defineEmits<{
-  /** The confirmed widget is in the draft, with this id. */
-  added: [id: string]
-}>()
-
 const { t } = useMessages()
 const request = useStoreRequest(props.flow, props.dash, () => props.signedIn)
 const settings = request.settings
 const state = request.state
-
-function continueStore() {
-  const id = request.accept()
-  if (id) emit('added', id)
-}
 </script>
 
 <!-- An "Add to console" link of the webcomponent store, answered in front of the dashboard (docs/adr/0001). -->
@@ -63,7 +53,7 @@ function continueStore() {
       :state="state"
       :settings="settings"
       :ready="dash.status === 'ready'"
-      @continue="continueStore"
+      @continue="request.accept()"
       @cancel="request.leave()"
     />
   </template>

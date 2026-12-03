@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import type { Page, Route } from '@playwright/test'
+import type { Locator, Page, Route } from '@playwright/test'
 import { pinLink } from '@opendatahub/pin'
 
 export const consoleUrl =
@@ -223,12 +223,19 @@ export const laidOut = [
 ]
 
 /** The rail of Add widget: beside the grid, not modal, so the dashboard stays the preview. */
-export const addRail = (page: Page) =>
-  page.getByRole('dialog', { name: 'Add a widget' })
+export const addRail = (page: Page) => page.getByTestId('add-widget-rail')
+
+/** The bar a folded rail leaves on screen. */
+export const railBar = (page: Page) => page.getByTestId('add-widget-bar')
+
+/** Shows the Advanced tab of a draft in the rail. */
+export async function openAdvanced(rail: Locator) {
+  await rail.getByRole('tab', { name: 'Advanced' }).click()
+}
 
 /**
- * Opens Add widget from the toolbar and places a trusted widget in the dashboard; the rail then
- * edits it in place, and Add to dashboard keeps it.
+ * Opens Add widget from the toolbar and places a widget of the console in the dashboard; the rail
+ * then finishes it in place, and Add to dashboard keeps it.
  */
 export async function placeWidget(page: Page, title: string) {
   await page.getByRole('button', { name: 'Add widget' }).first().click()
@@ -236,6 +243,67 @@ export async function placeWidget(page: Page, title: string) {
   await rail
     .getByRole('button', { name: `Place ${title} in the dashboard` })
     .click()
-  await expect(rail.getByTestId('draft-position')).toBeVisible()
+  await expect(rail.getByRole('tab', { name: 'Basics' })).toBeVisible()
   return rail
+}
+
+/**
+ * Whether a widget is wholly in view, below the sticky toolbar, and clear of the rail or sheet. The
+ * smooth scroll that brings a new widget into view starts a moment after it is placed, so a spec
+ * polls this rather than reading it once.
+ */
+export async function inFreeView(page: Page, widget: Locator, rail: Locator) {
+  const [box, panel, toolbar, height] = await Promise.all([
+    widget.boundingBox(),
+    rail.boundingBox(),
+    page.getByRole('toolbar').boundingBox(),
+    page.evaluate(() => window.innerHeight),
+  ])
+  if (!box || !panel || !toolbar) return false
+  const clear = await overlap(widget, rail)
+  return (
+    !clear &&
+    box.y >= toolbar.y + toolbar.height - 1 &&
+    box.y + box.height <= height + 1
+  )
+}
+
+/** What a person sees of two boxes: whether they share any pixels. */
+export async function overlap(first: Locator, second: Locator) {
+  const [a, b] = await Promise.all([first.boundingBox(), second.boundingBox()])
+  if (!a || !b) return false
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  )
+}
+
+/**
+ * Every element that scrolls (more content than room, and overflow that scrolls), so a spec can
+ * say which ones are meant to.
+ */
+export function scrollers(page: Page) {
+  return page.evaluate(() => {
+    const out: string[] = []
+    for (const element of Array.from(document.querySelectorAll('*'))) {
+      const style = getComputedStyle(element)
+      const scrolls = /(auto|scroll)/.test(
+        `${style.overflowY} ${style.overflowX}`,
+      )
+      const more =
+        element.scrollHeight > element.clientHeight + 1 ||
+        element.scrollWidth > element.clientWidth + 1
+      if (scrolls && more && element.clientHeight > 0) {
+        const testid = element
+          .closest('[data-testid]')
+          ?.getAttribute('data-testid')
+        out.push(
+          `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}${testid ? `[${testid}]` : ''}`,
+        )
+      }
+    }
+    return out
+  })
 }

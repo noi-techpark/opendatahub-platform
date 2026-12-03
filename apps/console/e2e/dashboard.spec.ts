@@ -87,23 +87,16 @@ test.describe('the customisable dashboard', () => {
 
     await page.getByRole('button', { name: 'Add widget' }).first().click()
     const drawer = addRail(page)
-    await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(7)
-    await expect(drawer.getByRole('heading', { level: 3 }).first()).toHaveText(
-      'Section title',
-    )
+    await expect(drawer.locator('li h3')).toHaveCount(7)
+    await expect(drawer.locator('li h3').first()).toHaveText('Section title')
     await shot(page, 'catalogue-1280', false)
     await drawer.getByRole('radio', { name: 'Layout' }).click()
-    await expect(drawer.getByRole('heading', { level: 3 })).toHaveText([
-      'Section title',
-      'Text',
-    ])
+    await expect(drawer.locator('li h3')).toHaveText(['Section title', 'Text'])
     await drawer.getByRole('radio', { name: 'Maps' }).click()
-    await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(1)
+    await expect(drawer.locator('li h3')).toHaveCount(1)
     await drawer.getByRole('radio', { name: 'All' }).click()
     await drawer.getByLabel('Search widgets').fill('chart')
-    await expect(drawer.getByRole('heading', { level: 3 })).toHaveText([
-      'Time series chart',
-    ])
+    await expect(drawer.locator('li h3')).toHaveText(['Time series chart'])
     await drawer
       .getByRole('button', { name: 'Place Time series chart in the dashboard' })
       .click()
@@ -129,7 +122,11 @@ test.describe('the customisable dashboard', () => {
     await shot(page, 'configure-1280')
     await drawer.getByRole('button', { name: 'Add to dashboard' }).click()
     await expect(
-      page.getByText('Time series chart added. Save the dashboard to keep it.'),
+      page
+        .getByTestId('undo-toast')
+        .getByText(
+          'Free places, Bolzano added. Save the dashboard to keep it.',
+        ),
     ).toBeVisible()
 
     expect(

@@ -137,13 +137,10 @@ describe('WidgetCatalogue', () => {
     ])
   })
 
-  it('marks every widget it lists as trusted', async () => {
+  it('marks no widget as trusted and gives no default size: only the exception is marked', async () => {
     const wrapper = await catalogue(false)
-    expect(wrapper.findAll('li article')).toHaveLength(
-      wrapper
-        .findAll('li article')
-        .filter((card) => card.text().includes('Trusted')).length,
-    )
+    expect(wrapper.text()).not.toContain('Trusted')
+    expect(wrapper.text()).not.toContain('Default size')
   })
 
   it('refuses to add when the dashboard is full', async () => {

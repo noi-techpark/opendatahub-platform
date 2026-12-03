@@ -32,14 +32,13 @@ const notices: Record<
   link: {
     off: {
       title: 'dashboard.store.refused.title',
-      body: ['dashboard.store.refused.body', 'dashboard.store.refused.ask'],
+      body: ['dashboard.store.refused.body'],
     },
     'opted-out': {
       title: 'dashboard.store.optIn.title',
       body: [
-        'dashboard.store.optIn.what',
-        'dashboard.store.optIn.why',
-        'dashboard.store.optIn.how',
+        'dashboard.store.optIn.linkBody',
+        'dashboard.store.optIn.linkNote',
       ],
     },
     unreadable: {
@@ -104,18 +103,21 @@ const page = computed(() => props.subject === 'link')
     >
       {{ t(key) }}
     </p>
-    <Button
-      v-if="state === 'opted-out'"
-      :variant="page ? 'primary' : 'secondary'"
-      :size="page ? 'md' : 'sm'"
-      :href="dangerZoneHref(returnTo)"
-      >{{ t('dashboard.store.optIn.toDangerZone') }}</Button
-    >
-    <Button
-      v-else-if="state === 'unreadable'"
-      :size="page ? 'md' : 'sm'"
-      @click="emit('retry')"
-      >{{ t('dashboard.store.retry') }}</Button
-    >
+    <div class="flex flex-wrap items-center gap-3">
+      <Button
+        v-if="state === 'opted-out'"
+        :variant="page ? 'primary' : 'secondary'"
+        :size="page ? 'md' : 'sm'"
+        :href="dangerZoneHref(returnTo)"
+        >{{ t('dashboard.store.optIn.toDangerZone') }}</Button
+      >
+      <Button
+        v-else-if="state === 'unreadable'"
+        :size="page ? 'md' : 'sm'"
+        @click="emit('retry')"
+        >{{ t('dashboard.store.retry') }}</Button
+      >
+      <slot />
+    </div>
   </div>
 </template>

@@ -6,12 +6,10 @@ import { MAX_PAYLOAD_CHARS, pinKinds, pinParams } from '@opendatahub/pin'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppContext } from '../context.ts'
-import { hasAccess, hasOptions, manifestById } from '../dashboard/manifests.ts'
-import { storedOptions } from '../dashboard/options.ts'
+import { hasAccess, manifestById } from '../dashboard/manifests.ts'
 import { parsePin } from '../dashboard/pin.ts'
 import type { PinDetail, PinFailure, PinResult } from '../dashboard/pin.ts'
 import { pinFacts } from '../dashboard/summary.ts'
-import type { Dashboard } from './use-dashboard.ts'
 import { useManifestText } from './use-manifest-text.ts'
 import { useOptionText } from './use-option-text.ts'
 import { useOverview } from './use-overview.ts'
@@ -29,6 +27,20 @@ function stationTypesOf(options: Options): string[] {
   return [
     ...new Set(types.length > 0 ? types : [String(options.stationType)]),
   ].filter(Boolean)
+}
+
+/** What a widget's facts name by code or id, which the pin's options only hold: the station types and whether dataset titles are wanted. */
+interface NameLookup {
+  stationTypes?: string[]
+  datasets?: boolean
+}
+
+/** The lookups each widget's pin needs, declared by widget; a widget not listed needs none. */
+const nameLookups: Record<string, (options: Options) => NameLookup> = {
+  'odh-timeseries-chart': (options) => ({
+    stationTypes: stationTypesOf(options),
+  }),
+  'odh-map-view': () => ({ datasets: true }),
 }
 
 const detailKey: Record<PinDetail, string> = {
@@ -51,11 +63,10 @@ const detailKey: Record<PinDetail, string> = {
 }
 
 /**
- * A pin link as a preset of "Add widget": the link is read once and then shown in the catalogue's
- * own drawer, at the step where a widget is previewed and configured, filled in from the link.
- * Nothing is added to the dashboard until the person confirms there.
+ * A pin link of another tool (`/pin`), read once: what it pins, whether the person may have it, what
+ * to tell about it, and the wording of what is wrong with it. The add flow puts the widget in.
  */
-export function usePinPreset(dash: Dashboard) {
+export function usePinLink() {
   const { t } = useMessages()
   const locale = useLocale()
   const route = useRoute()
@@ -68,8 +79,6 @@ export function usePinPreset(dash: Dashboard) {
   const names = usePinNames(config.catalogApiUrl, config.timeseriesApiUrl)
 
   const captured = ref<PinResult>()
-  const open = ref(false)
-  const local = ref<Options>({})
 
   const incoming = computed(() =>
     route.path === '/pin'
@@ -79,7 +88,7 @@ export function usePinPreset(dash: Dashboard) {
         )
       : undefined,
   )
-  // What a signed-out visitor is told about, and what the drawer shows once they are signed in.
+  // What a signed-out visitor is told about, and what the panel puts in once they are signed in.
   const source = computed(() => captured.value ?? incoming.value)
 
   // The link is taken from the address once and the address is cleaned, so a reload or a Save
@@ -117,59 +126,40 @@ export function usePinPreset(dash: Dashboard) {
   watch(
     pin,
     (value) => {
-      local.value = value ? JSON.parse(JSON.stringify(value.options)) : {}
       if (!value) return
-      void names.load(
-        value.widget === 'odh-timeseries-chart'
-          ? stationTypesOf(value.options)
-          : [],
-        value.widget === 'odh-map-view',
-      )
+      const { stationTypes = [], datasets = false } =
+        nameLookups[value.widget]?.(value.options) ?? {}
+      void names.load(stationTypes, datasets)
     },
     { immediate: true },
   )
 
-  /** What would be added: the options as the person left them in the form, corrected against the schema. */
-  const options = computed<Options>(() =>
-    manifest.value
-      ? storedOptions(manifest.value, local.value).options
-      : local.value,
-  )
-  const configurable = computed(
-    () => !!manifest.value && hasOptions(manifest.value),
-  )
-  const duplicate = computed(() =>
-    dash.widgets.some(
-      (widget) =>
-        widget.type === pin.value?.widget &&
-        JSON.stringify({ ...widget.options, title: '' }) ===
-          JSON.stringify({ ...pin.value?.options, title: '' }),
-    ),
-  )
   const adjusted = computed(() =>
     (pin.value?.adjusted ?? [])
       .map((name) => t(`dashboard.options.fields.${name}.label` as MessageKey))
       .join(', '),
   )
-  const facts = computed(() =>
-    pin.value && manifest.value
-      ? pinFacts(pin.value, {
-          fact: (name, values) =>
-            t(`dashboard.pin.facts.${name}` as MessageKey, values),
-          optionValue: (name, value) =>
-            option.value(
-              name,
-              manifest.value?.options.properties[name] ?? {},
-              value,
-            ),
-          dateTime: (value) => formatDateTime(value, locale.current.value),
-          stationNames: names.stationNames.value,
-          datasetTitles: names.datasetTitles.value,
-        })
-      : [],
-  )
+  const facts = computed(() => {
+    if (!pin.value || !manifest.value) return []
+    const schema = manifest.value.options.properties
+    const own = pinFacts(pin.value, {
+      fact: (name, values) =>
+        t(`dashboard.pin.facts.${name}` as MessageKey, values),
+      optionValue: (name, value) =>
+        option.value(name, schema[name] ?? {}, value),
+      dateTime: (value) => formatDateTime(value, locale.current.value),
+      stationNames: names.stationNames.value,
+      datasetTitles: names.datasetTitles.value,
+    })
+    return adjusted.value
+      ? [
+          ...own,
+          { label: t('dashboard.pin.facts.adjusted'), value: adjusted.value },
+        ]
+      : own
+  })
 
-  /** What is wrong with the link itself, worded for the drawer. */
+  /** What is wrong with the link itself, worded for the panel. */
   const problem = computed(() => {
     const failure: PinFailure | undefined =
       source.value && !source.value.ok ? source.value.failure : undefined
@@ -234,18 +224,8 @@ export function usePinPreset(dash: Dashboard) {
     }
   })
 
-  const setLocal = (value: Options) => {
-    local.value = value
-  }
-
-  /** Shows the pin in the drawer; the page then decides whether the dashboard can take it. */
-  function begin() {
-    open.value = true
-  }
-
-  /** The pin is answered, by adding it or by leaving it. */
+  /** The link is answered: the panel took it in, or the person left it. */
   function finish() {
-    open.value = false
     captured.value = undefined
   }
 
@@ -265,19 +245,11 @@ export function usePinPreset(dash: Dashboard) {
     toolLabel,
     kindLabel,
     toolOrigin,
-    local,
-    setLocal,
-    options,
-    configurable,
-    duplicate,
-    adjusted,
     facts,
     problem,
-    open,
-    begin,
     finish,
     signedOutTitle,
   })
 }
 
-export type PinPreset = ReturnType<typeof usePinPreset>
+export type PinLink = ReturnType<typeof usePinLink>

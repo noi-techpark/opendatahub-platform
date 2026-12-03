@@ -16,20 +16,23 @@
       "description": "Optional. A sentence or two above the button.",
       "default": "",
       "maxLength": 240,
-      "x-control": "textarea"
+      "x-control": "textarea",
+      "x-advanced": true
     },
     "label": {
       "type": "string",
       "title": "Button label",
       "default": "",
-      "maxLength": 40
+      "maxLength": 40,
+      "x-advanced": true
     },
     "url": {
       "type": "string",
       "title": "Address",
       "description": "Where the button leads: a web address starting with https://, or a mail address starting with mailto:.",
       "default": "",
-      "maxLength": 2048
+      "maxLength": 2048,
+      "x-pin-fixed": true
     }
   }
 }

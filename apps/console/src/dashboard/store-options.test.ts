@@ -69,6 +69,14 @@ describe('storeOptionList', () => {
     expect(list.schema.required).toEqual(['title'])
   })
 
+  it('keeps what the publisher marks required for Basics and puts the rest under Advanced', () => {
+    const { properties } = list.schema
+    expect(properties.title).not.toHaveProperty('x-advanced')
+    expect(properties.note).toMatchObject({ 'x-advanced': true })
+    expect(properties.language).toMatchObject({ 'x-advanced': true })
+    expect(properties.dark).toMatchObject({ 'x-advanced': true })
+  })
+
   it('leaves out objects, unknown types and keys that are not attribute names', () => {
     expect(list.schema.properties).not.toHaveProperty('config')
     expect(list.schema.properties).not.toHaveProperty('on click')

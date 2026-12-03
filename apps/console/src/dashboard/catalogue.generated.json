@@ -4,8 +4,8 @@
     {
       "source": "webcomponent",
       "tag": "odh-timeseries-chart",
-      "version": "0.3.3",
-      "url": "/widgets/odh-timeseries-chart@0.3.3.js",
+      "version": "0.3.4",
+      "url": "/widgets/odh-timeseries-chart@0.3.4.js",
       "title": "Time series chart",
       "description": "One measurement for up to four stations over a period, from the timeseries API.",
       "category": "Charts",
@@ -17,7 +17,7 @@
         "w": 4,
         "h": 4
       },
-      "integrity": "sha384-LUnlHit+S1EQbkR2v73CK1qMJlQLdLXyxMcw3GRKYCHP27TL41qOZ0Epk5p7n29/",
+      "integrity": "sha384-jVbKrgMqZm8MKUkzdHW+4k2OiSlCblgwAVxBzgU2VtNnu1orzB2eSIjGF6/IINsV",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Time series chart",
@@ -113,7 +113,8 @@
               "Day",
               "Week"
             ],
-            "default": "hour"
+            "default": "hour",
+            "x-advanced": true
           },
           "statistic": {
             "type": "string",
@@ -130,7 +131,8 @@
               "Maximum",
               "Sum"
             ],
-            "default": "mean"
+            "default": "mean",
+            "x-advanced": true
           },
           "from": {
             "type": "string",
@@ -201,7 +203,7 @@
           }
         }
       },
-      "bytes": 140176
+      "bytes": 140208
     }
   ],
   "elements": {
@@ -225,14 +227,16 @@
             "title": "Centre longitude",
             "minimum": -180,
             "maximum": 180,
-            "default": 11.35
+            "default": 11.35,
+            "x-advanced": true
           },
           "lat": {
             "type": "number",
             "title": "Centre latitude",
             "minimum": -90,
             "maximum": 90,
-            "default": 46.5
+            "default": 46.5,
+            "x-advanced": true
           },
           "zoom": {
             "type": "number",
@@ -240,7 +244,8 @@
             "description": "0 shows the world, 18 a street.",
             "minimum": 0,
             "maximum": 18,
-            "default": 8
+            "default": 8,
+            "x-advanced": true
           },
           "layers": {
             "type": "array",
@@ -252,7 +257,8 @@
               "type": "string",
               "maxLength": 120
             },
-            "x-control": "datasets"
+            "x-control": "datasets",
+            "x-advanced": true
           },
           "rail": {
             "type": "string",
@@ -267,7 +273,8 @@
               "Collapsed",
               "Hidden"
             ],
-            "default": "open"
+            "default": "open",
+            "x-advanced": true
           },
           "category": {
             "type": "string",
@@ -288,7 +295,8 @@
               "Agriculture",
               "Municipality"
             ],
-            "default": ""
+            "default": "",
+            "x-advanced": true
           },
           "detail": {
             "type": "string",
@@ -302,7 +310,8 @@
               "Panel",
               "None"
             ],
-            "default": "panel"
+            "default": "panel",
+            "x-advanced": true
           },
           "tools": {
             "type": "array",
@@ -313,7 +322,8 @@
             "items": {
               "type": "string",
               "maxLength": 60
-            }
+            },
+            "x-advanced": true
           },
           "cluster": {
             "type": "string",
@@ -330,7 +340,8 @@
               "One per dataset",
               "One per dataset, smaller hidden"
             ],
-            "default": ""
+            "default": "",
+            "x-advanced": true
           },
           "marker": {
             "type": "string",
@@ -345,7 +356,8 @@
               "Compact",
               "Dot"
             ],
-            "default": "pin"
+            "default": "pin",
+            "x-advanced": true
           },
           "attribution": {
             "type": "string",
@@ -361,7 +373,8 @@
               "Always open",
               "Folded"
             ],
-            "default": "auto"
+            "default": "auto",
+            "x-advanced": true
           },
           "area": {
             "type": "string",

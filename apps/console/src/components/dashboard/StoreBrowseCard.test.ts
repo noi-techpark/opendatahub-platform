@@ -34,7 +34,7 @@ describe('StoreBrowseCard', () => {
       false,
     )
     expect(wrapper.get('a[href="/profile#danger-zone"]').text()).toBe(
-      'Go to the Danger zone',
+      'Turn on in your profile',
     )
   })
 

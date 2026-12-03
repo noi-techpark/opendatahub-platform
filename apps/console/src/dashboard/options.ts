@@ -51,3 +51,30 @@ function checkedOptions(schema: WidgetSchema, input: unknown) {
     errors,
   }
 }
+
+/** The two parts of the add panel's options: what the widget cannot do without, and the rest. */
+export type FormPart = 'basic' | 'advanced'
+
+const isSet = (value: unknown) =>
+  Array.isArray(value) ? value.length > 0 : value !== undefined && value !== ''
+
+/**
+ * What the person can edit: not what only an embedder or a pin sets, and not what a pinned option
+ * has taken the place of. `part` keeps the options the schema marks `x-advanced`, or the others;
+ * `exclude` names options a pin's view owns.
+ */
+export function editableFields(
+  schema: WidgetSchema,
+  options: Options,
+  { part, exclude = [] }: { part?: FormPart; exclude?: readonly string[] } = {},
+): [string, OptionSchema][] {
+  return Object.entries(schema.properties).filter(([key, child]) => {
+    if (child['x-hidden'] || child['x-pinned'] || exclude.includes(key)) {
+      return false
+    }
+    const replacedBy = child['x-replaced-by']
+    if (replacedBy && isSet(options[replacedBy])) return false
+    if (part === undefined) return true
+    return (child['x-advanced'] === true) === (part === 'advanced')
+  })
+}

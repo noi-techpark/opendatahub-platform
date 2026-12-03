@@ -3,7 +3,11 @@ import {
   addRail,
   laidOut,
   links,
+  openAdvanced,
+  inFreeView,
   placed,
+  railBar,
+  scrollers,
   stubBaseMap,
   stubTimeseriesApi,
 } from './dashboard-support.ts'
@@ -122,34 +126,80 @@ test.describe('the dashboard on a phone', () => {
     await noSideScroll(page)
   })
 
-  test('adds a widget from a sheet over the lower half, with the dashboard above it', async ({
+  test('adds a widget from a sheet over the lower part, the new widget in view above it on a long dashboard', async ({
     page,
   }) => {
-    await open(page)
+    const bearer = await open(page)
+    await putDashboard(page, await bearer, laidOut)
+    await page.reload()
     await page.getByRole('button', { name: 'Customise dashboard' }).click()
     await page.getByRole('button', { name: 'Add widget' }).first().click()
     const sheet = addRail(page)
     await expect(sheet).toBeVisible()
+    await expect(sheet).toHaveAttribute('data-side', 'sheet')
     await noSideScroll(page)
     await shot(page, 'catalogue-375', false)
     await sheet
       .getByRole('button', { name: 'Place Link in the dashboard' })
       .click()
     await sheet.getByLabel('Title').fill('Tables')
-    await sheet.getByLabel('Button label').fill('Open the tables')
     await noSideScroll(page)
+    const draft = page.locator('[data-widget-id]').filter({ hasText: 'Tables' })
+    await expect
+      .poll(
+        () => inFreeView(page, draft, sheet),
+        'the new widget is scrolled into the part the sheet leaves free',
+      )
+      .toBe(true)
+    expect(
+      (await scrollers(page)).filter(
+        (name) => !name.includes('add-widget-rail'),
+      ),
+      'only the sheet scrolls',
+    ).toEqual([])
     await shot(page, 'draft-375', false)
+    await openAdvanced(sheet)
+    await sheet.getByLabel('Button label').fill('Open the tables')
     await sheet.getByRole('button', { name: 'Add to dashboard' }).click()
     await expect(page.getByRole('toolbar')).toContainText(
       'You have unsaved changes.',
     )
+    await expect(page.getByTestId('undo-toast')).toBeVisible()
     await page
       .getByRole('toolbar')
       .getByRole('button', { name: 'Cancel' })
       .click()
   })
 
-  test('shows the pin sign-in, the pin drawer and its problems without sideways scrolling', async ({
+  test('folds the sheet into a bar that keeps Add to dashboard, with the widget in view above it', async ({
+    page,
+  }) => {
+    const bearer = await open(page)
+    await putDashboard(page, await bearer, laidOut)
+    await page.reload()
+    await page.getByRole('button', { name: 'Customise dashboard' }).click()
+    await page.getByRole('button', { name: 'Add widget' }).first().click()
+    const sheet = addRail(page)
+    await sheet
+      .getByRole('button', { name: 'Place Link in the dashboard' })
+      .click()
+    await sheet.getByRole('button', { name: /Minimize/ }).click()
+    const bar = railBar(page)
+    await expect(
+      bar.getByRole('button', { name: 'Add to dashboard' }),
+    ).toBeVisible()
+    await noSideScroll(page)
+    await shot(page, 'bar-375', false)
+    await bar.getByRole('button', { name: 'Add to dashboard' }).click()
+    await expect(addRail(page)).toHaveCount(0)
+    await expect(page.getByTestId('undo-toast')).toBeVisible()
+    await page
+      .getByRole('toolbar')
+      .getByRole('button', { name: 'Cancel' })
+      .click()
+  })
+
+  test('shows the pin sign-in, the pin sheet and its problems without sideways scrolling', async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -170,12 +220,12 @@ test.describe('the dashboard on a phone', () => {
       await shot(page, 'pin-signed-out-375')
       await page.getByRole('button', { name: 'Sign in' }).click()
       await signInAtKeycloak(page, persona)
-      const sheet = page.getByRole('dialog', { name: 'Add a widget' })
-      await expect(sheet).toContainText('From Analytics.')
+      const sheet = addRail(page)
+      await expect(sheet).toContainText('From Analytics · Chart')
       await noSideScroll(page)
-      await shot(page, 'pin-drawer-375', false)
+      await shot(page, 'pin-sheet-375', false)
       await page.goto('/pin?v=2&tool=analytics&kind=chart&payload=e30')
-      await expect(sheet.getByRole('alert')).toContainText(
+      await expect(sheet.getByRole('heading')).toContainText(
         'newer or older version',
       )
       await noSideScroll(page)

@@ -24,6 +24,10 @@ export interface OptionSchema {
   'x-pinned'?: boolean
   /** Not offered while the option of this name has a value: what a pin sets there takes the place of this one. */
   'x-replaced-by'?: string
+  /** Not needed to make the widget work: the add rail and the Configure panel offer it under Advanced. */
+  'x-advanced'?: boolean
+  /** The tool a pin comes from owns this option: the rail shows it as a fact and does not edit it. */
+  'x-pin-fixed'?: boolean
   /** Hint for the form: which specialised control edits the value. */
   'x-control'?: 'datasets' | 'stations' | 'textarea'
 }

@@ -103,9 +103,15 @@ export function storeOptionList(list: unknown): StoreOptionList {
     const schema = schemaOf(entry.type, settings)
     if (!schema) continue
     const label = typeof entry.label === 'string' ? entry.label.trim() : ''
-    properties[entry.key] = { ...schema, title: label || entry.key }
+    // What the publisher marks required is what the widget cannot do without; the rest is Advanced.
+    const needed = entry.required === true
+    properties[entry.key] = {
+      ...schema,
+      title: label || entry.key,
+      ...(needed ? {} : { 'x-advanced': true }),
+    }
     kinds[entry.key] = kindOf[String(entry.type)]!
-    if (entry.required === true) required.push(entry.key)
+    if (needed) required.push(entry.key)
   }
   return {
     schema: {
@@ -139,6 +145,14 @@ export function optionsFromLink(
     }
   }
   return out
+}
+
+/** The options as the person reads them: a name and what it is set to, a list joined with commas. */
+export function describeOptions(options: Options): [string, string][] {
+  return Object.entries(options).map(([key, value]) => [
+    key,
+    Array.isArray(value) ? value.join(', ') : String(value),
+  ])
 }
 
 /** The element's attributes for the options: `null` removes one, as a switched-off flag is absent. */

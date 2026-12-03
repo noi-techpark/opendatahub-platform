@@ -55,6 +55,24 @@ describe('parsePin', () => {
     })
   })
 
+  it('names the address of a table link as the one option its view owns', () => {
+    const table = parsePin(
+      search(
+        pinLink(consoleUrl, 'databrowser', 'table-view', {
+          label: 'Hotels',
+          url: 'https://databrowser.opendatahub.com/dataset/table/tourism/Accommodation',
+        }),
+      ),
+      origins,
+    )
+    expect(table.ok && table.pin.fixed).toEqual(['url'])
+    const map = parsePin(
+      search(pinLink(consoleUrl, 'catalog', 'map', { layers: ['a'] } as never)),
+      origins,
+    )
+    expect(map.ok && map.pin.fixed).toEqual([])
+  })
+
   it('accepts a catalogue distribution address', () => {
     const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
       label: 'Sensors',

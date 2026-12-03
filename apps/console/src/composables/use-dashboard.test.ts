@@ -309,20 +309,24 @@ describe('a document over the widget limit', () => {
   })
 })
 
-describe('pinning', () => {
-  it('adds the widget below the rest and saves', async () => {
+describe('adding a widget that came from a pin', () => {
+  it('keeps where it came from when the draft is saved', async () => {
     const { dash, iam } = setup(stored(defaults()))
     await dash.load()
-    const ok = await dash.addAndSave(
+    dash.startEdit()
+    const id = dash.add(
       'odh-map-view',
       { title: 'Parking' },
       {
-        tool: 'catalog',
-        kind: 'map',
-        at: '2026-11-25T08:00:00.000Z',
+        pinned: {
+          tool: 'catalog',
+          kind: 'map',
+          at: '2026-11-25T08:00:00.000Z',
+        },
       },
     )
-    expect(ok).toBe(true)
+    expect(id).not.toBeNull()
+    expect(await dash.save()).toBe(true)
     const sent = iam.putData.mock.calls[0]![1] as { widgets: PlacedWidget[] }
     expect(sent.widgets.at(-1)).toMatchObject({
       type: 'odh-map-view',
@@ -330,28 +334,7 @@ describe('pinning', () => {
     })
   })
 
-  it('reads the newer dashboard and pins onto it when another tab saved first', async () => {
-    const { dash, iam } = setup(stored(defaults()))
-    await dash.load()
-    iam.putData.mockRejectedValueOnce(precondition())
-    iam.getData.mockResolvedValueOnce(stored(defaults().slice(0, 2), '"8"'))
-    expect(await dash.addAndSave('odh-map-view', {})).toBe(true)
-    const sent = iam.putData.mock.calls[1]![1] as { widgets: PlacedWidget[] }
-    expect(sent.widgets).toHaveLength(3)
-    expect(iam.putData).toHaveBeenLastCalledWith(NAMESPACE, expect.anything(), {
-      ifMatch: '"8"',
-    })
-  })
-
-  it('gives up with the failure when the save fails for another reason', async () => {
-    const { dash, iam } = setup(stored(defaults()))
-    await dash.load()
-    iam.putData.mockRejectedValueOnce(new Error('offline'))
-    expect(await dash.addAndSave('odh-map-view', {})).toBe(false)
-    expect(dash.failure).toBe('error')
-  })
-
-  it('refuses a pin on a full dashboard', async () => {
+  it('refuses a widget on a full dashboard', async () => {
     const { dash } = setup(
       stored(
         Array.from({ length: MAX_WIDGETS }, (_, i) => ({
@@ -361,7 +344,8 @@ describe('pinning', () => {
       ),
     )
     await dash.load()
-    expect(await dash.addAndSave('odh-map-view', {})).toBe(false)
+    dash.startEdit()
+    expect(dash.add('odh-map-view', {})).toBeNull()
   })
 })
 

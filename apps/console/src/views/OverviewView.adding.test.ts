@@ -111,6 +111,16 @@ async function click(name: string) {
   await flushPromises()
 }
 
+const showTab = async (name: string) => {
+  const tab = [...rail()!.querySelectorAll('[role="tab"]')].find(
+    (candidate) => candidate.textContent?.trim() === name,
+  )!
+  tab.dispatchEvent(
+    new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }),
+  )
+  await flushPromises()
+}
+
 const rail = () =>
   document
     .querySelector('[data-testid="add-widget-rail"]')
@@ -121,7 +131,7 @@ const widgetIds = () =>
   )
 
 describe('adding a trusted widget in place', () => {
-  it('opens the rail from the toolbar, lists trusted widgets only and offers no store', async () => {
+  it('opens the rail from the toolbar, lists the console widgets only, marks none as trusted and offers no store', async () => {
     await view({})
     await click('Customise dashboard')
     await click('Add widget')
@@ -129,7 +139,8 @@ describe('adding a trusted widget in place', () => {
     expect(
       document.querySelector('[data-testid="store-browse-card"]'),
     ).toBeNull()
-    expect(rail()!.textContent).toContain('Trusted')
+    expect(rail()!.textContent).not.toContain('Trusted')
+    expect(rail()!.textContent).not.toContain('Default size')
     expect(rail()!.textContent).not.toContain('Browse widgets')
     expect(button('Place Text in the dashboard')).toBeDefined()
   })
@@ -145,13 +156,14 @@ describe('adding a trusted widget in place', () => {
       () => expect(Element.prototype.scrollIntoView).toHaveBeenCalled(),
       { timeout: 3000 },
     )
-    expect(rail()!.textContent).toContain('In your dashboard')
+    expect(rail()!.textContent).toContain('Size')
+    expect(rail()!.textContent).toContain('Basics')
     ;[...rail()!.querySelectorAll('button')]
       .find((b) => b.textContent?.trim() === 'Cancel')!
       .click()
     await flushPromises()
     expect(widgetIds()).toEqual(['tok', 'txt'])
-    expect(rail()).not.toBeNull()
+    expect(rail() ?? null).toBeNull()
   })
 
   it('keeps it on Add to dashboard, offers Undo, and saves it with the toolbar', async () => {
@@ -210,6 +222,7 @@ describe('adding a trusted widget in place', () => {
     ).not.toBeNull()
     await click('Add a widget here: column 9, row 3, 4 × 2 free')
     await click('Place Tokens in the dashboard')
+    await showTab('Advanced')
     expect(rail()!.textContent).toContain('Row 3, column 9')
   })
 })
@@ -235,25 +248,26 @@ describe('store widgets switched on', () => {
     await click('Add widget')
     const card = rail()!.querySelector('[data-testid="store-browse-card"]')!
     expect(card.textContent).toContain('Browse widgets')
+    const first = rail()!.querySelector('[aria-label^="Place "]')!
     expect(
-      rail()!.querySelector('[data-testid="add-widget-rail"]')!
-        .firstElementChild,
-    ).toBe(card)
+      card.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
-  it('folds the rail into a tab and restores it, the draft kept', async () => {
+  it('folds the rail into a bar that keeps Add to dashboard, and restores it, the draft kept', async () => {
     await view({})
     await click('Customise dashboard')
     await click('Add widget')
     await click('Place Tokens in the dashboard')
     await click('Minimize, to see the dashboard under it')
-    const tab = document.querySelector<HTMLButtonElement>('[data-drawer-tab]')!
-    expect(tab.textContent).toContain('Adding Tokens')
+    const bar = document.querySelector('[data-testid="add-widget-bar"]')!
+    expect(bar.textContent).toContain('Adding Tokens')
+    expect(bar.textContent).toContain('Add to dashboard')
     expect(widgetIds()).toHaveLength(3)
-    tab.click()
+    ;(bar.querySelector('[data-expand]') as HTMLElement).click()
     await flushPromises()
-    expect(document.querySelector('[data-drawer-tab]')).toBeNull()
-    expect(rail()!.textContent).toContain('In your dashboard')
+    expect(document.querySelector('[data-testid="add-widget-bar"]')).toBeNull()
+    expect(rail()!.textContent).toContain('Size')
   })
 
   it('asks for confirmation with the script, the hash and the risks before anything is added', async () => {
@@ -265,7 +279,16 @@ describe('store widgets switched on', () => {
     expect(dialog.textContent).toContain(carsharingHash)
     expect(dialog.textContent).toContain('Risky')
     expect(dialog.textContent).toContain('language = de')
-    expect(button('Continue to add flow')!.disabled).toBe(true)
+    expect(
+      document.querySelector('[role="dialog"] input[type="checkbox"]'),
+    ).toBeNull()
+    expect(button('Trust and continue')!.disabled).toBe(false)
+    expect((dialog.querySelector('details') as HTMLDetailsElement).open).toBe(
+      false,
+    )
+    await vi.waitFor(() =>
+      expect(document.activeElement?.textContent?.trim()).toBe('Cancel'),
+    )
     expect(fetcher).toHaveBeenCalledWith(
       expect.stringContaining(
         `/webcomponent/${carsharingId}/descriptor/c577cd12`,
@@ -290,7 +313,7 @@ describe('store widgets switched on', () => {
     const dialog = document.querySelector('[role="dialog"]')!
     expect(dialog.textContent).toContain('has blocked this widget')
     expect(dialog.textContent).toContain('Reason given: Withdrawn.')
-    expect(button('Continue to add flow')).toBeUndefined()
+    expect(button('Trust and continue')).toBeUndefined()
     expect(fetcher).not.toHaveBeenCalledWith(
       expect.stringContaining('/descriptor/'),
       expect.anything(),
@@ -299,19 +322,15 @@ describe('store widgets switched on', () => {
 
   it('opens the add flow prefilled after the person trusts the version', async () => {
     await view({ config: on, location: link })
-    ;(
-      document.querySelector(
-        '[role="dialog"] input[type="checkbox"]',
-      ) as HTMLInputElement
-    ).click()
-    await flushPromises()
-    await click('Continue to add flow')
+    await click('Trust and continue')
     expect(document.querySelector('[data-testid="store-confirm"]')).toBeNull()
-    expect(rail()!.textContent).toContain(
-      'Prefilled from the webcomponent store',
-    )
     expect(rail()!.textContent).toContain('Carsharing')
-    expect(document.querySelector('[data-risky]')).not.toBeNull()
+    expect(rail()!.textContent).toContain('From the webcomponent store · by')
+    expect(rail()!.textContent).not.toContain('Trusted')
+    expect(rail()!.querySelector('button[data-risky]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-widget-id] [data-risky]'),
+    ).not.toBeNull()
     expect(
       document.querySelector(
         'iframe[sandbox="allow-scripts allow-same-origin"]',
@@ -347,14 +366,14 @@ describe('store widgets switched on', () => {
         : Response.json({ items: [], data: [] })
     })
     const { wrapper } = await view({ config: on, location: link })
-    expect(document.body.textContent).toContain('version c577cd12')
+    expect(document.body.textContent).toContain('c577cd12')
     await wrapper.vm.$router.push(link.replace('c577cd12', 'd123'))
     await flushPromises()
     expect(fetcher).toHaveBeenCalledWith(
       expect.stringContaining('/descriptor/d123'),
       expect.anything(),
     )
-    expect(document.body.textContent).toContain('version d123')
+    expect(document.body.textContent).toContain('d123')
   })
 
   it('says why a full dashboard cannot take the widget, and adds nothing', async () => {
@@ -362,18 +381,12 @@ describe('store widgets switched on', () => {
       placed(`w${index}`, 'console.text', cell((index % 3) * 4, index, 4, 1)),
     )
     const { iam } = await view({ config: on, location: link, widgets: full })
-    ;(
-      document.querySelector(
-        '[role="dialog"] input[type="checkbox"]',
-      ) as HTMLInputElement
-    ).click()
-    await flushPromises()
-    await click('Continue to add flow')
+    await click('Trust and continue')
     const refusal = document.querySelector(
       '[data-testid="store-confirm-refusal"]',
     )!
     expect(refusal.textContent).toContain('holds the most widgets it can (24)')
-    expect(button('Continue to add flow')!.disabled).toBe(true)
+    expect(button('Trust and continue')!.disabled).toBe(true)
     expect(widgetIds()).toHaveLength(24)
     expect(rail() ?? null).toBeNull()
     expect(iam.putData).not.toHaveBeenCalled()
@@ -440,9 +453,16 @@ describe('store widgets switched on, but not for this person', () => {
     expect(refused.textContent).toContain(
       'Store widgets are off for your account',
     )
-    expect(refused.textContent).toContain('not reviewed by Open Data Hub')
+    expect(refused.textContent).toContain('so you turn them on yourself first')
+    expect(refused.textContent).not.toContain('OPENDATAHUB_')
+    expect(refused.textContent).not.toContain('Trusted widgets')
+    expect(
+      [...refused.querySelectorAll('button, a')].map((b) =>
+        b.textContent?.trim(),
+      ),
+    ).toEqual(['Turn on in your profile', 'Not now'])
     const toDangerZone = [...refused.querySelectorAll('a')].find(
-      (a) => a.textContent?.trim() === 'Go to the Danger zone',
+      (a) => a.textContent?.trim() === 'Turn on in your profile',
     )!
     expect(toDangerZone.getAttribute('href')).toBe(
       `/profile?${new URLSearchParams({ return: link })}#danger-zone`,
@@ -544,10 +564,10 @@ describe('store widgets switched off', () => {
     const refused = document.querySelector('[data-testid="store-refused"]')!
     expect(refused.getAttribute('data-state')).toBe('off')
     expect(refused.textContent).toContain(
-      'This console does not accept store widgets',
+      'Store widgets are not available here',
     )
     expect(refused.textContent).not.toContain('Danger zone')
-    expect(refused.textContent).toContain('OPENDATAHUB_STORE_WIDGETS=off')
+    expect(refused.textContent).not.toContain('OPENDATAHUB_')
     expect(fetcher).not.toHaveBeenCalledWith(
       expect.stringContaining('/descriptor/'),
       expect.anything(),

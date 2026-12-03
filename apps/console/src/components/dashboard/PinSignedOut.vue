@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Alert, Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
-import type { PinPreset } from '../../composables/use-pin-preset.ts'
+import type { PinLink } from '../../composables/use-pin-link.ts'
 import { panelClass } from '../../ui/classes.ts'
 import SignInPrompt from './SignInPrompt.vue'
 
-defineProps<{ pin: PinPreset }>()
+defineProps<{ pin: PinLink }>()
 
 const { t } = useMessages()
 </script>

@@ -1,26 +1,26 @@
 <script setup lang="ts">
 import type { Options, WidgetSchema } from '@opendatahub/widgets/core'
 import { computed } from 'vue'
+import { editableFields } from '../../dashboard/options.ts'
+import type { FormPart } from '../../dashboard/options.ts'
 import OptionField from './OptionField.vue'
 
 const props = defineProps<{
   /** The widget's options schema from its manifest; the form is generated from it. */
   schema: WidgetSchema
+  /** Only the options the schema leaves out of Advanced, or only those it puts there; all without it. */
+  part?: FormPart
+  /** Options a pin's view owns, which the form does not edit. */
+  exclude?: readonly string[]
 }>()
 
 const model = defineModel<Options>({ required: true })
 
-const isSet = (value: unknown) =>
-  Array.isArray(value) ? value.length > 0 : value !== undefined && value !== ''
-
-/** What the person can edit: not what only an embedder or a pin sets, and not what a pinned option has taken the place of. */
 const fields = computed(() =>
-  Object.entries(props.schema.properties).filter(
-    ([, child]) =>
-      !child['x-hidden'] &&
-      !child['x-pinned'] &&
-      !(child['x-replaced-by'] && isSet(model.value[child['x-replaced-by']])),
-  ),
+  editableFields(props.schema, model.value, {
+    part: props.part,
+    exclude: props.exclude,
+  }),
 )
 
 function set(key: string, value: unknown) {

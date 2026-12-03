@@ -2,7 +2,7 @@
 import { ExternalLink, Plus, Puzzle, TriangleAlert } from '@lucide/vue'
 import { Button, ChoiceChip, StickyToolbar } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useLinkOut } from '../../composables/use-leave-guard.ts'
 import type { Breakpoint } from '../../dashboard/types.ts'
 
@@ -29,6 +29,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useMessages()
+const add = ref<InstanceType<typeof Button>>()
 const linkOut = useLinkOut()
 
 const layoutName = computed(() =>
@@ -48,11 +49,15 @@ const status = computed(() =>
       : t('dashboard.toolbar.unchanged'),
   }),
 )
+
+defineExpose({
+  focusAdd: () => (add.value?.$el as HTMLElement | undefined)?.focus(),
+})
 </script>
 
 <template>
   <StickyToolbar :label="t('dashboard.toolbar.label')">
-    <Button variant="primary" size="sm" @click="emit('add')">
+    <Button ref="add" variant="primary" size="sm" @click="emit('add')">
       <template #leading><Plus class="size-4" aria-hidden="true" /></template>
       {{ t('dashboard.page.addWidget') }}
     </Button>

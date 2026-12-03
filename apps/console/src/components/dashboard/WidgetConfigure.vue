@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { ChevronRight } from '@lucide/vue'
 import { Button, InlineNotice } from 'opendatahub-vue-design'
 import type { Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { hasOptions, manifestById } from '../../dashboard/manifests.ts'
-import { storedOptions } from '../../dashboard/options.ts'
+import { editableFields, storedOptions } from '../../dashboard/options.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
 import OptionsForm from './OptionsForm.vue'
 import WidgetHost from './WidgetHost.vue'
@@ -30,6 +31,11 @@ const corrected = computed(() =>
     ? storedOptions(manifest.value, local.value).options
     : local.value,
 )
+const advanced = computed(() =>
+  manifest.value
+    ? editableFields(manifest.value.options, local.value, { part: 'advanced' })
+    : [],
+)
 const configurable = computed(
   () => !!manifest.value && hasOptions(manifest.value),
 )
@@ -44,11 +50,30 @@ const configurable = computed(
     >
       <WidgetHost :widget="{ type: widget.type, options: corrected }" />
     </div>
-    <OptionsForm
-      v-if="manifest && configurable"
-      v-model="local"
-      :schema="manifest.options"
-    />
+    <template v-if="manifest && configurable">
+      <OptionsForm v-model="local" :schema="manifest.options" part="basic" />
+      <details
+        v-if="advanced.length"
+        class="group"
+        data-testid="configure-advanced"
+      >
+        <summary
+          class="text-body-sm flex cursor-pointer list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden"
+        >
+          <ChevronRight
+            class="size-4 transition-transform group-open:rotate-90"
+            aria-hidden="true"
+          />
+          {{ t('dashboard.rail.advanced') }}
+        </summary>
+        <OptionsForm
+          v-model="local"
+          :schema="manifest.options"
+          part="advanced"
+          class="mt-4"
+        />
+      </details>
+    </template>
     <InlineNotice v-else tone="sunken">{{
       t('dashboard.configure.noOptions')
     }}</InlineNotice>

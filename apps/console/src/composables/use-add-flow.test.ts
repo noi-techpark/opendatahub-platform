@@ -108,6 +108,105 @@ describe('the add flow', () => {
     expect(dash.widgets.map((w) => w.id)).toEqual(['a'])
   })
 
+  it('closes the panel when the widget is kept, so the dashboard is what is left to see', async () => {
+    const { flow } = await setup()
+    flow.start()
+    flow.choose(link())
+    flow.commit()
+    expect(flow.open).toBe(false)
+  })
+
+  it('records the tool a pin came from on the widget and keeps what its view owns out of the form', async () => {
+    const { dash, flow } = await setup()
+    const id = flow.choose(link(), {
+      options: { title: 'Hotels', url: 'https://databrowser.example/x' },
+      origin: { tool: 'databrowser', kind: 'table-view', fixed: ['url'] },
+    })!
+    const placed = dash.widgets.find((w) => w.id === id)!
+    expect(placed.pinned).toMatchObject({
+      tool: 'databrowser',
+      kind: 'table-view',
+    })
+    expect(flow.pending?.origin?.fixed).toEqual(['url'])
+    expect(flow.pending?.given).toMatchObject({ title: 'Hotels' })
+  })
+
+  it('starts editing for a widget that arrives, and ends it again on Close when nothing else changed', async () => {
+    const { dash, flow } = await setup()
+    expect(dash.editing).toBe(false)
+    flow.choose(link())
+    expect(dash.editing).toBe(true)
+    flow.close()
+    expect(dash.editing).toBe(false)
+    expect(flow.open).toBe(false)
+  })
+
+  it('stays in editing on Close when the person had begun it, or had changed something', async () => {
+    const { dash, flow } = await setup()
+    dash.startEdit()
+    flow.choose(link())
+    flow.close()
+    expect(dash.editing).toBe(true)
+    dash.cancel()
+    flow.choose(link())
+    flow.commit()
+    flow.choose(chart())
+    flow.close()
+    expect(dash.editing).toBe(true)
+  })
+
+  it('does not start editing for a problem, which leaves the dashboard as it is', async () => {
+    const { dash, flow } = await setup()
+    flow.fail({ title: 'No', text: 'Because.', browse: true })
+    expect(flow.open).toBe(true)
+    expect(flow.problem).toMatchObject({ title: 'No' })
+    expect(dash.editing).toBe(false)
+    flow.start()
+    expect(flow.problem).toBeUndefined()
+    expect(dash.editing).toBe(true)
+  })
+
+  it('folds into a bar and opens again, and a new widget always arrives open', async () => {
+    const { flow } = await setup()
+    flow.choose(link())
+    flow.minimize(true)
+    expect(flow.minimized).toBe(true)
+    flow.choose(chart())
+    expect(flow.minimized).toBe(false)
+  })
+
+  it('ends editing when a widget cannot be put in a full dashboard that began it', async () => {
+    const full = Array.from({ length: 24 }, (_, index) =>
+      tokens(`w${index}`, cell(0, index, 3, 1)),
+    )
+    const { dash, flow } = await setup(full)
+    expect(flow.choose(link())).toBeNull()
+    expect(dash.editing).toBe(false)
+  })
+
+  it('lists as given only the options the link named, and nothing when it named none', async () => {
+    const { flow } = await setup()
+    flow.choose(link(), { options: { title: 'Hotels' } })
+    expect(flow.pending?.given).toEqual({ title: 'Hotels' })
+    flow.choose(link())
+    expect(flow.pending?.given).toBeUndefined()
+    flow.choose(link(), { options: {} })
+    expect(flow.pending?.given).toBeUndefined()
+  })
+
+  it('ends the editing the flow began when its widget is undone, and keeps the one the person began', async () => {
+    const { dash, flow } = await setup()
+    flow.choose(link())
+    flow.commit()
+    flow.undoAdded()
+    expect(dash.editing).toBe(false)
+    dash.startEdit()
+    flow.choose(link())
+    flow.commit()
+    flow.undoAdded()
+    expect(dash.editing).toBe(true)
+  })
+
   it('offers no Undo of the addition once something else changed', async () => {
     const { dash, flow } = await setup()
     flow.start()
@@ -152,7 +251,10 @@ describe('the add flow', () => {
       tag: 'carsharing-widget',
     })
     expect(placed.options).toEqual({ language: 'de', showAvailability: true })
-    expect(flow.pending?.prefilled).toBe(true)
+    expect(flow.pending?.given).toEqual({
+      language: 'de',
+      showAvailability: true,
+    })
     expect(Object.keys(flow.pending!.schema.properties)).toEqual([
       'language',
       'showAvailability',

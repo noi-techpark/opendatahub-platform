@@ -426,7 +426,7 @@ element's shadow root, for the chart and for `odh-map-view`. The map widget is n
 recomputes the catalogue; `catalogue:check` fails when a built file no longer matches it. Its files
 carry REUSE headers and its own `REUSE.toml`, as map-element's do.
 
-**The dashboard** (`apps/console`, `src/dashboard`, `views/OverviewView.vue`, `composables/use-pin-preset.ts`). The
+**The dashboard** (`apps/console`, `src/dashboard`, `views/OverviewView.vue`, `composables/use-pin-link.ts`). The
 console's overview is a grid of widgets that a person arranges, configures and fills from other
 tools. Its decisions are listed below.
 
@@ -485,16 +485,24 @@ tools. Its decisions are listed below.
   system's `StickyToolbar`: pinned under the app header, never over it. The catalogue's cards are one
   button each (`CardButton`): the whole card is the target.
 - _Adding a widget._ The dashboard is the preview (`composables/use-add-flow.ts`, `AddWidgetRail.vue`).
-  Add widget (the toolbar's primary button, the Add widget tile at the end of the grid, or an Add here
-  slot in a free area of at least 2 × 2 cells, `placement.ts`, where the widget is fitted) opens a rail, the design system's non-modal
-  Drawer floating over the dashboard's right edge (a sheet over its lower part on narrow screens) so
-  the grid never reflows, that lists the trusted widgets only. Its minimize button folds it into a tab
-  at the edge, which names the widget being added and restores the rail as it was. Choosing one puts it into the draft at once, at
-  the slot or below everything, outlined and marked New, and scrolls it into view; the rail then edits
-  it in place: Small, Medium and Large (`sizes.ts`), width and height, arrows that nudge it, and its
-  options, all shown live. Add to dashboard keeps it as one undo step (an Undo is offered while it is
-  the last change); Cancel, All widgets or Escape take it out with every step made on it. Save in the
-  toolbar keeps a pending widget and saves.
+  Every way a widget arrives goes through `flow.choose(manifest, { options, origin, store })` and the
+  one rail: the list of widgets (the toolbar's Add widget, the tile at the end of the grid, or an Add
+  here slot in a free area of at least 2 × 2 cells, `placement.ts`, where the widget is fitted), a pin
+  from another tool (`use-pin-arrival.ts`) and a link of the webcomponent store once its risk is
+  confirmed. The widget is put into the draft at once, below everything or at the slot, scrolled into
+  the part of the dashboard the rail leaves free, outlined once (not with reduced motion) and
+  announced, and focus goes to the rail's heading. On a wide screen the rail is a column beside the
+  dashboard, which narrows (the grid still reads its layout from the width it has without the rail);
+  on a narrow one it is a sheet over the lower part. Basics, the first tab, holds Small, Medium and
+  Large (`sizes.ts`), the title and the options a widget cannot do without; Advanced holds the exact
+  width and height with the arrows that nudge it, the options its schema marks `x-advanced`, and
+  About this widget (a pin's facts and the note that pin links are not verified, a store widget's
+  component, version, publisher, where it runs and the link's values). Add to dashboard keeps the
+  widget in the draft as one undo step and closes the rail; a toast offers Undo while it is the last
+  change. Nothing is saved before Save, which also keeps a pending widget. Escape folds a draft into a
+  bar that keeps Add to dashboard on screen; Cancel and Close take it out with every step made on it.
+  A problem with a pin (damaged link, unknown tool, a role the person lacks, a full or unreadable
+  dashboard) is a state of the same rail, with Browse widgets and Close.
 - _Trusted widgets._ `src/dashboard/trusted.ts` is the one registration of the widgets the console
   trusts: every widget it offers, and the only ones that run in its page and may get the person's
   token. An entry is one of three kinds. `console`: a Vue component of the console, with its whole
@@ -550,28 +558,32 @@ tools. Its decisions are listed below.
 - _Store widgets._ Untrusted components of the webcomponent store are risky and off by default
   (`docs/adr/0001-console-store-widgets.md`). Two switches decide, in one gate (`use-store-gate.ts`):
   the deployment's `OPENDATAHUB_STORE_WIDGETS` first, then the person's opt-in. While the switch is on
-  the profile page shows a Danger zone with "Run widgets from the webcomponent store", off by default;
-  turning it on asks for confirmation, turning it off is immediate, and the choice is IAM user data
+  the profile page shows a Danger zone with "Widgets from the webcomponent store", off by default;
+  turning it on asks for confirmation (three points, then Turn on), turning it off is immediate, and the choice is IAM user data
   `console.settings` (`{ schema: 1, updatedAt, storeWidgets }`, written with If-Match like the
   dashboard, read again when the page comes back into view), so it follows the person. Until they opt in there is no Browse widgets, the `/add` link
   shows why store widgets are off for this account with a link to the Danger zone that keeps it
   (`/profile?return=<link>#danger-zone`; once they confirm, the console opens the link again), and a
   saved store widget is shown disabled, not read from the store, with the same hint. With the switch
   on, a card at the top of the rail (`StoreBrowseCard.vue`) points to the store: once the person has
-  opted in, the toolbar and the card offer Browse widgets (the store, in a new tab); until then the
+  opted in, the toolbar and the card offer Browse widgets (the store, in the same tab); until then the
   card says the store's widgets are off for them and links to the Danger zone. The store's Add to console link,
   `/add?v=1&source=store&id=<uuid>&version=<tag>&options=<base64url JSON of strings>`, opens a
-  confirmation (`StoreConfirm.vue`) with the script, its hash and the risks before the add flow
-  opens prefilled. The console reads the version from the store API,
+  confirmation (`StoreConfirm.vue`) before the widget is put in: one question, the publisher and
+  the consequence in two sentences (louder, with Trust anyway, when the store names no publisher),
+  Cancel focused and one button, Trust and continue. The script, its hash, size, origin and the
+  link's values are behind More details (`StoreDetails.vue`), closed. Nothing is remembered: every
+  add asks again. The rail then opens with the widget in the draft, prefilled. The console reads the version from the store API,
   `GET /webcomponent/{uuid}/descriptor/{versionTag}` (`uuid`, `versionTag`, `title`, `authors`,
   `distSizeTotalKb`, `tagName`, `scripts[]` with `url`, `integrity` and `parameter`, `options[]` as in
   `wcs-manifest.json`), refuses a script without a hash or outside the allowed origins, and stores the
   confirmed hashes with the widget (`type: store`, `store: { id, version, tag, integrity, title }`); a
   version whose files changed is not run. Each runs in a sandboxed iframe of the host page
   `/widget-host/` on its component's own origin (`src/widget-host/`, its own policy, see below), which takes the element's
-  attributes and reports its size and links by `postMessage`. Store widgets carry a Risky label in the
-  add flow and the confirmation, and customisation mode has Highlight risky, which outlines them,
-  whatever the opt-in. With the switch off there is no Danger
+  attributes and reports its size and links by `postMessage`. Store widgets carry a Risky tag in the
+  rail (a button that opens a popover with the consequence and More details) and in the
+  confirmation, a Risky chip in their header while customising, and customisation mode has Highlight risky,
+  which outlines them, whatever the opt-in. With the switch off there is no Danger
   zone and no Browse widgets, `/add` shows that the console refuses them (the operator's decision),
   and a saved store widget keeps its place but is shown disabled and not loaded.
 - _Delivery._ The image serves the files under `/widgets/` with a one-year `immutable` cache, on the
@@ -584,17 +596,17 @@ tools. Its decisions are listed below.
   with `Access-Control-Allow-Origin` for the console origins and the same immutable paths, put the
   host in `script-src` of the console's policy, and set `url` in the generated catalogue to the
   host's address (the hash is unchanged); nothing else in the console changes.
-- _Pins._ A pin is a preset of Add widget. `/pin` is the dashboard's own route: a new tab asks Keycloak
+- _Pins._ A pin is one more way into the Add widget rail. `/pin` is the dashboard's own route: a new tab asks Keycloak
   once for a session without a page (back at the link signed out when there is none), then is open to
   a signed-out visitor, who sees what is pinned and a Sign in that returns to the same link; signed in, the link is
-  read once, the address is cleaned, and the dashboard opens in edit mode with the Add widget drawer at
-  the widget's preview and options, filled in from the link and naming the tool (`PinPreset.vue`).
-  Add puts the widget in the draft; nothing is saved before Save, and Cancel leaves the dashboard
-  alone. Problems (unknown tool or kind, damaged or too large link, a role the person lacks, a full
-  or unreadable dashboard) are shown in the drawer. A pin is validated against an allowlist (tools,
+  read once (`use-pin-link.ts`), the address is cleaned, and once the dashboard has been read the widget is
+  put into the draft with `origin` set (`use-pin-arrival.ts`), the rail naming the tool and the kind.
+  What the tool's view owns (a table link's address) is shown on Advanced and not edited. Add
+  puts the widget in the draft; nothing is saved before Save, and Cancel leaves the dashboard
+  alone. A pin is validated against an allowlist (tools,
   kinds), refused over `MAX_PAYLOAD_CHARS` before it is decoded, stripped of hidden options, corrected by
   the widget's schema (what changed is named), and a Databrowser address must be on the Databrowser's
-  origin and a table route. The link is not signed: the drawer says so.
+  origin and a table route. The link is not signed: Advanced says so.
 - _Text._ Every console text is in the `dashboard` area of `@opendatahub/i18n` (en, it, de). Option
   labels come from `dashboard.options.*` and fall back to the schema's English for a widget the
   console has no translation for. The widgets take the language from their `lang` attribute.

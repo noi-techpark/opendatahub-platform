@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { scan } from './axe.ts'
 import {
+  addRail,
   laidOut,
+  openAdvanced,
   placeWidget,
   placed,
   stubBaseMap,
@@ -66,7 +68,7 @@ test.describe('laying out the dashboard', () => {
   }) => {
     await openEmpty(page)
     await page.getByRole('button', { name: 'Add widget' }).first().click()
-    const drawer = page.getByRole('dialog', { name: 'Add a widget' })
+    const drawer = addRail(page)
     for (const title of [
       'Map with dataset rail',
       'Time series chart',
@@ -76,22 +78,28 @@ test.describe('laying out the dashboard', () => {
       const box = (await card.boundingBox())!
       // The bottom right corner of the card: nothing there but the card.
       await card.click({ position: { x: box.width - 6, y: box.height - 6 } })
-      await expect(drawer.getByTestId('draft-position')).toBeVisible()
-      await expect(drawer.getByRole('heading', { name: title })).toBeVisible()
-      await drawer.getByRole('button', { name: 'All widgets' }).click()
+      await expect(drawer.getByRole('tab', { name: 'Basics' })).toBeVisible()
+      await expect(drawer.getByRole('heading', { level: 2 })).toContainText(
+        title.split(' ')[0]!,
+      )
+      await drawer
+        .getByRole('button', {
+          name: 'Back to all widgets; takes this one out',
+        })
+        .click()
     }
   })
 
   test('selects a widget from the keyboard', async ({ page }) => {
     await openEmpty(page)
     await page.getByRole('button', { name: 'Add widget' }).first().click()
-    const drawer = page.getByRole('dialog', { name: 'Add a widget' })
+    const drawer = addRail(page)
     const first = drawer
       .getByRole('button', { name: /^Place .+ in the dashboard$/ })
       .first()
     await first.focus()
     await page.keyboard.press('Enter')
-    await expect(drawer.getByTestId('draft-position')).toBeVisible()
+    await expect(drawer.getByRole('tab', { name: 'Basics' })).toBeVisible()
   })
 
   test('lays out a dashboard with a section title, a text and a link, as text and with limits', async ({
@@ -100,11 +108,12 @@ test.describe('laying out the dashboard', () => {
     const token = await openEmpty(page)
     const heading = await add(page, 'Section title')
     await expect(heading.getByLabel('Title')).toHaveAttribute('maxlength', '80')
+    await heading.getByLabel('Title').fill('Parking in Bolzano')
+    await openAdvanced(heading)
     await expect(heading.getByLabel('Description')).toHaveAttribute(
       'maxlength',
       '240',
     )
-    await heading.getByLabel('Title').fill('Parking in Bolzano')
     await heading
       .getByLabel('Description')
       .fill('Free places, updated every few minutes.')
@@ -118,24 +127,25 @@ test.describe('laying out the dashboard', () => {
     await text.getByRole('button', { name: 'Add to dashboard' }).click()
 
     const link = await add(page, 'Link')
-    await expect(link.getByLabel('Button label')).toHaveAttribute(
-      'maxlength',
-      '40',
-    )
     await expect(link.getByLabel('Address')).toHaveAttribute(
       'maxlength',
       '2048',
     )
     await link.getByLabel('Title').fill('Stays')
     await link
-      .getByLabel('Description')
-      .fill('Hotels and guesthouses in Merano.')
-    await link.getByLabel('Button label').fill('Hotels in Merano')
-    await link
       .getByLabel('Address')
       .fill(
         'http://databrowser.localhost:8800/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname',
       )
+    await openAdvanced(link)
+    await expect(link.getByLabel('Button label')).toHaveAttribute(
+      'maxlength',
+      '40',
+    )
+    await link
+      .getByLabel('Description')
+      .fill('Hotels and guesthouses in Merano.')
+    await link.getByLabel('Button label').fill('Hotels in Merano')
     await link.getByRole('button', { name: 'Add to dashboard' }).click()
     await shot(page, 'layout-edit-1280')
 

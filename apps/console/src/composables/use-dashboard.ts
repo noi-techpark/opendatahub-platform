@@ -384,23 +384,6 @@ export function useDashboard({
     }
   }
 
-  /** Adds a widget and saves in one go, for a pin; another tab's change is merged by reading again once. */
-  async function addAndSave(
-    type: string,
-    options: Options,
-    pinned?: Pinned,
-  ): Promise<boolean> {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      startEdit()
-      if (!add(type, options, { pinned })) return false
-      if (await save()) return true
-      if (failure.value !== 'conflict') return false
-      await load()
-      if (status.value !== 'ready') return false
-    }
-    return false
-  }
-
   return reactive({
     status,
     saved,
@@ -435,7 +418,6 @@ export function useDashboard({
     save,
     undo,
     keepMine,
-    addAndSave,
   })
 }
 

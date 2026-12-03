@@ -16,7 +16,8 @@
       "description": "Optional. A sentence or two under the title.",
       "default": "",
       "maxLength": 240,
-      "x-control": "textarea"
+      "x-control": "textarea",
+      "x-advanced": true
     }
   }
 }

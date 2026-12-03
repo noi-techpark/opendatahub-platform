@@ -1,6 +1,6 @@
 {
   "name": "@opendatahub/map-element",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "description": "The Open Data Hub map as a webcomponent, odh-map-view: a client of the design system's map, published to the webcomponent store as a hidden widget.",

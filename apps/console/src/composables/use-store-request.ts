@@ -49,7 +49,7 @@ export type StoreRequestState =
  */
 export function useStoreRequest(
   flow: AddFlow,
-  dash: Pick<Dashboard, 'editing' | 'full' | 'cancel'>,
+  dash: Pick<Dashboard, 'full'>,
   signedIn: () => boolean,
 ) {
   const route = useRoute()
@@ -108,13 +108,12 @@ export function useStoreRequest(
   }
 
   /**
-   * After the person trusted the version: the add flow opens with it, filled in from the link. When
-   * the dashboard cannot take it, the dialog stays and says why.
+   * After the person trusted the version: the add panel opens with it, filled in from the link.
+   * When the dashboard cannot take it, the dialog stays and says why.
    */
-  function accept(): string | null {
+  function accept(): boolean {
     const current = state.value
-    if (current.name !== 'confirm') return null
-    const wasEditing = dash.editing
+    if (current.name !== 'confirm') return false
     flow.start()
     const id = flow.choose(storeWidgetManifest, {
       store: current.widget,
@@ -122,12 +121,11 @@ export function useStoreRequest(
     })
     if (!id) {
       flow.close()
-      if (!wasEditing) dash.cancel()
       state.value = { ...current, refusal: dash.full ? 'full' : 'unavailable' }
-      return null
+      return false
     }
     leave()
-    return id
+    return true
   }
 
   watch(

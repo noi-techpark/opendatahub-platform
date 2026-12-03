@@ -36,7 +36,7 @@ const environment = useWidgetEnvironment()
 const query = ref('')
 const category = ref<string | undefined>('all')
 
-// Trusted widgets only: the untrusted store components are never listed here (docs/adr/0001).
+// The console's own widgets only: the untrusted store components are never listed here (docs/adr/0001).
 const available = computed(() =>
   offeredTo(environment.holder.value).sort(
     (a, b) => categories.indexOf(a.category) - categories.indexOf(b.category),
@@ -58,8 +58,6 @@ const matches = computed(() => {
           .includes(needle)),
   )
 })
-const size = (manifest: WidgetManifest) =>
-  `${manifest.defaultSize.w} × ${manifest.defaultSize.h}`
 const roleTag = (manifest: WidgetManifest) =>
   t('dashboard.catalogue.roleTag', { role: manifest.requiredRole ?? '' })
 const requestHref = computed(() =>
@@ -74,7 +72,6 @@ function clear() {
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="text-body text-ink-muted">{{ t('dashboard.rail.intro') }}</p>
     <SearchBar
       v-model:query="query"
       :placeholder="t('dashboard.catalogue.search')"
@@ -106,15 +103,11 @@ function clear() {
           @select="emit('choose', manifest)"
         >
           <template #meta>
-            <Tag tone="success">{{ t('dashboard.rail.trusted') }}</Tag>
             <Tag tone="muted">{{ text.category(manifest.category) }}</Tag>
             <Tag v-if="manifest.requiredRole" tone="dark">{{
               roleTag(manifest)
             }}</Tag>
           </template>
-          <template #footer>{{
-            t('dashboard.catalogue.defaultSize', { size: size(manifest) })
-          }}</template>
         </CardButton>
       </li>
     </ul>

@@ -292,11 +292,32 @@ describe('OverviewView while editing', () => {
 const pinTo = (tool: string, kind: string, payload: unknown) =>
   `/pin#${new URLSearchParams({ v: '1', tool, kind, payload: encodePayload(payload) })}`
 const mapPin = pinTo('catalog', 'map', { title: 'Parking', layers: ['a'] })
-const drawer = () => document.body.querySelector('[role="dialog"]')
-const drawerButton = (name: string) =>
-  [...drawer()!.querySelectorAll('button')].find(
-    (button) => button.textContent?.trim() === name,
+const rail = () =>
+  document.body.querySelector('[data-testid="add-widget-rail"]')
+const railButton = (name: string) =>
+  [...document.body.querySelectorAll('button')].find(
+    (button) =>
+      button.textContent?.trim() === name ||
+      button.getAttribute('aria-label') === name,
   )
+const escape = (target: Element) =>
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+  )
+const showTab = async (name: string) => {
+  const tab = [...rail()!.querySelectorAll('[role="tab"]')].find(
+    (candidate) => candidate.textContent?.trim() === name,
+  )!
+  tab.dispatchEvent(
+    new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }),
+  )
+  await flushPromises()
+}
+const saveButton = (wrapper: Awaited<ReturnType<typeof view>>) =>
+  wrapper
+    .get('[role="toolbar"]')
+    .findAll('button')
+    .find((b) => b.text() === 'Save')!
 
 describe('OverviewView linking to the webcomponent store', () => {
   afterEach(() => document.body.replaceChildren())
@@ -382,10 +403,16 @@ describe('OverviewView with a pin link', () => {
       'fetch',
       vi.fn(async () => Response.json({ items: [], data: [] })),
     )
+    Element.prototype.scrollIntoView = vi.fn()
   })
   afterEach(() => {
     document.body.replaceChildren()
   })
+
+  const widgetIds = () =>
+    [...document.querySelectorAll('[data-widget-id]')].map((element) =>
+      element.getAttribute('data-widget-id'),
+    )
 
   it('tells a signed-out visitor what is pinned before asking them to sign in', async () => {
     const wrapper = await view({ signedIn: false, location: mapPin })
@@ -393,7 +420,7 @@ describe('OverviewView with a pin link', () => {
     expect(wrapper.get('[data-testid="pin-signed-out"]').text()).toContain(
       'Parking',
     )
-    expect(drawer()).toBeNull()
+    expect(rail()).toBeNull()
   })
 
   it('signs a visitor in back to the same link, its fragment and payload included', async () => {
@@ -413,42 +440,69 @@ describe('OverviewView with a pin link', () => {
       location: mapPin.replace('/pin#', '/pin?'),
       iam,
     })
-    expect(drawer()!.textContent).toContain('Map with dataset rail')
+    expect(rail()!.textContent).toContain('Parking')
   })
 
-  it('opens the dashboard in edit mode with the add drawer at the widget, filled in from the link', async () => {
+  it('puts the widget into the draft at once and finishes it in the rail beside the dashboard, filled in from the link', async () => {
     const iam = fakeIam({ getData: vi.fn(async () => stored()) })
     const wrapper = await view({ signedIn: true, location: mapPin, iam })
     expect(wrapper.find('[role="toolbar"]').exists()).toBe(true)
-    const text = drawer()!.textContent
-    expect(text).toContain('Add a widget')
-    expect(text).toContain('Map with dataset rail')
-    expect(text).toContain('From Catalogue.')
+    expect(rail()!.closest('[role="dialog"]')!.getAttribute('aria-modal')).toBe(
+      'false',
+    )
+    const text = rail()!.textContent
+    expect(text).not.toContain('Add a widget')
+    expect(text).toContain('From Catalogue · Map')
+    expect(text).toContain('Filled in from Catalogue')
     expect(
-      (drawer()!.querySelector('input[maxlength="80"]') as HTMLInputElement)
+      (rail()!.querySelector('input[maxlength="80"]') as HTMLInputElement)
         .value,
     ).toBe('Parking')
-    expect(drawerButton('Add to dashboard')).toBeDefined()
-    expect(drawerButton('Cancel')).toBeDefined()
+    expect(railButton('Add to dashboard')).toBeDefined()
+    expect(railButton('Cancel')).toBeDefined()
+    expect(widgetIds()).toHaveLength(defaultWidgets({ tools: 3 }).length + 1)
     expect(iam.putData).not.toHaveBeenCalled()
+  })
+
+  it('shows what a person needs on Basics and the pin facts only on Advanced', async () => {
+    const iam = fakeIam({ getData: vi.fn(async () => stored()) })
+    await view({
+      signedIn: true,
+      iam,
+      location: pinTo('databrowser', 'table-view', {
+        label: 'Hotels in Merano',
+        url: 'https://databrowser.example/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)',
+      }),
+    })
+    expect(rail()!.textContent).toContain('From Databrowser · Table view')
+    expect(rail()!.textContent).toContain('Size')
+    expect(rail()!.textContent).not.toContain('Accommodation')
+    expect(rail()!.textContent).not.toContain('Filter')
+    expect(rail()!.querySelector('input[type="number"]')).toBeNull()
+    await showTab('Advanced')
+    const text = rail()!.textContent
+    expect(text).toContain('About this widget')
+    expect(text).toContain('Filter')
+    expect(text).toContain('Accommodation')
+    expect(text).toContain('Pin links are not verified')
+    expect(text).toContain('Pin the view again to change it')
+    expect(rail()!.querySelector('input[type="number"]')).not.toBeNull()
   })
 
   it('adds the widget to the draft on Add, records where it came from and saves only on Save', async () => {
     const iam = fakeIam({ getData: vi.fn(async () => stored()) })
     const wrapper = await view({ signedIn: true, location: mapPin, iam })
-    drawerButton('Add to dashboard')!.click()
+    railButton('Add to dashboard')!.click()
     await flushPromises()
-    expect(drawer()).toBeNull()
-    expect(wrapper.text()).toContain('Added to your dashboard.')
+    expect(rail()).toBeNull()
+    expect(document.body.textContent).toContain(
+      'Parking added. Save the dashboard to keep it.',
+    )
     expect(wrapper.get('[role="toolbar"]').text()).toContain(
       'You have unsaved changes.',
     )
     expect(iam.putData).not.toHaveBeenCalled()
-    await wrapper
-      .get('[role="toolbar"]')
-      .findAll('button')
-      .find((b) => b.text() === 'Save')!
-      .trigger('click')
+    await saveButton(wrapper).trigger('click')
     await flushPromises()
     const written = vi.mocked(iam.putData).mock.calls[0]![1] as {
       widgets: { type: string; options: { title: string }; pinned?: unknown }[]
@@ -463,19 +517,15 @@ describe('OverviewView with a pin link', () => {
   it('adds what the person changed in the form', async () => {
     const iam = fakeIam({ getData: vi.fn(async () => stored()) })
     const wrapper = await view({ signedIn: true, location: mapPin, iam })
-    const input = drawer()!.querySelector(
+    const input = rail()!.querySelector(
       'input[maxlength="80"]',
     ) as HTMLInputElement
     input.value = 'Parking and charging'
     input.dispatchEvent(new Event('input'))
     await flushPromises()
-    drawerButton('Add to dashboard')!.click()
+    railButton('Add to dashboard')!.click()
     await flushPromises()
-    await wrapper
-      .get('[role="toolbar"]')
-      .findAll('button')
-      .find((b) => b.text() === 'Save')!
-      .trigger('click')
+    await saveButton(wrapper).trigger('click')
     await flushPromises()
     const written = vi.mocked(iam.putData).mock.calls[0]![1] as {
       widgets: { options: { title: string } }[]
@@ -486,12 +536,26 @@ describe('OverviewView with a pin link', () => {
   it('leaves the dashboard as it was on Cancel, and a reload does not bring the pin back', async () => {
     const iam = fakeIam({ getData: vi.fn(async () => stored()) })
     const wrapper = await view({ signedIn: true, location: mapPin, iam })
-    drawerButton('Cancel')!.click()
+    railButton('Cancel')!.click()
     await flushPromises()
-    expect(drawer()).toBeNull()
+    expect(rail()).toBeNull()
     expect(wrapper.find('[role="toolbar"]').exists()).toBe(false)
     expect(iam.putData).not.toHaveBeenCalled()
     expect(location.pathname).not.toBe('/pin')
+  })
+
+  it('folds into a bar on Escape and keeps Add to dashboard on screen, the draft kept', async () => {
+    const iam = fakeIam({ getData: vi.fn(async () => stored()) })
+    await view({ signedIn: true, location: mapPin, iam })
+    escape(rail()!.querySelector('h2')!)
+    await flushPromises()
+    const bar = document.querySelector('[data-testid="add-widget-bar"]')!
+    expect(bar.textContent).toContain('Add to dashboard')
+    expect(widgetIds()).toHaveLength(defaultWidgets({ tools: 3 }).length + 1)
+    ;(bar.querySelector('[data-expand]') as HTMLElement).click()
+    await flushPromises()
+    expect(document.querySelector('[data-testid="add-widget-bar"]')).toBeNull()
+    expect(rail()!.textContent).toContain('Parking')
   })
 
   it('makes a Databrowser table view the one link widget it describes', async () => {
@@ -504,14 +568,12 @@ describe('OverviewView with a pin link', () => {
         url: 'https://databrowser.example/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)',
       }),
     })
-    expect(drawer()!.textContent).toContain('From Databrowser.')
-    const link = drawer()!.querySelector(
+    const link = document.querySelector(
       'a[href^="https://databrowser.example/dataset/table/tourism/Accommodation"]',
     )
     expect(link?.textContent).toContain('Open')
-    drawerButton('Add to dashboard')!.click()
+    railButton('Add to dashboard')!.click()
     await flushPromises()
-    // The test page is as wide as a phone, so the draft is listed by name.
     expect(wrapper.text()).toContain('Hotels in Merano')
   })
 
@@ -531,40 +593,47 @@ describe('OverviewView with a pin link', () => {
       `/pin#v=1&tool=catalog&kind=map&payload=${'A'.repeat(MAX_PAYLOAD_CHARS + 1)}`,
       'This pin is too large',
     ],
-  ])(
-    'shows %s inside the drawer, with a way on',
-    async (_name, link, title) => {
-      const iam = fakeIam({ getData: vi.fn(async () => stored()) })
-      const wrapper = await view({ signedIn: true, location: link, iam })
-      expect(drawer()!.textContent).toContain(title)
-      expect(drawerButton('Add to dashboard')).toBeUndefined()
-      expect(drawerButton('Browse all widgets')).toBeDefined()
-      expect(wrapper.find('[role="toolbar"]').exists()).toBe(false)
-    },
-  )
+  ])('shows %s in the rail, with a way on', async (_name, link, title) => {
+    const iam = fakeIam({ getData: vi.fn(async () => stored()) })
+    const wrapper = await view({ signedIn: true, location: link, iam })
+    expect(rail()!.textContent).toContain(title)
+    expect(railButton('Add to dashboard')).toBeUndefined()
+    expect(railButton('Browse widgets')).toBeDefined()
+    expect(railButton('Close')).toBeDefined()
+    expect(wrapper.find('[role="toolbar"]').exists()).toBe(false)
+  })
+
+  it('goes on from a problem to the list of widgets', async () => {
+    const iam = fakeIam({ getData: vi.fn(async () => stored()) })
+    const wrapper = await view({
+      signedIn: true,
+      location: '/pin#v=1&tool=evil&kind=chart&payload=e30',
+      iam,
+    })
+    railButton('Browse widgets')!.click()
+    await flushPromises()
+    expect(rail()!.textContent).toContain('Add a widget')
+    expect(wrapper.find('[role="toolbar"]').exists()).toBe(true)
+  })
 
   it('refuses a pin that needs a role the person lacks, and offers to ask', async () => {
     mapRole.role = 'opendatahub-catalog:catalog-editor'
     await view({ signedIn: true, location: mapPin, access: [] })
-    expect(drawer()!.textContent).toContain('You do not have access to this')
-    expect(drawer()!.textContent).toContain(
+    expect(rail()!.textContent).toContain('You do not have access to this')
+    expect(rail()!.textContent).toContain(
       'needs the role opendatahub-catalog:catalog-editor',
     )
-    expect(drawer()!.querySelector('odh-map-view')).toBeNull()
-    expect(drawerButton('Add to dashboard')).toBeUndefined()
+    expect(rail()!.querySelector('odh-map-view')).toBeNull()
+    expect(railButton('Add to dashboard')).toBeUndefined()
     expect(
-      [...drawer()!.querySelectorAll('a')].some(
+      [...rail()!.querySelectorAll('a')].some(
         (a) => a.textContent === 'Request access',
       ),
     ).toBe(true)
   })
 
   it('warns about a copy but still lets the person add it', async () => {
-    const iam = fakeIam({ getData: vi.fn(async () => stored()) })
-    await view({ signedIn: true, location: mapPin, iam })
-    drawerButton('Add to dashboard')!.click()
-    await flushPromises()
-    const second = await view({
+    await view({
       signedIn: true,
       location: mapPin,
       iam: fakeIam({
@@ -585,11 +654,8 @@ describe('OverviewView with a pin link', () => {
         ),
       }),
     })
-    expect(drawer()!.textContent).toContain('A widget like this is already')
-    expect(drawerButton('Add to dashboard')!.hasAttribute('disabled')).toBe(
-      false,
-    )
-    second.unmount()
+    expect(rail()!.textContent).toContain('A copy of this is already')
+    expect(railButton('Add to dashboard')!.hasAttribute('disabled')).toBe(false)
   })
 
   it('keeps a stored map in its place and says so where the environment pins no map element', async () => {
@@ -624,7 +690,7 @@ describe('OverviewView with a pin link', () => {
     }
   })
 
-  it('does not let a full dashboard take another widget', async () => {
+  it('does not let a full dashboard take another widget, and offers no list to pick from', async () => {
     const base = defaultWidgets({ tools: 3 })[0]!
     const full = Array.from({ length: MAX_WIDGETS }, (_, i) => ({
       ...base,
@@ -635,10 +701,34 @@ describe('OverviewView with a pin link', () => {
       location: mapPin,
       iam: fakeIam({ getData: vi.fn(async () => stored(full)) }),
     })
-    expect(drawer()!.textContent).toContain('the most widgets it can hold')
-    expect(drawerButton('Add to dashboard')!.hasAttribute('disabled')).toBe(
-      true,
-    )
+    expect(rail()!.textContent).toContain('the most widgets it can hold')
+    expect(railButton('Add to dashboard')).toBeUndefined()
+    expect(railButton('Browse widgets')).toBeUndefined()
+    expect(widgetIds()).toHaveLength(MAX_WIDGETS)
+  })
+
+  it('puts the widget in once a retry has read a dashboard that could not be read', async () => {
+    let offline = true
+    const iam = fakeIam({
+      getData: vi.fn(async (namespace: string) => {
+        if (namespace === 'console.dashboard' && offline) {
+          throw new Error('offline')
+        }
+        return namespace === 'console.dashboard' ? stored() : undefined
+      }),
+    })
+    const wrapper = await view({ signedIn: true, location: mapPin, iam })
+    expect(rail()!.textContent).toContain('could not be loaded')
+    expect(railButton('Add to dashboard')).toBeUndefined()
+    offline = false
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Try again')!
+      .trigger('click')
+    await flushPromises()
+    expect(rail()!.textContent).not.toContain('could not be loaded')
+    expect(rail()!.textContent).toContain('From Catalogue · Map')
+    expect(railButton('Add to dashboard')).toBeDefined()
   })
 
   it('says a damaged dashboard cannot take a pin, instead of replacing it', async () => {
@@ -649,10 +739,9 @@ describe('OverviewView with a pin link', () => {
       })),
     })
     await view({ signedIn: true, location: mapPin, iam })
-    expect(drawer()!.textContent).toContain('cannot be read')
-    expect(drawerButton('Add to dashboard')!.hasAttribute('disabled')).toBe(
-      true,
-    )
+    expect(rail()!.textContent).toContain('cannot be read')
+    expect(railButton('Add to dashboard')).toBeUndefined()
+    expect(railButton('Browse widgets')).toBeUndefined()
     expect(iam.putData).not.toHaveBeenCalled()
   })
 })

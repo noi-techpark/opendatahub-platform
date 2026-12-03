@@ -123,8 +123,8 @@ describe('the Danger zone of the profile', () => {
   it('holds the store widgets switch, off by default, with what it risks', async () => {
     await app({ location: '/profile', iam: iamWith() })
     expect(zone()!.textContent).toContain('Danger zone')
-    expect(zone()!.textContent).toContain('sandboxed frame')
-    expect(zone()!.textContent).toContain('not reviewed by Open Data Hub')
+    expect(zone()!.textContent).toContain('Widgets from the webcomponent store')
+    expect(zone()!.textContent).toContain('made by other publishers')
     expect(toggle().getAttribute('aria-checked')).toBe('false')
   })
 
@@ -133,7 +133,7 @@ describe('the Danger zone of the profile', () => {
     await app({ location: '/profile', iam })
     await click(toggle())
     expect(document.querySelector('[role="dialog"]')!.textContent).toContain(
-      'Run widgets from the webcomponent store?',
+      'Turn on widgets from the webcomponent store?',
     )
     await click(button('Cancel'))
     expect(iam.putData).not.toHaveBeenCalled()
@@ -144,7 +144,7 @@ describe('the Danger zone of the profile', () => {
     const iam = iamWith()
     await app({ location: '/profile', iam })
     await click(toggle())
-    await click(button('Turn on store widgets'))
+    await click(button('Turn on'))
     expect(iam.putData).toHaveBeenCalledWith(
       SETTINGS_NAMESPACE,
       expect.objectContaining({ schema: 1, storeWidgets: true }),
@@ -190,7 +190,7 @@ describe('the Danger zone of the profile', () => {
     vi.mocked(iam.putData).mockRejectedValue(new Error('offline'))
     await app({ location: '/profile', iam })
     await click(toggle())
-    await click(button('Turn on store widgets'))
+    await click(button('Turn on'))
     // Only the elements that hold the words themselves, not their ancestors.
     const failures = [...document.body.querySelectorAll('*')].filter(
       (node) =>
@@ -203,19 +203,48 @@ describe('the Danger zone of the profile', () => {
     )
   })
 
-  it('describes the switch by its risks, and the dialog by its four points', async () => {
+  it('describes the switch by what it lets in, and the dialog by its three points', async () => {
     await app({ location: '/profile', iam: iamWith() })
     const risk = document.getElementById(
       toggle().getAttribute('aria-describedby')!,
     )!
-    expect(risk.textContent).toContain('not reviewed by Open Data Hub')
+    expect(risk.textContent).toContain('Off unless you turn it on')
     await click(toggle())
     const dialog = document.querySelector('[role="dialog"]')!
     const description = document.getElementById(
       dialog.getAttribute('aria-describedby')!,
     )!
-    expect(description.textContent).toContain('third-party code')
-    expect(description.textContent).toContain('You still confirm each version')
+    expect(description.textContent).toBe(
+      'Other publishers make these widgets. Open Data Hub does not check them.',
+    )
+    const points = [...dialog.querySelectorAll('li')].map((point) =>
+      point.textContent?.trim(),
+    )
+    expect(points).toEqual([
+      'A widget can send what you choose in it, and your IP address, to any website.',
+      'It never sees your account or your tokens, and you are asked before each one is added.',
+    ])
+    expect(
+      dialog.textContent!.split('Other publishers make these widgets.').length,
+      'the lead sentence is printed once',
+    ).toBe(2)
+  })
+
+  it('says the widget sees the session where it runs in the console page itself', async () => {
+    await app({
+      location: '/profile',
+      iam: iamWith(),
+      config: {
+        ...config,
+        storeWidgets: { ...storeWidgets, isolation: 'dom' },
+      },
+    })
+    await click(toggle())
+    const points = [...document.querySelectorAll('[role="dialog"] li')].map(
+      (point) => point.textContent?.trim(),
+    )
+    expect(points[1]).toContain('with access to your session')
+    expect(points.join(' ')).not.toContain('never sees your account')
   })
 
   it('says so when the setting could not be saved', async () => {
@@ -234,7 +263,7 @@ describe('a store link of a person who has not opted in', () => {
     const { router } = await app({ location: link, iam })
     const toDangerZone = [
       ...document.querySelectorAll('[data-testid="store-refused"] a'),
-    ].find((a) => a.textContent?.trim() === 'Go to the Danger zone')!
+    ].find((a) => a.textContent?.trim() === 'Turn on in your profile')!
     expect(fetcher).not.toHaveBeenCalledWith(
       expect.stringContaining('/descriptor/'),
       expect.anything(),
@@ -246,7 +275,7 @@ describe('a store link of a person who has not opted in', () => {
       'Turn this on to go back to the widget',
     )
     await click(toggle())
-    await click(button('Turn on store widgets'))
+    await click(button('Turn on'))
     await flushPromises()
 
     expect(router.currentRoute.value.fullPath).toBe(link)
@@ -269,7 +298,7 @@ describe('a store link of a person who has not opted in', () => {
     })
     expect(zone()!.textContent).not.toContain('Turn this on to go back')
     await click(toggle())
-    await click(button('Turn on store widgets'))
+    await click(button('Turn on'))
     expect(router.currentRoute.value.path).toBe('/profile')
   })
 })
