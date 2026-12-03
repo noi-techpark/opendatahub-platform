@@ -45,8 +45,8 @@ export const natureIcons: Record<Nature, Component> = {
 
 export const lifecycleTones: Record<Lifecycle | DatasetLifecycle, TagTone> = {
   supported: 'success',
-  beta: 'warning',
-  deprecated: 'danger',
+  beta: 'outline',
+  deprecated: 'outline',
   retired: 'muted',
 }
 

@@ -109,21 +109,23 @@ const rows = computed(() =>
     :rows="rows"
   >
     <template #cell-name="{ row }">
-      <SmartLink
-        :href="href(row.id)"
-        :lang="row.lang"
-        data-row-link
-        :class="['font-bold hover:underline', focusRing]"
-      >
-        {{ row.name }}
-      </SmartLink>
-      <Tag
-        v-if="row.lifecycle !== 'supported'"
-        :tone="lifecycleTones[row.lifecycle]"
-        class="ml-2 align-middle"
-      >
-        {{ labels.lifecycle(row.lifecycle) }}
-      </Tag>
+      <!-- A wrapped title puts the tag at the start of its own line, under the title's first letter. -->
+      <span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+        <SmartLink
+          :href="href(row.id)"
+          :lang="row.lang"
+          data-row-link
+          :class="['font-bold hover:underline', focusRing]"
+        >
+          {{ row.name }}
+        </SmartLink>
+        <Tag
+          v-if="row.lifecycle !== 'supported'"
+          :tone="lifecycleTones[row.lifecycle]"
+        >
+          {{ labels.lifecycle(row.lifecycle) }}
+        </Tag>
+      </span>
     </template>
     <template #cell-standard="{ row }">
       <Tag tone="muted" class="whitespace-nowrap">{{ row.standard }}</Tag>
