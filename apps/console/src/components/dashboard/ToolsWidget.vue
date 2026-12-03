@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, SmartLink } from 'opendatahub-vue-design'
+import { Button, SmartLink, Wordmark } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import ErrorNotice from '../ErrorNotice.vue'
 import { useOverview } from '../../composables/use-overview.ts'
@@ -36,16 +36,7 @@ function hostOf(url: string): string {
         :key="tool.id"
         class="rounded-control border-line flex flex-col gap-2.5 border p-3"
       >
-        <span
-          class="border-primary text-eyebrow inline-block w-fit border-2 px-2 py-1 uppercase leading-none"
-        >
-          <span
-            v-for="line in wordmarkOf(tool.label)"
-            :key="line"
-            class="block"
-            >{{ line }}</span
-          >
-        </span>
+        <Wordmark :lines="wordmarkOf(tool.label)" />
         <p class="text-body-sm text-ink-muted">
           {{
             descriptionOf(tool.description, locale.current.value) ??

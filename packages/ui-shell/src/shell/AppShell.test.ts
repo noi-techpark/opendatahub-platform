@@ -107,9 +107,9 @@ describe('the frame', () => {
     expect(wrapper.get('a[href="#main"]').text()).toBe('Skip to content')
   })
 
-  it('names the app under the brand', () => {
+  it('names the app by its own name in the wordmark', () => {
     const { wrapper } = shell(harness())
-    expect(wrapper.get('header a').text()).toBe('Open Data HubConsole')
+    expect(wrapper.get('header a').text()).toBe('Console')
   })
 
   it('renders its content in the main region', () => {
@@ -258,7 +258,9 @@ describe('a signed-in person', () => {
       config: { badge: null, iamUrl, helpEmail, appUrls },
     })
     const button = () =>
-      wrapper.findAll('header a').find((link) => link.text() === 'Console')
+      wrapper
+        .findAll('header a')
+        .find((link) => link.attributes('href') === consoleUrl)
     expect(button()).toBeUndefined()
     await context.signInAs(edda)
     await vi.waitFor(() => expect(button()).toBeDefined())
@@ -271,7 +273,9 @@ describe('a signed-in person', () => {
     await context.signInAs(edda)
     await openAccountMenu(wrapper)
     expect(
-      wrapper.findAll('header a').some((link) => link.text() === 'Console'),
+      wrapper
+        .findAll('header a')
+        .some((link) => link.attributes('href') === consoleUrl),
     ).toBe(false)
   })
 

@@ -26,7 +26,7 @@ const session = useSession()
       class="text-ui font-semibold hover:underline"
       >{{ t('shell.header.sendRequest') }}</a
     >
-    <Button v-if="signedIn && consoleHref" size="sm" :href="consoleHref">
+    <Button v-if="signedIn && consoleHref" :href="consoleHref">
       {{ t('shell.header.console') }}
     </Button>
   </template>

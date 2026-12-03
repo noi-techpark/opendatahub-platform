@@ -78,7 +78,6 @@ const requestHref = computed(() =>
 const profileHref = computed(
   () => props.accountHref ?? `${props.config.appUrls.console}/profile`,
 )
-const productName = computed(() => `${t('shell.brand')} / ${props.appName}`)
 const useAccountFrame = computed(
   () => props.layout === 'account' && person.signedIn.value,
 )
@@ -87,7 +86,7 @@ const useAccountFrame = computed(
 <template>
   <AccountShell
     v-if="useAccountFrame && person.user.value"
-    :product-name="productName"
+    :product-name="appName"
     :nav-items="navItems"
     :user="person.user.value"
     :groups="groups"
@@ -132,7 +131,7 @@ const useAccountFrame = computed(
 
   <SiteShell
     v-else
-    :product-name="productName"
+    :product-name="appName"
     :nav-items="navItems"
     :user="person.user.value"
     :account-href="profileHref"
