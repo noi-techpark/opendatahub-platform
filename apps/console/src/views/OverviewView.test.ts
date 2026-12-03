@@ -166,7 +166,7 @@ describe('OverviewView as the dashboard', () => {
 
   it('asks an anonymous visitor to sign in', async () => {
     const wrapper = await view({ signedIn: false })
-    expect(wrapper.get('h1').text()).toBe('Overview')
+    expect(wrapper.get('h1').text()).toBe('Dashboard')
     expect(wrapper.text()).toContain('Sign in to see your tools.')
   })
 })

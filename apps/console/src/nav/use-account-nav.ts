@@ -1,3 +1,4 @@
+import { House } from '@lucide/vue'
 import type { AccountNavGroup, AccountNavItem } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useApps } from '@opendatahub/identity/vue'
@@ -9,7 +10,7 @@ import { sectionPaths, sections, type Section } from './sections.ts'
 const isSection = (value: unknown): value is Section =>
   (sections as readonly unknown[]).includes(value)
 
-/** The account sidebar of the mockup: the overview, the person's tools, then the administration. */
+/** The account sidebar of the mockup: the dashboard, the person's tools, then the administration. */
 export function useAccountNav() {
   const { t } = useMessages()
   const route = useRoute()
@@ -48,7 +49,7 @@ export function useAccountNav() {
       badge: badgeOf(tool.label),
     }))
     return [
-      { id: 'main', items: [item('overview')] },
+      { id: 'main', items: [item('overview', { icon: House })] },
       ...(tools.length > 0
         ? [{ id: 'tools', label: t('console.nav.tools'), items: tools }]
         : []),

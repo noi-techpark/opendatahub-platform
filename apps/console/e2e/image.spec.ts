@@ -35,7 +35,7 @@ test.describe('the console image', () => {
     await page.getByRole('button', { name: 'Menu' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'Overview' }).click()
+    await page.getByRole('button', { name: 'Dashboard' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
 

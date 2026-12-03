@@ -55,7 +55,7 @@ test.describe('accessibility of the private area', () => {
   test('the sidebar drawer on a narrow screen', async ({ page }) => {
     await signInAs(page, 'editor')
     await page.setViewportSize({ width: 390, height: 800 })
-    await page.getByRole('button', { name: 'Overview' }).click()
+    await page.getByRole('button', { name: 'Dashboard' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await scan(page, 'sidebar-drawer')
   })

@@ -59,7 +59,7 @@ test.describe('the private area', () => {
     await signInAs(page, 'editor')
     const sidebar = page.getByRole('navigation', { name: 'Account' })
     await expect(
-      sidebar.getByRole('link', { name: 'Overview' }),
+      sidebar.getByRole('link', { name: 'Dashboard' }),
     ).toHaveAttribute('aria-current', 'page')
     for (const present of ['Data Browser', 'Profile', 'Credentials & tokens']) {
       await expect(sidebar.getByRole('link', { name: present })).toBeVisible()
@@ -113,7 +113,7 @@ test.describe('the private area', () => {
   test('opens the sidebar in a drawer on a narrow screen', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 })
     await signInAs(page, 'editor')
-    await page.getByRole('button', { name: 'Overview' }).click()
+    await page.getByRole('button', { name: 'Dashboard' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('link', { name: 'Profile' }).click()
     await expect(page).toHaveURL(/\/profile$/)

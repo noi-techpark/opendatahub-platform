@@ -1,13 +1,13 @@
 {
   "nav": {
-    "overview": "Übersicht",
+    "overview": "Dashboard",
     "tools": "Meine Werkzeuge",
     "admin": "Kontoverwaltung",
     "profile": "Profil",
     "credentials": "Zugangsdaten und Token"
   },
   "overview": {
-    "title": "Übersicht",
+    "title": "Dashboard",
     "welcome": "Willkommen zurück, {name}",
     "signedOut": "Melden Sie sich an, um Ihre Werkzeuge zu sehen.",
     "loadFailed": "Ihre Werkzeuge und Zugriffe konnten nicht geladen werden.",

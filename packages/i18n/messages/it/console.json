@@ -1,13 +1,13 @@
 {
   "nav": {
-    "overview": "Panoramica",
+    "overview": "Dashboard",
     "tools": "I miei strumenti",
     "admin": "Amministrazione dell'account",
     "profile": "Profilo",
     "credentials": "Credenziali e token"
   },
   "overview": {
-    "title": "Panoramica",
+    "title": "Dashboard",
     "welcome": "Bentornato, {name}",
     "signedOut": "Accedi per vedere i tuoi strumenti.",
     "loadFailed": "Non è stato possibile caricare i tuoi strumenti e i tuoi accessi.",

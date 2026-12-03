@@ -1,13 +1,13 @@
 {
   "nav": {
-    "overview": "Overview",
+    "overview": "Dashboard",
     "tools": "My tools",
     "admin": "Account administration",
     "profile": "Profile",
     "credentials": "Credentials & tokens"
   },
   "overview": {
-    "title": "Overview",
+    "title": "Dashboard",
     "welcome": "Welcome back, {name}",
     "signedOut": "Sign in to see your tools.",
     "loadFailed": "Your tools and access could not be loaded.",
