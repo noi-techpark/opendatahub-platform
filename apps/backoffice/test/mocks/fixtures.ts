@@ -14,8 +14,10 @@ import type {
   Lifecycle,
   Nature,
   Part,
+  DatasetProvider,
   PublicProbe,
   Provider,
+  ProviderRef,
   StandardName,
   Timeseries,
   TimeseriesObservation,
@@ -48,7 +50,7 @@ export function boxArea(bbox: number[]): Area {
 interface DatasetSeed {
   id: string
   title: Detail
-  providers: Provider[]
+  providers: DatasetProvider[]
   standard: StandardName
   version?: string
   entity?: string
@@ -81,21 +83,67 @@ function text(
   return detail
 }
 
+/** A registered provider as the mock stores it; the counts are read from the datasets. */
+export type RegisteredProvider = Omit<
+  Provider,
+  'datasetCount' | 'collectionCount'
+>
+
+function registered(id: string, name: string, website?: string) {
+  return { id, name, ...(website ? { website } : {}) }
+}
+
+const example = catalogExamples.getProvider
+const bolzanoExample: RegisteredProvider = {
+  id: example.id,
+  name: example.name,
+  description: example.description,
+  profile: example.profile,
+  website: example.website,
+  email: example.email,
+}
+
+export const providerFixtures: RegisteredProvider[] = [
+  bolzanoExample,
+  registered('noi-techpark', 'NOI Techpark', 'https://noi.bz.it'),
+  registered('sta', 'STA – Südtiroler Transportstrukturen AG'),
+  registered('idm-suedtirol', 'IDM Südtirol'),
+  registered('a22', 'Autostrada del Brennero', 'https://www.autobrennero.it'),
+  registered('municipality-of-merano', 'Municipality of Merano'),
+  registered('alperia', 'Alperia'),
+  registered('route220', 'Route220'),
+  registered('appa-bolzano', 'APPA Bolzano'),
+  registered('appa-trento', 'APPA Trento'),
+  registered(
+    'autonomous-province-of-bolzano',
+    'Autonomous Province of Bolzano',
+  ),
+  registered('autonomous-province-of-trento', 'Autonomous Province of Trento'),
+  registered('skyalps', 'SkyAlps'),
+]
+
+/** A registered organisation by its id, any other by its name as free text. */
+function ref(name: string): ProviderRef {
+  const found = providerFixtures.find((entry) => entry.name === name)
+  return found ? { id: found.id, name } : { name }
+}
+
 function provider(
   name: string,
   license: string | null = 'CC0-1.0',
-  extra: Partial<Provider> = {},
-): Provider {
+  extra: Partial<DatasetProvider> = {},
+): DatasetProvider {
   return {
-    name,
+    provider: ref(name),
     ...(license ? { license } : {}),
     closed: false,
     ...extra,
   }
 }
 
-const noi = { technicalProvider: 'NOI Techpark' }
-const sta = provider('STA – Südtiroler Transportstrukturen AG', 'CC0-1.0', noi)
+const noi = { technicalProvider: ref('NOI Techpark') }
+const staName = 'STA – Südtiroler Transportstrukturen AG'
+const sta = provider(staName, 'CC0-1.0', noi)
 const idm = provider('IDM Südtirol', 'CC0-1.0', noi)
 
 function series(
@@ -189,7 +237,7 @@ function makeDataset(seed: DatasetSeed): Dataset {
 function timeseries(
   id: string,
   title: string,
-  providers: Provider[],
+  providers: DatasetProvider[],
   entity: string,
   bbox: number[],
   stations: number,
@@ -280,7 +328,7 @@ const datasetSeeds: DatasetSeed[] = [
   {
     id: 'sta-public-transport.gtfs-rt-protobuf',
     title: text('South Tyrol trip updates (GTFS-RT, protobuf)'),
-    providers: [provider(sta.name)],
+    providers: [provider(staName)],
     standard: 'gtfs-rt',
     entity: 'TripUpdate',
     mediaType: 'application/x-protobuf',
@@ -300,7 +348,7 @@ const datasetSeeds: DatasetSeed[] = [
   {
     id: 'sta-public-transport.gtfs-rt-json',
     title: text('South Tyrol trip updates (GTFS-RT, JSON)'),
-    providers: [provider(sta.name)],
+    providers: [provider(staName)],
     standard: 'gtfs-rt',
     entity: 'TripUpdate',
     mediaType: 'application/json',
@@ -313,7 +361,7 @@ const datasetSeeds: DatasetSeed[] = [
   {
     id: 'sta-public-transport.gtfs-rt-vehicle-positions-json',
     title: text('South Tyrol vehicle positions (GTFS-RT, JSON)'),
-    providers: [provider(sta.name)],
+    providers: [provider(staName)],
     standard: 'gtfs-rt',
     version: '2.0',
     entity: 'VehiclePosition',
@@ -327,7 +375,9 @@ const datasetSeeds: DatasetSeed[] = [
     id: 'sta-public-transport.siri-vm',
     title: text('South Tyrol vehicle monitoring (SIRI VM)'),
     providers: [
-      provider(sta.name, null, { technicalProvider: 'Entur (Anshar)' }),
+      provider(staName, null, {
+        technicalProvider: { name: 'Entur (Anshar)' },
+      }),
     ],
     standard: 'siri',
     version: '2.0',
@@ -364,7 +414,9 @@ const datasetSeeds: DatasetSeed[] = [
     id: 'sta-public-transport.siri-et',
     title: text('South Tyrol estimated timetables (SIRI ET)'),
     providers: [
-      provider(sta.name, null, { technicalProvider: 'Entur (Anshar)' }),
+      provider(staName, null, {
+        technicalProvider: { name: 'Entur (Anshar)' },
+      }),
     ],
     standard: 'siri',
     version: '2.0',
@@ -833,6 +885,7 @@ function slicesFor(dataset: Dataset, index: number): EnhancementSlice[] {
 }
 
 export interface MockCatalog {
+  providers: Map<string, RegisteredProvider>
   collections: Map<
     string,
     Omit<Collection, 'datasets' | 'dataServices'> & { dataServices: string[] }
@@ -869,7 +922,14 @@ export function project(
   )
   const projected = { ...collection }
   const providers = live.flatMap((item) => item.providers)
-  projected.owners = unique(providers.map((item) => item.name)).sort()
+  const owners = new Map<string, ProviderRef>()
+  for (const entry of providers) {
+    if (entry.provider)
+      owners.set(entry.provider.id ?? entry.provider.name ?? '', entry.provider)
+  }
+  projected.owners = [...owners.values()].sort((a, b) =>
+    (a.name ?? '').localeCompare(b.name ?? ''),
+  )
   projected.licenses = unique(
     providers.map((item) => item.license).filter(Boolean) as string[],
   ).sort()
@@ -1006,6 +1066,9 @@ export function buildCatalog(): MockCatalog {
     slices.set(dataset.id, slicesFor(dataset, index + 1))
   })
   return {
+    providers: new Map(
+      providerFixtures.map((item) => [item.id, structuredClone(item)]),
+    ),
     collections,
     datasets,
     dataServices: new Map(

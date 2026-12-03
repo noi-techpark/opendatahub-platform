@@ -155,7 +155,8 @@ export function useDatasetTable(
     standard: labels.standard,
     nature: labels.nature,
     lifecycle: labels.lifecycle,
-    provider: (value: string) => value,
+    provider: (value: string) =>
+      providers.value.find((provider) => provider.key === value)?.name ?? value,
     license: labels.license,
   } satisfies Record<ListFacet, (value: string) => string>
 

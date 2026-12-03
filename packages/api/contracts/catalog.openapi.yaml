@@ -9,7 +9,7 @@ info:
 
 
     Access is split by writer kind. Public reads are anonymous. Owned fields (collections,
-    datasets, data services, tools) are written with a `human` IAM bearer token (role
+    datasets, providers, data services, tools) are written with a `human` IAM bearer token (role
     `catalog-editor`). Derived fields (enhancements, schemas, probes, archive parts, collection
     projections, the timeseries index) are written only by pipelines with an `automation` IAM
     bearer token (role `catalog-automation`), and
@@ -31,6 +31,10 @@ tags:
     description: Collections and their search.
   - name: datasets
     description: Datasets and the public results pipelines derive for them.
+  - name: providers
+    description: >-
+      Organisations registered once and referred to by datasets as provider or technical
+      provider.
   - name: data-services
     description: APIs that serve collections.
   - name: timeseries
@@ -141,7 +145,7 @@ paths:
       operationId: getCollection
       summary: Get a collection
       description: >-
-        Returns the collection's owned fields, its projection (the distinct provider names and
+        Returns the collection's owned fields, its projection (the distinct providers and
         licenses over the providers of its non-retired datasets, their standards, media
         types, natures and timeseries, their bbox, temporal extent and map preview) and short
         summaries of its datasets and data services. An old
@@ -275,6 +279,20 @@ paths:
         - $ref: '#/components/parameters/StandardFilter'
         - $ref: '#/components/parameters/EntityFilter'
         - $ref: '#/components/parameters/NatureFilter'
+        - name: provider
+          in: query
+          required: false
+          description: >-
+            Registered provider ids or free-text provider names (exact); only datasets with an
+            entry that names one of them as provider or as technical provider.
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              maxLength: 200
+          example: [noi-techpark]
         - name: lifecycle
           in: query
           required: false
@@ -310,8 +328,8 @@ paths:
                     lifecycle: supported
                     closed: false
                     providers:
-                      - name: Municipality of Bolzano
-                        technicalProvider: NOI Techpark
+                      - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+                        technicalProvider: {id: noi-techpark, name: NOI AG}
                         license: CC0-1.0
                         closed: false
                     accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
@@ -350,8 +368,10 @@ paths:
       summary: Register or replace a dataset
       description: >-
         Creates the dataset or replaces all of its owned fields. Idempotent. A dataset is
-        one endpoint and lists every provider whose data it returns; provider names must be unique
-        within the list. The id must start with `collectionId` followed by a dot, and the collection must
+        one endpoint and lists every provider whose data it returns; each entry names its provider
+        and technical provider by registry id or as free text, an id that is not registered is
+        answered with 422, a reference with neither id nor name with 400, and a provider is named
+        at most once in the list. The id must start with `collectionId` followed by a dot, and the collection must
         exist; `accessService`, when set, must name a registered data service. Derived fields
         cannot be written here; the summary's `closed` is derived from the providers on this write.
         Requires a `human` bearer token.
@@ -373,12 +393,12 @@ paths:
                   description: Parking facilities of every provider with their capacity.
               hasLanguage: [en]
               providers:
-                - name: Municipality of Bolzano
-                  technicalProvider: NOI Techpark
+                - provider: {id: municipality-of-bolzano}
+                  technicalProvider: {id: noi-techpark}
                   license: CC0-1.0
                   closed: false
-                - name: Municipality of Merano
-                  technicalProvider: NOI Techpark
+                - provider: {id: municipality-of-merano}
+                  technicalProvider: {id: noi-techpark}
                   license: CC0-1.0
                   closed: false
               standard:
@@ -417,6 +437,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
     delete:
       operationId: deleteDataset
       summary: Delete a dataset
@@ -739,7 +761,7 @@ paths:
             example:
               jobId: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
               inputHash: sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c
-              owners: [Municipality of Bolzano, Municipality of Merano]
+              owners: [{id: municipality-of-bolzano}, {id: municipality-of-merano}]
               licenses: [CC0-1.0]
               standards: [opendatahub-timeseries]
               mediaTypes: [application/json]
@@ -901,6 +923,169 @@ paths:
                   $ref: '#/components/examples/Timeseries'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/providers:
+    get:
+      operationId: listProviders
+      summary: List providers
+      description: >-
+        Lists every registered provider, ordered by name, each with the number of non-retired
+        datasets that name it as provider or technical provider and the number of their
+        collections. `profile` is left out; it is on `GET /v1/providers/{id}`. Anonymous.
+      tags: [providers]
+      responses:
+        '200':
+          description: Every provider.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderList'
+              example:
+                items:
+                  - id: municipality-of-bolzano
+                    name: Municipality of Bolzano
+                    description:
+                      en: The city of Bolzano, capital of South Tyrol.
+                    website: https://www.comune.bolzano.bz.it
+                    email: info@comune.bolzano.bz.it
+                    datasetCount: 4
+                    collectionCount: 2
+                  - id: noi-techpark
+                    name: NOI AG
+                    website: https://noi.bz.it
+                    datasetCount: 180
+                    collectionCount: 41
+  /v1/providers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ProviderIdPath'
+    get:
+      operationId: getProvider
+      summary: Get a provider
+      description: >-
+        Returns one provider with its profile, contacts and the number of non-retired datasets
+        that name it as provider or technical provider and of their collections. Its datasets are
+        `GET /v1/datasets?provider={id}`. Anonymous.
+      tags: [providers]
+      responses:
+        '200':
+          description: The provider.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provider'
+              examples:
+                provider:
+                  $ref: '#/components/examples/Provider'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: putProvider
+      summary: Register or replace a provider
+      description: >-
+        Creates the provider or replaces all of its owned fields. Idempotent. Names are unique: a
+        name another provider has, its case and surrounding spaces aside, is answered with 409
+        naming that provider. A new name shows at
+        once wherever the provider is named, in datasets and collection owners alike, without a
+        new projection. `profile` must keep to the allowlist of `ProviderInput`; anything else is
+        answered with 422 naming what was refused. Requires a `human` bearer token with the role
+        `catalog-editor`.
+      tags: [providers]
+      security:
+        - iamBearer: []
+      requestBody:
+        required: true
+        description: Every owned field of the provider; omitted optional fields are cleared.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderInput'
+            example:
+              name: Municipality of Bolzano
+              description:
+                en: The city of Bolzano, capital of South Tyrol.
+                it: La città di Bolzano, capoluogo dell'Alto Adige.
+                de: Die Stadt Bozen, Hauptstadt Südtirols.
+              profile: <p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>
+              website: https://www.comune.bolzano.bz.it
+              email: info@comune.bolzano.bz.it
+      responses:
+        '200':
+          description: The provider was replaced; the stored provider is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provider'
+              examples:
+                provider:
+                  $ref: '#/components/examples/Provider'
+        '201':
+          description: The provider was created; the stored provider is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provider'
+              examples:
+                provider:
+                  $ref: '#/components/examples/Provider'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Another provider already has this name, its case and surrounding spaces aside.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://opendatahub.com/problems/conflict
+                title: Conflict
+                status: 409
+                detail: provider municipality-of-bolzano already has the name "municipality of Bolzano"; provider names are unique, whatever their case
+        '422':
+          description: The profile holds HTML outside the allowlist.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://opendatahub.com/problems/unprocessable
+                title: Unprocessable Entity
+                status: 422
+                detail: 'profile: tag <script> is not allowed'
+    delete:
+      operationId: deleteProvider
+      summary: Delete a provider
+      description: >-
+        Removes a provider registered by mistake. Refused with 409 while any dataset, retired
+        ones included, refers to it by id as provider or technical provider: write those datasets
+        without it first. A collection projection that still lists it drops it from its owners at once
+        and for good with its next projection. The delete is logged with the writer and the id.
+        Requires a `human` bearer token with the role `catalog-editor`.
+      tags: [providers]
+      security:
+        - iamBearer: []
+      responses:
+        '204':
+          description: The provider was deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: A dataset still names the provider.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://opendatahub.com/problems/conflict
+                title: Conflict
+                status: 409
+                detail: provider noi-techpark is still named by datasets [parking-stations.bolzano.static]
   /v1/data-services:
     get:
       operationId: listDataServices
@@ -1418,6 +1603,14 @@ components:
       schema:
         $ref: '#/components/schemas/DatasetId'
       example: parking-stations.bolzano.static
+    ProviderIdPath:
+      name: id
+      in: path
+      required: true
+      description: Provider id, a kebab-case slug.
+      schema:
+        $ref: '#/components/schemas/ProviderId'
+      example: municipality-of-bolzano
     DataServiceIdPath:
       name: id
       in: path
@@ -1499,15 +1692,16 @@ components:
       in: query
       required: false
       description: >-
-        Provider names (exact); matches collections where one of them provides data to a non-retired
-        dataset.
+        Registered provider ids or free-text provider names (exact); matches collections where one of
+        them is the provider (not the technical provider) of a non-retired dataset.
       style: form
       explode: true
       schema:
         type: array
         items:
           type: string
-      example: [Municipality of Bolzano]
+          maxLength: 200
+      example: [municipality-of-bolzano]
     StandardFilter:
       name: standard
       in: query
@@ -1716,6 +1910,19 @@ components:
             title: Not found
             status: 404
             detail: dataset parking-stations.bolzano.static not found
+    Unprocessable:
+      description: >-
+        The body is well formed but its content is refused: it refers to a provider that is not
+        registered, or a provider profile holds HTML outside the allowlist.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://opendatahub.com/problems/unprocessable
+            title: Unprocessable Entity
+            status: 422
+            detail: 'providers[0].provider: provider municipality-of-brixen is not registered'
     Conflict:
       description: >-
         The write conflicts with stored state: a referenced entity is missing, an id does not match
@@ -2280,11 +2487,14 @@ components:
         owners:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/ProviderRef'
           description: >-
-            Projected distinct provider names, the union over the providers of the non-retired
-            datasets.
-          example: [Municipality of Bolzano, Municipality of Merano]
+            Projected distinct providers, the union over the named providers (never the technical
+            providers) of the non-retired datasets, ordered by name: registered ones with
+            their id and current name, so a rename shows without a new projection, free-text ones
+            with their name only. A registered provider deleted since the last projection is left
+            out.
+          example: [{id: municipality-of-bolzano, name: Municipality of Bolzano}, {id: municipality-of-merano, name: Municipality of Merano}]
         licenses:
           type: array
           items:
@@ -2378,8 +2588,8 @@ components:
               lifecycle: supported
               closed: false
               providers:
-                - name: Municipality of Bolzano
-                  technicalProvider: NOI Techpark
+                - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+                  technicalProvider: {id: noi-techpark, name: NOI AG}
                   license: CC0-1.0
                   closed: false
               accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
@@ -2434,9 +2644,11 @@ components:
         owners:
           type: array
           items:
-            type: string
-          description: Projected distinct provider names.
-          example: [Municipality of Bolzano]
+            $ref: '#/components/schemas/ProviderRef'
+          description: >-
+            Projected distinct providers ordered by name: registered ones with id and current name,
+            free-text ones with their name.
+          example: [{id: municipality-of-bolzano, name: Municipality of Bolzano}]
         licenses:
           type: array
           items:
@@ -2513,6 +2725,12 @@ components:
           type: string
           description: The filter value to send back, e.g. a tag, a license or `true`.
           example: parking
+        label:
+          type: string
+          description: >-
+            How to show the value: the provider's name on the `owner` facet. Absent on the facets
+            whose values are shown as they are.
+          example: Municipality of Bolzano
         count:
           type: integer
           format: int64
@@ -2549,7 +2767,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FacetValue'
-          description: Counts per provider name.
+          description: >-
+            Counts per provider: the value is a registered provider's id or a free-text provider's
+            name, the `label` its name; technical providers are not counted.
           example: [{value: Municipality of Bolzano, count: 2}]
         standard:
           type: array
@@ -2610,7 +2830,7 @@ components:
               hasLanguage: [en]
               categories: [mobility]
               tags: [parking]
-              owners: [Municipality of Bolzano]
+              owners: [{id: municipality-of-bolzano, name: Municipality of Bolzano}]
               licenses: [CC0-1.0]
               standards: [opendatahub-timeseries]
               natures: [static, realtime]
@@ -2646,30 +2866,192 @@ components:
         Result of the latest probe: `reachable` answered with a 2xx or 3xx status, `unreachable`
         did not, `unknown` has not been probed yet.
       example: reachable
-    Provider:
+    ProviderId:
+      type: string
+      pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+      maxLength: 100
+      description: >-
+        Provider id, a kebab-case slug chosen when the provider is registered; also the path of the
+        provider's page in discovery (`/providers/{id}`).
+      example: municipality-of-bolzano
+    ProviderRef:
       type: object
       additionalProperties: false
-      required: [name, closed]
+      minProperties: 1
       description: >-
-        One organisation whose data a dataset returns, with the terms its data comes under.
-        The collection projects the union of its datasets' providers.
+        An organisation as a field names it. With `id` it is a registered provider: the id must
+        name one (422 otherwise), `name` is ignored on write and every response carries the
+        registry's current name. Without `id` it is a free-text organisation that has no page:
+        `name` is required and stored as given, and a name that is the id of a registered
+        provider is refused with 422, since filters match a value as either. Every response
+        carries `name`.
       example:
-        name: Municipality of Merano
-        technicalProvider: NOI Techpark
-        closed: true
-        accessRequest: mailto:help@opendatahub.com
+        id: noi-techpark
+        name: NOI AG
+      properties:
+        id:
+          $ref: '#/components/schemas/ProviderId'
+          description: The registered provider's id; absent for a free-text organisation.
+          example: noi-techpark
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: >-
+            The organisation's name: the registry's current name for a registered provider (ignored
+            on write), the stored text for a free-text one.
+          example: NOI AG
+    ProviderInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      description: >-
+        The owned fields of a provider, an organisation registered once and referred to by
+        datasets as provider or technical provider.
       properties:
         name:
           type: string
           minLength: 1
           maxLength: 200
-          description: Organisation that owns and publishes the data.
+          description: >-
+            The organisation's name as shown wherever the provider is named; unique among providers,
+            whatever its case and surrounding spaces.
           example: Municipality of Bolzano
-        technicalProvider:
+        description:
+          $ref: '#/components/schemas/LocalizedLabel'
+          description: A short text about the organisation per language; English is required when present.
+          example:
+            en: The city of Bolzano, capital of South Tyrol.
+            it: La città di Bolzano, capoluogo dell'Alto Adige.
+            de: Die Stadt Bozen, Hauptstadt Südtirols.
+        profile:
           type: string
-          maxLength: 200
-          description: Operator that runs the serving infrastructure, when different from the provider.
-          example: NOI Techpark
+          maxLength: 50000
+          description: >-
+            The custom HTML of the provider's page, one for every language. Only the tags `p`, `br`,
+            `strong`, `em`, `b`, `i`, `u`, `a`, `ul`, `ol`, `li`, `h2`, `h3`, `h4`, `blockquote` and
+            `hr` are allowed, with the one attribute `href` on `a` (an `https:` or `mailto:` URL);
+            any other tag, attribute, comment, URL or an unterminated tag is answered with 422.
+            Images are not allowed yet. Clients sanitise it again with the same allowlist before
+            rendering.
+          example: <p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>
+        website:
+          type: string
+          format: uri
+          pattern: ^https://
+          maxLength: 2048
+          description: The organisation's website, an `https` URL.
+          example: https://www.comune.bolzano.bz.it
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: A contact address of the organisation for questions about its data.
+          example: info@comune.bolzano.bz.it
+    Provider:
+      type: object
+      additionalProperties: false
+      required: [id, name, datasetCount, collectionCount]
+      description: >-
+        A registered provider: its owned fields and how many datasets and collections refer to
+        it. `GET /v1/providers` leaves out `profile`.
+      properties:
+        id:
+          $ref: '#/components/schemas/ProviderId'
+          description: The provider's id.
+          example: municipality-of-bolzano
+        name:
+          type: string
+          description: The organisation's name.
+          example: Municipality of Bolzano
+        description:
+          $ref: '#/components/schemas/LocalizedLabel'
+          description: A short text about the organisation per language; absent when none was written.
+          example:
+            en: The city of Bolzano, capital of South Tyrol.
+        profile:
+          type: string
+          description: >-
+            The custom HTML of the provider's page, within the allowlist of `ProviderInput`; absent
+            in the list and when none was written.
+          example: <p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>
+        website:
+          type: string
+          format: uri
+          description: The organisation's website; absent when none was written.
+          example: https://www.comune.bolzano.bz.it
+        email:
+          type: string
+          format: email
+          description: A contact address of the organisation; absent when none was written.
+          example: info@comune.bolzano.bz.it
+        datasetCount:
+          type: integer
+          minimum: 0
+          description: >-
+            Number of non-retired datasets that refer to the provider by id as provider or as
+            technical provider, read at request time; a free-text name never counts.
+          example: 4
+        collectionCount:
+          type: integer
+          minimum: 0
+          description: Number of collections those datasets belong to.
+          example: 2
+    ProviderList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      description: Every registered provider, ordered by name.
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Provider'
+          description: The providers, ordered by name, each without `profile`.
+          example:
+            - id: municipality-of-bolzano
+              name: Municipality of Bolzano
+              website: https://www.comune.bolzano.bz.it
+              datasetCount: 4
+              collectionCount: 2
+            - id: noi-techpark
+              name: NOI AG
+              datasetCount: 180
+              collectionCount: 41
+    DatasetProvider:
+      type: object
+      additionalProperties: false
+      required: [closed]
+      description: >-
+        One entry of a dataset's providers: the organisation whose data it returns, the one
+        that runs its serving infrastructure, and the terms the data comes under. The collection
+        projects the union of its datasets' named providers as `owners`.
+      example:
+        provider:
+          id: municipality-of-merano
+          name: Municipality of Merano
+        technicalProvider:
+          id: noi-techpark
+          name: NOI AG
+        closed: true
+        accessRequest: mailto:help@opendatahub.com
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderRef'
+          description: >-
+            The organisation that owns and publishes the data, registered or free text; absent when
+            the data names no organisation, for example a compilation of many operators.
+          example:
+            id: municipality-of-bolzano
+            name: Municipality of Bolzano
+        technicalProvider:
+          $ref: '#/components/schemas/ProviderRef'
+          description: >-
+            The organisation that runs the serving infrastructure, registered or free text, when
+            different from the provider.
+          example:
+            id: noi-techpark
+            name: NOI AG
         license:
           type: string
           maxLength: 200
@@ -2730,16 +3112,17 @@ components:
         providers:
           type: array
           items:
-            $ref: '#/components/schemas/Provider'
+            $ref: '#/components/schemas/DatasetProvider'
           description: >-
-            The dataset's providers as stored, in the order they were written; the same list
-            as `providers` of the full dataset. A dataset is written with at least one.
+            The dataset's providers in the order they were written, each provider and
+            technical provider with its current name; the same list as `providers` of the full
+            dataset. A dataset is written with at least one entry.
           example:
-            - name: Municipality of Bolzano
-              technicalProvider: NOI Techpark
+            - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+              technicalProvider: {id: noi-techpark, name: NOI AG}
               license: CC0-1.0
               closed: false
-            - name: Municipality of Merano
+            - provider: {id: municipality-of-merano, name: Municipality of Merano}
               closed: false
         closed:
           type: boolean
@@ -2796,18 +3179,24 @@ components:
         providers:
           type: array
           items:
-            $ref: '#/components/schemas/Provider'
+            $ref: '#/components/schemas/DatasetProvider'
           minItems: 1
           description: >-
             Every organisation whose data the endpoint returns, with its license and access terms;
-            names are unique within the list.
+            at least one entry, which may name no provider. A provider or technical provider refers
+            to the registry by id (422 when it is not registered) or names a free-text organisation,
+            and a provider is named at most once in the list.
           example:
-            - name: Municipality of Bolzano
-              technicalProvider: NOI Techpark
+            - provider: {id: municipality-of-bolzano}
+              technicalProvider: {id: noi-techpark}
               license: CC0-1.0
               closed: false
-            - name: Municipality of Merano
-              technicalProvider: NOI Techpark
+            - provider: {id: municipality-of-merano}
+              technicalProvider: {id: noi-techpark}
+              license: CC0-1.0
+              closed: false
+            - provider: {name: Car sharing cooperative of Merano}
+              technicalProvider: {id: noi-techpark}
               license: CC0-1.0
               closed: false
         standard:
@@ -2941,18 +3330,18 @@ components:
         providers:
           type: array
           items:
-            $ref: '#/components/schemas/Provider'
+            $ref: '#/components/schemas/DatasetProvider'
           minItems: 1
           description: >-
             Every organisation whose data the endpoint returns, with its license and access terms;
-            ordered as written.
+            ordered as written, each provider and technical provider with its current name.
           example:
-            - name: Municipality of Bolzano
-              technicalProvider: NOI Techpark
+            - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+              technicalProvider: {id: noi-techpark, name: NOI AG}
               license: CC0-1.0
               closed: false
-            - name: Municipality of Merano
-              technicalProvider: NOI Techpark
+            - provider: {id: municipality-of-merano, name: Municipality of Merano}
+              technicalProvider: {id: noi-techpark, name: NOI AG}
               license: CC0-1.0
               closed: false
         standard:
@@ -3035,8 +3424,8 @@ components:
               lifecycle: supported
               closed: false
               providers:
-                - name: Municipality of Bolzano
-                  technicalProvider: NOI Techpark
+                - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+                  technicalProvider: {id: noi-techpark, name: NOI AG}
                   license: CC0-1.0
                   closed: false
               accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
@@ -3781,10 +4170,15 @@ components:
         owners:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/ProviderRef'
           uniqueItems: true
-          description: Distinct provider names over the providers of the non-retired datasets.
-          example: [Municipality of Bolzano, Municipality of Merano]
+          description: >-
+            Distinct named providers (never the technical providers) of the non-retired
+            datasets: a registered one by id alone, its name joined at read time; a free-text
+            one by name.
+          example:
+            - id: municipality-of-bolzano
+            - name: Car sharing cooperative of Merano
         licenses:
           type: array
           items:
@@ -4606,7 +5000,7 @@ components:
         hasLanguage: [en, it, de]
         categories: [mobility]
         tags: [parking]
-        owners: [Municipality of Bolzano, Municipality of Merano]
+        owners: [{id: municipality-of-bolzano, name: Municipality of Bolzano}, {id: municipality-of-merano, name: Municipality of Merano}]
         licenses: [CC0-1.0]
         standards: [opendatahub-timeseries]
         mediaTypes: [application/json]
@@ -4636,8 +5030,8 @@ components:
             nature: static
             lifecycle: supported
             providers:
-              - name: Municipality of Bolzano
-                technicalProvider: NOI Techpark
+              - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+                technicalProvider: {id: noi-techpark, name: NOI AG}
                 license: CC0-1.0
                 closed: false
             closed: false
@@ -4655,8 +5049,8 @@ components:
             nature: realtime
             lifecycle: supported
             providers:
-              - name: Municipality of Bolzano
-                technicalProvider: NOI Techpark
+              - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+                technicalProvider: {id: noi-techpark, name: NOI AG}
                 license: CC0-1.0
                 closed: false
             closed: false
@@ -4682,7 +5076,7 @@ components:
             hasLanguage: [en, it, de]
             categories: [mobility]
             tags: [parking]
-            owners: [Municipality of Bolzano, Municipality of Merano]
+            owners: [{id: municipality-of-bolzano, name: Municipality of Bolzano}, {id: municipality-of-merano, name: Municipality of Merano}]
             licenses: [CC0-1.0]
             standards: [opendatahub-timeseries]
             natures: [static, realtime]
@@ -4704,7 +5098,7 @@ components:
         category: [{value: mobility, count: 1}]
         tag: [{value: parking, count: 1}]
         license: [{value: CC0-1.0, count: 6}]
-        owner: [{value: Municipality of Bolzano, count: 2}]
+        owner: [{value: municipality-of-bolzano, label: Municipality of Bolzano, count: 2}, {value: Car sharing cooperative of Merano, label: Car sharing cooperative of Merano, count: 1}]
         standard: [{value: opendatahub-timeseries, count: 4}, {value: gtfs, count: 2}]
         mediaType: [{value: application/json, count: 6}]
         nature: [{value: static, count: 7}, {value: realtime, count: 5}]
@@ -4712,6 +5106,20 @@ components:
         lifecycle: [{value: supported, count: 5}, {value: beta, count: 1}]
         geospatial: [{value: 'true', count: 5}, {value: 'false', count: 2}]
         timeseries: [{value: free, count: 1}, {value: occupied, count: 1}]
+    Provider:
+      summary: A provider with its profile
+      value:
+        id: municipality-of-bolzano
+        name: Municipality of Bolzano
+        description:
+          en: The city of Bolzano, capital of South Tyrol.
+          it: La città di Bolzano, capoluogo dell'Alto Adige.
+          de: Die Stadt Bozen, Hauptstadt Südtirols.
+        profile: <p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>
+        website: https://www.comune.bolzano.bz.it
+        email: info@comune.bolzano.bz.it
+        datasetCount: 4
+        collectionCount: 2
     Dataset:
       summary: A timeseries dataset
       value:
@@ -4723,12 +5131,12 @@ components:
             description: Parking facilities of every provider with their capacity.
         hasLanguage: [en]
         providers:
-          - name: Municipality of Bolzano
-            technicalProvider: NOI Techpark
+          - provider: {id: municipality-of-bolzano, name: Municipality of Bolzano}
+            technicalProvider: {id: noi-techpark, name: NOI AG}
             license: CC0-1.0
             closed: false
-          - name: Municipality of Merano
-            technicalProvider: NOI Techpark
+          - provider: {id: municipality-of-merano, name: Municipality of Merano}
+            technicalProvider: {id: noi-techpark, name: NOI AG}
             license: CC0-1.0
             closed: false
         standard:

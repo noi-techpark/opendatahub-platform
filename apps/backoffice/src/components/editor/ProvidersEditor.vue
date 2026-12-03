@@ -2,39 +2,54 @@
 import { Button, Checkbox, IconButton, TextInput } from 'opendatahub-vue-design'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { nextTick, toRaw, useId } from 'vue'
+import { nextTick, toRaw, useId, watch } from 'vue'
 import {
+  matchRef,
+  pickerValue,
   providerDraft,
   type Errors,
   type ProviderDraft,
+  type RefDraft,
+  type RegistryEntry,
 } from '../../catalog/forms.ts'
+import QueryState from '../QueryState.vue'
 
-type TextField = 'name' | 'technicalProvider' | 'license' | 'accessRequest'
-type Field = TextField | 'closed'
+type RefField = 'provider' | 'technicalProvider'
+type TextField = 'license' | 'accessRequest'
+type Field = RefField | TextField | 'closed'
 
 interface Column {
   field: Field
   width: string
   mono?: boolean
-  required?: boolean
   type?: string
 }
 
 const model = defineModel<ProviderDraft[]>({ required: true })
-const props = defineProps<{ errors: Errors }>()
+const props = defineProps<{
+  errors: Errors
+  /** The registered providers a field may link to; absent while they load or when they failed. */
+  registry?: RegistryEntry[]
+  /** Why the registered providers could not be read. */
+  registryError?: Error | null
+}>()
+
+const emit = defineEmits<{ retryRegistry: [] }>()
 
 const { t } = useMessages()
 const id = useId()
 
 const columns: Column[] = [
-  { field: 'name', width: 'w-[22%]', required: true },
-  { field: 'technicalProvider', width: 'w-[16%]' },
+  { field: 'provider', width: 'w-[22%]' },
+  { field: 'technicalProvider', width: 'w-[18%]' },
   { field: 'license', width: 'w-28', mono: true },
   { field: 'closed', width: 'w-20' },
   { field: 'accessRequest', width: 'w-auto', mono: true, type: 'url' },
 ]
 
-const area = 'backoffice.catalog.providers'
+const area = 'backoffice.catalog.datasetProviders'
+const refFields: Field[] = ['provider', 'technicalProvider']
+const isRef = (field: Field): field is RefField => refFields.includes(field)
 
 function label(field: Field) {
   return t(`${area}.columns.${field}.label` as never)
@@ -58,7 +73,51 @@ function keyOf(provider: ProviderDraft) {
 }
 
 function nameOf(provider: ProviderDraft, index: number) {
-  return provider.name.trim() || t(`${area}.unnamed`, { number: index + 1 })
+  return (
+    provider.provider.name.trim() || t(`${area}.unnamed`, { number: index + 1 })
+  )
+}
+
+// Text typed before the registry arrived is matched once it does, as if it had been typed then.
+const typedEarly = new WeakSet<RefDraft>()
+
+function typeRef(provider: ProviderDraft, field: RefField, text: string) {
+  provider[field] = matchRef(text, props.registry ?? [])
+  if (!props.registry) typedEarly.add(toRaw(provider[field]))
+}
+
+watch(
+  () => props.registry,
+  (registry) => {
+    if (!registry) return
+    for (const provider of model.value) {
+      for (const field of ['provider', 'technicalProvider'] as const) {
+        const draft = provider[field]
+        if (draft.id || !typedEarly.has(toRaw(draft))) continue
+        provider[field] = matchRef(draft.name, registry)
+      }
+    }
+  },
+)
+
+function linkedId(provider: ProviderDraft, field: RefField) {
+  return provider[field].id
+}
+
+// Once the text is committed, a linked field reads the registry's spelling of the name.
+function settleRef(provider: ProviderDraft, field: RefField) {
+  const id = provider[field].id
+  const registered = props.registry?.find((entry) => entry.id === id)
+  if (registered) provider[field] = { name: registered.name, id: registered.id }
+}
+
+// Said only once the registry is known, so a loading list does not mark every name as unregistered.
+function unregistered(provider: ProviderDraft, field: RefField) {
+  return (
+    props.registry !== undefined &&
+    !provider[field].id &&
+    Boolean(provider[field].name.trim())
+  )
 }
 
 function cellId(provider: ProviderDraft, field: Field) {
@@ -100,7 +159,7 @@ function remove(index: number) {
 function add() {
   const provider = providerDraft()
   model.value = [...model.value, provider]
-  void focus(cellId(provider, 'name'))
+  void focus(cellId(provider, 'provider'))
 }
 </script>
 
@@ -121,6 +180,13 @@ function add() {
         </dd>
       </div>
     </dl>
+    <QueryState
+      v-if="!registry"
+      :loading="!registryError"
+      :loading-text="t(`${area}.registryLoading`)"
+      :error="registryError"
+      @retry="emit('retryRegistry')"
+    />
     <div class="border-line rounded-control overflow-x-auto border">
       <table
         class="text-body-sm [&_td]:border-line w-full min-w-[48rem] table-fixed border-separate border-spacing-0 [&_td]:align-top [&_tr:not(:last-child)_td]:border-b"
@@ -149,12 +215,6 @@ function add() {
               :aria-describedby="`${id}-hint-${column.field}`"
             >
               {{ label(column.field) }}
-              <span
-                v-if="column.required"
-                class="text-ink-muted"
-                aria-hidden="true"
-                >*</span
-              >
             </th>
             <th scope="col" class="border-line border-b px-2 py-2">
               <span class="sr-only">{{ t(`${area}.orderAndRemoval`) }}</span>
@@ -183,6 +243,44 @@ function add() {
               >
                 <span class="sr-only">{{ cellLabel('closed', index) }}</span>
               </Checkbox>
+              <template v-else-if="isRef(column.field)">
+                <TextInput
+                  :id="cellId(provider, column.field)"
+                  :model-value="provider[column.field].name"
+                  :label="cellLabel(column.field, index)"
+                  hide-label
+                  :list="`${id}-registry`"
+                  autocomplete="off"
+                  :title="provider[column.field].name || undefined"
+                  :invalid="Boolean(errorOf(index, column.field))"
+                  :aria-describedby="describedBy(provider, index, column.field)"
+                  @update:model-value="typeRef(provider, column.field, $event)"
+                  @change="settleRef(provider, column.field)"
+                />
+                <span
+                  v-if="linkedId(provider, column.field)"
+                  class="text-caption text-ink-muted mt-1 block font-mono"
+                >
+                  {{
+                    t(`${area}.linked`, {
+                      id: linkedId(provider, column.field)!,
+                    })
+                  }}
+                </span>
+                <span
+                  v-if="unregistered(provider, column.field)"
+                  class="text-caption text-ink-muted mt-1 block"
+                >
+                  {{ t(`${area}.notRegistered`) }}
+                </span>
+                <span
+                  v-if="errorOf(index, column.field)"
+                  :id="`${cellId(provider, column.field)}-error`"
+                  class="text-caption text-danger mt-1 block"
+                >
+                  {{ errorOf(index, column.field) }}
+                </span>
+              </template>
               <template v-else>
                 <TextInput
                   :id="cellId(provider, column.field)"
@@ -190,7 +288,6 @@ function add() {
                   :label="cellLabel(column.field, index)"
                   hide-label
                   :type="column.type ?? 'text'"
-                  :required="column.required"
                   :title="provider[column.field] || undefined"
                   :invalid="Boolean(errorOf(index, column.field))"
                   :aria-describedby="describedBy(provider, index, column.field)"
@@ -242,6 +339,14 @@ function add() {
         </tbody>
       </table>
     </div>
+    <datalist :id="`${id}-registry`">
+      <option
+        v-for="entry in registry ?? []"
+        :key="entry.id"
+        :value="pickerValue(entry, registry ?? [])"
+        :label="entry.id"
+      />
+    </datalist>
     <div>
       <Button :id="`${id}-add`" size="sm" @click="add">
         <template #leading><Plus class="size-4" aria-hidden="true" /></template>

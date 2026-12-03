@@ -3,7 +3,7 @@ import {
   type Locale,
   type MessageKey,
 } from '@opendatahub/i18n'
-import type { AccessPlan } from './providers.ts'
+import { providerKey, providerName, type AccessPlan } from './providers.ts'
 
 /** What a request for access names: the collection, and the dataset when the request is for one. */
 export interface AccessMailContext {
@@ -43,27 +43,41 @@ const CRLF = '\r\n'
 /**
  * The emails that ask for access to what the plan covers, one per address: a provider whose request link
  * is a `mailto:` is written to there, every other closed provider, with or without a web link, through the
- * help address. Providers that share an address share its email.
+ * help address. Providers that share an address share its email. Closed data that names no provider is
+ * asked for the same way, under the name "Provider not named".
  */
 export function accessMailsOf(
   plan: AccessPlan,
   context: AccessMailContext,
 ): AccessMail[] {
-  const own = new Map<string, string>()
+  const unnamed = messageTemplate(context.lang, 'discovery.provider.notNamed')
+  const deciders = [
+    ...plan.providers.map((provider) => ({
+      key: providerKey(provider),
+      name: providerName(provider),
+    })),
+    ...(plan.unnamed ? [{ key: undefined, name: unnamed }] : []),
+  ]
+  const own = new Map<string | undefined, string>()
   for (const target of plan.targets) {
     if (target.kind !== 'email') continue
-    for (const name of target.providers) own.set(name, target.target)
+    for (const provider of target.providers) {
+      own.set(providerKey(provider), target.target)
+    }
+    if (target.unnamed) own.set(undefined, target.target)
   }
-  const byAddress = new Map<string, string[]>()
-  for (const name of plan.providers) {
-    const address = own.get(name) ?? context.helpEmail
-    const key = address.toLowerCase()
-    byAddress.set(key, [...(byAddress.get(key) ?? []), name])
+  const byAddress = new Map<string, { to: string; providers: string[] }>()
+  for (const decider of deciders) {
+    const to = own.get(decider.key) ?? context.helpEmail
+    const mail = byAddress.get(to.toLowerCase()) ?? { to, providers: [] }
+    mail.providers.push(decider.name)
+    byAddress.set(to.toLowerCase(), mail)
   }
-  return [...byAddress.values()].map((providers) => {
-    const to = own.get(providers[0]!) ?? context.helpEmail
-    return { providers, to, href: mailtoLink(to, providers, context) }
-  })
+  return [...byAddress.values()].map(({ to, providers }) => ({
+    providers,
+    to,
+    href: mailtoLink(to, providers, context),
+  }))
 }
 
 function mailtoLink(

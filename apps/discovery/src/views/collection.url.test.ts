@@ -20,7 +20,7 @@ describe('the URL of a collection', () => {
 
   it('reads and writes the whole table state as one link', () => {
     const link =
-      'q=all+operators&standard=gtfs&standard=siri&media=application/xml&nature=realtime&lifecycle=beta&access=closed&provider=Municipality+of+Bolzano&provider=SASA&license=CC0-1.0&license=none&sort=provider&page=2&pagesize=20'
+      'q=all+operators&standard=gtfs&standard=siri&media=application/xml&nature=realtime&lifecycle=beta&access=closed&provider=municipality-of-bolzano&provider=SASA&license=CC0-1.0&license=none&sort=provider&page=2&pagesize=20'
     const state = collectionUrl.read(`?${link}`)
     expect(state).toEqual({
       q: 'all operators',
@@ -29,7 +29,7 @@ describe('the URL of a collection', () => {
       nature: ['realtime'],
       lifecycle: ['beta'],
       access: 'closed',
-      provider: ['Municipality of Bolzano', 'SASA'],
+      provider: ['municipality-of-bolzano', 'SASA'],
       license: ['CC0-1.0', 'none'],
       sort: 'provider',
       page: 2,

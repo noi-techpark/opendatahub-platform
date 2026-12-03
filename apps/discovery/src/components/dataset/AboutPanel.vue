@@ -10,20 +10,22 @@ import {
 import {
   factListLimit,
   factRows,
+  firstProvider,
+  providerKey,
   localized,
   providerLicenses,
   schemaRows,
-  summarize,
   type Collection,
   type Dataset,
   type DatasetSchema,
 } from '@opendatahub/catalog-ui'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
 import AccessTag from '../AccessTag.vue'
 import { lifecycleTones } from '../presentation.ts'
+import ProviderName from '../provider/ProviderName.vue'
 
 const props = defineProps<{
   dataset: Dataset
@@ -48,7 +50,7 @@ type DetailKey =
 
 interface Row extends FactItem {
   id: string
-  kind?: 'lifecycle' | 'collection' | 'access'
+  kind?: 'lifecycle' | 'collection' | 'access' | 'producer'
   all?: string[]
 }
 
@@ -57,18 +59,17 @@ const closed = computed(() =>
   props.dataset.providers.some((provider) => provider.closed),
 )
 
-function producer() {
-  const providers = props.dataset.providers
-  const first = summarize(
-    providers.map((provider) => provider.name),
-    1,
-  ).shown[0]
-  if (providers.length < 2) return first ?? ''
-  return t('discovery.dataset.facts.producerMore', {
-    count: providers.length,
-    name: first ?? '',
-  })
-}
+// The first named provider stands for the producer, and the row counts the named ones; "Provider not
+// named" only when none is.
+const producer = computed(() => firstProvider(props.dataset))
+const producerCount = computed(
+  () =>
+    new Set(
+      props.dataset.providers.flatMap((entry) =>
+        entry.provider ? [providerKey(entry.provider)] : [],
+      ),
+    ).size,
+)
 
 const standard = computed(() => props.dataset.standard)
 
@@ -108,7 +109,15 @@ const described = computed<Row[]>(() => {
     ),
     ...row('version', standard.value.version ?? ''),
     ...row('entity', standard.value.entity ?? ''),
-    ...row('producer', producer()),
+    ...(props.dataset.providers.length
+      ? [
+          {
+            id: 'producer',
+            label: t('discovery.dataset.facts.producer'),
+            kind: 'producer' as const,
+          },
+        ]
+      : []),
     ...row(
       'modified',
       date(enhancement.value.modified) || t('discovery.dataset.facts.unknown'),
@@ -174,6 +183,21 @@ const collectionHref = computed(
           :access="closed ? 'closed' : 'open'"
           show-open
         />
+        <ProviderName
+          v-else-if="rowOf(item).kind === 'producer' && producerCount < 2"
+          :provider="producer"
+        />
+        <I18nT
+          v-else-if="rowOf(item).kind === 'producer'"
+          keypath="discovery.dataset.facts.producerMore"
+          tag="span"
+          scope="global"
+        >
+          <template #count>{{ producerCount }}</template>
+          <template #name>
+            <ProviderName :provider="producer" />
+          </template>
+        </I18nT>
         <SmartLink
           v-else-if="rowOf(item).kind === 'collection'"
           :href="collectionHref"

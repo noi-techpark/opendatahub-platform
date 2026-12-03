@@ -24,6 +24,7 @@ export {
   datasetSorts,
   emptyDatasetFilters,
   filterDatasets,
+  firstProvider,
   licenseOf,
   noLicense,
   orderDatasets,
@@ -75,10 +76,17 @@ export {
   accessPlanOf,
   accessRequestFor,
   accessRequestPath,
+  deciderKey,
+  hasDeciders,
   licenseStateOf,
+  providerKey,
   providerLicenses,
+  providerName,
+  providerPath,
   summarize,
+  technicalOf,
   type AccessPlan,
+  type Deciders,
   type AccessRequest,
   type AccessTarget,
   type LicenseState,
@@ -88,6 +96,12 @@ export {
   type AccessMail,
   type AccessMailContext,
 } from './access-mail.ts'
+export {
+  profileTags,
+  sanitizeProfile,
+  type ProfileRefusal,
+  type SanitizedProfile,
+} from './profile-html.ts'
 export { elapsed, reachability, type Reachability } from './reachability.ts'
 export {
   isEmptyRow,

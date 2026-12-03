@@ -49,7 +49,9 @@ const base = {
   collectionId: 'parking',
   detail: { en: { title: 'Parking inventory', description: 'Car parks.' } },
   hasLanguage: ['en'],
-  providers: [{ name: 'A22', license: 'CC0-1.0', closed: false }],
+  providers: [
+    { provider: { id: 'a22', name: 'A22' }, license: 'CC0-1.0', closed: false },
+  ],
   standard: { name: 'opendatahub-timeseries' },
   mediaType: 'application/json',
   nature: 'static',
@@ -877,7 +879,7 @@ describe('DatasetView content sample', () => {
     const { wrapper } = await open('/datasets/parking.inventory', {
       dataset: {
         ...content,
-        providers: [{ name: 'A22', closed: true }],
+        providers: [{ provider: { id: 'a22', name: 'A22' }, closed: true }],
       },
       schema: () => problem(404),
     })
@@ -1006,7 +1008,7 @@ describe('DatasetView API & download', () => {
         accessService: 'timeseries-api',
         providers: [
           {
-            name: 'A22',
+            provider: { id: 'a22', name: 'A22' },
             closed: true,
             accessRequest: 'mailto:ask@example.org',
           },
@@ -1150,7 +1152,7 @@ describe('DatasetView API & download', () => {
 
 describe('DatasetView on request', () => {
   const asking = {
-    name: 'A22',
+    provider: { id: 'a22', name: 'A22' },
     closed: true,
     accessRequest: 'https://ask.example/a22',
   }
@@ -1242,7 +1244,7 @@ describe('DatasetView on request', () => {
         providers: [
           asking,
           {
-            name: 'IDM',
+            provider: { name: 'IDM' },
             closed: true,
             accessRequest: 'https://ask.example/idm',
           },
@@ -1257,9 +1259,50 @@ describe('DatasetView on request', () => {
           a.attributes('href')!.includes('provider='),
       )
     expect(links.map((a) => a.attributes('href'))).toEqual([
-      '/datasets/parking.inventory/request?provider=A22',
+      '/datasets/parking.inventory/request?provider=a22',
       '/datasets/parking.inventory/request?provider=IDM',
     ])
+  })
+
+  it('names the first named provider as the producer, not an entry that names none', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        providers: [
+          { closed: false },
+          { provider: { id: 'a22', name: 'A22' }, closed: false },
+        ],
+      },
+    })
+    const producer = wrapper
+      .findAll('dd')
+      .find((dd) => dd.find('a[href="/providers/a22"]').exists())
+    expect(producer?.text()).toBe('A22')
+  })
+
+  it('links a registered provider and its technical provider to their pages, and names no provider the data does not name', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        providers: [
+          {
+            provider: { id: 'a22', name: 'A22' },
+            technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
+            closed: false,
+          },
+          { technicalProvider: { name: 'Some host' }, closed: false },
+        ],
+      },
+    })
+    const cards = wrapper
+      .findAll('li')
+      .filter((li) => li.text().includes('Open'))
+    const [first, second] = cards.slice(-2)
+    expect(first!.findAll('a').map((a) => a.attributes('href'))).toEqual([
+      '/providers/a22',
+      '/providers/noi-techpark',
+    ])
+    expect(second!.text()).toContain('Provider not named')
+    expect(second!.text()).toContain('Technical provider: Some host')
+    expect(second!.findAll('a')).toHaveLength(0)
   })
 
   it('opens the providers section at once, with its request link to the request step', async () => {

@@ -3,10 +3,10 @@ import type {
   SnippetService,
 } from '../src/core/snippets/index.ts'
 
-export const open = [{ name: 'Open Provider', closed: false }]
+export const open = [{ provider: { name: 'Open Provider' }, closed: false }]
 export const closed = [
-  { name: 'Open Provider', closed: false },
-  { name: 'Closed Provider', closed: true },
+  { provider: { name: 'Open Provider' }, closed: false },
+  { provider: { name: 'Closed Provider' }, closed: true },
 ]
 
 export function dataset(

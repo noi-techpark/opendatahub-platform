@@ -23,7 +23,7 @@ function dataset(id: string, options: object = {}) {
     collectionId: 'sample',
     detail: { en: { title: id, description: 'A dataset.' } },
     hasLanguage: ['en'],
-    providers: [{ name: 'Open Provider', closed: false }],
+    providers: [{ provider: { name: 'Open Provider' }, closed: false }],
     standard: { name: 'opendatahub-content', entity: 'Poi' },
     mediaType: 'application/json',
     nature: 'static',
@@ -41,7 +41,10 @@ const datasets = {
   'sample.closed': dataset('sample.closed', {
     providers: [
       {
-        name: 'Municipality of Merano',
+        provider: {
+          id: 'municipality-of-merano',
+          name: 'Municipality of Merano',
+        },
         closed: true,
         accessRequest: 'mailto:ask@example.test',
       },

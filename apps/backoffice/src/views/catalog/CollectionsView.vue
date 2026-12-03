@@ -77,7 +77,7 @@ const rows = computed(() =>
   items.value.map((item) => ({
     ...item,
     collection: item.id,
-    owners: item.owners.join(', '),
+    owners: item.owners.map((owner) => owner.name).join(', '),
   })),
 )
 </script>

@@ -1,9 +1,11 @@
+import { providerKey, providerName } from './providers.ts'
 import type {
+  DatasetProvider,
   DatasetSummary,
   Language,
   Lifecycle,
   Nature,
-  Provider,
+  ProviderRef,
 } from './types.ts'
 import { labelIn } from './text.ts'
 
@@ -36,7 +38,7 @@ export interface DatasetFilters {
   media: string
   nature: Nature[]
   lifecycle: Lifecycle[]
-  /** Provider names. */
+  /** Provider keys (`providerKey`): registered ids and free-text names. */
   provider: string[]
   /** SPDX ids or URIs as the providers wrote them, and `noLicense`. */
   license: string[]
@@ -56,16 +58,19 @@ export const emptyDatasetFilters: DatasetFilters = {
 
 export type DatasetCounts = Record<DatasetFacet, Map<string, number>>
 
-/** The providers a summary lists; an older catalog sends none. */
-export function providersOf(dataset: { providers?: Provider[] }): Provider[] {
+/** The provider entries a summary lists; an older catalog sends none. */
+export function providersOf(dataset: {
+  providers?: DatasetProvider[]
+}): DatasetProvider[] {
   return dataset.providers ?? []
 }
 
-/** Provider names are compared trimmed: a URL cannot carry the padding. */
-export const nameOf = (provider: Pick<Provider, 'name'>) => provider.name.trim()
+/** The key of an entry's provider, or none when the entry names no provider. */
+const keyOf = (entry: DatasetProvider) =>
+  entry.provider ? providerKey(entry.provider) : undefined
 
-export const licenseOf = (provider: Pick<Provider, 'license'>) =>
-  provider.license || noLicense
+export const licenseOf = (entry: Pick<DatasetProvider, 'license'>) =>
+  entry.license || noLicense
 
 function valuesOf(dataset: DatasetSummary, facet: DatasetFacet): string[] {
   switch (facet) {
@@ -78,7 +83,9 @@ function valuesOf(dataset: DatasetSummary, facet: DatasetFacet): string[] {
     case 'lifecycle':
       return [dataset.lifecycle]
     case 'provider':
-      return providersOf(dataset).map(nameOf)
+      return providersOf(dataset)
+        .map(keyOf)
+        .filter((key): key is string => key !== undefined)
     case 'license':
       return providersOf(dataset).map(licenseOf)
   }
@@ -104,9 +111,9 @@ function matchesText(dataset: DatasetSummary, q: string, lang: Language) {
   return [
     labelIn(dataset.title, lang),
     dataset.id,
-    ...providersOf(dataset).flatMap((provider) => [
-      provider.name,
-      provider.technicalProvider,
+    ...providersOf(dataset).flatMap((entry) => [
+      entry.provider?.name,
+      entry.technicalProvider?.name,
     ]),
   ].some((text) => text?.toLowerCase().includes(needle))
 }
@@ -117,14 +124,14 @@ function matchesText(dataset: DatasetSummary, q: string, lang: Language) {
  */
 function entryMatches(
   dataset: DatasetSummary,
-  names: string[],
+  keys: string[],
   licenses: string[],
 ) {
-  if (!names.length && !licenses.length) return true
+  if (!keys.length && !licenses.length) return true
   return providersOf(dataset).some(
-    (provider) =>
-      (!names.length || names.includes(nameOf(provider))) &&
-      (!licenses.length || licenses.includes(licenseOf(provider))),
+    (entry) =>
+      (!keys.length || keys.includes(keyOf(entry) ?? '')) &&
+      (!licenses.length || licenses.includes(licenseOf(entry))),
   )
 }
 
@@ -196,17 +203,16 @@ function countedValues(
   }
   const other = facet === 'provider' ? filters.license : filters.provider
   const entries = providersOf(dataset).filter(
-    (provider) =>
+    (entry) =>
       !other.length ||
       other.includes(
-        facet === 'provider' ? licenseOf(provider) : nameOf(provider),
+        (facet === 'provider' ? licenseOf(entry) : keyOf(entry)) ?? '',
       ),
   )
-  return new Set(
-    entries.map((provider) =>
-      facet === 'provider' ? nameOf(provider) : licenseOf(provider),
-    ),
+  const values = entries.map((entry) =>
+    facet === 'provider' ? keyOf(entry) : licenseOf(entry),
   )
+  return new Set(values.filter((value): value is string => value !== undefined))
 }
 
 /** Every value of a facet the collection's datasets have, sorted. */
@@ -220,35 +226,51 @@ export function distinctValues(
 }
 
 export interface ProviderEntry {
+  /** The value of the `provider` filter (`providerKey`). */
+  key: string
   name: string
   closed: boolean
+  /** The names of the technical providers it is served through. */
   technicalProviders: string[]
 }
 
-/** The distinct providers by name over all datasets, for a filter that lists them. */
+/** The distinct named providers over all datasets, for a filter that lists them. */
 export function distinctProviders(
   all: DatasetSummary[],
   locale?: string,
 ): ProviderEntry[] {
-  const byName = new Map<string, ProviderEntry>()
-  for (const provider of all.flatMap(providersOf)) {
-    const name = nameOf(provider)
-    const entry = byName.get(name) ?? {
-      name,
+  const byKey = new Map<string, ProviderEntry>()
+  for (const entry of all.flatMap(providersOf)) {
+    if (!entry.provider) continue
+    const key = providerKey(entry.provider)
+    const known = byKey.get(key) ?? {
+      key,
+      name: providerName(entry.provider),
       closed: false,
       technicalProviders: [],
     }
-    entry.closed ||= provider.closed
-    const technical = provider.technicalProvider
-    if (technical && !entry.technicalProviders.includes(technical)) {
-      entry.technicalProviders.push(technical)
+    known.closed ||= entry.closed
+    const technical = entry.technicalProvider
+      ? providerName(entry.technicalProvider)
+      : ''
+    if (technical && !known.technicalProviders.includes(technical)) {
+      known.technicalProviders.push(technical)
     }
-    byName.set(name, entry)
+    byKey.set(key, known)
   }
-  return [...byName.values()].sort((a, b) =>
+  return [...byKey.values()].sort((a, b) =>
     a.name.localeCompare(b.name, locale),
   )
 }
+
+/** The first named provider of a dataset, for a sort or a one-line cell. */
+export const firstProvider = (dataset: {
+  providers?: DatasetProvider[]
+}): ProviderRef | undefined =>
+  providersOf(dataset).find((entry) => entry.provider)?.provider
+
+const nameOrEmpty = (ref: ProviderRef | undefined) =>
+  ref ? providerName(ref) : ''
 
 const titleOf = (dataset: DatasetSummary, lang: Language) =>
   labelIn(dataset.title, lang) ?? dataset.id
@@ -267,8 +289,8 @@ export function orderDatasets(
   > = {
     title: byTitle,
     provider: (a, b) =>
-      (providersOf(a)[0]?.name.trim() ?? '').localeCompare(
-        providersOf(b)[0]?.name.trim() ?? '',
+      nameOrEmpty(firstProvider(a)).localeCompare(
+        nameOrEmpty(firstProvider(b)),
         lang,
       ) || byTitle(a, b),
   }

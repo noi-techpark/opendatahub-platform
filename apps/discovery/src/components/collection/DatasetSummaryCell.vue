@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { MorePopover } from 'opendatahub-vue-design'
-import { licenseOf, type Provider } from '@opendatahub/catalog-ui'
-import { useMessages } from '@opendatahub/i18n/vue'
+import {
+  licenseOf,
+  technicalOf,
+  type DatasetProvider,
+} from '@opendatahub/catalog-ui'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useLicenseText } from '../../composables/use-license-text.ts'
+import ProviderName from '../provider/ProviderName.vue'
 
 const props = defineProps<{
-  providers: Provider[]
+  providers: DatasetProvider[]
   /** The cell shows the first provider, or the first license, with the rest in a popover. */
   show: 'provider' | 'license'
 }>()
@@ -16,7 +21,7 @@ const licenseText = useLicenseText()
 
 const first = computed(() => props.providers[0])
 const licenses = computed(() => [
-  ...new Set(props.providers.map((provider) => licenseOf(provider))),
+  ...new Set(props.providers.map((entry) => licenseOf(entry))),
 ])
 const more = computed(
   () =>
@@ -25,42 +30,24 @@ const more = computed(
       : licenses.value.length) - 1,
 )
 
-const viaTechnical = (provider: Provider) =>
-  provider.technicalProvider
-    ? t('discovery.collection.table.via', { name: provider.technicalProvider })
-    : ''
-
-const entries = computed(() =>
-  props.providers.map((provider) =>
-    props.show === 'provider'
-      ? [provider.name, viaTechnical(provider)].filter(Boolean).join(', ')
-      : `${licenseText(provider)} (${provider.name})`,
-  ),
-)
-
-const second = computed(() => {
-  const provider = first.value
-  if (!provider) return ''
-  if (props.show === 'provider') {
-    return provider.technicalProvider !== provider.name
-      ? viaTechnical(provider)
-      : ''
-  }
-  return props.providers.length > 1
+const providerCount = computed(() =>
+  props.show === 'license' && props.providers.length > 1
     ? t('discovery.collection.table.providerCount', {
         count: props.providers.length,
       })
-    : ''
-})
+    : '',
+)
 </script>
 
 <template>
   <span v-if="!first" class="text-ink-muted">—</span>
   <div v-else class="min-w-0 leading-tight">
     <div class="flex min-w-0 items-center gap-1.5">
-      <span v-if="show === 'provider'" class="truncate font-semibold">{{
-        first.name
-      }}</span>
+      <ProviderName
+        v-if="show === 'provider'"
+        :provider="first.provider"
+        class="truncate font-semibold"
+      />
       <span v-else class="text-body-sm text-ink-muted">{{
         licenseText(first)
       }}</span>
@@ -77,16 +64,47 @@ const second = computed(() => {
         +{{ more }}
         <template #content>
           <ul class="flex flex-col gap-1">
-            <li v-for="entry in entries" :key="entry">{{ entry }}</li>
+            <li v-for="(entry, index) in providers" :key="index">
+              <template v-if="show === 'provider'">
+                <ProviderName :provider="entry.provider" /><span
+                  v-if="technicalOf(entry)"
+                  >,
+                  <I18nT
+                    keypath="discovery.collection.table.via"
+                    tag="span"
+                    scope="global"
+                  >
+                    <template #name>
+                      <ProviderName :provider="technicalOf(entry)" />
+                    </template> </I18nT
+                ></span>
+              </template>
+              <template v-else>
+                {{ licenseText(entry) }} (<ProviderName
+                  :provider="entry.provider"
+                />)
+              </template>
+            </li>
           </ul>
         </template>
       </MorePopover>
     </div>
-    <span
-      v-if="second"
+    <I18nT
+      v-if="show === 'provider' && technicalOf(first)"
+      keypath="discovery.collection.table.via"
+      tag="span"
+      scope="global"
       class="text-caption text-ink-muted mt-0.5 block truncate"
     >
-      {{ second }}
+      <template #name>
+        <ProviderName :provider="technicalOf(first)" />
+      </template>
+    </I18nT>
+    <span
+      v-else-if="providerCount"
+      class="text-caption text-ink-muted mt-0.5 block truncate"
+    >
+      {{ providerCount }}
     </span>
   </div>
 </template>

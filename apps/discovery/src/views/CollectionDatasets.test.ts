@@ -4,13 +4,13 @@ import { RouterView } from 'vue-router'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
 
 const bolzano = {
-  name: 'Municipality of Bolzano',
-  technicalProvider: 'NOI Techpark',
+  provider: { id: 'municipality-of-bolzano', name: 'Municipality of Bolzano' },
+  technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
   license: 'CC0-1.0',
   closed: false,
 }
-const sasa = { name: 'SASA', license: 'CC-BY-4.0', closed: false }
-const closed = { name: 'Private operator', closed: true }
+const sasa = { provider: { name: 'SASA' }, license: 'CC-BY-4.0', closed: false }
+const closed = { provider: { name: 'Private operator' }, closed: true }
 
 function dataset(id: string, extra: object = {}) {
   return {
@@ -109,7 +109,9 @@ describe('the table of datasets', () => {
 
   it('says no licence, as quiet text, for an open provider that has none', async () => {
     const { wrapper } = await open([
-      dataset('x', { providers: [{ name: 'Open co', closed: false }] }),
+      dataset('x', {
+        providers: [{ provider: { name: 'Open co' }, closed: false }],
+      }),
     ])
     const cell = rows(wrapper)[0]!
     expect(cell.text()).toContain('No licence')
@@ -140,10 +142,14 @@ describe('the table of datasets', () => {
     expect(text).not.toMatch(/Technical details/i)
   })
 
-  it('makes the whole row one link to the dataset', async () => {
+  it('makes the whole row one link to the dataset, beside the links to registered providers', async () => {
     const { wrapper } = await open(mixed)
     const row = rows(wrapper)[0]!
-    expect(row.findAll('a')).toHaveLength(1)
+    expect(row.findAll('a').map((a) => a.attributes('href'))).toEqual([
+      '/datasets/bus.alpha',
+      '/providers/municipality-of-bolzano',
+      '/providers/noi-techpark',
+    ])
     const link = row.get('a')
     expect(link.attributes('href')).toBe('/datasets/bus.alpha')
     expect(link.attributes('data-row-link')).toBeDefined()
@@ -158,7 +164,7 @@ describe('the table of datasets', () => {
           closed: true,
           providers: [
             {
-              name: 'A22',
+              provider: { id: 'a22', name: 'A22' },
               closed: true,
               accessRequest: 'https://ask.example/a',
             },
@@ -205,7 +211,7 @@ describe('the table of datasets', () => {
 
 describe('access in the table', () => {
   const request = {
-    name: 'A22',
+    provider: { id: 'a22', name: 'A22' },
     closed: true,
     accessRequest: 'https://ask.example/a22',
   }
@@ -214,7 +220,7 @@ describe('access in the table', () => {
     dataset('closed1', { closed: true, providers: [request] }),
     dataset('closed2', {
       closed: true,
-      providers: [{ name: 'IDM', closed: true }],
+      providers: [{ provider: { name: 'IDM' }, closed: true }],
     }),
   ]
   const segment = (wrapper: VueWrapper, name: string) =>
@@ -240,13 +246,16 @@ describe('access in the table', () => {
     expect(open1!.text()).not.toContain('On request')
     expect(closed1!.text()).toContain('On request')
     expect(closed1!.classes().join(' ')).not.toMatch(/warning/)
-    const ask = closed1!.findAll('a')[1]!
-    expect(ask.text()).toBe('Request access')
-    expect(ask.attributes('href')).toBe('/datasets/bus.closed1/request')
-    expect(ask.attributes('aria-label')).toBe('Request access to Title closed1')
-    expect(closed1!.findAll('a')).toHaveLength(2)
+    const asks = (row: typeof closed1) =>
+      row!.findAll('a').filter((a) => a.text() === 'Request access')
+    const [ask, ...more] = asks(closed1)
+    expect(more).toEqual([])
+    expect(ask!.attributes('href')).toBe('/datasets/bus.closed1/request')
+    expect(ask!.attributes('aria-label')).toBe(
+      'Request access to Title closed1',
+    )
     expect(closed2!.text()).toContain('On request')
-    expect(closed2!.findAll('a')).toHaveLength(1)
+    expect(asks(closed2)).toEqual([])
   })
 
   it('shows the licence of closed data as given with the access, quietly, never as a warning', async () => {

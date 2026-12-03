@@ -111,6 +111,19 @@ describe('CollectionView facts and coverage', () => {
     expect(wrapper.text()).toContain('Since 2019')
   })
 
+  it('links each registered owner to its page and keeps a free-text one as text', async () => {
+    const { wrapper } = await open({
+      owners: [{ id: 'a22', name: 'A22' }, { name: 'Some operator' }],
+    })
+    const owners = wrapper
+      .findAll('dd')
+      .find((dd) => dd.text().includes('A22'))!
+    expect(owners.text()).toBe('A22 and Some operator')
+    expect(owners.findAll('a').map((a) => a.attributes('href'))).toEqual([
+      '/providers/a22',
+    ])
+  })
+
   it('has no geographic coverage panel when no dataset has geometry', async () => {
     const { wrapper } = await open({})
     expect(wrapper.text()).not.toContain('Geographic coverage')
@@ -276,7 +289,7 @@ describe('CollectionView map tab', () => {
 
 describe('CollectionView access', () => {
   const asking = {
-    name: 'A22',
+    provider: { id: 'a22', name: 'A22' },
     closed: true,
     accessRequest: 'https://ask.example/a22',
   }
@@ -346,7 +359,7 @@ describe('CollectionView access', () => {
         {
           ...summary('parking-stations.closed'),
           closed: true,
-          providers: [{ name: 'A22', closed: true }],
+          providers: [{ provider: { id: 'a22', name: 'A22' }, closed: true }],
         },
       ],
     })

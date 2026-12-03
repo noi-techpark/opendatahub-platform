@@ -18,6 +18,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
+import { useLicenseText } from '../../composables/use-license-text.ts'
 import { lifecycleTones, natureIcons } from '../presentation.ts'
 import DatasetAccessCell from './DatasetAccessCell.vue'
 import DatasetProviderList from './DatasetProviderList.vue'
@@ -27,11 +28,17 @@ const props = defineProps<{
   datasets: DatasetSummary[]
   /** Whether the Access column is drawn: a collection that is open throughout has nothing to say in it. */
   showAccess: boolean
+  /**
+   * Collection titles by id. Given, a Collection column takes the place of the Provider column, for a list
+   * of one provider's datasets; a collection still loading shows its id.
+   */
+  collections?: Map<string, string>
 }>()
 
 const { t } = useMessages()
 const { lang } = useContentLanguage()
 const labels = useLabels()
+const licenseText = useLicenseText()
 
 const columns = computed<DataTableColumn[]>(() => [
   {
@@ -52,12 +59,19 @@ const columns = computed<DataTableColumn[]>(() => [
     class: 'w-[13%]',
     mobile: 'meta',
   },
-  {
-    key: 'providers',
-    label: t('discovery.collection.columns.provider'),
-    class: 'w-[17%]',
-    mobile: 'field',
-  },
+  props.collections
+    ? {
+        key: 'collection',
+        label: t('discovery.provider.collectionColumn'),
+        class: 'w-[17%]',
+        mobile: 'field' as const,
+      }
+    : {
+        key: 'providers',
+        label: t('discovery.collection.columns.provider'),
+        class: 'w-[17%]',
+        mobile: 'field' as const,
+      },
   ...(props.showAccess
     ? [
         {
@@ -87,6 +101,11 @@ const rows = computed(() =>
     nature: labels.nature(dataset.nature),
     natureKey: dataset.nature,
     providers: providersOf(dataset),
+    collection:
+      props.collections?.get(dataset.collectionId) ?? dataset.collectionId,
+    licenses: [
+      ...new Set(providersOf(dataset).map((entry) => licenseText(entry))),
+    ].join(', '),
     closed: dataset.closed,
     // A card skips an empty meta cell, so an open dataset has no Access line on a phone.
     access: dataset.closed ? 'closed' : '',
@@ -148,6 +167,19 @@ const rows = computed(() =>
         show="provider"
       />
       <DatasetProviderList v-else :providers="row.providers" />
+    </template>
+    <template #cell-collection="{ row, placement }">
+      <span :class="placement === 'cell' ? 'font-semibold' : ''">{{
+        row.collection
+      }}</span>
+      <span
+        v-if="placement !== 'cell'"
+        class="text-caption text-ink-muted block"
+      >
+        <span class="sr-only"
+          >{{ t('discovery.collection.columns.license') }}: </span
+        >{{ row.licenses }}
+      </span>
     </template>
     <template #cell-access="{ row }">
       <DatasetAccessCell

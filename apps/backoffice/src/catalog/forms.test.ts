@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { DataService, Collection, Dataset, Tool } from '../api/types.ts'
+import type {
+  DataService,
+  Collection,
+  Dataset,
+  Provider,
+  Tool,
+} from '../api/types.ts'
 import { catalogExamples } from '../../test/mocks/contract-examples.ts'
 import {
   dataServiceDraft,
@@ -10,12 +16,18 @@ import {
   datasetDraft,
   datasetInput,
   lines,
+  matchRef,
+  pickerValue,
+  sameNamedProvider,
   providerDraft,
+  registryDraft,
+  registryInput,
   toolDraft,
   toolInput,
   validateDataService,
   validateCollection,
   validateDataset,
+  validateRegistry,
   validateTool,
 } from './forms.ts'
 
@@ -23,6 +35,7 @@ const collection = catalogExamples.getCollection as Collection
 const dataset = catalogExamples.getDataset as Dataset
 const service = catalogExamples.getDataService as DataService
 const tool = catalogExamples.listTools.items[0] as Tool
+const provider = catalogExamples.getProvider as Provider
 
 describe('form helpers', () => {
   it('splits lists on lines and commas without duplicates', () => {
@@ -105,7 +118,11 @@ describe('dataset form', () => {
     const input = datasetInput(datasetDraft(dataset))
     expect(input).toMatchObject({
       collectionId: 'parking-stations',
-      providers: dataset.providers,
+      providers: dataset.providers.map((entry) => ({
+        ...entry,
+        provider: { id: entry.provider!.id },
+        technicalProvider: { id: entry.technicalProvider!.id },
+      })),
       standard: dataset.standard,
       accessURL: dataset.accessURL,
       accessService: 'opendatahub-timeseries-api',
@@ -119,42 +136,152 @@ describe('dataset form', () => {
     expect(draft.id).toBe('parking-stations.')
     draft.id = 'e-charging.alperia'
     draft.detail.en.title = 'Alperia'
-    draft.providers[0]!.name = 'Alperia'
+    draft.providers[0]!.provider = { name: 'Alperia' }
     draft.accessURL = 'https://x.example'
-    expect(validateDataset(draft, true).id).toEqual({
+    expect(validateDataset(draft, true, registry).id).toEqual({
       key: 'backoffice.catalog.validation.idPrefix',
       values: { prefix: 'parking-stations.' },
     })
     draft.id = 'parking-stations.alperia.latest'
-    expect(validateDataset(draft, true)).toEqual({})
+    expect(validateDataset(draft, true, registry)).toEqual({})
     draft.accessURL = ''
-    expect(validateDataset(draft, true).accessURL?.key).toBe(
+    expect(validateDataset(draft, true, registry).accessURL?.key).toBe(
       'backoffice.catalog.validation.required',
     )
   })
 })
 
+const registry = [
+  { id: 'municipality-of-bolzano', name: 'Municipality of Bolzano' },
+  { id: 'noi-techpark', name: 'NOI Techpark' },
+]
+
 describe('dataset providers', () => {
   function draftWith(...names: string[]) {
     const draft = datasetDraft(dataset)
     draft.providers = names.map((name) =>
-      providerDraft({ name, closed: false }),
+      providerDraft({ provider: { name }, closed: false }),
     )
     return draft
   }
 
-  it('needs at least one provider with unique names', () => {
-    expect(validateDataset(draftWith(), false).providers?.key).toBe(
+  it('needs at least one entry, names each provider once and allows an entry without one', () => {
+    expect(validateDataset(draftWith(), false, registry).providers?.key).toBe(
       'backoffice.catalog.validation.providersRequired',
     )
-    const errors = validateDataset(draftWith('Bolzano', '', ' Bolzano '), false)
-    expect(errors['providers.1.name']?.key).toBe(
-      'backoffice.catalog.validation.required',
+    const errors = validateDataset(
+      draftWith('Bolzano', '', ' bolzano ', ''),
+      false,
+      registry,
     )
-    expect(errors['providers.2.name']?.key).toBe(
+    expect(errors['providers.2.provider']?.key).toBe(
       'backoffice.catalog.validation.providerDuplicate',
     )
-    expect(errors['providers.0.name']).toBeUndefined()
+    expect(errors['providers.0.provider']).toBeUndefined()
+    expect(errors['providers.1.provider']).toBeUndefined()
+    expect(errors['providers.3.provider']).toBeUndefined()
+  })
+
+  it('tells a registered provider by id, whatever text it was typed with', () => {
+    const draft = draftWith('', '')
+    draft.providers[0]!.provider = matchRef(
+      ' municipality of BOLZANO',
+      registry,
+    )
+    draft.providers[1]!.provider = {
+      name: 'Municipality of Bolzano',
+      id: 'municipality-of-bolzano',
+    }
+    expect(
+      validateDataset(draft, false, registry)['providers.1.provider']?.key,
+    ).toBe('backoffice.catalog.validation.providerDuplicate')
+  })
+
+  it('links typed text to the registered provider of that name, else keeps it as free text', () => {
+    expect(matchRef(' noi techpark ', registry)).toEqual({
+      name: ' noi techpark ',
+      id: 'noi-techpark',
+    })
+    expect(matchRef('Some operator', registry)).toEqual({
+      name: 'Some operator',
+    })
+    expect(matchRef('', registry)).toEqual({ name: '' })
+  })
+
+  it('does not save before the registry is loaded', () => {
+    expect(
+      validateDataset(draftWith('Bolzano'), false, undefined).providers?.key,
+    ).toBe('backoffice.catalog.validation.registryUnavailable')
+  })
+
+  it('links a name several providers share only through the id the picker adds, and asks to pick one otherwise', () => {
+    const shared = [
+      ...registry,
+      { id: 'bolzano-parking', name: 'Municipality of Bolzano' },
+    ]
+    expect(pickerValue(shared[0]!, shared)).toBe(
+      'Municipality of Bolzano (municipality-of-bolzano)',
+    )
+    expect(pickerValue(shared[1]!, shared)).toBe('NOI Techpark')
+    expect(matchRef('Municipality of Bolzano', shared)).toEqual({
+      name: 'Municipality of Bolzano',
+    })
+    expect(
+      matchRef('Municipality of Bolzano (bolzano-parking)', shared),
+    ).toEqual({
+      name: 'Municipality of Bolzano (bolzano-parking)',
+      id: 'bolzano-parking',
+    })
+    const draft = draftWith('Municipality of Bolzano')
+    draft.providers[0]!.technicalProvider = { name: 'municipality of bolzano' }
+    const errors = validateDataset(draft, false, shared)
+    expect(errors['providers.0.provider']?.key).toBe(
+      'backoffice.catalog.validation.providerAmbiguous',
+    )
+    expect(errors['providers.0.technicalProvider']?.key).toBe(
+      'backoffice.catalog.validation.providerAmbiguous',
+    )
+  })
+
+  it('limits the length of free text only', () => {
+    const long = 'x'.repeat(201)
+    const draft = draftWith(long, '')
+    draft.providers[1]!.provider = { name: long, id: 'noi-techpark' }
+    const errors = validateDataset(draft, false, registry)
+    expect(errors['providers.0.provider']?.key).toBe(
+      'backoffice.catalog.validation.maxLength',
+    )
+    expect(errors['providers.1.provider']).toBeUndefined()
+  })
+
+  it('writes a registered provider by id, free text by name and an unnamed entry without one', () => {
+    const draft = draftWith('', '', '')
+    draft.providers[0]!.provider = matchRef('Municipality of Bolzano', registry)
+    draft.providers[0]!.technicalProvider = matchRef('NOI Techpark', registry)
+    draft.providers[1]!.provider = matchRef(' Some operator ', registry)
+    draft.providers[1]!.technicalProvider = matchRef('Entur', registry)
+    draft.providers[2]!.license = 'CC0-1.0'
+    expect(datasetInput(draft).providers).toEqual([
+      {
+        provider: { id: 'municipality-of-bolzano' },
+        technicalProvider: { id: 'noi-techpark' },
+        closed: false,
+      },
+      {
+        provider: { name: 'Some operator' },
+        technicalProvider: { name: 'Entur' },
+        closed: false,
+      },
+      { closed: false, license: 'CC0-1.0' },
+    ])
+  })
+
+  it('reads a stored entry with the registry name of a linked provider', () => {
+    expect(providerDraft(dataset.providers[0]).provider).toEqual({
+      name: 'Municipality of Bolzano',
+      id: 'municipality-of-bolzano',
+    })
+    expect(providerDraft({ closed: true }).provider).toEqual({ name: '' })
   })
 
   it('accepts only https and mailto access requests', () => {
@@ -164,7 +291,7 @@ describe('dataset providers', () => {
     draft.providers[2]!.accessRequest = 'http://geo.example/request'
     draft.providers[3]!.accessRequest = 'mailto:not-an-address'
     draft.providers[4]!.accessRequest = 'help@opendatahub.com'
-    const errors = validateDataset(draft, false)
+    const errors = validateDataset(draft, false, registry)
     expect(
       Object.keys(errors).filter((key) => key.endsWith('accessRequest')),
     ).toEqual([
@@ -180,9 +307,9 @@ describe('dataset providers', () => {
     draft.providers[1]!.accessRequest = ' mailto:help@opendatahub.com '
     draft.providers[0]!.license = ' CC0-1.0 '
     expect(datasetInput(draft).providers).toEqual([
-      { name: 'Merano', closed: false, license: 'CC0-1.0' },
+      { provider: { name: 'Merano' }, closed: false, license: 'CC0-1.0' },
       {
-        name: 'Bolzano',
+        provider: { name: 'Bolzano' },
         closed: true,
         accessRequest: 'mailto:help@opendatahub.com',
       },
@@ -191,6 +318,61 @@ describe('dataset providers', () => {
 
   it('starts a new dataset with one empty provider', () => {
     expect(datasetDraft().providers).toEqual([providerDraft()])
+  })
+})
+
+describe('provider form', () => {
+  it('round-trips the owned fields without the counts', () => {
+    expect(registryInput(registryDraft(provider))).toEqual({
+      name: provider.name,
+      description: provider.description,
+      profile: provider.profile,
+      website: provider.website,
+      email: provider.email,
+    })
+  })
+
+  it('leaves out what is empty', () => {
+    const draft = registryDraft()
+    draft.name = ' NOI Techpark '
+    draft.description.it = ' '
+    expect(registryInput(draft)).toEqual({ name: 'NOI Techpark' })
+  })
+
+  it('checks the id, the name, English first, the website and the email', () => {
+    const draft = registryDraft()
+    draft.id = 'Municipality Of Bolzano'
+    draft.description.de = 'Die Stadt Bozen'
+    draft.website = 'http://example.org'
+    draft.email = 'not an address'
+    expect(
+      Object.fromEntries(
+        Object.entries(validateRegistry(draft, true, registry)).map(
+          ([key, error]) => [key, error.key.split('.').pop()],
+        ),
+      ),
+    ).toEqual({
+      id: 'providerId',
+      name: 'required',
+      'description.en': 'englishDescription',
+      website: 'httpsUrl',
+      email: 'email',
+    })
+    draft.id = 'noi-techpark'
+    draft.name = 'NOI'
+    expect(validateRegistry(draft, true, registry).id?.key).toBe(
+      'backoffice.catalog.validation.providerIdTaken',
+    )
+    expect(validateRegistry(draft, true, undefined).id?.key).toBe(
+      'backoffice.catalog.validation.registryUnavailable',
+    )
+    draft.id = 'bolzano-parking'
+    draft.name = ' municipality of bolzano'
+    expect(sameNamedProvider(draft, registry)?.id).toBe(
+      'municipality-of-bolzano',
+    )
+    const fixed = registryDraft(provider)
+    expect(validateRegistry(fixed, false, registry)).toEqual({})
   })
 })
 

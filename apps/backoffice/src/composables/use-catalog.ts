@@ -8,6 +8,8 @@ export const keys = {
   dataset: (id: string) => ['dataset', id] as const,
   schema: (id: string) => ['dataset', id, 'schema'] as const,
   tools: ['tools'] as const,
+  providers: ['providers'] as const,
+  provider: (id: string) => ['providers', id] as const,
   dataServices: ['data-services'] as const,
   dataService: (id: string) => ['data-services', id] as const,
   timeseries: (name: string) => ['timeseries', 'item', name] as const,
@@ -90,6 +92,16 @@ export function useTools() {
       result(await catalog.GET('/v1/tools', { signal })).items,
     retry: retryRead,
     staleTime: 5 * 60_000,
+  })
+}
+
+/** Every registered provider with its counts, without profiles; the registry the editors pick from. */
+export function useProviders() {
+  return useQuery({
+    queryKey: keys.providers,
+    queryFn: async ({ signal }) =>
+      result(await catalog.GET('/v1/providers', { signal })).items,
+    retry: retryRead,
   })
 }
 

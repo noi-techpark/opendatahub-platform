@@ -33,6 +33,14 @@ export const sections: readonly Section[] = [
     role: 'catalog-editor',
   },
   {
+    id: 'providers',
+    group: 'catalog',
+    path: '/catalog/providers',
+    prefix: '/catalog/providers',
+    labelKey: 'backoffice.catalog.sections.providers',
+    role: 'catalog-editor',
+  },
+  {
     id: 'data-services',
     group: 'catalog',
     path: '/catalog/data-services',

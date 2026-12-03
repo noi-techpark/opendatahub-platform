@@ -7,14 +7,20 @@ export {
   type LiveLine,
 } from './live-layers.ts'
 export { usePolling, type Polling } from './polling.ts'
+export { profileProse, useProfileHtml } from './profile.ts'
 export {
   useDataService,
   useCollection,
   useCollectionOverview,
+  useCollections,
   useDataset,
   useDatasets,
   type DatasetRead,
+  type Read,
   useParts,
+  useProvider,
+  useProviderCollections,
+  useProviderDatasets,
   useSchema,
   useTools,
 } from './queries.ts'

@@ -20,7 +20,7 @@ import {
   type Dataset,
   type PlanText,
 } from '@opendatahub/catalog-ui'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -28,6 +28,7 @@ import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useSnippetLanguage } from '../../composables/use-snippet-language.ts'
 import CodeText from './CodeText.vue'
 import SnippetRecipe from './SnippetRecipe.vue'
+import ProviderNames from '../provider/ProviderNames.vue'
 import { getDataUrl } from '../../views/get-data.url.ts'
 import { tokenPageUrl } from './get-data.ts'
 
@@ -46,16 +47,12 @@ const waysUrl = useUrlState(getDataUrl, { router: useRouter() })
 
 const plan = computed(() => getDataPlan(props.dataset, props.service))
 
-const closedProviders = computed(() =>
-  props.dataset.providers.filter((provider) => provider.closed),
-)
-const providerNames = computed(() =>
-  new Intl.ListFormat(lang.value, { type: 'conjunction' }).format(
-    closedProviders.value.map((provider) => provider.name),
-  ),
+const accessPlan = computed(() => accessPlanOf([props.dataset]))
+const deciderCount = computed(
+  () => accessPlan.value.providers.length + (accessPlan.value.unnamed ? 1 : 0),
 )
 const requestHref = computed(() =>
-  accessPlanOf([props.dataset]).targets.length
+  accessPlan.value.targets.length
     ? accessRequestPath('dataset', props.dataset.id)
     : undefined,
 )
@@ -122,16 +119,23 @@ const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2
       "
       data-test="token-notice"
     >
-      <p v-if="plan.token === 'required'">
-        {{
-          t(
-            closedProviders.length > 1
-              ? `${key}.notice.requiredMany`
-              : `${key}.notice.requiredOne`,
-            { providers: providerNames },
-          )
-        }}
-      </p>
+      <I18nT
+        v-if="plan.token === 'required'"
+        :keypath="
+          deciderCount > 1
+            ? `${key}.notice.requiredMany`
+            : `${key}.notice.requiredOne`
+        "
+        tag="p"
+        scope="global"
+      >
+        <template #providers>
+          <ProviderNames
+            :providers="accessPlan.providers"
+            :unnamed="accessPlan.unnamed"
+          />
+        </template>
+      </I18nT>
       <p v-else-if="plan.token === 'optional'">
         <CodeText :text="t(`${key}.notice.optional`, { env: tokenEnv })" />
       </p>

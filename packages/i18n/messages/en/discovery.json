@@ -732,5 +732,26 @@
       "closing": "Thank you, and kind regards"
     },
     "recipient": "To"
+  },
+  "provider": {
+    "notNamed": "Provider not named",
+    "eyebrow": "Data provider",
+    "breadcrumb": "Breadcrumb",
+    "thanks": "Thank you to {name} for sharing this data through Open Data Hub.",
+    "aboutTitle": "About {name}",
+    "contactTitle": "Contact",
+    "website": "Website",
+    "externalWebsite": "External website",
+    "email": "Email",
+    "dataTitle": "Data shared by {name}",
+    "summary": "{datasets} in {collections}",
+    "summaryDatasets": "{count} datasets",
+    "summaryDatasetsOne": "1 dataset",
+    "summaryCollections": "{count} collections",
+    "summaryCollectionsOne": "1 collection",
+    "empty": "No dataset names {name} yet.",
+    "collectionColumn": "Collection",
+    "notFoundTitle": "Provider not found",
+    "notFoundBody": "There is no provider at this address. It may have been removed."
   }
 }

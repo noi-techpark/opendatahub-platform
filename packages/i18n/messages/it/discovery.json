@@ -732,5 +732,26 @@
       "closing": "Grazie e cordiali saluti"
     },
     "recipient": "A"
+  },
+  "provider": {
+    "notNamed": "Fornitore non indicato",
+    "eyebrow": "Fornitore di dati",
+    "breadcrumb": "Percorso",
+    "thanks": "Grazie a {name} per aver condiviso questi dati tramite Open Data Hub.",
+    "aboutTitle": "Su {name}",
+    "contactTitle": "Contatti",
+    "website": "Sito web",
+    "externalWebsite": "Sito web esterno",
+    "email": "Email",
+    "dataTitle": "Dati condivisi da {name}",
+    "summary": "{datasets} in {collections}",
+    "summaryDatasets": "{count} dataset",
+    "summaryDatasetsOne": "1 dataset",
+    "summaryCollections": "{count} raccolte",
+    "summaryCollectionsOne": "1 raccolta",
+    "empty": "Nessun dataset indica ancora {name}.",
+    "collectionColumn": "Raccolta",
+    "notFoundTitle": "Fornitore non trovato",
+    "notFoundBody": "A questo indirizzo non c'è nessun fornitore. Potrebbe essere stato rimosso."
   }
 }

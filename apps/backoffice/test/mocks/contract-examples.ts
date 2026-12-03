@@ -15,7 +15,10 @@ export const catalogExamples = {
         hasLanguage: ['en', 'it', 'de'],
         categories: ['mobility'],
         tags: ['parking'],
-        owners: ['Municipality of Bolzano', 'Municipality of Merano'],
+        owners: [
+          { id: 'municipality-of-bolzano', name: 'Municipality of Bolzano' },
+          { id: 'municipality-of-merano', name: 'Municipality of Merano' },
+        ],
         licenses: ['CC0-1.0'],
         standards: ['opendatahub-timeseries'],
         natures: ['static', 'realtime'],
@@ -37,7 +40,18 @@ export const catalogExamples = {
     category: [{ value: 'mobility', count: 1 }],
     tag: [{ value: 'parking', count: 1 }],
     license: [{ value: 'CC0-1.0', count: 6 }],
-    owner: [{ value: 'Municipality of Bolzano', count: 2 }],
+    owner: [
+      {
+        value: 'municipality-of-bolzano',
+        label: 'Municipality of Bolzano',
+        count: 2,
+      },
+      {
+        value: 'Car sharing cooperative of Merano',
+        label: 'Car sharing cooperative of Merano',
+        count: 1,
+      },
+    ],
     standard: [
       { value: 'opendatahub-timeseries', count: 4 },
       { value: 'gtfs', count: 2 },
@@ -48,8 +62,9 @@ export const catalogExamples = {
       { value: 'realtime', count: 5 },
     ],
     access: [
-      { value: 'open', count: 6 },
+      { value: 'open', count: 5 },
       { value: 'partly', count: 1 },
+      { value: 'closed', count: 1 },
     ],
     lifecycle: [
       { value: 'supported', count: 5 },
@@ -79,7 +94,10 @@ export const catalogExamples = {
     hasLanguage: ['en', 'it', 'de'],
     categories: ['mobility'],
     tags: ['parking'],
-    owners: ['Municipality of Bolzano', 'Municipality of Merano'],
+    owners: [
+      { id: 'municipality-of-bolzano', name: 'Municipality of Bolzano' },
+      { id: 'municipality-of-merano', name: 'Municipality of Merano' },
+    ],
     licenses: ['CC0-1.0'],
     standards: ['opendatahub-timeseries'],
     mediaTypes: ['application/json'],
@@ -92,14 +110,14 @@ export const catalogExamples = {
     modified: '2026-11-20T08:00:00Z',
     preview: {
       tiles:
-        'http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0',
+        'http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0',
       layers: ['points'],
       minzoom: 6,
       maxzoom: 18,
     },
     datasets: [
       {
-        id: 'parking-stations.inventory',
+        id: 'parking-stations.bolzano.static',
         collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         standard: {
@@ -112,8 +130,11 @@ export const catalogExamples = {
         lifecycle: 'supported',
         providers: [
           {
-            name: 'Municipality of Bolzano',
-            technicalProvider: 'NOI Techpark',
+            provider: {
+              id: 'municipality-of-bolzano',
+              name: 'Municipality of Bolzano',
+            },
+            technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
             license: 'CC0-1.0',
             closed: false,
           },
@@ -124,9 +145,11 @@ export const catalogExamples = {
         health: 'reachable',
       },
       {
-        id: 'parking-stations.latest',
+        id: 'parking-stations.bolzano.timeseries',
         collectionId: 'parking-stations',
-        title: { en: 'Parking stations, latest occupancy' },
+        title: {
+          en: 'Parking stations by the Municipality of Bolzano, timeseries',
+        },
         standard: {
           name: 'opendatahub-timeseries',
           version: 'v2',
@@ -137,8 +160,11 @@ export const catalogExamples = {
         lifecycle: 'supported',
         providers: [
           {
-            name: 'Municipality of Bolzano',
-            technicalProvider: 'NOI Techpark',
+            provider: {
+              id: 'municipality-of-bolzano',
+              name: 'Municipality of Bolzano',
+            },
+            technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
             license: 'CC0-1.0',
             closed: false,
           },
@@ -176,7 +202,10 @@ export const catalogExamples = {
     hasLanguage: ['en', 'it', 'de'],
     categories: ['mobility'],
     tags: ['parking'],
-    owners: ['Municipality of Bolzano', 'Municipality of Merano'],
+    owners: [
+      { id: 'municipality-of-bolzano', name: 'Municipality of Bolzano' },
+      { id: 'municipality-of-merano', name: 'Municipality of Merano' },
+    ],
     licenses: ['CC0-1.0'],
     standards: ['opendatahub-timeseries'],
     mediaTypes: ['application/json'],
@@ -189,14 +218,14 @@ export const catalogExamples = {
     modified: '2026-11-20T08:00:00Z',
     preview: {
       tiles:
-        'http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0',
+        'http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0',
       layers: ['points'],
       minzoom: 6,
       maxzoom: 18,
     },
     datasets: [
       {
-        id: 'parking-stations.inventory',
+        id: 'parking-stations.bolzano.static',
         collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         standard: {
@@ -209,8 +238,11 @@ export const catalogExamples = {
         lifecycle: 'supported',
         providers: [
           {
-            name: 'Municipality of Bolzano',
-            technicalProvider: 'NOI Techpark',
+            provider: {
+              id: 'municipality-of-bolzano',
+              name: 'Municipality of Bolzano',
+            },
+            technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
             license: 'CC0-1.0',
             closed: false,
           },
@@ -221,9 +253,11 @@ export const catalogExamples = {
         health: 'reachable',
       },
       {
-        id: 'parking-stations.latest',
+        id: 'parking-stations.bolzano.timeseries',
         collectionId: 'parking-stations',
-        title: { en: 'Parking stations, latest occupancy' },
+        title: {
+          en: 'Parking stations by the Municipality of Bolzano, timeseries',
+        },
         standard: {
           name: 'opendatahub-timeseries',
           version: 'v2',
@@ -234,8 +268,11 @@ export const catalogExamples = {
         lifecycle: 'supported',
         providers: [
           {
-            name: 'Municipality of Bolzano',
-            technicalProvider: 'NOI Techpark',
+            provider: {
+              id: 'municipality-of-bolzano',
+              name: 'Municipality of Bolzano',
+            },
+            technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
             license: 'CC0-1.0',
             closed: false,
           },
@@ -261,7 +298,7 @@ export const catalogExamples = {
   listDatasets: {
     items: [
       {
-        id: 'parking-stations.inventory',
+        id: 'parking-stations.bolzano.static',
         collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         standard: {
@@ -272,15 +309,18 @@ export const catalogExamples = {
         mediaType: 'application/json',
         nature: 'static',
         lifecycle: 'supported',
+        closed: false,
         providers: [
           {
-            name: 'Municipality of Bolzano',
-            technicalProvider: 'NOI Techpark',
+            provider: {
+              id: 'municipality-of-bolzano',
+              name: 'Municipality of Bolzano',
+            },
+            technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
             license: 'CC0-1.0',
             closed: false,
           },
         ],
-        closed: false,
         accessURL:
           'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',
         health: 'reachable',
@@ -292,7 +332,7 @@ export const catalogExamples = {
     pagesize: 50,
   } satisfies catalogValues.operations['listDatasets']['responses'][200]['content']['application/json'],
   getDataset: {
-    id: 'parking-stations.inventory',
+    id: 'parking-stations.bolzano.static',
     collectionId: 'parking-stations',
     detail: {
       en: {
@@ -304,14 +344,20 @@ export const catalogExamples = {
     hasLanguage: ['en'],
     providers: [
       {
-        name: 'Municipality of Bolzano',
-        technicalProvider: 'NOI Techpark',
+        provider: {
+          id: 'municipality-of-bolzano',
+          name: 'Municipality of Bolzano',
+        },
+        technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
         license: 'CC0-1.0',
         closed: false,
       },
       {
-        name: 'Municipality of Merano',
-        technicalProvider: 'NOI Techpark',
+        provider: {
+          id: 'municipality-of-merano',
+          name: 'Municipality of Merano',
+        },
+        technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
         license: 'CC0-1.0',
         closed: false,
       },
@@ -339,7 +385,7 @@ export const catalogExamples = {
       ],
       preview: {
         tiles:
-          'http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf',
+          'http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf',
         layers: ['stations'],
         minzoom: 8,
         maxzoom: 18,
@@ -369,7 +415,7 @@ export const catalogExamples = {
     },
   } satisfies catalogValues.operations['getDataset']['responses'][200]['content']['application/json'],
   putDataset: {
-    id: 'parking-stations.inventory',
+    id: 'parking-stations.bolzano.static',
     collectionId: 'parking-stations',
     detail: {
       en: {
@@ -381,14 +427,20 @@ export const catalogExamples = {
     hasLanguage: ['en'],
     providers: [
       {
-        name: 'Municipality of Bolzano',
-        technicalProvider: 'NOI Techpark',
+        provider: {
+          id: 'municipality-of-bolzano',
+          name: 'Municipality of Bolzano',
+        },
+        technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
         license: 'CC0-1.0',
         closed: false,
       },
       {
-        name: 'Municipality of Merano',
-        technicalProvider: 'NOI Techpark',
+        provider: {
+          id: 'municipality-of-merano',
+          name: 'Municipality of Merano',
+        },
+        technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
         license: 'CC0-1.0',
         closed: false,
       },
@@ -416,7 +468,7 @@ export const catalogExamples = {
       ],
       preview: {
         tiles:
-          'http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf',
+          'http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf',
         layers: ['stations'],
         minzoom: 8,
         maxzoom: 18,
@@ -533,7 +585,7 @@ export const catalogExamples = {
         period: 60,
       },
       {
-        id: 'parking-stations.inventory',
+        id: 'parking-stations.bolzano.static',
         collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         stationType: 'ParkingStation',
@@ -542,6 +594,56 @@ export const catalogExamples = {
       },
     ],
   } satisfies catalogValues.operations['getTimeseries']['responses'][200]['content']['application/json'],
+  listProviders: {
+    items: [
+      {
+        id: 'municipality-of-bolzano',
+        name: 'Municipality of Bolzano',
+        description: { en: 'The city of Bolzano, capital of South Tyrol.' },
+        website: 'https://www.comune.bolzano.it',
+        email: 'info@comune.bolzano.it',
+        datasetCount: 4,
+        collectionCount: 2,
+      },
+      {
+        id: 'noi-techpark',
+        name: 'NOI Techpark',
+        website: 'https://noi.bz.it',
+        datasetCount: 180,
+        collectionCount: 41,
+      },
+    ],
+  } satisfies catalogValues.operations['listProviders']['responses'][200]['content']['application/json'],
+  getProvider: {
+    id: 'municipality-of-bolzano',
+    name: 'Municipality of Bolzano',
+    description: {
+      en: 'The city of Bolzano, capital of South Tyrol.',
+      it: "La città di Bolzano, capoluogo dell'Alto Adige.",
+      de: 'Die Stadt Bozen, Hauptstadt Südtirols.',
+    },
+    profile:
+      '<p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>',
+    website: 'https://www.comune.bolzano.it',
+    email: 'info@comune.bolzano.it',
+    datasetCount: 4,
+    collectionCount: 2,
+  } satisfies catalogValues.operations['getProvider']['responses'][200]['content']['application/json'],
+  putProvider: {
+    id: 'municipality-of-bolzano',
+    name: 'Municipality of Bolzano',
+    description: {
+      en: 'The city of Bolzano, capital of South Tyrol.',
+      it: "La città di Bolzano, capoluogo dell'Alto Adige.",
+      de: 'Die Stadt Bozen, Hauptstadt Südtirols.',
+    },
+    profile:
+      '<p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>',
+    website: 'https://www.comune.bolzano.it',
+    email: 'info@comune.bolzano.it',
+    datasetCount: 4,
+    collectionCount: 2,
+  } satisfies catalogValues.operations['putProvider']['responses'][200]['content']['application/json'],
   listDataServices: {
     items: [
       {
@@ -649,7 +751,7 @@ export const catalogExamples = {
   listDatasetEnhancements: {
     items: [
       {
-        datasetId: 'parking-stations.inventory',
+        datasetId: 'parking-stations.bolzano.static',
         pipeline: 'timeseries',
         jobId: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
         pipelineVersion: '1.4.0+flow.7',
@@ -678,7 +780,7 @@ export const catalogExamples = {
         facts: [{ key: 'stations', label: { en: 'Stations' }, value: 32 }],
         preview: {
           tiles:
-            'http://localhost:8090/api/tiles/layer/parking-stations.inventory/{z}/{x}/{y}.pbf',
+            'http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf',
           layers: ['stations'],
           minzoom: 8,
           maxzoom: 18,
@@ -711,7 +813,7 @@ export const catalogExamples = {
   listEnhancements: {
     items: [
       {
-        datasetId: 'parking-stations.inventory',
+        datasetId: 'parking-stations.bolzano.static',
         pipeline: 'timeseries',
         jobId: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
         pipelineVersion: '1.4.0+flow.7',

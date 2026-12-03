@@ -66,6 +66,10 @@ export function createAppRouter(history = createWebHistory()) {
         redirect: (to) =>
           `/datasets/${encodeURIComponent(String(to.params.id))}/sample`,
       },
+      {
+        path: '/providers/:id',
+        component: () => import('../views/ProviderView.vue'),
+      },
       { path: '/auth/callback', component: AuthCallbackPage },
       // The "Sign up" link of pages outside the apps, such as the website's search element.
       {

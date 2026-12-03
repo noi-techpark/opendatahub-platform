@@ -32,7 +32,11 @@ import SelectField from '../../components/form/SelectField.vue'
 import TextField from '../../components/form/TextField.vue'
 import QueryState from '../../components/QueryState.vue'
 import { useSaveDataset } from '../../composables/use-admin.ts'
-import { useDataServices, useDataset } from '../../composables/use-catalog.ts'
+import {
+  useDataServices,
+  useDataset,
+  useProviders,
+} from '../../composables/use-catalog.ts'
 import { useEditor } from '../../composables/use-editor.ts'
 import { useRoles } from '../../composables/use-roles.ts'
 import { config } from '../../session.ts'
@@ -50,6 +54,7 @@ const dataset = useDataset(
   computed(() => !creating.value),
 )
 const services = useDataServices()
+const registry = useProviders()
 const saveDataset = useSaveDataset()
 const { can } = useRoles()
 const showPipelines = computed(() => !creating.value && can('pipeline-viewer'))
@@ -58,7 +63,8 @@ const initialCollection = datasetNewUrl.read(route.query).collection
 const editor = useEditor({
   source: computed(() => dataset.data.value),
   toDraft: (source) => datasetDraft(source, initialCollection),
-  validate: (draft: DatasetDraft) => validateDataset(draft, creating.value),
+  validate: (draft: DatasetDraft) =>
+    validateDataset(draft, creating.value, registry.data.value),
   toInput: datasetInput,
   save: async (draft, body) => {
     const saved = await saveDataset.mutateAsync({ id: draft.id, body })
@@ -183,7 +189,13 @@ const publicPage = computed(
       :title="t(`${area}.sections.providers`)"
       :description="t(`${area}.hints.providers`)"
     >
-      <ProvidersEditor v-model="draft.providers" :errors="errors" />
+      <ProvidersEditor
+        v-model="draft.providers"
+        :errors="errors"
+        :registry="registry.data.value"
+        :registry-error="registry.error.value"
+        @retry-registry="registry.refetch()"
+      />
     </EditorSection>
 
     <EditorSection id="format" :title="t(`${area}.sections.format`)">

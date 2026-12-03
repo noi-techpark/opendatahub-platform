@@ -76,7 +76,7 @@ export const summary = {
   hasLanguage: ['en', 'it'],
   categories: ['mobility'],
   tags: ['parking'],
-  owners: ['A22'],
+  owners: [{ id: 'a22', name: 'A22' }],
   licenses: ['CC0-1.0'],
   standards: ['opendatahub-timeseries', 'gtfs'],
   natures: ['static', 'realtime'],

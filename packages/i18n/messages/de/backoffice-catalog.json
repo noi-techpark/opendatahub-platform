@@ -3,6 +3,7 @@
   "sections": {
     "collections": "Sammlungen",
     "datasets": "Datensätze",
+    "providers": "Anbieter",
     "dataServices": "Datendienste",
     "tools": "Werkzeuge",
     "timeseries": "Zeitreihenindex"
@@ -58,14 +59,22 @@
     "datasetId": "Verwenden Sie die Sammlungs-ID, einen Punkt und einen Slug, zum Beispiel {example}.",
     "idPrefix": "Die ID muss mit {prefix} beginnen",
     "providersRequired": "Fügen Sie mindestens einen Anbieter hinzu.",
-    "providerDuplicate": "Ein anderer Anbieter hat diesen Namen.",
+    "providerDuplicate": "Ein anderer Eintrag nennt diesen Anbieter.",
     "accessRequest": "Geben Sie eine https-URL oder eine mailto:-Adresse ein.",
     "notCollectionIds": "Keine Sammlungs-ID: {ids}",
     "templateNeeds": "Fügen Sie {placeholder} ein oder lassen Sie das Feld leer.",
     "templateNeedsEither": "Fügen Sie {first} oder {second} ein oder lassen Sie das Feld leer.",
     "templatePlaceholders": "Nur {placeholders} sind Platzhalter.",
     "templateUrl": "Die Vorlage muss eine http- oder https-URL sein.",
-    "positiveInteger": "Geben Sie eine ganze Zahl ab 1 ein."
+    "positiveInteger": "Geben Sie eine ganze Zahl ab 1 ein.",
+    "httpsUrl": "Geben Sie eine https-URL ein.",
+    "email": "Geben Sie eine E-Mail-Adresse ein.",
+    "englishDescription": "Schreiben Sie zuerst die englische Beschreibung; die anderen Sprachen sind optional.",
+    "providerId": "Verwenden Sie einen Kebab-Case-Slug wie {example}.",
+    "providerAmbiguous": "Mehrere registrierte Anbieter haben diesen Namen: Wählen Sie einen aus der Liste, in der jeder seine Id zeigt.",
+    "registryUnavailable": "Die registrierten Anbieter sind noch nicht geladen; vor dem Speichern wird gegen sie geprüft.",
+    "providerIdTaken": "Ein Anbieter mit dieser Id ist bereits registriert; öffnen Sie ihn, um ihn zu ändern, oder wählen Sie eine andere Id.",
+    "providerNameTaken": "Nicht gespeichert: {detail}"
   },
   "collections": {
     "title": "Sammlungen",
@@ -145,47 +154,103 @@
     },
     "hints": {
       "id": "Die Sammlungs-ID, ein Punkt und ein Slug, zum Beispiel parking-stations.inventory.",
-      "providers": "Jede Organisation, deren Daten dieser Endpunkt liefert, in der Reihenfolge, in der die öffentliche Seite sie aufführt. Namen sind eindeutig.",
+      "providers": "Jede Organisation, deren Daten dieser Endpunkt liefert, in der Reihenfolge, in der die öffentliche Seite sie aufführt. Ein Anbieter wird aus dem Register gewählt oder eingegeben; leer lassen, wenn die Daten keine Organisation nennen.",
       "entity": "Stationstyp, Inhaltstyp oder GTFS-RT-Entität.",
       "accessURL": "Die eine URL, mit der Nutzer die Daten abrufen: der Endpunkt selbst oder die Datei, etwa das GTFS-Zip. Der Datensatz einer kuratierten Sammlung kann ihren Filter tragen."
     },
     "noService": "Keiner"
   },
-  "providers": {
+  "datasetProviders": {
     "caption": "Anbieter, in der Reihenfolge der öffentlichen Seite",
     "orderAndRemoval": "Reihenfolge und Entfernen",
-    "unnamed": "Anbieter {number}",
+    "unnamed": "Eintrag {number}",
     "moveUp": "{name} nach oben verschieben",
     "moveDown": "{name} nach unten verschieben",
     "remove": "{name} entfernen",
     "add": "Anbieter hinzufügen",
     "columns": {
-      "name": {
-        "label": "Name",
-        "cell": "Name von Anbieter {number}",
-        "hint": "die Organisation, der die Daten gehören und die sie veröffentlicht; eindeutig."
+      "provider": {
+        "label": "Anbieter",
+        "cell": "Anbieter von Eintrag {number}",
+        "hint": "die Organisation, der die Daten gehören und die sie veröffentlicht: einen registrierten Anbieter wählen oder einen Namen eingeben; leer, wenn die Daten keinen nennen."
       },
       "technicalProvider": {
         "label": "Technischer Anbieter",
-        "cell": "Technischer Anbieter von Anbieter {number}",
-        "hint": "wer die ausliefernde Infrastruktur betreibt, falls abweichend."
+        "cell": "Technischer Anbieter von Eintrag {number}",
+        "hint": "wer die ausliefernde Infrastruktur betreibt, falls abweichend: ein registrierter Anbieter oder ein eingegebener Name."
       },
       "license": {
         "label": "Lizenz",
-        "cell": "Lizenz von Anbieter {number}",
+        "cell": "Lizenz von Eintrag {number}",
         "hint": "eine SPDX-ID wie CC0-1.0 oder eine Lizenz-URI; leer, wenn es keine gibt."
       },
       "closed": {
         "label": "Geschlossen",
-        "cell": "Geschlossene Daten von Anbieter {number}",
+        "cell": "Geschlossene Daten von Eintrag {number}",
         "hint": "der Zugang ist beschränkt; die Daten werden nur mit Zugangsdaten geliefert."
       },
       "accessRequest": {
         "label": "Zugang anfragen",
-        "cell": "Zugang anfragen bei Anbieter {number}",
+        "cell": "Zugang anfragen bei Eintrag {number}",
         "hint": "eine https-Seite oder eine mailto:-Adresse, bei der der Zugang angefragt werden kann."
       }
-    }
+    },
+    "notRegistered": "Nicht registriert: keine Anbieterseite.",
+    "linked": "Registriert: {id}",
+    "registryLoading": "Registrierte Anbieter werden geladen…"
+  },
+  "providers": {
+    "title": "Anbieter",
+    "newTitle": "Neuer Anbieter",
+    "editTitle": "Anbieter bearbeiten",
+    "description": "Organisationen, die Datensätze als Anbieter oder technischen Anbieter nennen; jede hat eine Seite in Discovery.",
+    "new": "Neuer Anbieter",
+    "empty": "Noch kein Anbieter.",
+    "search": "Nach Name suchen",
+    "noMatch": "Kein Anbieter passt zu „{query}“.",
+    "columns": {
+      "name": "Name",
+      "datasets": "Datensätze",
+      "collections": "Sammlungen"
+    },
+    "notFound": {
+      "title": "Anbieter nicht gefunden",
+      "body": "Kein Anbieter hat diese ID."
+    },
+    "sections": {
+      "identity": "Identität",
+      "description": "Beschreibung",
+      "profile": "Profil",
+      "contact": "Kontakt"
+    },
+    "fields": {
+      "id": "ID",
+      "name": "Name",
+      "description": "Beschreibung ({language})",
+      "profile": "Profil-HTML",
+      "website": "Website",
+      "email": "E-Mail"
+    },
+    "hints": {
+      "id": "Ein Kebab-Case-Slug; zugleich die Adresse der Anbieterseite in Discovery, unter /providers/.",
+      "name": "Wird überall angezeigt, wo der Anbieter genannt wird, in Datensätzen wie bei den Eigentümern der Sammlungen.",
+      "description": "Ein kurzer Text pro Sprache; Englisch ist Pflicht, sobald einer geschrieben wird.",
+      "profile": "Der eigene Teil der Anbieterseite, ein HTML für alle Sprachen. Erlaubte Tags: {tags}. Links nehmen https- oder mailto-Adressen.",
+      "website": "Eine https-URL.",
+      "email": "Wo man Fragen zu den Daten stellt."
+    },
+    "preview": "Vorschau",
+    "previewEmpty": "Nichts anzuzeigen.",
+    "refused": "Nicht erlaubt, beim Speichern abgelehnt: {items}.",
+    "refusal": {
+      "tag": "<{tag}>",
+      "attribute": "{attribute} an <{tag}>",
+      "comment": "Kommentare",
+      "doctype": "ein Doctype",
+      "unterminated": "ein am Ende abgeschnittenes Tag"
+    },
+    "inUse": "Von {count} Datensätzen genannt. Speichern Sie diese ohne diesen Anbieter, bevor Sie ihn löschen.",
+    "nameTaken": "Ein anderer registrierter Anbieter, {id}, hat diesen Namen; der Katalog lehnt einen zweiten ab."
   },
   "dataServices": {
     "title": "Datendienste",
