@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RailSide } from '../../ui/rail.ts'
 import { ChevronLeft, ChevronUp, Eye, Minus, X } from '@lucide/vue'
 import { Button, IconButton } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
@@ -17,7 +18,7 @@ const props = defineProps<{
   flow: AddFlow
   pending: Pending
   widgets: PlacedWidget[]
-  side: 'beside' | 'sheet'
+  side: RailSide
   /** What the pin's tool said about its view. */
   facts: Fact[]
   headingId: string

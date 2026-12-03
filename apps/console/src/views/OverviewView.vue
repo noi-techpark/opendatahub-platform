@@ -29,6 +29,8 @@ import { useNotice } from '../composables/use-notice.ts'
 import { usePinArrival } from '../composables/use-pin-arrival.ts'
 import { usePinLink } from '../composables/use-pin-link.ts'
 import { useRailSide } from '../composables/use-rail-side.ts'
+import { railEdge, railWidth } from '../ui/rail.ts'
+import type { RailEdge } from '../ui/rail.ts'
 import { useUndoShortcut } from '../composables/use-undo-shortcut.ts'
 import { useWidgetUrlCleanup } from '../composables/use-widget-url-cleanup.ts'
 import { useOverview } from '../composables/use-overview.ts'
@@ -70,7 +72,7 @@ const { notice, say } = useNotice()
 const guard = useLeaveGuard(dash)
 // A draft in the rail has its own form, which an undo of the dashboard would leave behind.
 useUndoShortcut(dash, () => !flow.pending)
-// The row holds the dashboard and, beside it, the rail: the room it leaves the grid decides where the rail goes.
+// The row holds the dashboard and, beside it, the rail: the room it leaves the grid decides where the rail goes, a phone aside.
 const row = ref<HTMLElement>()
 const side = useRailSide(row)
 const highlightRisky = ref(false)
@@ -80,12 +82,15 @@ const announcement = ref('')
 const railShown = computed(
   () => flow.open && (dash.editing || flow.problem !== undefined),
 )
-// The sheet and the bar float over the dashboard's lower part, which must scroll clear of them.
+// The bottom sheet and the bar float over the dashboard's lower part, which must scroll clear of them.
 const bottomClear = computed(() => {
-  if (!railShown.value || (side.value === 'beside' && !flow.minimized))
-    return ''
-  return flow.minimized ? 'pb-24' : 'pb-[56dvh]'
+  if (!railShown.value) return ''
+  if (flow.minimized) return 'pb-24'
+  return side.value === 'sheet' ? 'pb-[56dvh]' : ''
 })
+// A side sheet over the dashboard covers the end of the toolbar it stands at, so its buttons stand clear of it.
+const edge = ref<RailEdge>('right')
+const toolbarInset = ref<Record<string, string>>({})
 
 const resetOpen = ref(false)
 const configureId = ref<string>()
@@ -129,7 +134,9 @@ const toolbar = ref<InstanceType<typeof EditToolbar>>()
  * What covers the view while a widget is shown: the header and, stuck under it where the page
  * will be scrolled to, the toolbar; at the bottom, the sheet or the bar.
  */
-function covered(): Covered {
+function covered(id: string): Covered {
+  // Asked when the widget has been put at its cell, which is where it is clear of the sheet or not.
+  if (side.value === 'over') standSheet(id)
   const bar = toolbar.value?.$el as HTMLElement | undefined
   const header =
     Number.parseFloat(
@@ -143,9 +150,28 @@ function covered(): Covered {
   }
 }
 
-/** Scrolls a widget to the middle of the part of the view that stays free, and outlines it once. */
+/**
+ * Scrolls a widget to the middle of the part of the view that stays free, and outlines it once. A
+ * side sheet stands at the edge the widget is clear of, and the toolbar's buttons keep clear of it.
+ */
 function show(id: string) {
-  grid.value?.reveal(id, covered)
+  grid.value?.reveal(id, () => covered(id))
+}
+
+function standSheet(id: string) {
+  const span = grid.value?.spanOf(id)
+  edge.value = span ? railEdge(span, window.innerWidth) : 'right'
+  const bar = (
+    toolbar.value?.$el as HTMLElement | undefined
+  )?.getBoundingClientRect()
+  if (!bar) return
+  const reach =
+    edge.value === 'left'
+      ? railWidth - bar.left
+      : bar.right - (window.innerWidth - railWidth)
+  const inset = `${Math.max(0, reach) + 16}px`
+  toolbarInset.value =
+    edge.value === 'left' ? { '--bar-pl': inset } : { '--bar-pr': inset }
 }
 
 // Every way a widget arrives ends here: it is in the dashboard, shown, and the panel is where focus goes.
@@ -182,6 +208,7 @@ watch(
           : null
       return
     }
+    edge.value = 'right'
     if (kept) {
       kept = false
       return
@@ -312,6 +339,11 @@ watch(
                 v-if="dash.editing"
                 ref="toolbar"
                 v-model:highlight="highlightRisky"
+                :style="
+                  railShown && !flow.minimized && side === 'over'
+                    ? toolbarInset
+                    : undefined
+                "
                 :can-undo="dash.canUndo && !flow.pending"
                 :dirty="dash.dirty"
                 :saving="dash.saving"
@@ -420,6 +452,7 @@ watch(
             :widgets="dash.widgets"
             :full="dash.full"
             :side="side"
+            :edge="edge"
             :facts="pin.facts"
             @show="show"
             @commit="keepAdded"

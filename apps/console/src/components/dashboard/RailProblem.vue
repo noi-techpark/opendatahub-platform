@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RailSide } from '../../ui/rail.ts'
 import { X } from '@lucide/vue'
 import { Alert, Button, IconButton } from 'opendatahub-vue-design'
 import type { MessageKey } from '@opendatahub/i18n'
@@ -13,7 +14,7 @@ import RailSheet from './RailSheet.vue'
 defineProps<{
   flow: AddFlow
   problem: Problem
-  side: 'beside' | 'sheet'
+  side: RailSide
   headingId: string
 }>()
 

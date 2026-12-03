@@ -117,12 +117,38 @@ describe('where the rail goes', () => {
     expect(rail()!.getAttribute('data-side')).toBe('beside')
   })
 
-  it('rises as a sheet where the grid would be squeezed below the wide layout', async () => {
+  it('lays a side sheet over the right edge where the grid would be squeezed below the wide layout, and moves nothing', async () => {
     width(1200)
     await view()
     await click('Customise dashboard')
+    const grid = document.querySelector('[data-breakpoint]')!
     await click('Add widget')
-    expect(rail()!.getAttribute('data-side')).toBe('sheet')
+    expect(rail()!.getAttribute('data-side')).toBe('over')
+    expect(rail()!.className).toContain('fixed')
+    expect(document.querySelector('[data-breakpoint]')).toBe(grid)
+  })
+
+  it('rises from the bottom on a phone', async () => {
+    const matches = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: !query.includes('min-width'),
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+        }) as unknown as MediaQueryList,
+    )
+    try {
+      width(1200)
+      await view()
+      await click('Customise dashboard')
+      await click('Add widget')
+      expect(rail()!.getAttribute('data-side')).toBe('sheet')
+    } finally {
+      matches.mockRestore()
+    }
   })
 
   it.each([1700, 1200])(

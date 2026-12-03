@@ -272,7 +272,15 @@ function focusWidget(id: string) {
     ?.focus({ preventScroll: true })
 }
 
-defineExpose({ reveal, focusWidget })
+/** The span of screen a widget fills, from its left to its right edge. */
+function spanOf(id: string): { left: number; right: number } | undefined {
+  const box = wrapper.value
+    ?.querySelector(`[data-widget-id="${CSS.escape(id)}"]`)
+    ?.getBoundingClientRect()
+  return box && { left: box.left, right: box.right }
+}
+
+defineExpose({ reveal, focusWidget, spanOf })
 
 const listItems = computed(() =>
   readingOrder(cells.value).map((id) => ({

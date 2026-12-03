@@ -56,7 +56,11 @@ defineExpose({
 </script>
 
 <template>
-  <StickyToolbar :label="t('dashboard.toolbar.label')">
+  <!-- Edge to edge of the grid's own area, which reaches 16 px past the column, so no widget shows beside the bar; a side sheet over it asks the page to inset its buttons. -->
+  <StickyToolbar
+    :label="t('dashboard.toolbar.label')"
+    class="!-mx-4 !pl-[var(--bar-pl,1rem)] !pr-[var(--bar-pr,1rem)]"
+  >
     <Button ref="add" variant="primary" size="sm" @click="emit('add')">
       <template #leading><Plus class="size-4" aria-hidden="true" /></template>
       {{ t('dashboard.page.addWidget') }}

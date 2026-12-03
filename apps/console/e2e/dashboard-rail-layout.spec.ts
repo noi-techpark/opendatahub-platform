@@ -13,16 +13,18 @@ import {
   captureBearer,
   putDashboard,
   resetDashboard,
+  shot,
   signInAs,
   withLanguages,
 } from './support.ts'
 
-// Where the add rail goes and what it leaves of the page, at the widths of a laptop, a desktop and a
-// phone, on a dashboard long enough to scroll. The rail stands beside the dashboard only where the
-// grid keeps the wide layout next to it; everywhere else it is a sheet over the lower part.
+// Where the add rail goes and what it leaves of the page, at the widths of a phone, a laptop and a
+// desktop, on a dashboard long enough to scroll. The rail stands beside the dashboard only where the
+// grid keeps the wide layout next to it; on other screens it is a side sheet over the dashboard's
+// right edge, and on a phone a bottom sheet.
 const persona = 'user'
 
-test.describe.configure({ mode: 'serial' })
+test.describe.configure({ mode: 'default' })
 
 test.describe('the add rail at every width', () => {
   withLanguages(test, [persona])
@@ -36,15 +38,15 @@ test.describe('the add rail at every width', () => {
     await resetDashboard(browser, persona)
   })
 
-  const widths: [number, number][] = [
-    [375, 812],
-    [1024, 768],
-    [1100, 800],
-    [1280, 800],
-    [1920, 1000],
+  const widths: [number, number, string][] = [
+    [375, 812, 'sheet'],
+    [1024, 768, 'over'],
+    [1100, 800, 'over'],
+    [1280, 800, 'over'],
+    [1920, 1000, 'beside'],
   ]
 
-  for (const [width, height] of widths) {
+  for (const [width, height, expected] of widths) {
     test(`at ${width} px the new widget is in view, clear of the rail, and only the rail scrolls`, async ({
       page,
     }) => {
@@ -73,6 +75,7 @@ test.describe('the add rail at every width', () => {
 
       const rail = await placeWidget(page, 'Link')
       const side = await rail.getAttribute('data-side')
+      expect(side).toBe(expected)
       const draft = page.locator('[data-widget-id]').last()
       await expect
         .poll(
@@ -89,6 +92,15 @@ test.describe('the add rail at every width', () => {
           'the grid keeps the wide layout next to the rail',
         ).toBe(true)
       }
+      // The toolbar is edge to edge of the grid's area, opaque, and never over a rail beside it.
+      const bar = (await page.getByRole('toolbar').boundingBox())!
+      const area = (await grid.boundingBox())!
+      expect(bar.x).toBeLessThanOrEqual(area.x + 1)
+      expect(bar.x + bar.width).toBeGreaterThanOrEqual(area.x + area.width - 1)
+      if (side === 'beside') {
+        expect(await overlap(page.getByRole('toolbar'), rail)).toBe(false)
+      }
+      await shot(page, `rail-draft-${width}`, false)
       expect(
         (await scrollers(page)).filter(
           (name) => !name.includes('add-widget-rail'),

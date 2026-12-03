@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide, ref } from 'vue'
+import type { RailEdge, RailSide } from '../../ui/rail.ts'
+import { onBeforeUnmount, onMounted, provide, ref, toRef } from 'vue'
 import type { AddFlow } from '../../composables/use-add-flow.ts'
 import type { Fact } from '../../dashboard/summary.ts'
 import type { PlacedWidget } from '../../dashboard/types.ts'
@@ -12,8 +13,10 @@ const props = defineProps<{
   flow: AddFlow
   widgets: PlacedWidget[]
   full: boolean
-  /** `beside` takes a column next to the dashboard, `sheet` rises over the lower part of a narrow screen. */
-  side: 'beside' | 'sheet'
+  /** Where the panel goes: beside the dashboard, over its right edge, or as a bottom sheet. */
+  side: RailSide
+  /** The edge a side sheet over the dashboard stands at. */
+  edge: RailEdge
   /** What the pin's tool said about its view, for the draft that came from it. */
   facts: Fact[]
 }>()
@@ -28,7 +31,7 @@ const HEADING_ID = 'add-widget-rail-heading'
 const draft = ref<InstanceType<typeof RailDraft>>()
 const panel = ref<HTMLElement | null>(null)
 const bar = ref<HTMLElement | null>(null)
-provide(railPanelsKey, { panel, bar })
+provide(railPanelsKey, { panel, bar, edge: toRef(props, 'edge') })
 
 /** Something open over the page that Escape closes first: a list, a menu, a dialog. */
 const LAYER =

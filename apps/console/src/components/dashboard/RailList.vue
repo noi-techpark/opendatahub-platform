@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RailSide } from '../../ui/rail.ts'
 import { X } from '@lucide/vue'
 import { IconButton } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -12,7 +13,7 @@ defineProps<{
   flow: AddFlow
   /** The dashboard is at the widget limit. */
   full: boolean
-  side: 'beside' | 'sheet'
+  side: RailSide
   headingId: string
 }>()
 
