@@ -110,7 +110,7 @@ test.describe('a dataset on request throughout', () => {
     await expect(
       page.getByRole('button', { name: 'Copy the email address' }),
     ).toBeVisible()
-    const go = page.getByRole('link', { name: 'Write the email' })
+    const go = page.getByRole('link', { name: 'Send request' })
     const href = (await go.getAttribute('href'))!
     expect(href).toMatch(/^mailto:help@[^?]+\?subject=/)
     const query = new URLSearchParams(href.split('?')[1])
@@ -189,7 +189,7 @@ test.describe('the request step on a phone', () => {
   }) => {
     await stubCatalog(page)
     await page.goto('/distributions/toll.traffic/request')
-    const go = page.getByRole('link', { name: 'Write the email' })
+    const go = page.getByRole('link', { name: 'Send request' })
     await expect(go).toBeVisible()
     expect(await sideways(page)).toBe(false)
     await scan(page, 'request-phone')
@@ -228,7 +228,7 @@ test.describe('the request step with two providers on request', () => {
       route.fulfill({ json: { items: [] }, headers: cors }),
     )
     await page.goto('/distributions/toll.traffic/request')
-    const go = page.getByRole('link', { name: 'Write the email' })
+    const go = page.getByRole('link', { name: 'Send request' })
     await expect(go).toHaveCount(2)
     await expect(go.nth(0)).toHaveAttribute('href', /^mailto:help@/)
     await expect(go.nth(1)).toHaveAttribute(
@@ -241,7 +241,7 @@ test.describe('the request step with two providers on request', () => {
     await page.goto('/distributions/toll.traffic')
     await page.getByRole('link', { name: 'Request access' }).last().click()
     await expect(page).toHaveURL(/request\?provider=IDM$/)
-    const narrowed = page.getByRole('link', { name: 'Write the email' })
+    const narrowed = page.getByRole('link', { name: 'Send request' })
     await expect(narrowed).toHaveCount(1)
     await expect(narrowed).toHaveAttribute('href', /^mailto:idm@example\.org\?/)
   })

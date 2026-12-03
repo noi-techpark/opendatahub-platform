@@ -712,7 +712,7 @@
     "notNeededBody": "Nothing here needs a request for access.",
     "nextSendMany": "You send a request to each address below, for the providers named with it.",
     "forProviders": "For {providers}",
-    "writeEmail": "Write the email",
+    "sendRequest": "Send request",
     "copyAddress": "Copy the email address",
     "addressCopied": "Copied",
     "addressFailed": "Copy failed",

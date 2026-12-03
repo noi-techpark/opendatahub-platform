@@ -79,7 +79,7 @@ async function open(
 }
 
 const writeButtons = (wrapper: ReturnType<typeof mount>) =>
-  wrapper.findAll('a').filter((a) => a.text() === 'Write the email')
+  wrapper.findAll('a').filter((a) => a.text() === 'Send request')
 
 const mailParts = (href: string | undefined) => {
   const [head, query] = href!.split('?') as [string, string]

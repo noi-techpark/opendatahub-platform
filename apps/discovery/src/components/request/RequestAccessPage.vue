@@ -152,7 +152,7 @@ const crumbs = computed<BreadcrumbItem[]>(() => [
               <template #leading>
                 <Mail class="size-4" aria-hidden="true" />
               </template>
-              {{ t('discovery.request.writeEmail') }}
+              {{ t('discovery.request.sendRequest') }}
             </Button>
           </div>
           <p class="text-body-sm text-ink-muted">

@@ -712,7 +712,7 @@
     "notNeededBody": "Hier braucht nichts eine Zugangsanfrage.",
     "nextSendMany": "Sie senden an jede der Adressen unten eine Anfrage, für die genannten Anbieter.",
     "forProviders": "Für {providers}",
-    "writeEmail": "E-Mail schreiben",
+    "sendRequest": "Anfrage senden",
     "copyAddress": "E-Mail-Adresse kopieren",
     "addressCopied": "Kopiert",
     "addressFailed": "Kopieren fehlgeschlagen",
