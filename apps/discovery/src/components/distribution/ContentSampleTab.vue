@@ -106,7 +106,7 @@ const summary = computed(() => {
         <p class="text-body-sm text-ink-muted">{{ summary }}</p>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <CopyButton
-            variant="secondary"
+            icon-only
             :value="sample.data.value.text"
             :label="t('discovery.distribution.live.copy')"
             :copied-label="t('discovery.distribution.copied')"

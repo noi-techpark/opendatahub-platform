@@ -186,17 +186,26 @@ describe('the token notice', () => {
   })
 })
 
+const languages = ['curl', 'Python', 'JavaScript', 'Go', 'Java']
+const ways = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.get('[aria-label="Ways to get this data"]')
+const way = (wrapper: ReturnType<typeof mount>, name: string) =>
+  ways(wrapper)
+    .findAll('[role="tab"]')
+    .find((t) => t.text() === name)!
+
 describe('the code', () => {
-  it('shows Try it first and Fetch every record second, from the address of the distribution', async () => {
+  it('has Try it and Fetch every record as tabs, Try it first, with the language tabs inside, from the address of the distribution', async () => {
     const { wrapper } = await open()
     expect(headings(wrapper)).toEqual([
       'Get this data in your code',
       'Address',
-      'Try it',
-      'Fetch every record',
       'What this request does',
       'Good to know',
     ])
+    const outer = ways(wrapper).findAll('[role="tab"]')
+    expect(outer.map((t) => t.text())).toEqual(['Try it', 'Fetch every record'])
+    expect(outer[0]!.attributes('aria-selected')).toBe('true')
     expect(wrapper.text()).toContain(content.accessURL)
     const code = wrapper
       .findAll('[role="tabpanel"]')
@@ -208,9 +217,49 @@ describe('the code', () => {
     expect(code).not.toContain('pagesize=100')
   })
 
+  it('tells the two sets of tabs apart: each is its own named tab list', async () => {
+    const { wrapper } = await open()
+    const lists = wrapper.findAll('[role="tablist"]')
+    expect(lists.map((l) => l.attributes('aria-label'))).toEqual([
+      'Ways to get this data',
+      'Try it: Language of the code',
+    ])
+  })
+
+  it('moves between the ways with the arrow keys, and keeps the language', async () => {
+    const { wrapper, router } = await open()
+    await way(wrapper, 'Try it').trigger('keydown', { key: 'ArrowRight' })
+    await flushPromises()
+    expect(way(wrapper, 'Fetch every record').attributes('aria-selected')).toBe(
+      'true',
+    )
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query.way).toBe('all'),
+    )
+    expect(wrapper.find('[data-test="recipe-all"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="recipe-try"]').exists()).toBe(false)
+  })
+
+  it('opens on the way the link names', async () => {
+    const { wrapper } = await open({
+      path: '/distributions/museums.pois/get-data?way=all',
+    })
+    expect(way(wrapper, 'Fetch every record').attributes('aria-selected')).toBe(
+      'true',
+    )
+    const unknown = await open({
+      path: '/distributions/museums.pois/get-data?way=guess',
+    })
+    expect(way(unknown.wrapper, 'Try it').attributes('aria-selected')).toBe(
+      'true',
+    )
+  })
+
   it('caps the page size at what the data service allows', async () => {
     const { wrapper } = await open()
-    await tab(wrapper, 'Python', 1).trigger('mousedown')
+    await way(wrapper, 'Fetch every record').trigger('mousedown')
+    await flushPromises()
+    await tab(wrapper, 'Python').trigger('mousedown')
     await flushPromises()
     expect(wrapper.text()).toContain('pagenumber=1&pagesize=50')
   })
@@ -223,27 +272,26 @@ describe('the code', () => {
     expect(dl.text()).toContain('Needs')
     expect(dl.text()).toContain('jq')
     expect(dl.text()).toContain('bash museums-pois-try.sh')
-    await tab(wrapper, 'Java', 0).trigger('mousedown')
+    await tab(wrapper, 'Java').trigger('mousedown')
     await flushPromises()
     expect(wrapper.findAll('dl').at(0)!.text()).toContain('TryIt.java')
     expect(wrapper.findAll('dl').at(0)!.text()).not.toContain('jq')
-    await tab(wrapper, 'Java', 1).trigger('mousedown')
+    await way(wrapper, 'Fetch every record').trigger('mousedown')
     await flushPromises()
-    expect(wrapper.findAll('dl').at(1)!.text()).toContain('Install')
-    expect(wrapper.findAll('dl').at(1)!.text()).toContain('mvn')
+    expect(wrapper.findAll('dl').at(0)!.text()).toContain('Install')
+    expect(wrapper.findAll('dl').at(0)!.text()).toContain('mvn')
   })
 
-  it('copies the plain text of the visible code', async () => {
+  it('copies the plain text of the visible code with an icon button named Copy code', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText },
     })
     const { wrapper } = await open()
-    const copy = wrapper
-      .findAll('button')
-      .filter((b) => b.text().includes('Copy code'))
-    expect(copy).toHaveLength(2)
+    const copy = wrapper.findAll('button[aria-label="Copy code"]')
+    expect(copy).toHaveLength(1)
+    expect(copy[0]!.text()).toBe('')
     await copy[0]!.trigger('click')
     await flushPromises()
     const plan = getDataPlan(content as never, service as never)
@@ -251,36 +299,45 @@ describe('the code', () => {
     expect(writeText.mock.calls[0]![0]).not.toContain('<span')
   })
 
-  it('copies the address', async () => {
+  it('copies the address with an icon button, and says it was copied', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText },
     })
     const { wrapper } = await open()
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text().includes('Copy address'))!
-      .trigger('click')
+    const button = wrapper.get('button[aria-label="Copy address"]')
+    expect(button.text()).toBe('')
+    await button.trigger('click')
     await flushPromises()
     expect(writeText).toHaveBeenCalledWith(content.accessURL)
+    expect(
+      button.element.parentElement!.querySelector('[role="status"]')!
+        .textContent,
+    ).toBe('Copied')
   })
 })
 
 describe('the language of the code', () => {
   const selected = (wrapper: ReturnType<typeof mount>) =>
-    wrapper.findAll('[role="tab"][aria-selected="true"]').map((t) => t.text())
+    wrapper
+      .findAll('[role="tab"][aria-selected="true"]')
+      .map((t) => t.text())
+      .filter((name) => languages.includes(name))
 
-  it('is curl in both blocks when nothing says otherwise', async () => {
+  it('is curl when nothing says otherwise', async () => {
     const { wrapper } = await open()
-    expect(selected(wrapper)).toEqual(['curl', 'curl'])
+    expect(selected(wrapper)).toEqual(['curl'])
   })
 
-  it('follows the choice in both blocks, writes it to the link and remembers it', async () => {
+  it('follows the choice into the other way, writes it to the link and remembers it', async () => {
     const { wrapper, router } = await open()
-    await tab(wrapper, 'Go', 1).trigger('mousedown')
+    await tab(wrapper, 'Go').trigger('mousedown')
     await flushPromises()
-    expect(selected(wrapper)).toEqual(['Go', 'Go'])
+    expect(selected(wrapper)).toEqual(['Go'])
+    await way(wrapper, 'Fetch every record').trigger('mousedown')
+    await flushPromises()
+    expect(selected(wrapper)).toEqual(['Go'])
     await vi.waitFor(() =>
       expect(router.currentRoute.value.query.view).toBe('go'),
     )
@@ -292,7 +349,7 @@ describe('the language of the code', () => {
   it('opens in the remembered language when the link has none', async () => {
     localStorage.setItem('opendatahub.discovery.snippetLanguage', 'python')
     const { wrapper } = await open()
-    expect(selected(wrapper)).toEqual(['Python', 'Python'])
+    expect(selected(wrapper)).toEqual(['Python'])
   })
 
   it('writes a remembered language to the link, so a copy of the link shows what was seen', async () => {
@@ -321,11 +378,11 @@ describe('the language of the code', () => {
     const linked = await open({
       path: '/distributions/museums.pois/get-data?view=java',
     })
-    expect(selected(linked.wrapper)).toEqual(['Java', 'Java'])
+    expect(selected(linked.wrapper)).toEqual(['Java'])
     const unknown = await open({
       path: '/distributions/museums.pois/get-data?view=ruby',
     })
-    expect(selected(unknown.wrapper)).toEqual(['Python', 'Python'])
+    expect(selected(unknown.wrapper)).toEqual(['Python'])
   })
 
   it('still works when the browser refuses to store anything', async () => {
@@ -336,10 +393,10 @@ describe('the language of the code', () => {
       throw new Error('denied')
     })
     const { wrapper } = await open()
-    expect(selected(wrapper)).toEqual(['curl', 'curl'])
+    expect(selected(wrapper)).toEqual(['curl'])
     await tab(wrapper, 'JavaScript', 0).trigger('mousedown')
     await flushPromises()
-    expect(selected(wrapper)).toEqual(['JavaScript', 'JavaScript'])
+    expect(selected(wrapper)).toEqual(['JavaScript'])
   })
 })
 

@@ -661,17 +661,30 @@ describe('DistributionView links', () => {
     const { wrapper } = await open('/distributions/parking.inventory', {
       distribution: { accessURL: 'javascript:alert(1)' },
     })
-    expect(wrapper.findAll('a').some((a) => a.text() === 'Open the data')).toBe(
-      false,
-    )
     const hrefs = wrapper.findAll('[href]').map((a) => a.attributes('href'))
     expect(hrefs.some((href) => href?.startsWith('javascript:'))).toBe(false)
   })
 
-  it('links the data when it is http or https', async () => {
+  it('links the data in the Access URL row when it is http or https, in the same tab, with a copy icon button beside it', async () => {
     const { wrapper } = await open('/distributions/parking.inventory')
-    const link = wrapper.findAll('a').find((a) => a.text() === 'Open the data')
-    expect(link?.attributes('href')).toBe('https://api.example/v2/parking')
+    const link = wrapper
+      .findAll('a')
+      .find((a) => a.attributes('href') === 'https://api.example/v2/parking')!
+    expect(link.attributes('target')).toBeUndefined()
+    const copy =
+      link.element.parentElement!.querySelector('button[aria-label]')!
+    expect(copy.getAttribute('aria-label')).toBe('Copy address')
+    expect(copy.textContent?.trim()).toBe('')
+  })
+
+  it('has neither an Open the data nor a Copy URL button in the header', async () => {
+    const { wrapper } = await open('/distributions/parking.inventory')
+    const header = wrapper.get('header')
+    expect(header.text()).not.toContain('Open the data')
+    expect(header.text()).not.toContain('Copy URL')
+    expect(
+      header.findAll('button').filter((b) => b.text().startsWith('Copy')),
+    ).toHaveLength(0)
   })
 })
 
@@ -851,9 +864,9 @@ describe('DistributionView content sample', () => {
     )
     expect(wrapper.text()).toContain('Records shown: 2 of 120')
     expect(wrapper.text()).toContain('GET https://tourism.api.opendatahub.com')
-    expect(wrapper.findAll('button').some((b) => b.text() === 'Copy')).toBe(
-      true,
-    )
+    expect(
+      wrapper.findAll('button[aria-label="Copy the sample"]').length,
+    ).toBeGreaterThan(0)
   })
 
   it('says so while it reads, when the source does not answer, and when it has no records', async () => {
@@ -1039,8 +1052,9 @@ describe('DistributionView API & download', () => {
     expect(
       wrapper
         .findAll('[role="tab"][aria-selected="true"]')
-        .map((tab) => tab.text()),
-    ).toEqual(['Python', 'Python'])
+        .map((tab) => tab.text())
+        .filter((name) => name === 'Python'),
+    ).toEqual(['Python'])
   })
 
   describe('while the data service is not known yet', () => {
@@ -1175,8 +1189,7 @@ describe('DistributionView on request', () => {
       '/distributions/parking.inventory/request',
     )
     expect(request.classes()).toContain('bg-primary')
-    const data = actions.find((a) => a.text() === 'Open the data')!
-    expect(data.classes()).not.toContain('bg-primary')
+    expect(main(wrapper).text()).not.toContain('Open the data')
     expect(main(wrapper).text()).toContain('On request')
   })
 
@@ -1242,6 +1255,8 @@ describe('DistributionView on request', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
     expect(header.text()).not.toContain('distributions in this dataset')
+    expect(header.text()).not.toContain('A22')
+    expect(header.text()).not.toContain('CC0-1.0')
     expect(header.text()).not.toMatch(/Updated/)
   })
 
@@ -1295,12 +1310,7 @@ describe('DistributionView on request', () => {
       .find((button) => button.text().startsWith('Providers'))!
     expect(providers.attributes('aria-expanded')).toBe('true')
     expect(main(wrapper).text()).not.toMatch(/Open$|On request/)
-    expect(
-      main(wrapper)
-        .findAll('a')
-        .find((a) => a.text() === 'Open the data')!
-        .classes(),
-    ).toContain('bg-primary')
+    expect(main(wrapper).text()).not.toContain('Open the data')
   })
 
   it('shows the access URL and the API documentation as the same kind of link', async () => {

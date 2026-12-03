@@ -16,10 +16,8 @@ const { t } = useMessages()
 
 <template>
   <div v-if="closed" class="flex flex-col items-start gap-1.5">
-    <Tag tone="warning" class="gap-1">
-      <Lock class="size-3 shrink-0" aria-hidden="true" />{{
-        t('discovery.access.closed')
-      }}
+    <Tag tone="warning">
+      <Lock aria-hidden="true" />{{ t('discovery.access.closed') }}
     </Tag>
     <SmartLink
       v-if="requestHref"

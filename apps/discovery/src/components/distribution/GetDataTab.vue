@@ -3,31 +3,32 @@ import { Check, ExternalLink } from '@lucide/vue'
 import {
   Alert,
   Button,
-  CodePanel,
   CopyButton,
   Panel,
+  Tabs,
   Tag,
   focusRing,
-  type CodeTab,
+  type TabItem,
 } from 'opendatahub-vue-design'
 import {
   accessPlanOf,
   accessRequestPath,
   getDataPlan,
   labelIn,
-  snippetLanguages,
   tokenEnv,
   type DataServiceSummary,
   type Distribution,
   type PlanText,
-  type Recipe,
-  type SnippetLanguage,
 } from '@opendatahub/catalog-ui'
 import { useMessages } from '@opendatahub/i18n/vue'
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useSnippetLanguage } from '../../composables/use-snippet-language.ts'
 import CodeText from './CodeText.vue'
+import SnippetRecipe from './SnippetRecipe.vue'
+import { getDataUrl } from '../../views/get-data.url.ts'
 import { tokenPageUrl } from './get-data.ts'
 
 const props = defineProps<{
@@ -41,6 +42,7 @@ const props = defineProps<{
 const { t } = useMessages()
 const { lang } = useContentLanguage()
 const language = useSnippetLanguage()
+const waysUrl = useUrlState(getDataUrl, { router: useRouter() })
 
 const plan = computed(() => getDataPlan(props.distribution, props.service))
 
@@ -73,29 +75,25 @@ const tokenTag = {
   required: 'warning',
 } as const
 
-function tabs(recipe: Recipe): CodeTab[] {
-  return snippetLanguages.map(({ id, label, syntax }) => ({
-    value: id,
-    label,
-    language: syntax,
-    code: recipe.code[id].code,
-  }))
-}
-
-function needs(recipe: Recipe, id: SnippetLanguage) {
-  const install = recipe.code[id].install
-  if (!install) return undefined
-  const label = id === 'curl' ? 'needs' : 'install'
-  return { label: t(`${key}.${label}`), value: install }
-}
+const wayTabs = computed<TabItem[]>(() =>
+  plan.value.recipes.map((recipe) => ({
+    value: recipe.id,
+    label: planText(recipe.title),
+  })),
+)
+// The way chosen in the link, else the first the distribution has.
+const way = computed({
+  get: () =>
+    plan.value.recipes.find((recipe) => recipe.id === waysUrl.state.value.way)
+      ?.id ?? plan.value.recipes[0]?.id,
+  set: (next: string | undefined) => waysUrl.set({ way: next as never }),
+})
 
 const steps = ['stepCreate', 'stepPick', 'stepExport'] as const
 // The code reads the token only where the API takes one, so the export step would be idle elsewhere.
 const shownSteps = computed(() =>
   plan.value.token === 'none' ? steps.slice(0, 2) : steps,
 )
-const chip =
-  'inline-block max-w-full rounded-control bg-surface-muted px-2 py-0.5 font-mono text-caption [overflow-wrap:anywhere]'
 const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2 hover:underline ${focusRing}`
 </script>
 
@@ -178,56 +176,42 @@ const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2
           distribution.accessURL
         }}</code>
         <CopyButton
+          icon-only
           :value="distribution.accessURL"
           :label="t(`${key}.copyAddress`)"
           :copied-label="t('discovery.distribution.copied')"
           :failed-label="t('discovery.distribution.copyFailed')"
-          variant="secondary"
         />
       </div>
     </section>
 
-    <section
-      v-for="recipe in plan.recipes"
-      :key="recipe.id"
-      :aria-labelledby="`recipe-${recipe.id}`"
-      class="flex min-w-0 flex-col gap-3"
-      :data-test="`recipe-${recipe.id}`"
+    <Tabs
+      v-if="plan.recipes.length > 1"
+      v-model="way"
+      :tabs="wayTabs"
+      :label="t(`${key}.waysLabel`)"
     >
-      <div>
-        <h3 :id="`recipe-${recipe.id}`" class="text-body-lg font-bold">
-          {{ planText(recipe.title) }}
-        </h3>
-        <p class="text-body text-ink-muted">{{ planText(recipe.summary) }}</p>
-      </div>
-      <CodePanel
-        v-model:tab="language"
-        :tabs="tabs(recipe)"
-        :label="`${planText(recipe.title)}: ${t(`${key}.languageLabel`)}`"
-        :line-numbers="false"
-        :copy-label="t(`${key}.copyCode`)"
-        :copied-label="t('discovery.distribution.copied')"
-        :copy-failed-label="t('discovery.distribution.copyFailed')"
+      <template v-for="recipe in plan.recipes" :key="recipe.id" #[recipe.id]>
+        <SnippetRecipe
+          v-model:language="language"
+          :recipe="recipe"
+          :text="planText"
+        />
+      </template>
+    </Tabs>
+    <section
+      v-else-if="plan.recipes[0]"
+      :aria-labelledby="`recipe-${plan.recipes[0].id}`"
+      class="flex flex-col gap-3"
+    >
+      <h3 :id="`recipe-${plan.recipes[0].id}`" class="text-body-lg font-bold">
+        {{ planText(plan.recipes[0].title) }}
+      </h3>
+      <SnippetRecipe
+        v-model:language="language"
+        :recipe="plan.recipes[0]"
+        :text="planText"
       />
-      <dl
-        class="text-body-sm flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-6"
-      >
-        <div class="flex min-w-0 flex-wrap gap-x-2">
-          <dt class="font-semibold">{{ t(`${key}.saveAs`) }}</dt>
-          <dd :class="chip">{{ recipe.code[language].filename }}</dd>
-        </div>
-        <div
-          v-if="needs(recipe, language)"
-          class="flex min-w-0 flex-wrap gap-x-2"
-        >
-          <dt class="font-semibold">{{ needs(recipe, language)?.label }}</dt>
-          <dd :class="chip">{{ needs(recipe, language)?.value }}</dd>
-        </div>
-        <div class="flex min-w-0 flex-wrap gap-x-2">
-          <dt class="font-semibold">{{ t(`${key}.run`) }}</dt>
-          <dd :class="chip">{{ recipe.code[language].run }}</dd>
-        </div>
-      </dl>
     </section>
 
     <div class="grid gap-5 lg:grid-cols-2">

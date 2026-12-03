@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  CopyButton,
   FactList,
   MetadataBlock,
   SmartLink,
@@ -175,13 +176,22 @@ const others = computed(() =>
           <template #endpoints>
             <FactList variant="wide" :items="endpoint">
               <template #value="{ item }">
-                <SmartLink
+                <span
                   v-if="item.value === distribution.accessURL && accessURL"
-                  :href="accessURL"
-                  :class="addressLink"
+                  class="flex items-start gap-1"
                 >
-                  {{ item.value }}
-                </SmartLink>
+                  <SmartLink :href="accessURL" :class="addressLink">
+                    {{ item.value }}
+                  </SmartLink>
+                  <CopyButton
+                    icon-only
+                    class="shrink-0"
+                    :value="distribution.accessURL"
+                    :label="t('discovery.distribution.getData.copyAddress')"
+                    :copied-label="t('discovery.distribution.copied')"
+                    :failed-label="t('discovery.distribution.copyFailed')"
+                  />
+                </span>
                 <SmartLink
                   v-else-if="item.value === documentation && documentation"
                   :href="documentation"

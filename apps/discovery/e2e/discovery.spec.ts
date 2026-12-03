@@ -76,6 +76,35 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(open).not.toContainText(/\bOpen\b/)
   })
 
+  test('tags with and without an icon have the same height and top in a row', async ({
+    page,
+  }) => {
+    await page.goto('/?q=parking')
+    const card = page.locator('article', {
+      has: page.getByRole('link', { name: 'Parking stations', exact: true }),
+    })
+    const boxes = await card
+      .locator('ul')
+      .first()
+      .locator('li > span')
+      .evaluateAll((tags) =>
+        tags.map((tag) => {
+          const box = tag.getBoundingClientRect()
+          return {
+            top: Math.round(box.top * 10) / 10,
+            height: Math.round(box.height * 10) / 10,
+            icon: tag.querySelector('svg') !== null,
+          }
+        }),
+      )
+    expect(boxes.some((tag) => tag.icon)).toBe(true)
+    expect(boxes.length).toBeGreaterThan(1)
+    for (const tag of boxes) {
+      expect(tag.height).toBe(boxes[0]!.height)
+      expect(tag.top).toBe(boxes[0]!.top)
+    }
+  })
+
   test('has no search page of its own at /datasets', async ({ page }) => {
     await page.goto('/datasets')
     await expect(
@@ -466,7 +495,7 @@ test.describe('discovery on the local ecosystem', () => {
     expect(requested).toHaveLength(1)
     expect(requested[0]).toContain('pagesize=3')
     await expect(
-      page.getByRole('button', { name: 'Copy', exact: true }),
+      page.getByRole('button', { name: 'Copy the sample' }),
     ).toBeVisible()
   })
 

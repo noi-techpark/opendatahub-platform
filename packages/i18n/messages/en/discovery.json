@@ -390,8 +390,6 @@
       "sample": "Sample",
       "map": "Map"
     },
-    "download": "Open the data",
-    "copyUrl": "Copy URL",
     "copied": "Copied",
     "copyFailed": "Copy failed",
     "endpoints": {
@@ -508,7 +506,7 @@
       "format": "The feed did not return the expected format.",
       "failed": "The request failed.",
       "label": "Sample payload",
-      "copy": "Copy",
+      "copy": "Copy the sample",
       "waiting": "Reading the feed…"
     },
     "contentSample": {
@@ -678,7 +676,8 @@
           "optional": "optional",
           "required": "required for closed records"
         }
-      }
+      },
+      "waysLabel": "Ways to get this data"
     }
   },
   "searchElement": {

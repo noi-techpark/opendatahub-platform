@@ -606,7 +606,7 @@ export const catalogExamples = {
         id: 'databrowser',
         detail: {
           en: {
-            title: 'Open in the databrowser',
+            title: 'Open in Databrowser',
             description: 'Browse and filter the records of this distribution.',
           },
         },
@@ -629,7 +629,7 @@ export const catalogExamples = {
     id: 'databrowser',
     detail: {
       en: {
-        title: 'Open in the databrowser',
+        title: 'Open in Databrowser',
         description: 'Browse and filter the records of this distribution.',
       },
     },

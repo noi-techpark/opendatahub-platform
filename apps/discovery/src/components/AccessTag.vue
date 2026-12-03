@@ -14,16 +14,10 @@ const labels = useLabels()
 </script>
 
 <template>
-  <Tag
-    v-if="accessLooks[access]"
-    :tone="accessLooks[access]!.tone"
-    class="gap-1"
-  >
-    <component
-      :is="accessLooks[access]!.icon"
-      class="size-3 shrink-0"
-      aria-hidden="true"
-    />{{ labels.access(access) }}
+  <Tag v-if="accessLooks[access]" :tone="accessLooks[access]!.tone">
+    <component :is="accessLooks[access]!.icon" aria-hidden="true" />{{
+      labels.access(access)
+    }}
   </Tag>
   <span v-else-if="showOpen">{{ labels.access(access) }}</span>
 </template>

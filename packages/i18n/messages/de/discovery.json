@@ -390,8 +390,6 @@
       "sample": "Beispiel",
       "map": "Karte"
     },
-    "download": "Daten öffnen",
-    "copyUrl": "URL kopieren",
     "copied": "Kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
     "endpoints": {
@@ -508,7 +506,7 @@
       "format": "Der Feed lieferte nicht das erwartete Format.",
       "failed": "Die Anfrage ist fehlgeschlagen.",
       "label": "Beispiel-Nutzdaten",
-      "copy": "Kopieren",
+      "copy": "Beispiel kopieren",
       "waiting": "Der Feed wird gelesen …"
     },
     "contentSample": {
@@ -678,7 +676,8 @@
           "optional": "optional",
           "required": "nötig für geschlossene Daten"
         }
-      }
+      },
+      "waysLabel": "Möglichkeiten, diese Daten zu erhalten"
     }
   },
   "searchElement": {

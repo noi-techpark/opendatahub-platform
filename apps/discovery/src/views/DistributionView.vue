@@ -3,7 +3,6 @@ import { Key } from '@lucide/vue'
 import {
   Breadcrumb,
   Button,
-  CopyButton,
   DistributionHeader,
   EmptyState,
   Tag,
@@ -13,15 +12,12 @@ import {
 import {
   accessPlanOf,
   accessRequestPath,
-  httpUrl,
   contentSampleUrl,
   isNotFound,
   liveFeed,
   liveKindOf,
   localized,
-  providerLicenses,
   sortDistributions,
-  summarize,
   summaryOf,
   toolsFor,
 } from '@opendatahub/catalog-ui'
@@ -190,10 +186,6 @@ const closed = computed(
   () => item.value?.providers.some((provider) => provider.closed) ?? false,
 )
 const accessPlan = computed(() => accessPlanOf(item.value ? [item.value] : []))
-const providers = computed(() =>
-  summarize(item.value?.providers.map((provider) => provider.name) ?? [], 3),
-)
-const licenses = computed(() => providerLicenses(item.value?.providers ?? []))
 const toolLinks = computed(() =>
   item.value ? toolsFor(tools.data.value ?? [], item.value) : [],
 )
@@ -251,16 +243,6 @@ const partItems = computed(
           </Tag>
           <AccessTag v-if="closed" access="closed" />
         </template>
-        <template #meta>
-          <span v-if="providers.shown.length">
-            {{ providers.shown.join(', ')
-            }}<template v-if="providers.more"> +{{ providers.more }}</template>
-          </span>
-          <span v-if="licenses.length">
-            <template v-if="providers.shown.length"> · </template
-            >{{ licenses.join(', ') }}
-          </span>
-        </template>
         <template #actions>
           <div class="flex flex-wrap items-center gap-2">
             <Button
@@ -273,20 +255,6 @@ const partItems = computed(
               /></template>
               {{ t('discovery.access.request') }}
             </Button>
-            <Button
-              v-if="httpUrl(item.accessURL)"
-              :variant="closed ? 'secondary' : 'primary'"
-              :href="httpUrl(item.accessURL)"
-            >
-              {{ t('discovery.distribution.download') }}
-            </Button>
-            <CopyButton
-              variant="secondary"
-              :value="item.accessURL"
-              :label="t('discovery.distribution.copyUrl')"
-              :copied-label="t('discovery.distribution.copied')"
-              :failed-label="t('discovery.distribution.copyFailed')"
-            />
             <Button
               v-for="entry in toolLinks"
               :key="entry.tool.id"

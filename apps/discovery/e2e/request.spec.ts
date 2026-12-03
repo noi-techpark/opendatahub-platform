@@ -134,9 +134,8 @@ test.describe('a distribution on request', () => {
       '/distributions/toll.traffic/request',
     )
     await expect(ask).toHaveClass(/bg-primary/)
-    await expect(
-      header.getByRole('link', { name: 'Open the data' }),
-    ).not.toHaveClass(/bg-primary/)
+    await expect(header.getByText('Open the data')).toHaveCount(0)
+    await expect(header.getByRole('button', { name: /^Copy/ })).toHaveCount(0)
     await expect(page.getByText('Without access')).toHaveCount(0)
     await expect(page.getByText('A browser cannot read')).toHaveCount(0)
     await expect(

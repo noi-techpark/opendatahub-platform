@@ -220,7 +220,7 @@ describe('RecordDetail', () => {
   const action: DetailAction = {
     kind: 'tool',
     toolId: 'databrowser',
-    label: 'Open in the Databrowser',
+    label: 'Open in Databrowser',
     href: 'https://databrowser.example/r/490',
   }
 

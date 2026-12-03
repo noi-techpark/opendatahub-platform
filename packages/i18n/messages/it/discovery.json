@@ -390,8 +390,6 @@
       "sample": "Esempio",
       "map": "Mappa"
     },
-    "download": "Apri i dati",
-    "copyUrl": "Copia URL",
     "copied": "Copiato",
     "copyFailed": "Copia non riuscita",
     "endpoints": {
@@ -508,7 +506,7 @@
       "format": "Il feed non ha restituito il formato atteso.",
       "failed": "La richiesta non è riuscita.",
       "label": "Contenuto di esempio",
-      "copy": "Copia",
+      "copy": "Copia il campione",
       "waiting": "Lettura del feed in corso…"
     },
     "contentSample": {
@@ -678,7 +676,8 @@
           "optional": "facoltativa",
           "required": "necessaria per i dati riservati"
         }
-      }
+      },
+      "waysLabel": "Modi per ottenere questi dati"
     }
   },
   "searchElement": {

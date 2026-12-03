@@ -109,8 +109,8 @@ const crumbs = computed<BreadcrumbItem[]>(() => [
               <template #reference>
                 <CodeText :text="`\`${reference}\``" />
                 <CopyButton
-                  class="ml-2 align-middle"
-                  variant="secondary"
+                  icon-only
+                  class="ml-1 align-middle"
                   :value="reference"
                   :label="t('discovery.request.copyReference')"
                   :copied-label="t('discovery.request.referenceCopied')"

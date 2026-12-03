@@ -55,12 +55,8 @@ const { t } = useMessages()
         }}
       </span>
       <span>
-        <Tag :tone="provider.closed ? 'warning' : 'success'" class="gap-1">
-          <Lock
-            v-if="provider.closed"
-            class="size-3 shrink-0"
-            aria-hidden="true"
-          />{{
+        <Tag :tone="provider.closed ? 'warning' : 'success'">
+          <Lock v-if="provider.closed" aria-hidden="true" />{{
             provider.closed
               ? t('discovery.distribution.providerList.closed')
               : t('discovery.distribution.providerList.open')
