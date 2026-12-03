@@ -28,6 +28,8 @@ env:
   OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.testingmachine.eu
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.testingmachine.eu
   OPENDATAHUB_WEBSITE_URL: https://opendatahub.testingmachine.eu
+  # The domain of the hint cookies the apps share (a language and a "session is probably alive" flag).
+  OPENDATAHUB_COOKIE_DOMAIN: opendatahub.testingmachine.eu
   # Tool icons are served from the tools' own hosts.
   OPENDATAHUB_IMG_URLS: https://*.opendatahub.testingmachine.eu
   # The code editors add their styles at run time; they carry the nonce of the response.

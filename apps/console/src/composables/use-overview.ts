@@ -1,22 +1,24 @@
 import { useSessionState } from '@opendatahub/auth/vue'
-import { useAccess, useApps, useMe } from '@opendatahub/identity/vue'
+import { useAccess, useApps } from '@opendatahub/identity/vue'
+import { useDisplayName } from '@opendatahub/ui-shell'
 import { computed } from 'vue'
 
 /** What the overview shows: who the person is, the tools IAM says they may open and their roles. */
 export function useOverview() {
-  const { signedIn, user } = useSessionState()
-  const me = useMe()
+  const { signedIn, status } = useSessionState()
+  const displayName = useDisplayName()
   const apps = useApps()
   const access = useAccess()
   const failed = computed(
     () => apps.status.value === 'error' || access.status.value === 'error',
   )
   return {
+    /** A session is held: what needs the token may be read. */
     signedIn,
-    firstName: computed(() => {
-      const name = me.data.value?.name || me.data.value?.username || user.value
-      return name.trim().split(/\s+/)[0] ?? ''
-    }),
+    /** A session is held or a hint says one is alive and Keycloak has not answered: draw the signed-in page. */
+    present: computed(() => status.value !== 'signed-out'),
+    /** The first name, empty until there is one: the greeting waits for it. */
+    firstName: computed(() => displayName.value.trim().split(/\s+/)[0] ?? ''),
     tools: computed(() => apps.data.value ?? []),
     toolsReady: apps.ready,
     access: computed(() => access.data.value ?? []),

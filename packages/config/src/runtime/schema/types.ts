@@ -19,6 +19,8 @@ export interface RawConfig {
   }
   docsUrl?: unknown
   helpEmail?: unknown
+  ssoTimeoutMs?: unknown
+  cookieDomain?: unknown
   mapStyleUrl?: unknown
   databrowserUrl?: unknown
   analyticsUrl?: unknown
@@ -103,6 +105,18 @@ export interface AppConfig {
   docsUrl: string
   /** Where "Send a request" writes to, as a mailto link; defaults to help@opendatahub.com. */
   helpEmail: string
+  /**
+   * Milliseconds each wait of the single sign-on check takes at most: Keycloak's answer in the
+   * hidden frame, the exchange of its code and, after a sign-in, IAM's answer about the person.
+   * Defaults to 4000.
+   */
+  ssoTimeoutMs: number
+  /**
+   * The domain the two hint cookies are shared on, for the apps of one environment to read them:
+   * `opendatahub.com`. Every app URL must be on it. Absent, the cookies are host-only, which is all
+   * a `*.localhost` host can have, because browsers refuse a cookie for the domain `localhost`.
+   */
+  cookieDomain?: string
   /** Style JSON of the base map in apps that show one; absent means the design system's default. */
   mapStyleUrl?: string
   /** Origin of the Databrowser the console's table links and pins point at; absent where there is none. */

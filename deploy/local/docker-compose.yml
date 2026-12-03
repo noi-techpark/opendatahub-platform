@@ -136,6 +136,8 @@ services:
       OPENDATAHUB_CONSOLE_URL: http://console.localhost:8800
       OPENDATAHUB_BACKOFFICE_URL: http://backoffice.localhost:8800
       OPENDATAHUB_WEBSITE_URL: http://website.localhost:8800
+      # No OPENDATAHUB_COOKIE_DOMAIN: browsers refuse a cookie for the domain `localhost`, so locally the two
+      # hint cookies are host-only and one app does not see the other's.
       OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
       OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
       # The dashboard's map widget: its base map, the version of the map element in the local

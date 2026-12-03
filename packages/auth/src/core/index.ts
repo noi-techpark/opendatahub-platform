@@ -13,14 +13,18 @@ export {
 } from './fetch/index.ts'
 export {
   createSession,
+  defaultSilentPath,
   renewBackoff,
   NothingToComplete,
   safePath,
   sessionOptions,
-  SignInRequired,
   type Session,
+  type SessionHint,
   type SessionNotice,
+  type SessionStatus,
   type SessionOptions,
+  type SsoCheckOptions,
+  type SsoOutcome,
 } from './session/index.ts'
 export {
   createState,

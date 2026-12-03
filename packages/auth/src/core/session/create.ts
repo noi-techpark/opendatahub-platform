@@ -1,14 +1,16 @@
 import { createAuthFetch, scopeOf } from '../fetch/index.ts'
 import type { SessionContext } from './context.ts'
 import { createCallback } from './callback.ts'
+import { defaultSilentPath } from './constants.ts'
 import { normaliseOrigins, type SessionOptions } from './options.ts'
 import { createPopup } from './popup.ts'
 import { createRenewal } from './renewal.ts'
-import { createRestore } from './restore.ts'
 import { createSignIn } from './signin.ts'
 import { createSilentCheck } from './silent.ts'
-import { peekFlow } from './storage.ts'
-import { createSessionStore } from './store.ts'
+import { createSessionStore, type SessionHint } from './store.ts'
+
+// A session without hint cookies: pages start signed out and learn of a session from the check.
+const noHint: SessionHint = { get: () => null, set: () => {}, clear: () => {} }
 
 export function createSession(options: SessionOptions) {
   const callbackPath = options.callbackPath ?? '/auth/callback'
@@ -17,11 +19,12 @@ export function createSession(options: SessionOptions) {
       issuer: options.issuer.replace(/\/+$/, ''),
       clientId: options.clientId,
     },
-    store: createSessionStore(),
+    store: createSessionStore(options.hint ?? noHint),
     send: options.fetch ?? ((input, init) => fetch(input, init)),
     navigate:
       options.navigate ?? ((url: string) => window.location.assign(url)),
     callbackPath,
+    silentPath: options.silentPath ?? defaultSilentPath,
     signedOutPath: options.signedOutPath ?? '/',
     redirectUri: () => `${window.location.origin}${callbackPath}`,
     authorizeParams: options.authorizeParams ?? (() => ({})),
@@ -29,9 +32,16 @@ export function createSession(options: SessionOptions) {
   const { store } = context
   const renewal = createRenewal(context)
   const signing = createSignIn(context)
-  const restoring = createRestore(context, signing.beginLogin)
-  const callback = createCallback(context, renewal.forgetRecoveries)
-  const silent = createSilentCheck(context, callback.completeLogin)
+  const callback = createCallback(
+    context,
+    options.ssoTimeout,
+    renewal.forgetRecoveries,
+  )
+  const silent = createSilentCheck(context, options.ssoTimeout, {
+    signInPending: callback.pending,
+    forgetRecoveries: renewal.forgetRecoveries,
+    endKeycloakSession: signing.endKeycloakSession,
+  })
   const popup = createPopup(context, renewal.forgetRecoveries)
   const origins = normaliseOrigins(options.apiOrigins ?? [])
   const authFetch = createAuthFetch({
@@ -39,6 +49,7 @@ export function createSession(options: SessionOptions) {
     accessToken: store.accessToken.get,
     epoch: store.epoch,
     unauthorized: renewal.unauthorized,
+    settled: store.settled,
     scopes: origins.map((origin) => ({ origin, path: '/' })),
   })
 
@@ -60,6 +71,7 @@ export function createSession(options: SessionOptions) {
       accessToken: store.accessToken.get,
       epoch: store.epoch,
       unauthorized: renewal.retryOnce,
+      settled: store.settled,
       scopes: [scope],
       redirect: 'error',
     })
@@ -67,6 +79,13 @@ export function createSession(options: SessionOptions) {
 
   return {
     signedIn: store.signedIn,
+    /**
+     * `checking` while a hint says a session is probably alive and Keycloak has not answered; a page
+     * shows what it remembers then. `signed-out` is final until a sign-in.
+     */
+    status: store.status,
+    /** The nonce of the sign-in the hint cookie names, null without one; what an app remembers is kept with it. */
+    hint: store.hint,
     user: store.user,
     /** The Keycloak subject of the signed-in user; empty when signed out. */
     subject: store.subject,
@@ -80,17 +99,10 @@ export function createSession(options: SessionOptions) {
     signIn: signing.signIn,
     register: signing.register,
     signOut: signing.signOut,
-    canResume: restoring.canResume,
+    signInPending: callback.pending,
     /**
-     * True while a sign-in of this tab has been sent to Keycloak and its answer has not been
-     * completed: on the callback page, the person who comes back may be the one the page knew.
-     */
-    signInPending: () => peekFlow() !== null,
-    restore: restoring.restore,
-    resume: restoring.resume,
-    /**
-     * Signs in with the session Keycloak holds for another app of the domain, asked in a hidden
-     * iframe. Quiet when there is none; call it after mounting, it does not block.
+     * Signs in with the session Keycloak holds, asked in a hidden iframe so the page is never
+     * left. Resolves when Keycloak has answered or the timeout passed; call it once the app is mounted.
      */
     checkSso: silent.check,
     completeLogin: callback.completeLogin,
@@ -102,6 +114,12 @@ export function createSession(options: SessionOptions) {
      * drops what it loaded for the user that left.
      */
     onEnd: store.onEnd,
+    /** Keycloak answered that it holds no session: what was remembered for the person goes. */
+    onLapse: store.onLapse,
+    /** A new nonce for the held sign-in, when what is remembered under the old one is another person's. */
+    rotateHint: store.rotateHint,
+    /** The nonce of the sign-in that is held, null when none is. */
+    heldHint: store.heldHint,
   }
 }
 

@@ -5,8 +5,14 @@ export { default as AuthCallbackPage } from './pages/AuthCallbackPage.vue'
 export { default as ErrorPage } from './pages/ErrorPage.vue'
 export { default as NotFoundPage } from './pages/NotFoundPage.vue'
 export { default as RegisterPage } from './pages/RegisterPage.vue'
+export { default as SignInGate } from './pages/SignInGate.vue'
 export { default as SignInRequiredPage } from './pages/SignInRequiredPage.vue'
+export {
+  createAppSession,
+  type AppSessionOptions,
+} from './session/create-app-session.ts'
 export { mailtoHref } from './mailto.ts'
 export { default as AppShell } from './shell/AppShell.vue'
 export { default as HelpLinks } from './shell/HelpLinks.vue'
+export { useDisplayName } from './shell/use-display-name.ts'
 export { useSiteNav } from './shell/use-site-nav.ts'

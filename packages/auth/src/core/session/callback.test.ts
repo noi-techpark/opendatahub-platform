@@ -5,7 +5,6 @@ import {
   rejection,
   tokenResponse,
 } from '../../../test/support.ts'
-import { SignInRequired } from './callback.ts'
 
 afterEach(() => {
   sessionStorage.clear()
@@ -107,48 +106,18 @@ describe('completing a sign-in', () => {
     expect(wrongState.detail).toBeUndefined()
   })
 
-  it('leaves the resume marker and the pending request alone on an unmatched answer', async () => {
-    const first = harness()
-    await first.signInWith(tokenResponse(jwt()))
-    expect(sessionStorage.getItem('opendatahub-oidc-session')).toBe('1')
+  it('leaves the pending request alone on an unmatched answer', async () => {
     const context = harness()
     const state = await stateOf(context)
     await context.session
       .completeLogin(new URLSearchParams({ error: 'server_error' }))
       .catch(() => undefined)
-    expect(sessionStorage.getItem('opendatahub-oidc-session')).toBe('1')
-    expect(context.session.canResume()).toBe(true)
+    expect(context.session.signInPending()).toBe(false)
     const next = harness()
     next.network.mockResolvedValueOnce(tokenResponse(jwt()))
     await expect(
       next.session.completeLogin(new URLSearchParams({ code: 'c', state })),
     ).resolves.toBe('/')
-  })
-
-  it('forgets the resume marker when its own request is answered with an error', async () => {
-    const first = harness()
-    await first.signInWith(tokenResponse(jwt()))
-    const context = harness()
-    const state = await stateOf(context)
-    await context.session
-      .completeLogin(new URLSearchParams({ state, error: 'server_error' }))
-      .catch(() => undefined)
-    expect(context.session.canResume()).toBe(false)
-  })
-
-  it('reports a silent sign-in that found no Keycloak session', async () => {
-    await harness().signInWith(tokenResponse(jwt()))
-    const context = harness()
-    context.network.mockResolvedValue(new Response(null))
-    await context.session.restore('/back')
-    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
-      'state',
-    )!
-    const failure = context.session.completeLogin(
-      new URLSearchParams({ state, error: 'login_required' }),
-    )
-    await expect(failure).rejects.toBeInstanceOf(SignInRequired)
-    await expect(failure).rejects.toMatchObject({ next: '/back' })
   })
 })
 
@@ -180,7 +149,7 @@ describe('answers this tab already dealt with', () => {
 
   it('makes no token request for a used answer, even with a code', async () => {
     const context = harness()
-    answered([{ state: 'old', next: '/profile', kind: 'used' }])
+    answered([{ state: 'old', next: '/profile' }])
     await expect(
       context.session.completeLogin(
         new URLSearchParams({ code: 'c', state: 'old' }),
@@ -193,8 +162,8 @@ describe('answers this tab already dealt with', () => {
   it('sanitises a recorded next that was tampered with', async () => {
     const context = harness()
     answered([
-      { state: 'a', next: 'https://evil.example/x', kind: 'used' },
-      { state: 'b', next: '/.//evil.example', kind: 'used' },
+      { state: 'a', next: 'https://evil.example/x' },
+      { state: 'b', next: '/.//evil.example' },
     ])
     for (const state of ['a', 'b']) {
       await expect(
@@ -205,13 +174,7 @@ describe('answers this tab already dealt with', () => {
 
   it('ignores entries that are not of the recorded shape', async () => {
     const context = harness()
-    answered([
-      null,
-      5,
-      'x',
-      { state: 'odd' },
-      { state: 'odd', next: '/', kind: 'other' },
-    ])
+    answered([null, 5, 'x', { state: 'odd' }, { next: '/' }])
     await expect(
       context.session.completeLogin(
         new URLSearchParams({ code: 'c', state: 'odd' }),
@@ -224,32 +187,52 @@ describe('answers this tab already dealt with', () => {
       ),
     ).rejects.toMatchObject({ code: 'answer-mismatch' })
   })
+})
 
-  it('starts a new sign-in when a code arrives for a request that was abandoned', async () => {
-    const context = harness()
-    await context.session.signIn('/profile')
-    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
-      'state',
-    )!
-    expect(await context.session.resume('/profile')).toBe(false)
-    context.network.mockClear()
-    await expect(
-      context.session.completeLogin(new URLSearchParams({ code: 'c', state })),
-    ).rejects.toMatchObject({ name: 'SignInRequired', next: '/profile' })
-    expect(context.network).not.toHaveBeenCalled()
+describe('a sign-in pending on the callback page', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+    window.name = ''
+    Object.defineProperty(window, 'opener', { value: null, configurable: true })
   })
 
-  it('is declined after a used answer is visited, until a sign-in is asked for', async () => {
+  async function stored() {
     const context = harness()
-    answered([{ state: 'old', next: '/', kind: 'used' }])
-    await expect(
-      context.session.completeLogin(new URLSearchParams({ state: 'old' })),
-    ).rejects.toBeInstanceOf(Error)
-    expect(await context.session.resume('/')).toBe(false)
-    expect(context.navigate).not.toHaveBeenCalled()
     await context.session.signIn('/')
-    context.network.mockResolvedValue(new Response(null))
-    sessionStorage.removeItem('opendatahub-oidc-flow')
-    expect(await context.session.resume('/')).toBe(true)
+    const { state } = JSON.parse(
+      sessionStorage.getItem('opendatahub-oidc-flow')!,
+    )
+    return { context, state: state as string }
+  }
+
+  const visit = (query: string) =>
+    window.history.replaceState(null, '', `/auth/callback?${query}`)
+
+  it('is a sign-in sent to Keycloak whose answer, a code or an error, is in the address of the callback page', async () => {
+    const { context, state } = await stored()
+    expect(context.session.signInPending()).toBe(false)
+    visit(`code=c&state=${state}`)
+    expect(context.session.signInPending()).toBe(true)
+    visit(`error=access_denied&state=${state}`)
+    expect(context.session.signInPending()).toBe(true)
+  })
+
+  it('is not one when the address answers another request, carries no answer or is not the callback page', async () => {
+    const { context, state } = await stored()
+    visit(`code=c&state=${state}x`)
+    expect(context.session.signInPending()).toBe(false)
+    visit(`state=${state}`)
+    expect(context.session.signInPending()).toBe(false)
+    window.history.replaceState(null, '', `/?code=c&state=${state}`)
+    expect(context.session.signInPending()).toBe(false)
+  })
+
+  it('is the sign-in window, whose answer goes to the page that opened it', () => {
+    const { session } = harness()
+    window.name = 'opendatahub-oidc-popup'
+    Object.defineProperty(window, 'opener', { value: {}, configurable: true })
+    expect(session.signInPending()).toBe(false)
+    visit('code=c&state=s')
+    expect(session.signInPending()).toBe(true)
   })
 })

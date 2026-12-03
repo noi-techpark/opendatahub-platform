@@ -14,6 +14,7 @@ afterEach(() => {
 function dialog(options: { expired: boolean; signedBack?: boolean }) {
   const session = {
     signedIn: createState(true),
+    status: createState('signed-in'),
     user: createState('editor'),
     subject: createState('user-1'),
     accessToken: createState(''),

@@ -8,7 +8,7 @@ import {
 import { useSession } from '@opendatahub/auth/vue'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed } from 'vue'
+import { computed, provide } from 'vue'
 import { mailtoHref } from '../mailto.ts'
 import { useLocaleSync } from '../locale/use-locale-sync.ts'
 import EnvironmentBadge from './EnvironmentBadge.vue'
@@ -16,6 +16,7 @@ import ErrorBoundary from './ErrorBoundary.vue'
 import HeaderActions from './HeaderActions.vue'
 import SessionExpired from './SessionExpired.vue'
 import SessionNotice from './SessionNotice.vue'
+import { iamWaitKey } from './iam-wait.ts'
 import { useHeaderUser } from './use-header-user.ts'
 
 const props = withDefaults(
@@ -27,7 +28,10 @@ const props = withDefaults(
     layout?: 'site' | 'account'
     /** Already translated; shown under the brand in the wordmark. */
     appName: string
-    config: Pick<AppConfig, 'badge' | 'iamUrl' | 'appUrls' | 'helpEmail'>
+    config: Pick<
+      AppConfig,
+      'badge' | 'iamUrl' | 'appUrls' | 'helpEmail' | 'ssoTimeoutMs'
+    >
     navItems?: NavItem[]
     /** Clears a failure shown in the main region when it changes; the router's full path. */
     resetKey?: string | number
@@ -66,7 +70,8 @@ defineSlots<{
 const { t } = useMessages()
 const session = useSession()
 const language = useLocaleSync(props.config)
-const person = useHeaderUser()
+provide(iamWaitKey, props.config.ssoTimeoutMs)
+const person = useHeaderUser(props.config.ssoTimeoutMs)
 const requestHref = computed(() =>
   mailtoHref(props.config.helpEmail, t('shell.header.requestSubject')),
 )

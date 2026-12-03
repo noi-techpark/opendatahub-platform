@@ -8,7 +8,7 @@ import {
 } from './support.ts'
 
 test.describe('the catalog module', () => {
-  test('sends a visitor to Keycloak, and shows a person without a role no-access at the URL asked for', async ({
+  test('asks a visitor to sign in, and shows a person without a role no-access at the URL asked for', async ({
     page,
   }) => {
     await openAs(page, 'user', '/catalog/datasets?q=park')

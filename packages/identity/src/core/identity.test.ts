@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSession } from '@opendatahub/auth'
+import {
+  createSession,
+  createState,
+  type SessionStatus,
+} from '@opendatahub/auth'
 import { carol, carolAccess, carolApps, meOf } from '../../test/support.ts'
 import { createIdentity } from './identity.ts'
 
@@ -13,7 +17,7 @@ function jwt(subject: string): string {
   return `${encode({ alg: 'none' })}.${encode({ sub: subject })}.sig`
 }
 
-function setup() {
+function setup(hint: string | null = null) {
   const answers = new Map<string, () => Response>()
   let subject = 'u1'
   const network = vi.fn<typeof fetch>(async (input) => {
@@ -27,6 +31,8 @@ function setup() {
   const session = createSession({
     issuer: 'https://auth.example/auth/realms/noi',
     clientId: 'opendatahub-console',
+    ssoTimeout: 4_000,
+    hint: memoryHint(hint),
     apiOrigins: [config.iamUrl],
     fetch: network,
     navigate: () => {},
@@ -131,5 +137,187 @@ describe('the identity of a session', () => {
     await signInAs('u1')
     await signInAs('u2')
     expect(network).toHaveBeenCalledTimes(2)
+  })
+})
+
+function memoryHint(initial: string | null) {
+  let value = initial
+  return {
+    get: () => value,
+    set: (next: string) => {
+      value = next
+    },
+    clear: () => {
+      value = null
+    },
+  }
+}
+
+function memoryStorage(): () => Storage {
+  const data = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+    removeItem: (key: string) => void data.delete(key),
+  } as Storage
+  return () => storage
+}
+
+const entry = (subject: string, nonce: string, name = 'Carol Dev') =>
+  JSON.stringify({ subject, nonce, name })
+const key = 'opendatahub.identity.name'
+
+describe('the name an origin remembers for the account corner', () => {
+  it('keeps the name IAM gave, with the nonce of the sign-in, and shows it on the next load while that nonce is the hint', async () => {
+    const storage = memoryStorage()
+    const first = setup()
+    first.answer('/v1/me', { ...carol, name: 'Carol Dev' })
+    const identity = createIdentity({ session: first.session, config, storage })
+    await first.signInAs('u1')
+    await identity.me.load()
+    expect(identity.cachedName.get()).toBe('Carol Dev')
+    const nonce = first.session.hint()!
+    expect(JSON.parse(storage().getItem(key)!)).toMatchObject({ nonce })
+
+    const next = setup(nonce)
+    const reloaded = createIdentity({ session: next.session, config, storage })
+    expect(next.session.status.get()).toBe('checking')
+    expect(reloaded.cachedName.get()).toBe('Carol Dev')
+  })
+
+  it('does not believe a name kept for another sign-in, and forgets it', () => {
+    const storage = memoryStorage()
+    storage().setItem(key, entry('u1', 'nonce-of-a-sign-in-before'))
+    const { session } = setup('nonce-of-the-sign-in-now')
+    const identity = createIdentity({ session, config, storage })
+    expect(identity.cachedName.get()).toBe('')
+    expect(storage().getItem(key)).toBeNull()
+  })
+
+  it('remembers none without a hint', () => {
+    const storage = memoryStorage()
+    storage().setItem(key, entry('u1', 'nonce'))
+    const { session } = setup()
+    const identity = createIdentity({ session, config, storage })
+    expect(identity.cachedName.get()).toBe('')
+    expect(storage().getItem(key)).toBeNull()
+  })
+
+  it('forgets it at sign-out', async () => {
+    const storage = memoryStorage()
+    const { session, signInAs, answer } = setup()
+    answer('/v1/me', { ...carol, name: 'Carol Dev' })
+    const identity = createIdentity({ session, config, storage })
+    await signInAs('u1')
+    await identity.me.load()
+    session.signOut()
+    expect(identity.cachedName.get()).toBe('')
+    expect(storage().getItem(key)).toBeNull()
+  })
+
+  describe('as the check of the hint ends', () => {
+    function fakeSession(hint: string) {
+      const status = createState<SessionStatus>('checking')
+      const subject = createState('')
+      const lapsed = new Set<() => void>()
+      const rotate = vi.fn()
+      const session = {
+        status,
+        subject,
+        hint: () => hint,
+        heldHint: () => (status.get() === 'signed-in' ? hint : null),
+        rotateHint: rotate,
+        fetch: (() => {}) as unknown as typeof fetch,
+        onEnd: () => () => {},
+        onLapse: (listener: () => void) => {
+          lapsed.add(listener)
+          return () => lapsed.delete(listener)
+        },
+      }
+      return {
+        session,
+        status,
+        subject,
+        rotate,
+        lapse: () => lapsed.forEach((l) => l()),
+      }
+    }
+
+    it('writes nothing when the cookie is not the nonce of the sign-in that is held', async () => {
+      const storage = memoryStorage()
+      const { session, status, subject } = fakeSession(
+        'nonce-in-the-cookie-now',
+      )
+      session.heldHint = () => 'nonce-of-the-sign-in-held'
+      const iam = { me: async () => ({ ...carol, name: 'Carol Dev' }) }
+      const identity = createIdentity({
+        session,
+        config,
+        storage,
+        iam: iam as never,
+      })
+      subject.set('u1')
+      status.set('signed-in')
+      await identity.me.load()
+      expect(storage().getItem(key)).toBeNull()
+      session.heldHint = () => 'nonce-in-the-cookie-now'
+      await identity.me.reload()
+      expect(JSON.parse(storage().getItem(key)!)).toMatchObject({
+        nonce: 'nonce-in-the-cookie-now',
+      })
+    })
+
+    it('keeps it when Keycloak could not be asked: the session is not held, nothing was answered', () => {
+      const storage = memoryStorage()
+      storage().setItem(key, entry('u1', 'nonce'))
+      const { session, status } = fakeSession('nonce')
+      const identity = createIdentity({ session, config, storage })
+      status.set('signed-out')
+      expect(identity.cachedName.get()).toBe('Carol Dev')
+      expect(storage().getItem(key)).not.toBeNull()
+    })
+
+    it('forgets it when Keycloak answered that it holds no session', () => {
+      const storage = memoryStorage()
+      storage().setItem(key, entry('u1', 'nonce'))
+      const { session, status, lapse } = fakeSession('nonce')
+      const identity = createIdentity({ session, config, storage })
+      lapse()
+      status.set('signed-out')
+      expect(identity.cachedName.get()).toBe('')
+      expect(storage().getItem(key)).toBeNull()
+    })
+
+    it('keeps it for the same person the check finds, which continues the sign-in the nonce names', () => {
+      const storage = memoryStorage()
+      storage().setItem(key, entry('u1', 'nonce'))
+      const { session, status, subject, rotate } = fakeSession('nonce')
+      const identity = createIdentity({ session, config, storage })
+      subject.set('u1')
+      status.set('signed-in')
+      expect(identity.cachedName.get()).toBe('Carol Dev')
+      expect(rotate).not.toHaveBeenCalled()
+    })
+
+    it('forgets it and asks for a nonce of its own when the person the check finds is another’s than the nonce was for', () => {
+      const storage = memoryStorage()
+      storage().setItem(key, entry('u1', 'nonce'))
+      const { session, status, subject, rotate } = fakeSession('nonce')
+      const identity = createIdentity({ session, config, storage })
+      subject.set('u2')
+      status.set('signed-in')
+      expect(identity.cachedName.get()).toBe('')
+      expect(rotate).toHaveBeenCalledOnce()
+    })
+  })
+
+  it('forgets it when another person turns out to be signed in, who is never shown it', async () => {
+    const storage = memoryStorage()
+    storage().setItem(key, entry('u1', 'nonce'))
+    const { session, signInAs } = setup('nonce')
+    const identity = createIdentity({ session, config, storage })
+    expect(identity.cachedName.get()).toBe('Carol Dev')
+    await signInAs('u2')
+    expect(identity.cachedName.get()).toBe('')
   })
 })

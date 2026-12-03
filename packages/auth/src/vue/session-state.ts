@@ -5,6 +5,7 @@ import { useSession } from './plugin.ts'
 function refsOf(session: Session) {
   return {
     signedIn: readableRef(session.signedIn),
+    status: readableRef(session.status),
     user: readableRef(session.user),
     subject: readableRef(session.subject),
     accessToken: readableRef(session.accessToken),

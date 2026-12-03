@@ -35,6 +35,7 @@ function setup() {
   const session = createSession({
     issuer: 'https://auth.example/auth/realms/noi',
     clientId: 'opendatahub-console',
+    ssoTimeout: 4_000,
     apiOrigins: [iamUrl],
     fetch: network,
     navigate: () => {},

@@ -54,7 +54,7 @@ test('serves the module worker of the map as JavaScript, so the map starts', asy
   expect(response.headers()['content-type']).toMatch(/javascript/)
 })
 
-test('lets only its own origin frame the silent sign-in page, and the app page frames Keycloak and itself', async ({
+test('lets only its own origin frame the single sign-on check page, and lets the app page frame Keycloak and itself', async ({
   request,
 }) => {
   const silent = await request.get('/silent-check-sso.html')

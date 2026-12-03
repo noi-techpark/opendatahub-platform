@@ -65,19 +65,8 @@ describe('signing in', () => {
     ).toBe('de')
   })
 
-  it('adds them to the silent restore as well', async () => {
-    const { session, network, navigate } = harness({
-      authorizeParams: () => ({ ui_locales: 'de' }),
-    })
-    network.mockResolvedValue(new Response(null))
-    await session.resume('/back')
-    const target = new URL(navigate.mock.calls[0]![0])
-    expect(target.searchParams.get('prompt')).toBe('none')
-    expect(target.searchParams.get('ui_locales')).toBe('de')
-  })
-
-  it('drops authorize parameters that are not on the allow-list, silent restore included', async () => {
-    const { session, network, navigate } = harness({
+  it('drops authorize parameters that are not on the allow-list', async () => {
+    const { session, navigate } = harness({
       authorizeParams: () => ({
         ui_locales: 'de',
         prompt: 'login',
@@ -85,19 +74,12 @@ describe('signing in', () => {
         foo: 'bar',
       }),
     })
-    network.mockResolvedValue(new Response(null))
-    await session.resume('/')
     await session.signIn('/')
-    const [silent, interactive] = navigate.mock.calls.map(
-      ([url]) => new URL(url).searchParams,
-    )
-    expect(interactive!.get('ui_locales')).toBe('de')
-    expect(interactive!.has('prompt')).toBe(false)
-    expect(silent!.get('prompt')).toBe('none')
-    for (const query of [interactive!, silent!]) {
-      expect(query.get('scope')).toBe('openid')
-      expect(query.has('foo')).toBe(false)
-    }
+    const query = new URL(navigate.mock.calls[0]![0]).searchParams
+    expect(query.get('ui_locales')).toBe('de')
+    expect(query.has('prompt')).toBe(false)
+    expect(query.get('scope')).toBe('openid')
+    expect(query.has('foo')).toBe(false)
   })
 
   it('keeps the tokens in memory only', async () => {
@@ -129,7 +111,6 @@ describe('signing in', () => {
       signInWith(tokenResponse(jwt({ sub: undefined }))),
     ).rejects.toThrow('subject')
     expect(session.signedIn.get()).toBe(false)
-    expect(session.canResume()).toBe(false)
   })
 
   it('never returns to another origin', async () => {
@@ -155,7 +136,6 @@ describe('signing out', () => {
     )
     expect(session.signedIn.get()).toBe(false)
     expect(session.accessToken.get()).toBe('')
-    expect(session.canResume()).toBe(false)
     expect(ended).toHaveBeenCalledOnce()
   })
 

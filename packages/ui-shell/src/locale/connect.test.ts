@@ -1,8 +1,13 @@
-import { createState, type Readable } from '@opendatahub/auth'
-import { createLocale } from '@opendatahub/i18n'
+import {
+  createState,
+  type Readable,
+  type SessionStatus,
+} from '@opendatahub/auth'
+import { browserLocaleStorage, createLocale } from '@opendatahub/i18n'
 import { createResource } from '@opendatahub/identity'
 import type { Me } from '@opendatahub/api'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { languageCookie } from '../../test/support.ts'
 import { connectLocale } from './connect.ts'
 
 afterEach(() => localStorage.clear())
@@ -20,10 +25,7 @@ function person(subject: string, locale: string | null): Me {
   }
 }
 
-function setup(
-  answers: Record<string, Promise<Me> | Me> = {},
-  canResume = false,
-) {
+function setup(answers: Record<string, Promise<Me> | Me> = {}) {
   const subject = createState('')
   const me = createResource(async () => {
     const answer = await answers[subject.get()]
@@ -50,7 +52,9 @@ function setup(
   const link = connectLocale({
     session: {
       subject: subject as Readable<string>,
-      canResume: () => canResume,
+      status: createState<SessionStatus>('signed-out'),
+      onLapse: () => () => {},
+      hint: () => null,
       signInPending: () => false,
     },
     identity: { me },
@@ -163,7 +167,6 @@ describe('connectLocale', () => {
     subject.set('bob')
     await settle()
     expect(controller.get()).toBe('en')
-    expect(localStorage.getItem('opendatahub.locale.account')).toBeNull()
   })
 
   it('saves one request at a time and only the latest choice after the one in flight', async () => {
@@ -270,7 +273,13 @@ describe('connectLocale', () => {
     const me = createResource(async () => person('ana', 'it'))
     const controller = createLocale({ languages: ['en'], document: null })
     connectLocale({
-      session: { subject, canResume: () => false, signInPending: () => false },
+      session: {
+        subject,
+        status: createState<SessionStatus>('signed-out'),
+        onLapse: () => () => {},
+        hint: () => null,
+        signInPending: () => false,
+      },
       identity: { me },
       controller,
       iam: { putPreferences: vi.fn() },
@@ -279,40 +288,80 @@ describe('connectLocale', () => {
     expect(controller.get()).toBe('it')
   })
 
+  it('adopts the answer a person who arrived signed in already has, without asking again', async () => {
+    const subject = createState('ana')
+    const read = vi.fn(async () => person('ana', 'it'))
+    const me = createResource(read)
+    await me.load()
+    const controller = createLocale({ languages: ['en'], document: null })
+    connectLocale({
+      session: {
+        subject,
+        status: createState<SessionStatus>('signed-out'),
+        onLapse: () => () => {},
+        hint: () => null,
+        signInPending: () => false,
+      },
+      identity: { me },
+      controller,
+      iam: { putPreferences: vi.fn() },
+    })
+    expect(controller.get()).toBe('it')
+    expect(read).toHaveBeenCalledOnce()
+  })
+
   describe('on arrival', () => {
-    const stale = () => {
-      localStorage.setItem('opendatahub.locale.account', 'de')
-      localStorage.setItem('opendatahub.locale.subject', 'ana')
-    }
-    const arrive = (subject: string, canResume: boolean, pending = false) => {
+    // What is left in the shared cookie by a person whose session has lapsed.
+    let shared = languageCookie()
+    beforeEach(() => {
+      shared = languageCookie()
+    })
+    const stale = () => shared.set('de')
+    const arrive = (
+      subject: string,
+      pending = false,
+      initial: SessionStatus = 'signed-out',
+    ) => {
       const state = createState(subject)
+      const status = createState<SessionStatus>(initial)
+      const lapse = new Set<() => void>()
+      const hinted = { value: initial === 'checking' ? 'nonce' : null }
       const me = createResource(async () => person('ana', 'de'))
-      const controller = createLocale({ languages: ['en'], document: null })
+      const controller = createLocale({
+        languages: ['en'],
+        document: null,
+        storage: browserLocaleStorage(undefined, shared),
+      })
       const release = vi.spyOn(controller, 'release')
       connectLocale({
         session: {
           subject: state,
-          canResume: () => canResume,
+          status,
+          onLapse: (listener: () => void) => {
+            lapse.add(listener)
+            return () => lapse.delete(listener)
+          },
+          hint: () => hinted.value,
           signInPending: () => pending,
         },
         identity: { me },
         controller,
         iam: { putPreferences: vi.fn() },
       })
-      return { controller, release, state }
+      return { controller, release, state, status, lapse, hinted }
     }
 
-    it('drops a language left by a lapsed session when no session is to come back', () => {
+    it('drops a language left by a lapsed session', () => {
       stale()
-      const { controller, release } = arrive('', false)
+      const { controller, release } = arrive('')
       expect(release).toHaveBeenCalledOnce()
       expect(controller.get()).toBe('en')
-      expect(localStorage.getItem('opendatahub.locale.account')).toBeNull()
+      expect(shared.get()).toBeNull()
     })
 
-    it('keeps it while a session is being resumed, and for the same person after it', async () => {
+    it('keeps it while a hint says a session is alive and Keycloak has not answered, for the same person after it', async () => {
       stale()
-      const { controller, release, state } = arrive('', true)
+      const { controller, release, state } = arrive('', false, 'checking')
       expect(release).not.toHaveBeenCalled()
       expect(controller.get()).toBe('de')
       state.set('ana')
@@ -321,9 +370,39 @@ describe('connectLocale', () => {
       expect(controller.get()).toBe('de')
     })
 
-    it('keeps it on the callback page, where the marker is already cleared, for the same person', async () => {
+    it('keeps it when Keycloak could not be asked: that is no answer that nobody is coming', () => {
       stale()
-      const { controller, release, state } = arrive('', false, true)
+      const { controller, release, status } = arrive('', false, 'checking')
+      status.set('signed-out')
+      expect(release).not.toHaveBeenCalled()
+      expect(controller.get()).toBe('de')
+    })
+
+    it('drops it when the status turns signed out with the hint gone, as when the person signed out while it was checked', () => {
+      stale()
+      const { controller, release, status, hinted } = arrive(
+        '',
+        false,
+        'checking',
+      )
+      hinted.value = null
+      status.set('signed-out')
+      expect(release).toHaveBeenCalledOnce()
+      expect(controller.get()).toBe('en')
+    })
+
+    it('drops it once Keycloak says the hinted session is gone', () => {
+      stale()
+      const { controller, release, lapse } = arrive('', false, 'checking')
+      lapse.forEach((listener) => listener())
+      expect(release).toHaveBeenCalledOnce()
+      expect(controller.get()).toBe('en')
+      expect(shared.get()).toBeNull()
+    })
+
+    it('keeps it on the callback page, while a sign-in is being completed, for the same person', async () => {
+      stale()
+      const { controller, release, state } = arrive('', true)
       const heard = vi.fn()
       controller.subscribe(heard)
       expect(release).not.toHaveBeenCalled()
@@ -333,21 +412,74 @@ describe('connectLocale', () => {
       expect(release).not.toHaveBeenCalled()
       expect(heard).not.toHaveBeenCalled()
       expect(controller.get()).toBe('de')
-      expect(localStorage.getItem('opendatahub.locale.account')).toBe('de')
+      expect(shared.get()).toBe('de')
     })
 
-    it('does not release a person restored at mount, and keeps their language', () => {
+    it('does not release a person who is signed in at mount, and keeps their language', () => {
       stale()
-      const { controller, release } = arrive('ana', false)
+      const { controller, release } = arrive('ana')
       expect(release).not.toHaveBeenCalled()
       expect(controller.get()).toBe('de')
     })
+  })
 
-    it('drops it for a different person', () => {
-      stale()
-      const { controller } = arrive('bob', false)
+  describe('a switch made while a hint says a session is alive and nobody is confirmed', () => {
+    function expected() {
+      // What an earlier test's late answer wrote must not decide this one.
+      localStorage.clear()
+      const subject = createState('')
+      const status = createState<SessionStatus>('checking')
+      const hinted = { value: 'nonce' as string | null }
+      const me = createResource(async () => person('ana', 'it'))
+      const controller = createLocale({ languages: ['en'], document: null })
+      const putPreferences = vi.fn(
+        async (preferences: { locale: string | null }) => preferences,
+      )
+      connectLocale({
+        session: {
+          subject,
+          status,
+          onLapse: () => () => {},
+          hint: () => null,
+          signInPending: () => false,
+        },
+        identity: { me },
+        controller,
+        iam: { putPreferences },
+      })
+      return { subject, status, controller, putPreferences, hinted }
+    }
+
+    it('is the person’s: kept off the anonymous slot, saved to IAM once they arrive, and outranking IAM’s answer', async () => {
+      const { subject, controller, putPreferences } = expected()
+      controller.set('de')
+      expect(localStorage.getItem('opendatahub.locale')).toBeNull()
+      await settle()
+      expect(putPreferences).not.toHaveBeenCalled()
+      subject.set('ana')
+      await settle()
+      expect(putPreferences).toHaveBeenCalledExactlyOnceWith({ locale: 'de' })
+      expect(controller.get()).toBe('de')
+    })
+
+    it('lets later switches work once the expectation ended because Keycloak could not be asked', async () => {
+      const { status, controller } = expected()
+      controller.set('de')
+      status.set('signed-out')
+      controller.set('en')
       expect(controller.get()).toBe('en')
-      expect(localStorage.getItem('opendatahub.locale.account')).toBeNull()
+      controller.set('it')
+      expect(controller.get()).toBe('it')
+    })
+
+    it('is dropped if nobody comes, and not saved for whoever signs in next', async () => {
+      const { subject, status, controller, putPreferences } = expected()
+      controller.set('de')
+      status.set('signed-out')
+      subject.set('bob')
+      await settle()
+      expect(putPreferences).not.toHaveBeenCalled()
+      expect(controller.get()).toBe('it')
     })
   })
 

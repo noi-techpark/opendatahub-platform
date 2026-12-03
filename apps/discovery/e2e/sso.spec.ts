@@ -5,6 +5,7 @@ const consoleUrl = process.env.CONSOLE_URL ?? 'http://console.localhost:8800'
 
 async function signInAtConsole(page: Page, persona: string) {
   await page.goto(consoleUrl)
+  await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
   await page.getByLabel('Username or email').fill(persona)
   await page.getByLabel('Password', { exact: true }).fill(persona)
   await page.getByRole('button', { name: 'Sign in' }).click()

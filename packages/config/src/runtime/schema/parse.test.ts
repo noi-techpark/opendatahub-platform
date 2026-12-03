@@ -53,6 +53,46 @@ describe('parseConfig', () => {
     expect(config.helpEmail).toBe('help@opendatahub.com')
   })
 
+  it('defaults the single sign-on timeout, and takes one that is given as a number or as the text of an environment variable', () => {
+    expect(parseConfig(localConfig).ssoTimeoutMs).toBe(4_000)
+    expect(
+      parseConfig({ ...localConfig, ssoTimeoutMs: 2500 }).ssoTimeoutMs,
+    ).toBe(2_500)
+    expect(
+      parseConfig({ ...localConfig, ssoTimeoutMs: '6000' }).ssoTimeoutMs,
+    ).toBe(6_000)
+  })
+
+  it('takes a cookie domain that holds every app host, and none by default', () => {
+    expect(parseConfig(localConfig).cookieDomain).toBeUndefined()
+    const config = parseConfig({
+      ...secureConfig('prod', 'app'),
+      cookieDomain: 'Opendatahub.com',
+    })
+    expect(config.cookieDomain).toBe('opendatahub.com')
+  })
+
+  it.each([
+    'https://opendatahub.com',
+    '.opendatahub.com',
+    'opendatahub.com:443',
+    'localhost',
+    'example.org',
+  ])('refuses the cookie domain %s', (value) => {
+    expect(
+      issuesOf({ ...secureConfig('prod', 'app'), cookieDomain: value }),
+    ).toEqual(['cookieDomain'])
+  })
+
+  it.each(['0', '499', '30001', '1.5', '4s', '-1', 'NaN'])(
+    'refuses the single sign-on timeout %s',
+    (value) => {
+      expect(issuesOf({ ...localConfig, ssoTimeoutMs: value })).toEqual([
+        'ssoTimeoutMs',
+      ])
+    },
+  )
+
   it.each([
     'help@example.org',
     'first.last+tag@sub.example.org',

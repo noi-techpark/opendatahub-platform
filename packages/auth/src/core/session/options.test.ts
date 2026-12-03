@@ -32,11 +32,13 @@ describe('sessionOptions', () => {
       },
       catalogApiUrl: 'https://catalog.example',
       iamUrl: 'https://account.example',
+      ssoTimeoutMs: 2_500,
     })
     expect(options.apiOrigins).toEqual([
       'https://catalog.example',
       'https://account.example',
     ])
     expect(options.issuer).toBe('https://auth.example/auth/realms/noi')
+    expect(options.ssoTimeout).toBe(2_500)
   })
 })

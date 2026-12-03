@@ -207,7 +207,7 @@ test.describe('pinning from another tool', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Welcome back/ }),
     ).toBeVisible()
-    // A new tab has no session of its own and no marker to resume from: Keycloak is asked silently.
+    // A new tab holds no tokens: Keycloak is asked in a hidden frame before the page mounts.
     const tab = await context.newPage()
     await stubTimeseriesApi(tab)
     await tab.goto(links.chart)

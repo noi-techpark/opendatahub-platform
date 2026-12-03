@@ -13,7 +13,7 @@ function view(
 ) {
   const controller = createLocale({ languages: ['en'], document: null })
   const reported = vi.fn()
-  controller.signIn('user-1')
+  controller.signIn()
   controller.onChange(reported)
   const wrapper = mount(ProfileView, {
     global: {

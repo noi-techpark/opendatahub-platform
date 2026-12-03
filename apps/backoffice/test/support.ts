@@ -33,6 +33,7 @@ export const config = {
   },
   docsUrl: 'https://docs.example',
   helpEmail: 'help@example.org',
+  ssoTimeoutMs: 4_000,
 } as const satisfies AppConfig
 
 export interface Stubs {
@@ -48,19 +49,21 @@ export function stubs(options: Stubs = {}) {
   const roles = options.roles ?? ['catalog-editor', 'pipeline-author']
   const session = {
     signedIn: createState(signedIn),
+    status: createState(signedIn ? 'signed-in' : 'signed-out'),
     user: createState(signedIn ? 'editor' : ''),
     subject: createState(signedIn ? 'user-1' : ''),
     accessToken: createState(''),
     signInNeeded: createState(false),
     recovered: createState(0),
     notice: createState(null),
-    canResume: () => false,
+    hint: () => null,
+    onLapse: () => () => undefined,
     signInPending: () => false,
     onEnd: () => () => undefined,
-    resume: async () => false,
     fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init),
   } as unknown as Session
   const identity = {
+    cachedName: createState(''),
     me: createResource(async () => ({
       id: 'user-1',
       username: 'editor',

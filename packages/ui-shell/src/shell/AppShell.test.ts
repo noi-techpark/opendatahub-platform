@@ -42,7 +42,7 @@ function shell(
 ) {
   const wrapper = context.mountShell(AppShell, {
     appName: 'Console',
-    config: { ...config, iamUrl, appUrls, helpEmail },
+    config: { ...config, iamUrl, appUrls, helpEmail, ssoTimeoutMs: 4_000 },
   })
   return { wrapper }
 }
@@ -117,7 +117,13 @@ describe('the frame', () => {
       AppShell,
       {
         appName: 'Console',
-        config: { badge: null, iamUrl, appUrls, helpEmail },
+        config: {
+          badge: null,
+          iamUrl,
+          appUrls,
+          helpEmail,
+          ssoTimeoutMs: 4_000,
+        },
       },
       { default: () => 'Overview' },
     )
@@ -193,7 +199,13 @@ describe('an anonymous visitor', () => {
       groups: [
         { id: 'a', items: [{ id: 'o', label: 'Overview', href: '#o' }] },
       ],
-      config: { badge: null, iamUrl, appUrls, helpEmail },
+      config: {
+        badge: null,
+        iamUrl,
+        appUrls,
+        helpEmail,
+        ssoTimeoutMs: 4_000,
+      },
     })
     expect(wrapper.find('aside').exists()).toBe(false)
     expect(
@@ -263,11 +275,30 @@ describe('a signed-in person', () => {
     ).toBe(false)
   })
 
-  it('falls back to the username while IAM has not answered', async () => {
+  it('shows an empty badge while IAM has not answered, never the username that the name would replace', async () => {
     const context = harness()
     const { wrapper } = shell(context)
+    const answer = context.network.getMockImplementation()!
+    context.network.mockImplementation((input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input))
+      return url.pathname === '/v1/me'
+        ? new Promise<Response>(() => {})
+        : answer(input, init)
+    })
     await context.signInAs(edda)
-    expect(accountLink(wrapper).get('.sr-only').text()).toBe('Account: editor')
+    expect(accountLink(wrapper).get('.sr-only').text()).toBe('Account:')
+  })
+
+  it('falls back to the username when IAM fails', async () => {
+    const context = harness()
+    context.failure.me = true
+    const { wrapper } = shell(context)
+    await context.signInAs(edda)
+    await vi.waitFor(() =>
+      expect(accountLink(wrapper).get('.sr-only').text()).toBe(
+        'Account: editor',
+      ),
+    )
   })
 
   it('signs out from the avatar menu, which is the only Sign out of the header bar', async () => {

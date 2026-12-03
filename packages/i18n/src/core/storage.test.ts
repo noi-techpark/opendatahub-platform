@@ -1,31 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { memoryStorage } from '../../test/support.ts'
-import {
-  accountStorageKey,
-  browserLocaleStorage,
-  storageKey,
-} from './storage.ts'
+import { browserLocaleStorage, storageKey } from './storage.ts'
 
 describe('browserLocaleStorage', () => {
-  it('round-trips a locale under one key per slot', () => {
+  it('keeps the anonymous choice in localStorage under one key, and the account language apart', () => {
     const backing = memoryStorage()
     const storage = browserLocaleStorage(() => backing)
     storage.write('chosen', 'it')
     storage.write('account', 'de')
     expect(backing.getItem(storageKey)).toBe('it')
-    expect(backing.getItem(accountStorageKey)).toBe('de')
+    expect(backing.length).toBe(1)
     expect(storage.read('chosen')).toBe('it')
     expect(storage.read('account')).toBe('de')
   })
 
-  it('clears the subject with the account slot', () => {
+  it('keeps the account language in the cookie it is given, and in no storage', () => {
     const backing = memoryStorage()
-    const storage = browserLocaleStorage(() => backing)
+    let held: string | null = null
+    const storage = browserLocaleStorage(() => backing, {
+      get: () => held,
+      set: (value) => (held = value),
+      clear: () => (held = null),
+    })
     storage.write('account', 'de')
-    storage.writeSubject('u1')
-    expect(storage.readSubject()).toBe('u1')
+    expect(held).toBe('de')
+    expect(backing.length).toBe(0)
+    expect(storage.read('account')).toBe('de')
     storage.clear('account')
-    expect(storage.readSubject()).toBeNull()
+    expect(held).toBeNull()
   })
 
   it('clears one slot and leaves the other', () => {

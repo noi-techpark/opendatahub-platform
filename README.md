@@ -271,7 +271,7 @@ startup; a missing or invalid key throws an error that lists every one. URLs are
 segments; realm and client are plain identifiers. The file is rendered from
 `OPENDATAHUB_ENVIRONMENT`, `OPENDATAHUB_CATALOG_API_URL`, `OPENDATAHUB_IAM_URL`,
 `OPENDATAHUB_KEYCLOAK_URL`, `OPENDATAHUB_KEYCLOAK_REALM`, `OPENDATAHUB_KEYCLOAK_CLIENT_ID`,
-`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL`, `OPENDATAHUB_BACKOFFICE_URL`, `OPENDATAHUB_WEBSITE_URL` (the website of the same environment, which the header's About and the footer link to) and, optional, `OPENDATAHUB_DOCS_URL` (default `https://docs.opendatahub.com`), `OPENDATAHUB_HELP_EMAIL` (default `help@opendatahub.com`, where "Send a request" writes) and `OPENDATAHUB_MAP_STYLE_URL` by
+`OPENDATAHUB_DISCOVERY_URL`, `OPENDATAHUB_CONSOLE_URL`, `OPENDATAHUB_BACKOFFICE_URL`, `OPENDATAHUB_WEBSITE_URL` (the website of the same environment, which the header's About and the footer link to) and, optional, `OPENDATAHUB_DOCS_URL` (default `https://docs.opendatahub.com`), `OPENDATAHUB_HELP_EMAIL` (default `help@opendatahub.com`, where "Send a request" writes), `OPENDATAHUB_SSO_TIMEOUT_MS` (how long each wait of the single sign-on check takes at most, 500 to 30000; the default is `defaultSsoTimeoutMs` of `@opendatahub/config`), `OPENDATAHUB_COOKIE_DOMAIN` (the domain the two hint cookies are shared on, such as `opendatahub.com`; every app URL must be on it; unset, the cookies are host-only, as locally) and `OPENDATAHUB_MAP_STYLE_URL` by
 `opendatahub-render-config [config.js [robots.txt [csp.conf [widget-host.conf [widget-host-server.conf]]]]]` (paths) (`@opendatahub/config/node`; an app image runs it at start and it
 refuses to start on a bad environment). In the dev server the `openDataHubConfig()` Vite plugin of
 `@opendatahub/config/vite` serves the same file from those variables in `.env.local`. `badge` and
@@ -293,12 +293,12 @@ Vue.
 const config = getConfig()
 const session = createSession(sessionOptions(config))
 app.use(sessionPlugin(session))
-await session.restore() // true: the page is being left to re-establish the Keycloak session
+await session.checkSso({ announce: true }) // right after mounting; ui-shell's createAppSession().checkSession() does this
 ```
 
-Route `/auth/callback` to a page built on `useAuthCallback()`, which reports `signed-in`,
-`sign-in-required`, `failed` (with `failure.code` and Keycloak's `detail`) or `handed-over` for the
-page to act on; the prompt shown when a
+Route `/auth/callback` to a page built on `useAuthCallback()`, which reports `signed-in`, `left`
+(nothing to complete, as when Back leaves Keycloak's login), `failed` (with `failure.code` and
+Keycloak's `detail`) or `handed-over` for the page to act on; the prompt shown when a
 sign-in ended is built on `useSessionExpired()`. Both pages belong to `ui-shell`. The bearer goes
 only to the origins in `apiOrigins` (the catalog API and IAM), compared as `URL.origin`.
 `session.fetchFor(apiUrl)` is a `fetch` that adds it under that URL only, its origin (one of those,
@@ -306,7 +306,7 @@ or it throws) and its path, resolved by the URL parser and without encoded separ
 such a request is an error, and its 401s are retried once after a renewal but never ask the person to
 sign in. The console hands it to the trusted elements that declare that API.
 `authorizeParams: () => ({ ui_locales: uiLocales(current) })` in the session options adds
-parameters to every authorization request (redirect, in-place window, silent restore). Only
+parameters to every authorization request (redirect, in-place window, single sign-on check). Only
 `ui_locales`, `login_hint`, `kc_idp_hint`, `acr_values` and `max_age` are taken; anything else is
 dropped, so the protocol's own parameters cannot be overridden.
 `@opendatahub/auth` holds no user-facing text: failures, the prompt's `failure` and the
@@ -316,21 +316,71 @@ dropped, so the protocol's own parameters cannot be overridden.
 `session.onEnd` runs on sign-out, on failure and when another user signs in over the page, so an
 app drops what it loaded for the user that left.
 
-Resuming after a reload differs by app. `restore()` resumes only when this tab had a session
-(discovery uses it). The console and the backoffice call `resume()` on their protected routes when
-the person is not signed in, which gives single sign-on across the subdomains: if Keycloak holds a
-session, the person arrives signed in. `resume()` returns false at once when a session is held and
-on the callback path, so it can be called on every navigation. When the callback reports
-`sign-in-required` (Keycloak had no session), the app calls `signIn()` with the route it was on.
+A page arrives without tokens (they live in memory) and does not wait for Keycloak: it is drawn at
+once from what the browser remembers, and the check confirms it in the background. `createAppSession(config, { announceUnreachable })` of `@opendatahub/ui-shell` wires
+the locale, the session and the identity the same way in every app; each app mounts, then calls its
+`checkSession()`. `session.status` is `checking` (a hint says a session is probably alive and
+Keycloak has not answered), `signed-in` or `signed-out`. Without a hint a page is `signed-out` from
+the start, shows Log in and Register, and switches to signed in if the check finds a session; public
+pages never wait for it.
 
-Discovery renders signed out, so it does not redirect; after mounting it calls `checkSso()`, which
-is Keycloak's `check-sso`: a hidden iframe asks for a code with `prompt=none`, the static page
-`/silent-check-sso.html` (`public/`, redirect URI of the client, already covered by `<origin>/*`)
-posts its address to the app, and the callback completes the sign-in without the page changing.
-Without a session, with no answer within 4 seconds or with Keycloak down, nothing is shown. It does nothing
-when a session is held, on the callback page, after a sign-out or a sign-in left unanswered in the
-tab, or inside a frame. The image serves that page frameable by its own origin only, and the
-Content-Security-Policy of every app allows `frame-src` for itself and Keycloak.
+`checkSso()` is Keycloak's `check-sso`: a hidden iframe asks for a code with `prompt=none`, the
+static page at `silentPath` (default `/silent-check-sso.html`; the session option and the Vite
+plugin `silentCheckPage()` of `@opendatahub/auth/vite`, which writes the page into every app's
+build, are the two halves of one contract; the client's redirect URI covers it as `<origin>/*`)
+posts its address to the app, and the code is exchanged without the window ever leaving. The iframe
+is on `auth.<domain>`, a site of the domain of `<app>.<domain>`, so Keycloak's cookies reach it and
+one session serves every app of the domain. Each of its waits, Keycloak's answer in the frame and
+the exchange of its code (and, on the callback page, IAM's answer about the person), takes at most
+the `ssoTimeoutMs` of the runtime configuration (`OPENDATAHUB_SSO_TIMEOUT_MS`, one value per
+environment, with a default in `@opendatahub/config`), which reaches the session as `ssoTimeout`.
+Requests to the session's APIs wait until the check has its answer, so a page drawn from a hint
+asks for nothing without its token. An app that shows it (the console and the backoffice, not the
+public discovery) passes `announceUnreachable`, and an unreachable Keycloak then shows the session's
+notice with a "Try again" button. The check does nothing when a session is held, in the sign-in
+window or on the callback page while it is about to complete a sign-in (the address carries the
+answer to the request stored in the tab), or inside a frame. A sign-out that never reached Keycloak
+(Stop, Back, Keycloak down) leaves a marker in the tab with the nonce of that sign-in, and the next
+check that finds Keycloak's session still alive ends it there instead of signing the person in again,
+unless the hint is by then another sign-in's nonce, which makes the marker stale.
+
+**The hint cookies.** Exactly two, written by `sharedCookies(config)` of `@opendatahub/ui-shell` with
+`Path=/`, `SameSite=Lax`, `Secure` on https, not `HttpOnly`, no expiry (they end with the browser, as
+Keycloak's cookies do; a person who comes back after closing it sees Log in and then, when the check
+finds the session, the signed-in corner) and `Domain=` the `OPENDATAHUB_COOKIE_DOMAIN` of the
+environment (`opendatahub.com`; on test `opendatahub.testingmachine.eu`):
+
+- `opendatahub-session`, a random nonce made at each sign-in the person makes. It names nobody. A
+  renewal, or a session another app's check finds, keeps it; sign-out, and Keycloak answering that it
+  holds no session (or refusing the check), clear it. A value that is not a nonce is no hint.
+- `opendatahub-language`, the signed-in person's language prefixed with that nonce, written when IAM's
+  answer is adopted and on every switch while signed in, cleared at sign-out, and read only while its
+  nonce is the session cookie's, so it is never another sign-in's language.
+
+They hold a nonce and a language, nothing that names anyone. Every subdomain, the store widget
+origins included, can read and write them (docs/adr/0002). With the hint, a page's first frame is in
+that language (else the anonymous choice, else `navigator.languages`) and draws the signed-in corner
+and, on a page that needs a session, the page itself; IAM's answer is adopted when it comes, and the
+cookie updated. The person's name is never in a cookie: each app origin keeps it in its own
+`localStorage` with the nonce of the sign-in and the subject, shows it in the account corner while
+`checking` (and, after a sign-in, until IAM answers, for at most the `ssoTimeoutMs`; the username
+stands in only if IAM fails or is later), and believes it only while that nonce is the cookie's.
+Only Keycloak's answer that it holds no session drops what was remembered; an unreachable Keycloak
+keeps the hint, the language and the name for the next load. Signing out while the hint is still
+being checked signs out all the same: the marker in the tab makes the check under way, or the next
+load, end Keycloak's session. A language switched meanwhile is the expected person's: saved to IAM as
+theirs once they are confirmed and outranking IAM's answer, dropped if nobody comes. Without a hint
+the check starts once the page has loaded, so a Keycloak that hangs never holds its load event; with
+one it starts at once. Locally (`*.localhost`) browsers refuse a cookie for the domain `localhost`,
+so there the cookies are host-only and an app does not see the other's.
+
+The window goes to Keycloak only when the person asks: Log in, Register, Sign in on a page that
+needs a session, or Sign out. A page that needs a session shows `SignInRequiredPage` (through
+`SignInGate`) to a visitor who is `signed-out`, and the page itself while `checking`; a refused
+renewal asks in a window of its own (`signInInPlace`), so a page is never left unasked. The callback
+page remains for those sign-ins that leave the window. The image serves the silent page frameable by
+its own origin only, and the Content-Security-Policy of every app allows `frame-src` for itself and
+Keycloak.
 
 **`@opendatahub/identity`.** What IAM says about the signed-in user, read when first asked for and
 dropped when the session ends (sign-out, failure or a change of user): `me` (`/v1/me`), `apps` (`/v1/me/apps`, the tools for the
@@ -651,8 +701,11 @@ of language that IAM did not accept is announced with a "Try again" button; the 
 language chosen. Tool links that are not `http:` or `https:` are dropped by `@opendatahub/identity`
 and again by the design system. The avatar is a menu (Profile, Sign out); Profile leads to the console's profile (`config.appUrls.console`, or the `accountHref` an app gives, which the console passes as its own `/profile`). The connector calls `useLocaleSync`, the wiring
 described under `@opendatahub/i18n`. `NotFoundPage` and `ErrorPage` are for the router's catch-all
-route and for failures; `AuthCallbackPage` wraps `useAuthCallback()` and emits `signedIn(next)` and
-`signInRequired(next)` for the app's router to act on. The shell has no router dependency. The design
+route and for failures; `AuthCallbackPage` wraps `useAuthCallback()` and replaces the page with where the sign-in was
+going, once IAM has answered for the person (it uses `vue-router`, so an app routes
+`/auth/callback` to it as it is). `SignInGate` shows `SignInRequiredPage` in place of a page that
+needs a session, and shows the page while a hint says one is alive. `createAppSession()` wires an
+app's locale, session and identity (see `@opendatahub/auth`). The design
 system has no dark tokens yet, so the shell is light only, as the rules ask.
 
 ```vue
@@ -671,14 +724,19 @@ framework-free: `createLocale()` picks the locale and sets `<html lang>`, in thi
 1. the signed-in person's IAM preference, handed in from outside with `controller.adopt(locale)`
    once IAM has answered, so `i18n` stays a leaf and imports neither `identity` nor `api`;
 2. the choice kept in this browser (`localStorage`, key `opendatahub.locale`): what an anonymous
-   visitor chose. A signed-in person's language is kept apart (`opendatahub.locale.account`: what
-   IAM said, or their last switch), so a reload renders in it at once, and it is dropped at
-   sign-out;
+   visitor chose. A signed-in person's language is kept apart, in the cookie
+   `opendatahub-language` that the apps of a domain share (`browserLocaleStorage(undefined, cookie)`;
+   what IAM said, or their last switch), so a reload, and an app the person has not opened yet,
+   render in it at once, and it is dropped at sign-out. The cookie is owned by the sign-in whose
+   nonce it carries, so no subject is tracked, and what it holds stays until IAM answers; without a
+   cookie the language lasts as long as the page;
 3. `navigator.languages`;
 4. English.
 
-The shell (`connectLocale` of `@opendatahub/ui-shell`) releases the controller and calls
-`signIn()` as soon as a person's session exists, so the language of the person before never
+The shell (`connectLocale` of `@opendatahub/ui-shell`) keeps the language while a hint says a
+session is alive and Keycloak has not answered, releases the controller when it says there is none
+(or the hint is gone after a sign-out while it was checked),
+and calls `signIn()` as soon as a person's session exists, so the language of the person before never
 reaches the next, and `adopt(preference)` when `/v1/me` answers. A `set()` after `signIn()` counts as the signed-in person's switch and wins over an
 `adopt()` that arrives later, from a load that began before it; an `adopt()` after `release()`
 (sign-out) is ignored too. `release()` drops the account's language, so after sign-out, and for the

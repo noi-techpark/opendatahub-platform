@@ -6,6 +6,7 @@ import {
 } from '../pkce/index.ts'
 import type { SessionContext } from './context.ts'
 import { AuthError } from '../errors.ts'
+import { codeOf } from './code.ts'
 import { signInMessage, signInWindow } from './constants.ts'
 
 const pollInterval = 500
@@ -22,13 +23,13 @@ export function createPopup(
     if (query.get('state') !== request.state) {
       throw new AuthError('answer-mismatch')
     }
-    const failure = query.get('error_description') || query.get('error')
-    if (failure) throw new AuthError('refused', failure)
-    const code = query.get('code')
-    if (!code) throw new AuthError('answer-mismatch')
     const tokens = await exchangeCode(
       oidc,
-      { code, verifier: request.verifier, redirectUri: redirectUri() },
+      {
+        code: codeOf(query),
+        verifier: request.verifier,
+        redirectUri: redirectUri(),
+      },
       send,
     )
     return store.adopt(tokens, request.startedIn)

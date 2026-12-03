@@ -59,7 +59,17 @@ What the mitigations below leave:
   instance a forged Keycloak `AUTH_SESSION_ID` beside the real one); it may read any cookie a host
   of the domain sets with `Domain=` the domain and without `HttpOnly`; and its credentialed requests
   carry the `SameSite=Lax` or `Strict` cookies of those hosts, as the console's own would. Today the
-  console, IAM and the catalog API set no cookie, and Keycloak's are host-only with `SameSite=None`,
+  apps set exactly two cookies with `Domain=` the domain, not `HttpOnly`, without an expiry (they end
+  with the browser, like Keycloak's): `opendatahub-session`, a random nonce made at each sign-in, and
+  `opendatahub-language`, the signed-in person's language prefixed with that nonce (`sharedCookies` of
+  `@opendatahub/ui-shell`). Every frame can read them, and they hold a nonce and a language, nothing
+  that names anyone; the apps keep a name only in their own origin's storage, with the nonce, and show
+  it only while it is the cookie's. A frame that writes them can pin a forged value on a path of the
+  domain: the apps then draw the signed-in corner, or the language it names, in the first frame of
+  each load, until Keycloak's answer, which decides, replaces it; it stays until the browser closes
+  or the person signs in or out, and no token and no data of the account is reachable through it.
+  IAM and the
+  catalog API set no cookie, and Keycloak's are host-only with `SameSite=None`,
   so nothing of the person's account is exposed; but the ecosystem has no rule that keeps it so, and
   on test the registrable domain holds unrelated services too. This is accepted for now. A later
   hardening is a registrable domain of the widget host's own, outside `opendatahub.com` (or one on

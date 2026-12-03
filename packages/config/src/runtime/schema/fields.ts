@@ -133,6 +133,29 @@ export function environmentField(
 
 export const defaultDocsUrl = 'https://docs.opendatahub.com'
 export const defaultHelpEmail = 'help@opendatahub.com'
+export const defaultSsoTimeoutMs = 4_000
+
+const minSsoTimeoutMs = 500
+const maxSsoTimeoutMs = 30_000
+
+/** How long each wait of the single sign-on check takes at most; absent means the default. */
+export function ssoTimeoutField(value: unknown, issues: ConfigIssue[]): number {
+  const given = typeof value === 'number' ? String(value) : text(value)
+  if (given === undefined) return defaultSsoTimeoutMs
+  const milliseconds = /^\d+$/.test(given) ? Number(given) : Number.NaN
+  if (
+    !Number.isInteger(milliseconds) ||
+    milliseconds < minSsoTimeoutMs ||
+    milliseconds > maxSsoTimeoutMs
+  ) {
+    issues.push({
+      key: 'ssoTimeoutMs',
+      problem: `"${given}" must be a whole number of milliseconds from ${minSsoTimeoutMs} to ${maxSsoTimeoutMs}`,
+    })
+    return defaultSsoTimeoutMs
+  }
+  return milliseconds
+}
 
 /** An optional URL: absent means the default, a given one is checked like any other. */
 export function optionalUrlField(
@@ -233,4 +256,39 @@ export function integrityField(
     return ''
   }
   return given
+}
+
+const hostname =
+  /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
+
+/**
+ * The domain of the shared cookies: a host name without scheme, port or leading dot, that every
+ * given app URL is on or under. Absent means host-only cookies.
+ */
+export function cookieDomainField(
+  value: unknown,
+  issues: ConfigIssue[],
+  appHosts: readonly string[],
+): string | undefined {
+  const given = text(value)
+  if (given === undefined) return undefined
+  const domain = given.toLowerCase()
+  if (!hostname.test(domain)) {
+    issues.push({
+      key: 'cookieDomain',
+      problem: `"${given}" must be a domain such as opendatahub.com, with no scheme, port or leading dot`,
+    })
+    return undefined
+  }
+  const outside = appHosts.filter(
+    (host) => host !== '' && host !== domain && !host.endsWith(`.${domain}`),
+  )
+  if (outside.length > 0) {
+    issues.push({
+      key: 'cookieDomain',
+      problem: `"${given}" must contain every app host, but ${outside.join(', ')} ${outside.length === 1 ? 'is' : 'are'} outside it`,
+    })
+    return undefined
+  }
+  return domain
 }

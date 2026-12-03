@@ -56,6 +56,7 @@ export const config = {
   },
   docsUrl: 'https://docs.example',
   helpEmail: 'help@example.org',
+  ssoTimeoutMs: 4_000,
   databrowserUrl: 'https://databrowser.example',
   analyticsUrl: 'https://analytics.example',
   timeseriesApiUrl: 'https://timeseries.example',
@@ -166,18 +167,21 @@ export function appPlugins(options: PluginOptions, page?: Component) {
       accessToken: accessToken.get,
       epoch: () => 0,
       unauthorized: async () => false,
+      settled: async () => {},
       scopes,
       redirect: 'error',
     })
   const session = {
     signedIn: createState(options.signedIn),
+    status: createState(options.signedIn ? 'signed-in' : 'signed-out'),
     user: createState(options.signedIn ? 'editor' : ''),
     subject: createState(options.signedIn ? 'user-1' : ''),
     accessToken,
     signInNeeded: createState(false),
     recovered: createState(0),
     notice: createState(null),
-    canResume: () => false,
+    hint: () => null,
+    onLapse: () => () => undefined,
     signInPending: () => false,
     signIn: options.signIn ?? vi.fn(),
     fetch: fetchWithBearerFor(
@@ -191,6 +195,7 @@ export function appPlugins(options: PluginOptions, page?: Component) {
     }),
   } as unknown as Session
   const identity = {
+    cachedName: createState(''),
     me: createResource(async () => options.me ?? person()),
     apps: createResource(async () => options.tools ?? []),
     access: createResource(async () => options.access ?? []),

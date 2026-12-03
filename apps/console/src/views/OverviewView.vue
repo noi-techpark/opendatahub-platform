@@ -215,13 +215,17 @@ watch(
     <StoreLinkGate
       :flow="flow"
       :dash="dash"
-      :signed-in="overview.signedIn.value"
+      :signed-in="overview.present.value"
       @added="show"
     >
-      <template v-if="overview.signedIn.value">
+      <template v-if="overview.present.value">
         <PageHeader
           :title="
-            t('console.overview.welcome', { name: overview.firstName.value })
+            overview.firstName.value
+              ? t('console.overview.welcome', {
+                  name: overview.firstName.value,
+                })
+              : '\u00A0'
           "
         >
           <template #actions>

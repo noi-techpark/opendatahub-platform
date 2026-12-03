@@ -1,34 +1,12 @@
 import { AuthError } from '../errors.ts'
+
 export interface Flow {
   state: string
   verifier: string
   next: string
-  silent?: boolean
-  /** The redirect URI the request was sent with, when it is not the callback page. */
-  redirectUri?: string
 }
 
 const flowKey = 'opendatahub-oidc-flow'
-// A marker only: tokens stay in memory, so a reload finds nothing to resume from but the
-// knowledge that Keycloak's own session may be alive.
-const resumeKey = 'opendatahub-oidc-session'
-
-export function remember(on: boolean): void {
-  try {
-    if (on) sessionStorage.setItem(resumeKey, '1')
-    else sessionStorage.removeItem(resumeKey)
-  } catch {
-    // Without storage a reload cannot resume; the person signs in again.
-  }
-}
-
-export function remembered(): boolean {
-  try {
-    return sessionStorage.getItem(resumeKey) === '1'
-  } catch {
-    return false
-  }
-}
 
 export function storeFlow(flow: Flow): void {
   try {
@@ -63,29 +41,16 @@ export function dropFlow(): void {
 
 const answeredKey = 'opendatahub-oidc-answered'
 const answeredKept = 5
-const declinedKey = 'opendatahub-oidc-declined'
-
-/**
- * `used`: the answer was completed in this tab. `abandoned`: the request was dropped unanswered,
- * as when the person left Keycloak's login for the app; an answer that still arrives for it, from
- * the login page they come back to, has no verifier left and starts a new sign-in instead.
- */
-export type AnswerKind = 'used' | 'abandoned'
 
 interface Answer {
   state: string
   next: string
-  kind: AnswerKind
 }
 
 function isAnswer(value: unknown): value is Answer {
   if (typeof value !== 'object' || value === null) return false
   const entry = value as Partial<Answer>
-  return (
-    typeof entry.state === 'string' &&
-    typeof entry.next === 'string' &&
-    (entry.kind === 'used' || entry.kind === 'abandoned')
-  )
+  return typeof entry.state === 'string' && typeof entry.next === 'string'
 }
 
 function readAnswers(): Answer[] {
@@ -99,58 +64,57 @@ function readAnswers(): Answer[] {
   }
 }
 
-/** Remembers what became of a request, so a later visit to its answer is recognised. */
-export function rememberAnswer(
-  state: string,
-  next: string,
-  kind: AnswerKind,
-): void {
+/** Remembers the request whose answer was completed, so a later visit to that answer is recognised. */
+export function rememberAnswer(state: string, next: string): void {
   try {
     const kept = readAnswers()
       .filter((entry) => entry.state !== state)
       .slice(-(answeredKept - 1))
     sessionStorage.setItem(
       answeredKey,
-      JSON.stringify([...kept, { state, next, kind }]),
+      JSON.stringify([...kept, { state, next }]),
     )
   } catch {
     // Without storage the Back button shows the failure page, which offers a retry.
   }
 }
 
-/** What became of the request whose answer carried `state`, when this tab dealt with it. */
-export function answerFor(
-  state: string | null,
-): { next: string; kind: AnswerKind } | null {
+/** Where the request whose answer carried `state` was going, when this tab completed it. */
+export function answeredNext(state: string | null): string | null {
   if (!state) return null
-  const entry = readAnswers().find((candidate) => candidate.state === state)
-  return entry ? { next: entry.next, kind: entry.kind } : null
+  return readAnswers().find((entry) => entry.state === state)?.next ?? null
 }
+
+const signingOutKey = 'opendatahub-oidc-signing-out'
+// A sign-out of a session whose hint could not be read still counts, as a marker of its own.
+const noNonce = '-'
 
 /**
- * The person turned the sign-in down by leaving it for the app. Until they ask for one again,
- * a page that needs a session shows its sign-in prompt instead of sending them back to Keycloak,
- * on a reload too.
+ * Sign-out is under way in this tab: the page was sent to Keycloak to end its session, which was
+ * the sign-in `nonce` names. If that never arrives (Stop, Back, Keycloak down), the next load must
+ * not sign the person in again with the session Keycloak still holds.
  */
-export function decline(): void {
+export function markSigningOut(nonce: string | null): void {
   try {
-    sessionStorage.setItem(declinedKey, '1')
+    sessionStorage.setItem(signingOutKey, nonce ?? noNonce)
   } catch {
-    // Without storage a reload asks Keycloak again.
+    // Without storage a sign-out that does not arrive is undone by the next load.
   }
 }
 
-export function declined(): boolean {
+/** The nonce of the sign-in being signed out (`''` if it had none), or null when no sign-out is under way. */
+export function signingOutOf(): string | null {
   try {
-    return sessionStorage.getItem(declinedKey) === '1'
+    const marked = sessionStorage.getItem(signingOutKey)
+    return marked === null ? null : marked === noNonce ? '' : marked
   } catch {
-    return false
+    return null
   }
 }
 
-export function clearDeclined(): void {
+export function clearSigningOut(): void {
   try {
-    sessionStorage.removeItem(declinedKey)
+    sessionStorage.removeItem(signingOutKey)
   } catch {
     // Nothing stored, nothing to clear.
   }

@@ -1,12 +1,18 @@
 import { createSession } from '@opendatahub/auth'
 import { sessionPlugin } from '@opendatahub/auth/vue'
-import { createLocale } from '@opendatahub/i18n'
+import {
+  browserLocaleStorage,
+  createLocale,
+  type LanguageCookie,
+} from '@opendatahub/i18n'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
 import { createIdentity } from '@opendatahub/identity'
 import { identityPlugin } from '@opendatahub/identity/vue'
 import { mount } from '@vue/test-utils'
 import { vi } from 'vitest'
 import type { Component } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { iamWaitKey } from '../src/shell/iam-wait.ts'
 
 export const iamUrl = 'https://account.example'
 export const consoleUrl = 'https://console.example'
@@ -61,13 +67,17 @@ export interface Harness {
   controller: ReturnType<typeof createLocale>
   session: ReturnType<typeof createSession>
   identity: ReturnType<typeof createIdentity>
+  /** Takes any address, so a page that navigates can be seen to have done so. */
+  router: ReturnType<typeof createRouter>
   network: ReturnType<typeof vi.fn<typeof fetch>>
   /** The bodies of every `PUT /v1/me/preferences`. */
   preferences: unknown[]
   /** Makes `PUT /v1/me/preferences` answer 503 while `saves` is true. */
-  failure: { saves: boolean }
+  failure: { saves: boolean; me: boolean }
   /** The addresses the session sent the browser to. */
   navigated: string[]
+  /** Makes the token endpoint answer for `person`, whose sign-in a test then completes itself. */
+  answerFor(person: Person): void
   signInAs(person: Person): Promise<void>
   mountShell(
     component: Component,
@@ -77,12 +87,19 @@ export interface Harness {
 }
 
 export function harness(
-  options: { languages?: string[]; tools?: unknown[] } = {},
+  options: {
+    languages?: string[]
+    tools?: unknown[]
+    /** The nonce of a cookie that says a session is probably alive: the page starts `checking`. */
+    hint?: string
+    /** The language cookie the locale starts from, as the shared one does. */
+    languageCookie?: LanguageCookie
+  } = {},
 ): Harness {
   let current: Person = edda
   const people = new Map<string, Person>()
   const preferences: unknown[] = []
-  const failure = { saves: false }
+  const failure = { saves: false, me: false }
   const navigated: string[] = []
   const network = vi.fn<typeof fetch>(async (input, init) => {
     const request = input instanceof Request ? input : undefined
@@ -95,6 +112,7 @@ export function harness(
       return Response.json(saved)
     }
     if (url.pathname === '/v1/me') {
+      if (failure.me) return new Response(null, { status: 503 })
       const person = people.get(
         request?.headers.get('Authorization')?.replace('Bearer ', '') ?? '',
       )
@@ -118,6 +136,8 @@ export function harness(
   const session = createSession({
     issuer: 'https://auth.example/auth/realms/noi',
     clientId: 'opendatahub-console',
+    ssoTimeout: 4_000,
+    hint: memoryHint(options.hint ?? null),
     apiOrigins: [iamUrl],
     fetch: network,
     navigate: (url) => {
@@ -125,22 +145,33 @@ export function harness(
     },
   })
   const identity = createIdentity({ session, config: { iamUrl } })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:path(.*)*', component: { render: () => null } }],
+  })
   const controller = createLocale({
     languages: options.languages ?? ['en'],
     document: null,
+    ...(options.languageCookie
+      ? { storage: browserLocaleStorage(undefined, options.languageCookie) }
+      : {}),
   })
 
   return {
     controller,
     session,
     identity,
+    router,
     network,
     preferences,
     failure,
     navigated,
-    async signInAs(person) {
+    answerFor(person) {
       current = person
       people.set(jwt(person), person)
+    },
+    async signInAs(person) {
+      this.answerFor(person)
       await session.signIn('/')
       const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
       await session.completeLogin(
@@ -156,10 +187,39 @@ export function harness(
             sessionPlugin(session),
             identityPlugin(identity),
             createI18nPlugin(controller),
+            router,
           ],
+          provide: { [iamWaitKey as symbol]: 4_000 },
         },
         attachTo: document.body,
       })
+    },
+  }
+}
+
+function memoryHint(initial: string | null) {
+  let value = initial
+  return {
+    get: () => value,
+    set: (next: string) => {
+      value = next
+    },
+    clear: () => {
+      value = null
+    },
+  }
+}
+
+/** A language cookie that lives in memory. */
+export function languageCookie(initial: string | null = null): LanguageCookie {
+  let value = initial
+  return {
+    get: () => value,
+    set: (next) => {
+      value = next
+    },
+    clear: () => {
+      value = null
     },
   }
 }

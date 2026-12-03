@@ -58,42 +58,26 @@ describe('useAuthCallback', () => {
     expect(context.session.signedIn.get()).toBe(true)
   })
 
-  it('reports a silent sign-in that found no Keycloak session', async () => {
-    await harness().signInWith(tokenResponse(jwt()))
+  it('reports a visit with nothing to complete as left, and again after the back-forward cache, and only then', async () => {
     const context = harness()
-    context.network.mockResolvedValue(new Response(null))
-    await context.session.restore('/back')
-    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
-      'state',
-    )
-    arrive(`?state=${state}&error=login_required`)
-    const { callback } = mountCallback(context)
+    const state = await stateOf(context, '/back')
+    context.network.mockResolvedValueOnce(tokenResponse(jwt()))
+    arrive(`?code=c&state=${state}`)
+    const first = mountCallback(context)
     await flushPromises()
-    expect(callback.outcome.value).toEqual({
-      status: 'sign-in-required',
-      next: '/back',
-    })
-  })
+    expect(first.callback.outcome.value.status).toBe('signed-in')
+    first.wrapper.unmount()
 
-  it('runs again when the page comes back from the back-forward cache, and only then', async () => {
-    await harness().signInWith(tokenResponse(jwt()))
-    const context = harness()
-    context.network.mockResolvedValue(new Response(null))
-    await context.session.restore('/back')
-    const state = new URL(context.navigate.mock.calls[0]![0]).searchParams.get(
-      'state',
-    )
-    arrive(`?state=${state}&error=login_required`)
     const { wrapper, callback } = mountCallback(context)
     await flushPromises()
-    expect(callback.outcome.value.status).toBe('sign-in-required')
+    expect(callback.outcome.value).toEqual({ status: 'left', next: '/back' })
 
     const pageshow = (persisted: boolean) =>
       window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }))
 
     pageshow(false)
     await flushPromises()
-    expect(callback.outcome.value.status).toBe('sign-in-required')
+    expect(callback.outcome.value.status).toBe('left')
 
     pageshow(true)
     await flushPromises()

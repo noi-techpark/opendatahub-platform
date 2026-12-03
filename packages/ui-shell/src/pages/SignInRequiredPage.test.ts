@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { harness } from '../../test/support.ts'
 import SignInRequiredPage from './SignInRequiredPage.vue'
 
@@ -12,12 +12,11 @@ describe('SignInRequiredPage', () => {
     const context = harness()
     const wrapper = context.mountShell(SignInRequiredPage)
     expect(wrapper.get('h1').text()).toBe('Sign in to continue')
-    expect(sessionStorage.getItem('opendatahub-oidc-flow')).toBeNull()
+    expect(context.navigated).toEqual([])
 
     await wrapper.get('button').trigger('click')
-    await new Promise((resolve) => setTimeout(resolve))
-    const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
-    expect(flow.silent).toBeUndefined()
+    await vi.waitFor(() => expect(context.navigated).toHaveLength(1))
+    expect(context.navigated[0]).not.toContain('prompt=none')
   })
 
   it('is written in the visitor language', () => {

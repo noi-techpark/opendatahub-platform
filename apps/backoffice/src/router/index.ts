@@ -1,14 +1,15 @@
 import { isQueryOnlyChange, urlQuery } from 'opendatahub-vue-design/url-state'
 import type { Session } from '@opendatahub/auth'
 import type { Identity } from '@opendatahub/identity'
+import { AuthCallbackPage } from '@opendatahub/ui-shell'
 import {
   createRouter,
   createWebHistory,
+  type RouteLocationNormalized,
   type Router,
   type RouterHistory,
 } from 'vue-router'
 import { allows, catalogRoles } from '../access/roles.ts'
-import CallbackView from '../views/CallbackView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import { firstSection } from '../navigation/sections.ts'
 import { catalogRoutes } from './catalog.ts'
@@ -29,7 +30,7 @@ export function isNavigating(router: Router): boolean {
 }
 
 export function createAppRouter(
-  session: Pick<Session, 'signedIn' | 'resume'>,
+  session: Pick<Session, 'signedIn'>,
   identity: Pick<Identity, 'access'>,
   history: RouterHistory = createWebHistory(),
   reload: (path: string) => void = (path) => window.location.assign(path),
@@ -61,15 +62,13 @@ export function createAppRouter(
       },
       {
         path: '/auth/callback',
-        component: CallbackView,
+        component: AuthCallbackPage,
         meta: { frame: 'site' },
       },
       { path: '/:path(.*)*', component: NotFoundView },
     ],
   })
 
-  // A person Keycloak already knows arrives signed in; otherwise the callback page starts the
-  // sign-in. When Keycloak cannot be asked the page renders signed out, with the session's notice.
   const count = (change: number) =>
     pending.set(router, Math.max(0, (pending.get(router) ?? 0) + change))
   router.beforeEach(() => {
@@ -88,9 +87,8 @@ export function createAppRouter(
     if (!failure) denial.value = decisions.get(to) ?? null
   })
 
-  router.beforeEach(async (to) => {
-    if (!to.meta.requiresSignIn) return true
-    if (!session.signedIn.get()) return !(await session.resume(to.fullPath))
+  // What a person may open, from the roles IAM gives: a path to go to instead, or true.
+  async function decide(to: RouteLocationNormalized): Promise<string | true> {
     if (identity.access.status.get() !== 'ready') await identity.access.load()
     if (identity.access.status.get() === 'error') {
       decisions.set(to, { reason: 'unavailable' })
@@ -112,11 +110,39 @@ export function createAppRouter(
       decisions.set(to, { reason: 'role', role: needed })
     }
     return true
+  }
+
+  // A route whose roles were decided, by its guard or after the session was held.
+  const decided = new WeakSet<RouteLocationNormalized>()
+
+  // A signed-out visitor is shown the sign-in page by the app, and never sent to Keycloak unasked.
+  router.beforeEach((to) => {
+    if (!to.meta.requiresSignIn || !session.signedIn.get()) return true
+    decided.add(to)
+    return decide(to)
+  })
+
+  // A page drawn from a hint, or before the check found a session, decides once the session is held:
+  // the roles are read then, and the page the person was sent to is opened. That covers the page that
+  // is open and the one a navigation was still opening when the session came.
+  function decideAfterSignIn(to: RouteLocationNormalized): void {
+    if (decided.has(to) || !to.meta.requiresSignIn) return
+    if (!session.signedIn.get()) return
+    decided.add(to)
+    void decide(to).then((result) => {
+      if (router.currentRoute.value !== to) return
+      if (result === true) denial.value = decisions.get(to) ?? null
+      else void router.replace(result)
+    })
+  }
+  session.signedIn.subscribe(() => decideAfterSignIn(router.currentRoute.value))
+  router.afterEach((to, _from, failure) => {
+    if (!failure) decideAfterSignIn(to)
   })
 
   // A route's file that fails to load (a network change, a deploy replacing the files) would leave
   // the page where it was, on the callback page after a sign-in. The session survives a reload,
-  // which resumes it through Keycloak, so the target is loaded afresh.
+  // which asks Keycloak for it again, so the target is loaded afresh.
   router.onError((error, to) => {
     count(-1)
     if (

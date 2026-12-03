@@ -22,9 +22,10 @@ export async function signInAtKeycloak(page: Page, persona: Persona) {
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
-/** Opens a path signed in as a persona; Keycloak is asked once and the page then loads. */
+/** Opens a path signed in as a persona: the page asks to sign in, and the person does. */
 export async function openAs(page: Page, persona: Persona, path = '/') {
   await page.goto(path)
+  await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/auth\.localhost:8800\/auth\/realms\/noi/)
   await signInAtKeycloak(page, persona)
   await expect(page).toHaveURL((url) => url.pathname !== '/auth/callback')

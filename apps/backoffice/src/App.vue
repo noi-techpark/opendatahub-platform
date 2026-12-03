@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { provideLinkComponent } from 'opendatahub-vue-design'
 import type { AppConfig } from '@opendatahub/config'
-import { useSessionState } from '@opendatahub/auth/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import {
   AppShell,
   HelpLinks,
-  SignInRequiredPage,
+  SignInGate,
   useSiteNav,
 } from '@opendatahub/ui-shell'
 import { computed, watchEffect } from 'vue'
@@ -21,7 +20,6 @@ const props = defineProps<{ config: AppConfig }>()
 const { t } = useMessages()
 const route = useRoute()
 const denial = denialOf(useRouter())
-const { signedIn } = useSessionState()
 const { roles } = useRoles()
 provideLinkComponent(RouterLink)
 
@@ -54,9 +52,10 @@ watchEffect(() => {
     :current-label="currentLabel"
     :reset-key="route.fullPath"
   >
-    <SignInRequiredPage v-if="route.meta.requiresSignIn && !signedIn" />
-    <NoAccessView v-else-if="denial" :denial="denial" />
-    <RouterView v-else />
+    <SignInGate :required="Boolean(route.meta.requiresSignIn)">
+      <NoAccessView v-if="denial" :denial="denial" />
+      <RouterView v-else />
+    </SignInGate>
     <template #nav-footer>
       <HelpLinks :docs-url="config.docsUrl" :help-email="config.helpEmail" />
     </template>

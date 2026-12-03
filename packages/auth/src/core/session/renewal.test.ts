@@ -87,7 +87,6 @@ describe('a renewal racing the end of the session', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(session.signedIn.get()).toBe(false)
     expect(session.accessToken.get()).toBe('')
-    expect(session.canResume()).toBe(false)
   })
 
   it('does not renew again once the session ended', async () => {

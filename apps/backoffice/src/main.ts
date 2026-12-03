@@ -9,7 +9,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { createAppRouter, isNavigating } from './router/index.ts'
 import { reloadOnce } from './router/reload.ts'
-import { config, identity, locale, session } from './session.ts'
+import { checkSession, config, identity, locale, session } from './session.ts'
 import { followSession } from './session-queries.ts'
 
 const router = createAppRouter(session, identity)
@@ -29,13 +29,12 @@ window.addEventListener('vite:preloadError', (event) => {
 const queryClient = new QueryClient()
 followSession(session, queryClient)
 
-// True when the page is being left for Keycloak to re-establish a session; nothing to mount then.
-if (!(await session.restore())) {
-  createApp(App, { config })
-    .use(createI18nPlugin(locale))
-    .use(sessionPlugin(session))
-    .use(identityPlugin(identity))
-    .use(VueQueryPlugin, { queryClient })
-    .use(router)
-    .mount('#app')
-}
+createApp(App, { config })
+  .use(createI18nPlugin(locale))
+  .use(sessionPlugin(session))
+  .use(identityPlugin(identity))
+  .use(VueQueryPlugin, { queryClient })
+  .use(router)
+  .mount('#app')
+
+checkSession()

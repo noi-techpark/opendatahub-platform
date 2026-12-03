@@ -34,6 +34,8 @@ env:
   OPENDATAHUB_CONSOLE_URL: https://console.opendatahub.testingmachine.eu
   OPENDATAHUB_BACKOFFICE_URL: https://backoffice.opendatahub.testingmachine.eu
   OPENDATAHUB_WEBSITE_URL: https://opendatahub.testingmachine.eu
+  # The domain of the hint cookies the apps share (a language and a "session is probably alive" flag).
+  OPENDATAHUB_COOKIE_DOMAIN: opendatahub.testingmachine.eu
   OPENDATAHUB_DOCS_URL: https://docs.opendatahub.com
   OPENDATAHUB_HELP_EMAIL: help@opendatahub.com
   # The dashboard's map widget: its base map, the public APIs the widgets read (the timeseries API

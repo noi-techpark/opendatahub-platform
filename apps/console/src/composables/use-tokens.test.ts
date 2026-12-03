@@ -58,6 +58,7 @@ function setup() {
   const session = createSession({
     issuer: config.keycloak.issuer,
     clientId: config.keycloak.clientId,
+    ssoTimeout: 4_000,
     apiOrigins: [iamUrl],
     fetch: network,
     navigate,

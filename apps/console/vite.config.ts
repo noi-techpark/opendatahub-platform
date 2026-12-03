@@ -1,4 +1,5 @@
 import vue from '@vitejs/plugin-vue'
+import { silentCheckPage } from '@opendatahub/auth/vite'
 import { openDataHubConfig } from '@opendatahub/config/vite'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -37,7 +38,12 @@ function withoutInjectedGridStyle(): Plugin {
 
 // 5182 is the dev origin the realm's redirect URIs of `opendatahub-console` allow.
 export default defineConfig({
-  plugins: [vue(), openDataHubConfig(), withoutInjectedGridStyle()],
+  plugins: [
+    vue(),
+    openDataHubConfig(),
+    silentCheckPage(),
+    withoutInjectedGridStyle(),
+  ],
   server: { port: 5182, strictPort: true },
   preview: { port: 5182, strictPort: true },
 })

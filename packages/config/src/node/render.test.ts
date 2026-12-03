@@ -75,6 +75,23 @@ describe('renderConfigFromEnv', () => {
     expect(given.helpEmail).toBe('help@example.org')
   })
 
+  it('takes the domain of the shared cookies and the single sign-on timeout, and names the variable of a wrong one', () => {
+    const given = parseConfig(
+      evaluate(
+        renderConfigFromEnv({
+          ...env,
+          OPENDATAHUB_SSO_TIMEOUT_MS: '2500',
+          OPENDATAHUB_COOKIE_DOMAIN: 'opendatahub.testingmachine.eu',
+        }),
+      ),
+    )
+    expect(given.ssoTimeoutMs).toBe(2_500)
+    expect(given.cookieDomain).toBe('opendatahub.testingmachine.eu')
+    expect(() =>
+      renderConfigFromEnv({ ...env, OPENDATAHUB_COOKIE_DOMAIN: 'example.org' }),
+    ).toThrow(/cookieDomain|OPENDATAHUB_COOKIE_DOMAIN/)
+  })
+
   it('names the variable of a wrong help address', () => {
     expect(() =>
       renderConfigFromEnv({ ...env, OPENDATAHUB_HELP_EMAIL: 'nope' }),

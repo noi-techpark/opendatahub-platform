@@ -144,6 +144,62 @@ describe('the backoffice router', () => {
     )
   })
 
+  describe('a page opened before the session was held', () => {
+    function signedOutRouter() {
+      const { session, identity } = stubs({
+        signedIn: false,
+        roles: ['catalog-editor'],
+      })
+      const router = createAppRouter(session, identity, createMemoryHistory())
+      const hold = () =>
+        (session.signedIn as unknown as { set(value: boolean): void }).set(true)
+      return { router, hold }
+    }
+
+    it('decides the roles once the session is held: the page it asks for is denied, or the landing page opens', async () => {
+      const { router, hold } = signedOutRouter()
+      await router.push('/catalog/pipelines/runs')
+      expect(denialOf(router).value).toBeNull()
+      hold()
+      await settle(4)
+      expect(denialOf(router).value).toEqual({
+        reason: 'role',
+        role: 'pipeline-viewer',
+      })
+
+      const landing = signedOutRouter()
+      await landing.router.push('/catalog')
+      landing.hold()
+      await settle(4)
+      expect(landing.router.currentRoute.value.path).toBe('/catalog/datasets')
+    })
+
+    it('decides it for a navigation that was still opening its page when the session came', async () => {
+      const { router, hold } = signedOutRouter()
+      let load: () => void = () => undefined
+      router.addRoute({
+        path: '/catalog/slow',
+        meta: { requiresSignIn: true, role: 'pipeline-viewer' },
+        component: () =>
+          new Promise((resolve) => {
+            load = () => resolve({ render: () => null })
+          }),
+      })
+      const opening = router.push('/catalog/slow')
+      await settle(2)
+      hold()
+      await settle(4)
+      load()
+      await opening
+      await settle(4)
+      expect(router.currentRoute.value.path).toBe('/catalog/slow')
+      expect(denialOf(router).value).toEqual({
+        reason: 'role',
+        role: 'pipeline-viewer',
+      })
+    })
+  })
+
   it('publishes the denial of the navigation that ended, not of one replaced while it waited', async () => {
     const { session } = stubs({ roles: ['catalog-editor'] })
     let release: () => void = () => undefined

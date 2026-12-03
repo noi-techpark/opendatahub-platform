@@ -21,11 +21,23 @@ export interface LocaleController {
    */
   set(locale: Locale): void
   /**
-   * A session exists for `subject`, before IAM has answered. From here on a `set` counts as the
-   * signed-in person's switch and outranks a later `adopt`. A language kept in this browser for
-   * another person is dropped; one kept for this person stays, so a reload does not flicker.
+   * A session is probably alive, as a hint says, but nobody has confirmed it or named the person.
+   * Until `signIn()` or `release()`, a switch counts as the expected person's: it is kept for the
+   * account, reported with `signedIn: true`, and outranks the `adopt()` that follows `signIn()`.
    */
-  signIn(subject: string): void
+  expect(): void
+  /**
+   * The expectation ended without an answer that sends the person away: Keycloak could not be
+   * asked. A switch made meanwhile no longer outranks anything, so later ones work as an
+   * anonymous visitor's do; the language shown stays until one is made.
+   */
+  stopExpecting(): void
+  /**
+   * A session exists, before IAM has answered. From here on a `set` counts as the signed-in
+   * person's switch and outranks a later `adopt`. The language kept for the account stays, so a
+   * reload does not flicker; it belongs to the sign-in its cookie names.
+   */
+  signIn(): void
   /**
    * The signed-in person's IAM preference (`null`: none saved), once IAM has answered. It outranks
    * the anonymous choice, is kept in this browser until sign-out, and never reaches `onChange`. It is
@@ -68,14 +80,12 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
     (locale: Locale, change: { signedIn: boolean }) => void
   >()
   let signedIn = false
+  let expecting = false
   let switched = false
   let remote: Locale | null = null
   // Kept beside the storage so a browser that refuses to store still honours the choice.
   let local = storage.read('chosen')
   let account = storage.read('account')
-  // Whose language `account` is: a reload may keep it for the person who is restored, nobody else.
-  let accountSubject = storage.readSubject()
-  let subject: string | null = null
 
   function resolve(): Locale {
     return negotiateLocale({
@@ -95,13 +105,11 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
 
   function keepForAccount(locale: Locale): void {
     account = locale
-    accountSubject = subject
     storage.write('account', locale)
-    if (subject !== null) storage.writeSubject(subject)
   }
 
   function keep(locale: Locale): void {
-    if (signedIn) {
+    if (signedIn || expecting) {
       keepForAccount(locale)
     } else {
       // An anonymous choice outranks a language left behind by a session that lapsed.
@@ -113,7 +121,6 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
 
   function forgetAccount(): void {
     account = null
-    accountSubject = null
     storage.clear('account')
   }
 
@@ -126,7 +133,9 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
   }
 
   function report(locale: Locale): void {
-    for (const listener of switchers) listener(locale, { signedIn })
+    for (const listener of switchers) {
+      listener(locale, { signedIn: signedIn || expecting })
+    }
   }
 
   return {
@@ -134,7 +143,7 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
     get: () => current,
     set(locale) {
       const changed = locale !== current
-      if (signedIn && changed) {
+      if ((signedIn || expecting) && changed) {
         switched = true
         remote = locale
       }
@@ -142,15 +151,22 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
       refresh()
       if (changed) report(locale)
     },
-    signIn(who) {
+    expect() {
+      if (!signedIn) expecting = true
+    },
+    stopExpecting() {
+      if (signedIn || !expecting) return
+      expecting = false
+      switched = false
+      remote = null
+      refresh()
+    },
+    signIn() {
       if (signedIn) return
       signedIn = true
-      switched = false
-      subject = who
-      if (account !== null && accountSubject !== who) {
-        forgetAccount()
-        refresh()
-      }
+      // A switch made while the person was only expected is theirs, and stays theirs.
+      if (!expecting) switched = false
+      expecting = false
     },
     adopt(preference) {
       if (!signedIn || switched) return
@@ -164,8 +180,8 @@ export function createLocale(options: LocaleOptions = {}): LocaleController {
     },
     release() {
       signedIn = false
+      expecting = false
       switched = false
-      subject = null
       remote = null
       forgetAccount()
       refresh()

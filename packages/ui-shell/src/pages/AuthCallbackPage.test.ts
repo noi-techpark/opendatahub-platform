@@ -1,6 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
-import { harness } from '../../test/support.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { connectLocale } from '../locale/connect.ts'
+import { anna, edda, harness, languageCookie } from '../../test/support.ts'
 import AuthCallbackPage from './AuthCallbackPage.vue'
 
 afterEach(() => {
@@ -20,59 +21,85 @@ async function arrive(context: ReturnType<typeof harness>, query: string) {
 }
 
 describe('AuthCallbackPage and a language kept for the person who left', () => {
-  function stale() {
-    localStorage.setItem('opendatahub.locale.account', 'de')
-    localStorage.setItem('opendatahub.locale.subject', 'user-edda')
+  function connected(shared: ReturnType<typeof languageCookie>) {
+    const context = harness({
+      languageCookie: shared,
+      hint: 'bm9uY2Utb2YtdGhpcy1zaWduLWlu',
+    })
+    connectLocale({
+      session: context.session,
+      identity: context.identity,
+      controller: context.controller,
+      iam: { putPreferences: vi.fn() },
+    })
+    return context
   }
 
-  it('drops it when the callback fails, since nobody came back', async () => {
-    stale()
-    const context = harness()
+  it('drops it when Keycloak refuses the callback, since nobody came back', async () => {
+    const shared = languageCookie('de')
+    const context = connected(shared)
     expect(context.controller.get()).toBe('de')
     await arrive(context, 'error=access_denied&state=STATE')
     context.mountShell(AuthCallbackPage)
     await flushPromises()
     expect(context.controller.get()).toBe('en')
-    expect(localStorage.getItem('opendatahub.locale.account')).toBeNull()
+    expect(shared.get()).toBeNull()
   })
 
   it('keeps it when the same person comes back', async () => {
-    stale()
-    const context = harness()
+    const shared = languageCookie('de')
+    const context = connected(shared)
+    context.answerFor({ ...edda, locale: 'de' })
     await arrive(context, 'code=c&state=STATE')
     context.mountShell(AuthCallbackPage)
-    context.controller.signIn('user-edda')
     await flushPromises()
     expect(context.controller.get()).toBe('de')
-    expect(localStorage.getItem('opendatahub.locale.account')).toBe('de')
+    expect(shared.get()).toBe('de')
   })
 })
 
 describe('AuthCallbackPage', () => {
-  it('tells the app where to go once the session is open', async () => {
+  it('goes where the sign-in was going once the session is open', async () => {
     const context = harness()
+    const go = vi.spyOn(context.router, 'replace')
     await arrive(context, 'code=c&state=STATE')
     const wrapper = context.mountShell(AuthCallbackPage)
     expect(wrapper.text()).toBe('Signing you in…')
     await flushPromises()
-    expect(wrapper.emitted('signedIn')).toEqual([['/datasets']])
+    expect(go.mock.calls).toEqual([['/datasets']])
   })
 
-  it('hands the person to the sign-in page when Keycloak holds no session', async () => {
+  it('goes nowhere when it is gone before IAM has answered', async () => {
     const context = harness()
-    await context.session.resume('/datasets').catch(() => {})
-    const { state } = JSON.parse(
-      sessionStorage.getItem('opendatahub-oidc-flow')!,
-    )
-    window.history.replaceState(
-      null,
-      '',
-      `/auth/callback?error=login_required&state=${state}`,
-    )
+    const go = vi.spyOn(context.router, 'replace')
+    const answer = context.network.getMockImplementation()!
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    context.network.mockImplementation(async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input))
+      if (url.pathname === '/v1/me') await held
+      return answer(input, init)
+    })
+    await arrive(context, 'code=c&state=STATE')
     const wrapper = context.mountShell(AuthCallbackPage)
+    await vi.waitFor(() => expect(context.session.signedIn.get()).toBe(true))
+    wrapper.unmount()
+    release()
     await flushPromises()
-    expect(wrapper.emitted('signInRequired')).toEqual([['/datasets']])
-    expect(wrapper.text()).toBe('Taking you to the sign-in page…')
+    expect(go).not.toHaveBeenCalled()
+  })
+
+  it('waits for the language IAM holds before it goes on', async () => {
+    const context = harness()
+    const go = vi.spyOn(context.router, 'replace')
+    context.answerFor(anna)
+    await arrive(context, 'code=c&state=STATE')
+    go.mockImplementation(async () => {
+      expect(context.controller.get()).toBe('de')
+    })
+    context.mountShell(AuthCallbackPage)
+    await flushPromises()
+    expect(go).toHaveBeenCalledOnce()
   })
 
   it('says why the sign-in failed and offers to try again', async () => {
@@ -105,13 +132,14 @@ describe('AuthCallbackPage', () => {
     expect(wrapper.text()).toContain(
       'does not belong to a request from this page',
     )
-    expect(wrapper.emitted('signedIn')).toBeUndefined()
+    expect(context.router.currentRoute.value.path).toBe('/')
   })
 })
 
 describe('AuthCallbackPage and the Back button from the login', () => {
   it('hands the page over to where the sign-in was going, without showing a failure', async () => {
     const context = harness()
+    const go = vi.spyOn(context.router, 'replace')
     await context.session.signIn('/profile')
     const { state } = JSON.parse(
       sessionStorage.getItem('opendatahub-oidc-flow')!,
@@ -127,7 +155,7 @@ describe('AuthCallbackPage and the Back button from the login', () => {
 
     const wrapper = context.mountShell(AuthCallbackPage)
     await flushPromises()
-    expect(wrapper.emitted('left')).toEqual([['/profile']])
+    expect(go.mock.calls).toEqual([['/profile']])
     expect(wrapper.find('[role="alert"], button').exists()).toBe(false)
   })
 })

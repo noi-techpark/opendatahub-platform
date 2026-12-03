@@ -6,7 +6,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import {
   AppShell,
   HelpLinks,
-  SignInRequiredPage,
+  SignInGate,
   useSiteNav,
 } from '@opendatahub/ui-shell'
 import { computed, watchEffect } from 'vue'
@@ -17,7 +17,7 @@ const props = defineProps<{ config: AppConfig }>()
 
 const { t } = useMessages()
 const route = useRoute()
-const { signedIn } = useSessionState()
+const { status } = useSessionState()
 const nav = useAccountNav()
 provideLinkComponent(RouterLink)
 const appName = () => t('shell.navigation.console')
@@ -25,7 +25,7 @@ const appName = () => t('shell.navigation.console')
 const navItems = useSiteNav(props.config)
 // A visitor who is not signed in has no account area to be in: the pin link's sign-in page is a site page.
 const layout = computed(() =>
-  route.path === '/pin' && !signedIn.value
+  route.path === '/pin' && status.value === 'signed-out'
     ? 'site'
     : (route.meta.frame ?? 'account'),
 )
@@ -46,10 +46,11 @@ watchEffect(() => {
     :current-label="nav.currentLabel.value"
     :reset-key="route.path"
   >
-    <SignInRequiredPage
-      v-if="route.meta.requiresSignIn && route.path !== '/pin' && !signedIn"
-    />
-    <RouterView v-else />
+    <SignInGate
+      :required="Boolean(route.meta.requiresSignIn) && route.path !== '/pin'"
+    >
+      <RouterView />
+    </SignInGate>
     <template #nav-footer>
       <HelpLinks :docs-url="config.docsUrl" :help-email="config.helpEmail" />
     </template>

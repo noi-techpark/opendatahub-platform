@@ -22,10 +22,9 @@ export {
 export { messageTemplate } from './template.ts'
 export { negotiateLocale, type NegotiationInput } from './negotiate.ts'
 export {
-  accountStorageKey,
   browserLocaleStorage,
   storageKey,
-  subjectStorageKey,
+  type LanguageCookie,
   type LocaleSlot,
   type LocaleStorage,
 } from './storage.ts'

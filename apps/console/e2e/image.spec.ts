@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { links } from './dashboard-support.ts'
-import { signInAtKeycloak } from './support.ts'
+import { signInAs } from './support.ts'
 
 /** An app of the same image that runs without store widgets. */
 const switchedOffApp =
@@ -27,8 +27,7 @@ test.describe('the console image', () => {
         violations.push(message.text())
       }
     })
-    await page.goto('/')
-    await signInAtKeycloak(page, 'editor')
+    await signInAs(page, 'editor')
     await expect(
       page.getByRole('button', { name: 'Account: Edda Editor' }),
     ).toBeVisible()
@@ -172,8 +171,7 @@ test.describe('the console image', () => {
         violations.push(message.text())
       }
     })
-    await page.goto('/')
-    await signInAtKeycloak(page, 'editor')
+    await signInAs(page, 'editor')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.goto(links.map)
     await expect(

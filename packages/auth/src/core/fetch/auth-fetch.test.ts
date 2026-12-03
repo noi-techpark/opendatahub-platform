@@ -31,11 +31,13 @@ function setup(options: { token?: string; renewable?: boolean } = {}) {
     token = `${sent}-renewed`
     return true
   })
+  let settled: Promise<void> = Promise.resolve()
   const authFetch = createAuthFetch({
     fetch: send as typeof fetch,
     accessToken: () => token,
     epoch: () => epoch,
     unauthorized,
+    settled: () => settled,
     scopes: [scopeOf(apiUrl)],
   })
   return {
@@ -44,11 +46,33 @@ function setup(options: { token?: string; renewable?: boolean } = {}) {
     answers,
     unauthorized,
     setToken: (t: string) => (token = t),
+    hold: (until: Promise<void>) => (settled = until),
     endSession: () => epoch++,
   }
 }
 
 describe('the authenticated fetch', () => {
+  it('holds a request for an API until the session is known, then sends it with the token that came', async () => {
+    const { authFetch, calls, hold, setToken } = setup()
+    setToken('')
+    let known!: () => void
+    hold(new Promise<void>((resolve) => (known = resolve)))
+    const sent = authFetch(`${apiUrl}/v1/datasets`)
+    await Promise.resolve()
+    expect(calls).toHaveLength(0)
+    setToken('token-2')
+    known()
+    await sent
+    expect(calls[0]!.authorization).toBe('Bearer token-2')
+  })
+
+  it('does not hold a request for any other origin', async () => {
+    const { authFetch, calls, hold } = setup()
+    hold(new Promise<void>(() => {}))
+    await authFetch('https://third-party.example/v1/datasets')
+    expect(calls).toHaveLength(1)
+  })
+
   it('adds the bearer for an API origin', async () => {
     const { authFetch, calls } = setup()
     await authFetch(`${apiUrl}/v1/datasets`)

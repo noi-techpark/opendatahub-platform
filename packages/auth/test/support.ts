@@ -46,6 +46,7 @@ export function harness(options: Partial<SessionOptions> = {}) {
   const session = createSession({
     issuer,
     clientId: 'opendatahub-console',
+    ssoTimeout: 4_000,
     apiOrigins: [apiUrl, iamUrl],
     fetch: network as typeof fetch,
     navigate,
@@ -76,4 +77,18 @@ export async function rejection(attempt: Promise<unknown>): Promise<AuthError> {
     return error as AuthError
   }
   throw new Error('the attempt succeeded')
+}
+
+/** A hint cookie that lives in memory, with what was last written to it. */
+export function memoryHint(initial: string | null = null) {
+  let value = initial
+  return {
+    get: () => value,
+    set: (next: string) => {
+      value = next
+    },
+    clear: () => {
+      value = null
+    },
+  }
 }

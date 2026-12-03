@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Connects the design system's app shell to the Open Data Hub session, identity and messages, and holds the callback page and the error boundary.",
+  "description": "Connects the design system's app shell to the Open Data Hub session, identity and messages; wires an app's session, locale and hint cookies; and holds the callback page, the sign-in gate and the error boundary.",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -21,7 +21,8 @@
     "opendatahub-vue-design": "catalog:"
   },
   "peerDependencies": {
-    "vue": "^3.5.0"
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
   },
   "devDependencies": {
     "@opendatahub/eslint-config": "workspace:*",
@@ -34,6 +35,7 @@
     "vite": "catalog:",
     "vitest": "catalog:",
     "vue": "catalog:",
+    "vue-router": "catalog:",
     "vue-tsc": "catalog:"
   }
 }

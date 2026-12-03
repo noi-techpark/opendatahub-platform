@@ -27,6 +27,7 @@ export const config = {
   },
   docsUrl: 'https://docs.example',
   helpEmail: 'help@example.org',
+  ssoTimeoutMs: 4_000,
 } as const satisfies AppConfig
 
 export function ok<T>(data: T) {

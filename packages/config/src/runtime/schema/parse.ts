@@ -1,5 +1,7 @@
 import { ConfigError, type ConfigIssue } from './errors.ts'
 import {
+  cookieDomainField,
+  ssoTimeoutField,
   defaultDocsUrl,
   defaultHelpEmail,
   environmentField,
@@ -12,6 +14,14 @@ import {
 import { storeWidgetsField } from './store.ts'
 import { trustedStoreWidgetsField } from './trusted.ts'
 import type { AppConfig, Badge, Environment, RawConfig } from './types.ts'
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname
+  } catch {
+    return ''
+  }
+}
 
 function badgeOf(environment: Environment): Badge | null {
   if (environment === 'local') return 'LOCAL'
@@ -84,6 +94,13 @@ export function parseConfig(raw: unknown): AppConfig {
     defaultHelpEmail,
   )
 
+  const ssoTimeoutMs = ssoTimeoutField(input.ssoTimeoutMs, issues)
+  const cookieDomain = cookieDomainField(
+    input.cookieDomain,
+    issues,
+    [discovery, consoleUrl, backoffice, website].map(hostOf),
+  )
+
   const mapStyleUrl =
     typeof input.mapStyleUrl === 'string' && input.mapStyleUrl.trim() !== ''
       ? urlField(input.mapStyleUrl, 'mapStyleUrl', issues, {
@@ -126,6 +143,8 @@ export function parseConfig(raw: unknown): AppConfig {
     appUrls: { discovery, console: consoleUrl, backoffice, website },
     docsUrl,
     helpEmail,
+    ssoTimeoutMs,
+    ...(cookieDomain ? { cookieDomain } : {}),
     ...(mapStyleUrl ? { mapStyleUrl } : {}),
     ...(databrowserUrl ? { databrowserUrl } : {}),
     ...(analyticsUrl ? { analyticsUrl } : {}),

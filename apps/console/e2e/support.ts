@@ -15,8 +15,15 @@ export async function signInAtKeycloak(page: Page, persona: string) {
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
+/** A page that needs a session shows its prompt; the person asks for the sign-in, and the window leaves then. */
+export async function askToSignIn(page: Page) {
+  await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/auth\.localhost:8800\/auth\/realms\/noi/)
+}
+
 export async function signInAs(page: Page, persona: string, path = '/') {
   await page.goto(path)
+  await askToSignIn(page)
   await signInAtKeycloak(page, persona)
 }
 
@@ -172,4 +179,15 @@ export async function shot(page: Page, name: string, fullPage = true) {
   // The grid animates into place for a moment.
   await page.waitForTimeout(700)
   await page.screenshot({ path: `${dir}/${name}.png`, fullPage })
+}
+
+/** The addresses the page itself is loaded from: no hidden frame, and not the router changing the address. */
+export function pageLoads(page: Page): string[] {
+  const urls: string[] = []
+  page.on('request', (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      urls.push(request.url())
+    }
+  })
+  return urls
 }

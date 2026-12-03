@@ -1,7 +1,6 @@
 import { isQueryOnlyChange, urlQuery } from 'opendatahub-vue-design/url-state'
-import { NotFoundPage } from '@opendatahub/ui-shell'
+import { AuthCallbackPage, NotFoundPage } from '@opendatahub/ui-shell'
 import { createRouter, createWebHistory } from 'vue-router'
-import CallbackView from '../views/CallbackView.vue'
 import SearchView from '../views/SearchView.vue'
 
 /**
@@ -59,7 +58,7 @@ export function createAppRouter(history = createWebHistory()) {
         redirect: (to) =>
           `/distributions/${encodeURIComponent(String(to.params.id))}/sample`,
       },
-      { path: '/auth/callback', component: CallbackView },
+      { path: '/auth/callback', component: AuthCallbackPage },
       // The "Sign up" link of pages outside the apps, such as the website's search element.
       {
         path: '/register',

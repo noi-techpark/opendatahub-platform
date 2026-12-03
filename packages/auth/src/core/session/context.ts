@@ -7,6 +7,7 @@ export interface SessionContext {
   send: typeof fetch
   navigate: (url: string) => void
   callbackPath: string
+  silentPath: string
   signedOutPath: string
   redirectUri: () => string
   authorizeParams: () => Record<string, string>

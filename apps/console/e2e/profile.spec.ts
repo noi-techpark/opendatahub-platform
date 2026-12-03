@@ -1,5 +1,10 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
-import { signInAs, signInAtKeycloak, withLanguages } from './support.ts'
+import {
+  askToSignIn,
+  signInAs,
+  signInAtKeycloak,
+  withLanguages,
+} from './support.ts'
 
 // The mail catcher of the local ecosystem, where the realm's mail goes, and the realm's admin
 // API, used only to put a persona back when a test fails half way.
@@ -149,10 +154,7 @@ test.describe('changing the account from the profile', () => {
       await page.getByRole('button', { name: /^Account:/ }).click()
       await page.getByRole('menuitem', { name: 'Sign out' }).click()
       await page.goto('/profile')
-      await page
-        .getByRole('main')
-        .getByRole('button', { name: 'Sign in' })
-        .click()
+      await askToSignIn(page)
       await signInAtKeycloak(page, 'bob')
       await expect(
         page.getByText('Invalid username or password.'),
