@@ -196,14 +196,12 @@ const mediaOptions = computed(() => [
         >
           <Checkbox
             v-for="provider in providers"
-            :key="provider.name"
-            :model-value="selected('provider', provider.name)"
+            :key="provider.key"
+            :model-value="selected('provider', provider.key)"
             :label="provider.name"
-            :count="count('provider', provider.name)"
-            :disabled="unavailable('provider', provider.name)"
-            @update:model-value="
-              table.toggle('provider', provider.name, $event)
-            "
+            :count="count('provider', provider.key)"
+            :disabled="unavailable('provider', provider.key)"
+            @update:model-value="table.toggle('provider', provider.key, $event)"
           />
           <p v-if="!providers.length" class="text-body-sm text-ink-muted">
             {{

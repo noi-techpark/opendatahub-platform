@@ -18,6 +18,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
 import { useLabels } from '../../composables/use-labels.ts'
+import { useLicenseText } from '../../composables/use-license-text.ts'
 import { lifecycleTones, natureIcons } from '../presentation.ts'
 import DistributionAccessCell from './DistributionAccessCell.vue'
 import DistributionProviderList from './DistributionProviderList.vue'
@@ -27,11 +28,17 @@ const props = defineProps<{
   distributions: DistributionSummary[]
   /** Whether the Access column is drawn: a dataset that is open throughout has nothing to say in it. */
   showAccess: boolean
+  /**
+   * Dataset titles by id. Given, a Dataset column takes the place of the Provider column, for a list
+   * of one provider's distributions; a dataset still loading shows its id.
+   */
+  datasets?: Map<string, string>
 }>()
 
 const { t } = useMessages()
 const { lang } = useContentLanguage()
 const labels = useLabels()
+const licenseText = useLicenseText()
 
 const columns = computed<DataTableColumn[]>(() => [
   {
@@ -52,12 +59,19 @@ const columns = computed<DataTableColumn[]>(() => [
     class: 'w-[13%]',
     mobile: 'meta',
   },
-  {
-    key: 'providers',
-    label: t('discovery.dataset.columns.provider'),
-    class: 'w-[17%]',
-    mobile: 'field',
-  },
+  props.datasets
+    ? {
+        key: 'dataset',
+        label: t('discovery.provider.datasetColumn'),
+        class: 'w-[17%]',
+        mobile: 'field' as const,
+      }
+    : {
+        key: 'providers',
+        label: t('discovery.dataset.columns.provider'),
+        class: 'w-[17%]',
+        mobile: 'field' as const,
+      },
   ...(props.showAccess
     ? [
         {
@@ -87,6 +101,11 @@ const rows = computed(() =>
     nature: labels.nature(distribution.nature),
     natureKey: distribution.nature,
     providers: providersOf(distribution),
+    dataset:
+      props.datasets?.get(distribution.datasetId) ?? distribution.datasetId,
+    licenses: [
+      ...new Set(providersOf(distribution).map((entry) => licenseText(entry))),
+    ].join(', '),
     closed: distribution.closed,
     // A card skips an empty meta cell, so an open distribution has no Access line on a phone.
     access: distribution.closed ? 'closed' : '',
@@ -148,6 +167,19 @@ const rows = computed(() =>
         show="provider"
       />
       <DistributionProviderList v-else :providers="row.providers" />
+    </template>
+    <template #cell-dataset="{ row, placement }">
+      <span :class="placement === 'cell' ? 'font-semibold' : ''">{{
+        row.dataset
+      }}</span>
+      <span
+        v-if="placement !== 'cell'"
+        class="text-caption text-ink-muted block"
+      >
+        <span class="sr-only"
+          >{{ t('discovery.dataset.columns.license') }}: </span
+        >{{ row.licenses }}
+      </span>
     </template>
     <template #cell-access="{ row }">
       <DistributionAccessCell

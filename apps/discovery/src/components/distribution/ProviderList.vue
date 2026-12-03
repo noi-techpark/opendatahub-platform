@@ -4,26 +4,29 @@ import { SmartLink, Tag, focusRing } from 'opendatahub-vue-design'
 import {
   accessRequestFor,
   accessRequestPath,
-  type Provider,
+  deciderKey,
+  type DistributionProvider,
 } from '@opendatahub/catalog-ui'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
+import ProviderName from '../provider/ProviderName.vue'
 
 const props = defineProps<{
-  providers: Provider[]
+  providers: DistributionProvider[]
   /** Whose request step a closed provider's link leads to. */
   distributionId: string
 }>()
 
-// One closed provider is the whole request; with several, a row asks for its own provider's data.
+// One closed entry is the whole request; with several, a card asks for its own provider's data, or for
+// the data of the entries that name no provider.
 const closedCount = computed(
-  () => props.providers.filter((provider) => provider.closed).length,
+  () => props.providers.filter((entry) => entry.closed).length,
 )
-const requestPath = (provider: Provider) =>
+const requestPath = (entry: DistributionProvider) =>
   accessRequestPath(
     'distribution',
     props.distributionId,
-    closedCount.value > 1 ? provider.name.trim() : undefined,
+    closedCount.value > 1 ? deciderKey(entry) : undefined,
   )
 
 const { t } = useMessages()
@@ -32,40 +35,41 @@ const { t } = useMessages()
 <template>
   <ul class="grid gap-3 md:grid-cols-2">
     <li
-      v-for="provider in providers"
-      :key="`${provider.name}/${provider.technicalProvider ?? ''}`"
+      v-for="(entry, index) in providers"
+      :key="index"
       class="border-line rounded-control bg-surface flex flex-col gap-1.5 border p-4"
     >
-      <span class="font-bold">{{ provider.name }}</span>
-      <span
-        v-if="provider.technicalProvider"
+      <ProviderName :provider="entry.provider" class="font-bold" />
+      <I18nT
+        v-if="entry.technicalProvider"
+        keypath="discovery.distribution.providerList.technical"
+        tag="span"
+        scope="global"
         class="text-body-sm text-ink-muted"
       >
-        {{
-          t('discovery.distribution.providerList.technical', {
-            name: provider.technicalProvider,
-          })
-        }}
-      </span>
-      <span v-if="provider.license" class="text-body-sm">
+        <template #name>
+          <ProviderName :provider="entry.technicalProvider" />
+        </template>
+      </I18nT>
+      <span v-if="entry.license" class="text-body-sm">
         {{
           t('discovery.distribution.providerList.license', {
-            license: provider.license,
+            license: entry.license,
           })
         }}
       </span>
       <span>
-        <Tag :tone="provider.closed ? 'warning' : 'success'">
-          <Lock v-if="provider.closed" aria-hidden="true" />{{
-            provider.closed
+        <Tag :tone="entry.closed ? 'warning' : 'success'">
+          <Lock v-if="entry.closed" aria-hidden="true" />{{
+            entry.closed
               ? t('discovery.distribution.providerList.closed')
               : t('discovery.distribution.providerList.open')
           }}
         </Tag>
       </span>
       <SmartLink
-        v-if="accessRequestFor(provider)"
-        :href="requestPath(provider)"
+        v-if="accessRequestFor(entry)"
+        :href="requestPath(entry)"
         :class="[
           'text-body-sm font-bold underline underline-offset-2',
           focusRing,

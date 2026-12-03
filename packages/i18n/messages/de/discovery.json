@@ -696,7 +696,7 @@
     "title": "Zugang anfragen",
     "to": "zu {title}",
     "back": "Zurück zu {title}",
-    "breadcrumb": "Brotkrumen",
+    "breadcrumb": "Pfad",
     "what": "Daten",
     "whatMany": "{count} Distributionen von {dataset}",
     "decidedBy": "Entscheidet",
@@ -732,5 +732,26 @@
       "closing": "Vielen Dank und freundliche Grüße"
     },
     "recipient": "An"
+  },
+  "provider": {
+    "notNamed": "Anbieter nicht genannt",
+    "eyebrow": "Datenanbieter",
+    "breadcrumb": "Pfad",
+    "thanks": "Vielen Dank an {name} für das Teilen dieser Daten über Open Data Hub.",
+    "aboutTitle": "Über {name}",
+    "contactTitle": "Kontakt",
+    "website": "Website",
+    "externalWebsite": "Externe Website",
+    "email": "E-Mail",
+    "dataTitle": "Von {name} geteilte Daten",
+    "summary": "{distributions} in {datasets}",
+    "summaryDistributions": "{count} Distributionen",
+    "summaryDistributionsOne": "1 Distribution",
+    "summaryDatasets": "{count} Datensätzen",
+    "summaryDatasetsOne": "einem Datensatz",
+    "empty": "Noch keine Distribution nennt {name}.",
+    "datasetColumn": "Datensatz",
+    "notFoundTitle": "Anbieter nicht gefunden",
+    "notFoundBody": "Unter dieser Adresse gibt es keinen Anbieter. Er wurde möglicherweise entfernt."
   }
 }

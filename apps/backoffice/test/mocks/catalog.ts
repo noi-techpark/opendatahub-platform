@@ -1,11 +1,16 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
+import { sanitizeProfile, type ProfileRefusal } from '@opendatahub/catalog-ui'
 import type {
   DataServiceInput,
   Dataset,
   DatasetInput,
   Distribution,
   DistributionInput,
+  DistributionProvider,
   DistributionSummary,
+  Provider,
+  ProviderInput,
+  ProviderRef,
   SearchRequest,
   TimeseriesSummary,
   ToolInput,
@@ -16,6 +21,7 @@ import {
   partFixtures,
   project,
   schemaFixture,
+  type RegisteredProvider,
 } from './fixtures.ts'
 import { numberedResponse } from './paging.ts'
 import { facetsOf, searchRows, summaryOf, type SearchRow } from './search.ts'
@@ -40,6 +46,67 @@ function problem(status: number, title: string, detail: string) {
 
 const notFound = (what: string) =>
   problem(404, 'Not found', `${what} not found`)
+
+/** A registered provider is read with the registry's current name, as the catalog joins it. */
+function named(ref: ProviderRef): ProviderRef {
+  const registered = ref.id ? state.providers.get(ref.id) : undefined
+  return registered ? { id: registered.id, name: registered.name } : ref
+}
+
+function namedEntries(entries: DistributionProvider[]) {
+  return entries.map((entry) => ({
+    ...entry,
+    ...(entry.provider ? { provider: named(entry.provider) } : {}),
+    ...(entry.technicalProvider
+      ? { technicalProvider: named(entry.technicalProvider) }
+      : {}),
+  }))
+}
+
+function withNames(item: Distribution): Distribution {
+  return { ...item, providers: namedEntries(item.providers) }
+}
+
+function names(entry: DistributionProvider, key: string) {
+  return [entry.provider, entry.technicalProvider].some(
+    (ref) => ref && (ref.id ?? ref.name) === key,
+  )
+}
+
+function counted(provider: RegisteredProvider): Provider {
+  const live = [...state.distributions.values()].filter(
+    (item) =>
+      item.lifecycle !== 'retired' &&
+      item.providers.some((entry) => names(entry, provider.id)),
+  )
+  return {
+    ...provider,
+    distributionCount: live.length,
+    datasetCount: new Set(live.map((item) => item.datasetId)).size,
+  }
+}
+
+function refusalDetail(refusal: ProfileRefusal) {
+  if (refusal.kind === 'comment') return 'profile: comments are not allowed'
+  if (refusal.kind === 'doctype') return 'profile: a doctype is not allowed'
+  if (refusal.kind === 'unterminated')
+    return 'profile: unterminated tag at the end'
+  if (refusal.kind === 'tag')
+    return `profile: tag <${refusal.tag}> is not allowed`
+  return `profile: attribute ${refusal.attribute} on <${refusal.tag}> is not allowed`
+}
+
+/** The first reference to a provider that is not registered, as the catalog's 422 names it. */
+function unregistered(entries: DistributionProvider[]) {
+  for (const [index, entry] of entries.entries()) {
+    for (const field of ['provider', 'technicalProvider'] as const) {
+      const id = entry[field]?.id
+      if (id && !state.providers.has(id))
+        return `providers[${index}].${field}: provider ${id} is not registered`
+    }
+  }
+  return undefined
+}
 
 // Fixture URLs point at the compose frontend; served from another origin they follow the request.
 function localize<T>(value: T, request: Request): T {
@@ -67,7 +134,7 @@ function summary(item: Distribution): DistributionSummary {
     mediaType: item.mediaType,
     nature: item.nature,
     lifecycle: item.lifecycle,
-    providers: item.providers,
+    providers: namedEntries(item.providers),
     closed: item.providers.some((provider) => provider.closed),
     accessURL: item.accessURL,
     health: item.health,
@@ -109,7 +176,9 @@ function rows(): SearchRow[] {
         hasLanguage: dataset.hasLanguage,
         categories: dataset.categories,
         tags: dataset.tags,
-        owners: dataset.owners,
+        owners: dataset.owners
+          .filter((owner) => !owner.id || state.providers.has(owner.id))
+          .map(named),
         licenses: dataset.licenses,
         standards: dataset.standards,
         natures: dataset.natures,
@@ -217,8 +286,16 @@ export const catalogHandlers: HttpHandler[] = [
     const entities = url.searchParams.getAll('entity')
     const natures = url.searchParams.getAll('nature')
     const lifecycles = url.searchParams.getAll('lifecycle')
+    const providers = url.searchParams.getAll('provider')
     const items = [...state.distributions.values()]
       .filter((item) => !datasetId || item.datasetId === datasetId)
+      .filter(
+        (item) =>
+          !providers.length ||
+          item.providers.some((entry) =>
+            providers.some((key) => names(entry, key)),
+          ),
+      )
       .filter(
         (item) => !standards.length || standards.includes(item.standard.name),
       )
@@ -273,7 +350,7 @@ export const catalogHandlers: HttpHandler[] = [
   http.get('*/v1/distributions/:id', ({ params, request }) => {
     const item = state.distributions.get(hasIdentifier(params))
     return item
-      ? HttpResponse.json(localize(item, request))
+      ? HttpResponse.json(localize(withNames(item), request))
       : notFound('distribution')
   }),
   http.put('*/v1/distributions/:id', async ({ params, request }) => {
@@ -287,9 +364,18 @@ export const catalogHandlers: HttpHandler[] = [
       )
     if (!state.datasets.has(body.datasetId))
       return notFound(`dataset ${body.datasetId}`)
+    const refused = unregistered(body.providers)
+    if (refused) return problem(422, 'Unprocessable Entity', refused)
     const existing = state.distributions.get(id)
     const stored: Distribution = {
       ...body,
+      providers: body.providers.map((entry) => ({
+        ...entry,
+        ...(entry.provider?.id ? { provider: { id: entry.provider.id } } : {}),
+        ...(entry.technicalProvider?.id
+          ? { technicalProvider: { id: entry.technicalProvider.id } }
+          : {}),
+      })),
       id,
       enhancement: existing?.enhancement ?? { facts: [] },
       health: existing?.health ?? 'unknown',
@@ -301,7 +387,9 @@ export const catalogHandlers: HttpHandler[] = [
     state.distributions.set(id, stored)
     reproject(body.datasetId)
     state.timeseries = indexTimeseries([...state.distributions.values()])
-    return HttpResponse.json(stored, { status: existing ? 200 : 201 })
+    return HttpResponse.json(withNames(stored), {
+      status: existing ? 200 : 201,
+    })
   }),
   http.get('*/v1/timeseries', ({ request }) => {
     const url = new URL(request.url)
@@ -374,6 +462,63 @@ export const catalogHandlers: HttpHandler[] = [
         `distribution ${user.id} is served by ${id}`,
       )
     state.dataServices.delete(id)
+    return new HttpResponse(null, { status: 204 })
+  }),
+  http.get('*/v1/providers', () =>
+    HttpResponse.json({
+      items: [...state.providers.values()]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((provider) => {
+          const listed = counted(provider)
+          delete listed.profile
+          return listed
+        }),
+    }),
+  ),
+  http.get('*/v1/providers/:id', ({ params }) => {
+    const provider = state.providers.get(hasIdentifier(params))
+    return provider
+      ? HttpResponse.json(counted(provider))
+      : notFound('provider')
+  }),
+  http.put('*/v1/providers/:id', async ({ params, request }) => {
+    const id = hasIdentifier(params)
+    const body = (await request.json()) as ProviderInput
+    const refusal = body.profile
+      ? sanitizeProfile(body.profile).refused[0]
+      : undefined
+    if (refusal)
+      return problem(422, 'Unprocessable Entity', refusalDetail(refusal))
+    const sameName = [...state.providers.values()].find(
+      (other) =>
+        other.id !== id &&
+        other.name.trim().toLowerCase() === body.name.trim().toLowerCase(),
+    )
+    if (sameName)
+      return problem(
+        409,
+        'Conflict',
+        `provider name ${body.name} is taken by ${sameName.id}`,
+      )
+    const existing = state.providers.has(id)
+    state.providers.set(id, { ...body, id })
+    return HttpResponse.json(counted({ ...body, id }), {
+      status: existing ? 200 : 201,
+    })
+  }),
+  http.delete('*/v1/providers/:id', ({ params }) => {
+    const id = hasIdentifier(params)
+    if (!state.providers.has(id)) return notFound('provider')
+    const users = [...state.distributions.values()]
+      .filter((item) => item.providers.some((entry) => names(entry, id)))
+      .map((item) => item.id)
+    if (users.length)
+      return problem(
+        409,
+        'Conflict',
+        `provider ${id} is still named by distributions [${users.join(' ')}]`,
+      )
+    state.providers.delete(id)
     return new HttpResponse(null, { status: 204 })
   }),
   http.get('*/v1/tools', ({ request }) =>

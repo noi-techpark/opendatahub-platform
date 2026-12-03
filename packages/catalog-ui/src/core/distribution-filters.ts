@@ -1,9 +1,11 @@
+import { providerKey, providerName } from './providers.ts'
 import type {
+  DistributionProvider,
   DistributionSummary,
   Language,
   Lifecycle,
   Nature,
-  Provider,
+  ProviderRef,
 } from './types.ts'
 import { labelIn } from './text.ts'
 
@@ -36,7 +38,7 @@ export interface DistributionFilters {
   media: string
   nature: Nature[]
   lifecycle: Lifecycle[]
-  /** Provider names. */
+  /** Provider keys (`providerKey`): registered ids and free-text names. */
   provider: string[]
   /** SPDX ids or URIs as the providers wrote them, and `noLicense`. */
   license: string[]
@@ -56,18 +58,19 @@ export const emptyDistributionFilters: DistributionFilters = {
 
 export type DistributionCounts = Record<DistributionFacet, Map<string, number>>
 
-/** The providers a summary lists; an older catalog sends none. */
+/** The provider entries a summary lists; an older catalog sends none. */
 export function providersOf(distribution: {
-  providers?: Provider[]
-}): Provider[] {
+  providers?: DistributionProvider[]
+}): DistributionProvider[] {
   return distribution.providers ?? []
 }
 
-/** Provider names are compared trimmed: a URL cannot carry the padding. */
-export const nameOf = (provider: Pick<Provider, 'name'>) => provider.name.trim()
+/** The key of an entry's provider, or none when the entry names no provider. */
+const keyOf = (entry: DistributionProvider) =>
+  entry.provider ? providerKey(entry.provider) : undefined
 
-export const licenseOf = (provider: Pick<Provider, 'license'>) =>
-  provider.license || noLicense
+export const licenseOf = (entry: Pick<DistributionProvider, 'license'>) =>
+  entry.license || noLicense
 
 function valuesOf(
   distribution: DistributionSummary,
@@ -83,7 +86,9 @@ function valuesOf(
     case 'lifecycle':
       return [distribution.lifecycle]
     case 'provider':
-      return providersOf(distribution).map(nameOf)
+      return providersOf(distribution)
+        .map(keyOf)
+        .filter((key): key is string => key !== undefined)
     case 'license':
       return providersOf(distribution).map(licenseOf)
   }
@@ -113,9 +118,9 @@ function matchesText(
   return [
     labelIn(distribution.title, lang),
     distribution.id,
-    ...providersOf(distribution).flatMap((provider) => [
-      provider.name,
-      provider.technicalProvider,
+    ...providersOf(distribution).flatMap((entry) => [
+      entry.provider?.name,
+      entry.technicalProvider?.name,
     ]),
   ].some((text) => text?.toLowerCase().includes(needle))
 }
@@ -126,14 +131,14 @@ function matchesText(
  */
 function entryMatches(
   distribution: DistributionSummary,
-  names: string[],
+  keys: string[],
   licenses: string[],
 ) {
-  if (!names.length && !licenses.length) return true
+  if (!keys.length && !licenses.length) return true
   return providersOf(distribution).some(
-    (provider) =>
-      (!names.length || names.includes(nameOf(provider))) &&
-      (!licenses.length || licenses.includes(licenseOf(provider))),
+    (entry) =>
+      (!keys.length || keys.includes(keyOf(entry) ?? '')) &&
+      (!licenses.length || licenses.includes(licenseOf(entry))),
   )
 }
 
@@ -207,17 +212,16 @@ function countedValues(
   }
   const other = facet === 'provider' ? filters.license : filters.provider
   const entries = providersOf(distribution).filter(
-    (provider) =>
+    (entry) =>
       !other.length ||
       other.includes(
-        facet === 'provider' ? licenseOf(provider) : nameOf(provider),
+        (facet === 'provider' ? licenseOf(entry) : keyOf(entry)) ?? '',
       ),
   )
-  return new Set(
-    entries.map((provider) =>
-      facet === 'provider' ? nameOf(provider) : licenseOf(provider),
-    ),
+  const values = entries.map((entry) =>
+    facet === 'provider' ? keyOf(entry) : licenseOf(entry),
   )
+  return new Set(values.filter((value): value is string => value !== undefined))
 }
 
 /** Every value of a facet the dataset's distributions have, sorted. */
@@ -231,35 +235,51 @@ export function distinctValues(
 }
 
 export interface ProviderEntry {
+  /** The value of the `provider` filter (`providerKey`). */
+  key: string
   name: string
   closed: boolean
+  /** The names of the technical providers it is served through. */
   technicalProviders: string[]
 }
 
-/** The distinct providers by name over all distributions, for a filter that lists them. */
+/** The distinct named providers over all distributions, for a filter that lists them. */
 export function distinctProviders(
   all: DistributionSummary[],
   locale?: string,
 ): ProviderEntry[] {
-  const byName = new Map<string, ProviderEntry>()
-  for (const provider of all.flatMap(providersOf)) {
-    const name = nameOf(provider)
-    const entry = byName.get(name) ?? {
-      name,
+  const byKey = new Map<string, ProviderEntry>()
+  for (const entry of all.flatMap(providersOf)) {
+    if (!entry.provider) continue
+    const key = providerKey(entry.provider)
+    const known = byKey.get(key) ?? {
+      key,
+      name: providerName(entry.provider),
       closed: false,
       technicalProviders: [],
     }
-    entry.closed ||= provider.closed
-    const technical = provider.technicalProvider
-    if (technical && !entry.technicalProviders.includes(technical)) {
-      entry.technicalProviders.push(technical)
+    known.closed ||= entry.closed
+    const technical = entry.technicalProvider
+      ? providerName(entry.technicalProvider)
+      : ''
+    if (technical && !known.technicalProviders.includes(technical)) {
+      known.technicalProviders.push(technical)
     }
-    byName.set(name, entry)
+    byKey.set(key, known)
   }
-  return [...byName.values()].sort((a, b) =>
+  return [...byKey.values()].sort((a, b) =>
     a.name.localeCompare(b.name, locale),
   )
 }
+
+/** The first named provider of a distribution, for a sort or a one-line cell. */
+export const firstProvider = (distribution: {
+  providers?: DistributionProvider[]
+}): ProviderRef | undefined =>
+  providersOf(distribution).find((entry) => entry.provider)?.provider
+
+const nameOrEmpty = (ref: ProviderRef | undefined) =>
+  ref ? providerName(ref) : ''
 
 const titleOf = (distribution: DistributionSummary, lang: Language) =>
   labelIn(distribution.title, lang) ?? distribution.id
@@ -278,8 +298,8 @@ export function orderDistributions(
   > = {
     title: byTitle,
     provider: (a, b) =>
-      (providersOf(a)[0]?.name.trim() ?? '').localeCompare(
-        providersOf(b)[0]?.name.trim() ?? '',
+      nameOrEmpty(firstProvider(a)).localeCompare(
+        nameOrEmpty(firstProvider(b)),
         lang,
       ) || byTitle(a, b),
   }

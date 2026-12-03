@@ -23,7 +23,7 @@ function distribution(id: string, options: object = {}) {
     datasetId: 'sample',
     detail: { en: { title: id, description: 'A distribution.' } },
     hasLanguage: ['en'],
-    providers: [{ name: 'Open Provider', closed: false }],
+    providers: [{ provider: { name: 'Open Provider' }, closed: false }],
     standard: { name: 'opendatahub-content', entity: 'Poi' },
     mediaType: 'application/json',
     nature: 'static',
@@ -41,7 +41,10 @@ const distributions = {
   'sample.closed': distribution('sample.closed', {
     providers: [
       {
-        name: 'Municipality of Merano',
+        provider: {
+          id: 'municipality-of-merano',
+          name: 'Municipality of Merano',
+        },
         closed: true,
         accessRequest: 'mailto:ask@example.test',
       },

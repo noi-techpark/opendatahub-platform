@@ -9,7 +9,12 @@ const content = {
   datasetId: 'museums',
   detail: { en: { title: 'Museums' } },
   hasLanguage: ['en'],
-  providers: [{ name: 'Museums South Tyrol', closed: false }],
+  providers: [
+    {
+      provider: { id: 'museums-south-tyrol', name: 'Museums South Tyrol' },
+      closed: false,
+    },
+  ],
   standard: { name: 'opendatahub-content', entity: 'Poi' },
   mediaType: 'application/json',
   nature: 'static',
@@ -32,16 +37,16 @@ const service = {
 
 const closedProviders = [
   {
-    name: 'Municipality A',
+    provider: { name: 'Municipality A' },
     closed: true,
     accessRequest: 'mailto:ask@example.test',
   },
   {
-    name: 'Municipality B',
+    provider: { name: 'Municipality B' },
     closed: true,
     accessRequest: 'https://ask.example.test/b',
   },
-  { name: 'Open Provider', closed: false },
+  { provider: { name: 'Open Provider' }, closed: false },
 ]
 
 interface Options {
@@ -162,7 +167,9 @@ describe('the token notice', () => {
     )
 
     const none = await open({
-      distribution: { providers: [{ name: 'Municipality C', closed: true }] },
+      distribution: {
+        providers: [{ provider: { name: 'Municipality C' }, closed: true }],
+      },
       service: null,
     })
     expect(none.wrapper.text()).toContain('Token needed for closed records')
@@ -174,7 +181,7 @@ describe('the token notice', () => {
       distribution: {
         providers: [
           {
-            name: 'Municipality C',
+            provider: { name: 'Municipality C' },
             closed: true,
             accessRequest: 'javascript:alert(1)',
           },

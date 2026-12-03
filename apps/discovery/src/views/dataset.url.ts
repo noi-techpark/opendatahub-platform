@@ -22,8 +22,8 @@ const facet = <const V extends string>(values: readonly V[]) =>
 
 const pageSizes: readonly number[] = distributionPageSizes
 
-/** One of the sizes the table offers; any other number is invalid. */
-function pageSize(): Codec<number> {
+/** One of the sizes a table of distributions offers; any other number is invalid. */
+export function distributionPageSize(): Codec<number> {
   const base = int({ default: distributionPageSizes[0] })
   return {
     ...base,
@@ -38,7 +38,7 @@ function pageSize(): Codec<number> {
 
 /**
  * URL schema of /datasets/:id: the search, filters, order and page of the table of distributions.
- * `provider` holds provider names, `license` licenses as written (`none` for a provider without one)
+ * `provider` holds provider keys (a registered provider's id, a free-text provider's name), `license` licenses as written (`none` for a provider without one)
  * and `media` one media type; `access` is the quick choice between open distributions and those on
  * request, absent for all. The map tab has `mapUrl`.
  */
@@ -53,5 +53,5 @@ export const datasetUrl = defineUrlSchema({
   license: list(text({ maxLength: 200 }), { style: 'repeat' }),
   sort: oneOf(distributionSorts, { default: 'title' }),
   page: int({ min: 1, default: 1 }),
-  pagesize: pageSize(),
+  pagesize: distributionPageSize(),
 })

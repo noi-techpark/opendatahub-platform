@@ -4,7 +4,7 @@ on:
   push:
   pull_request:
 
-# Inactive until the repository variable DEPLOY_ENABLED is 'true'. test deploys from main, prod from the prod branch. `check` runs over the whole workspace once;
+# Inactive until the repository variable DEPLOY_ENABLED is 'true'. test deploys from main (and from feat/providers until it merges), prod from the prod branch. `check` runs over the whole workspace once;
 # each app then goes through frontend-app.yml (image, deploy to test, deploy to prod) on its own, so
 # an app is not held back by another's image. A new app is one more entry in the matrix below and a
 # folder in deploy/chart/.

@@ -27,6 +27,7 @@ import {
   langOf,
   liveCandidates,
   localized,
+  providerName,
   sortDistributions,
   toolsFor,
   validBbox,
@@ -39,6 +40,7 @@ import QueryState from '../components/QueryState.vue'
 import DistributionExplorer from '../components/dataset/DistributionExplorer.vue'
 import CoveragePanel from '../components/extent/CoveragePanel.vue'
 import AccessTag from '../components/AccessTag.vue'
+import ProviderNames from '../components/provider/ProviderNames.vue'
 import { lifecycleTones } from '../components/presentation.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
 import { useLabels } from '../composables/use-labels.ts'
@@ -95,7 +97,14 @@ const hasLifecycleTag = computed(
 )
 const lifecycleLabel = computed(() => t('discovery.dataset.facts.lifecycle'))
 
-const facts = computed<FactItem[]>(() => {
+/** A fact the panel draws itself rather than as text. */
+interface Fact extends FactItem {
+  kind?: 'lifecycle' | 'access' | 'owners'
+}
+// The value slot hands back the very object of `facts`, so its kind is there.
+const kindOf = (fact: FactItem) => (fact as Fact).kind
+
+const facts = computed<Fact[]>(() => {
   if (!item.value) return []
   const timeCoverage = coverage(item.value.temporal)
   return [
@@ -103,7 +112,7 @@ const facts = computed<FactItem[]>(() => {
       ? [{ label: t('discovery.dataset.facts.coverage'), value: timeCoverage }]
       : []),
     ...(hasLifecycleTag.value
-      ? [{ label: lifecycleLabel.value, value: '' }]
+      ? [{ label: lifecycleLabel.value, value: '', kind: 'lifecycle' as const }]
       : []),
     ...(access.value
       ? [
@@ -111,6 +120,7 @@ const facts = computed<FactItem[]>(() => {
             label: t('discovery.dataset.facts.availability'),
             value: accessText.value,
             strong: true,
+            kind: 'access' as const,
           },
         ]
       : []),
@@ -126,7 +136,9 @@ const facts = computed<FactItem[]>(() => {
     {
       label: t('discovery.dataset.facts.owners'),
       value:
-        item.value.owners.join(', ') || t('discovery.dataset.facts.unknown'),
+        item.value.owners.map(providerName).join(', ') ||
+        t('discovery.dataset.facts.unknown'),
+      ...(item.value.owners.length ? { kind: 'owners' as const } : {}),
     },
     {
       label: t('discovery.dataset.facts.keywords'),
@@ -366,22 +378,19 @@ const linkClass = ['font-bold underline underline-offset-2', focusRing]
             <FactList :items="facts">
               <template #value="{ item: fact }">
                 <Tag
-                  v-if="
-                    fact.label === t('discovery.dataset.facts.lifecycle') &&
-                    item.lifecycle &&
-                    hasLifecycleTag
-                  "
+                  v-if="kindOf(fact) === 'lifecycle' && item.lifecycle"
                   :tone="lifecycleTones[item.lifecycle]"
                 >
                   {{ labels.lifecycle(item.lifecycle) }}
                 </Tag>
                 <AccessTag
-                  v-else-if="
-                    access &&
-                    fact.label === t('discovery.dataset.facts.availability')
-                  "
+                  v-else-if="kindOf(fact) === 'access' && access"
                   :access="access"
                   show-open
+                />
+                <ProviderNames
+                  v-else-if="kindOf(fact) === 'owners'"
+                  :providers="item.owners"
                 />
                 <span v-else>{{ fact.value }}</span>
               </template>

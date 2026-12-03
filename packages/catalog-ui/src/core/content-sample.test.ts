@@ -32,7 +32,7 @@ describe('contentSampleUrl', () => {
     expect(
       contentSampleUrl({
         ...content,
-        providers: [{ name: 'IDM', closed: true }],
+        providers: [{ provider: { name: 'IDM' }, closed: true }],
       }),
     ).toBeUndefined()
     expect(

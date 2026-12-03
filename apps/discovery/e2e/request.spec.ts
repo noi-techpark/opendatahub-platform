@@ -4,8 +4,8 @@ import { scan } from './axe.ts'
 // A dataset on request throughout and one distribution of it, answered by the specs themselves: no
 // dataset of the local catalog is closed throughout.
 const provider = {
-  name: 'A22',
-  technicalProvider: 'NOI Techpark',
+  provider: { id: 'a22', name: 'A22' },
+  technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
   closed: true,
   accessRequest: 'https://opendatahub.com/contact/',
 }
@@ -204,7 +204,11 @@ test.describe('the request step with two providers on request', () => {
       ...distribution,
       providers: [
         provider,
-        { name: 'IDM', closed: true, accessRequest: 'mailto:idm@example.org' },
+        {
+          provider: { name: 'IDM' },
+          closed: true,
+          accessRequest: 'mailto:idm@example.org',
+        },
       ],
     }
     const cors = {

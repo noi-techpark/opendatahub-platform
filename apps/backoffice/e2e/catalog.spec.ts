@@ -129,55 +129,49 @@ test.describe('the catalog module', () => {
   test('edits the providers table and saves it unchanged', async ({ page }) => {
     const distribution = await closedDistribution()
     const count = distribution.providers.length
+    const nameOf = (index: number) =>
+      distribution.providers[index]!.provider?.name ?? ''
+    const providerField = (number: number) =>
+      page.getByRole('combobox', {
+        name: `Provider of entry ${number}`,
+        exact: true,
+      })
     await openAs(page, writer, `/catalog/distributions/${distribution.id}`)
     const table = page.getByRole('table', { name: /^Providers/ })
     const rows = table.locator('tbody tr')
     await expect(rows).toHaveCount(count)
     await expect(table.getByRole('columnheader')).toHaveText([
-      /Name/,
+      'Provider',
       'Technical provider',
       'License',
       'Closed',
       'Request access',
       'Order and removal',
     ])
-    await expect(
-      page.getByRole('textbox', { name: 'Name of provider 1', exact: true }),
-    ).toHaveValue(distribution.providers[0]!.name)
+    await expect(providerField(1)).toHaveValue(nameOf(0))
     await expect(
       page.getByRole('checkbox', {
-        name: 'Closed data of provider 1',
+        name: 'Closed data of entry 1',
         exact: true,
       }),
     ).toBeChecked({ checked: distribution.providers[0]!.closed })
 
-    if (count > 1) {
-      const second = distribution.providers[1]!.name
+    if (count > 1 && nameOf(1)) {
+      const second = nameOf(1)
       await page.getByRole('button', { name: `Move ${second} up` }).click()
-      await expect(
-        page.getByRole('textbox', { name: 'Name of provider 1', exact: true }),
-      ).toHaveValue(second)
+      await expect(providerField(1)).toHaveValue(second)
       await expect(
         page.getByRole('button', { name: `Move ${second} down` }),
       ).toBeFocused()
       await page.getByRole('button', { name: `Move ${second} down` }).click()
-      await expect(
-        page.getByRole('textbox', { name: 'Name of provider 2', exact: true }),
-      ).toHaveValue(second)
+      await expect(providerField(2)).toHaveValue(second)
     }
 
     await page.getByRole('button', { name: 'Add provider' }).click()
     await expect(rows).toHaveCount(count + 1)
-    await expect(
-      page.getByRole('textbox', {
-        name: `Name of provider ${count + 1}`,
-        exact: true,
-      }),
-    ).toBeFocused()
-    await page.getByRole('button', { name: 'Save' }).click()
-    await expect(rows.last()).toContainText('Required.')
+    await expect(providerField(count + 1)).toBeFocused()
     await page
-      .getByRole('button', { name: `Remove provider ${count + 1}` })
+      .getByRole('button', { name: `Remove entry ${count + 1}` })
       .click()
     await expect(rows).toHaveCount(count)
     const write = page.waitForResponse(

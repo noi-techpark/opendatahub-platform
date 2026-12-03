@@ -3,11 +3,12 @@ import preset from 'opendatahub-vue-design/tailwind-preset'
 /** @type {import('tailwindcss').Config} */
 export default {
   presets: [preset],
-  // The design system and the shell ship their class names inside their component sources.
+  // The design system, the shell and the catalog's provider profile ship their class names in their sources.
   content: [
     './index.html',
     './src/**/*.{vue,ts}',
     '../../packages/ui-shell/src/**/*.{vue,ts}',
+    '../../packages/catalog-ui/src/vue/**/*.ts',
     './node_modules/opendatahub-vue-design/dist/**/*.js',
   ],
 }

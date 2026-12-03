@@ -35,6 +35,21 @@ export const catalogRoutes: RouteRecordRaw[] = [
     meta: { ...editor, titleKey: 'backoffice.catalog.distributions.editTitle' },
   },
   {
+    path: 'providers',
+    component: () => import('../views/catalog/ProvidersView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.catalog.providers.title' },
+  },
+  {
+    path: 'providers/new',
+    component: () => import('../views/catalog/ProviderEditView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.catalog.providers.newTitle' },
+  },
+  {
+    path: 'providers/:id',
+    component: () => import('../views/catalog/ProviderEditView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.catalog.providers.editTitle' },
+  },
+  {
     path: 'data-services',
     component: () => import('../views/catalog/DataServicesView.vue'),
     meta: { ...editor, titleKey: 'backoffice.catalog.dataServices.title' },

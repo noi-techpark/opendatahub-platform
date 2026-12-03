@@ -27,7 +27,7 @@ jobs:
   # Fast-forward the prod branch to a commit of main whose image was built.
   image:
     runs-on: ubuntu-24.04
-    if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/prod')
+    if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/providers' || github.ref == 'refs/heads/prod')
     permissions:
       contents: read
       packages: write
@@ -44,7 +44,7 @@ jobs:
       # pages loaded before the rollout still find their chunks (deploy/app.Dockerfile). A tag not
       # pushed yet is left unset and nothing is carried for it; any other registry error fails.
       - name: Name the images whose assets the new image carries
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/providers'
         run: |
           carry() {
             if error=$(docker manifest inspect "$DOCKER_IMAGE:$2" 2>&1 > /dev/null); then
@@ -60,7 +60,7 @@ jobs:
           carry RELEASED_IMAGE latest
 
       - name: Build and push images
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/providers'
         uses: noi-techpark/github-actions/docker-build-and-push@v2
         with:
           working-directory: deploy
@@ -68,7 +68,7 @@ jobs:
           docker-password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Add an "unstable" docker tag
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/providers'
         uses: shrink/actions-docker-registry-tag@v4
         with:
           registry: ghcr.io
@@ -97,7 +97,7 @@ jobs:
 
   deploy-test:
     runs-on: ubuntu-24.04
-    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: vars.DEPLOY_ENABLED == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/providers')
     needs: image
     environment: test
     steps:

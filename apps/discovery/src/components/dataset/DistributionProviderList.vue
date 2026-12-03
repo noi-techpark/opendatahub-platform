@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { type Provider } from '@opendatahub/catalog-ui'
-import { useMessages } from '@opendatahub/i18n/vue'
+import { technicalOf, type DistributionProvider } from '@opendatahub/catalog-ui'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { useLicenseText } from '../../composables/use-license-text.ts'
+import ProviderName from '../provider/ProviderName.vue'
 
-defineProps<{ providers: Provider[] }>()
+defineProps<{ providers: DistributionProvider[] }>()
 
 const { t } = useMessages()
 const licenseText = useLicenseText()
@@ -12,27 +13,23 @@ const licenseText = useLicenseText()
 <template>
   <span v-if="!providers.length" class="text-ink-muted">—</span>
   <ul v-else class="flex flex-col gap-2">
-    <li
-      v-for="provider in providers"
-      :key="provider.name"
-      class="leading-tight"
-    >
-      <span class="font-semibold">{{ provider.name }}</span>
-      <span
-        v-if="
-          provider.technicalProvider &&
-          provider.technicalProvider !== provider.name
-        "
+    <li v-for="(entry, index) in providers" :key="index" class="leading-tight">
+      <ProviderName :provider="entry.provider" class="font-semibold" />
+      <I18nT
+        v-if="technicalOf(entry)"
+        keypath="discovery.dataset.table.via"
+        tag="span"
+        scope="global"
         class="text-caption text-ink-muted block"
       >
-        {{
-          t('discovery.dataset.table.via', { name: provider.technicalProvider })
-        }}
-      </span>
+        <template #name>
+          <ProviderName :provider="technicalOf(entry)" />
+        </template>
+      </I18nT>
       <span class="text-caption text-ink-muted block">
         <span class="sr-only"
           >{{ t('discovery.dataset.columns.license') }}: </span
-        >{{ licenseText(provider) }}
+        >{{ licenseText(entry) }}
       </span>
     </li>
   </ul>

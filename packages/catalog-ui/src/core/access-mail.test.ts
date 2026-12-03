@@ -10,8 +10,8 @@ const context: AccessMailContext = {
   pageUrl: 'https://discovery.example/distributions/toll.traffic',
 }
 
-const closed = (name: string, accessRequest?: string) => ({
-  name,
+const closed = (name: string | undefined, accessRequest?: string) => ({
+  provider: name === undefined ? undefined : { name },
   closed: true,
   accessRequest,
 })
@@ -67,6 +67,17 @@ describe('accessMailsOf', () => {
     )
     expect(mails).toHaveLength(1)
     expect(mails[0]!.providers).toEqual(['A', 'B'])
+  })
+
+  it('asks for closed data that names no provider under "Provider not named", at its own address', () => {
+    const mails = accessMailsOf(
+      plan(closed(undefined, 'mailto:ask@example.org'), closed('A22')),
+      context,
+    )
+    expect(mails.map((mail) => [mail.to, mail.providers])).toEqual([
+      ['help@example.org', ['A22']],
+      ['ask@example.org', ['Provider not named']],
+    ])
   })
 
   it('has nothing to write when no provider is closed', () => {

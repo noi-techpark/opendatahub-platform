@@ -4,12 +4,12 @@ import { RouterView } from 'vue-router'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
 
 const web = {
-  name: 'A22',
+  provider: { id: 'a22', name: 'A22' },
   closed: true,
   accessRequest: 'https://ask.example/a22',
 }
 const mail = {
-  name: 'IDM',
+  provider: { name: 'IDM' },
   closed: true,
   accessRequest: 'mailto:ask@example.org?subject=x',
 }
@@ -169,7 +169,11 @@ describe('the request step of a distribution', () => {
   })
 
   it('writes to the help address when no provider says where to ask', async () => {
-    const { wrapper } = await open(path, [], [{ name: 'A22', closed: true }])
+    const { wrapper } = await open(
+      path,
+      [],
+      [{ provider: { id: 'a22', name: 'A22' }, closed: true }],
+    )
     const go = writeButtons(wrapper)
     expect(go).toHaveLength(1)
     expect(mailParts(go[0]!.attributes('href')).to).toBe(
@@ -179,7 +183,11 @@ describe('the request step of a distribution', () => {
   })
 
   it('says the data is open, and sends nothing, for a distribution that is open', async () => {
-    const { wrapper } = await open(path, [], [{ name: 'A22', closed: false }])
+    const { wrapper } = await open(
+      path,
+      [],
+      [{ provider: { id: 'a22', name: 'A22' }, closed: false }],
+    )
     expect(wrapper.text()).toContain('This data is open')
     expect(wrapper.text()).not.toContain('What to write')
     expect(writeButtons(wrapper)).toHaveLength(0)
@@ -194,8 +202,13 @@ describe('the request step of a dataset', () => {
       path,
       [
         summary('parking.a', [web]),
-        summary('parking.b', [web, { name: 'IDM', closed: true }]),
-        summary('parking.open', [{ name: 'Open', closed: false }]),
+        summary('parking.b', [
+          web,
+          { provider: { name: 'IDM' }, closed: true },
+        ]),
+        summary('parking.open', [
+          { provider: { name: 'Open' }, closed: false },
+        ]),
       ],
       [],
     )
@@ -219,11 +232,11 @@ describe('the request step of a dataset', () => {
 describe('the request step with several closed providers', () => {
   const path = '/distributions/parking.inventory/request'
   const other = {
-    name: 'IDM',
+    provider: { name: 'IDM' },
     closed: true,
     accessRequest: 'mailto:idm@example.org',
   }
-  const third = { name: 'LTS', closed: true }
+  const third = { provider: { name: 'LTS' }, closed: true }
 
   it('has one button per address, each naming its providers, and the first is primary', async () => {
     const { wrapper } = await open(path, [], [web, other])

@@ -3,6 +3,7 @@
   "sections": {
     "datasets": "Dataset",
     "distributions": "Distribuzioni",
+    "providers": "Fornitori",
     "dataServices": "Servizi di dati",
     "tools": "Strumenti",
     "timeseries": "Indice delle serie temporali"
@@ -58,14 +59,22 @@
     "distributionId": "Usa l'id del dataset, un punto e uno slug, ad esempio {example}.",
     "idPrefix": "L'id deve iniziare con {prefix}",
     "providersRequired": "Aggiungi almeno un fornitore.",
-    "providerDuplicate": "Un altro fornitore ha questo nome.",
+    "providerDuplicate": "Un'altra voce indica questo fornitore.",
     "accessRequest": "Inserisci un URL https o un indirizzo mailto:.",
     "notDatasetIds": "Non è un id di dataset: {ids}",
     "templateNeeds": "Includi {placeholder}, oppure lascia vuoto.",
     "templateNeedsEither": "Includi {first} oppure {second}, oppure lascia vuoto.",
     "templatePlaceholders": "Solo {placeholders} sono segnaposto.",
     "templateUrl": "Il modello deve essere un URL http o https.",
-    "positiveInteger": "Inserisci un numero intero di almeno 1."
+    "positiveInteger": "Inserisci un numero intero di almeno 1.",
+    "httpsUrl": "Inserisci un URL https.",
+    "email": "Inserisci un indirizzo email.",
+    "englishDescription": "Scrivi prima la descrizione in inglese; le altre lingue sono facoltative.",
+    "providerId": "Usa uno slug kebab-case, ad esempio {example}.",
+    "providerAmbiguous": "Più fornitori registrati hanno questo nome: scegline uno dall'elenco, dove ognuno mostra il suo id.",
+    "registryUnavailable": "I fornitori registrati non sono ancora stati caricati; il controllo con loro avviene prima del salvataggio.",
+    "providerIdTaken": "Un fornitore con questo id è già registrato; aprilo per modificarlo o scegli un altro id.",
+    "providerNameTaken": "Non salvato: {detail}"
   },
   "datasets": {
     "title": "Dataset",
@@ -145,47 +154,103 @@
     },
     "hints": {
       "id": "L'id del dataset, un punto e uno slug, ad esempio parking-stations.inventory.",
-      "providers": "Ogni organizzazione i cui dati sono restituiti da questo endpoint, nell'ordine in cui la pagina pubblica li elenca. I nomi sono univoci.",
+      "providers": "Ogni organizzazione i cui dati sono restituiti da questo endpoint, nell'ordine in cui la pagina pubblica li elenca. Un fornitore si sceglie dal registro o si scrive; lascialo vuoto se i dati non indicano alcuna organizzazione.",
       "entity": "Tipo di stazione, tipo di contenuto o entità GTFS-RT.",
       "accessURL": "L'unico URL che un consumatore usa per ottenere i dati: l'endpoint così com'è, oppure il file, come lo zip GTFS. La distribuzione di un dataset curato può contenere il suo filtro."
     },
     "noService": "Nessuno"
   },
-  "providers": {
+  "distributionProviders": {
     "caption": "Fornitori, nell'ordine in cui la pagina pubblica li elenca",
     "orderAndRemoval": "Ordine e rimozione",
-    "unnamed": "fornitore {number}",
+    "unnamed": "voce {number}",
     "moveUp": "Sposta {name} in su",
     "moveDown": "Sposta {name} in giù",
     "remove": "Rimuovi {name}",
     "add": "Aggiungi fornitore",
     "columns": {
-      "name": {
-        "label": "Nome",
-        "cell": "Nome del fornitore {number}",
-        "hint": "l'organizzazione che possiede e pubblica i dati; univoco."
+      "provider": {
+        "label": "Fornitore",
+        "cell": "Fornitore della voce {number}",
+        "hint": "l'organizzazione che possiede e pubblica i dati: scegli un fornitore registrato o scrivi un nome; vuoto se i dati non ne indicano nessuno."
       },
       "technicalProvider": {
         "label": "Fornitore tecnico",
-        "cell": "Fornitore tecnico del fornitore {number}",
-        "hint": "chi gestisce l'infrastruttura di erogazione, se diverso."
+        "cell": "Fornitore tecnico della voce {number}",
+        "hint": "chi gestisce l'infrastruttura di erogazione, se diverso: un fornitore registrato o un nome scritto."
       },
       "license": {
         "label": "Licenza",
-        "cell": "Licenza del fornitore {number}",
+        "cell": "Licenza della voce {number}",
         "hint": "un id SPDX come CC0-1.0 o un URI di licenza; vuoto se non c'è."
       },
       "closed": {
         "label": "Chiuso",
-        "cell": "Dati chiusi del fornitore {number}",
+        "cell": "Dati chiusi della voce {number}",
         "hint": "l'accesso è limitato; i dati sono restituiti solo con credenziali."
       },
       "accessRequest": {
         "label": "Richiesta di accesso",
-        "cell": "Richiesta di accesso del fornitore {number}",
+        "cell": "Richiesta di accesso della voce {number}",
         "hint": "una pagina https o un indirizzo mailto: dove chiedere l'accesso."
       }
-    }
+    },
+    "notRegistered": "Non registrato: nessuna pagina del fornitore.",
+    "linked": "Registrato: {id}",
+    "registryLoading": "Caricamento dei fornitori registrati…"
+  },
+  "providers": {
+    "title": "Fornitori",
+    "newTitle": "Nuovo fornitore",
+    "editTitle": "Modifica fornitore",
+    "description": "Organizzazioni che le distribuzioni indicano come fornitore o fornitore tecnico; ognuna ha una pagina in discovery.",
+    "new": "Nuovo fornitore",
+    "empty": "Ancora nessun fornitore.",
+    "search": "Cerca per nome",
+    "noMatch": "Nessun fornitore corrisponde a “{query}”.",
+    "columns": {
+      "name": "Nome",
+      "distributions": "Distribuzioni",
+      "datasets": "Dataset"
+    },
+    "notFound": {
+      "title": "Fornitore non trovato",
+      "body": "Nessun fornitore ha questo id."
+    },
+    "sections": {
+      "identity": "Identità",
+      "description": "Descrizione",
+      "profile": "Profilo",
+      "contact": "Contatti"
+    },
+    "fields": {
+      "id": "Id",
+      "name": "Nome",
+      "description": "Descrizione ({language})",
+      "profile": "HTML del profilo",
+      "website": "Sito web",
+      "email": "Email"
+    },
+    "hints": {
+      "id": "Uno slug kebab-case; è anche l'indirizzo della pagina del fornitore in discovery, sotto /providers/.",
+      "name": "Mostrato ovunque il fornitore è indicato, nelle distribuzioni come tra i proprietari dei dataset.",
+      "description": "Un breve testo per lingua; l'inglese è obbligatorio se ne scrivi uno.",
+      "profile": "La parte personalizzata della pagina del fornitore, un solo HTML per tutte le lingue. Tag ammessi: {tags}. I link accettano indirizzi https o mailto.",
+      "website": "Un URL https.",
+      "email": "Dove chiedere informazioni sui dati."
+    },
+    "preview": "Anteprima",
+    "previewEmpty": "Niente da mostrare.",
+    "refused": "Non ammesso, rifiutato al salvataggio: {items}.",
+    "refusal": {
+      "tag": "<{tag}>",
+      "attribute": "{attribute} su <{tag}>",
+      "comment": "commenti",
+      "doctype": "un doctype",
+      "unterminated": "un tag interrotto alla fine"
+    },
+    "inUse": "Indicato da {count} distribuzioni. Salvale senza questo fornitore prima di eliminarlo.",
+    "nameTaken": "Un altro fornitore registrato, {id}, ha questo nome; il catalogo ne rifiuta un secondo."
   },
   "dataServices": {
     "title": "Servizi di dati",

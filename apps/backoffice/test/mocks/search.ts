@@ -33,7 +33,7 @@ function valuesOf(row: Row, key: Key): string[] {
     case 'license':
       return row.licenses
     case 'owner':
-      return row.owners
+      return row.owners.map((owner) => owner.id ?? owner.name ?? '')
     case 'standard':
       return row.standards
     case 'mediaType':
@@ -126,14 +126,21 @@ function countFacet(
   key: Key,
 ): FacetValue[] {
   const counts = new Map<string, number>()
+  const labels = new Map<string, string>()
   for (const row of rows) {
     if (!matches(row, request, key)) continue
     for (const value of valuesOf(row, key))
       counts.set(value, (counts.get(value) ?? 0) + 1)
+    if (key === 'owner')
+      for (const owner of row.owners)
+        labels.set(owner.id ?? owner.name ?? '', owner.name ?? '')
   }
   return [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([value, count]) => ({ value, count }))
+    .map(([value, count]) => {
+      const label = labels.get(value)
+      return label === undefined ? { value, count } : { value, label, count }
+    })
 }
 
 /** The rows the filters match, in the order `sort` asks for. */

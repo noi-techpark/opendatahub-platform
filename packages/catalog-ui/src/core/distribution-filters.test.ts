@@ -10,20 +10,24 @@ import {
   providersOf,
   type DistributionFilters,
 } from './distribution-filters.ts'
-import type { DistributionSummary, Provider } from './types.ts'
+import type { DistributionProvider, DistributionSummary } from './types.ts'
 
-const bolzano: Provider = {
-  name: 'Municipality of Bolzano',
-  technicalProvider: 'NOI Techpark',
+const bolzano: DistributionProvider = {
+  provider: { id: 'municipality-of-bolzano', name: 'Municipality of Bolzano' },
+  technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
   license: 'CC0-1.0',
   closed: false,
 }
-const sasa: Provider = {
-  name: 'SASA',
+const sasa: DistributionProvider = {
+  provider: { name: 'SASA' },
   license: 'CC-BY-4.0',
   closed: false,
 }
-const private1: Provider = { name: 'Private operator', closed: true }
+const private1: DistributionProvider = {
+  provider: { name: 'Private operator' },
+  closed: true,
+}
+const unnamed: DistributionProvider = { license: 'CC0-1.0', closed: false }
 
 function make(
   id: string,
@@ -87,10 +91,19 @@ describe('filterDistributions', () => {
     expect(ids(rows)).toEqual(['bravo'])
   })
 
-  it('finds a provider by name and by technical provider, and a license by value and as none', () => {
+  it('finds a provider by key and by technical provider name, and a license by value and as none', () => {
     expect(
       ids(filterDistributions(all, filters({ provider: ['SASA'] }), 'en')),
     ).toEqual(['bravo'])
+    expect(
+      ids(
+        filterDistributions(
+          all,
+          filters({ provider: ['municipality-of-bolzano'] }),
+          'en',
+        ),
+      ),
+    ).toEqual(['alpha', 'bravo'])
     expect(
       ids(filterDistributions(all, filters({ q: 'noi tech' }), 'en')),
     ).toEqual(['alpha', 'bravo'])
@@ -175,8 +188,10 @@ describe('filterDistributions', () => {
     ).toEqual(['bravo', 'charlie'])
   })
 
-  it('compares provider names trimmed', () => {
-    const padded = [make('p', { providers: [{ ...sasa, name: 'SASA ' }] })]
+  it('compares free-text provider names trimmed', () => {
+    const padded = [
+      make('p', { providers: [{ ...sasa, provider: { name: 'SASA ' } }] }),
+    ]
     expect(
       ids(filterDistributions(padded, filters({ provider: ['SASA'] }), 'en')),
     ).toEqual(['p'])
@@ -228,7 +243,7 @@ describe('distributionCounts', () => {
       filters({ license: ['CC0-1.0'] }),
       'en',
     )
-    expect(counts.provider.get('Municipality of Bolzano')).toBe(2)
+    expect(counts.provider.get('municipality-of-bolzano')).toBe(2)
     expect(counts.provider.get('SASA')).toBeUndefined()
     const byProvider = distributionCounts(
       all,
@@ -241,13 +256,25 @@ describe('distributionCounts', () => {
 
   it('counts a distribution once for a license two providers share', () => {
     const rows = [
-      make('x', { providers: [bolzano, { ...bolzano, name: 'B' }] }),
+      make('x', {
+        providers: [bolzano, { ...bolzano, provider: { name: 'B' } }],
+      }),
     ]
     expect(
       distributionCounts(rows, emptyDistributionFilters, 'en').license.get(
         'CC0-1.0',
       ),
     ).toBe(1)
+  })
+
+  it('counts the license of an entry that names no provider, and no provider for it', () => {
+    const counts = distributionCounts(
+      [make('echo', { providers: [unnamed] })],
+      emptyDistributionFilters,
+      'en',
+    )
+    expect(counts.license.get('CC0-1.0')).toBe(1)
+    expect(counts.provider.size).toBe(0)
   })
 
   it('counts the license of a provider without one as none', () => {
@@ -260,12 +287,15 @@ describe('distributionCounts', () => {
 })
 
 describe('distinctProviders', () => {
-  it('lists each name once with its technical providers and whether any entry is closed', () => {
-    const list = distinctProviders(all, 'en')
-    expect(list.map((entry) => entry.name)).toEqual([
-      'Municipality of Bolzano',
-      'Private operator',
-      'SASA',
+  it('lists each named provider once by key, with its technical providers and whether any entry is closed', () => {
+    const list = distinctProviders(
+      [...all, make('echo', { providers: [unnamed] })],
+      'en',
+    )
+    expect(list.map((entry) => [entry.key, entry.name])).toEqual([
+      ['municipality-of-bolzano', 'Municipality of Bolzano'],
+      ['Private operator', 'Private operator'],
+      ['SASA', 'SASA'],
     ])
     expect(list[0]).toMatchObject({ technicalProviders: ['NOI Techpark'] })
     expect(list[1]).toMatchObject({ closed: true })

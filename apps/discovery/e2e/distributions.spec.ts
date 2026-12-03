@@ -4,15 +4,15 @@ import { scan } from './axe.ts'
 // The catalog of the local ecosystem does not list providers with its distributions yet, so the page
 // is opened over a dataset the specs answer themselves.
 const bolzano = {
-  name: 'Municipality of Bolzano',
-  technicalProvider: 'NOI Techpark',
+  provider: { id: 'municipality-of-bolzano', name: 'Municipality of Bolzano' },
+  technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
   license: 'CC0-1.0',
   closed: false,
 }
-const sasa = { name: 'SASA', license: 'CC-BY-4.0', closed: false }
+const sasa = { provider: { name: 'SASA' }, license: 'CC-BY-4.0', closed: false }
 const operator = {
-  name: 'Private operator',
-  technicalProvider: 'NOI Techpark',
+  provider: { name: 'Private operator' },
+  technicalProvider: { id: 'noi-techpark', name: 'NOI Techpark' },
   closed: true,
   accessRequest: 'https://ask.example/operator',
 }
@@ -281,13 +281,16 @@ test.describe('access in the table of a dataset that is partly on request', () =
     ).toBeVisible()
   })
 
-  test('keeps one real link per row, which shows the focus; text in the row can be selected without opening it', async ({
+  test('keeps one link per row to the distribution, beside the provider pages, which shows the focus; text in the row can be selected without opening it', async ({
     page,
   }) => {
     await page.goto('/datasets/transport')
     const row = rows(page).first()
-    await expect(row.getByRole('link')).toHaveCount(1)
-    const link = row.getByRole('link').first()
+    await expect(row.locator('[data-row-link]')).toHaveCount(1)
+    await expect(
+      row.locator('a:not([data-row-link])[href^="/providers/"]'),
+    ).toHaveCount(2)
+    const link = row.locator('[data-row-link]')
     await link.focus()
     await expect(link).toBeFocused()
     const ring = await link.evaluate(
@@ -340,7 +343,7 @@ test.describe('the distributions of a dataset on a phone', () => {
     await expect(page.locator('thead')).toBeHidden()
     expect(await sideways(page)).toBe(false)
     await page.goto(
-      '/datasets/transport?provider=SASA&provider=Municipality+of+Bolzano',
+      '/datasets/transport?provider=SASA&provider=municipality-of-bolzano',
     )
     await expect(page.getByText('Timetable d02')).toBeVisible()
     expect(await sideways(page)).toBe(false)

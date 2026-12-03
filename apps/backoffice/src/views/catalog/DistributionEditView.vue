@@ -35,6 +35,7 @@ import { useSaveDistribution } from '../../composables/use-admin.ts'
 import {
   useDataServices,
   useDistribution,
+  useProviders,
 } from '../../composables/use-catalog.ts'
 import { useEditor } from '../../composables/use-editor.ts'
 import { useRoles } from '../../composables/use-roles.ts'
@@ -53,6 +54,7 @@ const distribution = useDistribution(
   computed(() => !creating.value),
 )
 const services = useDataServices()
+const registry = useProviders()
 const saveDistribution = useSaveDistribution()
 const { can } = useRoles()
 const showPipelines = computed(() => !creating.value && can('pipeline-viewer'))
@@ -62,7 +64,7 @@ const editor = useEditor({
   source: computed(() => distribution.data.value),
   toDraft: (source) => distributionDraft(source, initialDataset),
   validate: (draft: DistributionDraft) =>
-    validateDistribution(draft, creating.value),
+    validateDistribution(draft, creating.value, registry.data.value),
   toInput: distributionInput,
   save: async (draft, body) => {
     const saved = await saveDistribution.mutateAsync({ id: draft.id, body })
@@ -189,7 +191,13 @@ const publicPage = computed(
       :title="t(`${area}.sections.providers`)"
       :description="t(`${area}.hints.providers`)"
     >
-      <ProvidersEditor v-model="draft.providers" :errors="errors" />
+      <ProvidersEditor
+        v-model="draft.providers"
+        :errors="errors"
+        :registry="registry.data.value"
+        :registry-error="registry.error.value"
+        @retry-registry="registry.refetch()"
+      />
     </EditorSection>
 
     <EditorSection id="format" :title="t(`${area}.sections.format`)">

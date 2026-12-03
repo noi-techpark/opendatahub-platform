@@ -27,6 +27,7 @@ test.describe('accessibility of the catalog pages', () => {
 
     for (const section of [
       'distributions',
+      'providers',
       'data-services',
       'tools',
       'timeseries',

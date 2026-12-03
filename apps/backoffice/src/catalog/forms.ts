@@ -11,9 +11,12 @@ import type {
   Distribution,
   DistributionInput,
   Language,
+  DistributionProvider,
   Lifecycle,
   Nature,
   Provider,
+  ProviderInput,
+  ProviderRef,
   StandardName,
   Tool,
   ToolInput,
@@ -60,12 +63,30 @@ export interface DistributionDraft {
   accessService: string
 }
 
-export interface ProviderDraft {
+/**
+ * An organisation as a field names it while it is edited: the text shown, and the id of the registered
+ * provider that text stands for. Without an id a non-empty text is a free-text organisation.
+ */
+export interface RefDraft {
   name: string
-  technicalProvider: string
+  id?: string
+}
+
+export interface ProviderDraft {
+  provider: RefDraft
+  technicalProvider: RefDraft
   license: string
   closed: boolean
   accessRequest: string
+}
+
+export interface RegistryDraft {
+  id: string
+  name: string
+  description: Record<Language, string>
+  profile: string
+  website: string
+  email: string
 }
 
 export interface DataServiceDraft {
@@ -256,22 +277,73 @@ export function distributionDraft(
   }
 }
 
-export function providerDraft(provider?: Provider): ProviderDraft {
+export function refDraft(ref?: ProviderRef): RefDraft {
+  return ref?.id
+    ? { name: ref.name ?? '', id: ref.id }
+    : { name: ref?.name ?? '' }
+}
+
+/** The id and name of a registered provider, as the picker lists it. */
+export type RegistryEntry = Pick<Provider, 'id' | 'name'>
+
+const sameName = (a: string, b: string) =>
+  a.trim().toLowerCase() === b.trim().toLowerCase()
+
+/** The registered providers called by this text, case and outer spaces aside. */
+export function registeredNamed(text: string, registry: RegistryEntry[]) {
+  return text.trim()
+    ? registry.filter((entry) => sameName(entry.name, text))
+    : []
+}
+
+/** What picking a provider writes into the field: its name, followed by its id when another provider has the same name. */
+export function pickerValue(entry: RegistryEntry, registry: RegistryEntry[]) {
+  return registeredNamed(entry.name, registry).length > 1
+    ? `${entry.name} (${entry.id})`
+    : entry.name
+}
+
+/**
+ * The text a person typed, linked to the registered provider it names: its name when no other
+ * provider has it, or its name with the id after it as the picker writes it. Any other text, a name
+ * several providers share included, stays unlinked; validation asks to pick one of those.
+ */
+export function matchRef(text: string, registry: RegistryEntry[]): RefDraft {
+  const match = text.trim()
+    ? registry.find((entry) => sameName(pickerValue(entry, registry), text))
+    : undefined
+  return match ? { name: text, id: match.id } : { name: text }
+}
+
+/** A registered provider is written by id alone; the catalog ignores a name next to it. */
+function refInput(draft: RefDraft): ProviderRef | undefined {
+  if (draft.id) return { id: draft.id }
+  const name = draft.name.trim()
+  return name ? { name } : undefined
+}
+
+// Free-text names are told apart as the registry tells names apart, case and outer spaces aside.
+const refKey = (draft: RefDraft) =>
+  draft.id ? `id:${draft.id}` : `name:${draft.name.trim().toLowerCase()}`
+
+export function providerDraft(entry?: DistributionProvider): ProviderDraft {
   return {
-    name: provider?.name ?? '',
-    technicalProvider: provider?.technicalProvider ?? '',
-    license: provider?.license ?? '',
-    closed: provider?.closed ?? false,
-    accessRequest: provider?.accessRequest ?? '',
+    provider: refDraft(entry?.provider),
+    technicalProvider: refDraft(entry?.technicalProvider),
+    license: entry?.license ?? '',
+    closed: entry?.closed ?? false,
+    accessRequest: entry?.accessRequest ?? '',
   }
 }
 
-export function providerInput(draft: ProviderDraft): Provider {
+export function providerInput(draft: ProviderDraft): DistributionProvider {
+  const provider = refInput(draft.provider)
+  const technicalProvider = refInput(draft.technicalProvider)
   return {
-    name: draft.name.trim(),
+    ...(provider ? { provider } : {}),
+    ...(technicalProvider ? { technicalProvider } : {}),
     closed: draft.closed,
     ...optional({
-      technicalProvider: draft.technicalProvider.trim(),
       license: draft.license.trim(),
       accessRequest: draft.accessRequest.trim(),
     }),
@@ -289,18 +361,45 @@ function isAccessRequest(value: string) {
   }
 }
 
-function checkProviders(errors: Errors, providers: ProviderDraft[]) {
+/** What is wrong with a provider or technical provider field: a free-text name too long, or one several registered providers share. */
+function refProblem(draft: RefDraft, registry: RegistryEntry[]) {
+  if (draft.id) return undefined
+  const name = draft.name.trim()
+  if (name.length > 200) return problem('maxLength', { max: 200 })
+  if (registeredNamed(name, registry).length > 1)
+    return problem('providerAmbiguous')
+  return undefined
+}
+
+/**
+ * The entries are checked against the registry, so they are not checked before it is loaded: a name
+ * could not be told from a registered one.
+ */
+function checkProviders(
+  errors: Errors,
+  providers: ProviderDraft[],
+  registry: RegistryEntry[] | undefined,
+) {
   if (!providers.length) errors.providers = problem('providersRequired')
+  if (!registry) {
+    errors.providers = problem('registryUnavailable')
+    return
+  }
   const seen = new Set<string>()
-  providers.forEach((provider, index) => {
-    const name = provider.name.trim()
-    if (!name) errors[`providers.${index}.name`] = problem('required')
-    else if (seen.has(name))
-      errors[`providers.${index}.name`] = problem('providerDuplicate')
-    else if (name.length > 200)
-      errors[`providers.${index}.name`] = problem('maxLength', { max: 200 })
-    seen.add(name)
-    const request = provider.accessRequest.trim()
+  providers.forEach((entry, index) => {
+    const key = refKey(entry.provider)
+    // An entry that names no provider carries only its terms.
+    const named = Boolean(entry.provider.id || entry.provider.name.trim())
+    const providerProblem =
+      named && seen.has(key)
+        ? problem('providerDuplicate')
+        : refProblem(entry.provider, registry)
+    if (providerProblem) errors[`providers.${index}.provider`] = providerProblem
+    if (named) seen.add(key)
+    const technicalProblem = refProblem(entry.technicalProvider, registry)
+    if (technicalProblem)
+      errors[`providers.${index}.technicalProvider`] = technicalProblem
+    const request = entry.accessRequest.trim()
     if (request && !isAccessRequest(request))
       errors[`providers.${index}.accessRequest`] = problem('accessRequest')
   })
@@ -329,6 +428,7 @@ export function distributionInput(draft: DistributionDraft): DistributionInput {
 export function validateDistribution(
   draft: DistributionDraft,
   creating: boolean,
+  registry: RegistryEntry[] | undefined,
 ): Errors {
   const errors: Errors = {}
   const datasetId = draft.datasetId.trim()
@@ -343,10 +443,91 @@ export function validateDistribution(
       errors.id = problem('idPrefix', { prefix: `${datasetId}.` })
   }
   checkDetail(errors, draft.detail)
-  checkProviders(errors, draft.providers)
+  checkProviders(errors, draft.providers, registry)
   if (!draft.mediaType.trim()) errors.mediaType = problem('required')
   checkUrl(errors, 'accessURL', draft.accessURL, true)
   return errors
+}
+
+export function registryDraft(provider?: Provider): RegistryDraft {
+  const description = {} as RegistryDraft['description']
+  for (const lang of languageValues)
+    description[lang] = provider?.description?.[lang] ?? ''
+  return {
+    id: provider?.id ?? '',
+    name: provider?.name ?? '',
+    description,
+    profile: provider?.profile ?? '',
+    website: provider?.website ?? '',
+    email: provider?.email ?? '',
+  }
+}
+
+export function registryInput(draft: RegistryDraft): ProviderInput {
+  const texts = Object.fromEntries(
+    languageValues
+      .map((lang) => [lang, draft.description[lang].trim()] as const)
+      .filter(([, text]) => text),
+  ) as ProviderInput['description']
+  return {
+    name: draft.name.trim(),
+    ...optional({
+      description: texts,
+      profile: draft.profile.trim(),
+      website: draft.website.trim(),
+      email: draft.email.trim(),
+    }),
+  }
+}
+
+/** Another registered provider with the name of this draft, which a picker would then have to tell apart by id. */
+export function sameNamedProvider(
+  draft: RegistryDraft,
+  registry: RegistryEntry[],
+) {
+  return registeredNamed(draft.name, registry).find(
+    (entry) => entry.id !== draft.id,
+  )
+}
+
+/**
+ * A new provider is checked against the registry so it cannot replace a registered one: the catalog's
+ * write creates or replaces, so a taken id would be overwritten. It is not saved before the registry
+ * is loaded.
+ */
+export function validateRegistry(
+  draft: RegistryDraft,
+  creating: boolean,
+  registry: RegistryEntry[] | undefined,
+): Errors {
+  const errors: Errors = {}
+  if (creating && !slugPattern.test(draft.id))
+    errors.id = problem('providerId', { example: 'municipality-of-bolzano' })
+  else if (draft.id.length > 100) errors.id = problem('maxLength', { max: 100 })
+  else if (creating && !registry) errors.id = problem('registryUnavailable')
+  else if (creating && registry?.some((entry) => entry.id === draft.id))
+    errors.id = problem('providerIdTaken')
+  const name = draft.name.trim()
+  if (!name) errors.name = problem('required')
+  else if (name.length > 200) errors.name = problem('maxLength', { max: 200 })
+  const written = languageValues.some((lang) => draft.description[lang].trim())
+  if (written && !draft.description.en.trim())
+    errors['description.en'] = problem('englishDescription')
+  if (draft.profile.length > 50000)
+    errors.profile = problem('maxLength', { max: 50000 })
+  const website = draft.website.trim()
+  if (website && !isHttpsUrl(website)) errors.website = problem('httpsUrl')
+  const email = draft.email.trim()
+  if (email && !emailPattern.test(email)) errors.email = problem('email')
+  return errors
+}
+
+function isHttpsUrl(value: string) {
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
 }
 
 export function dataServiceDraft(service?: DataService): DataServiceDraft {

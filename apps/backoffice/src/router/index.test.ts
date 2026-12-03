@@ -39,6 +39,7 @@ describe('the backoffice router', () => {
     expect(navLinks(wrapper)).toEqual([
       '/catalog/datasets',
       '/catalog/distributions',
+      '/catalog/providers',
       '/catalog/data-services',
       '/catalog/tools',
       '/catalog/timeseries',

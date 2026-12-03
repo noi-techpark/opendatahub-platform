@@ -1,8 +1,13 @@
-import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/vue-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQueries,
+  useQuery,
+} from '@tanstack/vue-query'
 import { computed, ref, watch, type Ref } from 'vue'
 import type { CatalogClient } from '@opendatahub/api'
 import { isNotFound, result, retryRead } from '../core/index.ts'
-import type { Distribution, PartPage } from '../core/index.ts'
+import type { Dataset, Distribution, PartPage } from '../core/index.ts'
 import { useCatalogClient } from './client.ts'
 
 export const keys = {
@@ -12,6 +17,10 @@ export const keys = {
   schema: (id: string) => ['distribution', id, 'schema'] as const,
   parts: (id: string) => ['distribution', id, 'parts'] as const,
   dataService: (id: string) => ['data-service', id] as const,
+  provider: (id: string) => ['provider', id] as const,
+  providerDatasets: (id: string) => ['provider', id, 'datasets'] as const,
+  providerDistributions: (id: string, page: number, size: number) =>
+    ['provider', id, 'distributions', page, size] as const,
   tools: ['tools'] as const,
 }
 
@@ -34,20 +43,28 @@ export function useDatasetOverview() {
   })
 }
 
-export function useDataset(id: Ref<string>, enabled?: Ref<boolean>) {
-  const client = useCatalogClient()
-  return useQuery({
-    enabled: enabled ?? true,
-    queryKey: computed(() => keys.dataset(id.value)),
-    queryFn: async ({ signal }) =>
+function datasetQuery(client: CatalogClient, id: string) {
+  return {
+    queryKey: keys.dataset(id),
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
       result(
         await client.GET('/v1/datasets/{id}', {
-          params: { path: { id: id.value } },
+          params: { path: { id } },
           signal,
         }),
       ),
     retry: retryRead,
-  })
+  }
+}
+
+export function useDataset(id: Ref<string>, enabled?: Ref<boolean>) {
+  const client = useCatalogClient()
+  return useQuery(
+    computed(() => ({
+      ...datasetQuery(client, id.value),
+      enabled: enabled?.value ?? true,
+    })),
+  )
 }
 
 /** One data service by id, for a distribution whose dataset does not list it among the services it embeds. */
@@ -86,28 +103,33 @@ export function useDistribution(id: Ref<string>) {
   return useQuery(computed(() => distributionQuery(client, id.value)))
 }
 
-/** How a distribution read stands: still going, answered or failed. */
-export interface DistributionRead {
+/** How one read of a list stands: still going, answered or failed. */
+export interface Read<T> {
   id: string
-  data: Distribution | undefined
+  data: T | undefined
   isPending: boolean
   isError: boolean
 }
 
+/** How a distribution read stands: still going, answered or failed. */
+export type DistributionRead = Read<Distribution>
+
 /**
- * Several distributions, sharing the cache of `useDistribution`. No more than `limit` requests are
- * in flight at once, so a dataset of dozens of distributions does not fan out into dozens of
- * requests; each answer shows as soon as it arrives.
+ * Reads by id, no more than `limit` in flight at once, so a list of dozens does not fan out into
+ * dozens of requests; each answer shows as soon as it arrives.
  */
-export function useDistributions(ids: Ref<string[]>, limit = 4) {
-  const client = useCatalogClient()
+function useThrottledReads<T>(
+  ids: Ref<string[]>,
+  queryOf: (id: string) => {
+    queryKey: readonly unknown[]
+    queryFn: (context: { signal: AbortSignal }) => Promise<T>
+    retry: typeof retryRead
+  },
+  limit: number,
+) {
   const started = ref(limit)
   const queries = useQueries({
-    queries: computed(() =>
-      ids.value
-        .slice(0, started.value)
-        .map((id) => distributionQuery(client, id)),
-    ),
+    queries: computed(() => ids.value.slice(0, started.value).map(queryOf)),
   })
   watch(
     queries,
@@ -116,17 +138,98 @@ export function useDistributions(ids: Ref<string[]>, limit = 4) {
     },
     { immediate: true },
   )
-  return computed<DistributionRead[]>(() =>
+  return computed<Read<T>[]>(() =>
     ids.value.map((id, index) => {
       const query = queries.value[index]
       return {
         id,
-        data: query?.data,
+        data: query?.data as T | undefined,
         isPending: query === undefined || query.isPending,
         isError: query?.isError ?? false,
       }
     }),
   )
+}
+
+/** Several distributions, sharing the cache of `useDistribution`. */
+export function useDistributions(ids: Ref<string[]>, limit = 4) {
+  const client = useCatalogClient()
+  return useThrottledReads(ids, (id) => distributionQuery(client, id), limit)
+}
+
+/** Several datasets, sharing the cache of `useDataset`, for a list that names the dataset of each row. */
+export function useDatasets(ids: Ref<string[]>, limit = 4) {
+  const client = useCatalogClient()
+  return useThrottledReads<Dataset>(
+    ids,
+    (id) => datasetQuery(client, id),
+    limit,
+  )
+}
+
+/** A registered provider with its profile and counts. */
+export function useProvider(id: Ref<string>) {
+  const client = useCatalogClient()
+  return useQuery({
+    queryKey: computed(() => keys.provider(id.value)),
+    queryFn: async ({ signal }) =>
+      result(
+        await client.GET('/v1/providers/{id}', {
+          params: { path: { id: id.value } },
+          signal,
+        }),
+      ),
+    retry: retryRead,
+  })
+}
+
+/**
+ * The datasets a provider owns, in one search by the `owner` filter: what a list of its
+ * distributions names in a Dataset column. A dataset it only serves as technical provider is not
+ * among them.
+ */
+export function useProviderDatasets(id: Ref<string>) {
+  const client = useCatalogClient()
+  return useQuery({
+    queryKey: computed(() => keys.providerDatasets(id.value)),
+    queryFn: async ({ signal }) =>
+      result(
+        await client.GET('/v1/datasets', {
+          params: { query: { owner: [id.value], pagesize: 200 } },
+          signal,
+        }),
+      ).items,
+    retry: retryRead,
+  })
+}
+
+/** One page of the distributions that name a provider, as provider or as technical provider. */
+export function useProviderDistributions(
+  id: Ref<string>,
+  page: Ref<number>,
+  size: Ref<number>,
+) {
+  const client = useCatalogClient()
+  return useQuery({
+    queryKey: computed(() =>
+      keys.providerDistributions(id.value, page.value, size.value),
+    ),
+    queryFn: async ({ signal }) =>
+      result(
+        await client.GET('/v1/distributions', {
+          params: {
+            query: {
+              provider: [id.value],
+              pagenumber: page.value,
+              pagesize: size.value,
+            },
+          },
+          signal,
+        }),
+      ),
+    placeholderData: keepPreviousData,
+    retry: retryRead,
+  })
 }
 
 /** Open standards declare their spec and answer 404 here, which means "no schema", not an error. */

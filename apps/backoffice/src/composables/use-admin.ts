@@ -12,6 +12,7 @@ import type {
   DataServiceInput,
   DatasetInput,
   DistributionInput,
+  ProviderInput,
   ToolInput,
 } from '../api/types.ts'
 import { keepWithinList } from './use-paging.ts'
@@ -232,6 +233,64 @@ export function useDeleteTool() {
         }),
       ),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.tools }),
+  })
+}
+
+export function useProvider(id: Ref<string>, enabled: Ref<boolean>) {
+  return useQuery({
+    queryKey: computed(() => keys.provider(id.value)),
+    queryFn: async ({ signal }) =>
+      result(
+        await catalog.GET('/v1/providers/{id}', {
+          params: { path: { id: id.value } },
+          signal,
+        }),
+      ),
+    enabled,
+    retry: retryRead,
+  })
+}
+
+/** A rename shows in every distribution and dataset at once, so their cached reads are stale too. */
+function invalidateProviderReaders(client: ReturnType<typeof useQueryClient>) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: keys.providers }),
+    client.invalidateQueries({ queryKey: ['distribution'] }),
+    client.invalidateQueries({ queryKey: ['dataset'] }),
+    client.invalidateQueries({ queryKey: ['admin'] }),
+  ])
+}
+
+export function useSaveProvider() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body }: { id: string; body: ProviderInput }) =>
+      result(
+        await catalog.PUT('/v1/providers/{id}', {
+          params: { path: { id } },
+          body,
+        }),
+      ),
+    onSuccess: (provider) => {
+      client.setQueryData(keys.provider(provider.id), provider)
+      return invalidateProviderReaders(client)
+    },
+  })
+}
+
+export function useDeleteProvider() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) =>
+      succeeded(
+        await catalog.DELETE('/v1/providers/{id}', {
+          params: { path: { id } },
+        }),
+      ),
+    onSuccess: (_, id) => {
+      client.removeQueries({ queryKey: keys.provider(id) })
+      return client.invalidateQueries({ queryKey: keys.providers })
+    },
   })
 }
 

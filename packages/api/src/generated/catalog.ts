@@ -59,7 +59,7 @@ export interface paths {
         };
         /**
          * Get a dataset
-         * @description Returns the dataset's owned fields, its projection (the distinct provider names and licenses over the providers of its non-retired distributions, their standards, media types, natures and timeseries, their bbox, temporal extent and map preview) and short summaries of its distributions and data services. An old `/v1/MetaData` UUID listed in `aliases` resolves to the same dataset; the response always carries the canonical id. Facts, schemas and parts are on the distribution endpoints. Anonymous.
+         * @description Returns the dataset's owned fields, its projection (the distinct providers and licenses over the providers of its non-retired distributions, their standards, media types, natures and timeseries, their bbox, temporal extent and map preview) and short summaries of its distributions and data services. An old `/v1/MetaData` UUID listed in `aliases` resolves to the same dataset; the response always carries the canonical id. Facts, schemas and parts are on the distribution endpoints. Anonymous.
          */
         get: operations["getDataset"];
         /**
@@ -118,7 +118,7 @@ export interface paths {
         get: operations["getDistribution"];
         /**
          * Register or replace a distribution
-         * @description Creates the distribution or replaces all of its owned fields. Idempotent. A distribution is one endpoint and lists every provider whose data it returns; provider names must be unique within the list. The id must start with `datasetId` followed by a dot, and the dataset must exist; `accessService`, when set, must name a registered data service. Derived fields cannot be written here; the summary's `closed` is derived from the providers on this write. Requires a `human` bearer token.
+         * @description Creates the distribution or replaces all of its owned fields. Idempotent. A distribution is one endpoint and lists every provider whose data it returns; each entry names its provider and technical provider by registry id or as free text, an id that is not registered is answered with 422, a reference with neither id nor name with 400, and a provider is named at most once in the list. The id must start with `datasetId` followed by a dot, and the dataset must exist; `accessService`, when set, must name a registered data service. Derived fields cannot be written here; the summary's `closed` is derived from the providers on this write. Requires a `human` bearer token.
          */
         put: operations["putDistribution"];
         post?: never;
@@ -320,6 +320,60 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List providers
+         * @description Lists every registered provider, ordered by name, each with the number of non-retired distributions that name it as provider or technical provider and the number of their datasets. `profile` is left out; it is on `GET /v1/providers/{id}`. Anonymous.
+         */
+        get: operations["listProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Provider id, a kebab-case slug.
+                 * @example municipality-of-bolzano
+                 */
+                id: components["parameters"]["ProviderIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a provider
+         * @description Returns one provider with its profile, contacts and the number of non-retired distributions that name it as provider or technical provider and of their datasets. Its distributions are `GET /v1/distributions?provider={id}`. Anonymous.
+         */
+        get: operations["getProvider"];
+        /**
+         * Register or replace a provider
+         * @description Creates the provider or replaces all of its owned fields. Idempotent. Names are unique: a name another provider has, its case and surrounding spaces aside, is answered with 409 naming that provider. A new name shows at once wherever the provider is named, in distributions and dataset owners alike, without a new projection. `profile` must keep to the allowlist of `ProviderInput`; anything else is answered with 422 naming what was refused. Requires a `human` bearer token with the role `catalog-editor`.
+         */
+        put: operations["putProvider"];
+        post?: never;
+        /**
+         * Delete a provider
+         * @description Removes a provider registered by mistake. Refused with 409 while any distribution, retired ones included, refers to it by id as provider or technical provider: write those distributions without it first. A dataset projection that still lists it drops it from its owners at once and for good with its next projection. The delete is logged with the writer and the id. Requires a `human` bearer token with the role `catalog-editor`.
+         */
+        delete: operations["deleteProvider"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1106,13 +1160,19 @@ export interface components {
              */
             tags: components["schemas"]["Tag"][];
             /**
-             * @description Projected distinct provider names, the union over the providers of the non-retired distributions.
+             * @description Projected distinct providers, the union over the named providers (never the technical providers) of the non-retired distributions, ordered by name: registered ones with their id and current name, so a rename shows without a new projection, free-text ones with their name only. A registered provider deleted since the last projection is left out.
              * @example [
-             *       "Municipality of Bolzano",
-             *       "Municipality of Merano"
+             *       {
+             *         "id": "municipality-of-bolzano",
+             *         "name": "Municipality of Bolzano"
+             *       },
+             *       {
+             *         "id": "municipality-of-merano",
+             *         "name": "Municipality of Merano"
+             *       }
              *     ]
              */
-            owners: string[];
+            owners: components["schemas"]["ProviderRef"][];
             /**
              * @description Projected distinct licenses, the union over the providers of the non-retired distributions; providers without a license add none.
              * @example [
@@ -1215,8 +1275,14 @@ export interface components {
              *         "closed": false,
              *         "providers": [
              *           {
-             *             "name": "Municipality of Bolzano",
-             *             "technicalProvider": "NOI Techpark",
+             *             "provider": {
+             *               "id": "municipality-of-bolzano",
+             *               "name": "Municipality of Bolzano"
+             *             },
+             *             "technicalProvider": {
+             *               "id": "noi-techpark",
+             *               "name": "NOI AG"
+             *             },
              *             "license": "CC0-1.0",
              *             "closed": false
              *           }
@@ -1283,12 +1349,15 @@ export interface components {
              */
             tags: components["schemas"]["Tag"][];
             /**
-             * @description Projected distinct provider names.
+             * @description Projected distinct providers ordered by name: registered ones with id and current name, free-text ones with their name.
              * @example [
-             *       "Municipality of Bolzano"
+             *       {
+             *         "id": "municipality-of-bolzano",
+             *         "name": "Municipality of Bolzano"
+             *       }
              *     ]
              */
-            owners: string[];
+            owners: components["schemas"]["ProviderRef"][];
             /**
              * @description Projected distinct licenses of the providers.
              * @example [
@@ -1375,6 +1444,11 @@ export interface components {
              */
             value: string;
             /**
+             * @description How to show the value: the provider's name on the `owner` facet. Absent on the facets whose values are shown as they are.
+             * @example Municipality of Bolzano
+             */
+            label?: string;
+            /**
              * Format: int64
              * @description Number of datasets with this value.
              * @example 7
@@ -1414,7 +1488,7 @@ export interface components {
              */
             license: components["schemas"]["FacetValue"][];
             /**
-             * @description Counts per provider name.
+             * @description Counts per provider: the value is a registered provider's id or a free-text provider's name, the `label` its name; technical providers are not counted.
              * @example [
              *       {
              *         "value": "Municipality of Bolzano",
@@ -1536,7 +1610,10 @@ export interface components {
              *           "parking"
              *         ],
              *         "owners": [
-             *           "Municipality of Bolzano"
+             *           {
+             *             "id": "municipality-of-bolzano",
+             *             "name": "Municipality of Bolzano"
+             *           }
              *         ],
              *         "licenses": [
              *           "CC0-1.0"
@@ -1584,25 +1661,164 @@ export interface components {
          */
         Health: "reachable" | "unreachable" | "unknown";
         /**
-         * @description One organisation whose data a distribution returns, with the terms its data comes under. The dataset projects the union of its distributions' providers.
+         * @description Provider id, a kebab-case slug chosen when the provider is registered; also the path of the provider's page in discovery (`/providers/{id}`).
+         * @example municipality-of-bolzano
+         */
+        ProviderId: string;
+        /**
+         * @description An organisation as a field names it. With `id` it is a registered provider: the id must name one (422 otherwise), `name` is ignored on write and every response carries the registry's current name. Without `id` it is a free-text organisation that has no page: `name` is required and stored as given, and a name that is the id of a registered provider is refused with 422, since filters match a value as either. Every response carries `name`.
          * @example {
-         *       "name": "Municipality of Merano",
-         *       "technicalProvider": "NOI Techpark",
-         *       "closed": true,
-         *       "accessRequest": "mailto:help@opendatahub.com"
+         *       "id": "noi-techpark",
+         *       "name": "NOI AG"
          *     }
          */
-        Provider: {
+        ProviderRef: {
             /**
-             * @description Organisation that owns and publishes the data.
+             * @description The registered provider's id; absent for a free-text organisation.
+             * @example noi-techpark
+             */
+            id?: components["schemas"]["ProviderId"];
+            /**
+             * @description The organisation's name: the registry's current name for a registered provider (ignored on write), the stored text for a free-text one.
+             * @example NOI AG
+             */
+            name?: string;
+        };
+        /** @description The owned fields of a provider, an organisation registered once and referred to by distributions as provider or technical provider. */
+        ProviderInput: {
+            /**
+             * @description The organisation's name as shown wherever the provider is named; unique among providers, whatever its case and surrounding spaces.
              * @example Municipality of Bolzano
              */
             name: string;
             /**
-             * @description Operator that runs the serving infrastructure, when different from the provider.
-             * @example NOI Techpark
+             * @description A short text about the organisation per language; English is required when present.
+             * @example {
+             *       "en": "The city of Bolzano, capital of South Tyrol.",
+             *       "it": "La città di Bolzano, capoluogo dell'Alto Adige.",
+             *       "de": "Die Stadt Bozen, Hauptstadt Südtirols."
+             *     }
              */
-            technicalProvider?: string;
+            description?: components["schemas"]["LocalizedLabel"];
+            /**
+             * @description The custom HTML of the provider's page, one for every language. Only the tags `p`, `br`, `strong`, `em`, `b`, `i`, `u`, `a`, `ul`, `ol`, `li`, `h2`, `h3`, `h4`, `blockquote` and `hr` are allowed, with the one attribute `href` on `a` (an `https:` or `mailto:` URL); any other tag, attribute, comment, URL or an unterminated tag is answered with 422. Images are not allowed yet. Clients sanitise it again with the same allowlist before rendering.
+             * @example <p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>
+             */
+            profile?: string;
+            /**
+             * Format: uri
+             * @description The organisation's website, an `https` URL.
+             * @example https://www.comune.bolzano.bz.it
+             */
+            website?: string;
+            /**
+             * Format: email
+             * @description A contact address of the organisation for questions about its data.
+             * @example info@comune.bolzano.bz.it
+             */
+            email?: string;
+        };
+        /** @description A registered provider: its owned fields and how many distributions and datasets refer to it. `GET /v1/providers` leaves out `profile`. */
+        Provider: {
+            /**
+             * @description The provider's id.
+             * @example municipality-of-bolzano
+             */
+            id: components["schemas"]["ProviderId"];
+            /**
+             * @description The organisation's name.
+             * @example Municipality of Bolzano
+             */
+            name: string;
+            /**
+             * @description A short text about the organisation per language; absent when none was written.
+             * @example {
+             *       "en": "The city of Bolzano, capital of South Tyrol."
+             *     }
+             */
+            description?: components["schemas"]["LocalizedLabel"];
+            /**
+             * @description The custom HTML of the provider's page, within the allowlist of `ProviderInput`; absent in the list and when none was written.
+             * @example <p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>
+             */
+            profile?: string;
+            /**
+             * Format: uri
+             * @description The organisation's website; absent when none was written.
+             * @example https://www.comune.bolzano.bz.it
+             */
+            website?: string;
+            /**
+             * Format: email
+             * @description A contact address of the organisation; absent when none was written.
+             * @example info@comune.bolzano.bz.it
+             */
+            email?: string;
+            /**
+             * @description Number of non-retired distributions that refer to the provider by id as provider or as technical provider, read at request time; a free-text name never counts.
+             * @example 4
+             */
+            distributionCount: number;
+            /**
+             * @description Number of datasets those distributions belong to.
+             * @example 2
+             */
+            datasetCount: number;
+        };
+        /** @description Every registered provider, ordered by name. */
+        ProviderList: {
+            /**
+             * @description The providers, ordered by name, each without `profile`.
+             * @example [
+             *       {
+             *         "id": "municipality-of-bolzano",
+             *         "name": "Municipality of Bolzano",
+             *         "website": "https://www.comune.bolzano.bz.it",
+             *         "distributionCount": 4,
+             *         "datasetCount": 2
+             *       },
+             *       {
+             *         "id": "noi-techpark",
+             *         "name": "NOI AG",
+             *         "distributionCount": 180,
+             *         "datasetCount": 41
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["Provider"][];
+        };
+        /**
+         * @description One entry of a distribution's providers: the organisation whose data it returns, the one that runs its serving infrastructure, and the terms the data comes under. The dataset projects the union of its distributions' named providers as `owners`.
+         * @example {
+         *       "provider": {
+         *         "id": "municipality-of-merano",
+         *         "name": "Municipality of Merano"
+         *       },
+         *       "technicalProvider": {
+         *         "id": "noi-techpark",
+         *         "name": "NOI AG"
+         *       },
+         *       "closed": true,
+         *       "accessRequest": "mailto:help@opendatahub.com"
+         *     }
+         */
+        DistributionProvider: {
+            /**
+             * @description The organisation that owns and publishes the data, registered or free text; absent when the data names no organisation, for example a compilation of many operators.
+             * @example {
+             *       "id": "municipality-of-bolzano",
+             *       "name": "Municipality of Bolzano"
+             *     }
+             */
+            provider?: components["schemas"]["ProviderRef"];
+            /**
+             * @description The organisation that runs the serving infrastructure, registered or free text, when different from the provider.
+             * @example {
+             *       "id": "noi-techpark",
+             *       "name": "NOI AG"
+             *     }
+             */
+            technicalProvider?: components["schemas"]["ProviderRef"];
             /**
              * @description SPDX license id or license URI of this provider's data; absent when there is none.
              * @example CC0-1.0
@@ -1664,21 +1880,30 @@ export interface components {
              */
             lifecycle: components["schemas"]["Lifecycle"];
             /**
-             * @description The distribution's providers as stored, in the order they were written; the same list as `providers` of the full distribution. A distribution is written with at least one.
+             * @description The distribution's providers in the order they were written, each provider and technical provider with its current name; the same list as `providers` of the full distribution. A distribution is written with at least one entry.
              * @example [
              *       {
-             *         "name": "Municipality of Bolzano",
-             *         "technicalProvider": "NOI Techpark",
+             *         "provider": {
+             *           "id": "municipality-of-bolzano",
+             *           "name": "Municipality of Bolzano"
+             *         },
+             *         "technicalProvider": {
+             *           "id": "noi-techpark",
+             *           "name": "NOI AG"
+             *         },
              *         "license": "CC0-1.0",
              *         "closed": false
              *       },
              *       {
-             *         "name": "Municipality of Merano",
+             *         "provider": {
+             *           "id": "municipality-of-merano",
+             *           "name": "Municipality of Merano"
+             *         },
              *         "closed": false
              *       }
              *     ]
              */
-            providers: components["schemas"]["Provider"][];
+            providers: components["schemas"]["DistributionProvider"][];
             /**
              * @description True when any provider of the distribution is closed; derived when the distribution is written.
              * @example false
@@ -1732,23 +1957,41 @@ export interface components {
              */
             hasLanguage: components["schemas"]["HasLanguage"];
             /**
-             * @description Every organisation whose data the endpoint returns, with its license and access terms; names are unique within the list.
+             * @description Every organisation whose data the endpoint returns, with its license and access terms; at least one entry, which may name no provider. A provider or technical provider refers to the registry by id (422 when it is not registered) or names a free-text organisation, and a provider is named at most once in the list.
              * @example [
              *       {
-             *         "name": "Municipality of Bolzano",
-             *         "technicalProvider": "NOI Techpark",
+             *         "provider": {
+             *           "id": "municipality-of-bolzano"
+             *         },
+             *         "technicalProvider": {
+             *           "id": "noi-techpark"
+             *         },
              *         "license": "CC0-1.0",
              *         "closed": false
              *       },
              *       {
-             *         "name": "Municipality of Merano",
-             *         "technicalProvider": "NOI Techpark",
+             *         "provider": {
+             *           "id": "municipality-of-merano"
+             *         },
+             *         "technicalProvider": {
+             *           "id": "noi-techpark"
+             *         },
+             *         "license": "CC0-1.0",
+             *         "closed": false
+             *       },
+             *       {
+             *         "provider": {
+             *           "name": "Car sharing cooperative of Merano"
+             *         },
+             *         "technicalProvider": {
+             *           "id": "noi-techpark"
+             *         },
              *         "license": "CC0-1.0",
              *         "closed": false
              *       }
              *     ]
              */
-            providers: components["schemas"]["Provider"][];
+            providers: components["schemas"]["DistributionProvider"][];
             /**
              * @description Format the distribution is served in.
              * @example {
@@ -1884,23 +2127,35 @@ export interface components {
              */
             hasLanguage: components["schemas"]["HasLanguage"];
             /**
-             * @description Every organisation whose data the endpoint returns, with its license and access terms; ordered as written.
+             * @description Every organisation whose data the endpoint returns, with its license and access terms; ordered as written, each provider and technical provider with its current name.
              * @example [
              *       {
-             *         "name": "Municipality of Bolzano",
-             *         "technicalProvider": "NOI Techpark",
+             *         "provider": {
+             *           "id": "municipality-of-bolzano",
+             *           "name": "Municipality of Bolzano"
+             *         },
+             *         "technicalProvider": {
+             *           "id": "noi-techpark",
+             *           "name": "NOI AG"
+             *         },
              *         "license": "CC0-1.0",
              *         "closed": false
              *       },
              *       {
-             *         "name": "Municipality of Merano",
-             *         "technicalProvider": "NOI Techpark",
+             *         "provider": {
+             *           "id": "municipality-of-merano",
+             *           "name": "Municipality of Merano"
+             *         },
+             *         "technicalProvider": {
+             *           "id": "noi-techpark",
+             *           "name": "NOI AG"
+             *         },
              *         "license": "CC0-1.0",
              *         "closed": false
              *       }
              *     ]
              */
-            providers: components["schemas"]["Provider"][];
+            providers: components["schemas"]["DistributionProvider"][];
             /**
              * @description Format the distribution is served in.
              * @example {
@@ -1987,8 +2242,14 @@ export interface components {
              *         "closed": false,
              *         "providers": [
              *           {
-             *             "name": "Municipality of Bolzano",
-             *             "technicalProvider": "NOI Techpark",
+             *             "provider": {
+             *               "id": "municipality-of-bolzano",
+             *               "name": "Municipality of Bolzano"
+             *             },
+             *             "technicalProvider": {
+             *               "id": "noi-techpark",
+             *               "name": "NOI AG"
+             *             },
              *             "license": "CC0-1.0",
              *             "closed": false
              *           }
@@ -2846,13 +3107,17 @@ export interface components {
              */
             inputHash: string;
             /**
-             * @description Distinct provider names over the providers of the non-retired distributions.
+             * @description Distinct named providers (never the technical providers) of the non-retired distributions: a registered one by id alone, its name joined at read time; a free-text one by name.
              * @example [
-             *       "Municipality of Bolzano",
-             *       "Municipality of Merano"
+             *       {
+             *         "id": "municipality-of-bolzano"
+             *       },
+             *       {
+             *         "name": "Car sharing cooperative of Merano"
+             *       }
              *     ]
              */
-            owners: string[];
+            owners: components["schemas"]["ProviderRef"][];
             /**
              * @description Distinct licenses over the providers of the non-retired distributions.
              * @example [
@@ -3539,7 +3804,7 @@ export interface components {
              * @description Button label (`title`) and tooltip (`description`) per language.
              * @example {
              *       "en": {
-             *         "title": "Open in the databrowser"
+             *         "title": "Open in Databrowser"
              *       }
              *     }
              */
@@ -3594,7 +3859,7 @@ export interface components {
              * @description Button label and tooltip per language.
              * @example {
              *       "en": {
-             *         "title": "Open in the databrowser"
+             *         "title": "Open in Databrowser"
              *       }
              *     }
              */
@@ -3647,7 +3912,7 @@ export interface components {
              *         "id": "databrowser",
              *         "detail": {
              *           "en": {
-             *             "title": "Open in the databrowser",
+             *             "title": "Open in Databrowser",
              *             "description": "Browse and filter the records of this distribution."
              *           }
              *         },
@@ -3773,6 +4038,23 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The body is well formed but its content is refused: it refers to a provider that is not registered, or a provider profile holds HTML outside the allowlist. */
+        Unprocessable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "https://opendatahub.com/problems/unprocessable",
+                 *       "title": "Unprocessable Entity",
+                 *       "status": 422,
+                 *       "detail": "providers[0].provider: provider municipality-of-brixen is not registered"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description The write conflicts with stored state: a referenced entity is missing, an id does not match its dataset, or the stored result comes from a newer job. */
         Conflict: {
             headers: {
@@ -3802,6 +4084,11 @@ export interface components {
          * @example parking-stations.bolzano.static
          */
         DistributionIdPath: components["schemas"]["DistributionId"];
+        /**
+         * @description Provider id, a kebab-case slug.
+         * @example municipality-of-bolzano
+         */
+        ProviderIdPath: components["schemas"]["ProviderId"];
         /**
          * @description Data service id, a kebab-case slug.
          * @example opendatahub-timeseries-api
@@ -3844,9 +4131,9 @@ export interface components {
          */
         LicenseFilter: string[];
         /**
-         * @description Provider names (exact); matches datasets where one of them provides data to a non-retired distribution.
+         * @description Registered provider ids or free-text provider names (exact); matches datasets where one of them is the provider (not the technical provider) of a non-retired distribution.
          * @example [
-         *       "Municipality of Bolzano"
+         *       "municipality-of-bolzano"
          *     ]
          */
         OwnerFilter: string[];
@@ -3985,9 +4272,9 @@ export interface operations {
                  */
                 license?: components["parameters"]["LicenseFilter"];
                 /**
-                 * @description Provider names (exact); matches datasets where one of them provides data to a non-retired distribution.
+                 * @description Registered provider ids or free-text provider names (exact); matches datasets where one of them is the provider (not the technical provider) of a non-retired distribution.
                  * @example [
-                 *       "Municipality of Bolzano"
+                 *       "municipality-of-bolzano"
                  *     ]
                  */
                 owner?: components["parameters"]["OwnerFilter"];
@@ -4121,9 +4408,9 @@ export interface operations {
                  */
                 license?: components["parameters"]["LicenseFilter"];
                 /**
-                 * @description Provider names (exact); matches datasets where one of them provides data to a non-retired distribution.
+                 * @description Registered provider ids or free-text provider names (exact); matches datasets where one of them is the provider (not the technical provider) of a non-retired distribution.
                  * @example [
-                 *       "Municipality of Bolzano"
+                 *       "municipality-of-bolzano"
                  *     ]
                  */
                 owner?: components["parameters"]["OwnerFilter"];
@@ -4390,6 +4677,13 @@ export interface operations {
                  */
                 nature?: components["parameters"]["NatureFilter"];
                 /**
+                 * @description Registered provider ids or free-text provider names (exact); only distributions with an entry that names one of them as provider or as technical provider.
+                 * @example [
+                 *       "noi-techpark"
+                 *     ]
+                 */
+                provider?: string[];
+                /**
                  * @description Only distributions in one of these lifecycle states.
                  * @example [
                  *       "beta",
@@ -4441,8 +4735,14 @@ export interface operations {
                      *           "closed": false,
                      *           "providers": [
                      *             {
-                     *               "name": "Municipality of Bolzano",
-                     *               "technicalProvider": "NOI Techpark",
+                     *               "provider": {
+                     *                 "id": "municipality-of-bolzano",
+                     *                 "name": "Municipality of Bolzano"
+                     *               },
+                     *               "technicalProvider": {
+                     *                 "id": "noi-techpark",
+                     *                 "name": "NOI AG"
+                     *               },
                      *               "license": "CC0-1.0",
                      *               "closed": false
                      *             }
@@ -4520,14 +4820,22 @@ export interface operations {
                  *       ],
                  *       "providers": [
                  *         {
-                 *           "name": "Municipality of Bolzano",
-                 *           "technicalProvider": "NOI Techpark",
+                 *           "provider": {
+                 *             "id": "municipality-of-bolzano"
+                 *           },
+                 *           "technicalProvider": {
+                 *             "id": "noi-techpark"
+                 *           },
                  *           "license": "CC0-1.0",
                  *           "closed": false
                  *         },
                  *         {
-                 *           "name": "Municipality of Merano",
-                 *           "technicalProvider": "NOI Techpark",
+                 *           "provider": {
+                 *             "id": "municipality-of-merano"
+                 *           },
+                 *           "technicalProvider": {
+                 *             "id": "noi-techpark"
+                 *           },
                  *           "license": "CC0-1.0",
                  *           "closed": false
                  *         }
@@ -4570,6 +4878,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     deleteDistribution: {
@@ -4984,8 +5293,12 @@ export interface operations {
                  *       "jobId": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                  *       "inputHash": "sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c",
                  *       "owners": [
-                 *         "Municipality of Bolzano",
-                 *         "Municipality of Merano"
+                 *         {
+                 *           "id": "municipality-of-bolzano"
+                 *         },
+                 *         {
+                 *           "id": "municipality-of-merano"
+                 *         }
                  *       ],
                  *       "licenses": [
                  *         "CC0-1.0"
@@ -5233,6 +5546,211 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every provider. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "municipality-of-bolzano",
+                     *           "name": "Municipality of Bolzano",
+                     *           "description": {
+                     *             "en": "The city of Bolzano, capital of South Tyrol."
+                     *           },
+                     *           "website": "https://www.comune.bolzano.bz.it",
+                     *           "email": "info@comune.bolzano.bz.it",
+                     *           "distributionCount": 4,
+                     *           "datasetCount": 2
+                     *         },
+                     *         {
+                     *           "id": "noi-techpark",
+                     *           "name": "NOI AG",
+                     *           "website": "https://noi.bz.it",
+                     *           "distributionCount": 180,
+                     *           "datasetCount": 41
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ProviderList"];
+                };
+            };
+        };
+    };
+    getProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Provider id, a kebab-case slug.
+                 * @example municipality-of-bolzano
+                 */
+                id: components["parameters"]["ProviderIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The provider. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Provider id, a kebab-case slug.
+                 * @example municipality-of-bolzano
+                 */
+                id: components["parameters"]["ProviderIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Every owned field of the provider; omitted optional fields are cleared. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Municipality of Bolzano",
+                 *       "description": {
+                 *         "en": "The city of Bolzano, capital of South Tyrol.",
+                 *         "it": "La città di Bolzano, capoluogo dell'Alto Adige.",
+                 *         "de": "Die Stadt Bozen, Hauptstadt Südtirols."
+                 *       },
+                 *       "profile": "<p>The municipality publishes the occupancy of its <strong>parking garages</strong>.</p>",
+                 *       "website": "https://www.comune.bolzano.bz.it",
+                 *       "email": "info@comune.bolzano.bz.it"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ProviderInput"];
+            };
+        };
+        responses: {
+            /** @description The provider was replaced; the stored provider is returned. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            /** @description The provider was created; the stored provider is returned. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description Another provider already has this name, its case and surrounding spaces aside. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "https://opendatahub.com/problems/conflict",
+                     *       "title": "Conflict",
+                     *       "status": 409,
+                     *       "detail": "provider municipality-of-bolzano already has the name \"municipality of Bolzano\"; provider names are unique, whatever their case"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The profile holds HTML outside the allowlist. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "https://opendatahub.com/problems/unprocessable",
+                     *       "title": "Unprocessable Entity",
+                     *       "status": 422,
+                     *       "detail": "profile: tag <script> is not allowed"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Provider id, a kebab-case slug.
+                 * @example municipality-of-bolzano
+                 */
+                id: components["parameters"]["ProviderIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The provider was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description A distribution still names the provider. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "https://opendatahub.com/problems/conflict",
+                     *       "title": "Conflict",
+                     *       "status": 409,
+                     *       "detail": "provider noi-techpark is still named by distributions [parking-stations.bolzano.static]"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listDataServices: {
         parameters: {
             query?: never;
@@ -5421,7 +5939,7 @@ export interface operations {
                      *           "id": "databrowser",
                      *           "detail": {
                      *             "en": {
-                     *               "title": "Open in the databrowser",
+                     *               "title": "Open in Databrowser",
                      *               "description": "Browse and filter the records of this distribution."
                      *             }
                      *           },
@@ -5470,7 +5988,7 @@ export interface operations {
                  * @example {
                  *       "detail": {
                  *         "en": {
-                 *           "title": "Open in the databrowser",
+                 *           "title": "Open in Databrowser",
                  *           "description": "Browse and filter the records of this distribution."
                  *         }
                  *       },

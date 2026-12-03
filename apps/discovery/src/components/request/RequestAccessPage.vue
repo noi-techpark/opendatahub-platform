@@ -10,11 +10,16 @@ import {
   type BreadcrumbItem,
   type SummaryItem,
 } from 'opendatahub-vue-design'
-import { accessMailsOf, type AccessPlan } from '@opendatahub/catalog-ui'
-import { useMessages } from '@opendatahub/i18n/vue'
+import {
+  accessMailsOf,
+  hasDeciders,
+  type AccessPlan,
+} from '@opendatahub/catalog-ui'
+import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useAppConfig } from '../../composables/use-app-config.ts'
 import { useContentLanguage } from '../../composables/use-content-language.ts'
+import ProviderNames from '../provider/ProviderNames.vue'
 
 const props = defineProps<{
   /** What is asked for, by name: the heading's "to ..." and the title of the back link. */
@@ -38,8 +43,7 @@ const config = useAppConfig()
 
 const names = (list: string[]) =>
   new Intl.ListFormat(lang.value, { type: 'conjunction' }).format(list)
-const providers = computed(() => names(props.plan.providers))
-const needed = computed(() => props.plan.providers.length > 0)
+const needed = computed(() => hasDeciders(props.plan))
 const mails = computed(() =>
   accessMailsOf(props.plan, {
     lang: lang.value,
@@ -49,11 +53,20 @@ const mails = computed(() =>
     pageUrl: new URL(props.backHref, config.appUrls.discovery).href,
   }),
 )
-const many = computed(() => props.plan.providers.length > 1)
+const many = computed(
+  () => props.plan.providers.length + (props.plan.unnamed ? 1 : 0) > 1,
+)
 
-const summary = computed<SummaryItem[]>(() => [
+/** A row the list draws itself rather than as text. */
+interface Row extends SummaryItem {
+  kind?: 'deciders'
+}
+// The value slot hands back the very object of `summary`, so its kind is there.
+const kindOf = (row: SummaryItem) => (row as Row).kind
+
+const summary = computed<Row[]>(() => [
   { label: t('discovery.request.what'), value: props.what },
-  { label: t('discovery.request.decidedBy'), value: providers.value },
+  { label: t('discovery.request.decidedBy'), kind: 'deciders' },
   {
     label: t('discovery.request.goesTo'),
     value: names(mails.value.map((mail) => mail.to)),
@@ -93,7 +106,16 @@ const crumbs = computed<BreadcrumbItem[]>(() => [
     </template>
 
     <template v-else>
-      <SummaryList :items="summary" />
+      <SummaryList :items="summary">
+        <template #value="{ item }">
+          <ProviderNames
+            v-if="kindOf(item) === 'deciders'"
+            :providers="plan.providers"
+            :unnamed="plan.unnamed"
+          />
+          <template v-else>{{ item.value }}</template>
+        </template>
+      </SummaryList>
 
       <section class="flex flex-col gap-3" aria-labelledby="next-title">
         <h2 id="next-title" class="text-title-md">
@@ -104,16 +126,22 @@ const crumbs = computed<BreadcrumbItem[]>(() => [
             {{ t('discovery.request.nextSendEmail', { target: mails[0]!.to }) }}
           </li>
           <li v-else>{{ t('discovery.request.nextSendMany') }}</li>
-          <li>
-            {{
-              t(
-                many
-                  ? 'discovery.request.nextDecideMany'
-                  : 'discovery.request.nextDecide',
-                { providers },
-              )
-            }}
-          </li>
+          <I18nT
+            :keypath="
+              many
+                ? 'discovery.request.nextDecideMany'
+                : 'discovery.request.nextDecide'
+            "
+            tag="li"
+            scope="global"
+          >
+            <template #providers>
+              <ProviderNames
+                :providers="plan.providers"
+                :unnamed="plan.unnamed"
+              />
+            </template>
+          </I18nT>
           <li>{{ t('discovery.request.nextUse') }}</li>
         </ol>
       </section>

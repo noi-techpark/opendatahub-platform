@@ -3,6 +3,7 @@
   "sections": {
     "datasets": "Datasets",
     "distributions": "Distributions",
+    "providers": "Providers",
     "dataServices": "Data services",
     "tools": "Tools",
     "timeseries": "Timeseries index"
@@ -58,14 +59,22 @@
     "distributionId": "Use the dataset id, a dot and a slug, for example {example}.",
     "idPrefix": "The id must start with {prefix}",
     "providersRequired": "Add at least one provider.",
-    "providerDuplicate": "Another provider has this name.",
+    "providerDuplicate": "Another entry names this provider.",
     "accessRequest": "Enter an https URL or a mailto: address.",
     "notDatasetIds": "Not a dataset id: {ids}",
     "templateNeeds": "Include {placeholder}, or leave this empty.",
     "templateNeedsEither": "Include {first} or {second}, or leave this empty.",
     "templatePlaceholders": "Only {placeholders} are placeholders.",
     "templateUrl": "The template must be an http or https URL.",
-    "positiveInteger": "Enter a whole number of at least 1."
+    "positiveInteger": "Enter a whole number of at least 1.",
+    "httpsUrl": "Enter an https URL.",
+    "email": "Enter an email address.",
+    "englishDescription": "Write the English description first; the other languages are optional.",
+    "providerId": "Use a kebab-case slug, such as {example}.",
+    "providerAmbiguous": "Several registered providers have this name: pick one from the list, where each shows its id.",
+    "registryUnavailable": "The registered providers have not loaded yet; this is checked against them before saving.",
+    "providerIdTaken": "A provider with this id is already registered; open it to change it, or choose another id.",
+    "providerNameTaken": "Not saved: {detail}"
   },
   "datasets": {
     "title": "Datasets",
@@ -145,47 +154,103 @@
     },
     "hints": {
       "id": "The dataset id, a dot and a slug, for example parking-stations.inventory.",
-      "providers": "Every organisation whose data this endpoint returns, in the order the public page lists them. Names are unique.",
+      "providers": "Every organisation whose data this endpoint returns, in the order the public page lists them. A provider is picked from the registry or typed; leave it empty when the data names no organisation.",
       "entity": "Station type, content type or GTFS-RT entity.",
       "accessURL": "The one URL a consumer uses to get the data: the endpoint as is, or the file such as the GTFS zip. A curated dataset's distribution may carry its filter."
     },
     "noService": "None"
   },
-  "providers": {
+  "distributionProviders": {
     "caption": "Providers, in the order the public page lists them",
     "orderAndRemoval": "Order and removal",
-    "unnamed": "provider {number}",
+    "unnamed": "entry {number}",
     "moveUp": "Move {name} up",
     "moveDown": "Move {name} down",
     "remove": "Remove {name}",
     "add": "Add provider",
     "columns": {
-      "name": {
-        "label": "Name",
-        "cell": "Name of provider {number}",
-        "hint": "the organisation that owns and publishes the data; unique."
+      "provider": {
+        "label": "Provider",
+        "cell": "Provider of entry {number}",
+        "hint": "the organisation that owns and publishes the data: pick a registered provider or type a name; empty when the data names none."
       },
       "technicalProvider": {
         "label": "Technical provider",
-        "cell": "Technical provider of provider {number}",
-        "hint": "who runs the serving infrastructure, when different."
+        "cell": "Technical provider of entry {number}",
+        "hint": "who runs the serving infrastructure, when different: a registered provider or a typed name."
       },
       "license": {
         "label": "License",
-        "cell": "License of provider {number}",
+        "cell": "License of entry {number}",
         "hint": "an SPDX id such as CC0-1.0, or a license URI; empty when there is none."
       },
       "closed": {
         "label": "Closed",
-        "cell": "Closed data of provider {number}",
+        "cell": "Closed data of entry {number}",
         "hint": "access is restricted; the data is returned only with credentials."
       },
       "accessRequest": {
         "label": "Request access",
-        "cell": "Request access of provider {number}",
+        "cell": "Request access of entry {number}",
         "hint": "an https page or a mailto: address where access can be requested."
       }
-    }
+    },
+    "notRegistered": "Not registered: no provider page.",
+    "linked": "Registered: {id}",
+    "registryLoading": "Loading the registered providers…"
+  },
+  "providers": {
+    "title": "Providers",
+    "newTitle": "New provider",
+    "editTitle": "Edit provider",
+    "description": "Organisations that distributions name as provider or technical provider; each has a page in discovery.",
+    "new": "New provider",
+    "empty": "No provider yet.",
+    "search": "Search by name",
+    "noMatch": "No provider matches “{query}”.",
+    "columns": {
+      "name": "Name",
+      "distributions": "Distributions",
+      "datasets": "Datasets"
+    },
+    "notFound": {
+      "title": "Provider not found",
+      "body": "No provider has this id."
+    },
+    "sections": {
+      "identity": "Identity",
+      "description": "Description",
+      "profile": "Profile",
+      "contact": "Contact"
+    },
+    "fields": {
+      "id": "Id",
+      "name": "Name",
+      "description": "Description ({language})",
+      "profile": "Profile HTML",
+      "website": "Website",
+      "email": "Email"
+    },
+    "hints": {
+      "id": "A kebab-case slug; also the address of the provider's page in discovery, under /providers/.",
+      "name": "Shown wherever the provider is named, in distributions and dataset owners alike.",
+      "description": "A short text per language; English is required when any is written.",
+      "profile": "The custom part of the provider's page, one HTML for every language. Allowed tags: {tags}. Links take https or mailto addresses.",
+      "website": "An https URL.",
+      "email": "Where people ask about the data."
+    },
+    "preview": "Preview",
+    "previewEmpty": "Nothing to preview.",
+    "refused": "Not allowed, refused on save: {items}.",
+    "refusal": {
+      "tag": "<{tag}>",
+      "attribute": "{attribute} on <{tag}>",
+      "comment": "comments",
+      "doctype": "a doctype",
+      "unterminated": "a tag cut off at the end"
+    },
+    "inUse": "Named by {count} distributions. Write them without this provider before deleting it.",
+    "nameTaken": "Another registered provider, {id}, has this name; the catalog refuses a second one."
   },
   "dataServices": {
     "title": "Data services",

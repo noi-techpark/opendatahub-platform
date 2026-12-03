@@ -3,7 +3,13 @@ import { Button, Modal, Panel } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { ref } from 'vue'
 
-defineProps<{ name: string; pending: boolean; error?: string }>()
+defineProps<{
+  name: string
+  pending: boolean
+  error?: string
+  /** Why the entity cannot be deleted yet; the action is disabled and this is said instead. */
+  blocked?: string
+}>()
 defineEmits<{ confirm: [] }>()
 
 const { t } = useMessages()
@@ -17,7 +23,13 @@ defineExpose({ close: () => (open.value = false) })
     <p class="text-body-sm text-ink-muted mb-3">
       {{ t('backoffice.editor.delete.description', { name }) }}
     </p>
-    <Button variant="danger" size="sm" @click="open = true">
+    <p v-if="blocked" class="text-body-sm mb-3">{{ blocked }}</p>
+    <Button
+      variant="danger"
+      size="sm"
+      :disabled="Boolean(blocked)"
+      @click="open = true"
+    >
       {{ t('backoffice.editor.delete.open') }}
     </Button>
     <p v-if="error" class="text-body-sm text-danger mt-2" role="alert">

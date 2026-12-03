@@ -33,6 +33,7 @@
     "@lucide/vue": "catalog:",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/auth": "workspace:*",
+    "@opendatahub/catalog-ui": "workspace:*",
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
     "@opendatahub/identity": "workspace:*",
