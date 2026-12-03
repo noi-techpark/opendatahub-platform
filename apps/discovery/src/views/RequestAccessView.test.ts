@@ -47,6 +47,7 @@ async function open(
   path: string,
   distributions: object[],
   providers: object[],
+  language: 'en' | 'it' | 'de' = 'en',
 ) {
   const client = fakeCatalog({
     '/v1/datasets/{id}': () => ok(dataset(distributions)),
@@ -67,7 +68,7 @@ async function open(
       }),
     '/v1/tools': () => ok({ items: [] }),
   })
-  const { plugins, router } = appPlugins(client)
+  const { plugins, router } = appPlugins(client, language)
   await router.push(path)
   const wrapper = mount(RouterView, {
     global: { plugins },
@@ -75,6 +76,15 @@ async function open(
   })
   await flushPromises()
   return { wrapper, router }
+}
+
+const writeButtons = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.findAll('a').filter((a) => a.text() === 'Write the email')
+
+const mailParts = (href: string | undefined) => {
+  const [head, query] = href!.split('?') as [string, string]
+  const params = new URLSearchParams(query)
+  return { to: head, subject: params.get('subject'), body: params.get('body') }
 }
 
 const hrefs = (wrapper: ReturnType<typeof mount>) =>
@@ -85,43 +95,66 @@ const hrefs = (wrapper: ReturnType<typeof mount>) =>
 describe('the request step of a distribution', () => {
   const path = '/distributions/parking.inventory/request'
 
-  it('says what the data is, who decides, where the request goes, what to write and what happens next', async () => {
+  it('says what the data is, who decides, where the request goes and what happens next', async () => {
     const { wrapper } = await open(path, [], [web])
     expect(wrapper.get('h1').text()).toBe('Request access')
     const text = wrapper.text()
     expect(text).toContain('to Parking inventory')
     expect(wrapper.get('dl').text()).toContain('Parking inventory')
     expect(wrapper.get('dl').text()).toContain('A22')
-    expect(wrapper.get('dl').text()).toContain('ask.example')
-    expect(text).toContain('What to write')
-    expect(text).toContain('Open Data Hub account')
-    expect(text).toContain('parking.inventory')
+    expect(wrapper.get('dl').text()).toContain('help@example.org')
+    expect(text).not.toContain('What to write')
     expect(text).toContain('What happens next')
     expect(text).toContain('A22 decides who may use this data.')
   })
 
-  it('goes on to the provider’s own request link, in the same tab, and promises no time and no prefill', async () => {
+  it('writes to the help address with a prefilled email, in the same tab, when the provider gave a web link', async () => {
     const { wrapper } = await open(path, [], [web])
-    const go = wrapper
-      .findAll('a')
-      .find((a) => a.text().startsWith('Continue to'))!
-    expect(go.text()).toBe('Continue to ask.example')
-    expect(go.attributes('href')).toBe('https://ask.example/a22')
-    expect(go.attributes('target')).toBeUndefined()
-    expect(go.classes()).toContain('bg-primary')
-    const text = wrapper.text()
-    expect(text).not.toMatch(/\d+ (days|hours)|within|You have access/i)
-    expect(text).toContain('Continues on ask.example, in this tab.')
+    const go = writeButtons(wrapper)
+    expect(go).toHaveLength(1)
+    expect(go[0]!.attributes('target')).toBeUndefined()
+    expect(go[0]!.classes()).toContain('bg-primary')
+    const { to, subject, body } = mailParts(go[0]!.attributes('href'))
+    expect(to).toBe('mailto:help@example.org')
+    expect(subject).toBe('Access request: Parking inventory')
+    expect(body).toContain('Dataset: Parking (parking)')
+    expect(body).toContain(
+      'Distribution: Parking inventory (parking.inventory)',
+    )
+    expect(body).toContain(
+      'Page: https://discovery.example/distributions/parking.inventory',
+    )
+    expect(body).toContain('Decided by: A22')
+    expect(wrapper.text()).toContain('help@example.org')
+    expect(wrapper.find('a[href^="https://ask"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toMatch(
+      /\d+ (days|hours)|within|You have access/i,
+    )
   })
 
-  it('writes the email for a mailto request', async () => {
+  it('writes to the provider’s own address for a mailto request', async () => {
     const { wrapper } = await open(path, [], [mail])
-    const go = wrapper
-      .findAll('a')
-      .find((a) => a.text().startsWith('Write the email'))!
-    expect(go.text()).toBe('Write the email to ask@example.org')
-    expect(go.attributes('href')).toBe('mailto:ask@example.org?subject=x')
-    expect(wrapper.text()).toContain('Opens your email program.')
+    const go = writeButtons(wrapper)
+    expect(mailParts(go[0]!.attributes('href')).to).toBe(
+      'mailto:ask@example.org',
+    )
+    expect(wrapper.get('dl').text()).toContain('ask@example.org')
+    expect(wrapper.text()).toContain('Opens your email program')
+  })
+
+  it('shows the address as text with a button that copies it', async () => {
+    const { wrapper } = await open(path, [], [mail])
+    expect(wrapper.text()).toContain('ask@example.org')
+    expect(
+      wrapper.find('button[aria-label="Copy the email address"]').exists(),
+    ).toBe(true)
+  })
+
+  it('writes the email in the language of the page', async () => {
+    const { wrapper } = await open(path, [], [web], 'de')
+    const href = wrapper.get('a[href^="mailto:"]').attributes('href')
+    const { subject } = mailParts(href)
+    expect(subject).toBe('Zugangsanfrage: Parking inventory')
   })
 
   it('cancels back to the distribution and has a breadcrumb through the dataset', async () => {
@@ -135,12 +168,13 @@ describe('the request step of a distribution', () => {
     ])
   })
 
-  it('says where it cannot lead when no provider says where to ask', async () => {
+  it('writes to the help address when no provider says where to ask', async () => {
     const { wrapper } = await open(path, [], [{ name: 'A22', closed: true }])
-    expect(wrapper.text()).toContain('has not said where to send a request')
-    expect(
-      wrapper.findAll('a').some((a) => a.classes().includes('bg-primary')),
-    ).toBe(false)
+    const go = writeButtons(wrapper)
+    expect(go).toHaveLength(1)
+    expect(mailParts(go[0]!.attributes('href')).to).toBe(
+      'mailto:help@example.org',
+    )
     expect(hrefs(wrapper).Cancel).toBe('/distributions/parking.inventory')
   })
 
@@ -148,7 +182,7 @@ describe('the request step of a distribution', () => {
     const { wrapper } = await open(path, [], [{ name: 'A22', closed: false }])
     expect(wrapper.text()).toContain('This data is open')
     expect(wrapper.text()).not.toContain('What to write')
-    expect(wrapper.find('a[href^="https://ask"]').exists()).toBe(false)
+    expect(writeButtons(wrapper)).toHaveLength(0)
   })
 })
 
@@ -171,12 +205,14 @@ describe('the request step of a dataset', () => {
       'A22 and IDM decide who may use this data.',
     )
     expect(hrefs(wrapper).Cancel).toBe('/datasets/parking')
-    expect(
-      wrapper
-        .findAll('a')
-        .find((a) => a.text().startsWith('Continue to'))!
-        .attributes('href'),
-    ).toBe('https://ask.example/a22')
+    const { to, subject, body } = mailParts(
+      writeButtons(wrapper)[0]!.attributes('href'),
+    )
+    expect(to).toBe('mailto:help@example.org')
+    expect(subject).toBe('Access request: Parking')
+    expect(body).toContain('Dataset: Parking (parking)')
+    expect(body).toContain('Page: https://discovery.example/datasets/parking')
+    expect(body).not.toContain('Distribution: ')
   })
 })
 
@@ -185,58 +221,38 @@ describe('the request step with several closed providers', () => {
   const other = {
     name: 'IDM',
     closed: true,
-    accessRequest: 'https://ask.example/idm',
+    accessRequest: 'mailto:idm@example.org',
   }
   const third = { name: 'LTS', closed: true }
 
-  it('has one Continue per distinct link, each naming its providers, and the first is primary', async () => {
+  it('has one button per address, each naming its providers, and the first is primary', async () => {
     const { wrapper } = await open(path, [], [web, other])
-    const go = wrapper
-      .findAll('a')
-      .filter((a) => a.text().startsWith('Continue to'))
-    expect(go.map((a) => [a.text(), a.attributes('href')])).toEqual([
-      ['Continue to ask.example', 'https://ask.example/a22'],
-      ['Continue to ask.example', 'https://ask.example/idm'],
+    const go = writeButtons(wrapper)
+    expect(go.map((a) => mailParts(a.attributes('href')).to)).toEqual([
+      'mailto:help@example.org',
+      'mailto:idm@example.org',
     ])
     expect(go[0]!.classes()).toContain('bg-primary')
     expect(go[1]!.classes()).not.toContain('bg-primary')
     expect(wrapper.text()).toContain('For A22')
     expect(wrapper.text()).toContain('For IDM')
-    expect(wrapper.text()).toContain('You send a request to each place below')
+    expect(wrapper.text()).toContain('You send a request to each address below')
   })
 
-  it('shares one button between providers that share a link', async () => {
-    const { wrapper } = await open(
-      path,
-      [],
-      [web, { ...other, accessRequest: web.accessRequest }],
-    )
-    expect(
-      wrapper.findAll('a').filter((a) => a.text().startsWith('Continue to')),
-    ).toHaveLength(1)
-  })
-
-  it('names the providers that gave no link beside the buttons of the others', async () => {
+  it('shares one button between providers that go to the same address', async () => {
     const { wrapper } = await open(path, [], [web, third])
-    const alert = wrapper
-      .findAll('[role="status"]')
-      .find((n) => n.text().includes('LTS'))!
-    expect(alert.text()).toContain(
-      'LTS has not said where to send a request yet.',
+    const go = writeButtons(wrapper)
+    expect(go).toHaveLength(1)
+    expect(mailParts(go[0]!.attributes('href')).body).toContain(
+      'Decided by: A22 and LTS',
     )
-    expect(
-      wrapper.findAll('a').filter((a) => a.text().startsWith('Continue to')),
-    ).toHaveLength(1)
   })
 
   it('narrows to one provider from the query of a provider row', async () => {
     const { wrapper } = await open(`${path}?provider=IDM`, [], [web, other])
-    const go = wrapper
-      .findAll('a')
-      .filter((a) => a.text().startsWith('Continue to'))
-    expect(go.map((a) => a.attributes('href'))).toEqual([
-      'https://ask.example/idm',
-    ])
+    expect(
+      writeButtons(wrapper).map((a) => mailParts(a.attributes('href')).to),
+    ).toEqual(['mailto:idm@example.org'])
     expect(wrapper.get('dl').text()).toContain('IDM')
     expect(wrapper.get('dl').text()).not.toContain('A22')
   })
@@ -253,10 +269,7 @@ describe('the request step with several closed providers', () => {
       ),
       [],
     )
-    const go = wrapper
-      .findAll('a')
-      .filter((a) => a.text().startsWith('Continue to'))
-    expect(go).toHaveLength(2)
+    expect(writeButtons(wrapper)).toHaveLength(2)
     expect(wrapper.get('dl').text()).toContain('2 distributions of Parking')
     expect(wrapper.text()).not.toContain('LTS')
   })

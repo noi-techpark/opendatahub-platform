@@ -92,7 +92,7 @@ test.describe('a dataset on request throughout', () => {
     await expect(page).toHaveURL(/\/datasets\/toll\/request$/)
   })
 
-  test('the request step says what, who, where, what to write and what next, and goes on in the same tab', async ({
+  test('the request step says what, who, where and what next, and opens a prefilled email in the same tab', async ({
     page,
   }) => {
     await page.goto('/datasets/toll/request')
@@ -102,16 +102,26 @@ test.describe('a dataset on request throughout', () => {
     const summaryList = page.locator('dl').first()
     await expect(summaryList).toContainText('1 distributions of Toll stations')
     await expect(summaryList).toContainText('A22')
-    await expect(summaryList).toContainText('opendatahub.com')
-    await expect(
-      page.getByRole('heading', { name: 'What to write' }),
-    ).toBeVisible()
+    await expect(summaryList).toContainText('help@')
+    await expect(page.getByText('What to write')).toHaveCount(0)
     await expect(
       page.getByRole('heading', { name: 'What happens next' }),
     ).toBeVisible()
-    const go = page.getByRole('link', { name: 'Continue to opendatahub.com' })
-    await expect(go).toHaveAttribute('href', 'https://opendatahub.com/contact/')
+    await expect(
+      page.getByRole('button', { name: 'Copy the email address' }),
+    ).toBeVisible()
+    const go = page.getByRole('link', { name: 'Write the email' })
+    const href = (await go.getAttribute('href'))!
+    expect(href).toMatch(/^mailto:help@[^?]+\?subject=/)
+    const query = new URLSearchParams(href.split('?')[1])
+    expect(query.get('subject')).toBe('Access request: Toll stations')
+    expect(query.get('body')).toContain('Dataset: Toll stations (toll)')
+    expect(query.get('body')).toContain('/datasets/toll')
+    expect(query.get('body')).toContain('Decided by: A22')
     await expect(go).not.toHaveAttribute('target', /.+/)
+    await expect(
+      page.locator('a[href^="https://opendatahub.com"]'),
+    ).toHaveCount(0)
     await page.getByRole('link', { name: 'Cancel' }).click()
     await expect(page).toHaveURL(/\/datasets\/toll$/)
     await scan(page, 'dataset-request')
@@ -179,7 +189,7 @@ test.describe('the request step on a phone', () => {
   }) => {
     await stubCatalog(page)
     await page.goto('/distributions/toll.traffic/request')
-    const go = page.getByRole('link', { name: 'Continue to opendatahub.com' })
+    const go = page.getByRole('link', { name: 'Write the email' })
     await expect(go).toBeVisible()
     expect(await sideways(page)).toBe(false)
     await scan(page, 'request-phone')
@@ -187,14 +197,14 @@ test.describe('the request step on a phone', () => {
 })
 
 test.describe('the request step with two providers on request', () => {
-  test('has a button for each link, naming its provider, and a provider row narrows the step', async ({
+  test('has a button for each address, naming its providers, and a provider row narrows the step', async ({
     page,
   }) => {
     const two = {
       ...distribution,
       providers: [
         provider,
-        { name: 'IDM', closed: true, accessRequest: 'https://ask.example/idm' },
+        { name: 'IDM', closed: true, accessRequest: 'mailto:idm@example.org' },
       ],
     }
     const cors = {
@@ -218,21 +228,21 @@ test.describe('the request step with two providers on request', () => {
       route.fulfill({ json: { items: [] }, headers: cors }),
     )
     await page.goto('/distributions/toll.traffic/request')
-    const go = page.getByRole('link', { name: /^Continue to/ })
+    const go = page.getByRole('link', { name: 'Write the email' })
     await expect(go).toHaveCount(2)
-    await expect(go.nth(0)).toHaveAttribute(
+    await expect(go.nth(0)).toHaveAttribute('href', /^mailto:help@/)
+    await expect(go.nth(1)).toHaveAttribute(
       'href',
-      'https://opendatahub.com/contact/',
+      /^mailto:idm@example\.org\?/,
     )
-    await expect(go.nth(1)).toHaveAttribute('href', 'https://ask.example/idm')
     await expect(page.getByText('For A22')).toBeVisible()
     await expect(page.getByText('For IDM')).toBeVisible()
 
     await page.goto('/distributions/toll.traffic')
     await page.getByRole('link', { name: 'Request access' }).last().click()
     await expect(page).toHaveURL(/request\?provider=IDM$/)
-    await expect(page.getByRole('link', { name: /^Continue to/ })).toHaveCount(
-      1,
-    )
+    const narrowed = page.getByRole('link', { name: 'Write the email' })
+    await expect(narrowed).toHaveCount(1)
+    await expect(narrowed).toHaveAttribute('href', /^mailto:idm@example\.org\?/)
   })
 })

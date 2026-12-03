@@ -89,20 +89,6 @@ describe('distributionLayers', () => {
     ])
   })
 
-  it('lets the page add parameters to the tile address', () => {
-    const { layers } = distributionLayers(
-      { distributions: [parking] },
-      {
-        lang: 'en',
-        entryTitles,
-        previewUrl: (tiles, id) => `${tiles.tiles}&for=${id}`,
-      },
-    )
-    expect(layers[0]!.source).toMatchObject({
-      url: `${preview.tiles}&for=parking.inventory`,
-    })
-  })
-
   it('leaves out an invalid extent', () => {
     const { layers } = distributionLayers(
       {

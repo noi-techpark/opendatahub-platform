@@ -83,6 +83,11 @@ export {
   type AccessTarget,
   type LicenseState,
 } from './providers.ts'
+export {
+  accessMailsOf,
+  type AccessMail,
+  type AccessMailContext,
+} from './access-mail.ts'
 export { elapsed, reachability, type Reachability } from './reachability.ts'
 export {
   isEmptyRow,

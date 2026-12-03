@@ -41,10 +41,14 @@ the Filters button; the table ends with the page size and the one pager, and the
 while filters narrow it.
 
 "Request access" leads to a step of the app (`/distributions/:id/request`, `/datasets/:id/request`): what the
-data is, who decides, where the request goes, what to write and what happens next. It has one button for each
-distinct `accessRequest` link of the closed providers (a web page or a `mailto:`), each naming its providers, and
-says which providers gave no link. A provider's row on the distribution page leads to the step narrowed to that
-provider (`?provider=`). The button goes on, in the same tab; nothing is prefilled and no time is promised.
+data is, who decides, where the request goes and what happens next. It has one button for each address a request
+goes to, naming its providers; the button opens the person's mail program with an email already written in the
+page language (`accessMailsOf` of catalog-ui): the data, the page on discovery, the providers who decide and
+prompts for who they are, what they will use the data for and their account's email. The address is the
+provider's own when its `accessRequest` is a `mailto:`, else the Open Data Hub help address of the runtime
+configuration (`helpEmail`); it is also shown as text with a copy button. A provider's row on the distribution
+page leads to the step narrowed to that provider (`?provider=`). The mail program opens from the same tab and no
+time is promised.
 
 ## Schema
 

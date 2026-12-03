@@ -51,8 +51,6 @@ export interface MapLayersOptions {
   lang: Language
   /** What the legend calls the entries of a preview that is drawn as several layers. */
   entryTitles: EntryTitles
-  /** Adds the parameters a page wants to the tile URL (`operationmode`, `jsonselector`), which the catalog's stays as it is. */
-  previewUrl?: (preview: Preview, layerId: string) => string
 }
 
 /** The vehicle feeds a browser can read: GTFS-RT VehiclePosition as JSON or protobuf, SIRI vehicle monitoring as XML. */
@@ -80,15 +78,10 @@ export function previewKeys(tiles: string): string[] {
     .filter(Boolean)
 }
 
-function tilesSource(
-  preview: Preview,
-  layerId: string,
-  bbox: number[] | undefined,
-  options: MapLayersOptions,
-) {
+function tilesSource(preview: Preview, bbox: number[] | undefined) {
   return {
     type: 'tiles' as const,
-    url: options.previewUrl?.(preview, layerId) ?? preview.tiles,
+    url: preview.tiles,
     layers: preview.layers,
     minzoom: preview.minzoom,
     maxzoom: preview.maxzoom,
@@ -126,7 +119,7 @@ function datasetLayer(
     title: localized(dataset.detail, options.lang).title,
     kind: dataset.id,
     ...(children.length > 0 ? { children } : {}),
-    source: tilesSource(preview, dataset.id, dataset.bbox, options),
+    source: tilesSource(preview, dataset.bbox),
     meta: { datasetId: dataset.id } satisfies LayerMeta,
   }
 }
@@ -197,7 +190,7 @@ function distributionLayer(
         id: distribution.id,
         title,
         kind: distribution.id,
-        source: tilesSource(preview, distribution.id, bbox, options),
+        source: tilesSource(preview, bbox),
         meta,
       },
     }

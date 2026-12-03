@@ -39,8 +39,6 @@ export interface AccessPlan {
   providers: string[]
   /** The places to send a request, one per distinct link, in the order the providers list them. */
   targets: AccessTarget[]
-  /** The closed providers whose data cannot be asked for anywhere, because they gave no usable link. */
-  withoutTarget: string[]
 }
 
 /**
@@ -60,7 +58,6 @@ export function accessPlanOf(
     )
   const providers = unique(closed.map((entry) => entry.name.trim()))
   const targets: AccessTarget[] = []
-  const reached = new Set<string>()
   for (const entry of closed) {
     const request = accessRequestFor(entry)
     if (!request) continue
@@ -68,12 +65,10 @@ export function accessPlanOf(
     const known = targets.find((target) => target.href === request.href)
     if (!known) targets.push({ ...request, providers: [name] })
     else if (!known.providers.includes(name)) known.providers.push(name)
-    reached.add(name)
   }
   return {
     providers,
     targets,
-    withoutTarget: providers.filter((name) => !reached.has(name)),
   }
 }
 

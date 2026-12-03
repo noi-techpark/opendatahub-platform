@@ -81,25 +81,10 @@ describe('accessPlanOf', () => {
         providers: ['LTS'],
       },
     ])
-    expect(plan.withoutTarget).toEqual([])
-  })
-
-  it('names the closed providers that gave no link, whatever the others gave', () => {
-    const plan = accessPlanOf([
-      {
-        providers: [
-          closed('A22'),
-          closed('IDM', 'https://forms.example/ask'),
-          closed('LTS', 'javascript:alert(1)'),
-        ],
-      },
-    ])
-    expect(plan.targets.map((target) => target.providers)).toEqual([['IDM']])
-    expect(plan.withoutTarget).toEqual(['A22', 'LTS'])
   })
 
   it('has nothing for open distributions or none', () => {
-    const none = { providers: [], targets: [], withoutTarget: [] }
+    const none = { providers: [], targets: [] }
     expect(
       accessPlanOf([{ providers: [{ name: 'Open', closed: false }] }, {}]),
     ).toEqual(none)

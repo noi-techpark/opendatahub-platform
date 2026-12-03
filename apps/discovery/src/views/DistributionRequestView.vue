@@ -74,7 +74,8 @@ const plan = computed(() =>
       ]"
       :back-href="base"
       :what="title"
-      :reference="item.id"
+      :dataset="{ id: datasetId, title: datasetTitle }"
+      :distribution="{ id: item.id, title }"
       :plan="plan"
     />
   </div>
