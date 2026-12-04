@@ -104,15 +104,13 @@ async function open(
 }
 
 describe('the provider page', () => {
-  it('thanks the provider and tells its story from the sanitised profile', async () => {
+  it('shows the curated description and tells the story from the sanitised profile', async () => {
     const { wrapper } = await open('/providers/a22')
     expect(wrapper.get('h1').text()).toBe('A22')
     const text = wrapper.text()
     expect(text).toContain('Data provider')
     expect(text).toContain('The company that runs the Brenner motorway.')
-    expect(text).toContain(
-      'Thank you to A22 for sharing this data through Open Data Hub.',
-    )
+    expect(text).not.toContain('Thank you')
     expect(text).toContain('About A22')
     const story = wrapper.get('#provider-story').element.parentElement!
     expect(story.querySelector('strong')?.textContent).toBe('motorway')

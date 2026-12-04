@@ -177,7 +177,6 @@ const hasStory = computed(() => Boolean(item.value?.profile?.trim()))
             <template #badges>
               <Tag tone="muted">{{ t('discovery.provider.eyebrow') }}</Tag>
             </template>
-            <p>{{ t('discovery.provider.thanks', { name: item.name }) }}</p>
           </CollectionHeader>
         </div>
 
