@@ -1,3 +1,4 @@
+export { useChangelog, useChangelogEntry } from './changelog-queries.ts'
 export { catalogPlugin, useCatalogClient } from './client.ts'
 export { loadContentSample, useContentSample } from './content-sample.ts'
 export { FeedError, loadSample, useLiveFeed } from './live-feed.ts'

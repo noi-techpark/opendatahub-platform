@@ -94,3 +94,25 @@ export function adoptTokens(element: HTMLElement) {
   }
   refreshTokens(element, target)
 }
+
+/**
+ * An element's own styles in its shadow root: a constructable sheet, which a page with a
+ * Content-Security-Policy on `style-src` allows, else a <style> that carries the page's nonce.
+ */
+export function adoptStyles(root: ShadowRoot, css: string) {
+  if ('adoptedStyleSheets' in root && typeof CSSStyleSheet !== 'undefined') {
+    try {
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync(css)
+      root.adoptedStyleSheets = [sheet]
+      return
+    } catch {
+      // Falls through to the <style> element.
+    }
+  }
+  const style = document.createElement('style')
+  const nonce = cspNonce()
+  if (nonce) style.setAttribute('nonce', nonce)
+  style.textContent = css
+  root.prepend(style)
+}

@@ -22,6 +22,7 @@ export const appNames = [
   'backoffice',
   'search-element',
   'map-element',
+  'changelog-element',
 ]
 
 const scope = '@opendatahub'

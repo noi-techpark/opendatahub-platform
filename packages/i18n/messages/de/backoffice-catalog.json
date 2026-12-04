@@ -6,7 +6,8 @@
     "providers": "Anbieter",
     "dataServices": "Datendienste",
     "tools": "Werkzeuge",
-    "timeseries": "Zeitreihenindex"
+    "timeseries": "Zeitreihenindex",
+    "changelog": "Änderungen"
   },
   "standards": {
     "opendatahub-content": "Inhalte",

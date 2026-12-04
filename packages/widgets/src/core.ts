@@ -4,6 +4,7 @@
 
 // Schemas, option handling and URL builders, without any element: what a host that only configures or links to
 // widgets imports. Nothing here reaches the DOM.
+import changelogSchema from './native/changelog.schema.json'
 import linkSchema from './native/link.schema.json'
 import sectionTitleSchema from './native/section-title.schema.json'
 import textSchema from './native/text.schema.json'
@@ -50,4 +51,5 @@ export const nativeSchemas: Record<string, WidgetSchema> = {
   'console.section-title': sectionTitleSchema as WidgetSchema,
   'console.text': textSchema as WidgetSchema,
   'console.link': linkSchema as WidgetSchema,
+  'console.changelog': changelogSchema as WidgetSchema,
 }

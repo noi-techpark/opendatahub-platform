@@ -1,0 +1,45 @@
+{
+  "name": "@opendatahub/changelog-element",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Open Data Hub changelog as a webcomponent, opendatahub-changelog: a short feed of the entries about the subjects a page names, linking to discovery's changelog.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "vue-tsc --build && vite build && node scripts/size.mjs",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --build",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "size:check": "node scripts/size.mjs"
+  },
+  "dependencies": {
+    "@opendatahub/api": "workspace:*",
+    "@opendatahub/catalog-ui": "workspace:*",
+    "@opendatahub/i18n": "workspace:*",
+    "@opendatahub/widgets": "workspace:*",
+    "opendatahub-vue-design": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@opendatahub/config": "workspace:*",
+    "@opendatahub/eslint-config": "workspace:*",
+    "@opendatahub/typescript-config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "autoprefixer": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

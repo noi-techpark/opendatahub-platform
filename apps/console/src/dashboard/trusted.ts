@@ -144,6 +144,18 @@ export const trustedWidgets: TrustedWidget[] = [
     options: noOptions,
   },
   {
+    kind: 'console',
+    id: 'console.changelog',
+    title: 'Changelog',
+    description:
+      'The newest entries of the changelog about the collections, providers, APIs and tools you choose.',
+    category: 'updates',
+    defaultSize: { w: 6, h: 5 },
+    minSize: { w: 3, h: 3 },
+    narrow: { xs: { w: 2 } },
+    options: nativeSchemas['console.changelog']!,
+  },
+  {
     kind: 'packaged',
     tag: 'odh-timeseries-chart',
     narrow: { xs: { w: 2 } },

@@ -1,0 +1,12 @@
+{
+  "extends": "@opendatahub/typescript-config/vue-app.json",
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "./node_modules/.tmp/app",
+    "paths": {}
+  },
+  "include": ["env.d.ts", "src/**/*", "src/**/*.vue"]
+}

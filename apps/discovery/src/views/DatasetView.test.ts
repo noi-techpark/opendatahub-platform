@@ -114,6 +114,15 @@ async function open(
         : problem(404),
     '/v1/datasets/{id}/schema': options.schema ?? (() => ok(schema)),
     '/v1/tools': () => ok({ items: [] }),
+    '/v1/changelog': () =>
+      ok({
+        items: [],
+        total: 0,
+        totalPages: 0,
+        pagenumber: 1,
+        pagesize: 3,
+        facets: { kind: [], severity: [] },
+      }),
   })
   const { plugins } = appPlugins(client)
   const empty = defineComponent({ render: () => h('div') })

@@ -6,7 +6,8 @@
     "providers": "Fornitori",
     "dataServices": "Servizi di dati",
     "tools": "Strumenti",
-    "timeseries": "Indice delle serie temporali"
+    "timeseries": "Indice delle serie temporali",
+    "changelog": "Novità"
   },
   "standards": {
     "opendatahub-content": "Contenuti",

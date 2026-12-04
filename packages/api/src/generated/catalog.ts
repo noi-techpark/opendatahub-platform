@@ -483,6 +483,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/changelog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List changelog entries
+         * @description Lists the published changelog entries (`publishedAt` at or before now), newest `publishedAt` first, ties by id descending. Drafts and scheduled entries are never listed here. Each facet counts the entries that match every filter but its own; values with a count of zero are left out. Anonymous.
+         */
+        get: operations["listChangelog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/changelog/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Changelog entry id, a UUIDv7.
+                 * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+                 */
+                id: components["parameters"]["ChangelogEntryIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a changelog entry
+         * @description Returns one published changelog entry. An unknown entry, a draft and a scheduled entry are all answered with 404, so a draft's existence is not disclosed. Anonymous.
+         */
+        get: operations["getChangelogEntry"];
+        /**
+         * Write or replace a changelog entry
+         * @description Creates the entry or replaces all of its fields. Idempotent. The id is a UUIDv7 the writer chooses. Without `publishedAt` the entry is a draft, with a `publishedAt` in the future it is scheduled and appears in the public reads from that time on. Every subject must name a registered collection, dataset, provider, data service or tool by its canonical id (a collection alias is not resolved); an unknown one and a `body` outside the allowlist are answered with 422 naming what was refused. An `operation` on a subject other than a data service, `fields` on a subject other than a data service or a dataset, `effectiveUntil` other than on `maintenance` after `effectiveAt`, and a subject named twice with the same operation are answered with 400. Requires a `human` bearer token with the role `catalog-editor`.
+         */
+        put: operations["putChangelogEntry"];
+        post?: never;
+        /**
+         * Delete a changelog entry
+         * @description Removes the entry, published or not; it disappears from every feed at once. The delete is logged with the writer and the id. Requires a `human` bearer token with the role `catalog-editor`.
+         */
+        delete: operations["deleteChangelogEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/datasets/{id}/enhancements": {
         parameters: {
             query?: never;
@@ -593,6 +647,52 @@ export interface paths {
          * @description Returns when the timeseries index was last written, by which job, and the hash of the slices it was computed from. The `timeseries-index` pipeline compares the hash to decide whether to write; the backoffice shows it next to "rebuild now". 404 until the first write. Requires a bearer token of either writer kind.
          */
         get: operations["getTimeseriesIndexStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/changelog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every changelog entry with its state and provenance
+         * @description Lists every changelog entry, drafts and scheduled ones included, each with its `state` and provenance, for the backoffice. Drafts come first, most recently written first, then the others by `publishedAt` descending, ties by id descending. The filters are those of `GET /v1/changelog` plus `state` and `q`; `since` and `until` leave drafts out, as they have no `publishedAt`. Each facet counts the entries that match every filter but its own. Requires a bearer token of either writer kind.
+         */
+        get: operations["listChangelogAdmin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/changelog/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Changelog entry id, a UUIDv7.
+                 * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+                 */
+                id: components["parameters"]["ChangelogEntryIdPath"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a changelog entry with its state and provenance
+         * @description Returns one changelog entry in any state, with its `state` and provenance, for the backoffice editor. Requires a bearer token of either writer kind.
+         */
+        get: operations["getChangelogEntryAdmin"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3937,6 +4037,536 @@ export interface components {
              */
             items: components["schemas"]["Tool"][];
         };
+        /**
+         * Format: uuid
+         * @description Changelog entry id, a UUIDv7 the writer chooses when it creates the entry; time-ordered, so ids sort in the order entries were started.
+         * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+         */
+        ChangelogEntryId: string;
+        /**
+         * @description What an entry reports: `release` something new, `change` a compatible change, `deprecation` something that will go, `removal` something gone, `maintenance` a window in which a service is degraded or down, `announcement` anything else worth knowing.
+         * @example deprecation
+         * @enum {string}
+         */
+        ChangelogKind: "release" | "change" | "deprecation" | "removal" | "maintenance" | "announcement";
+        /**
+         * @description How much a reader has to act: `info` nothing, `notice` check whether it applies, `breaking` clients that use the subject must change.
+         * @example breaking
+         * @enum {string}
+         */
+        ChangelogSeverity: "info" | "notice" | "breaking";
+        /**
+         * @description Derived from `publishedAt` at read time: `draft` without one, `scheduled` while it is in the future, `published` from then on. Only published entries are public.
+         * @example draft
+         * @enum {string}
+         */
+        ChangelogState: "draft" | "scheduled" | "published";
+        /**
+         * @description What the catalog registers that an entry can be about.
+         * @example data-service
+         * @enum {string}
+         */
+        ChangelogSubjectType: "collection" | "dataset" | "provider" | "data-service" | "tool";
+        /**
+         * @description Field names, as a client of the subject sees them (dotted for nested fields).
+         * @example [
+         *       "scode",
+         *       "smetadata.capacity"
+         *     ]
+         */
+        ChangelogFieldNames: string[];
+        /** @description The fields of a data service or a dataset that an entry adds, deprecates or removes. */
+        ChangelogFieldChanges: {
+            /**
+             * @description Fields the subject now has.
+             * @example [
+             *       "savailable"
+             *     ]
+             */
+            added?: components["schemas"]["ChangelogFieldNames"];
+            /**
+             * @description Fields that will be removed.
+             * @example [
+             *       "scode"
+             *     ]
+             */
+            deprecated?: components["schemas"]["ChangelogFieldNames"];
+            /**
+             * @description Fields the subject no longer has.
+             * @example [
+             *       "sorigin"
+             *     ]
+             */
+            removed?: components["schemas"]["ChangelogFieldNames"];
+        };
+        /**
+         * @description An operation of a data service, its method and path as its OpenAPI document writes them.
+         * @example GET /v2/flat/{stationType}
+         */
+        ChangelogOperation: string;
+        /** @description What an entry is about: a registered collection, dataset, provider, data service or tool, by id. `operation` is taken only on a data service, `fields` only on a data service or a dataset; anything else is answered with 400. */
+        ChangelogSubjectInput: {
+            /**
+             * @description The kind of record the id names.
+             * @example data-service
+             */
+            type: components["schemas"]["ChangelogSubjectType"];
+            /**
+             * @description The canonical id of the registered record; a collection alias is not resolved, and an id that names no record is answered with 422.
+             * @example opendatahub-timeseries-api
+             */
+            id: string;
+            /**
+             * @description The one operation of a data service the entry is about; absent for the whole service.
+             * @example GET /v2/flat/{stationType}
+             */
+            operation?: components["schemas"]["ChangelogOperation"];
+            /**
+             * @description The fields the entry adds, deprecates or removes.
+             * @example {
+             *       "deprecated": [
+             *         "scode"
+             *       ]
+             *     }
+             */
+            fields?: components["schemas"]["ChangelogFieldChanges"];
+        };
+        /** @description A subject as read, with the current name of the record it names. The entry outlives the record: once that is deleted, `name` and `url` are absent and the id stays. */
+        ChangelogSubject: {
+            /**
+             * @description The kind of record the id names.
+             * @example data-service
+             */
+            type: components["schemas"]["ChangelogSubjectType"];
+            /**
+             * @description The id of the record.
+             * @example opendatahub-timeseries-api
+             */
+            id: string;
+            /**
+             * @description The one operation of a data service the entry is about; absent for the whole service.
+             * @example GET /v2/flat/{stationType}
+             */
+            operation?: components["schemas"]["ChangelogOperation"];
+            /**
+             * @description The fields the entry adds, deprecates or removes.
+             * @example {
+             *       "deprecated": [
+             *         "scode"
+             *       ]
+             *     }
+             */
+            fields?: components["schemas"]["ChangelogFieldChanges"];
+            /**
+             * @description The record's current name per language, read at request time: the title of a collection, dataset, data service or tool, a provider's name under `en`. Absent when the record no longer exists.
+             * @example {
+             *       "en": "Open Data Hub timeseries API"
+             *     }
+             */
+            name?: components["schemas"]["LocalizedLabel"];
+            /**
+             * Format: uri
+             * @description Where to read about the subject: a data service's `documentation`. Absent for every other type, and for a data service without one.
+             * @example https://docs.opendatahub.com/use-data/time-series-api/reference/
+             */
+            url?: string;
+        };
+        /** @description The title of an entry per language; English is required. */
+        ChangelogTitle: {
+            /**
+             * @description English title.
+             * @example The flat station endpoint drops the field scode
+             */
+            en: string;
+            /**
+             * @description Italian title.
+             * @example L'endpoint flat delle stazioni rimuove il campo scode
+             */
+            it?: string;
+            /**
+             * @description German title.
+             * @example Der flache Stationsendpunkt entfernt das Feld scode
+             */
+            de?: string;
+        };
+        /** @description The text of an entry per language as HTML, English required. It keeps to the allowlist of a provider profile (`ProviderInput.profile`): the tags `p`, `br`, `strong`, `em`, `b`, `i`, `u`, `a`, `ul`, `ol`, `li`, `h2`, `h3`, `h4`, `blockquote` and `hr`, the one attribute `href` on `a` (an `https:` or `mailto:` URL); anything else is answered with 422. Clients sanitise it again with the same allowlist before rendering. */
+        ChangelogBody: {
+            /**
+             * @description English text.
+             * @example <p>Read the station id from <strong>id</strong>.</p>
+             */
+            en: string;
+            /**
+             * @description Italian text.
+             * @example <p>Usare il campo <strong>id</strong>.</p>
+             */
+            it?: string;
+            /**
+             * @description German text.
+             * @example <p>Verwenden Sie das Feld <strong>id</strong>.</p>
+             */
+            de?: string;
+        };
+        /** @description Every field of a changelog entry, as written from the backoffice. Without `publishedAt` it is a draft; with one in the future it is scheduled. */
+        ChangelogEntryInput: {
+            /**
+             * @description What the entry reports.
+             * @example deprecation
+             */
+            kind: components["schemas"]["ChangelogKind"];
+            /**
+             * @description How much a reader has to act.
+             * @example breaking
+             */
+            severity: components["schemas"]["ChangelogSeverity"];
+            /**
+             * @description The title per language.
+             * @example {
+             *       "en": "The flat station endpoint drops the field scode"
+             *     }
+             */
+            title: components["schemas"]["ChangelogTitle"];
+            /**
+             * @description The text per language as allowlisted HTML; absent for a title-only entry.
+             * @example {
+             *       "en": "<p>Read the station id from <strong>id</strong>.</p>"
+             *     }
+             */
+            body?: components["schemas"]["ChangelogBody"];
+            /**
+             * Format: date-time
+             * @description When the entry becomes public; absent for a draft, in the future for a scheduled entry.
+             * @example 2026-12-01T09:00:00Z
+             */
+            publishedAt?: string;
+            /**
+             * Format: date-time
+             * @description When the change takes effect, or a maintenance window starts.
+             * @example 2027-03-01T00:00:00Z
+             */
+            effectiveAt?: string;
+            /**
+             * Format: date-time
+             * @description When a maintenance window ends; only on `maintenance`, together with and after `effectiveAt` (400 otherwise).
+             * @example 2027-03-01T00:30:00Z
+             */
+            effectiveUntil?: string;
+            /**
+             * @description What the entry is about, in the order shown; absent or empty for an entry about Open Data Hub as a whole. A subject is named at most once with the same operation (400 otherwise).
+             * @example [
+             *       {
+             *         "type": "data-service",
+             *         "id": "opendatahub-timeseries-api",
+             *         "operation": "GET /v2/flat/{stationType}",
+             *         "fields": {
+             *           "deprecated": [
+             *             "scode"
+             *           ]
+             *         }
+             *       }
+             *     ]
+             */
+            subjects?: components["schemas"]["ChangelogSubjectInput"][];
+        };
+        /** @description A published changelog entry as anyone reads it. */
+        ChangelogEntry: {
+            /**
+             * @description Entry id.
+             * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+             */
+            id: components["schemas"]["ChangelogEntryId"];
+            /**
+             * @description What the entry reports.
+             * @example deprecation
+             */
+            kind: components["schemas"]["ChangelogKind"];
+            /**
+             * @description How much a reader has to act.
+             * @example breaking
+             */
+            severity: components["schemas"]["ChangelogSeverity"];
+            /**
+             * @description The title per language.
+             * @example {
+             *       "en": "The flat station endpoint drops the field scode"
+             *     }
+             */
+            title: components["schemas"]["ChangelogTitle"];
+            /**
+             * @description The text per language as allowlisted HTML; absent for a title-only entry.
+             * @example {
+             *       "en": "<p>Read the station id from <strong>id</strong>.</p>"
+             *     }
+             */
+            body?: components["schemas"]["ChangelogBody"];
+            /**
+             * Format: date-time
+             * @description When the entry became public.
+             * @example 2026-12-01T09:00:00Z
+             */
+            publishedAt: string;
+            /**
+             * Format: date-time
+             * @description When the change takes effect, or a maintenance window starts.
+             * @example 2027-03-01T00:00:00Z
+             */
+            effectiveAt?: string;
+            /**
+             * Format: date-time
+             * @description When a maintenance window ends.
+             * @example 2027-03-01T00:30:00Z
+             */
+            effectiveUntil?: string;
+            /**
+             * @description What the entry is about, in the order written, each with its current name.
+             * @example [
+             *       {
+             *         "type": "data-service",
+             *         "id": "opendatahub-timeseries-api",
+             *         "name": {
+             *           "en": "Open Data Hub timeseries API"
+             *         },
+             *         "url": "https://docs.opendatahub.com/use-data/time-series-api/reference/"
+             *       }
+             *     ]
+             */
+            subjects: components["schemas"]["ChangelogSubject"][];
+        };
+        /** @description A changelog entry in any state, with its state and provenance, for the backoffice. */
+        ChangelogEntryAdmin: {
+            /**
+             * @description Entry id.
+             * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+             */
+            id: components["schemas"]["ChangelogEntryId"];
+            /**
+             * @description What the entry reports.
+             * @example deprecation
+             */
+            kind: components["schemas"]["ChangelogKind"];
+            /**
+             * @description How much a reader has to act.
+             * @example breaking
+             */
+            severity: components["schemas"]["ChangelogSeverity"];
+            /**
+             * @description The title per language.
+             * @example {
+             *       "en": "The flat station endpoint drops the field scode"
+             *     }
+             */
+            title: components["schemas"]["ChangelogTitle"];
+            /**
+             * @description The text per language as allowlisted HTML; absent for a title-only entry.
+             * @example {
+             *       "en": "<p>Read the station id from <strong>id</strong>.</p>"
+             *     }
+             */
+            body?: components["schemas"]["ChangelogBody"];
+            /**
+             * Format: date-time
+             * @description When the entry becomes or became public; absent for a draft.
+             * @example 2026-12-01T09:00:00Z
+             */
+            publishedAt?: string;
+            /**
+             * Format: date-time
+             * @description When the change takes effect, or a maintenance window starts.
+             * @example 2027-03-01T00:00:00Z
+             */
+            effectiveAt?: string;
+            /**
+             * Format: date-time
+             * @description When a maintenance window ends.
+             * @example 2027-03-01T00:30:00Z
+             */
+            effectiveUntil?: string;
+            /**
+             * @description What the entry is about, in the order written, each with its current name.
+             * @example [
+             *       {
+             *         "type": "collection",
+             *         "id": "parking-stations",
+             *         "name": {
+             *           "en": "Parking stations"
+             *         }
+             *       }
+             *     ]
+             */
+            subjects: components["schemas"]["ChangelogSubject"][];
+            /**
+             * @description The state at the time of the read.
+             * @example published
+             */
+            state: components["schemas"]["ChangelogState"];
+            /**
+             * @description The writer kind of the last write.
+             * @example human
+             * @enum {string}
+             */
+            writerKind: "human" | "automation";
+            /**
+             * @description Who made the last write, as the token names them.
+             * @example alice
+             */
+            writer: string;
+            /**
+             * Format: date-time
+             * @description When the last write was made.
+             * @example 2026-11-28T15:42:00Z
+             */
+            writtenAt: string;
+        };
+        /** @description Counts per filter value over the entries, each with every filter applied except its own; values with a count of zero are left out. */
+        ChangelogFacets: {
+            /**
+             * @description Counts per kind, ordered by count descending, then value.
+             * @example [
+             *       {
+             *         "value": "release",
+             *         "count": 4
+             *       },
+             *       {
+             *         "value": "deprecation",
+             *         "count": 1
+             *       }
+             *     ]
+             */
+            kind: components["schemas"]["FacetValue"][];
+            /**
+             * @description Counts per severity, ordered by count descending, then value.
+             * @example [
+             *       {
+             *         "value": "info",
+             *         "count": 4
+             *       },
+             *       {
+             *         "value": "breaking",
+             *         "count": 1
+             *       }
+             *     ]
+             */
+            severity: components["schemas"]["FacetValue"][];
+        };
+        /** @description One page of published changelog entries and the facet counts over every page. */
+        ChangelogList: {
+            /**
+             * @description The entries of this page, newest `publishedAt` first.
+             * @example [
+             *       {
+             *         "id": "0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07",
+             *         "kind": "deprecation",
+             *         "severity": "breaking",
+             *         "title": {
+             *           "en": "The flat station endpoint drops the field scode"
+             *         },
+             *         "publishedAt": "2026-12-01T09:00:00Z",
+             *         "subjects": []
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["ChangelogEntry"][];
+            /**
+             * Format: int64
+             * @description Number of entries matching the request, over every page.
+             * @example 1
+             */
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` entries that `total` makes; 0 when nothing matches.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
+            /**
+             * @description Counts per kind and severity.
+             * @example {
+             *       "kind": [
+             *         {
+             *           "value": "deprecation",
+             *           "count": 1
+             *         }
+             *       ],
+             *       "severity": [
+             *         {
+             *           "value": "breaking",
+             *           "count": 1
+             *         }
+             *       ]
+             *     }
+             */
+            facets: components["schemas"]["ChangelogFacets"];
+        };
+        /** @description One page of changelog entries in any state and the facet counts over every page. */
+        ChangelogAdminList: {
+            /**
+             * @description The entries of this page, drafts first, then newest `publishedAt` first.
+             * @example [
+             *       {
+             *         "id": "0193f2b7-1a4c-7e20-8d5f-6b3c9a2e1f48",
+             *         "kind": "release",
+             *         "severity": "info",
+             *         "title": {
+             *           "en": "GBFS feeds for bike sharing in Merano"
+             *         },
+             *         "subjects": [],
+             *         "state": "draft",
+             *         "writerKind": "human",
+             *         "writer": "alice",
+             *         "writtenAt": "2026-12-04T10:12:00Z"
+             *       }
+             *     ]
+             */
+            items: components["schemas"]["ChangelogEntryAdmin"][];
+            /**
+             * Format: int64
+             * @description Number of entries matching the request, over every page.
+             * @example 1
+             */
+            total: number;
+            /**
+             * @description Number of pages of `pagesize` entries that `total` makes; 0 when nothing matches.
+             * @example 1
+             */
+            totalPages: number;
+            /**
+             * @description The number of this page, as requested.
+             * @example 1
+             */
+            pagenumber: number;
+            /**
+             * @description The size of a page, as requested or the default.
+             * @example 50
+             */
+            pagesize: number;
+            /**
+             * @description Counts per kind and severity.
+             * @example {
+             *       "kind": [
+             *         {
+             *           "value": "release",
+             *           "count": 1
+             *         }
+             *       ],
+             *       "severity": [
+             *         {
+             *           "value": "info",
+             *           "count": 1
+             *         }
+             *       ]
+             *     }
+             */
+            facets: components["schemas"]["ChangelogFacets"];
+        };
         /** @description RFC 9457 problem details, sent as `application/problem+json`. */
         Problem: {
             /**
@@ -4094,6 +4724,44 @@ export interface components {
          * @example opendatahub-timeseries-api
          */
         DataServiceIdPath: components["schemas"]["DataServiceId"];
+        /**
+         * @description Changelog entry id, a UUIDv7.
+         * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+         */
+        ChangelogEntryIdPath: components["schemas"]["ChangelogEntryId"];
+        /**
+         * @description Subjects as `type:id`; matches entries about any of them. Ids are canonical: a collection alias is not resolved. `collection:{id}` also matches the entries about the collection's datasets, those since deleted included.
+         * @example [
+         *       "collection:parking-stations",
+         *       "data-service:opendatahub-timeseries-api"
+         *     ]
+         */
+        ChangelogSubjectFilter: string[];
+        /**
+         * @description Kinds; matches entries of any of them.
+         * @example [
+         *       "deprecation",
+         *       "removal"
+         *     ]
+         */
+        ChangelogKindFilter: components["schemas"]["ChangelogKind"][];
+        /**
+         * @description Severities; matches entries of any of them.
+         * @example [
+         *       "breaking"
+         *     ]
+         */
+        ChangelogSeverityFilter: components["schemas"]["ChangelogSeverity"][];
+        /**
+         * @description Keeps entries published at or after this time.
+         * @example 2026-11-01T00:00:00Z
+         */
+        ChangelogSinceFilter: string;
+        /**
+         * @description Keeps entries published before this time.
+         * @example 2026-12-01T00:00:00Z
+         */
+        ChangelogUntilFilter: string;
         /**
          * @description Number of the page to return, counted from 1. A page past the last one is empty.
          * @example 2
@@ -6064,6 +6732,260 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listChangelog: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Subjects as `type:id`; matches entries about any of them. Ids are canonical: a collection alias is not resolved. `collection:{id}` also matches the entries about the collection's datasets, those since deleted included.
+                 * @example [
+                 *       "collection:parking-stations",
+                 *       "data-service:opendatahub-timeseries-api"
+                 *     ]
+                 */
+                subject?: components["parameters"]["ChangelogSubjectFilter"];
+                /**
+                 * @description Kinds; matches entries of any of them.
+                 * @example [
+                 *       "deprecation",
+                 *       "removal"
+                 *     ]
+                 */
+                kind?: components["parameters"]["ChangelogKindFilter"];
+                /**
+                 * @description Severities; matches entries of any of them.
+                 * @example [
+                 *       "breaking"
+                 *     ]
+                 */
+                severity?: components["parameters"]["ChangelogSeverityFilter"];
+                /**
+                 * @description Keeps entries published at or after this time.
+                 * @example 2026-11-01T00:00:00Z
+                 */
+                since?: components["parameters"]["ChangelogSinceFilter"];
+                /**
+                 * @description Keeps entries published before this time.
+                 * @example 2026-12-01T00:00:00Z
+                 */
+                until?: components["parameters"]["ChangelogUntilFilter"];
+                /**
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
+                 */
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
+                 * @example 20
+                 */
+                pagesize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of published entries and the facet counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07",
+                     *           "kind": "deprecation",
+                     *           "severity": "breaking",
+                     *           "title": {
+                     *             "en": "The flat station endpoint drops the field scode"
+                     *           },
+                     *           "publishedAt": "2026-12-01T09:00:00Z",
+                     *           "effectiveAt": "2027-03-01T00:00:00Z",
+                     *           "subjects": [
+                     *             {
+                     *               "type": "data-service",
+                     *               "id": "opendatahub-timeseries-api",
+                     *               "operation": "GET /v2/flat/{stationType}",
+                     *               "fields": {
+                     *                 "deprecated": [
+                     *                   "scode"
+                     *                 ]
+                     *               },
+                     *               "name": {
+                     *                 "en": "Open Data Hub timeseries API"
+                     *               },
+                     *               "url": "https://docs.opendatahub.com/use-data/time-series-api/reference/"
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50,
+                     *       "facets": {
+                     *         "kind": [
+                     *           {
+                     *             "value": "deprecation",
+                     *             "count": 1
+                     *           }
+                     *         ],
+                     *         "severity": [
+                     *           {
+                     *             "value": "breaking",
+                     *             "count": 1
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ChangelogList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    getChangelogEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Changelog entry id, a UUIDv7.
+                 * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+                 */
+                id: components["parameters"]["ChangelogEntryIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangelogEntry"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    putChangelogEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Changelog entry id, a UUIDv7.
+                 * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+                 */
+                id: components["parameters"]["ChangelogEntryIdPath"];
+            };
+            cookie?: never;
+        };
+        /** @description Every field of the entry; omitted optional fields are cleared. */
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "maintenance",
+                 *       "severity": "notice",
+                 *       "title": {
+                 *         "en": "Timeseries API maintenance",
+                 *         "it": "Manutenzione dell'API serie temporali",
+                 *         "de": "Wartung der Zeitreihen-API"
+                 *       },
+                 *       "body": {
+                 *         "en": "<p>The API answers with 503 for up to <strong>30 minutes</strong>.</p>"
+                 *       },
+                 *       "publishedAt": "2026-12-04T08:00:00Z",
+                 *       "effectiveAt": "2026-12-10T06:00:00Z",
+                 *       "effectiveUntil": "2026-12-10T06:30:00Z",
+                 *       "subjects": [
+                 *         {
+                 *           "type": "data-service",
+                 *           "id": "opendatahub-timeseries-api"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ChangelogEntryInput"];
+            };
+        };
+        responses: {
+            /** @description The entry was replaced; the stored entry is returned with its state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangelogEntryAdmin"];
+                };
+            };
+            /** @description The entry was created; the stored entry is returned with its state. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangelogEntryAdmin"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description A subject is not registered, or the body holds HTML outside the allowlist. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "https://opendatahub.com/problems/unprocessable",
+                     *       "title": "Unprocessable Entity",
+                     *       "status": 422,
+                     *       "detail": "subjects[0]: collection parking-garages is not registered"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteChangelogEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Changelog entry id, a UUIDv7.
+                 * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+                 */
+                id: components["parameters"]["ChangelogEntryIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entry was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listDatasetEnhancements: {
         parameters: {
             query?: never;
@@ -6356,6 +7278,161 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listChangelogAdmin: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Subjects as `type:id`; matches entries about any of them. Ids are canonical: a collection alias is not resolved. `collection:{id}` also matches the entries about the collection's datasets, those since deleted included.
+                 * @example [
+                 *       "collection:parking-stations",
+                 *       "data-service:opendatahub-timeseries-api"
+                 *     ]
+                 */
+                subject?: components["parameters"]["ChangelogSubjectFilter"];
+                /**
+                 * @description Kinds; matches entries of any of them.
+                 * @example [
+                 *       "deprecation",
+                 *       "removal"
+                 *     ]
+                 */
+                kind?: components["parameters"]["ChangelogKindFilter"];
+                /**
+                 * @description Severities; matches entries of any of them.
+                 * @example [
+                 *       "breaking"
+                 *     ]
+                 */
+                severity?: components["parameters"]["ChangelogSeverityFilter"];
+                /**
+                 * @description Keeps entries published at or after this time.
+                 * @example 2026-11-01T00:00:00Z
+                 */
+                since?: components["parameters"]["ChangelogSinceFilter"];
+                /**
+                 * @description Keeps entries published before this time.
+                 * @example 2026-12-01T00:00:00Z
+                 */
+                until?: components["parameters"]["ChangelogUntilFilter"];
+                /**
+                 * @description States; matches entries in any of them.
+                 * @example [
+                 *       "draft",
+                 *       "scheduled"
+                 *     ]
+                 */
+                state?: components["schemas"]["ChangelogState"][];
+                /**
+                 * @description Text found in the title in any language, case aside; a substring, not a word, and combined with the other filters. Only the admin list takes it.
+                 * @example maintenance
+                 */
+                q?: string;
+                /**
+                 * @description Number of the page to return, counted from 1. A page past the last one is empty.
+                 * @example 2
+                 */
+                pagenumber?: components["parameters"]["PageNumber"];
+                /**
+                 * @description Number of items in one page, at most 200; there is no unbounded page.
+                 * @example 20
+                 */
+                pagesize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of entries with their state and provenance, and the facet counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0193f2b7-1a4c-7e20-8d5f-6b3c9a2e1f48",
+                     *           "kind": "release",
+                     *           "severity": "info",
+                     *           "title": {
+                     *             "en": "GBFS feeds for bike sharing in Merano"
+                     *           },
+                     *           "subjects": [
+                     *             {
+                     *               "type": "collection",
+                     *               "id": "bike-sharing",
+                     *               "name": {
+                     *                 "en": "Bike sharing"
+                     *               }
+                     *             }
+                     *           ],
+                     *           "state": "draft",
+                     *           "writerKind": "human",
+                     *           "writer": "alice",
+                     *           "writtenAt": "2026-12-04T10:12:00Z"
+                     *         }
+                     *       ],
+                     *       "total": 1,
+                     *       "totalPages": 1,
+                     *       "pagenumber": 1,
+                     *       "pagesize": 50,
+                     *       "facets": {
+                     *         "kind": [
+                     *           {
+                     *             "value": "release",
+                     *             "count": 1
+                     *           }
+                     *         ],
+                     *         "severity": [
+                     *           {
+                     *             "value": "info",
+                     *             "count": 1
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ChangelogAdminList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getChangelogEntryAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Changelog entry id, a UUIDv7.
+                 * @example 0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07
+                 */
+                id: components["parameters"]["ChangelogEntryIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The entry with its state and provenance. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangelogEntryAdmin"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
 }
 type FlattenedDeepRequired<T> = {
     [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;
@@ -6381,3 +7458,8 @@ export const healthValues: ReadonlyArray<FlattenedDeepRequired<components>["sche
 export const schemaFieldTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SchemaFieldType"]> = ["string", "number", "integer", "boolean", "object", "array", "mixed"];
 export const datasetSchemaTopValuesLimitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatasetSchema"]["topValuesLimit"]> = [100];
 export const dataServiceAuthenticationValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DataServiceAuthentication"]> = ["none", "optional"];
+export const changelogKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChangelogKind"]> = ["release", "change", "deprecation", "removal", "maintenance", "announcement"];
+export const changelogSeverityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChangelogSeverity"]> = ["info", "notice", "breaking"];
+export const changelogStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChangelogState"]> = ["draft", "scheduled", "published"];
+export const changelogSubjectTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChangelogSubjectType"]> = ["collection", "dataset", "provider", "data-service", "tool"];
+export const changelogEntryAdminWriterKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ChangelogEntryAdmin"]["writerKind"]> = ["human", "automation"];

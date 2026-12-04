@@ -11,6 +11,7 @@ import type { OptionSchema, Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useOptionText } from '../../composables/use-option-text.ts'
+import ChangelogSubjectsControl from './ChangelogSubjectsControl.vue'
 import CollectionsControl from './CollectionsControl.vue'
 import StationsControl from './StationsControl.vue'
 
@@ -60,6 +61,21 @@ const strings = computed(() =>
   list.value.filter((entry): entry is string => typeof entry === 'string'),
 )
 const max = computed(() => props.schema.maxItems ?? Infinity)
+const itemOptions = computed(() =>
+  (props.schema.items?.enum ?? []).map((value) => ({
+    value,
+    label: option.value(props.name, props.schema.items ?? {}, value),
+  })),
+)
+
+function toggleValue(value: string, on: boolean) {
+  const others = strings.value.filter((entry) => entry !== value)
+  // Ticked values keep the order the schema lists them in, whatever order they were ticked in.
+  const next = on ? [...others, value] : others
+  model.value = itemOptions.value
+    .map((entry) => entry.value)
+    .filter((entry) => next.includes(entry))
+}
 const atMax = computed(() => list.value.length >= max.value)
 
 function setKey(key: string, value: unknown) {
@@ -197,6 +213,34 @@ const csv = computed({
     :model-value="strings"
     @update:model-value="(value) => (model = value)"
   />
+
+  <ChangelogSubjectsControl
+    v-else-if="
+      schema.type === 'array' && schema['x-control'] === 'changelog-subjects'
+    "
+    :label="label"
+    :hint="hint"
+    :max="max"
+    :model-value="strings"
+    @update:model-value="(value) => (model = value)"
+  />
+
+  <FormField
+    v-else-if="schema.type === 'array' && schema.items?.enum"
+    :label="label"
+    :hint="hint"
+    group
+  >
+    <ul class="grid gap-1 sm:grid-cols-2">
+      <li v-for="entry in itemOptions" :key="entry.value">
+        <Checkbox
+          :label="entry.label"
+          :model-value="strings.includes(entry.value)"
+          @update:model-value="(on) => toggleValue(entry.value, on)"
+        />
+      </li>
+    </ul>
+  </FormField>
 
   <FormField
     v-else-if="schema.type === 'array' && schema.items?.type === 'string'"

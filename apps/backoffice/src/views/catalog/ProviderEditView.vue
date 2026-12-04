@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PageHeader, Panel } from 'opendatahub-vue-design'
-import { profileTags, type ProfileRefusal } from '@opendatahub/catalog-ui'
+import { profileTags } from '@opendatahub/catalog-ui'
 import { profileProse, useProfileHtml } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref } from 'vue'
@@ -28,6 +28,7 @@ import {
 } from '../../composables/use-admin.ts'
 import { useProviders } from '../../composables/use-catalog.ts'
 import { useEditor } from '../../composables/use-editor.ts'
+import { useRefusalText } from '../../composables/use-refusal-text.ts'
 
 const { t } = useMessages()
 const route = useRoute()
@@ -76,17 +77,7 @@ const errors = editor.errors
 const preview = ref<HTMLElement | null>(null)
 const refused = useProfileHtml(preview, () => draft.value.profile)
 
-function refusalText(refusal: ProfileRefusal) {
-  if (refusal.kind === 'comment') return t(`${area}.refusal.comment`)
-  if (refusal.kind === 'doctype') return t(`${area}.refusal.doctype`)
-  if (refusal.kind === 'unterminated') return t(`${area}.refusal.unterminated`)
-  if (refusal.kind === 'tag')
-    return t(`${area}.refusal.tag`, { tag: refusal.tag })
-  return t(`${area}.refusal.attribute`, {
-    tag: refusal.tag,
-    attribute: refusal.attribute,
-  })
-}
+const refusalText = useRefusalText()
 const refusedText = computed(() =>
   refused.value.length
     ? t(`${area}.refused`, { items: refused.value.map(refusalText).join(', ') })

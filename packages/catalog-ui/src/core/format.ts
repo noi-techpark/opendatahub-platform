@@ -1,6 +1,6 @@
 import type { DateRange, FactValue, Language, Temporal } from './types.ts'
 
-const intlLocales: Record<Language, string> = {
+export const intlLocales: Record<Language, string> = {
   en: 'en-GB',
   it: 'it-IT',
   de: 'de-DE',

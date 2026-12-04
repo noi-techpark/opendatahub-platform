@@ -1,0 +1,21 @@
+{
+  "extends": "@opendatahub/typescript-config/node.json",
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "lib": ["ES2022", "DOM"],
+    "outDir": "./node_modules/.tmp/node",
+    "erasableSyntaxOnly": false
+  },
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "build-defaults.ts",
+    "build-defaults.test.ts",
+    "e2e/**/*"
+  ]
+}

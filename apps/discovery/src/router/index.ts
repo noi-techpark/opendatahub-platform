@@ -70,6 +70,14 @@ export function createAppRouter(history = createWebHistory()) {
         path: '/providers/:id',
         component: () => import('../views/ProviderView.vue'),
       },
+      {
+        path: '/changelog',
+        component: () => import('../views/ChangelogView.vue'),
+      },
+      {
+        path: '/changelog/:id',
+        component: () => import('../views/ChangelogEntryView.vue'),
+      },
       { path: '/auth/callback', component: AuthCallbackPage },
       // The "Sign up" link of pages outside the apps, such as the website's search element.
       {

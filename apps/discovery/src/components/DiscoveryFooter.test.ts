@@ -10,6 +10,7 @@ describe('DiscoveryFooter', () => {
     const footer = wrapper.get('footer')
     const links = footer.findAll('a').map((a) => a.attributes('href'))
     expect(links).toContain('/')
+    expect(links).toContain('/changelog')
     expect(links).toContain('https://docs.example')
     expect(links).toContain('https://console.example')
     expect(links).toContain('mailto:help@example.org')

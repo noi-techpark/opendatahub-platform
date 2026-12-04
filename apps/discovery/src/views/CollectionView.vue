@@ -39,6 +39,8 @@ import { useRoute, useRouter } from 'vue-router'
 import QueryState from '../components/QueryState.vue'
 import DatasetExplorer from '../components/collection/DatasetExplorer.vue'
 import CoveragePanel from '../components/extent/CoveragePanel.vue'
+import RecentChanges from '../components/changelog/RecentChanges.vue'
+import UpcomingBreaking from '../components/changelog/UpcomingBreaking.vue'
 import AccessTag from '../components/AccessTag.vue'
 import ProviderNames from '../components/provider/ProviderNames.vue'
 import { lifecycleTones } from '../components/presentation.ts'
@@ -285,6 +287,8 @@ const linkClass = ['font-bold underline underline-offset-2', focusRing]
         </template>
       </CollectionHeader>
 
+      <UpcomingBreaking :collection-id="item.id" class="mt-6" />
+
       <div v-if="active === 'map'" class="py-6 sm:py-8">
         <CollectionMap :key="item.id" :collection="item" :title="text.title" />
       </div>
@@ -402,6 +406,7 @@ const linkClass = ['font-bold underline underline-offset-2', focusRing]
             :bbox="bbox"
             :map-href="hasMap ? `${base}/map` : undefined"
           />
+          <RecentChanges :id="item.id" type="collection" />
         </aside>
       </div>
     </template>

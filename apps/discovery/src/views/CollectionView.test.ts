@@ -82,6 +82,15 @@ async function open(
       })
     },
     '/v1/tools': () => ok({ items: [] }),
+    '/v1/changelog': () =>
+      ok({
+        items: [],
+        total: 0,
+        totalPages: 0,
+        pagenumber: 1,
+        pagesize: 3,
+        facets: { kind: [], severity: [] },
+      }),
   })
   const { plugins, router } = appPlugins(client)
   await router.push(path)

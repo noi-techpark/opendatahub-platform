@@ -1,6 +1,7 @@
 import enAuth from '../../messages/en/auth.json'
 import enBackoffice from '../../messages/en/backoffice.json'
 import enBackofficeCatalog from '../../messages/en/backoffice-catalog.json'
+import enBackofficeChangelog from '../../messages/en/backoffice-changelog.json'
 import enBackofficePipelines from '../../messages/en/backoffice-pipelines.json'
 import enBackofficePipelinesRuns from '../../messages/en/backoffice-pipelines-runs.json'
 import enBackofficePipelinesFlows from '../../messages/en/backoffice-pipelines-flows.json'
@@ -8,6 +9,7 @@ import enBackofficePipelinesForms from '../../messages/en/backoffice-pipelines-f
 import enBackofficePipelinesEditor from '../../messages/en/backoffice-pipelines-editor.json'
 import enBackofficePipelinesScripts from '../../messages/en/backoffice-pipelines-scripts.json'
 import enBackofficePipelinesQueues from '../../messages/en/backoffice-pipelines-queues.json'
+import enChangelog from '../../messages/en/changelog.json'
 import enCommon from '../../messages/en/common.json'
 import enConsole from '../../messages/en/console.json'
 import enDashboard from '../../messages/en/dashboard.json'
@@ -18,6 +20,7 @@ import enShell from '../../messages/en/shell.json'
 import deAuth from '../../messages/de/auth.json'
 import deBackoffice from '../../messages/de/backoffice.json'
 import deBackofficeCatalog from '../../messages/de/backoffice-catalog.json'
+import deBackofficeChangelog from '../../messages/de/backoffice-changelog.json'
 import deBackofficePipelines from '../../messages/de/backoffice-pipelines.json'
 import deBackofficePipelinesRuns from '../../messages/de/backoffice-pipelines-runs.json'
 import deBackofficePipelinesFlows from '../../messages/de/backoffice-pipelines-flows.json'
@@ -25,6 +28,7 @@ import deBackofficePipelinesForms from '../../messages/de/backoffice-pipelines-f
 import deBackofficePipelinesEditor from '../../messages/de/backoffice-pipelines-editor.json'
 import deBackofficePipelinesScripts from '../../messages/de/backoffice-pipelines-scripts.json'
 import deBackofficePipelinesQueues from '../../messages/de/backoffice-pipelines-queues.json'
+import deChangelog from '../../messages/de/changelog.json'
 import deCommon from '../../messages/de/common.json'
 import deConsole from '../../messages/de/console.json'
 import deDashboard from '../../messages/de/dashboard.json'
@@ -35,6 +39,7 @@ import deShell from '../../messages/de/shell.json'
 import itAuth from '../../messages/it/auth.json'
 import itBackoffice from '../../messages/it/backoffice.json'
 import itBackofficeCatalog from '../../messages/it/backoffice-catalog.json'
+import itBackofficeChangelog from '../../messages/it/backoffice-changelog.json'
 import itBackofficePipelines from '../../messages/it/backoffice-pipelines.json'
 import itBackofficePipelinesRuns from '../../messages/it/backoffice-pipelines-runs.json'
 import itBackofficePipelinesFlows from '../../messages/it/backoffice-pipelines-flows.json'
@@ -42,6 +47,7 @@ import itBackofficePipelinesForms from '../../messages/it/backoffice-pipelines-f
 import itBackofficePipelinesEditor from '../../messages/it/backoffice-pipelines-editor.json'
 import itBackofficePipelinesScripts from '../../messages/it/backoffice-pipelines-scripts.json'
 import itBackofficePipelinesQueues from '../../messages/it/backoffice-pipelines-queues.json'
+import itChangelog from '../../messages/it/changelog.json'
 import itCommon from '../../messages/it/common.json'
 import itConsole from '../../messages/it/console.json'
 import itDashboard from '../../messages/it/dashboard.json'
@@ -52,6 +58,7 @@ import itShell from '../../messages/it/shell.json'
 import type { Locale } from './locales.ts'
 
 const en = {
+  changelog: enChangelog,
   common: enCommon,
   console: enConsole,
   dashboard: enDashboard,
@@ -60,6 +67,7 @@ const en = {
   backoffice: {
     ...enBackoffice,
     catalog: enBackofficeCatalog,
+    changelog: enBackofficeChangelog,
     pipelines: {
       ...enBackofficePipelines,
       ...enBackofficePipelinesRuns,
@@ -88,6 +96,7 @@ export type MessageKey = Paths<MessageSchema>
 export const messages: Record<Locale, MessageSchema> = {
   en,
   it: {
+    changelog: itChangelog,
     common: itCommon,
     console: itConsole,
     dashboard: itDashboard,
@@ -96,6 +105,7 @@ export const messages: Record<Locale, MessageSchema> = {
     backoffice: {
       ...itBackoffice,
       catalog: itBackofficeCatalog,
+      changelog: itBackofficeChangelog,
       pipelines: {
         ...itBackofficePipelines,
         ...itBackofficePipelinesRuns,
@@ -111,6 +121,7 @@ export const messages: Record<Locale, MessageSchema> = {
     login: itLogin,
   },
   de: {
+    changelog: deChangelog,
     common: deCommon,
     console: deConsole,
     dashboard: deDashboard,
@@ -119,6 +130,7 @@ export const messages: Record<Locale, MessageSchema> = {
     backoffice: {
       ...deBackoffice,
       catalog: deBackofficeCatalog,
+      changelog: deBackofficeChangelog,
       pipelines: {
         ...deBackofficePipelines,
         ...deBackofficePipelinesRuns,
@@ -150,4 +162,14 @@ export const mapElementMessages: Record<Locale, MessageSchema['mapElement']> = {
   en: enMapElement,
   it: itMapElement,
   de: deMapElement,
+}
+
+/**
+ * The `changelog` area alone, for the changelog element's bundle and the shared changelog components,
+ * which read it by language without vue-i18n.
+ */
+export const changelogMessages: Record<Locale, MessageSchema['changelog']> = {
+  en: enChangelog,
+  it: itChangelog,
+  de: deChangelog,
 }

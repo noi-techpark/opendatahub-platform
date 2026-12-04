@@ -25,6 +25,7 @@
     "vue": "catalog:"
   },
   "devDependencies": {
+    "@opendatahub/config": "workspace:*",
     "@opendatahub/eslint-config": "workspace:*",
     "@opendatahub/typescript-config": "workspace:*",
     "@playwright/test": "catalog:",

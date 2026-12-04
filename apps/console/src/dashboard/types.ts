@@ -81,7 +81,7 @@ export interface DashboardDoc {
 }
 
 export type WidgetCategory =
-  'layout' | 'maps' | 'charts' | 'shortcuts' | 'account'
+  'layout' | 'maps' | 'charts' | 'shortcuts' | 'account' | 'updates'
 
 /** The order the catalogue lists them in: what lays the dashboard out comes first. */
 export const categories: WidgetCategory[] = [
@@ -90,6 +90,7 @@ export const categories: WidgetCategory[] = [
   'shortcuts',
   'maps',
   'charts',
+  'updates',
 ]
 
 interface ManifestBase {

@@ -57,4 +57,18 @@ describe('core', () => {
     expect(String(options.text)).toHaveLength(600)
     expect(errors).toHaveLength(1)
   })
+
+  it('keeps the changelog widget to the kinds, severities and sizes the catalog has', () => {
+    const { options, errors } = core.normalizeOptions(
+      core.nativeSchemas['console.changelog']!,
+      { kinds: ['removal'], severities: ['breaking'], limit: '50' },
+    )
+    expect(options).toEqual({
+      subjects: [],
+      kinds: ['removal'],
+      severities: ['breaking'],
+      limit: '5',
+    })
+    expect(errors).toHaveLength(1)
+  })
 })

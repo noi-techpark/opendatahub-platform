@@ -1,0 +1,44 @@
+{
+  "title": "Novità",
+  "kinds": {
+    "release": "Rilascio",
+    "change": "Modifica",
+    "deprecation": "Deprecazione",
+    "removal": "Rimozione",
+    "maintenance": "Manutenzione",
+    "announcement": "Annuncio"
+  },
+  "severities": {
+    "info": "Info",
+    "notice": "Avviso",
+    "breaking": "Incompatibile"
+  },
+  "subjectTypes": {
+    "collection": "Raccolta",
+    "dataset": "Dataset",
+    "provider": "Fornitore",
+    "data-service": "API",
+    "tool": "Strumento"
+  },
+  "entry": {
+    "takesEffect": "In vigore dal {date}",
+    "tookEffect": "In vigore dal {date}",
+    "window": "Finestra di manutenzione",
+    "details": "Dettagli",
+    "open": "Apri la voce",
+    "fields": "Modifiche ai campi",
+    "added": "Aggiunto",
+    "deprecated": "Deprecato",
+    "removed": "Rimosso",
+    "fallback": "Questa voce non è disponibile nella tua lingua; è mostrata in inglese.",
+    "published": "Pubblicato il {date}",
+    "affects": "Riguarda"
+  },
+  "feed": {
+    "loading": "Caricamento delle modifiche…",
+    "failed": "Le modifiche non sono state caricate.",
+    "retry": "Riprova",
+    "empty": "Ancora nessuna modifica per questi soggetti.",
+    "allChanges": "Tutte le modifiche"
+  }
+}

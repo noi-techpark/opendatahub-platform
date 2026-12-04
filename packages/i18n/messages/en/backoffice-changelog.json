@@ -1,0 +1,107 @@
+{
+  "title": "Changelog",
+  "newTitle": "New entry",
+  "editTitle": "Edit changelog entry",
+  "description": "Entries about the collections, datasets, providers, data services and tools of the catalog. Discovery, the console widget and the web component show the published ones.",
+  "new": "New entry",
+  "empty": "No entry yet.",
+  "search": "Search titles",
+  "noMatch": "No entry matches “{query}”.",
+  "stateFilter": "State",
+  "states": {
+    "all": "All",
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "published": "Published"
+  },
+  "columns": {
+    "title": "Title",
+    "kind": "Kind",
+    "severity": "Severity",
+    "published": "Published",
+    "effective": "Effective",
+    "subjects": "Subjects",
+    "state": "State"
+  },
+  "notFound": {
+    "title": "Entry not found",
+    "body": "No changelog entry has this id."
+  },
+  "sections": {
+    "entry": "Entry",
+    "text": "Text",
+    "subjects": "Subjects",
+    "preview": "Preview",
+    "previewIn": "Preview ({language})"
+  },
+  "fields": {
+    "kind": "Kind",
+    "severity": "Severity",
+    "publishedAt": "Published at",
+    "effectiveAt": "Takes effect",
+    "windowStart": "Window starts",
+    "windowEnd": "Window ends",
+    "title": "Title ({language})",
+    "body": "Body ({language})",
+    "subjectType": "Type",
+    "operation": "Operation"
+  },
+  "hints": {
+    "publishedAt": "Empty keeps the entry a draft; a future time schedules it. Local time.",
+    "notSetDraft": "Not set: draft",
+    "notSet": "Not set",
+    "effectiveAt": "When a deprecation ends or a change applies; discovery shows it under the title.",
+    "windowStart": "Start of the maintenance window. Local time.",
+    "windowEnd": "End of the maintenance window. Local time.",
+    "otherLanguage": "Leave empty if there is no text in this language; English is shown instead.",
+    "body": "Allowed tags: {tags}. Links take https or mailto addresses.",
+    "subjectName": "Type a name or an id",
+    "operation": "One operation of the service's OpenAPI document, such as the example.",
+    "fieldLines": "One field per line.",
+    "subjects": "What the entry is about; each is shown by its current name.",
+    "preview": "As discovery lists it; the language follows the text tab."
+  },
+  "severityHelp": {
+    "info": "Nothing to do for those who use the subject.",
+    "notice": "Worth reading; some may need to act.",
+    "breaking": "Clients stop working unless they change. Shown in red everywhere."
+  },
+  "publishNow": "Publish now",
+  "makeDraft": "Make it a draft",
+  "refused": "Not allowed, refused on save: {items}.",
+  "registryFailed": "Part of the catalog could not be loaded. Subjects of those types can be typed by id; the catalog checks them on save.",
+  "noSubjects": "No subject yet: the entry is about Open Data Hub as a whole.",
+  "addSubject": "Add subject",
+  "removeSubject": "Remove {name}",
+  "operationAndFields": "Operation and field changes",
+  "fieldChanges": "Field changes",
+  "untitled": "Untitled entry",
+  "notSaved": "Not saved yet",
+  "onSave": "On saving:",
+  "stateText": {
+    "draft": "Draft: no one outside the backoffice sees it. Set a publication time to publish or schedule it.",
+    "scheduled": "Scheduled: appears in discovery, the console and the web component on {when}.",
+    "published": "Published on {when}: shown in discovery, the console and the web component."
+  },
+  "picker": {
+    "time": "Time",
+    "hour": "Hour",
+    "minute": "Minute",
+    "apply": "Apply",
+    "previous": "Previous month",
+    "next": "Next month"
+  },
+  "validation": {
+    "englishBody": "Write the English body first; the other languages are optional.",
+    "bodyRefused": "Uses HTML the allowlist refuses; see the list under the field.",
+    "windowStart": "A maintenance window needs its start.",
+    "windowOrder": "The window must end after it starts.",
+    "subjectUnknown": "Pick a registered record of this type from the list, or type its id.",
+    "operation": "Write a method and a path, such as {example}.",
+    "tooManyFields": "At most {max} fields per list.",
+    "tooManySubjects": "At most {max} subjects.",
+    "subjectDuplicate": "This subject is already named with the same operation."
+  },
+  "clearDate": "Clear",
+  "subjectGone": "No longer registered: the catalog lists no record with the id {id}. The entry may keep it."
+}

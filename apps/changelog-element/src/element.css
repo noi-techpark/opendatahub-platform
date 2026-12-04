@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  color: rgb(var(--color-ink));
+  font-family: var(--font-sans, 'Inter', system-ui, sans-serif);
+}
+
+:host([hidden]) {
+  display: none;
+}

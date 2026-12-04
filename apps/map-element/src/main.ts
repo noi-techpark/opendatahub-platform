@@ -1,36 +1,18 @@
 import { configureMap } from 'opendatahub-vue-design/map'
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
-import { adoptTokens, cspNonce } from '@opendatahub/widgets/tokens'
+import { adoptStyles, adoptTokens } from '@opendatahub/widgets/tokens'
 import { defineCustomElement } from 'vue'
 import styles from './element.css?inline'
 import MapElement from './MapElement.vue'
 
 export const tagName = 'odh-map-view'
 
-function adopt(root: ShadowRoot, css: string) {
-  if ('adoptedStyleSheets' in root && typeof CSSStyleSheet !== 'undefined') {
-    try {
-      const sheet = new CSSStyleSheet()
-      sheet.replaceSync(css)
-      root.adoptedStyleSheets = [sheet]
-      return
-    } catch {
-      // Falls through to the <style> element.
-    }
-  }
-  const style = document.createElement('style')
-  const nonce = cspNonce()
-  if (nonce) style.setAttribute('nonce', nonce)
-  style.textContent = css
-  root.prepend(style)
-}
-
 const Base = defineCustomElement(MapElement)
 
 export class OdhMapView extends Base {
   constructor() {
     super()
-    if (this.shadowRoot) adopt(this.shadowRoot, styles)
+    if (this.shadowRoot) adoptStyles(this.shadowRoot, styles)
   }
 
   override connectedCallback() {

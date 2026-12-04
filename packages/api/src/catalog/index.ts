@@ -6,6 +6,10 @@ export {
 } from './client.ts'
 export {
   categoryValues,
+  changelogKindValues,
+  changelogSeverityValues,
+  changelogStateValues,
+  changelogSubjectTypeValues,
   collectionAccessValues,
   collectionLifecycleValues,
   healthValues,

@@ -1,0 +1,102 @@
+name: Changelog element
+
+# The changelog webcomponent, pushed to the webcomponent store as a hidden widget, as search-element.yml
+# does: the test store from main, the production store from a tag `changelog-element-v<version>`. Pages
+# load the pushed file by its address and SHA-384 hash.
+on:
+  push:
+    branches: [main]
+    tags: ['changelog-element-v*']
+    paths:
+      - apps/changelog-element/**
+      - packages/api/**
+      - packages/catalog-ui/**
+      - packages/config/**
+      - packages/i18n/**
+      - packages/widgets/**
+      - .github/workflows/changelog-element.yml
+  pull_request:
+    paths:
+      - apps/changelog-element/**
+      - packages/api/**
+      - packages/catalog-ui/**
+      - packages/config/**
+      - packages/i18n/**
+      - packages/widgets/**
+      - .github/workflows/changelog-element.yml
+
+env:
+  NODE_VERSION: 22.x
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: REUSE compliance of the element
+        uses: fsfe/reuse-action@v5
+        with:
+          args: --root apps/changelog-element lint
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      # The catalog the element reads without `api-origin` and the discovery it links to are baked in:
+      # the test hosts from main and pull requests, the production ones from a tag. The build fails
+      # when either is unset.
+      - run: pnpm --filter @opendatahub/changelog-element run build
+        env:
+          CHANGELOG_ELEMENT_DEFAULT_API_URL: ${{ vars[startsWith(github.ref, 'refs/tags/') && 'CHANGELOG_ELEMENT_DEFAULT_API_URL_PROD' || 'CHANGELOG_ELEMENT_DEFAULT_API_URL_TEST'] }}
+          CHANGELOG_ELEMENT_DEFAULT_DISCOVERY_URL: ${{ vars[startsWith(github.ref, 'refs/tags/') && 'CHANGELOG_ELEMENT_DEFAULT_DISCOVERY_URL_PROD' || 'CHANGELOG_ELEMENT_DEFAULT_DISCOVERY_URL_TEST'] }}
+      - run: pnpm --filter @opendatahub/changelog-element run test
+      # The v2 tag does not carry working-directory and store-url yet.
+      - uses: noi-techpark/github-actions/webcomp-test@c63c38ecef9a378fd26866b3fca435c1321af84d
+        with:
+          working-directory: apps/changelog-element
+          store-url: ${{ startsWith(github.ref, 'refs/tags/') && 'https://webcomponents.opendatahub.com' || 'https://webcomponents.opendatahub.testingmachine.eu' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: changelog-element
+          path: |
+            apps/changelog-element/dist
+            apps/changelog-element/wcs-manifest.json
+            apps/changelog-element/wcs-logo.png
+
+  deploy-test:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    needs: test
+    concurrency: deploy-test-changelog-element
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog-element
+          path: apps/changelog-element
+      - uses: noi-techpark/github-actions/webcomp-push@c63c38ecef9a378fd26866b3fca435c1321af84d
+        with:
+          working-directory: apps/changelog-element
+          keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_TEST }}
+          version-tag: ${{ github.sha }}
+
+  deploy-prod:
+    runs-on: ubuntu-24.04
+    if: vars.DEPLOY_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/changelog-element-v')
+    needs: test
+    concurrency: deploy-prod-changelog-element
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog-element
+          path: apps/changelog-element
+      - name: Version of the tag
+        id: version
+        run: echo "tag=${GITHUB_REF_NAME#changelog-element-v}" >> "$GITHUB_OUTPUT"
+      - uses: noi-techpark/github-actions/webcomp-push@c63c38ecef9a378fd26866b3fca435c1321af84d
+        with:
+          working-directory: apps/changelog-element
+          keycloak-secret: ${{ secrets.WCSTORE_CLI_KEYCLOAK_SECRET_PROD }}
+          version-tag: ${{ steps.version.outputs.tag }}
+          production: 'true'

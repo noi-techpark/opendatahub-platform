@@ -13,6 +13,7 @@ export {
   type Locale,
 } from './locales.ts'
 export {
+  changelogMessages,
   discoveryMessages,
   mapElementMessages,
   messages,

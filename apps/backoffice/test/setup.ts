@@ -7,6 +7,7 @@ import { config } from '@vue/test-utils'
 import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest'
 import { session } from '../src/session.ts'
 import { resetCatalogMocks } from './mocks/catalog.ts'
+import { resetChangelogMocks } from './mocks/changelog.ts'
 import { mockJwt, resetEngineMocks } from './mocks/engine.ts'
 import { heldRoles } from './roles.ts'
 import { server } from './mocks/server.ts'
@@ -36,6 +37,7 @@ beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
   server.resetHandlers()
   resetCatalogMocks()
+  resetChangelogMocks()
   resetEngineMocks()
   expect(network).not.toHaveBeenCalled()
   network.mockClear()

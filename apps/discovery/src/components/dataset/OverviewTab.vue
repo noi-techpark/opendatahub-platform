@@ -33,6 +33,7 @@ import AboutPanel from './AboutPanel.vue'
 import OtherDatasets from './OtherDatasets.vue'
 import PartsTable from './PartsTable.vue'
 import CoveragePanel from '../extent/CoveragePanel.vue'
+import RecentChanges from '../changelog/RecentChanges.vue'
 import ProviderList from './ProviderList.vue'
 import ReachabilityLine from './ReachabilityLine.vue'
 import TimeseriesSection from './TimeseriesSection.vue'
@@ -299,6 +300,7 @@ const others = computed(() =>
         :bbox="bbox"
         :map-href="dataset.enhancement.preview ? `${base}/map` : undefined"
       />
+      <RecentChanges :id="dataset.id" type="dataset" />
       <OtherDatasets v-if="others.length" :datasets="others" />
     </aside>
   </div>
