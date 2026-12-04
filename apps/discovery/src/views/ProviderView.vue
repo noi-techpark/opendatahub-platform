@@ -205,20 +205,13 @@ const hasStory = computed(() => Boolean(item.value?.profile?.trim()))
                   class="text-ink-muted mt-0.5 size-4 shrink-0"
                   aria-hidden="true"
                 />
-                <span class="flex min-w-0 flex-col">
-                  <SmartLink
-                    :href="website"
-                    :class="[
-                      'break-all font-bold underline underline-offset-2',
-                      focusRing,
-                    ]"
-                  >
-                    {{ websiteHost }}
-                  </SmartLink>
-                  <span class="text-caption text-ink-muted">{{
-                    t('discovery.provider.externalWebsite')
-                  }}</span>
-                </span>
+                <SmartLink
+                  :href="website"
+                  :aria-label="`${t('discovery.provider.website')}: ${websiteHost}`"
+                  :class="['break-all underline underline-offset-2', focusRing]"
+                >
+                  {{ websiteHost }}
+                </SmartLink>
               </li>
               <li v-if="item.email" class="flex items-start gap-2.5">
                 <Mail
