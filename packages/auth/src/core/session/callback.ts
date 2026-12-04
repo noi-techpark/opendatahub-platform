@@ -101,8 +101,10 @@ export function createCallback(
     }
   }
 
-  // An answer this tab already used, or an empty visit with no flow to answer, is no failure;
-  // anything else that does not belong to the stored flow may come from another tab and is refused.
+  // An answer this tab already used, or a visit while this tab started no sign-in, is no failure:
+  // the e-mail verification link of a registration opens Keycloak's answer in a new tab, whose code
+  // is never exchanged here; Keycloak's session it left is found by the page's SSO check instead.
+  // An answer to another request while this tab waits for its own is refused.
   function refused(flow: Flow | null, query: URLSearchParams): Error {
     const used = answeredNext(query.get('state'))
     if (used !== null) {
@@ -110,8 +112,7 @@ export function createCallback(
       dropFlow()
       return new NothingToComplete(safePath(used))
     }
-    const empty = !query.has('code') && !query.has('error')
-    if (!flow && empty) return new NothingToComplete('/')
+    if (!flow) return new NothingToComplete('/')
     return new AuthError('answer-mismatch')
   }
 

@@ -144,8 +144,20 @@ describe('useAuthCallback', () => {
     }
   })
 
-  it('retries to the start page when the answer belongs to no request of this tab', async () => {
+  it('leaves for home when an answer reaches a tab that started no sign-in', async () => {
     const context = harness()
+    arrive('?code=c&state=elsewhere')
+    const { callback } = mountCallback(context)
+    await flushPromises()
+    expect(callback.outcome.value).toEqual({ status: 'left', next: '/' })
+  })
+
+  it('retries to the start page when the answer belongs to another request of this tab', async () => {
+    const context = harness()
+    sessionStorage.setItem(
+      'opendatahub-oidc-flow',
+      JSON.stringify({ state: 'mine', verifier: 'v', next: '/profile' }),
+    )
     arrive('?code=c&state=forged')
     const { callback } = mountCallback(context)
     await flushPromises()
