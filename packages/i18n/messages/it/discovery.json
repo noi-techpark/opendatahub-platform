@@ -739,7 +739,6 @@
     "aboutTitle": "Su {name}",
     "contactTitle": "Contatti",
     "website": "Sito web",
-    "externalWebsite": "Sito web esterno",
     "email": "Email",
     "dataTitle": "Dati condivisi da {name}",
     "summary": "{distributions} in {datasets}",
