@@ -3,19 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The catalog's data layer for the apps: search state, request building and presentation logic framework-free, and the vue-query composables over the generated client under ./vue.",
+  "description": "The catalog's data layer for the apps: search state, request building and presentation logic framework-free, and the vue-query composables over the generated client under ./vue, and the changelog components the apps and the changelog element share under ./vue/changelog.",
   "exports": {
     ".": "./src/core/index.ts",
     "./vue": "./src/vue/index.ts",
     "./vue/live-layers": "./src/vue/live-layers.ts",
-    "./vue/live-status": "./src/vue/live-status.ts"
+    "./vue/live-status": "./src/vue/live-status.ts",
+    "./vue/changelog": "./src/vue/changelog/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "vue-tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@lucide/vue": "catalog:",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/config": "workspace:*",
     "@opendatahub/i18n": "workspace:*",
@@ -37,12 +39,14 @@
   "devDependencies": {
     "@opendatahub/eslint-config": "workspace:*",
     "@opendatahub/typescript-config": "workspace:*",
+    "@vitejs/plugin-vue": "catalog:",
     "@vue/test-utils": "catalog:",
     "eslint": "catalog:",
     "happy-dom": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "vue-tsc": "catalog:"
   }
 }

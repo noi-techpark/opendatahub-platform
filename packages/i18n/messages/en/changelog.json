@@ -1,0 +1,44 @@
+{
+  "title": "Changelog",
+  "kinds": {
+    "release": "Release",
+    "change": "Change",
+    "deprecation": "Deprecation",
+    "removal": "Removal",
+    "maintenance": "Maintenance",
+    "announcement": "Announcement"
+  },
+  "severities": {
+    "info": "Info",
+    "notice": "Notice",
+    "breaking": "Breaking"
+  },
+  "subjectTypes": {
+    "dataset": "Dataset",
+    "distribution": "Distribution",
+    "provider": "Provider",
+    "data-service": "API",
+    "tool": "Tool"
+  },
+  "entry": {
+    "takesEffect": "Takes effect {date}",
+    "tookEffect": "Took effect {date}",
+    "window": "Maintenance window",
+    "details": "Details",
+    "open": "Open entry",
+    "fields": "Field changes",
+    "added": "Added",
+    "deprecated": "Deprecated",
+    "removed": "Removed",
+    "fallback": "This entry is not available in your language; it is shown in English.",
+    "published": "Published {date}",
+    "affects": "Affects"
+  },
+  "feed": {
+    "loading": "Loading changes…",
+    "failed": "The changes could not be loaded.",
+    "retry": "Try again",
+    "empty": "No changes for these subjects yet.",
+    "allChanges": "All changes"
+  }
+}

@@ -33,6 +33,7 @@ import AboutPanel from './AboutPanel.vue'
 import OtherDistributions from './OtherDistributions.vue'
 import PartsTable from './PartsTable.vue'
 import CoveragePanel from '../extent/CoveragePanel.vue'
+import RecentChanges from '../changelog/RecentChanges.vue'
 import ProviderList from './ProviderList.vue'
 import ReachabilityLine from './ReachabilityLine.vue'
 import TimeseriesSection from './TimeseriesSection.vue'
@@ -296,6 +297,7 @@ const others = computed(() =>
         :bbox="bbox"
         :map-href="distribution.enhancement.preview ? `${base}/map` : undefined"
       />
+      <RecentChanges :id="distribution.id" type="distribution" />
       <OtherDistributions v-if="others.length" :distributions="others" />
     </aside>
   </div>

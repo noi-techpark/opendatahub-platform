@@ -13,6 +13,7 @@ const groups = computed<FooterGroup[]>(() => [
     title: t('discovery.footer.platform'),
     links: [
       { label: t('discovery.footer.datasets'), href: '/' },
+      { label: t('discovery.footer.changelog'), href: '/changelog' },
       {
         label: t('discovery.footer.apiDocs'),
         href: config.docsUrl,

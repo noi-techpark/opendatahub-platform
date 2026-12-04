@@ -1,0 +1,107 @@
+{
+  "title": "Novità",
+  "newTitle": "Nuova voce",
+  "editTitle": "Modifica voce delle novità",
+  "description": "Voci su dataset, distribuzioni, fornitori, servizi di dati e strumenti del catalogo. Discovery, il widget della console e il componente web mostrano quelle pubblicate.",
+  "new": "Nuova voce",
+  "empty": "Ancora nessuna voce.",
+  "search": "Cerca nei titoli",
+  "noMatch": "Nessuna voce corrisponde a “{query}”.",
+  "stateFilter": "Stato",
+  "states": {
+    "all": "Tutte",
+    "draft": "Bozza",
+    "scheduled": "Programmata",
+    "published": "Pubblicata"
+  },
+  "columns": {
+    "title": "Titolo",
+    "kind": "Tipo",
+    "severity": "Gravità",
+    "published": "Pubblicata",
+    "effective": "In vigore",
+    "subjects": "Soggetti",
+    "state": "Stato"
+  },
+  "notFound": {
+    "title": "Voce non trovata",
+    "body": "Nessuna voce delle novità ha questo id."
+  },
+  "sections": {
+    "entry": "Voce",
+    "text": "Testo",
+    "subjects": "Soggetti",
+    "preview": "Anteprima",
+    "previewIn": "Anteprima ({language})"
+  },
+  "fields": {
+    "kind": "Tipo",
+    "severity": "Gravità",
+    "publishedAt": "Pubblicata il",
+    "effectiveAt": "In vigore dal",
+    "windowStart": "Inizio della finestra",
+    "windowEnd": "Fine della finestra",
+    "title": "Titolo ({language})",
+    "body": "Testo ({language})",
+    "subjectType": "Tipo",
+    "operation": "Operazione"
+  },
+  "hints": {
+    "publishedAt": "Vuoto mantiene la voce in bozza; un orario futuro la programma. Ora locale.",
+    "notSetDraft": "Non impostato: bozza",
+    "notSet": "Non impostato",
+    "effectiveAt": "Quando termina una deprecazione o si applica una modifica; discovery lo mostra sotto il titolo.",
+    "windowStart": "Inizio della finestra di manutenzione. Ora locale.",
+    "windowEnd": "Fine della finestra di manutenzione. Ora locale.",
+    "otherLanguage": "Lascia vuoto se non c'è testo in questa lingua; viene mostrato l'inglese.",
+    "body": "Tag ammessi: {tags}. I link accettano indirizzi https o mailto.",
+    "subjectName": "Scrivi un nome o un id",
+    "operation": "Un'operazione del documento OpenAPI del servizio, come nell'esempio.",
+    "fieldLines": "Un campo per riga.",
+    "subjects": "Ciò di cui parla la voce; ciascuno è mostrato con il nome attuale.",
+    "preview": "Come la elenca discovery; la lingua segue la scheda del testo."
+  },
+  "severityHelp": {
+    "info": "Nulla da fare per chi usa il soggetto.",
+    "notice": "Da leggere; qualcuno potrebbe dover intervenire.",
+    "breaking": "I client smettono di funzionare se non si adeguano. Mostrata in rosso ovunque."
+  },
+  "publishNow": "Pubblica ora",
+  "makeDraft": "Rendila una bozza",
+  "refused": "Non ammesso, rifiutato al salvataggio: {items}.",
+  "registryFailed": "Una parte del catalogo non è stata caricata. I soggetti di quei tipi si possono scrivere per id; il catalogo li verifica al salvataggio.",
+  "noSubjects": "Ancora nessun soggetto: la voce riguarda Open Data Hub nel suo insieme.",
+  "addSubject": "Aggiungi soggetto",
+  "removeSubject": "Rimuovi {name}",
+  "operationAndFields": "Operazione e modifiche ai campi",
+  "fieldChanges": "Modifiche ai campi",
+  "untitled": "Voce senza titolo",
+  "notSaved": "Non ancora salvata",
+  "onSave": "Al salvataggio:",
+  "stateText": {
+    "draft": "Bozza: nessuno al di fuori del backoffice la vede. Imposta un orario di pubblicazione per pubblicarla o programmarla.",
+    "scheduled": "Programmata: compare in discovery, nella console e nel componente web il {when}.",
+    "published": "Pubblicata il {when}: mostrata in discovery, nella console e nel componente web."
+  },
+  "picker": {
+    "time": "Ora",
+    "hour": "Ore",
+    "minute": "Minuti",
+    "apply": "Applica",
+    "previous": "Mese precedente",
+    "next": "Mese successivo"
+  },
+  "validation": {
+    "englishBody": "Scrivi prima il testo in inglese; le altre lingue sono facoltative.",
+    "bodyRefused": "Usa HTML che l'elenco dei tag ammessi rifiuta; vedi sotto il campo.",
+    "windowStart": "Una finestra di manutenzione richiede l'inizio.",
+    "windowOrder": "La finestra deve finire dopo l'inizio.",
+    "subjectUnknown": "Scegli dall'elenco un record registrato di questo tipo, o scrivi il suo id.",
+    "operation": "Scrivi un metodo e un percorso, come {example}.",
+    "tooManyFields": "Al massimo {max} campi per elenco.",
+    "tooManySubjects": "Al massimo {max} soggetti.",
+    "subjectDuplicate": "Questo soggetto è già indicato con la stessa operazione."
+  },
+  "clearDate": "Svuota",
+  "subjectGone": "Non più registrato: il catalogo non elenca alcun record con l’id {id}. La voce può mantenerlo."
+}

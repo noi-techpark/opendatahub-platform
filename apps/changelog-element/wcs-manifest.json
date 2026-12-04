@@ -1,0 +1,99 @@
+{
+  "title": "Open Data Hub changelog",
+  "shortName": "opendatahub-changelog",
+  "description": "The newest entries of the Open Data Hub changelog about the datasets, distributions, providers, APIs and tools a page names: releases, changes, deprecations, removals, maintenance and announcements.",
+  "descriptionAbstract": "A short feed of the Open Data Hub changelog; each entry links to the catalog.",
+  "license": "AGPL-3.0-or-later",
+  "repositoryUrl": "https://github.com/noi-techpark/opendatahub-platform.git#changelog-element",
+  "copyrightHolders": [
+    {
+      "name": "NOI",
+      "email": "info@noi.bz.it",
+      "organization": "NOI S.p.A",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "authors": [
+    {
+      "name": "NOI",
+      "email": "digital@noi.bz.it",
+      "organization": "NOI S.p.A",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "image": "wcs-logo.png",
+  "searchTags": ["changelog", "catalog"],
+  "hidden": true,
+  "dist": {
+    "basePath": "dist",
+    "files": ["opendatahub-changelog.js"],
+    "scripts": [
+      {
+        "file": "opendatahub-changelog.js",
+        "parameter": "type='module'"
+      }
+    ]
+  },
+  "configuration": {
+    "tagName": "opendatahub-changelog",
+    "options": [
+      {
+        "key": "subjects",
+        "type": "text",
+        "label": "Subjects as type:id, separated by spaces (dataset, distribution, provider, data-service, tool); a dataset includes its distributions. Empty shows every entry.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "kinds",
+        "type": "text",
+        "label": "Kinds, separated by spaces: release, change, deprecation, removal, maintenance, announcement. Empty shows every kind.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "severity",
+        "type": "text",
+        "label": "Severities, separated by spaces: info, notice, breaking. Empty shows every severity.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      },
+      {
+        "key": "lang",
+        "type": "select",
+        "label": "Language of the labels and the entries; an entry without it is shown in English.",
+        "required": false,
+        "options": {
+          "values": ["en", "it", "de"],
+          "default": "en"
+        }
+      },
+      {
+        "key": "limit",
+        "type": "number",
+        "label": "Number of entries, 1 to 20.",
+        "required": false,
+        "options": {
+          "default": 5,
+          "min": 1,
+          "max": 20
+        }
+      },
+      {
+        "key": "api-origin",
+        "type": "text",
+        "label": "Catalog API the entries are read from; empty uses the catalog of the build.",
+        "required": false,
+        "options": {
+          "default": ""
+        }
+      }
+    ]
+  }
+}

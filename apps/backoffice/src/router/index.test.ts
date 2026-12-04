@@ -43,6 +43,7 @@ describe('the backoffice router', () => {
       '/catalog/data-services',
       '/catalog/tools',
       '/catalog/timeseries',
+      '/catalog/changelog',
       '/catalog/pipelines/flows',
       '/catalog/pipelines/bindings',
       '/catalog/pipelines/distributions',

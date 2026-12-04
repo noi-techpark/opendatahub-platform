@@ -82,7 +82,8 @@
     "account": "Account",
     "shortcuts": "Collegamenti",
     "maps": "Mappe",
-    "charts": "Grafici"
+    "charts": "Grafici",
+    "updates": "Aggiornamenti"
   },
   "starters": {
     "sectionTitle": "Nuova sezione",
@@ -160,6 +161,10 @@
     "store": {
       "title": "Widget dal webcomponent store",
       "description": "Un componente del webcomponent store, eseguito in un frame isolato."
+    },
+    "changelog": {
+      "title": "Novità",
+      "description": "Le voci più recenti delle novità sui dataset, fornitori, API e strumenti che scegli."
     }
   },
   "options": {
@@ -260,6 +265,21 @@
       "attribution": {
         "label": "Crediti della mappa",
         "hint": "I crediti di OpenStreetMap sono sempre mostrati."
+      },
+      "subjects": {
+        "label": "Soggetti",
+        "hint": "Dataset, distribuzioni, fornitori, API e strumenti del catalogo. Un dataset include le sue distribuzioni; senza soggetti si vedono tutte le voci."
+      },
+      "kinds": {
+        "label": "Tipi",
+        "hint": "Se nessuno è selezionato si vedono tutti i tipi."
+      },
+      "severities": {
+        "label": "Gravità",
+        "hint": "Se nessuna è selezionata si vedono tutte le gravità."
+      },
+      "limit": {
+        "label": "Voci mostrate"
       }
     },
     "values": {
@@ -325,8 +345,26 @@
         "auto": "Aperti all’inizio, poi ridotti",
         "full": "Sempre aperti",
         "compact": "Ridotti"
+      },
+      "kinds": {
+        "release": "Rilascio",
+        "change": "Modifica",
+        "deprecation": "Deprecazione",
+        "removal": "Rimozione",
+        "maintenance": "Manutenzione",
+        "announcement": "Annuncio"
+      },
+      "severities": {
+        "info": "Info",
+        "notice": "Avviso",
+        "breaking": "Incompatibile"
       }
-    }
+    },
+    "subjectsSearch": "Scrivi un nome",
+    "subjectsLoading": "Caricamento del catalogo…",
+    "subjectsFailed": "Una parte del catalogo non è stata caricata. I soggetti già scelti restano, e un soggetto si può ancora scrivere come tipo:id.",
+    "subjectsChosen": "Soggetti scelti",
+    "subjectsNone": "Nessun soggetto scelto: si vedono tutte le voci."
   },
   "pin": {
     "signedOutTitle": "Accedi per aggiungere alla dashboard",

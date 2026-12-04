@@ -1,6 +1,6 @@
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv } from 'vite'
-import { buildDefaultsFromEnv } from './build-defaults.ts'
+import { elementDefaultsFromEnv } from '@opendatahub/config/node'
 
 // One ES module with Vue and the messages inside, loaded with <script type="module"> by the
 // website. Component styles stay in the shadow root (`*.ce.vue`). The default catalog API and
@@ -8,7 +8,10 @@ import { buildDefaultsFromEnv } from './build-defaults.ts'
 export default defineConfig(({ mode, isPreview }) => {
   const defaults = isPreview
     ? undefined
-    : buildDefaultsFromEnv(loadEnv(mode, process.cwd(), 'SEARCH_ELEMENT_'))
+    : elementDefaultsFromEnv(loadEnv(mode, process.cwd(), 'SEARCH_ELEMENT_'), {
+        apiUrl: 'SEARCH_ELEMENT_DEFAULT_API_URL',
+        discoveryUrl: 'SEARCH_ELEMENT_DEFAULT_DISCOVERY_URL',
+      })
   return {
     plugins: [vue()],
     define: {

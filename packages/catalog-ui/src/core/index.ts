@@ -6,6 +6,7 @@ export {
   readCappedBytes,
   type FeedFailure,
 } from './feed.ts'
+export * from './changelog/index.ts'
 export * from './map/index.ts'
 export {
   closedDistributions,

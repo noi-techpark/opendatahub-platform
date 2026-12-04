@@ -3,7 +3,7 @@ import { provideLinkComponent } from 'opendatahub-vue-design'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { AppShell, useSiteNav } from '@opendatahub/ui-shell'
-import { watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { pageTitle } from './composables/use-page-title.ts'
 
@@ -15,13 +15,24 @@ const { t } = useMessages()
 const route = useRoute()
 const appName = () => t('discovery.appName')
 
-const navItems = useSiteNav(props.config, () => ({
+const siteNav = useSiteNav(props.config, () => ({
   to: '/',
   current:
     route.path === '/' ||
     route.path.startsWith('/datasets') ||
     route.path.startsWith('/distributions'),
 }))
+
+// Discovery alone lists its changelog, after Datasets.
+const navItems = computed(() => {
+  const [datasets, ...rest] = siteNav.value
+  const changelog = {
+    label: t('changelog.title'),
+    to: '/changelog',
+    current: route.path.startsWith('/changelog'),
+  }
+  return datasets ? [datasets, changelog, ...rest] : [changelog]
+})
 
 watchEffect(() => {
   const product = `${t('shell.brand')} ${appName()}`

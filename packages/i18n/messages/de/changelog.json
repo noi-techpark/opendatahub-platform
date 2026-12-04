@@ -1,0 +1,44 @@
+{
+  "title": "Änderungen",
+  "kinds": {
+    "release": "Release",
+    "change": "Änderung",
+    "deprecation": "Abkündigung",
+    "removal": "Entfernung",
+    "maintenance": "Wartung",
+    "announcement": "Ankündigung"
+  },
+  "severities": {
+    "info": "Info",
+    "notice": "Hinweis",
+    "breaking": "Inkompatibel"
+  },
+  "subjectTypes": {
+    "dataset": "Datensatz",
+    "distribution": "Distribution",
+    "provider": "Anbieter",
+    "data-service": "API",
+    "tool": "Werkzeug"
+  },
+  "entry": {
+    "takesEffect": "Gilt ab {date}",
+    "tookEffect": "Gilt seit {date}",
+    "window": "Wartungsfenster",
+    "details": "Details",
+    "open": "Eintrag öffnen",
+    "fields": "Feldänderungen",
+    "added": "Neu",
+    "deprecated": "Veraltet",
+    "removed": "Entfernt",
+    "fallback": "Dieser Eintrag ist in deiner Sprache nicht verfügbar; er wird auf Englisch angezeigt.",
+    "published": "Veröffentlicht am {date}",
+    "affects": "Betrifft"
+  },
+  "feed": {
+    "loading": "Änderungen werden geladen…",
+    "failed": "Die Änderungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Noch keine Änderungen für diese Themen.",
+    "allChanges": "Alle Änderungen"
+  }
+}

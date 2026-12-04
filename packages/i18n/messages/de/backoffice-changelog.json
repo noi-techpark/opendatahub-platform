@@ -1,0 +1,107 @@
+{
+  "title": "Änderungen",
+  "newTitle": "Neuer Eintrag",
+  "editTitle": "Änderungseintrag bearbeiten",
+  "description": "Einträge zu den Datensätzen, Distributionen, Anbietern, Datendiensten und Werkzeugen des Katalogs. Discovery, das Widget der Konsole und die Webkomponente zeigen die veröffentlichten.",
+  "new": "Neuer Eintrag",
+  "empty": "Noch kein Eintrag.",
+  "search": "Titel durchsuchen",
+  "noMatch": "Kein Eintrag passt zu „{query}“.",
+  "stateFilter": "Status",
+  "states": {
+    "all": "Alle",
+    "draft": "Entwurf",
+    "scheduled": "Geplant",
+    "published": "Veröffentlicht"
+  },
+  "columns": {
+    "title": "Titel",
+    "kind": "Art",
+    "severity": "Schwere",
+    "published": "Veröffentlicht",
+    "effective": "Gilt ab",
+    "subjects": "Betrifft",
+    "state": "Status"
+  },
+  "notFound": {
+    "title": "Eintrag nicht gefunden",
+    "body": "Kein Änderungseintrag hat diese ID."
+  },
+  "sections": {
+    "entry": "Eintrag",
+    "text": "Text",
+    "subjects": "Betrifft",
+    "preview": "Vorschau",
+    "previewIn": "Vorschau ({language})"
+  },
+  "fields": {
+    "kind": "Art",
+    "severity": "Schwere",
+    "publishedAt": "Veröffentlicht am",
+    "effectiveAt": "Gilt ab",
+    "windowStart": "Fenster beginnt",
+    "windowEnd": "Fenster endet",
+    "title": "Titel ({language})",
+    "body": "Text ({language})",
+    "subjectType": "Typ",
+    "operation": "Operation"
+  },
+  "hints": {
+    "publishedAt": "Leer bleibt der Eintrag ein Entwurf; eine Zeit in der Zukunft plant ihn. Ortszeit.",
+    "notSetDraft": "Nicht gesetzt: Entwurf",
+    "notSet": "Nicht gesetzt",
+    "effectiveAt": "Wann eine Abkündigung endet oder eine Änderung gilt; Discovery zeigt es unter dem Titel.",
+    "windowStart": "Beginn des Wartungsfensters. Ortszeit.",
+    "windowEnd": "Ende des Wartungsfensters. Ortszeit.",
+    "otherLanguage": "Leer lassen, wenn es in dieser Sprache keinen Text gibt; dann wird Englisch gezeigt.",
+    "body": "Erlaubte Tags: {tags}. Links nehmen https- oder mailto-Adressen.",
+    "subjectName": "Namen oder ID eingeben",
+    "operation": "Eine Operation aus dem OpenAPI-Dokument des Dienstes, wie im Beispiel.",
+    "fieldLines": "Ein Feld pro Zeile.",
+    "subjects": "Worum es im Eintrag geht; jedes wird mit seinem aktuellen Namen gezeigt.",
+    "preview": "So, wie Discovery ihn listet; die Sprache folgt dem Text-Tab."
+  },
+  "severityHelp": {
+    "info": "Nichts zu tun für alle, die es nutzen.",
+    "notice": "Lesenswert; manche müssen eventuell handeln.",
+    "breaking": "Clients funktionieren nicht mehr, wenn sie sich nicht anpassen. Überall rot gezeigt."
+  },
+  "publishNow": "Jetzt veröffentlichen",
+  "makeDraft": "Zum Entwurf machen",
+  "refused": "Nicht erlaubt, beim Speichern abgelehnt: {items}.",
+  "registryFailed": "Ein Teil des Katalogs konnte nicht geladen werden. Themen dieser Typen können per ID eingegeben werden; der Katalog prüft sie beim Speichern.",
+  "noSubjects": "Noch kein Thema: Der Eintrag betrifft Open Data Hub als Ganzes.",
+  "addSubject": "Thema hinzufügen",
+  "removeSubject": "{name} entfernen",
+  "operationAndFields": "Operation und Feldänderungen",
+  "fieldChanges": "Feldänderungen",
+  "untitled": "Eintrag ohne Titel",
+  "notSaved": "Noch nicht gespeichert",
+  "onSave": "Beim Speichern:",
+  "stateText": {
+    "draft": "Entwurf: Außerhalb des Backoffice sieht ihn niemand. Setze eine Veröffentlichungszeit, um ihn zu veröffentlichen oder zu planen.",
+    "scheduled": "Geplant: erscheint am {when} in Discovery, der Konsole und der Webkomponente.",
+    "published": "Veröffentlicht am {when}: gezeigt in Discovery, der Konsole und der Webkomponente."
+  },
+  "picker": {
+    "time": "Uhrzeit",
+    "hour": "Stunde",
+    "minute": "Minute",
+    "apply": "Übernehmen",
+    "previous": "Vorheriger Monat",
+    "next": "Nächster Monat"
+  },
+  "validation": {
+    "englishBody": "Schreibe zuerst den englischen Text; die anderen Sprachen sind optional.",
+    "bodyRefused": "Verwendet HTML, das die Liste erlaubter Tags ablehnt; siehe unter dem Feld.",
+    "windowStart": "Ein Wartungsfenster braucht seinen Beginn.",
+    "windowOrder": "Das Fenster muss nach seinem Beginn enden.",
+    "subjectUnknown": "Wähle einen registrierten Eintrag dieses Typs aus der Liste oder gib seine ID ein.",
+    "operation": "Gib eine Methode und einen Pfad an, etwa {example}.",
+    "tooManyFields": "Höchstens {max} Felder pro Liste.",
+    "tooManySubjects": "Höchstens {max} Themen.",
+    "subjectDuplicate": "Dieses Thema ist schon mit derselben Operation genannt."
+  },
+  "clearDate": "Leeren",
+  "subjectGone": "Nicht mehr registriert: Der Katalog führt keinen Datensatz mit der ID {id}. Der Eintrag darf ihn behalten."
+}

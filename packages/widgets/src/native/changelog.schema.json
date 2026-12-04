@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Changelog",
+  "description": "The newest entries of the Open Data Hub changelog about the datasets, distributions, providers, APIs and tools its options name.",
+  "type": "object",
+  "properties": {
+    "subjects": {
+      "type": "array",
+      "title": "Subjects",
+      "description": "Datasets, distributions, providers, APIs and tools of the catalog as type:id. A dataset includes its distributions; none shows every entry.",
+      "default": [],
+      "maxItems": 50,
+      "items": { "type": "string", "maxLength": 300 },
+      "x-control": "changelog-subjects"
+    },
+    "kinds": {
+      "type": "array",
+      "title": "Kinds",
+      "description": "None ticked shows every kind.",
+      "default": [],
+      "items": {
+        "type": "string",
+        "enum": [
+          "release",
+          "change",
+          "deprecation",
+          "removal",
+          "maintenance",
+          "announcement"
+        ]
+      },
+      "x-advanced": true
+    },
+    "severities": {
+      "type": "array",
+      "title": "Severity",
+      "description": "None ticked shows every severity.",
+      "default": [],
+      "items": { "type": "string", "enum": ["info", "notice", "breaking"] },
+      "x-advanced": true
+    },
+    "limit": {
+      "type": "string",
+      "title": "Entries shown",
+      "default": "5",
+      "enum": ["3", "5", "10"]
+    }
+  }
+}

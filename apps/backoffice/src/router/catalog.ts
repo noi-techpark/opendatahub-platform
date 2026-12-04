@@ -84,4 +84,19 @@ export const catalogRoutes: RouteRecordRaw[] = [
     component: () => import('../views/catalog/TimeseriesIndexView.vue'),
     meta: { ...editor, titleKey: 'backoffice.pipelines.timeseriesIndex.title' },
   },
+  {
+    path: 'changelog',
+    component: () => import('../views/catalog/ChangelogView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.changelog.title' },
+  },
+  {
+    path: 'changelog/new',
+    component: () => import('../views/catalog/ChangelogEditView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.changelog.newTitle' },
+  },
+  {
+    path: 'changelog/:id',
+    component: () => import('../views/catalog/ChangelogEditView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.changelog.editTitle' },
+  },
 ]

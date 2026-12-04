@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>opendatahub-changelog demo</title>
+    <style>
+      body {
+        margin: 0;
+        background: #fff;
+        color: #1f2125;
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        display: grid;
+        gap: 2rem;
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 1.5rem 1rem;
+      }
+      section {
+        padding: 1rem;
+        border: 1px dashed #c8cbd0;
+        border-radius: 4px;
+      }
+      .partner {
+        --color-ink: 18 38 58;
+        --color-ink-muted: 72 92 115;
+        --color-line: 205 216 230;
+        --color-accent: 0 94 184;
+        --color-accent-strong: 0 70 140;
+        background: #f7f9fc;
+      }
+    </style>
+    <!-- With a Content-Security-Policy on style-src, name the nonce before the module loads:
+         <meta name="csp-nonce" content="..." /> -->
+    <script type="module" src="./opendatahub-changelog.js"></script>
+  </head>
+  <body>
+    <main>
+      <div>
+        <h1>The changelog element</h1>
+        <p>
+          A short feed of the changelog entries about the subjects a page names.
+          Attributes: <code>subjects</code> (<code>type:id</code>,
+          space-separated), <code>kinds</code>, <code>severity</code>,
+          <code>lang</code> (default: the page's, then English),
+          <code>limit</code> (1 to 20, default 5) and
+          <code>api-origin</code> (default: the catalog of the build's
+          environment). Its colours are the design system's tokens, which a page
+          may set on the element or any ancestor.
+        </p>
+      </div>
+      <section>
+        <h2>Every entry</h2>
+        <opendatahub-changelog
+          id="all"
+          api-origin="http://catalog.localhost:8800"
+        ></opendatahub-changelog>
+      </section>
+      <section>
+        <h2>One dataset and one API, breaking changes, in German</h2>
+        <opendatahub-changelog
+          id="filtered"
+          subjects="dataset:parking-stations data-service:opendatahub-timeseries-api"
+          severity="breaking"
+          kinds="deprecation removal"
+          lang="de"
+          limit="3"
+          api-origin="http://catalog.localhost:8800"
+        ></opendatahub-changelog>
+      </section>
+      <section class="partner" lang="it">
+        <h2>A partner page with its own colours, in Italian</h2>
+        <opendatahub-changelog
+          id="partner"
+          limit="2"
+          api-origin="http://catalog.localhost:8800"
+        ></opendatahub-changelog>
+      </section>
+    </main>
+  </body>
+</html>

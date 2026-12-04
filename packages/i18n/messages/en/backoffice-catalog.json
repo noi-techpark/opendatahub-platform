@@ -6,7 +6,8 @@
     "providers": "Providers",
     "dataServices": "Data services",
     "tools": "Tools",
-    "timeseries": "Timeseries index"
+    "timeseries": "Timeseries index",
+    "changelog": "Changelog"
   },
   "standards": {
     "opendatahub-content": "Content",

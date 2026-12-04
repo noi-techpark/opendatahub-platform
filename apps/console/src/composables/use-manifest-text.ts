@@ -11,6 +11,7 @@ import type {
 const messageId: Record<string, string> = {
   'console.tools': 'tools',
   'console.tokens': 'tokens',
+  'console.changelog': 'changelog',
   'odh-map-view': 'map',
   'odh-timeseries-chart': 'chart',
   'console.section-title': 'sectionTitle',

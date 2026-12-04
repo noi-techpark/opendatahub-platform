@@ -82,7 +82,8 @@
     "account": "Account",
     "shortcuts": "Shortcuts",
     "maps": "Maps",
-    "charts": "Charts"
+    "charts": "Charts",
+    "updates": "Updates"
   },
   "starters": {
     "sectionTitle": "New section",
@@ -160,6 +161,10 @@
     "store": {
       "title": "Widget from the webcomponent store",
       "description": "A component of the webcomponent store, run in a sandboxed frame."
+    },
+    "changelog": {
+      "title": "Changelog",
+      "description": "The newest entries of the changelog about the datasets, providers, APIs and tools you choose."
     }
   },
   "options": {
@@ -260,6 +265,21 @@
       "attribution": {
         "label": "Map credit",
         "hint": "The OpenStreetMap credit is always shown."
+      },
+      "subjects": {
+        "label": "Subjects",
+        "hint": "Datasets, distributions, providers, APIs and tools of the catalog. A dataset includes its distributions; none shows every entry."
+      },
+      "kinds": {
+        "label": "Kinds",
+        "hint": "None ticked shows every kind."
+      },
+      "severities": {
+        "label": "Severity",
+        "hint": "None ticked shows every severity."
+      },
+      "limit": {
+        "label": "Entries shown"
       }
     },
     "values": {
@@ -325,8 +345,26 @@
         "auto": "Open at first, then folded",
         "full": "Always open",
         "compact": "Folded"
+      },
+      "kinds": {
+        "release": "Release",
+        "change": "Change",
+        "deprecation": "Deprecation",
+        "removal": "Removal",
+        "maintenance": "Maintenance",
+        "announcement": "Announcement"
+      },
+      "severities": {
+        "info": "Info",
+        "notice": "Notice",
+        "breaking": "Breaking"
       }
-    }
+    },
+    "subjectsSearch": "Type a name",
+    "subjectsLoading": "Loading the catalog…",
+    "subjectsFailed": "Part of the catalog could not be loaded. Subjects already chosen stay, and a subject can still be typed as type:id.",
+    "subjectsChosen": "Chosen subjects",
+    "subjectsNone": "No subject chosen: every entry is shown."
   },
   "pin": {
     "signedOutTitle": "Sign in to pin to your dashboard",

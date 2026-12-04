@@ -65,6 +65,14 @@ export const sections: readonly Section[] = [
     role: 'catalog-editor',
   },
   {
+    id: 'changelog',
+    group: 'catalog',
+    path: '/catalog/changelog',
+    prefix: '/catalog/changelog',
+    labelKey: 'backoffice.catalog.sections.changelog',
+    role: 'catalog-editor',
+  },
+  {
     id: 'flows',
     group: 'pipelines',
     path: `${pipelines}/flows`,

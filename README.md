@@ -2,25 +2,26 @@
 
 The Open Data Hub frontends, one pnpm workspace, and the local ecosystem they run in.
 
-| Path                         | Holds                                                                | Status                              |
-| ---------------------------- | -------------------------------------------------------------------- | ----------------------------------- |
-| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                     | here (iteration 1)                  |
-| `apps/console`               | the user's private area (`console.opendatahub.com`)                  | here (dashboard, settings & tokens) |
-| `apps/backoffice`            | the Open Data Hub backoffice (`backoffice.opendatahub.com`)          | here (catalog module)               |
-| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site               | here                                |
-| `apps/map-element`           | the map as a webcomponent, published to the webcomponent store       | here                                |
-| `packages/config`            | runtime `config.js`, its validation, environment badge               | here                                |
-| `packages/api`               | clients and types generated from the catalog's and IAM's contracts   | here                                |
-| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings   | here                                |
-| `packages/identity`          | the signed-in user, their tools and roles from IAM                   | here                                |
-| `packages/typescript-config` | shared tsconfig bases                                                | here                                |
-| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages     | here                                |
-| `packages/ui-shell`          | connects the design system's app shell to session, identity and i18n | here                                |
-| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text   | here                                |
-| `packages/catalog-ui`        | the catalog's data layer for the apps                                | here                                |
-| `packages/pin`               | the "Pin to dashboard" link contract and its builder                 | here                                |
-| `packages/widgets`           | the dashboard's widgets as custom elements, their schemas, catalogue | here                                |
-| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx     | here                                |
+| Path                         | Holds                                                                   | Status                              |
+| ---------------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
+| `apps/discovery`             | the public catalog (`discovery.opendatahub.com`)                        | here (iteration 1)                  |
+| `apps/console`               | the user's private area (`console.opendatahub.com`)                     | here (dashboard, settings & tokens) |
+| `apps/backoffice`            | the Open Data Hub backoffice (`backoffice.opendatahub.com`)             | here (catalog module)               |
+| `apps/search-element`        | the catalog search as a webcomponent for the Hugo site                  | here                                |
+| `apps/map-element`           | the map as a webcomponent, published to the webcomponent store          | here                                |
+| `apps/changelog-element`     | the changelog as a webcomponent for any page, in the webcomponent store | here                                |
+| `packages/config`            | runtime `config.js`, its validation, environment badge                  | here                                |
+| `packages/api`               | clients and types generated from the catalog's and IAM's contracts      | here                                |
+| `packages/auth`              | OIDC session shared by the apps, framework-free, with Vue bindings      | here                                |
+| `packages/identity`          | the signed-in user, their tools and roles from IAM                      | here                                |
+| `packages/typescript-config` | shared tsconfig bases                                                   | here                                |
+| `packages/eslint-config`     | shared ESLint configs and the import boundaries between packages        | here                                |
+| `packages/ui-shell`          | connects the design system's app shell to session, identity and i18n    | here                                |
+| `packages/i18n`              | messages in en, it and de, locale shared with Keycloak, theme text      | here                                |
+| `packages/catalog-ui`        | the catalog's data layer for the apps                                   | here                                |
+| `packages/pin`               | the "Pin to dashboard" link contract and its builder                    | here                                |
+| `packages/widgets`           | the dashboard's widgets as custom elements, their schemas, catalogue    | here                                |
+| `deploy/local/`              | the local ecosystem: Keycloak, IAM, its edge and the front nginx        | here                                |
 
 The work plan is in `opendatahub-catalog/docs/workpackages/frontend-integration/plan.md`.
 The UI is built on the Open Data Hub design system, the package `opendatahub-vue-design` of
@@ -400,6 +401,26 @@ errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch`
 `useLiveFeed`); `app.use(catalogPlugin(createCatalogClient(config)))` installs them. The search is
 read anonymously.
 
+The changelog (catalog ADR 0050) is shared the same way. The core has the subject keys (`subjectKey`,
+`parseSubjectKey`, `type:id`), the filters and their request (`changelogQuery`), the address of discovery's
+changelog (`changelogUrl`, `changelogListPath`, `changelogEntryPath`, declared here because the console widget and
+the element link to it), when an entry takes effect (`effectiveOf`), local times with the UTC time for the tooltip
+(`localDate`, `localDateTime`, `groupByMonth`) and the subject picker's records (`loadSubjectOptions`, one list per
+type, a failed type left `unavailable`; `subjectLabels`, `name · type` with the id where two read alike;
+`resolveSubject`). An entry's body
+is sanitised with the provider profile allowlist (`sanitizeProfile`), not a copy of it.
+`@opendatahub/catalog-ui/vue/changelog` has the components discovery, the console widget and the element render alike:
+`ChangelogRow` (the dense row of discovery's list and the backoffice preview), `ChangelogCompactItem` and
+`ChangelogFeed` (a short feed with its loading, error and empty states), `ChangelogTags`, `ChangelogTime`,
+`ChangelogEffective`, `ChangelogBody`, `ChangelogFieldChanges`, `ChangelogSubjectLinks`, and the one subject picker of
+discovery, the console widget and the backoffice, `ChangelogSubjectPicker` over `useSubjectRegistry`, which resolves
+text typed before the registry loaded and takes a typed id of a type whose list is unavailable; their text is the `changelog`
+area of `@opendatahub/i18n`, read by language without vue-i18n. Where they link is provided once
+(`provideChangelogLinks(discoveryLinks(origin))`; inside discovery the default, relative paths). `useChangelogFeed`
+reads a feed without vue-query, for the console widget and the element; `useChangelog` and `useChangelogEntry` of
+`@opendatahub/catalog-ui/vue` are the vue-query ones. An app that renders them lists
+`packages/catalog-ui/src/vue/**/*.{ts,vue}` in its Tailwind `content`.
+
 **`@opendatahub/pin`.** A leaf, framework-free: the contract of the link a tool puts behind its
 "Pin to dashboard" button, `<console>/pin#v=1&tool=&kind=&payload=`. The parameters are in the fragment,
 which no server or proxy sees, so URL limits do not apply; `pinParams(url)` reads them, or the query of
@@ -484,6 +505,13 @@ tools. Its decisions are listed below.
   `OPENDATAHUB_DATABROWSER_URL`; without it the shortcuts are left out. The edit toolbar is the design
   system's `StickyToolbar`: pinned under the app header, never over it. The catalogue's cards are one
   button each (`CardButton`): the whole card is the target.
+- _Changelog._ `console.changelog` (category Updates) is a native widget drawing the shared `ChangelogFeed` of
+  `@opendatahub/catalog-ui/vue/changelog`: the newest published entries, read anonymously from the catalog, each
+  linking to its page in discovery, and "All changes" to discovery's changelog under the same filters. Its options
+  are its prefilters (`nativeSchemas['console.changelog']`): `subjects` (`type:id`, picked by type and name from the
+  catalog's datasets, distributions, providers, data services and tools and shown as chips), `kinds` and `severities`
+  (checkboxes, under Advanced; none ticked shows all) and `limit` (3, 5 or 10). The Configure panel's preview shows
+  the feed as the options stand.
 - _Adding a widget._ The dashboard is the preview (`composables/use-add-flow.ts`, `AddWidgetRail.vue`).
   Every way a widget arrives goes through `flow.choose(manifest, { options, origin, store })` and the
   one rail: the list of widgets (the toolbar's Add widget, the tile at the end of the grid, or an Add
@@ -639,7 +667,7 @@ with CSS custom properties set on the element or an ancestor: `--odh-search-back
 It sends the visitor to `<discovery-url>/?q=`, the search at the root of discovery; the page may take over by cancelling
 the `odh-search` event (`detail: { url, q }`). The website loads it from the webcomponent store by its URL and SHA-384 hash.
 The defaults are baked in at build time from `SEARCH_ELEMENT_DEFAULT_DISCOVERY_URL` and `SEARCH_ELEMENT_DEFAULT_API_URL`
-(the environment or `.env.local`; `build-defaults.ts`), and a build without either fails; the workflow takes them from the
+(the environment or `.env.local`; `elementDefaultsFromEnv` of `@opendatahub/config/node`), and a build without either fails; the workflow takes them from the
 repository variables `SEARCH_ELEMENT_DEFAULT_*_URL_TEST` for the test store and `_PROD` for a tag.
 It is a hidden widget of the store (`wcs-manifest.json`, `wcs-logo.png` and its own `REUSE.toml` next to the app;
 `build` fails over a size budget, `scripts/size.mjs`); `.github/workflows/search-element.yml` pushes it to the test
@@ -651,6 +679,24 @@ registry's `q` (docs/url-state.md of the design system): the element tells the p
 (`detail: { q }`) and takes `q` as an attribute, which is how a page with a router mirrors it into its own address. A page
 without a router sets `url-prefix` (for example `s.`), and the element then keeps the text in the address as `s.q`,
 reads it back on a reload and follows Back; without the attribute it writes nothing.
+
+**`@opendatahub/changelog-element`** (version 0.1.0). The element `<opendatahub-changelog>` for any page, one ES
+module with no imports (`pnpm --filter @opendatahub/changelog-element build`, then `dist/opendatahub-changelog.js` and
+`dist/demo.html`): a short feed of the published changelog entries about the subjects the page names, the composition
+of discovery's dataset panel and the console widget, each entry unfolding in place, with "All changes" leading to
+discovery's changelog under the same filters. Attributes: `subjects` (`type:id`, space-separated; a dataset includes
+its distributions), `kinds`, `severity` (space-separated; unknown values are left out), `lang` (`en`, `it`, `de`; else
+the page's, else English), `limit` (1 to 20, default 5) and `api-origin` (an http(s) origin, default the catalog of the
+build's environment). Vue `defineCustomElement` in a shadow root, styled with the design system's Tailwind preset and
+tokens: tokens the page sets on the element or any ancestor recolour it, the others take the design system's values
+(`adoptTokens` of `@opendatahub/widgets/tokens`); its styles are a constructable sheet, else a `<style>` with the nonce of
+`<meta name="csp-nonce">` (`adoptStyles`). The catalog and discovery of the build come from
+`CHANGELOG_ELEMENT_DEFAULT_API_URL` and `CHANGELOG_ELEMENT_DEFAULT_DISCOVERY_URL`, and a build without either fails. It is
+a hidden widget of the webcomponent store (`wcs-manifest.json`, `wcs-logo.png`, its own `REUSE.toml`; `build` fails over a
+size budget, `scripts/size.mjs`); `.github/workflows/changelog-element.yml` pushes it to the test store from `main` and to
+the production store from a tag `changelog-element-v<version>`, with the repository variables
+`CHANGELOG_ELEMENT_DEFAULT_*_URL_TEST` and `_PROD`. `pnpm --filter @opendatahub/changelog-element test:e2e` runs its
+Playwright specs against the built demo page, the catalog answered by the specs.
 
 **`@opendatahub/map-element`.** The element `<odh-map-view>` (version 1.1.0), a Vue `defineCustomElement` over the
 design system's `MapView`, built to one ES module with no imports (`pnpm --filter @opendatahub/map-element build`,

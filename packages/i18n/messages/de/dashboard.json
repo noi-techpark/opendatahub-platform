@@ -82,7 +82,8 @@
     "account": "Konto",
     "shortcuts": "Verknüpfungen",
     "maps": "Karten",
-    "charts": "Diagramme"
+    "charts": "Diagramme",
+    "updates": "Neuigkeiten"
   },
   "starters": {
     "sectionTitle": "Neuer Abschnitt",
@@ -160,6 +161,10 @@
     "store": {
       "title": "Widget aus dem Webcomponent-Store",
       "description": "Eine Komponente des Webcomponent-Stores, ausgeführt in einem abgeschirmten Frame."
+    },
+    "changelog": {
+      "title": "Änderungen",
+      "description": "Die neuesten Einträge der Änderungen zu den Datensätzen, Anbietern, APIs und Werkzeugen, die du wählst."
     }
   },
   "options": {
@@ -260,6 +265,21 @@
       "attribution": {
         "label": "Kartennachweis",
         "hint": "Der Nachweis von OpenStreetMap wird immer angezeigt."
+      },
+      "subjects": {
+        "label": "Themen",
+        "hint": "Datensätze, Distributionen, Anbieter, APIs und Werkzeuge des Katalogs. Ein Datensatz schließt seine Distributionen ein; ohne Themen werden alle Einträge gezeigt."
+      },
+      "kinds": {
+        "label": "Arten",
+        "hint": "Ist keine angekreuzt, werden alle Arten gezeigt."
+      },
+      "severities": {
+        "label": "Schwere",
+        "hint": "Ist keine angekreuzt, werden alle Schweregrade gezeigt."
+      },
+      "limit": {
+        "label": "Gezeigte Einträge"
       }
     },
     "values": {
@@ -325,8 +345,26 @@
         "auto": "Zuerst offen, dann eingeklappt",
         "full": "Immer offen",
         "compact": "Eingeklappt"
+      },
+      "kinds": {
+        "release": "Release",
+        "change": "Änderung",
+        "deprecation": "Abkündigung",
+        "removal": "Entfernung",
+        "maintenance": "Wartung",
+        "announcement": "Ankündigung"
+      },
+      "severities": {
+        "info": "Info",
+        "notice": "Hinweis",
+        "breaking": "Inkompatibel"
       }
-    }
+    },
+    "subjectsSearch": "Namen eingeben",
+    "subjectsLoading": "Der Katalog wird geladen…",
+    "subjectsFailed": "Ein Teil des Katalogs konnte nicht geladen werden. Bereits gewählte Themen bleiben, und ein Thema kann weiter als Typ:ID eingegeben werden.",
+    "subjectsChosen": "Gewählte Themen",
+    "subjectsNone": "Kein Thema gewählt: alle Einträge werden gezeigt."
   },
   "pin": {
     "signedOutTitle": "Melden Sie sich an, um an Ihr Dashboard anzuheften",
