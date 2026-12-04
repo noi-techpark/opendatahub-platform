@@ -40,12 +40,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      # The defaults of `api-url` and `discovery-url` are baked in: the test hosts from main and pull
-      # requests, the production ones from a tag. The build fails when either is unset.
+      # The element's default hosts are in its environments.ts: test from main and pull requests,
+      # prod from a tag.
       - run: pnpm --filter @opendatahub/search-element run build
         env:
-          SEARCH_ELEMENT_DEFAULT_API_URL: ${{ vars[startsWith(github.ref, 'refs/tags/') && 'SEARCH_ELEMENT_DEFAULT_API_URL_PROD' || 'SEARCH_ELEMENT_DEFAULT_API_URL_TEST'] }}
-          SEARCH_ELEMENT_DEFAULT_DISCOVERY_URL: ${{ vars[startsWith(github.ref, 'refs/tags/') && 'SEARCH_ELEMENT_DEFAULT_DISCOVERY_URL_PROD' || 'SEARCH_ELEMENT_DEFAULT_DISCOVERY_URL_TEST'] }}
+          ELEMENT_ENVIRONMENT: ${{ startsWith(github.ref, 'refs/tags/') && 'prod' || 'test' }}
       - run: pnpm --filter @opendatahub/search-element run test
       # The v2 tag does not carry working-directory and store-url yet.
       - uses: noi-techpark/github-actions/webcomp-test@c63c38ecef9a378fd26866b3fca435c1321af84d

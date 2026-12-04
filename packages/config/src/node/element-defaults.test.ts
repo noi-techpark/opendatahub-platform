@@ -1,35 +1,52 @@
 import { describe, expect, it } from 'vitest'
-import { elementDefaultsFromEnv } from './element-defaults.ts'
+import { elementDefaultsFor } from './element-defaults.ts'
 
-const variables = { apiUrl: 'X_API_URL', discoveryUrl: 'X_DISCOVERY_URL' }
-const env = {
-  X_API_URL: 'https://catalog.example/',
-  X_DISCOVERY_URL: 'https://discovery.example',
+const defaults = {
+  local: {
+    apiUrl: 'http://catalog.localhost:8800',
+    discoveryUrl: 'http://discovery.localhost:8800',
+  },
+  test: {
+    apiUrl: 'https://catalog.test.example/',
+    discoveryUrl: 'https://discovery.test.example',
+  },
+  prod: {
+    apiUrl: 'https://catalog.example',
+    discoveryUrl: 'https://discovery.example',
+  },
 }
 
-describe('elementDefaultsFromEnv', () => {
-  it('takes every URL without a trailing slash', () => {
-    expect(elementDefaultsFromEnv(env, variables)).toEqual({
-      apiUrl: 'https://catalog.example',
-      discoveryUrl: 'https://discovery.example',
+describe('elementDefaultsFor', () => {
+  it('takes the addresses of the named environment without a trailing slash', () => {
+    expect(
+      elementDefaultsFor({ ELEMENT_ENVIRONMENT: 'test' }, defaults),
+    ).toEqual({
+      apiUrl: 'https://catalog.test.example',
+      discoveryUrl: 'https://discovery.test.example',
     })
+    expect(
+      elementDefaultsFor({ ELEMENT_ENVIRONMENT: 'prod' }, defaults).apiUrl,
+    ).toBe('https://catalog.example')
   })
 
-  it('fails naming every variable that is missing', () => {
-    expect(() => elementDefaultsFromEnv({}, variables)).toThrow(
-      'X_API_URL and X_DISCOVERY_URL',
+  it('fails when the environment is unset or unknown', () => {
+    expect(() => elementDefaultsFor({}, defaults)).toThrow(
+      'ELEMENT_ENVIRONMENT must be one of local, test, prod',
     )
+    expect(() =>
+      elementDefaultsFor({ ELEMENT_ENVIRONMENT: 'production' }, defaults),
+    ).toThrow(/^ELEMENT_ENVIRONMENT must/)
   })
 
-  it('fails on an empty value or one that is not an http(s) URL', () => {
+  it('fails on an address that is not an http(s) URL', () => {
     expect(() =>
-      elementDefaultsFromEnv({ ...env, X_API_URL: '' }, variables),
-    ).toThrow(/^X_API_URL must/)
-    expect(() =>
-      elementDefaultsFromEnv(
-        { ...env, X_DISCOVERY_URL: 'javascript:alert(1)' },
-        variables,
+      elementDefaultsFor(
+        { ELEMENT_ENVIRONMENT: 'test' },
+        {
+          ...defaults,
+          test: { ...defaults.test, discoveryUrl: 'javascript:alert(1)' },
+        },
       ),
-    ).toThrow(/^X_DISCOVERY_URL must/)
+    ).toThrow('discoveryUrl of test must be an http(s) URL')
   })
 })

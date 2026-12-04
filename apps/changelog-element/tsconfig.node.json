@@ -14,8 +14,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
-    "build-defaults.ts",
-    "build-defaults.test.ts",
+    "environments.ts",
     "e2e/**/*"
   ]
 }

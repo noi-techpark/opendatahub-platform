@@ -16,6 +16,9 @@ export {
   renderWidgetHostServerFromEnv,
 } from './render.ts'
 export {
-  elementDefaultsFromEnv,
+  elementDefaultsFor,
+  elementEnvironments,
+  elementEnvironmentVariable,
   type ElementDefaults,
+  type ElementEnvironment,
 } from './element-defaults.ts'
