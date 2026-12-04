@@ -131,7 +131,6 @@ test.describe('the provider page', () => {
   }) => {
     await page.goto('/providers/a22')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('A22')
-    await expect(page.getByText('Thank you to A22')).toBeVisible()
     const title = await page.getByRole('heading', { level: 1 }).boundingBox()
     const contact = await page
       .getByRole('heading', { name: 'Contact' })

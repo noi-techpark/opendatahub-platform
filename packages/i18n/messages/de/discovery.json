@@ -736,7 +736,6 @@
   "provider": {
     "notNamed": "Anbieter nicht genannt",
     "eyebrow": "Datenanbieter",
-    "thanks": "Vielen Dank an {name} für das Teilen dieser Daten über Open Data Hub.",
     "aboutTitle": "Über {name}",
     "contactTitle": "Kontakt",
     "website": "Website",
