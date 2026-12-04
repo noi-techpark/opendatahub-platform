@@ -1,20 +1,16 @@
 import vue from '@vitejs/plugin-vue'
-import { elementDefaultsFromEnv } from '@opendatahub/config/node'
+import { elementDefaultsFor } from '@opendatahub/config/node'
 import { defineConfig, loadEnv } from 'vite'
+import { environments } from './environments.ts'
 
 // One ES module with Vue, the changelog components and their Tailwind styles inside and no import of
 // its own, as a Subresource Integrity hash covers only the file it is set on. The default catalog API
-// and discovery are baked in from the environment's variables; preview only serves a finished build.
+// and discovery are baked in from environments.ts for the build's ELEMENT_ENVIRONMENT; preview only
+// serves a finished build.
 export default defineConfig(({ mode, isPreview }) => {
   const defaults = isPreview
     ? undefined
-    : elementDefaultsFromEnv(
-        loadEnv(mode, process.cwd(), 'CHANGELOG_ELEMENT_'),
-        {
-          apiUrl: 'CHANGELOG_ELEMENT_DEFAULT_API_URL',
-          discoveryUrl: 'CHANGELOG_ELEMENT_DEFAULT_DISCOVERY_URL',
-        },
-      )
+    : elementDefaultsFor(loadEnv(mode, process.cwd(), 'ELEMENT_'), environments)
   return {
     plugins: [vue()],
     define: {

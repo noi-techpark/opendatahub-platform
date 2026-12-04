@@ -1,12 +1,18 @@
 /**
- * The addresses a webcomponent falls back to when its page sets none, baked in at build time. They
- * differ per environment, so each build names them in its environment and none is assumed.
+ * The environments a webcomponent is built for. Each element declares its addresses for every one of
+ * them, and a build names which one it is, so no address is assumed and none comes from elsewhere.
  */
+export const elementEnvironments = ['local', 'test', 'prod'] as const
+export type ElementEnvironment = (typeof elementEnvironments)[number]
+
+/** The variable a build names its environment in (the process environment or `.env.local`). */
+export const elementEnvironmentVariable = 'ELEMENT_ENVIRONMENT'
+
 export type ElementDefaults<K extends string> = Record<K, string>
 
-function httpOrigin(value: string | undefined): string | undefined {
+function httpOrigin(value: string): string | undefined {
   try {
-    const url = new URL(value ?? '')
+    const url = new URL(value)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined
     return `${url.origin}${url.pathname}`.replace(/\/$/, '')
   } catch {
@@ -14,24 +20,32 @@ function httpOrigin(value: string | undefined): string | undefined {
   }
 }
 
+function isEnvironment(value: string | undefined): value is ElementEnvironment {
+  return (elementEnvironments as readonly string[]).includes(value ?? '')
+}
+
 /**
- * Reads each default from the variable `variables` names for it, without a trailing slash; throws
- * naming every variable that is unset or not an http(s) URL.
+ * Picks the addresses of the environment `env` names, each without a trailing slash; throws when the
+ * environment is unset or unknown, or when one of its addresses is not an http(s) URL.
  */
-export function elementDefaultsFromEnv<K extends string>(
+export function elementDefaultsFor<K extends string>(
   env: Record<string, string | undefined>,
-  variables: Record<K, string>,
+  defaults: Record<ElementEnvironment, ElementDefaults<K>>,
 ): ElementDefaults<K> {
-  const entries = (Object.entries(variables) as [K, string][]).map(
-    ([key, variable]) => [key, variable, httpOrigin(env[variable])] as const,
-  )
-  const invalid = entries.filter(([, , url]) => !url).map(([, name]) => name)
-  if (invalid.length) {
+  const environment = env[elementEnvironmentVariable]
+  if (!isEnvironment(environment)) {
     throw new Error(
-      `${invalid.join(' and ')} must be set to the http(s) URL of this environment`,
+      `${elementEnvironmentVariable} must be one of ${elementEnvironments.join(', ')}`,
     )
   }
-  return Object.fromEntries(
-    entries.map(([key, , url]) => [key, url]),
-  ) as ElementDefaults<K>
+  const entries = (Object.entries(defaults[environment]) as [K, string][]).map(
+    ([key, value]) => [key, httpOrigin(value)] as const,
+  )
+  const invalid = entries.filter(([, url]) => !url).map(([key]) => key)
+  if (invalid.length) {
+    throw new Error(
+      `${invalid.join(' and ')} of ${environment} must be an http(s) URL`,
+    )
+  }
+  return Object.fromEntries(entries) as ElementDefaults<K>
 }

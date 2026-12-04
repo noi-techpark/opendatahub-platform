@@ -666,9 +666,10 @@ with CSS custom properties set on the element or an ancestor: `--odh-search-back
 `--odh-search-box-text` (`#1f2125`), `--odh-search-max-width` (`54rem`, the width of the content column), for the primary buttons `--odh-search-primary-background`, `-text` and `-hover` (the accent colours by default), and for the secondary ones `--odh-search-secondary-background` (`#fff`), `-text` (`#1f2125`), `-border` (`#e3e4e7`) and `-hover` (`#f3f3f3`).
 It sends the visitor to `<discovery-url>/?q=`, the search at the root of discovery; the page may take over by cancelling
 the `odh-search` event (`detail: { url, q }`). The website loads it from the webcomponent store by its URL and SHA-384 hash.
-The defaults are baked in at build time from `SEARCH_ELEMENT_DEFAULT_DISCOVERY_URL` and `SEARCH_ELEMENT_DEFAULT_API_URL`
-(the environment or `.env.local`; `elementDefaultsFromEnv` of `@opendatahub/config/node`), and a build without either fails; the workflow takes them from the
-repository variables `SEARCH_ELEMENT_DEFAULT_*_URL_TEST` for the test store and `_PROD` for a tag.
+The defaults are baked in at build time from `apps/search-element/environments.ts`, which declares them for `local`,
+`test` and `prod`; the build picks the one `ELEMENT_ENVIRONMENT` names (the environment or `.env.local`;
+`elementDefaultsFor` of `@opendatahub/config/node`) and fails without it. The workflow builds `test` for the test store
+and `prod` for a tag.
 It is a hidden widget of the store (`wcs-manifest.json`, `wcs-logo.png` and its own `REUSE.toml` next to the app;
 `build` fails over a size budget, `scripts/size.mjs`); `.github/workflows/search-element.yml` pushes it to the test
 store from `main`, tagged with the commit, and to the production store from a tag `search-element-v<version>`, as
@@ -691,11 +692,11 @@ build's environment). Vue `defineCustomElement` in a shadow root, styled with th
 tokens: tokens the page sets on the element or any ancestor recolour it, the others take the design system's values
 (`adoptTokens` of `@opendatahub/widgets/tokens`); its styles are a constructable sheet, else a `<style>` with the nonce of
 `<meta name="csp-nonce">` (`adoptStyles`). The catalog and discovery of the build come from
-`CHANGELOG_ELEMENT_DEFAULT_API_URL` and `CHANGELOG_ELEMENT_DEFAULT_DISCOVERY_URL`, and a build without either fails. It is
+`apps/changelog-element/environments.ts` for the environment `ELEMENT_ENVIRONMENT` names (`local`, `test`, `prod`),
+and a build without it fails. It is
 a hidden widget of the webcomponent store (`wcs-manifest.json`, `wcs-logo.png`, its own `REUSE.toml`; `build` fails over a
 size budget, `scripts/size.mjs`); `.github/workflows/changelog-element.yml` pushes it to the test store from `main` and to
-the production store from a tag `changelog-element-v<version>`, with the repository variables
-`CHANGELOG_ELEMENT_DEFAULT_*_URL_TEST` and `_PROD`. `pnpm --filter @opendatahub/changelog-element test:e2e` runs its
+the production store from a tag `changelog-element-v<version>`, built for `test` and `prod`. `pnpm --filter @opendatahub/changelog-element test:e2e` runs its
 Playwright specs against the built demo page, the catalog answered by the specs.
 
 **`@opendatahub/map-element`.** The element `<odh-map-view>` (version 1.1.0), a Vue `defineCustomElement` over the
