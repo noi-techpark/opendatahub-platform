@@ -28,7 +28,7 @@ async function stateOf(
 }
 
 describe('completing a sign-in', () => {
-  it('refuses an answer whose state does not match, and one with no request behind it', async () => {
+  it('refuses an answer whose state does not match the request this tab waits for', async () => {
     const { session } = harness()
     storeFlow({ state: 'mine', verifier: 'v', next: '/' })
     await expect(
@@ -36,11 +36,17 @@ describe('completing a sign-in', () => {
         new URLSearchParams({ code: 'c', state: 'theirs' }),
       ),
     ).rejects.toMatchObject({ code: 'answer-mismatch' })
-    sessionStorage.clear()
-    await expect(
-      session.completeLogin(new URLSearchParams({ code: 'c', state: 'mine' })),
-    ).rejects.toMatchObject({ code: 'answer-mismatch' })
     expect(session.signedIn.get()).toBe(false)
+  })
+
+  it('leaves for home, exchanging nothing, when an answer reaches a tab that started no sign-in', async () => {
+    // The e-mail verification link of a registration opens Keycloak's answer in a new tab.
+    const context = harness()
+    const left = await context.session
+      .completeLogin(new URLSearchParams({ code: 'c', state: 'elsewhere' }))
+      .catch((error: unknown) => error)
+    expect(left).toMatchObject({ name: 'NothingToComplete', next: '/' })
+    expect(context.session.signedIn.get()).toBe(false)
   })
 
   it('reports an error answer that belongs to this request', async () => {
@@ -79,6 +85,7 @@ describe('completing a sign-in', () => {
 
   it('has no destination for an answer that belongs to no request', async () => {
     const { session } = harness()
+    storeFlow({ state: 'mine', verifier: 'v', next: '/profile' })
     const mismatch = await rejection(
       session.completeLogin(new URLSearchParams({ code: 'c', state: 'x' })),
     )
@@ -174,6 +181,7 @@ describe('answers this tab already dealt with', () => {
 
   it('ignores entries that are not of the recorded shape', async () => {
     const context = harness()
+    storeFlow({ state: 'mine', verifier: 'v', next: '/' })
     answered([null, 5, 'x', { state: 'odd' }, { next: '/' }])
     await expect(
       context.session.completeLogin(
