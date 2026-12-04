@@ -124,8 +124,9 @@ describe('AuthCallbackPage', () => {
     expect(flow.next).toBe('/datasets')
   })
 
-  it('refuses an answer that belongs to no request of this tab', async () => {
+  it('refuses an answer to another request while this tab waits for its own', async () => {
     const context = harness()
+    await context.session.signIn('/profile')
     window.history.replaceState(null, '', '/auth/callback?code=c&state=forged')
     const wrapper = context.mountShell(AuthCallbackPage)
     await flushPromises()
@@ -133,6 +134,22 @@ describe('AuthCallbackPage', () => {
       'does not belong to a request from this page',
     )
     expect(context.router.currentRoute.value.path).toBe('/')
+  })
+})
+
+describe('AuthCallbackPage reached from a registration e-mail', () => {
+  it('goes home without a failure when this tab started no sign-in', async () => {
+    const context = harness()
+    const go = vi.spyOn(context.router, 'replace')
+    window.history.replaceState(
+      null,
+      '',
+      '/auth/callback?code=c&state=elsewhere',
+    )
+    const wrapper = context.mountShell(AuthCallbackPage)
+    await flushPromises()
+    expect(go.mock.calls).toEqual([['/']])
+    expect(wrapper.find('[role="alert"], button').exists()).toBe(false)
   })
 })
 
