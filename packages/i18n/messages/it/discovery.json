@@ -754,8 +754,6 @@
   },
   "changelog": {
     "intro": "Rilasci, modifiche, deprecazioni, rimozioni e manutenzioni dei dati e delle API di Open Data Hub.",
-    "subjectFilter": "Dataset, fornitore, API o strumento",
-    "subjectPlaceholder": "Filtra per dataset, fornitore, API o strumento",
     "activeFilters": "Filtrato per",
     "clearAll": "Rimuovi tutto",
     "removeFilter": "Rimuovi filtro",

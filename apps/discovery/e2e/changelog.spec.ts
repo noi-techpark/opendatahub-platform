@@ -183,24 +183,6 @@ test.describe('the changelog', () => {
     ).toHaveCount(0)
   })
 
-  test('filters by a subject picked from the designed list', async ({
-    page,
-  }) => {
-    await stubCatalog(page)
-    await page.goto('/changelog')
-    const subject = page.getByRole('combobox', {
-      name: 'Dataset, provider, API or tool',
-    })
-    await subject.fill('park')
-    const option = page.getByRole('option', { name: /Parking stations/ })
-    await expect(option).toContainText('Dataset')
-    await option.click()
-    await expect(page).toHaveURL(
-      /\/changelog\?subject=dataset:parking-stations$/,
-    )
-    await expect(subject).toHaveValue('')
-  })
-
   test('opens the details of an entry in its row', async ({ page }) => {
     await stubCatalog(page)
     await page.goto('/changelog')

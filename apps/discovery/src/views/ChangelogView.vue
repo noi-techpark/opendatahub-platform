@@ -14,7 +14,6 @@ import { computed, watch } from 'vue'
 import QueryState from '../components/QueryState.vue'
 import ChangelogFacets from '../components/changelog/ChangelogFacets.vue'
 import ChangelogMonths from '../components/changelog/ChangelogMonths.vue'
-import SubjectFilter from '../components/changelog/SubjectFilter.vue'
 import ResultsPagination from '../components/search/ResultsPagination.vue'
 import { useChangelogFilters } from '../composables/use-changelog-filters.ts'
 import { useContentLanguage } from '../composables/use-content-language.ts'
@@ -103,11 +102,6 @@ const range = computed(() => {
           {{ t('discovery.changelog.intro') }}
         </p>
       </div>
-      <SubjectFilter
-        :registry="subjects.registry.value"
-        :lang="lang"
-        @pick="url.addSubject"
-      />
       <ActiveFilters
         :filters="chips"
         :heading="t('discovery.changelog.activeFilters')"
