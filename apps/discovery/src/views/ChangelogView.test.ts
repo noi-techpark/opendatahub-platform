@@ -6,11 +6,6 @@ import {
   changelogPage,
   release,
 } from '../../test/changelog.ts'
-import {
-  listedRows,
-  pickRow,
-  typeInto,
-} from '@opendatahub/catalog-ui/testing/search-select'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
 
 type Query = Record<string, unknown>
@@ -111,17 +106,6 @@ describe('the changelog page', () => {
     await box.setValue(true)
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ kind: 'deprecation' })
-    wrapper.unmount()
-  })
-
-  it('adds a subject picked from the list as a filter, and empties the field', async () => {
-    const { wrapper, router } = await open('/changelog')
-    const input = wrapper.get('input[role=combobox]')
-    await typeInto(input, 'a2')
-    expect(listedRows()).toEqual(['A22Provider'])
-    await pickRow('provider:a22')
-    expect(router.currentRoute.value.query).toEqual({ subject: 'provider:a22' })
-    expect((input.element as HTMLInputElement).value).toBe('')
     wrapper.unmount()
   })
 

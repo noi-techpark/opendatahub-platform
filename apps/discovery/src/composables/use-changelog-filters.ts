@@ -31,8 +31,6 @@ export function useChangelogFilters() {
     } else url.set({ severity: next as ChangelogSeverity[], page: 1 })
   }
 
-  const addSubject = (key: string) =>
-    url.set({ subject: [...new Set([...state.value.subject, key])], page: 1 })
   const removeSubject = (key: string) =>
     url.set({
       subject: state.value.subject.filter((item) => item !== key),
@@ -53,7 +51,6 @@ export function useChangelogFilters() {
     state,
     filters,
     toggle,
-    addSubject,
     removeSubject,
     clear,
     setPage,

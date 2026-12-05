@@ -754,8 +754,6 @@
   },
   "changelog": {
     "intro": "Releases, changes, deprecations, removals and maintenance of the data and APIs of Open Data Hub.",
-    "subjectFilter": "Collection, provider, API or tool",
-    "subjectPlaceholder": "Filter by collection, provider, API or tool",
     "activeFilters": "Filtered by",
     "clearAll": "Clear all",
     "removeFilter": "Remove filter",
