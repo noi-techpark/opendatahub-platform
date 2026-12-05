@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { errorText } from '../../../api/error-text.ts'
 import {
+  Accordion,
   Alert,
   Button,
   ChoiceChipGroup,
@@ -27,6 +28,7 @@ import {
 import { useScriptDrafts } from '../../../composables/use-script-drafts.ts'
 import CheckboxGroup from '../../form/CheckboxGroup.vue'
 import SelectField from '../../form/SelectField.vue'
+import SearchSelectField from '../../form/SearchSelectField.vue'
 import TextField from '../../form/TextField.vue'
 import { runTargetOf } from '../engine.ts'
 import { issueText } from '../forms/messages.ts'
@@ -41,7 +43,7 @@ import {
   type ScriptChoice,
 } from './requests.ts'
 import { useReuseRuns } from './use-reuse-runs.ts'
-import { useTestTargets } from './use-test-targets.ts'
+import { targetOptions, useTestTargets } from './use-test-targets.ts'
 
 const props = defineProps<{
   flow: string
@@ -124,7 +126,7 @@ const targets = useTestTargets(
   () => props.flow,
   () => props.target === 'dataset' && !props.compact,
 )
-const suggested = computed(() => targets.data.value ?? [])
+const suggested = computed(() => targetOptions(targets.data.value ?? []))
 const effective = useDatasetFlows(datasetId, () => props.target === 'dataset')
 const applies = computed(() =>
   effective.data.value?.flows.find((item) => item.flow === props.flow),
@@ -326,20 +328,16 @@ async function run() {
           >{{ datasetId }}</span
         >
       </p>
-      <TextField
+      <SearchSelectField
         v-else
         v-model="datasetId"
         :label="t('backoffice.pipelines.testRun.dataset')"
+        :options="suggested"
+        allow-custom
         mono
         required
-        list="test-targets"
         :hint="t('backoffice.pipelines.testRun.datasetHint')"
       />
-      <datalist v-if="!compact" id="test-targets">
-        <option v-for="item in suggested" :key="item.id" :value="item.id">
-          {{ item.title }}
-        </option>
-      </datalist>
       <p
         v-if="datasetId && effective.data.value"
         class="text-ink-muted text-body-sm"
@@ -440,11 +438,16 @@ async function run() {
       />
     </fieldset>
 
-    <details class="max-w-3xl">
-      <summary class="cursor-pointer font-bold">
-        {{ t('backoffice.pipelines.testRun.changeSettings') }}
-      </summary>
-      <div class="mt-2">
+    <Accordion
+      class="max-w-3xl"
+      :items="[
+        {
+          value: 'settings',
+          label: t('backoffice.pipelines.testRun.changeSettings'),
+        },
+      ]"
+    >
+      <template #settings>
         <TextField
           v-model="paramsText"
           :label="t('backoffice.pipelines.testRun.settingsJson')"
@@ -458,8 +461,8 @@ async function run() {
             })
           "
         />
-      </div>
-    </details>
+      </template>
+    </Accordion>
 
     <Alert v-if="failure" tone="danger" data-testid="test-run-failure">
       <p>{{ failure }}</p>

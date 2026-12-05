@@ -1,4 +1,5 @@
 import { toValue, type MaybeRefOrGetter } from 'vue'
+import type { SelectOption } from 'opendatahub-vue-design'
 import { useQuery } from '@tanstack/vue-query'
 import { catalog } from '../../../api/client.ts'
 import { result, retryRead } from '../../../api/result.ts'
@@ -83,4 +84,15 @@ export function useTestTargets(
     retry: retryRead,
     staleTime: 60_000,
   })
+}
+
+/** Records as a picker lists them: by id, which is what is typed, with the title, which the search also reads. */
+export function targetOptions(
+  records: readonly Pick<TestTarget, 'id' | 'title'>[],
+): SelectOption[] {
+  return records.map(({ id, title }) => ({
+    value: id,
+    label: id,
+    ...(title && title !== id ? { description: title } : {}),
+  }))
 }

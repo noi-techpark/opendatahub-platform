@@ -7,6 +7,7 @@ import {
 import { defineComponent, h, shallowRef, type Component } from 'vue'
 import { loadFlow, type FlowDoc } from '../src/flowdoc/index.ts'
 import type { StepType } from '../src/composables/engine-types.ts'
+import { enterText } from '@opendatahub/catalog-ui/testing/search-select'
 
 export const flowText = `format: 1
 name: demo
@@ -170,6 +171,10 @@ export function harness(
 
 // Types into a field and leaves it; `setValue` fires `change`, which is when the forms commit.
 export async function enter(field: DOMWrapper<Element>, value: string) {
+  if (field.attributes('role') === 'combobox') {
+    await enterText(field, value)
+    return
+  }
   await field.setValue(value)
   await flushPromises()
 }

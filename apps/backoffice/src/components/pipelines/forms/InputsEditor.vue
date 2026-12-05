@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, TextInput } from 'opendatahub-vue-design'
+import { Accordion, Button, TextInput } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import {
@@ -43,9 +43,9 @@ const main = computed(() => rows.value.filter((row) => !row.optional))
 const optional = computed(() => rows.value.filter((row) => row.optional))
 const optionalSet = computed(() => optional.value.filter(isSet))
 // Open while the author works in it: clearing the last value must not close it under them.
-const optionalOpen = ref(optionalSet.value.length > 0)
+const optionalOpen = ref(optionalSet.value.length > 0 ? 'optional' : undefined)
 watch(optionalSet, (now) => {
-  if (now.length > 0) optionalOpen.value = true
+  if (now.length > 0) optionalOpen.value = 'optional'
 })
 
 function valueOf(row: InputRow): unknown {
@@ -133,35 +133,36 @@ function add() {
       @commit="commit(row, $event)"
       @clear="clear(row)"
     />
-    <details
+    <Accordion
       v-if="optional.length > 0"
-      class="optional-inputs border-line rounded-control flex flex-col gap-3 border p-3"
-      data-section="optional-inputs"
-      :open="optionalOpen"
-      @toggle="optionalOpen = ($event.target as HTMLDetailsElement).open"
-    >
-      <summary class="cursor-pointer font-bold">
-        {{
-          t('backoffice.pipelines.forms.inputs.optional', {
+      v-model="optionalOpen"
+      :items="[
+        {
+          value: 'optional',
+          label: t('backoffice.pipelines.forms.inputs.optional', {
             count: optional.length,
-          })
-        }}
-      </summary>
-      <div class="mt-3 flex flex-col gap-3">
-        <InputField
-          v-for="row in optional"
-          :key="row.name"
-          :row="row"
-          :value="valueOf(row)"
-          :candidates="candidates"
-          :error="edits.errors[key(row)]"
-          :problems="problemsAt(problems, stepId, key(row))"
-          @pick="pick(row, $event)"
-          @commit="commit(row, $event)"
-          @clear="clear(row)"
-        />
-      </div>
-    </details>
+          }),
+        },
+      ]"
+      data-section="optional-inputs"
+    >
+      <template #optional>
+        <div class="flex flex-col gap-3">
+          <InputField
+            v-for="row in optional"
+            :key="row.name"
+            :row="row"
+            :value="valueOf(row)"
+            :candidates="candidates"
+            :error="edits.errors[key(row)]"
+            :problems="problemsAt(problems, stepId, key(row))"
+            @pick="pick(row, $event)"
+            @commit="commit(row, $event)"
+            @clear="clear(row)"
+          />
+        </div>
+      </template>
+    </Accordion>
     <div v-if="allowAdd" class="flex items-end gap-2">
       <FieldShell
         class="grow"

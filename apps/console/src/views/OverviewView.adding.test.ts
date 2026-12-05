@@ -283,9 +283,11 @@ describe('store widgets switched on', () => {
       document.querySelector('[role="dialog"] input[type="checkbox"]'),
     ).toBeNull()
     expect(button('Trust and continue')!.disabled).toBe(false)
-    expect((dialog.querySelector('details') as HTMLDetailsElement).open).toBe(
-      false,
-    )
+    expect(
+      dialog
+        .querySelector('[data-testid="store-details"] button[aria-expanded]')!
+        .getAttribute('aria-expanded'),
+    ).toBe('false')
     await vi.waitFor(() =>
       expect(document.activeElement?.textContent?.trim()).toBe('Cancel'),
     )

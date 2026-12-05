@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import type { Locale } from '@opendatahub/i18n'
-import { SmartLink, focusRing } from 'opendatahub-vue-design'
-import { computed } from 'vue'
+import { Accordion, SmartLink, focusRing } from 'opendatahub-vue-design'
+import { computed, ref, watch } from 'vue'
 import { labelIn, langOf } from '../../core/text.ts'
 import type { ShownEntry } from '../../core/changelog/index.ts'
 import ChangelogBody from './ChangelogBody.vue'
-import ChangelogDetails from './ChangelogDetails.vue'
 import ChangelogEffective from './ChangelogEffective.vue'
 import ChangelogFieldChanges from './ChangelogFieldChanges.vue'
 import ChangelogTags from './ChangelogTags.vue'
@@ -25,6 +24,12 @@ const props = defineProps<{
 const text = useChangelogText(() => props.lang)
 const links = useChangelogLinks()
 const href = computed(() => links.entry(props.entry.id))
+const details = ref<string>()
+watch(
+  () => props.open,
+  (open) => (details.value = open ? 'details' : undefined),
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -44,29 +49,30 @@ const href = computed(() => links.entry(props.entry.id))
     >
       {{ labelIn(entry.title, lang) }}
     </SmartLink>
-    <ChangelogDetails
-      v-if="expandable"
-      :label="text.entry.details"
-      :open="open"
-    >
-      <template #summary>
-        <ChangelogEffective :entry="entry" :lang="lang" inline />
-      </template>
-      <ChangelogBody :entry="entry" :lang="lang" />
-      <ChangelogFieldChanges :entry="entry" :lang="lang" />
-      <SmartLink
-        :href="href"
-        class="text-body text-accent w-fit font-semibold underline"
-      >
-        {{ text.entry.open }}
-      </SmartLink>
-    </ChangelogDetails>
     <ChangelogEffective
-      v-else
       class="text-body-sm"
       :entry="entry"
       :lang="lang"
       inline
     />
+    <Accordion
+      v-if="expandable"
+      v-model="details"
+      variant="inline"
+      :items="[{ value: 'details', label: text.entry.details }]"
+    >
+      <template #details>
+        <div class="flex flex-col gap-3 pb-1">
+          <ChangelogBody :entry="entry" :lang="lang" />
+          <ChangelogFieldChanges :entry="entry" :lang="lang" />
+          <SmartLink
+            :href="href"
+            class="text-body text-accent w-fit font-semibold underline"
+          >
+            {{ text.entry.open }}
+          </SmartLink>
+        </div>
+      </template>
+    </Accordion>
   </div>
 </template>

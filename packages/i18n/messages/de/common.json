@@ -13,5 +13,11 @@
     "forbidden": "Sie haben darauf keinen Zugriff.",
     "notFound": "Wir haben nicht gefunden, wonach Sie gesucht haben.",
     "server": "Der Dienst ist im Moment nicht verfügbar. Versuchen Sie es später erneut."
+  },
+  "select": {
+    "noMatches": "Keine Treffer",
+    "useTyped": "„{text}“ verwenden",
+    "more": "{count} weitere, tippen Sie weiter, um die Liste einzugrenzen",
+    "clear": "Leeren"
   }
 }

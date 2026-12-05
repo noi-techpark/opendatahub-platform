@@ -8,6 +8,12 @@ import type {
 import { changelogEntry } from '../../../test/changelog.ts'
 import { fakeClient, ok, problem } from '../../../test/support.ts'
 import {
+  enterText,
+  listedRows,
+  pickRow,
+  typeInto,
+} from '../../../test/search-select.ts'
+import {
   ChangelogBody,
   ChangelogFeed,
   ChangelogRow,
@@ -25,7 +31,12 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-function withLinks(component: unknown, props: object, links?: ChangelogLinks) {
+function withLinks(
+  component: unknown,
+  props: object,
+  links?: ChangelogLinks,
+  attached = false,
+) {
   return mount(
     defineComponent({
       setup() {
@@ -33,11 +44,12 @@ function withLinks(component: unknown, props: object, links?: ChangelogLinks) {
         return () => h(component as never, props)
       },
     }),
+    attached ? { attachTo: document.body } : {},
   )
 }
 
 describe('ChangelogRow', () => {
-  it('shows the breaking tag, the title linked to the entry and the urgent date in the summary', () => {
+  it('shows the breaking tag, the title linked to the entry, the subjects and the urgent date', () => {
     const row = withLinks(ChangelogRow, { entry: changelogEntry(), lang: 'en' })
     expect(row.text()).toContain('Breaking')
     expect(row.text()).not.toContain('Notice')
@@ -46,10 +58,38 @@ describe('ChangelogRow', () => {
     expect(title.attributes('href')).toBe(
       '/changelog/0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07',
     )
-    expect(row.get('summary').text()).toContain(
+    expect(row.text()).toContain(
       'Open Data Hub timeseries API, Parking stations',
     )
-    expect(row.get('summary .text-danger').text()).toMatch(/^Takes effect /)
+    expect(row.get('p .text-danger').text()).toMatch(/^Takes effect /)
+  })
+
+  it('keeps the details closed until their toggle opens them', async () => {
+    const row = withLinks(
+      ChangelogRow,
+      { entry: changelogEntry(), lang: 'en' },
+      undefined,
+      true,
+    )
+    const toggle = row.get('button[aria-expanded]')
+    expect(toggle.text()).toBe('Details')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(row.get('[role=region]').isVisible()).toBe(false)
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(row.get('[role=region]').isVisible()).toBe(true)
+    expect(row.get('[role=region]').text()).toContain('Field changes')
+    row.unmount()
+  })
+
+  it('follows its open prop', async () => {
+    const row = mount(ChangelogRow, {
+      props: { entry: changelogEntry(), lang: 'en', open: true },
+    })
+    const toggle = () => row.get('button[aria-expanded]')
+    expect(toggle().attributes('aria-expanded')).toBe('true')
+    await row.setProps({ open: false })
+    expect(toggle().attributes('aria-expanded')).toBe('false')
   })
 
   it('reads the title in the language and falls back to English, saying so on the body', () => {
@@ -134,7 +174,12 @@ describe('ChangelogSubjectPicker', () => {
     unavailable: [],
   }
 
-  it('emits each picked record by its label and empties the field', async () => {
+  afterEach(() => document.body.replaceChildren())
+
+  const field = (picker: ReturnType<typeof mount>) =>
+    picker.get('input[role=combobox]')
+
+  it('lists each record by name with its type, emits the picked one and empties the field', async () => {
     const picker = mount(ChangelogSubjectPicker, {
       props: {
         registry: loaded,
@@ -142,53 +187,118 @@ describe('ChangelogSubjectPicker', () => {
         label: 'Subject',
         clearOnPick: true,
       },
+      attachTo: document.body,
     })
-    expect(picker.findAll('option').map((o) => o.attributes('value'))).toEqual([
-      'Parking · Collection',
-      'Parking · Provider',
-    ])
-    await picker.get('input').setValue('Parking · Provider')
-    await flushPromises()
+    await typeInto(field(picker), 'park')
+    expect(listedRows()).toEqual(['ParkingCollection', 'ParkingProvider'])
+    await pickRow('provider:a')
     expect(picker.emitted('pick')).toEqual([['provider:a']])
-    expect((picker.get('input').element as HTMLInputElement).value).toBe('')
+    expect(
+      (picker.get('input[role=combobox]').element as HTMLInputElement).value,
+    ).toBe('')
+    picker.unmount()
   })
 
-  it('resolves text typed before the registry arrived, and keeps a stored key it cannot confirm', async () => {
+  it('narrows the list to what was typed and says when nothing matches', async () => {
     const picker = mount(ChangelogSubjectPicker, {
       props: {
-        registry: { options: [], unavailable: [] },
+        registry: loaded,
+        lang: 'de',
+        label: 'Thema',
+        clearOnPick: true,
+      },
+      attachTo: document.body,
+    })
+    await typeInto(field(picker), 'xyz')
+    expect(listedRows()).toEqual([])
+    expect(document.body.textContent).toContain('Keine Treffer')
+    picker.unmount()
+  })
+
+  it('keeps a stored key the registry does not list, by its name', async () => {
+    const picker = mount(ChangelogSubjectPicker, {
+      props: {
+        registry: loaded,
         lang: 'en',
         label: 'Collection',
         type: 'collection',
         modelValue: 'collection:stored',
         text: 'Stored',
       },
+      attachTo: document.body,
     })
-    await picker.setProps({ registry: loaded })
+    expect(
+      (picker.get('input[role=combobox]').element as HTMLInputElement).value,
+    ).toBe('Stored')
     expect(picker.emitted('update:modelValue')).toBeUndefined()
-    await picker.get('input').setValue('a')
+    await typeInto(field(picker), 'Park')
+    await pickRow('collection:a')
     expect(picker.emitted('update:modelValue')!.at(-1)).toEqual([
       'collection:a',
     ])
-    await picker.get('input').setValue('Parki')
-    expect(picker.emitted('update:modelValue')!.at(-1)).toEqual([undefined])
+    expect(picker.emitted('update:text')!.at(-1)).toEqual(['Parking'])
+    picker.unmount()
   })
 
-  it('names a record when the registry it was typed against arrives', async () => {
+  it('takes a typed id while the list of its type is unavailable', async () => {
     const picker = mount(ChangelogSubjectPicker, {
       props: {
-        registry: { options: [], unavailable: [] },
+        registry: { options: [], unavailable: ['collection'] },
         lang: 'en',
         label: 'Collection',
         type: 'collection',
       },
+      attachTo: document.body,
     })
-    await picker.get('input').setValue('Parking')
-    expect(picker.emitted('update:modelValue')).toBeUndefined()
-    await picker.setProps({ registry: loaded })
+    await typeInto(field(picker), 'parking-stations')
+    expect(listedRows()).toEqual(['Use “parking-stations”'])
+    await pickRow({ custom: true })
     expect(picker.emitted('update:modelValue')!.at(-1)).toEqual([
-      'collection:a',
+      'collection:parking-stations',
     ])
+    picker.unmount()
+  })
+
+  it('clears a chosen record with its clear button', async () => {
+    const picker = mount(ChangelogSubjectPicker, {
+      props: {
+        registry: loaded,
+        lang: 'it',
+        label: 'Collection',
+        type: 'collection',
+        modelValue: 'collection:a',
+        text: 'Parking',
+      },
+      attachTo: document.body,
+    })
+    await picker.get('button[aria-label="Svuota"]').trigger('click')
+    expect(picker.emitted('update:modelValue')!.at(-1)).toEqual([undefined])
+    picker.unmount()
+  })
+
+  it('keeps typed text that names no record in the field while a list is unavailable', async () => {
+    const down: SubjectRegistry = { options: [], unavailable: ['tool'] }
+    const picker = mount(ChangelogSubjectPicker, {
+      props: {
+        registry: down,
+        lang: 'en' as const,
+        label: 'Subject',
+        'onUpdate:modelValue': (value: string | undefined) =>
+          picker.setProps({ modelValue: value }),
+      },
+      attachTo: document.body,
+    })
+    await enterText(field(picker), 'databrowser')
+    expect(picker.emitted('update:modelValue')).toBeUndefined()
+    expect(picker.emitted('update:text')!.at(-1)).toEqual(['databrowser'])
+    expect((field(picker).element as HTMLInputElement).value).toBe(
+      'databrowser',
+    )
+    await enterText(field(picker), 'tool:databrowser')
+    expect(picker.emitted('update:modelValue')!.at(-1)).toEqual([
+      'tool:databrowser',
+    ])
+    picker.unmount()
   })
 })
 

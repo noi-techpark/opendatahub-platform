@@ -1,6 +1,5 @@
 export { default as ChangelogBody } from './ChangelogBody.vue'
 export { default as ChangelogCompactItem } from './ChangelogCompactItem.vue'
-export { default as ChangelogDetails } from './ChangelogDetails.vue'
 export { default as ChangelogEffective } from './ChangelogEffective.vue'
 export { default as ChangelogFeed } from './ChangelogFeed.vue'
 export { default as ChangelogFieldChanges } from './ChangelogFieldChanges.vue'

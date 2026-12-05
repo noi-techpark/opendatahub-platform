@@ -147,6 +147,36 @@ export function subjectLabels(
   )
 }
 
+/** One row of a subject picker: the record's name, with its type as the muted second text. */
+export interface SubjectChoice {
+  value: string
+  label: string
+  description: string
+}
+
+/**
+ * The rows a picker lists: each record by its name, with the id added where two records of one type
+ * share it, so every label names one record of its type.
+ */
+export function subjectChoices(
+  options: readonly SubjectOption[],
+  typeLabel: (type: ChangelogSubjectType) => string,
+): SubjectChoice[] {
+  const named = (option: SubjectOption) => `${option.type}:${option.name}`
+  const counts = new Map<string, number>()
+  for (const option of options) {
+    counts.set(named(option), (counts.get(named(option)) ?? 0) + 1)
+  }
+  return options.map((option) => ({
+    value: option.key,
+    label:
+      counts.get(named(option))! > 1
+        ? `${option.name} (${option.id})`
+        : option.name,
+    description: typeLabel(option.type),
+  }))
+}
+
 /**
  * The `type:id` key a picker's text names: an option's label, a key typed out, or, within one
  * type, an id or a name only one record of the type has. While that type's list is unavailable a

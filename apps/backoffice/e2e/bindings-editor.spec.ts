@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAs, writer } from './support.ts'
 import { openEngine } from './flows-support.ts'
-import { expectPicked, pick } from './select.ts'
+import { enterText, expectPicked, pick } from './select.ts'
 
 // Against the live stack: creating, editing and deleting bindings. A binding of these specs has an
 // id the stack's own bindings never have; each spec deletes the ones it made, also when it fails.
@@ -24,7 +24,7 @@ test.describe('the binding editor', () => {
         page.getByRole('radio', { name: 'All matching datasets' }),
       ).toBeChecked()
       await page.getByRole('radio', { name: 'One collection' }).click()
-      await page.getByLabel('Collection', { exact: true }).fill('museums')
+      await enterText(page.getByLabel('Collection', { exact: true }), 'museums')
       await pick(page.getByLabel('Standard'), {
         label: 'Content',
       })
@@ -70,9 +70,10 @@ test.describe('the binding editor', () => {
       writer,
       '/catalog/pipelines/bindings/new?flow=probe&scope=collection',
     )
-    await page
-      .getByLabel('Collection', { exact: true })
-      .fill('no-such-collection')
+    await enterText(
+      page.getByLabel('Collection', { exact: true }),
+      'no-such-collection',
+    )
     await page.getByRole('button', { name: 'Save binding' }).click()
     await expect(page.getByRole('alert')).toContainText('no-such-collection')
     await expect(page).toHaveURL(/bindings\/new/)
@@ -95,7 +96,10 @@ test.describe('the binding editor', () => {
         page.getByRole('radio', { name: 'All matching datasets' }),
       ).toBeChecked()
       await page.getByRole('radio', { name: 'One dataset' }).click()
-      await page.getByLabel('Dataset', { exact: true }).fill('museums.pois')
+      await enterText(
+        page.getByLabel('Dataset', { exact: true }),
+        'museums.pois',
+      )
       await pick(page.getByLabel('Start from the settings of'), {
         label: 'Every dataset (Content, Static)',
       })

@@ -13,6 +13,12 @@ import { EditorView } from '@codemirror/view'
 import { VueFlow } from '@xyflow/vue'
 import { http, HttpResponse } from 'msw'
 import { server } from '../../../test/mocks/server.ts'
+import {
+  enterText,
+  listedRows,
+  pickRow,
+  typeInto,
+} from '@opendatahub/catalog-ui/testing/search-select'
 import { mountApp, settle } from '../../../test/support.ts'
 import type { Role } from '../../access/roles.ts'
 import {
@@ -254,7 +260,9 @@ async function type(scope: Scope, label: string, value: string) {
     .findAll('label')
     .find((item) => item.text().startsWith(label))
   if (!field) throw new Error(`No field ${label}`)
-  await scope.find(`[id="${field.attributes('for')}"]`).setValue(value)
+  const input = scope.find(`[id="${field.attributes('for')}"]`)
+  if (input.attributes('role') === 'combobox') await enterText(input, value)
+  else await input.setValue(value)
 }
 
 const saveDialog = () => openDialog()
@@ -578,12 +586,12 @@ describe('one document behind the canvas, the panel and the code', () => {
   it('keeps Advanced shut until the step uses it, and open for a finally step', async () => {
     const { wrapper } = await open(edit, 12, false)
     await selectStep(wrapper, 'fetch')
-    const advanced = () =>
-      panelOf(wrapper).find('details[data-section="advanced"]')
-    expect(advanced().attributes('open')).toBeUndefined()
+    const advanced = () => panelOf(wrapper).find('[data-section="advanced"]')
+    const toggle = () => advanced().get('button[aria-expanded]')
+    expect(toggle().attributes('aria-expanded')).toBe('false')
     await selectStep(wrapper, 'write')
-    expect(advanced().attributes('open')).toBeDefined()
-    expect(advanced().text()).toContain('Finally step')
+    expect(toggle().attributes('aria-expanded')).toBe('true')
+    expect(advanced().get('[role="region"]').text()).toContain('Finally step')
   })
 
   it('keeps the last readable graph while the YAML has a syntax error', async () => {
@@ -1465,10 +1473,8 @@ describe('test runs', () => {
 
   it('offers the datasets the bindings match, and runs the draft dry', async () => {
     const { wrapper } = await openTest()
-    const options = form(wrapper)
-      .findAll('datalist option')
-      .map((option) => option.attributes('value'))
-    expect(options).toContain('museums.pois')
+    await typeInto(form(wrapper).get('input[role="combobox"]'), 'museums')
+    expect(listedRows()).toContain('museums.pois')
     expect(
       button(form(wrapper), 'Start dry run').attributes('disabled'),
     ).toBeDefined()
@@ -1614,7 +1620,7 @@ describe('test runs', () => {
   it('checks the params before starting anything', async () => {
     const { wrapper } = await openTest()
     await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
-    await form(wrapper).find('summary').trigger('click')
+    await button(form(wrapper), 'Change settings for this run').trigger('click')
     await type(form(wrapper) as unknown as Scope, 'Settings as JSON', '[1]')
     await settle(2)
     expect(form(wrapper).text()).toContain('Enter a JSON object')
@@ -1965,6 +1971,32 @@ describe('the node details', () => {
 describe('Test flow from the canvas', () => {
   const popover = (wrapper: VueWrapper) =>
     wrapper.find('[data-testid="test-flow-popover"]')
+
+  it('keeps the popover open while a dataset is picked, and Escape closes the list before the popover', async () => {
+    const { wrapper } = await open(edit, 12, false)
+    await openTestPopover(wrapper)
+    const field = popover(wrapper).get('input[role="combobox"]')
+    await typeInto(field, 'museums')
+    const host = wrapper.get('[data-testid="test-flow-button"]').element
+      .parentElement!
+    expect(host.querySelector('[role="listbox"]')).not.toBeNull()
+    await pickRow('museums.pois')
+    expect(popover(wrapper).exists()).toBe(true)
+    expect((field.element as HTMLInputElement).value).toBe('museums.pois')
+
+    await typeInto(field, 'mus')
+    const escape = () =>
+      field.element.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      )
+    escape()
+    await settle(2)
+    expect(field.attributes('aria-expanded')).toBe('false')
+    expect(popover(wrapper).exists()).toBe(true)
+    escape()
+    await settle(2)
+    expect(popover(wrapper).exists()).toBe(false)
+  })
 
   it('is a button at the bottom centre that opens a small popover', async () => {
     const { wrapper } = await open(edit, 12, false)

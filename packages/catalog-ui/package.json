@@ -9,7 +9,8 @@
     "./vue": "./src/vue/index.ts",
     "./vue/live-layers": "./src/vue/live-layers.ts",
     "./vue/live-status": "./src/vue/live-status.ts",
-    "./vue/changelog": "./src/vue/changelog/index.ts"
+    "./vue/changelog": "./src/vue/changelog/index.ts",
+    "./testing/search-select": "./test/search-select.ts"
   },
   "scripts": {
     "lint": "eslint .",

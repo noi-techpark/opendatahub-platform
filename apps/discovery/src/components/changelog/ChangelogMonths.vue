@@ -10,7 +10,7 @@ const months = computed(() => groupByMonth(props.entries, props.lang))
 </script>
 
 <template>
-  <div class="max-w-form flex flex-col gap-5">
+  <div class="flex flex-col gap-5">
     <section v-for="month in months" :key="month.key">
       <h2 class="text-body text-ink-muted border-line border-b pb-1 font-bold">
         {{ month.label }}

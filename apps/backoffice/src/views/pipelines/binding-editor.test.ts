@@ -15,6 +15,13 @@ import {
   useBindingsHarness,
   valueOf,
 } from '../../../test/bindings-support.ts'
+import {
+  enterText,
+  listedRows,
+  pickRow,
+  typeInto,
+} from '@opendatahub/catalog-ui/testing/search-select'
+import { typingPause } from '../../composables/use-debounced.ts'
 import { settle } from '../../../test/support.ts'
 
 const { open, requestsTo } = useBindingsHarness()
@@ -226,7 +233,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
     expect(isChosen(choice(wrapper, 'One dataset'))).toBe(true)
     expect(valueOf(fieldOf(wrapper, 'Flow'))).toBe('probe')
     expect(wrapper.text()).toContain('timeoutSeconds')
-    await fieldOf(wrapper, 'Dataset').setValue('museums.pois')
+    await enterText(fieldOf(wrapper, 'Dataset'), 'museums.pois')
     const timeout = param(wrapper, 'timeoutSeconds')
     await timeout.find('input[type="checkbox"]').setValue(true)
     await timeout.find('input[type="number"]').setValue('5')
@@ -264,7 +271,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
     const { wrapper } = await open(`${bindings}/new?flow=probe`)
     await choice(wrapper, 'One dataset').trigger('click')
     expect(wrapper.find('[data-testid="match-fields"]').exists()).toBe(false)
-    await fieldOf(wrapper, 'Dataset').setValue('bike-sharing.merano')
+    await enterText(fieldOf(wrapper, 'Dataset'), 'bike-sharing.merano')
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toMatchObject(
@@ -286,7 +293,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
     await choice(wrapper, 'One collection').trigger('click')
     expect(wrapper.find('[data-testid="match-fields"]').exists()).toBe(true)
     expect(wrapper.text()).not.toMatch(/override|scope/i)
-    await fieldOf(wrapper, 'Collection').setValue('bike-sharing')
+    await enterText(fieldOf(wrapper, 'Collection'), 'bike-sharing')
     await fieldOf(wrapper, 'Standard').setValue('gbfs')
     await fieldOf(wrapper, 'Every').setValue('5')
     await fieldOf(wrapper, 'Unit').setValue('minutes')
@@ -308,6 +315,20 @@ describe('binding editor', { timeout: 20_000 }, () => {
     expect(wrapper.find('h1').text()).toBe(
       'probe · bike-sharing · GBFS only · own schedule',
     )
+  })
+
+  it('asks the catalog for the collections that match what is typed, and keeps the chosen one', async () => {
+    const { wrapper } = await open(`${bindings}/new?flow=probe`)
+    await choice(wrapper, 'One collection').trigger('click')
+    const field = fieldOf(wrapper, 'Collection')
+    await typeInto(field, 'bike')
+    await new Promise((resolve) => setTimeout(resolve, typingPause + 50))
+    await settle(6)
+    const rows = listedRows()
+    expect(rows.some((row) => row.startsWith('bike-sharing'))).toBe(true)
+    expect(rows.some((row) => row.startsWith('museums'))).toBe(false)
+    await pickRow('bike-sharing')
+    expect((field.element as HTMLInputElement).value).toBe('bike-sharing')
   })
 
   it('offers a flow of collections one collection as well as every collection', async () => {
@@ -334,7 +355,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
     const { wrapper } = await open(
       `${bindings}/new?flow=probe&scope=collection`,
     )
-    await fieldOf(wrapper, 'Collection').setValue('ghost')
+    await enterText(fieldOf(wrapper, 'Collection'), 'ghost')
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(wrapper.find('[role="alert"]').text()).toContain(
@@ -361,7 +382,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
     expect(valueOf(fieldOf(wrapper, 'Unit'))).toBe('hours')
     expect(valueOf(fieldOf(wrapper, 'Revision'))).toBe('6')
     await choice(wrapper, 'One dataset').trigger('click')
-    await fieldOf(wrapper, 'Dataset').setValue('museums.other')
+    await enterText(fieldOf(wrapper, 'Dataset'), 'museums.other')
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toMatchObject(

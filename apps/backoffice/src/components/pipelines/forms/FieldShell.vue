@@ -41,6 +41,7 @@ const message = computed(() =>
       <slot
         :id="field.id"
         :describedby="field['aria-describedby']"
+        :labelledby="field['aria-labelledby']"
         :invalid="field['aria-invalid'] === true"
       />
     </template>

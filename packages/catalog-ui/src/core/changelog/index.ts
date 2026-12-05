@@ -22,7 +22,9 @@ export {
 export {
   loadSubjectOptions,
   resolveSubject,
+  subjectChoices,
   subjectLabels,
+  type SubjectChoice,
   type SubjectOption,
   type SubjectRegistry,
 } from './registry.ts'

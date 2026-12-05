@@ -14,6 +14,7 @@ import { bindingNewUrl } from './bindings-edit.url.ts'
 import { natureValues, standardNameValues } from '../../api/catalog.ts'
 import { useRoles } from '../../composables/use-roles.ts'
 import { useAdminCollections } from '../../composables/use-admin.ts'
+import { typingPause, useDebounced } from '../../composables/use-debounced.ts'
 import type {
   Binding,
   BindingInput,
@@ -28,11 +29,14 @@ import {
   useFlows,
   useSaveBinding,
 } from '../../composables/use-engine.ts'
-import { useTestTargets } from '../../components/pipelines/testrun/use-test-targets.ts'
+import {
+  targetOptions,
+  useTestTargets,
+} from '../../components/pipelines/testrun/use-test-targets.ts'
 import { natureKeys, standardKeys } from '../../catalog/labels.ts'
 import ListPage from '../../components/ListPage.vue'
+import SearchSelectField from '../../components/form/SearchSelectField.vue'
 import SelectField from '../../components/form/SelectField.vue'
-import TextField from '../../components/form/TextField.vue'
 import ConfirmDialog from '../../components/pipelines/bindings/ConfirmDialog.vue'
 import ParamsForm from '../../components/pipelines/bindings/ParamsForm.vue'
 import ScriptPins from '../../components/pipelines/bindings/ScriptPins.vue'
@@ -196,13 +200,26 @@ const scopeOptions = computed(() =>
         { value: 'dataset', label: t(words('scope.dataset')) },
       ],
 )
-const collectionSearch = computed(() =>
-  creating.value && form.scope === 'collection' ? form.collectionId.trim() : '',
+// The catalog searches the collections for what is typed; the chosen one stays an option either way.
+const collectionTyped = ref('')
+const collectionQuery = useDebounced(collectionTyped, typingPause)
+const knownCollections = useAdminCollections(() =>
+  creating.value && form.scope === 'collection'
+    ? collectionQuery.value.trim()
+    : '',
 )
-const knownCollections = useAdminCollections(collectionSearch)
-const collectionChoices = computed(
-  () => knownCollections.data.value?.items ?? [],
-)
+const collectionChoices = computed(() => {
+  const found = (knownCollections.data.value?.items ?? []).map((item) => ({
+    id: item.id,
+    title: item.detail.en?.title ?? item.id,
+  }))
+  const chosen = form.collectionId.trim()
+  const kept =
+    chosen && !found.some((item) => item.id === chosen)
+      ? [{ id: chosen, title: chosen }]
+      : []
+  return targetOptions([...kept, ...found])
+})
 // A collection binding of a flow that runs per dataset can cover only some of the collection's
 // datasets, by standard and nature.
 const narrowsByMatch = computed(
@@ -453,23 +470,16 @@ function changed(values: Record<string, unknown> | undefined) {
               />
             </div>
             <template v-if="form.scope === 'collection'">
-              <TextField
+              <SearchSelectField
                 v-model="form.collectionId"
                 :label="t(formKey('collection'))"
+                :options="collectionChoices"
+                allow-custom
+                @search="collectionTyped = $event"
                 mono
                 required
-                :list="`${pageId}-collections`"
                 :hint="t(key('collectionHint'))"
               />
-              <datalist :id="`${pageId}-collections`">
-                <option
-                  v-for="item in collectionChoices"
-                  :key="item.id"
-                  :value="item.id"
-                >
-                  {{ item.detail.en?.title ?? item.id }}
-                </option>
-              </datalist>
             </template>
             <div
               v-if="narrowsByMatch"
@@ -497,23 +507,15 @@ function changed(values: Record<string, unknown> | undefined) {
               />
             </div>
             <template v-else-if="form.scope === 'dataset'">
-              <TextField
+              <SearchSelectField
                 v-model="form.datasetId"
                 :label="t(formKey('dataset'))"
+                :options="targetOptions(knownTargets.data.value ?? [])"
+                allow-custom
                 mono
                 required
-                :list="`${pageId}-targets`"
                 :hint="t(key('datasetHint'))"
               />
-              <datalist :id="`${pageId}-targets`">
-                <option
-                  v-for="item in knownTargets.data.value ?? []"
-                  :key="item.id"
-                  :value="item.id"
-                >
-                  {{ item.title }}
-                </option>
-              </datalist>
             </template>
           </template>
           <p v-else class="text-body-lg font-bold">{{ targetWords }}</p>

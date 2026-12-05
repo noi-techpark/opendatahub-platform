@@ -17,7 +17,12 @@ test.describe('the changelog area', () => {
     await expect(page).toHaveURL(/\/catalog\/changelog\/new$/)
     await page.getByLabel('Title (English)').fill(title)
     await page.getByRole('button', { name: 'Add subject' }).click()
-    await page.getByLabel('Collection', { exact: true }).fill(collection.id)
+    await page
+      .getByRole('combobox', { name: 'Collection', exact: true })
+      .fill(collection.detail.en?.title ?? collection.id)
+    await page
+      .locator(`[role="option"][data-value="collection:${collection.id}"]`)
+      .click()
     await expect(
       page.locator('#preview').getByRole('heading', { name: title }),
     ).toBeVisible()

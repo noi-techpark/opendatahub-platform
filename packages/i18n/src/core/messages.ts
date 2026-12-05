@@ -173,3 +173,16 @@ export const changelogMessages: Record<Locale, MessageSchema['changelog']> = {
   it: itChangelog,
   de: deChangelog,
 }
+
+/**
+ * The texts of a searchable select's list (no matches, keep the typed text, more matches, clear), by
+ * language and with their `{name}` placeholders as written, for components that read them without
+ * vue-i18n, such as the shared changelog picker. It reads only the `common` files, so a bundle that
+ * imports it does not carry every area.
+ */
+export const selectMessages: Record<Locale, MessageSchema['common']['select']> =
+  {
+    en: enCommon.select,
+    it: itCommon.select,
+    de: deCommon.select,
+  }

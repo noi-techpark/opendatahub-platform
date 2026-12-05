@@ -333,8 +333,12 @@ describe('the Configure panel', () => {
     await click('Configure Stays')
     const panel = document.querySelector('[role="dialog"]')!
     expect(panel.querySelector('input[maxlength="60"]')).not.toBeNull()
-    const more = panel.querySelector('details') as HTMLDetailsElement
-    expect(more.open).toBe(false)
+    const more = panel.querySelector('[data-testid="configure-advanced"]')!
+    expect(
+      more
+        .querySelector('button[aria-expanded]')!
+        .getAttribute('aria-expanded'),
+    ).toBe('false')
     expect(more.textContent).toContain('Description')
     expect(more.textContent).toContain('Button label')
   })

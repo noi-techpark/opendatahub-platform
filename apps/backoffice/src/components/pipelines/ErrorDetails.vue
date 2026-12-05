@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert } from 'opendatahub-vue-design'
+import { Accordion, Alert } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import type { StepError } from '../../composables/engine-types.ts'
@@ -27,14 +27,23 @@ const heading = computed(() => {
       {{ t('backoffice.pipelines.errors.exitCode') }}:
       <span class="font-mono">{{ error.exitCode }}</span>
     </p>
-    <details v-if="error.traceback" class="mt-2">
-      <summary class="cursor-pointer font-bold">
-        {{ t('backoffice.pipelines.errors.traceback') }}
-      </summary>
-      <pre
-        tabindex="0"
-        class="bg-surface text-ink text-caption rounded-control mt-2 overflow-x-auto p-3 font-mono"
-        >{{ error.traceback }}</pre>
-    </details>
+    <Accordion
+      v-if="error.traceback"
+      variant="inline"
+      class="mt-2"
+      :items="[
+        {
+          value: 'traceback',
+          label: t('backoffice.pipelines.errors.traceback'),
+        },
+      ]"
+    >
+      <template #traceback>
+        <pre
+          tabindex="0"
+          class="bg-surface text-ink text-caption rounded-control overflow-x-auto p-3 font-mono"
+          >{{ error.traceback }}</pre>
+      </template>
+    </Accordion>
   </Alert>
 </template>

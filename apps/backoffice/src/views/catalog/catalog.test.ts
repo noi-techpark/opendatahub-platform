@@ -8,6 +8,7 @@ import {
   pagerButton,
   pagerSummary,
 } from '../../../test/queries.ts'
+import { enterText } from '@opendatahub/catalog-ui/testing/search-select'
 import { mountApp, settle } from '../../../test/support.ts'
 
 let cleanup: (() => void) | undefined
@@ -337,7 +338,7 @@ describe('dataset editing', () => {
       .trigger('click')
     await button(wrapper, 'Add provider').trigger('click')
     expect(rows()).toHaveLength(4)
-    await field(wrapper, 'Provider of entry 4').setValue('Some operator')
+    await enterText(field(wrapper, 'Provider of entry 4'), 'Some operator')
     expect(rows()[3]!.text()).toContain('Not registered: no provider page.')
     await wrapper.find('form').trigger('submit')
     await settle(8)
@@ -362,7 +363,7 @@ describe('dataset editing', () => {
   it('links a typed registered name and saves an entry that names no provider', async () => {
     const { wrapper } = await open('/catalog/datasets/museums.pois')
     const provider = field(wrapper, 'Provider of entry 1')
-    await provider.setValue('noi techpark')
+    await enterText(provider, 'noi techpark')
     expect((provider.element as HTMLInputElement).value).toBe('NOI Techpark')
     await button(wrapper, 'Add provider').trigger('click')
     await field(wrapper, 'License of entry 2').setValue('CC0-1.0')
