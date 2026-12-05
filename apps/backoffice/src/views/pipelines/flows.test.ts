@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { engine } from '../../composables/use-engine.ts'
 import { server } from '../../../test/mocks/server.ts'
+import { enterText } from '@opendatahub/catalog-ui/testing/search-select'
 import { afterDebounce, mountApp, settle } from '../../../test/support.ts'
 import type { Role } from '../../access/roles.ts'
 
@@ -343,13 +344,15 @@ describe('run a flow from the list', () => {
       'pipeline-operator',
     ])
     const dialog = await openRun(wrapper)
-    await dialog.find('input').setValue('')
     await submit(dialog)
     await settle(2)
     expect(dialog.find('[role="alert"]').text()).toContain(
       'Enter the distribution',
     )
-    await dialog.find('input').setValue('sta-public-transport.siri-et')
+    await enterText(
+      dialog.get('input[role="combobox"]'),
+      'sta-public-transport.siri-et',
+    )
     await submit(dialog)
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/flow-runs')[0]?.body).toEqual({
@@ -365,7 +368,7 @@ describe('run a flow from the list', () => {
       'pipeline-operator',
     ])
     const dialog = await openRun(wrapper)
-    await dialog.find('input').setValue('museums.pois')
+    await enterText(dialog.get('input[role="combobox"]'), 'museums.pois')
     await submit(dialog)
     await settle(8)
     expect(dialog.text()).toContain(

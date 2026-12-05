@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert } from 'opendatahub-vue-design'
+import { Accordion, Alert } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import type { FlowDoc } from '../../../flowdoc/index.ts'
@@ -100,9 +100,11 @@ const advancedProblem = computed(() =>
       ),
   ),
 )
-const advancedOpen = ref(usesAdvanced.value || advancedProblem.value)
+const advancedOpen = ref(
+  usesAdvanced.value || advancedProblem.value ? 'advanced' : undefined,
+)
 watch(advancedProblem, (now) => {
-  if (now) advancedOpen.value = true
+  if (now) advancedOpen.value = 'advanced'
 })
 
 function update(flow: FlowDoc) {
@@ -149,58 +151,59 @@ function update(flow: FlowDoc) {
         :problems="problems"
         @update:flow="update"
       />
-      <details
-        class="advanced border-line rounded-control flex flex-col gap-6 border p-3"
+      <Accordion
+        v-model="advancedOpen"
+        :items="[
+          {
+            value: 'advanced',
+            label: t('backoffice.pipelines.forms.step.advanced'),
+            meta: t('backoffice.pipelines.forms.step.advancedHint'),
+          },
+        ]"
         data-section="advanced"
-        :open="advancedOpen"
-        @toggle="advancedOpen = ($event.target as HTMLDetailsElement).open"
       >
-        <summary class="cursor-pointer font-bold">
-          {{ t('backoffice.pipelines.forms.step.advanced') }}
-          <span class="text-ink-muted font-normal">
-            {{ t('backoffice.pipelines.forms.step.advancedHint') }}
-          </span>
-        </summary>
-        <div class="mt-4 flex flex-col gap-6">
-          <ForEachEditor
-            v-if="!finallyStep"
-            :flow="flow"
-            :step-id="stepId"
-            :candidates="candidates"
-            :problems="problems"
-            @update:flow="update"
-          />
-          <ConditionsEditor
-            :flow="flow"
-            :step-id="stepId"
-            list="when"
-            :candidates="whenCandidates"
-            :problems="problems"
-            @update:flow="update"
-          />
-          <ConditionsEditor
-            v-if="!finallyStep || hasStopIf"
-            :flow="flow"
-            :step-id="stepId"
-            list="stopIf"
-            :candidates="stopCandidates"
-            :problems="problems"
-            @update:flow="update"
-          />
-          <FinallyEditor
-            :flow="flow"
-            :step-id="stepId"
-            :problems="problems"
-            @update:flow="update"
-          />
-          <LimitsEditor
-            :flow="flow"
-            :step-id="stepId"
-            :problems="problems"
-            @update:flow="update"
-          />
-        </div>
-      </details>
+        <template #advanced>
+          <div class="flex flex-col gap-6">
+            <ForEachEditor
+              v-if="!finallyStep"
+              :flow="flow"
+              :step-id="stepId"
+              :candidates="candidates"
+              :problems="problems"
+              @update:flow="update"
+            />
+            <ConditionsEditor
+              :flow="flow"
+              :step-id="stepId"
+              list="when"
+              :candidates="whenCandidates"
+              :problems="problems"
+              @update:flow="update"
+            />
+            <ConditionsEditor
+              v-if="!finallyStep || hasStopIf"
+              :flow="flow"
+              :step-id="stepId"
+              list="stopIf"
+              :candidates="stopCandidates"
+              :problems="problems"
+              @update:flow="update"
+            />
+            <FinallyEditor
+              :flow="flow"
+              :step-id="stepId"
+              :problems="problems"
+              @update:flow="update"
+            />
+            <LimitsEditor
+              :flow="flow"
+              :step-id="stepId"
+              :problems="problems"
+              @update:flow="update"
+            />
+          </div>
+        </template>
+      </Accordion>
     </fieldset>
   </section>
   <p v-else class="text-ink-muted text-body-sm" role="status">

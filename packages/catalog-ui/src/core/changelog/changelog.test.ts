@@ -10,6 +10,7 @@ import {
   localDate,
   localDateTime,
   resolveSubject,
+  subjectChoices,
   subjectLabels,
   parseSubjectKey,
   stateOf,
@@ -216,6 +217,14 @@ describe('picking a subject', () => {
       'Parking · dataset',
       'Parking · provider (b)',
       'Parking · provider (c)',
+    ])
+  })
+
+  it('lists each record by name with its type, with the id where one type has the name twice', () => {
+    expect(subjectChoices(registry.options, (type) => type)).toEqual([
+      { value: 'dataset:a', label: 'Parking', description: 'dataset' },
+      { value: 'provider:b', label: 'Parking (b)', description: 'provider' },
+      { value: 'provider:c', label: 'Parking (c)', description: 'provider' },
     ])
   })
 

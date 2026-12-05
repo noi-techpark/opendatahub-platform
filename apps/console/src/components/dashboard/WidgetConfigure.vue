@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from '@lucide/vue'
-import { Button, InlineNotice } from 'opendatahub-vue-design'
+import { Accordion, Button, InlineNotice } from 'opendatahub-vue-design'
 import type { Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
@@ -52,27 +51,19 @@ const configurable = computed(
     </div>
     <template v-if="manifest && configurable">
       <OptionsForm v-model="local" :schema="manifest.options" part="basic" />
-      <details
+      <Accordion
         v-if="advanced.length"
-        class="group"
+        :items="[{ value: 'advanced', label: t('dashboard.rail.advanced') }]"
         data-testid="configure-advanced"
       >
-        <summary
-          class="text-body-sm flex cursor-pointer list-none items-center gap-1 font-semibold [&::-webkit-details-marker]:hidden"
-        >
-          <ChevronRight
-            class="size-4 transition-transform group-open:rotate-90"
-            aria-hidden="true"
+        <template #advanced>
+          <OptionsForm
+            v-model="local"
+            :schema="manifest.options"
+            part="advanced"
           />
-          {{ t('dashboard.rail.advanced') }}
-        </summary>
-        <OptionsForm
-          v-model="local"
-          :schema="manifest.options"
-          part="advanced"
-          class="mt-4"
-        />
-      </details>
+        </template>
+      </Accordion>
     </template>
     <InlineNotice v-else tone="sunken">{{
       t('dashboard.configure.noOptions')

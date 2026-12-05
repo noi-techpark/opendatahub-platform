@@ -20,7 +20,6 @@ const props = withDefaults(
     optional?: boolean
     readonly?: boolean
     placeholder?: string
-    list?: string
   }>(),
   {
     error: undefined,
@@ -33,7 +32,6 @@ const props = withDefaults(
     required: false,
     readonly: false,
     placeholder: '',
-    list: undefined,
   },
 )
 
@@ -69,7 +67,6 @@ const message = computed(() => errorMessage(props.error, t))
         :readonly="readonly"
         :required="required"
         :placeholder="placeholder"
-        :list="list"
         :invalid="Boolean(error)"
         :class="{ 'text-body-sm font-mono': mono }"
       />

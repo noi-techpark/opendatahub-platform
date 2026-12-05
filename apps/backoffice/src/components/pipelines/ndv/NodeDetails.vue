@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { sayError } from '../../../flowdoc/message.ts'
-import { Button, TextInput } from 'opendatahub-vue-design'
+import { Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
@@ -23,6 +23,8 @@ import { buildCanvasModel } from '../canvas/model.ts'
 import type { MappedProblem } from '../forms/index.ts'
 import { inputRows } from '../forms/inputs.ts'
 import { stepRecord } from '../forms/references.ts'
+import SearchSelect from '../../form/SearchSelect.vue'
+import { targetOptions } from '../testrun/use-test-targets.ts'
 import ColumnResizer from './ColumnResizer.vue'
 import NdvHeader from './NdvHeader.vue'
 import NdvInput from './NdvInput.vue'
@@ -309,26 +311,29 @@ function go(offset: number) {
         class="border-line bg-surface-muted text-body-sm flex flex-wrap items-center gap-2 border-b px-4 py-1.5"
         data-testid="ndv-test-target"
       >
-        <label for="ndv-distribution" class="font-semibold">{{
-          t('backoffice.pipelines.ndv.target.label')
-        }}</label>
-        <TextInput
-          id="ndv-distribution"
-          v-model="stepTest.typed.value"
-          list="ndv-targets"
-          :placeholder="
-            stepTest.distributionId.value ||
-            t('backoffice.pipelines.ndv.target.placeholder')
-          "
-          class="text-body-sm w-72 font-mono"
-        />
-        <datalist id="ndv-targets">
-          <option
-            v-for="item in stepTest.suggestions.value"
-            :key="item.id"
-            :value="item.id"
+        <label
+          id="ndv-distribution-label"
+          for="ndv-distribution"
+          class="font-semibold"
+          >{{ t('backoffice.pipelines.ndv.target.label') }}</label
+        >
+        <div class="w-72 max-w-full">
+          <SearchSelect
+            id="ndv-distribution"
+            aria-labelledby="ndv-distribution-label"
+            :model-value="stepTest.typed.value || undefined"
+            :label="t('backoffice.pipelines.ndv.target.label')"
+            :options="targetOptions(stepTest.suggestions.value)"
+            allow-custom
+            :placeholder="
+              stepTest.distributionId.value ||
+              t('backoffice.pipelines.ndv.target.placeholder')
+            "
+            block
+            class="font-mono"
+            @update:model-value="stepTest.typed.value = $event ?? ''"
           />
-        </datalist>
+        </div>
         <span class="text-ink-muted text-caption">{{
           t('backoffice.pipelines.ndv.target.hint')
         }}</span>

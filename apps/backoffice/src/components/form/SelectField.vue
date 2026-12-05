@@ -12,6 +12,8 @@ defineProps<{
   required?: boolean
   disabled?: boolean
   error?: string
+  /** Where the open list is attached, as Select's `to`; inside a popover, the popover itself. */
+  to?: string | HTMLElement
 }>()
 
 const { t } = useMessages()
@@ -32,6 +34,7 @@ const { t } = useMessages()
         :label="label"
         :options="options"
         block
+        :to="to"
         :disabled="disabled"
         @update:model-value="(value) => (model = value as T)"
       />

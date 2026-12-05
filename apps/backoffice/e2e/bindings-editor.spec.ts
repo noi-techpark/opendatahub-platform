@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAs, writer } from './support.ts'
 import { openEngine } from './flows-support.ts'
-import { expectPicked, pick } from './select.ts'
+import { enterText, expectPicked, pick } from './select.ts'
 
 // Against the live stack: creating, editing and deleting bindings. A binding of these specs has an
 // id the stack's own bindings never have; each spec deletes the ones it made, also when it fails.
@@ -24,7 +24,7 @@ test.describe('the binding editor', () => {
         page.getByRole('radio', { name: 'All matching distributions' }),
       ).toBeChecked()
       await page.getByRole('radio', { name: 'One dataset' }).click()
-      await page.getByLabel('Dataset', { exact: true }).fill('museums')
+      await enterText(page.getByLabel('Dataset', { exact: true }), 'museums')
       await pick(page.getByLabel('Standard'), {
         label: 'Content',
       })
@@ -72,7 +72,10 @@ test.describe('the binding editor', () => {
       writer,
       '/catalog/pipelines/bindings/new?flow=probe&scope=dataset',
     )
-    await page.getByLabel('Dataset', { exact: true }).fill('no-such-dataset')
+    await enterText(
+      page.getByLabel('Dataset', { exact: true }),
+      'no-such-dataset',
+    )
     await page.getByRole('button', { name: 'Save binding' }).click()
     await expect(page.getByRole('alert')).toContainText('no-such-dataset')
     await expect(page).toHaveURL(/bindings\/new/)
@@ -95,9 +98,10 @@ test.describe('the binding editor', () => {
         page.getByRole('radio', { name: 'All matching distributions' }),
       ).toBeChecked()
       await page.getByRole('radio', { name: 'One distribution' }).click()
-      await page
-        .getByLabel('Distribution', { exact: true })
-        .fill('museums.pois')
+      await enterText(
+        page.getByLabel('Distribution', { exact: true }),
+        'museums.pois',
+      )
       await pick(page.getByLabel('Start from the settings of'), {
         label: 'Every distribution (Content, Static)',
       })

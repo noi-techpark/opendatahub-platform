@@ -48,3 +48,12 @@ export async function expectPicked(
   if (await isNative(select)) await expect(select).toHaveValue(value)
   else await expect(select).toHaveAttribute('data-value', value)
 }
+
+/**
+ * Types into a searchable select and leaves it with Tab, which keeps the text: the option it is the
+ * label of, or the text itself where the select allows any.
+ */
+export async function enterText(combobox: Locator, text: string) {
+  await combobox.fill(text)
+  await combobox.press('Tab')
+}

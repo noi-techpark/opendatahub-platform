@@ -24,6 +24,7 @@ import {
 } from './edit-loop-support.ts'
 import { openEngine, type Engine } from './flows-support.ts'
 import { writer } from './support.ts'
+import { enterText } from './select.ts'
 
 // The edit loop of the flow editor on the live engine, on the scratch flow: it stores a revision,
 // test-runs it dry, activates it and rolls back. The stored revisions stay (the engine cannot
@@ -178,7 +179,7 @@ test.describe('the flow editor on the live engine', () => {
     await closeModal(page)
     await expect(step(page, added)).toBeVisible()
     const form = await openTestRun(page)
-    await form.getByLabel('Distribution').fill(target)
+    await enterText(form.getByLabel('Distribution'), target)
     await chooseScript(form, /^Revision \d+:/)
     await form.getByRole('button', { name: 'Start dry run' }).click()
     const result = page.getByTestId('test-run-result')

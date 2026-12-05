@@ -16,6 +16,7 @@ import {
   viewer,
 } from '../../../test/bindings-support.ts'
 import { pagerButton, pagerSummary } from '../../../test/queries.ts'
+import { enterText } from '@opendatahub/catalog-ui/testing/search-select'
 import { afterDebounce, settle } from '../../../test/support.ts'
 
 const { open, requestsTo } = useBindingsHarness()
@@ -30,7 +31,7 @@ const bulkBar = (wrapper: VueWrapper) =>
 describe('a dataset binding in the pages', { timeout: 20_000 }, () => {
   async function createFor(wrapper: VueWrapper) {
     await choice(wrapper, 'One dataset').trigger('click')
-    await fieldOf(wrapper, 'Dataset').setValue('museums')
+    await enterText(fieldOf(wrapper, 'Dataset'), 'museums')
     await fieldOf(wrapper, 'Every').setValue('5')
     await fieldOf(wrapper, 'Unit').setValue('minutes')
     await settle(4)

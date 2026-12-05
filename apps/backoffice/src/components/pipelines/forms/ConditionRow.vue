@@ -7,7 +7,7 @@ import {
   TextInput,
 } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { computed, reactive, ref, useId, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import type { Condition, ConditionOperator } from '../../../flowdoc/index.ts'
 import {
   buildCondition,
@@ -17,6 +17,7 @@ import {
   OPERATOR_LABELS,
   type ConditionDraft,
 } from './condition-draft.ts'
+import SearchSelect from '../../form/SearchSelect.vue'
 import FieldShell from './FieldShell.vue'
 import { issueText } from './messages.ts'
 import type { MappedProblem } from './problems.ts'
@@ -37,7 +38,6 @@ const props = withDefaults(
 const emit = defineEmits<{ change: [condition: Condition]; remove: [] }>()
 
 const { t } = useMessages()
-const id = useId()
 const draft = reactive<ConditionDraft>(
   props.condition ? draftOf(props.condition) : { ...emptyDraft },
 )
@@ -89,6 +89,13 @@ const valueChoices = computed(() => [
     label: String(choice),
   })),
 ])
+const fieldOptions = computed(() =>
+  props.candidates.map((candidate) => ({
+    value: candidate.path,
+    label: candidate.path,
+    ...(candidate.type === 'any' ? {} : { description: candidate.type }),
+  })),
+)
 const valueHint = computed(() => {
   if (listed.value) return t('backoffice.pipelines.forms.condition.hintList')
   if (numeric.value) return t('backoffice.pipelines.forms.condition.hintNumber')
@@ -105,6 +112,11 @@ function submit() {
   if (built.kind === 'ok') {
     emit('change', built.condition)
   }
+}
+
+function setField(value: string | undefined) {
+  draft.field = value ?? ''
+  submit()
 }
 
 function setValue(value: string | undefined) {
@@ -144,26 +156,20 @@ function togglePick(choice: string, on: boolean) {
       <FieldShell
         :label="t('backoffice.pipelines.forms.condition.field', { label })"
       >
-        <template #default="{ id: fieldId, describedby }">
-          <TextInput
+        <template #default="{ id: fieldId, describedby, labelledby }">
+          <SearchSelect
             :id="fieldId"
-            v-model="draft.field"
-            :list="`${id}-fields`"
-            autocomplete="off"
+            :model-value="draft.field || undefined"
+            :label="t('backoffice.pipelines.forms.condition.field', { label })"
+            :options="fieldOptions"
+            allow-custom
+            block
             spellcheck="false"
-            class="text-body-sm font-mono"
+            class="font-mono"
             :aria-describedby="describedby"
-            @change="submit"
+            :aria-labelledby="labelledby"
+            @update:model-value="setField"
           />
-          <datalist :id="`${id}-fields`">
-            <option
-              v-for="candidate in candidates"
-              :key="candidate.path"
-              :value="candidate.path"
-            >
-              {{ candidate.type === 'any' ? '' : candidate.type }}
-            </option>
-          </datalist>
         </template>
       </FieldShell>
       <FieldShell

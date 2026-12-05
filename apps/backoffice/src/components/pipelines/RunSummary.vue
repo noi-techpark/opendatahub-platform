@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Panel, Tag } from 'opendatahub-vue-design'
+import { Accordion, Panel, Tag } from 'opendatahub-vue-design'
 import { ExternalLink } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { RouterLink } from 'vue-router'
@@ -197,14 +197,18 @@ const area = 'backoffice.pipelines.runs.summary'
         "
       />
     </div>
-    <details v-if="Object.keys(run.params).length" class="mt-4">
-      <summary class="cursor-pointer font-bold">
-        {{ t(`${area}.params`) }}
-      </summary>
-      <pre
-        tabindex="0"
-        class="border-line bg-surface-muted text-caption rounded-control mt-2 overflow-x-auto border p-3 font-mono"
-        >{{ JSON.stringify(run.params, null, 2) }}</pre>
-    </details>
+    <Accordion
+      v-if="Object.keys(run.params).length"
+      variant="inline"
+      class="mt-4"
+      :items="[{ value: 'params', label: t(`${area}.params`) }]"
+    >
+      <template #params>
+        <pre
+          tabindex="0"
+          class="border-line bg-surface-muted text-caption rounded-control overflow-x-auto border p-3 font-mono"
+          >{{ JSON.stringify(run.params, null, 2) }}</pre>
+      </template>
+    </Accordion>
   </Panel>
 </template>

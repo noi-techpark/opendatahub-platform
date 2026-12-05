@@ -14,6 +14,7 @@ import { bindingNewUrl } from './bindings-edit.url.ts'
 import { natureValues, standardNameValues } from '../../api/catalog.ts'
 import { useRoles } from '../../composables/use-roles.ts'
 import { useAdminDatasets } from '../../composables/use-admin.ts'
+import { typingPause, useDebounced } from '../../composables/use-debounced.ts'
 import type {
   Binding,
   BindingInput,
@@ -28,11 +29,14 @@ import {
   useFlows,
   useSaveBinding,
 } from '../../composables/use-engine.ts'
-import { useTestTargets } from '../../components/pipelines/testrun/use-test-targets.ts'
+import {
+  targetOptions,
+  useTestTargets,
+} from '../../components/pipelines/testrun/use-test-targets.ts'
 import { natureKeys, standardKeys } from '../../catalog/labels.ts'
 import ListPage from '../../components/ListPage.vue'
+import SearchSelectField from '../../components/form/SearchSelectField.vue'
 import SelectField from '../../components/form/SelectField.vue'
-import TextField from '../../components/form/TextField.vue'
 import ConfirmDialog from '../../components/pipelines/bindings/ConfirmDialog.vue'
 import ParamsForm from '../../components/pipelines/bindings/ParamsForm.vue'
 import ScriptPins from '../../components/pipelines/bindings/ScriptPins.vue'
@@ -196,11 +200,24 @@ const scopeOptions = computed(() =>
         { value: 'distribution', label: t(words('scope.distribution')) },
       ],
 )
-const datasetSearch = computed(() =>
-  creating.value && form.scope === 'dataset' ? form.datasetId.trim() : '',
+// The catalog searches the datasets for what is typed; the chosen one stays an option either way.
+const datasetTyped = ref('')
+const datasetQuery = useDebounced(datasetTyped, typingPause)
+const knownDatasets = useAdminDatasets(() =>
+  creating.value && form.scope === 'dataset' ? datasetQuery.value.trim() : '',
 )
-const knownDatasets = useAdminDatasets(datasetSearch)
-const datasetChoices = computed(() => knownDatasets.data.value?.items ?? [])
+const datasetChoices = computed(() => {
+  const found = (knownDatasets.data.value?.items ?? []).map((item) => ({
+    id: item.id,
+    title: item.detail.en?.title ?? item.id,
+  }))
+  const chosen = form.datasetId.trim()
+  const kept =
+    chosen && !found.some((item) => item.id === chosen)
+      ? [{ id: chosen, title: chosen }]
+      : []
+  return targetOptions([...kept, ...found])
+})
 // A dataset binding of a flow that runs per distribution can cover only some of the dataset's
 // distributions, by standard and nature.
 const narrowsByMatch = computed(
@@ -453,23 +470,16 @@ function changed(values: Record<string, unknown> | undefined) {
               />
             </div>
             <template v-if="form.scope === 'dataset'">
-              <TextField
+              <SearchSelectField
                 v-model="form.datasetId"
                 :label="t(formKey('dataset'))"
+                :options="datasetChoices"
+                allow-custom
+                @search="datasetTyped = $event"
                 mono
                 required
-                :list="`${pageId}-datasets`"
                 :hint="t(key('datasetHint'))"
               />
-              <datalist :id="`${pageId}-datasets`">
-                <option
-                  v-for="item in datasetChoices"
-                  :key="item.id"
-                  :value="item.id"
-                >
-                  {{ item.detail.en?.title ?? item.id }}
-                </option>
-              </datalist>
             </template>
             <div
               v-if="narrowsByMatch"
@@ -497,23 +507,15 @@ function changed(values: Record<string, unknown> | undefined) {
               />
             </div>
             <template v-else-if="form.scope === 'distribution'">
-              <TextField
+              <SearchSelectField
                 v-model="form.distributionId"
                 :label="t(formKey('distribution'))"
+                :options="targetOptions(knownTargets.data.value ?? [])"
+                allow-custom
                 mono
                 required
-                :list="`${pageId}-targets`"
                 :hint="t(key('distributionHint'))"
               />
-              <datalist :id="`${pageId}-targets`">
-                <option
-                  v-for="item in knownTargets.data.value ?? []"
-                  :key="item.id"
-                  :value="item.id"
-                >
-                  {{ item.title }}
-                </option>
-              </datalist>
             </template>
           </template>
           <p v-else class="text-body-lg font-bold">{{ targetWords }}</p>

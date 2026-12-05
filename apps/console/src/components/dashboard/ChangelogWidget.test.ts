@@ -4,6 +4,11 @@ import { appPlugins } from '../../../test/support.ts'
 import ChangelogWidget from './ChangelogWidget.vue'
 import OptionsForm from './OptionsForm.vue'
 import { nativeSchemas } from '@opendatahub/widgets/core'
+import {
+  listedRows,
+  pickRow,
+  typeInto,
+} from '@opendatahub/catalog-ui/testing/search-select'
 
 const entry = {
   id: '0193f0a1-5c2e-7d41-9b3a-2e6f8c1d4a07',
@@ -117,17 +122,17 @@ describe('the changelog widget options', () => {
           form.setProps({ modelValue: value }),
       },
       global: { plugins: appPlugins({ signedIn: true }) },
+      attachTo: document.body,
     })
     await flushPromises()
-    expect(
-      form.findAll('datalist option').map((o) => o.attributes('value')),
-    ).toContain('A22 · Provider')
-    await form.get('input[list]').setValue('A22 · Provider')
-    await flushPromises()
+    await typeInto(form.get('input[role=combobox]'), 'A22')
+    expect(listedRows()).toEqual(['A22Provider'])
+    await pickRow('provider:a22')
     expect(form.props('modelValue').subjects).toEqual(['provider:a22'])
     await form
       .get('button[aria-label="Remove: A22 · Provider"]')
       .trigger('click')
     expect(form.props('modelValue').subjects).toEqual([])
+    form.unmount()
   })
 })

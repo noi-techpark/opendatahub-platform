@@ -105,7 +105,17 @@ async function stubCatalog(page: Page, requests: URL[] = []) {
   )
   await page.route(
     /\/v1\/datasets\?/,
-    answer(() => empty),
+    answer(() => ({
+      ...empty,
+      items: [
+        {
+          id: 'parking-stations',
+          detail: { en: { title: 'Parking stations' } },
+        },
+      ],
+      total: 1,
+      totalPages: 1,
+    })),
   )
   await page.route(
     /\/v1\/(providers|data-services|tools)$/,
@@ -171,6 +181,36 @@ test.describe('the changelog', () => {
     await expect(
       page.getByRole('link', { name: removal.title.en }),
     ).toHaveCount(0)
+  })
+
+  test('filters by a subject picked from the designed list', async ({
+    page,
+  }) => {
+    await stubCatalog(page)
+    await page.goto('/changelog')
+    const subject = page.getByRole('combobox', {
+      name: 'Dataset, provider, API or tool',
+    })
+    await subject.fill('park')
+    const option = page.getByRole('option', { name: /Parking stations/ })
+    await expect(option).toContainText('Dataset')
+    await option.click()
+    await expect(page).toHaveURL(
+      /\/changelog\?subject=dataset:parking-stations$/,
+    )
+    await expect(subject).toHaveValue('')
+  })
+
+  test('opens the details of an entry in its row', async ({ page }) => {
+    await stubCatalog(page)
+    await page.goto('/changelog')
+    const toggle = page.getByRole('button', { name: 'Details' }).first()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(
+      page.getByRole('region', { name: 'Details' }).first(),
+    ).toContainText('Field changes')
   })
 
   test('opens an entry in place, with what it affects', async ({ page }) => {

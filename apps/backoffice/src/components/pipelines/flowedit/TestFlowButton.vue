@@ -10,9 +10,10 @@ import { Alert, Button, Checkbox } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { errorText } from '../../../api/error-text.ts'
 import SelectField from '../../form/SelectField.vue'
+import SearchSelectField from '../../form/SearchSelectField.vue'
 import TextField from '../../form/TextField.vue'
 import { overrideOf, scriptsUsed, testRunRequest } from '../testrun/requests.ts'
-import { useTestTargets } from '../testrun/use-test-targets.ts'
+import { targetOptions, useTestTargets } from '../testrun/use-test-targets.ts'
 
 const props = defineProps<{
   flow: string
@@ -99,7 +100,10 @@ async function toggle() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && open.value) {
+  // Escape in an open select closes its list, not the popover.
+  const expanded =
+    (event.target as HTMLElement).getAttribute('aria-expanded') === 'true'
+  if (event.key === 'Escape' && open.value && !expanded) {
     event.preventDefault()
     event.stopPropagation()
     close()
@@ -180,24 +184,16 @@ onBeforeUnmount(() =>
       <p class="text-ink-muted text-body-sm">
         {{ t('backoffice.pipelines.flowEditor.test.intro') }}
       </p>
-      <div v-if="target === 'distribution'" class="flex flex-col gap-1">
-        <TextField
-          v-model="distributionId"
-          :label="t('backoffice.pipelines.flowEditor.test.distribution')"
-          mono
-          required
-          list="test-flow-targets"
-        />
-        <datalist id="test-flow-targets">
-          <option
-            v-for="item in targets.data.value ?? []"
-            :key="item.id"
-            :value="item.id"
-          >
-            {{ item.title }}
-          </option>
-        </datalist>
-      </div>
+      <SearchSelectField
+        v-if="target === 'distribution'"
+        v-model="distributionId"
+        :label="t('backoffice.pipelines.flowEditor.test.distribution')"
+        :options="targetOptions(targets.data.value ?? [])"
+        allow-custom
+        mono
+        required
+        :to="root"
+      />
       <TextField
         v-else-if="target === 'dataset'"
         v-model="datasetId"
@@ -212,6 +208,7 @@ onBeforeUnmount(() =>
         v-model="untilStep"
         :label="t('backoffice.pipelines.flowEditor.test.until')"
         :options="untilOptions"
+        :to="root"
       />
       <Checkbox
         v-if="reusable"

@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { Trash } from '@lucide/vue'
-import { IconButton } from 'opendatahub-vue-design'
+import { Accordion, IconButton } from 'opendatahub-vue-design'
 import {
   changelogSubjectTypes,
   parseSubjectKey,
   subjectKey,
   type SubjectRegistry,
 } from '@opendatahub/catalog-ui'
-import {
-  ChangelogDetails,
-  ChangelogSubjectPicker,
-} from '@opendatahub/catalog-ui/vue/changelog'
+import { ChangelogSubjectPicker } from '@opendatahub/catalog-ui/vue/changelog'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { errorMessage } from '../../catalog/form-error.ts'
 import type { Errors } from '../../catalog/forms.ts'
 import {
@@ -47,19 +44,18 @@ const typeOptions = computed(() =>
   })),
 )
 
+// Key and text are written in place, as the fields below are: the picker sets both in one tick, and
+// a second copy of the subject would drop the first.
 const key = computed({
   get: () => (subject.value.id ? subjectKey(subject.value) : undefined),
   set: (value: string | undefined) => {
-    subject.value = {
-      ...subject.value,
-      id: (value && parseSubjectKey(value)?.id) ?? '',
-    }
+    subject.value.id = (value && parseSubjectKey(value)?.id) ?? ''
   },
 })
 
 const text = computed({
   get: () => subject.value.text,
-  set: (value: string) => (subject.value = { ...subject.value, text: value }),
+  set: (value: string) => (subject.value.text = value),
 })
 
 // A stored subject whose record the catalog no longer lists: the entry may keep it, as one about a
@@ -81,6 +77,20 @@ const hasDetails = computed(() =>
     subject.value.operation ||
     fieldChanges.some((change) => subject.value[change]),
   ),
+)
+// Open while the subject has details, so a stored operation or field change is never hidden.
+const detailsOpen = ref<string>()
+watch(
+  hasDetails,
+  (has) => {
+    if (has) detailsOpen.value = 'details'
+  },
+  { immediate: true },
+)
+const detailsLabel = computed(() =>
+  takesOperation(subject.value.type)
+    ? t(`${area}.operationAndFields`)
+    : t(`${area}.fieldChanges`),
 )
 </script>
 
@@ -113,38 +123,38 @@ const hasDetails = computed(() =>
     <p v-if="gone" class="text-body-sm text-warning" role="note">
       {{ t(`${area}.subjectGone`, { id: subject.id }) }}
     </p>
-    <ChangelogDetails
+    <Accordion
       v-if="takesFields(subject.type)"
-      :label="
-        takesOperation(subject.type)
-          ? t(`${area}.operationAndFields`)
-          : t(`${area}.fieldChanges`)
-      "
-      :open="hasDetails"
+      v-model="detailsOpen"
+      :items="[{ value: 'details', label: detailsLabel }]"
     >
-      <TextField
-        v-if="takesOperation(subject.type)"
-        v-model="subject.operation"
-        :label="t(`${area}.fields.operation`)"
-        :hint="t(`${area}.hints.operation`)"
-        :placeholder="operationExample"
-        optional
-        mono
-        :error="errors[`${prefix}.operation`]"
-      />
-      <div class="grid gap-3 lg:grid-cols-3">
-        <TextField
-          v-for="change in fieldChanges"
-          :key="change"
-          v-model="subject[change]"
-          :label="t(`changelog.entry.${change}`)"
-          :hint="t(`${area}.hints.fieldLines`)"
-          optional
-          multiline
-          mono
-          :error="errors[`${prefix}.${change}`]"
-        />
-      </div>
-    </ChangelogDetails>
+      <template #details>
+        <div class="flex flex-col gap-3">
+          <TextField
+            v-if="takesOperation(subject.type)"
+            v-model="subject.operation"
+            :label="t(`${area}.fields.operation`)"
+            :hint="t(`${area}.hints.operation`)"
+            :placeholder="operationExample"
+            optional
+            mono
+            :error="errors[`${prefix}.operation`]"
+          />
+          <div class="grid gap-3 lg:grid-cols-3">
+            <TextField
+              v-for="change in fieldChanges"
+              :key="change"
+              v-model="subject[change]"
+              :label="t(`changelog.entry.${change}`)"
+              :hint="t(`${area}.hints.fieldLines`)"
+              optional
+              multiline
+              mono
+              :error="errors[`${prefix}.${change}`]"
+            />
+          </div>
+        </div>
+      </template>
+    </Accordion>
   </div>
 </template>

@@ -62,9 +62,11 @@ describe('StoreConfirm', () => {
     expect(text).toContain('Add it only if you trust')
     expect(dialog().querySelector('input[type="checkbox"]')).toBeNull()
     expect(buttons()).toContain('Trust and continue')
-    expect((dialog().querySelector('details') as HTMLDetailsElement).open).toBe(
-      false,
-    )
+    expect(
+      dialog()
+        .querySelector('[data-testid="store-details"] button[aria-expanded]')!
+        .getAttribute('aria-expanded'),
+    ).toBe('false')
     expect(dialog().querySelector('[data-named="true"]')).not.toBeNull()
   })
 

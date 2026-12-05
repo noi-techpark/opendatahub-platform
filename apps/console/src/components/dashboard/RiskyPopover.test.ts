@@ -47,7 +47,11 @@ describe('RiskyPopover', () => {
     const popover = wrapper.get('[data-testid="risky-popover"]')
     expect(popover.text()).toContain('not by Open Data Hub')
     expect(popover.text()).toContain('language')
-    expect(popover.get('details').element.open).toBe(false)
+    expect(
+      popover
+        .get('[data-testid="store-details"] button[aria-expanded]')
+        .attributes('aria-expanded'),
+    ).toBe('false')
   })
 
   it('closes on Escape and gives the focus back to the tag', async () => {

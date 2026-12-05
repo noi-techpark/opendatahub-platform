@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { Button, Checkbox, IconButton, TextInput } from 'opendatahub-vue-design'
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  TextInput,
+  type SelectOption,
+} from 'opendatahub-vue-design'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from '@lucide/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { nextTick, toRaw, useId, watch } from 'vue'
+import { computed, nextTick, toRaw, useId, watch } from 'vue'
 import {
   matchRef,
   pickerValue,
@@ -12,6 +18,7 @@ import {
   type RefDraft,
   type RegistryEntry,
 } from '../../catalog/forms.ts'
+import SearchSelect from '../form/SearchSelect.vue'
 import QueryState from '../QueryState.vue'
 
 type RefField = 'provider' | 'technicalProvider'
@@ -78,12 +85,56 @@ function nameOf(provider: ProviderDraft, index: number) {
   )
 }
 
+// A registered provider's value in the picker, kept apart from the typed names by its prefix.
+const linkOf = (providerId: string) => `id:${providerId}`
+
+const registryOptions = computed<SelectOption[]>(() =>
+  (props.registry ?? []).map((entry) => ({
+    value: linkOf(entry.id),
+    label: pickerValue(entry, props.registry ?? []),
+    description: entry.id,
+  })),
+)
+
+// A linked field whose provider the registry does not list (yet) still shows its name.
+function optionsFor(provider: ProviderDraft, field: RefField) {
+  const { id: linked, name } = provider[field]
+  if (!linked || props.registry?.some((entry) => entry.id === linked))
+    return registryOptions.value
+  return [
+    { value: linkOf(linked), label: name || linked, description: linked },
+    ...registryOptions.value,
+  ]
+}
+
+function pickerModel(provider: ProviderDraft, field: RefField) {
+  const draft = provider[field]
+  return draft.id ? linkOf(draft.id) : draft.name || undefined
+}
+
 // Text typed before the registry arrived is matched once it does, as if it had been typed then.
 const typedEarly = new WeakSet<RefDraft>()
 
-function typeRef(provider: ProviderDraft, field: RefField, text: string) {
-  provider[field] = matchRef(text, props.registry ?? [])
+function chooseRef(
+  provider: ProviderDraft,
+  field: RefField,
+  value: string | undefined,
+) {
+  const current = provider[field]
+  if (current.id && value === linkOf(current.id)) return
+  const entry = props.registry?.find((item) => linkOf(item.id) === value)
+  if (entry) {
+    provider[field] = { name: entry.name, id: entry.id }
+    return
+  }
+  provider[field] = settled(matchRef(value ?? '', props.registry ?? []))
   if (!props.registry) typedEarly.add(toRaw(provider[field]))
+}
+
+// A linked field reads the registry's spelling of the name.
+function settled(draft: RefDraft): RefDraft {
+  const registered = props.registry?.find((entry) => entry.id === draft.id)
+  return registered ? { name: registered.name, id: registered.id } : draft
 }
 
 watch(
@@ -102,13 +153,6 @@ watch(
 
 function linkedId(provider: ProviderDraft, field: RefField) {
   return provider[field].id
-}
-
-// Once the text is committed, a linked field reads the registry's spelling of the name.
-function settleRef(provider: ProviderDraft, field: RefField) {
-  const id = provider[field].id
-  const registered = props.registry?.find((entry) => entry.id === id)
-  if (registered) provider[field] = { name: registered.name, id: registered.id }
 }
 
 // Said only once the registry is known, so a loading list does not mark every name as unregistered.
@@ -244,18 +288,19 @@ function add() {
                 <span class="sr-only">{{ cellLabel('closed', index) }}</span>
               </Checkbox>
               <template v-else-if="isRef(column.field)">
-                <TextInput
+                <SearchSelect
                   :id="cellId(provider, column.field)"
-                  :model-value="provider[column.field].name"
+                  :model-value="pickerModel(provider, column.field)"
                   :label="cellLabel(column.field, index)"
-                  hide-label
-                  :list="`${id}-registry`"
-                  autocomplete="off"
+                  :options="optionsFor(provider, column.field)"
+                  allow-custom
+                  block
                   :title="provider[column.field].name || undefined"
                   :invalid="Boolean(errorOf(index, column.field))"
                   :aria-describedby="describedBy(provider, index, column.field)"
-                  @update:model-value="typeRef(provider, column.field, $event)"
-                  @change="settleRef(provider, column.field)"
+                  @update:model-value="
+                    chooseRef(provider, column.field, $event)
+                  "
                 />
                 <span
                   v-if="linkedId(provider, column.field)"
@@ -339,14 +384,6 @@ function add() {
         </tbody>
       </table>
     </div>
-    <datalist :id="`${id}-registry`">
-      <option
-        v-for="entry in registry ?? []"
-        :key="entry.id"
-        :value="pickerValue(entry, registry ?? [])"
-        :label="entry.id"
-      />
-    </datalist>
     <div>
       <Button :id="`${id}-add`" size="sm" @click="add">
         <template #leading><Plus class="size-4" aria-hidden="true" /></template>

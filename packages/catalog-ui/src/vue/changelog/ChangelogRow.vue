@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Locale } from '@opendatahub/i18n'
-import { SmartLink, focusRing } from 'opendatahub-vue-design'
-import { computed } from 'vue'
+import { Accordion, SmartLink, focusRing } from 'opendatahub-vue-design'
+import { computed, ref, watch } from 'vue'
 import { labelIn, langOf } from '../../core/text.ts'
 import {
   effectiveOf,
@@ -9,7 +9,6 @@ import {
   type ShownEntry,
 } from '../../core/changelog/index.ts'
 import ChangelogBody from './ChangelogBody.vue'
-import ChangelogDetails from './ChangelogDetails.vue'
 import ChangelogEffective from './ChangelogEffective.vue'
 import ChangelogFieldChanges from './ChangelogFieldChanges.vue'
 import ChangelogSubjectLinks from './ChangelogSubjectLinks.vue'
@@ -21,7 +20,7 @@ import { useChangelogText } from './text.ts'
 
 /**
  * One dense row of the changelog: tags, title and date on one line, then the subjects and when it takes
- * effect as the toggle of its details.
+ * effect, then the toggle of its details.
  */
 const props = defineProps<{
   entry: ShownEntry
@@ -37,6 +36,12 @@ const links = useChangelogLinks()
 const href = computed(() => links.entry(props.entry.id))
 const heading = computed(() => `h${props.headingLevel ?? 3}`)
 const hasEffective = computed(() => !!effectiveOf(props.entry, new Date()))
+const details = ref<string>()
+watch(
+  () => props.open,
+  (open) => (details.value = open ? 'details' : undefined),
+  { immediate: true },
+)
 const hasFields = computed(
   () => subjectsWithFields(props.entry.subjects).length > 0,
 )
@@ -68,35 +73,46 @@ const hasFields = computed(
         :lang="lang"
       />
     </div>
-    <ChangelogDetails :label="text.entry.details" :open="open">
-      <template #summary>
-        <ChangelogSubjectNames
+    <p
+      v-if="entry.subjects.length || hasEffective"
+      class="text-body-sm flex flex-wrap items-center gap-x-1"
+    >
+      <ChangelogSubjectNames
+        class="text-ink-muted"
+        :entry="entry"
+        :lang="lang"
+      />
+      <template v-if="hasEffective">
+        <span
+          v-if="entry.subjects.length"
           class="text-ink-muted"
-          :entry="entry"
-          :lang="lang"
-        />
-        <template v-if="hasEffective">
-          <span
-            v-if="entry.subjects.length"
-            class="text-ink-muted"
-            aria-hidden="true"
-            >·</span
-          >
-          <ChangelogEffective :entry="entry" :lang="lang" inline />
-        </template>
+          aria-hidden="true"
+          >·</span
+        >
+        <ChangelogEffective :entry="entry" :lang="lang" inline />
       </template>
-      <ChangelogBody :entry="entry" :lang="lang" />
-      <ChangelogSubjectLinks :entry="entry" :lang="lang" />
-      <section v-if="hasFields" class="flex flex-col gap-2">
-        <p class="text-body font-bold">{{ text.entry.fields }}</p>
-        <ChangelogFieldChanges :entry="entry" :lang="lang" />
-      </section>
-      <SmartLink
-        :href="href"
-        class="text-body text-accent w-fit font-semibold underline"
-      >
-        {{ text.entry.open }}
-      </SmartLink>
-    </ChangelogDetails>
+    </p>
+    <Accordion
+      v-model="details"
+      variant="inline"
+      :items="[{ value: 'details', label: text.entry.details }]"
+    >
+      <template #details>
+        <div class="max-w-measure flex flex-col gap-3 pb-1">
+          <ChangelogBody :entry="entry" :lang="lang" />
+          <ChangelogSubjectLinks :entry="entry" :lang="lang" />
+          <section v-if="hasFields" class="flex flex-col gap-2">
+            <p class="text-body font-bold">{{ text.entry.fields }}</p>
+            <ChangelogFieldChanges :entry="entry" :lang="lang" />
+          </section>
+          <SmartLink
+            :href="href"
+            class="text-body text-accent w-fit font-semibold underline"
+          >
+            {{ text.entry.open }}
+          </SmartLink>
+        </div>
+      </template>
+    </Accordion>
   </article>
 </template>

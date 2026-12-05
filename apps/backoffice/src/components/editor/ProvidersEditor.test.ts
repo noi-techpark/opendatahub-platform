@@ -4,6 +4,12 @@ import { defineComponent, h, ref } from 'vue'
 import { ApiError } from '../../api/result.ts'
 import ProvidersEditor from './ProvidersEditor.vue'
 import {
+  enterText,
+  listedRows,
+  pickRow,
+  typeInto,
+} from '@opendatahub/catalog-ui/testing/search-select'
+import {
   providerDraft,
   type Errors,
   type ProviderDraft,
@@ -193,21 +199,20 @@ describe('providers table', () => {
   it('offers the registry, links a registered name and keeps other text as free text', async () => {
     const { wrapper, providers } = mountEditor([''])
     const field = byLabel(wrapper, 'Provider of entry 1')
-    const list = wrapper.find(
-      `datalist#${CSS.escape(field.attributes('list')!)}`,
-    )
-    expect(
-      list
-        .findAll('option')
-        .map((option) => [
-          option.attributes('value'),
-          option.attributes('label'),
-        ]),
-    ).toEqual([
-      ['STA', 'sta'],
-      ['NOI Techpark', 'noi-techpark'],
+    expect(field.attributes('role')).toBe('combobox')
+    await typeInto(field, 't')
+    expect(listedRows()).toEqual([
+      'Use “t”',
+      'STAsta',
+      'NOI Techparknoi-techpark',
     ])
-    await field.setValue('noi techpark')
+    await typeInto(field, 'noi techpark')
+    // Text that differs from a label only in case stays typed text; the editor still links it.
+    expect(listedRows()).toEqual([
+      'Use “noi techpark”',
+      'NOI Techparknoi-techpark',
+    ])
+    await enterText(field, 'noi techpark')
     expect(providers.value[0]!.provider).toEqual({
       name: 'NOI Techpark',
       id: 'noi-techpark',
@@ -215,11 +220,36 @@ describe('providers table', () => {
     expect(rows(wrapper)[0]!.text()).not.toContain('Not registered')
     expect(rows(wrapper)[0]!.text()).toContain('Registered: noi-techpark')
     const technical = byLabel(wrapper, 'Technical provider of entry 1')
-    await technical.setValue('Entur')
+    await typeInto(technical, 'Entur')
+    expect(listedRows()).toEqual(['Use “Entur”'])
+    await pickRow({ custom: true })
     expect(providers.value[0]!.technicalProvider).toEqual({ name: 'Entur' })
     expect(rows(wrapper)[0]!.text()).toContain(
       'Not registered: no provider page.',
     )
+  })
+
+  it('links a provider picked from the list', async () => {
+    const { wrapper, providers } = mountEditor([''])
+    await typeInto(byLabel(wrapper, 'Provider of entry 1'), 'st')
+    await pickRow('id:sta')
+    expect(providers.value[0]!.provider).toEqual({ name: 'STA', id: 'sta' })
+  })
+
+  it('shows a linked provider by its name before the registry arrives', () => {
+    const { wrapper } = mountEditor([], {}, {})
+    expect(wrapper.text()).toContain('Loading the registered providers')
+    wrapper.unmount()
+    const linked = ref<ProviderDraft[]>([
+      { ...providerDraft(), provider: { name: 'STA', id: 'sta' } },
+    ])
+    const editor = mount(ProvidersEditor, {
+      props: { modelValue: linked.value, errors: {} },
+      attachTo: document.body,
+    })
+    const field = editor.get('input[role="combobox"]')
+    expect((field.element as HTMLInputElement).value).toBe('STA')
+    editor.unmount()
   })
 
   it('says nothing about registration while the registry loads, and links what was typed once it arrives', async () => {
@@ -230,7 +260,7 @@ describe('providers table', () => {
     )
     expect(wrapper.text()).not.toContain('Not registered')
     expect(wrapper.text()).toContain('Loading the registered providers')
-    await byLabel(wrapper, 'Provider of entry 1').setValue('sta')
+    await enterText(byLabel(wrapper, 'Provider of entry 1'), 'sta')
     expect(providers.value[0]!.provider).toEqual({ name: 'sta' })
     loaded.value = registry
     await flushPromises()
@@ -258,15 +288,15 @@ describe('providers table', () => {
     const shared = [...registry, { id: 'sta-2', name: 'STA' }]
     const { wrapper, providers } = mountEditor([''], {}, { registry: shared })
     const field = byLabel(wrapper, 'Provider of entry 1')
-    const values = wrapper
-      .find(`datalist#${CSS.escape(field.attributes('list')!)}`)
-      .findAll('option')
-      .map((option) => option.attributes('value'))
-    expect(values).toEqual(['STA (sta)', 'NOI Techpark', 'STA (sta-2)'])
-    await field.setValue('STA')
+    await typeInto(field, 'sta')
+    expect(listedRows()).toEqual([
+      'Use “sta”',
+      'STA (sta)sta',
+      'STA (sta-2)sta-2',
+    ])
+    await enterText(field, 'STA')
     expect(providers.value[0]!.provider).toEqual({ name: 'STA' })
-    await field.setValue('STA (sta-2)')
-    await field.trigger('change')
+    await enterText(field, 'STA (sta-2)')
     expect(providers.value[0]!.provider).toEqual({ name: 'STA', id: 'sta-2' })
   })
 })

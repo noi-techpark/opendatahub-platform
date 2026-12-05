@@ -11,6 +11,11 @@ import {
   stepTypes,
   type Harness,
 } from '../../../../test/forms.ts'
+import {
+  leave,
+  listedRows,
+  typeInto,
+} from '@opendatahub/catalog-ui/testing/search-select'
 
 let current: Harness | undefined
 
@@ -153,9 +158,10 @@ describe('inputs from the step type', () => {
   it('folds the optional inputs under Optional', () => {
     const h = mountStep('fetch')
     const optional = h.wrapper.find('[data-section="optional-inputs"]')
-    expect(optional.find('summary').text()).toBe('Optional (1)')
+    const toggle = optional.get('button[aria-expanded]')
+    expect(toggle.text()).toBe('Optional (1)')
     expect(optional.find('[data-input="pageSize"]').exists()).toBe(true)
-    expect(optional.attributes('open')).toBeUndefined()
+    expect(toggle.attributes('aria-expanded')).toBe('false')
     expect(
       h.wrapper
         .find('[data-section="inputs"] > [data-input="pageSize"]')
@@ -173,12 +179,14 @@ describe('inputs from the step type', () => {
       ),
     )
     const section = () => h.wrapper.find('[data-section="optional-inputs"]')
-    expect((section().element as HTMLDetailsElement).open).toBe(true)
+    const expanded = () =>
+      section().get('button[aria-expanded]').attributes('aria-expanded')
+    expect(expanded()).toBe('true')
     await row(h, 'pageSize')
       .find('[data-testid="clear-mapping"]')
       .trigger('click')
     expect(h.step('fetch').with).toEqual({ url: '${distribution.accessURL}' })
-    expect((section().element as HTMLDetailsElement).open).toBe(true)
+    expect(expanded()).toBe('true')
   })
 
   it('shows an input with a default as pre-wired, until it is changed', async () => {
@@ -441,27 +449,25 @@ describe('conditions', () => {
     expect(section.findAll('fieldset[data-condition]')).toHaveLength(0)
   })
 
-  it('offers a step its own outputs in stopIf but not in when', () => {
+  it('offers a step its own outputs in stopIf but not in when', async () => {
     const h = mountStep('write')
-    const fields = (list: string) =>
-      h.wrapper
-        .find(`[data-conditions="${list}"]`)
-        .findAll('datalist option')
-        .map((option) => option.attributes('value'))
-    h.wrapper
-      .find('[data-conditions="stopIf"]')
-      .findAll('button')
-      .find((b) => b.text() === 'Add condition')!
-      .trigger('click')
-    h.wrapper
-      .find('[data-conditions="when"]')
-      .findAll('button')
-      .find((b) => b.text() === 'Add condition')!
-      .trigger('click')
-    return flushPromises().then(() => {
-      expect(fields('stopIf')).toContain('steps.write.outputs.written')
-      expect(fields('when')).not.toContain('steps.write.outputs.written')
-    })
+    const fields = async (list: string, label: string) => {
+      const section = h.wrapper.find(`[data-conditions="${list}"]`)
+      await section
+        .findAll('button')
+        .find((b) => b.text() === 'Add condition')!
+        .trigger('click')
+      await typeInto(byLabel(section, label), 'steps.write')
+      const rows = listedRows()
+      await leave(byLabel(section, label))
+      return rows
+    }
+    expect(await fields('stopIf', 'Stop condition 1 field')).toContain(
+      'steps.write.outputs.writtenboolean',
+    )
+    expect(await fields('when', 'Condition 2 field')).not.toContain(
+      'steps.write.outputs.writtenboolean',
+    )
   })
 
   it('writes a stopIf condition on the step output', async () => {
@@ -507,14 +513,17 @@ describe('finally', () => {
     expect(h.step('fetch').finally).toBeUndefined()
   })
 
-  it('offers run.outcome in the conditions of a finally step only', () => {
-    const plain = mountStep('write')
-    expect(plain.wrapper.html()).not.toContain('run.outcome')
-    plain.wrapper.unmount()
-    const marked = mountStep('write', {}, asFinally)
-    expect(marked.wrapper.find('[data-conditions="when"]').html()).toContain(
-      'run.outcome',
-    )
+  it('offers run.outcome in the conditions of a finally step only', async () => {
+    const offered = async (text?: string) => {
+      const h = mountStep('write', {}, text)
+      const section = h.wrapper.find('[data-conditions="when"]')
+      await typeInto(byLabel(section, 'Condition 1 field'), 'run.')
+      const rows = listedRows()
+      h.wrapper.unmount()
+      return rows
+    }
+    expect(await offered()).not.toContain('run.outcomestring')
+    expect(await offered(asFinally)).toContain('run.outcomestring')
   })
 
   it('hides the stop conditions of a finally step', () => {

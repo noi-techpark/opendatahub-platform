@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import type { Locale } from '@opendatahub/i18n'
-import { changelogMessages } from '@opendatahub/i18n'
-import { FormField, TextInput } from 'opendatahub-vue-design'
-import { computed, nextTick, useId, watch } from 'vue'
+import { changelogMessages, selectMessages } from '@opendatahub/i18n'
+import { FormField, Select, type SelectOption } from 'opendatahub-vue-design'
+import { computed, nextTick, ref, type Component } from 'vue'
 import {
+  parseSubjectKey,
   resolveSubject,
-  subjectLabels,
+  subjectChoices,
   type SubjectRegistry,
 } from '../../core/changelog/index.ts'
 import type { ChangelogSubjectType } from '../../core/types.ts'
 
 /**
- * A text field that names a record of the catalog: a datalist of `name · type` labels, or an id
- * typed out. The text is resolved again whenever the registry changes, so text typed before it
- * loads still names its record. With `clearOnPick` each resolved record is emitted as `pick` and
- * the field empties; without it the resolved key is the model.
+ * A searchable select that names a record of the catalog, listed by name with its type. While a
+ * type's list is unavailable an id may be typed instead, and the catalog decides on save whether it
+ * names a record. With `clearOnPick` each record is emitted as `pick` and the field empties; without
+ * it the record's `type:id` key is the model and `text` its name.
  */
 const props = defineProps<{
   registry: SubjectRegistry
@@ -25,6 +26,7 @@ const props = defineProps<{
   hint?: string
   error?: string
   size?: 'md' | 'lg'
+  icon?: Component
   disabled?: boolean
   /** Offers and resolves records of this type only; an id alone then names one. */
   type?: ChangelogSubjectType
@@ -35,74 +37,96 @@ const emit = defineEmits<{ pick: [key: string] }>()
 const text = defineModel<string>('text', { default: '' })
 const key = defineModel<string | undefined>()
 
-const listId = useId()
+const messages = computed(() => changelogMessages[props.lang])
 const typeLabel = (type: ChangelogSubjectType) =>
-  changelogMessages[props.lang].subjectTypes[type]
-const labels = computed(() => subjectLabels(props.registry.options, typeLabel))
+  messages.value.subjectTypes[type]
+
 const offered = computed(() =>
-  props.registry.options.filter(
-    (option) => !props.type || option.type === props.type,
+  subjectChoices(
+    props.registry.options.filter(
+      (option) => !props.type || option.type === props.type,
+    ),
+    typeLabel,
   ),
 )
+const labels = computed(
+  () => new Map(offered.value.map((choice) => [choice.value, choice.label])),
+)
 
-const resolve = () =>
-  resolveSubject(text.value, props.registry, labels.value, props.type)
+// A stored key the registry does not list (gone, or not read yet) keeps showing the name it had.
+const options = computed<SelectOption[]>(() => {
+  const current = props.clearOnPick ? undefined : key.value
+  if (!current || labels.value.has(current)) return offered.value
+  const type = props.type ?? parseSubjectKey(current)?.type
+  const kept = {
+    value: current,
+    label: text.value || current,
+    ...(type ? { description: typeLabel(type) } : {}),
+  }
+  return [kept, ...offered.value]
+})
 
-async function picked(resolved: string) {
-  emit('pick', resolved)
-  // Picking from the list writes the label into the field first; emptying it in the same tick
-  // would be undone by that write.
-  await nextTick()
-  text.value = ''
+// With `clearOnPick` the select holds a pick only until it is emitted.
+const picked = ref<string>()
+// Typed text that names no record stays in the field, so the person sees what to correct.
+const unresolved = ref<string>()
+
+const list = computed(() => selectMessages[props.lang])
+const select = computed(() => ({
+  modelValue: props.clearOnPick
+    ? picked.value
+    : (key.value ?? unresolved.value),
+  label: props.label,
+  options: options.value,
+  searchable: true,
+  allowCustom: props.type
+    ? props.registry.unavailable.includes(props.type)
+    : props.registry.unavailable.length > 0,
+  clearable: !props.clearOnPick,
+  block: true,
+  size: props.size,
+  icon: props.icon,
+  disabled: props.disabled,
+  placeholder: props.placeholder,
+  emptyText: list.value.noMatches,
+  customLabel: list.value.useTyped,
+  moreLabel: list.value.more,
+  clearLabel: list.value.clear,
+}))
+
+function resolve(value: string) {
+  if (options.value.some((option) => option.value === value)) return value
+  return resolveSubject(value, props.registry, labels.value, props.type)
 }
 
-// What the person types decides the key, unresolved included.
-watch(text, () => {
-  const resolved = resolve()
-  if (!props.clearOnPick) key.value = resolved
-  else if (resolved) void picked(resolved)
-})
-
-// A registry that arrives later resolves text typed before it, and never undoes a key it cannot
-// confirm: a stored subject keeps its id until the person changes the text.
-watch([() => props.registry, () => props.type, labels], () => {
-  const resolved = resolve()
+function choose(value: string | undefined) {
+  const resolved = value === undefined ? undefined : resolve(value)
+  if (!props.clearOnPick) {
+    key.value = resolved
+    unresolved.value = resolved ? undefined : value
+    text.value =
+      options.value.find((option) => option.value === resolved)?.label ??
+      value ??
+      ''
+    return
+  }
+  picked.value = value
   if (!resolved) return
-  if (!props.clearOnPick) key.value = resolved
-  else void picked(resolved)
-})
+  emit('pick', resolved)
+  // The select draws the pick first; emptying it in the same tick would leave the label in the field.
+  void nextTick(() => (picked.value = undefined))
+}
 </script>
 
 <template>
-  <TextInput
-    v-if="hideLabel"
-    v-model="text"
+  <FormField
+    v-if="!hideLabel"
+    v-slot="field"
     :label="label"
-    hide-label
-    :size="size"
-    :list="listId"
-    autocomplete="off"
-    :disabled="disabled"
-    :placeholder="placeholder"
+    :hint="hint"
+    :error="error"
   >
-    <template v-if="$slots.leading" #leading><slot name="leading" /></template>
-  </TextInput>
-  <FormField v-else v-slot="field" :label="label" :hint="hint" :error="error">
-    <TextInput
-      v-bind="field"
-      v-model="text"
-      :size="size"
-      :list="listId"
-      autocomplete="off"
-      :disabled="disabled"
-      :placeholder="placeholder"
-    />
+    <Select v-bind="{ ...select, ...field }" @update:model-value="choose" />
   </FormField>
-  <datalist :id="listId">
-    <option
-      v-for="option in offered"
-      :key="option.key"
-      :value="labels.get(option.key)"
-    />
-  </datalist>
+  <Select v-else v-bind="select" @update:model-value="choose" />
 </template>

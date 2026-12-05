@@ -1,14 +1,22 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { RouterView } from 'vue-router'
 import {
   breakingRemoval,
   changelogPage,
   release,
 } from '../../test/changelog.ts'
+import {
+  listedRows,
+  pickRow,
+  typeInto,
+} from '@opendatahub/catalog-ui/testing/search-select'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
 
 type Query = Record<string, unknown>
+
+// The router loads the page on demand; the first test must not pay for that on a loaded machine.
+beforeAll(() => import('./ChangelogView.vue'), 30_000)
 
 async function open(path: string, total?: number) {
   const queries: Query[] = []
@@ -106,16 +114,12 @@ describe('the changelog page', () => {
     wrapper.unmount()
   })
 
-  it('adds a subject picked from the list as a filter', async () => {
+  it('adds a subject picked from the list as a filter, and empties the field', async () => {
     const { wrapper, router } = await open('/changelog')
-    const input = wrapper.get('input[list]')
-    const options = wrapper
-      .findAll(`datalist option`)
-      .map((option) => option.attributes('value'))
-    expect(options).toContain('Parking stations · Dataset')
-    expect(options).toContain('A22 · Provider')
-    await input.setValue('A22 · Provider')
-    await flushPromises()
+    const input = wrapper.get('input[role=combobox]')
+    await typeInto(input, 'a2')
+    expect(listedRows()).toEqual(['A22Provider'])
+    await pickRow('provider:a22')
     expect(router.currentRoute.value.query).toEqual({ subject: 'provider:a22' })
     expect((input.element as HTMLInputElement).value).toBe('')
     wrapper.unmount()

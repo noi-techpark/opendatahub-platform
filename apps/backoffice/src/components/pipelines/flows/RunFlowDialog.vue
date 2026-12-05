@@ -6,10 +6,11 @@ import { computed, ref, useId } from 'vue'
 import { isPaused } from '../../../api/result.ts'
 import type { Flow } from '../../../composables/engine-types.ts'
 import { useStartFlowRun } from '../../../composables/use-pipelines.ts'
+import SearchSelectField from '../../form/SearchSelectField.vue'
 import TextField from '../../form/TextField.vue'
 import { heldByWords } from '../bindings/binding-text.ts'
 import { runProblemMessage } from '../engine.ts'
-import { useTestTargets } from '../testrun/use-test-targets.ts'
+import { targetOptions, useTestTargets } from '../testrun/use-test-targets.ts'
 
 function key(name: string) {
   return `backoffice.pipelines.flows.run.${name}` as MessageKey
@@ -104,30 +105,22 @@ defineExpose({ open, close })
       class="flex flex-col gap-4"
       @submit.prevent.stop="submit"
     >
-      <template v-if="needsTarget">
-        <TextField
-          v-model="target"
-          :label="targetLabel"
-          mono
-          :list="`${id}-targets`"
-          :hint="
-            t(
-              key(
-                flow.target === 'dataset' ? 'hintDataset' : 'hintDistribution',
-              ),
-            )
-          "
-        />
-        <datalist :id="`${id}-targets`">
-          <option
-            v-for="item in targets.data.value ?? []"
-            :key="item.id"
-            :value="item.id"
-          >
-            {{ item.title }}
-          </option>
-        </datalist>
-      </template>
+      <SearchSelectField
+        v-if="flow.target === 'distribution'"
+        v-model="target"
+        :label="targetLabel"
+        :options="targetOptions(targets.data.value ?? [])"
+        allow-custom
+        mono
+        :hint="t(key('hintDistribution'))"
+      />
+      <TextField
+        v-else-if="flow.target === 'dataset'"
+        v-model="target"
+        :label="targetLabel"
+        mono
+        :hint="t(key('hintDataset'))"
+      />
       <Alert v-if="heldBy.length" tone="warning">
         {{
           t(key('held'), {

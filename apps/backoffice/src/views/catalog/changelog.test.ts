@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '../../../test/mocks/server.ts'
 import { button, field } from '../../../test/queries.ts'
 import { mountApp, settle } from '../../../test/support.ts'
+import {
+  enterText,
+  pickRow,
+  typeInto,
+} from '@opendatahub/catalog-ui/testing/search-select'
 
 let cleanup: (() => void) | undefined
 const requests: { method: string; url: URL; body?: unknown }[] = []
@@ -96,8 +101,8 @@ describe('the changelog editor', () => {
     await field(wrapper, 'Title (English)').setValue('Parking gets a field')
     await button(wrapper, 'Add subject').trigger('click')
     await settle()
-    await field(wrapper, 'Dataset').setValue('parking-stations')
-    await settle()
+    await typeInto(field(wrapper, 'Dataset'), 'parking')
+    await pickRow('dataset:parking-stations')
     expect(wrapper.find('#preview').text()).toContain('Parking gets a field')
 
     await wrapper.find('form').trigger('submit')
@@ -169,9 +174,12 @@ describe('the changelog editor', () => {
     )
     const preview = wrapper.find('#preview')
     expect(preview.find('strong').text()).toBe('code')
-    const details = wrapper.find('#subjects details')
-    expect(details.attributes('open')).toBeDefined()
-    expect(details.text()).toContain('Operation')
+    const toggle = wrapper.get('#subjects button[aria-expanded]')
+    expect(toggle.text()).toBe('Operation and field changes')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.get('#subjects [role="region"]').text()).toContain(
+      'Operation',
+    )
     await field(wrapper, 'Body (English)').setValue('<p onclick="x()">Hi</p>')
     await settle()
     expect(preview.html()).not.toContain('onclick')
@@ -267,8 +275,7 @@ describe('the changelog editor, its dates and subjects', () => {
     await field(wrapper, 'Title (English)').setValue('About a dataset')
     await button(wrapper, 'Add subject').trigger('click')
     await settle()
-    await field(wrapper, 'Dataset').setValue('no-such-dataset')
-    await settle()
+    await enterText(field(wrapper, 'Dataset'), 'no-such-dataset')
     await wrapper.find('form').trigger('submit')
     await settle(12)
     const put = requests.find((request) => request.method === 'PUT')!

@@ -13,5 +13,11 @@
     "forbidden": "You do not have access to this.",
     "notFound": "We could not find what you asked for.",
     "server": "The service is not available right now. Try again later."
+  },
+  "select": {
+    "noMatches": "No matches",
+    "useTyped": "Use “{text}”",
+    "more": "{count} more, keep typing to narrow the list",
+    "clear": "Clear"
   }
 }

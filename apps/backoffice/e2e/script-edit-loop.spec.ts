@@ -20,6 +20,7 @@ import {
 import { openEngine, type Engine } from './flows-support.ts'
 import { replaceSource } from './script-edit-support.ts'
 import { writer } from './support.ts'
+import { enterText } from './select.ts'
 
 // The edit loop of a script on the live engine, on the scratch script and the scratch flow that
 // uses it: the flow runs dry with an unsaved draft and then with a stored revision. The revision is
@@ -35,7 +36,7 @@ let stored = 0
 // A dry test run of the scratch flow with the chosen script; the result is the panel of its first step.
 async function runWithScript(page: Page, choice: RegExp) {
   const form = await openTestRun(page)
-  await form.getByLabel('Distribution').fill(target)
+  await enterText(form.getByLabel('Distribution'), target)
   await chooseScript(form, choice)
   await expect(form.getByRole('checkbox', { name: /^Dry run/ })).toBeChecked()
   await form.getByRole('button', { name: 'Start dry run' }).click()

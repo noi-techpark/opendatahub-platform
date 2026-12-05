@@ -20,10 +20,9 @@ const { t } = useMessages()
       hide-label
       size="lg"
       clear-on-pick
+      :icon="Search"
       :placeholder="t('discovery.changelog.subjectPlaceholder')"
       @pick="$emit('pick', $event)"
-    >
-      <template #leading><Search aria-hidden="true" /></template>
-    </ChangelogSubjectPicker>
+    />
   </div>
 </template>

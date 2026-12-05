@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAs, writer } from './support.ts'
 import { openEngine, restoring } from './flows-support.ts'
-import { expectPicked } from './select.ts'
+import { enterText, expectPicked } from './select.ts'
 
 // Against the live stack: the lists of flows and scripts, and the pause switch of a flow, which
 // every spec that pauses lifts again.
@@ -107,7 +107,7 @@ test.describe('the flow list', () => {
     await openAs(page, writer, '/catalog/pipelines/flows')
     await page.getByRole('button', { name: 'Run probe now' }).click()
     const dialog = page.getByRole('dialog', { name: 'Run probe' })
-    await dialog.getByLabel('Distribution').fill('museums.pois')
+    await enterText(dialog.getByLabel('Distribution'), 'museums.pois')
     await dialog.getByRole('button', { name: 'Run now' }).click()
     await expect(page.getByText('Run of probe queued.')).toBeVisible()
   })

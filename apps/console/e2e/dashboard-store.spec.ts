@@ -185,10 +185,10 @@ test.describe('store widgets', () => {
         confirm.getByRole('button', { name: 'Cancel' }),
       ).toBeFocused()
       // The facts of the widget are behind More details, closed until the person opens them.
-      const details = confirm.locator('details')
-      await expect(details).not.toHaveAttribute('open', '')
+      const details = confirm.getByRole('button', { name: 'More details' })
+      await expect(details).toHaveAttribute('aria-expanded', 'false')
       await shot(page, 'store-confirm-1280', false)
-      await details.getByText('More details').click()
+      await details.click()
       await expect(confirm).toContainText('carsharing.min.js')
       await expect(confirm).toContainText(integrity)
       await expect(confirm).toContainText('language = de')
