@@ -25,7 +25,7 @@ test.describe('discovery on the local ecosystem', () => {
   }) => {
     await page.goto('/')
     await expect(results(page)).toBeVisible()
-    await page.getByPlaceholder('Search collections').fill('parking')
+    await page.getByPlaceholder('Search datasets').fill('parking')
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/\?q=parking/)
     await expect(
@@ -37,7 +37,7 @@ test.describe('discovery on the local ecosystem', () => {
     page,
   }) => {
     await page.goto('/?q=parking')
-    const box = page.getByPlaceholder('Search collections')
+    const box = page.getByPlaceholder('Search datasets')
     await expect(box).toHaveValue('parking')
     await page.getByRole('button', { name: 'Clear the search' }).click()
     await expect(box).toHaveValue('')

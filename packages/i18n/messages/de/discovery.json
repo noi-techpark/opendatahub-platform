@@ -57,7 +57,7 @@
   },
   "search": {
     "heading": "Sammlungen",
-    "placeholder": "Sammlungen suchen",
+    "placeholder": "Datensätze suchen",
     "submit": "Suchen",
     "sortLabel": "Sortieren nach",
     "sortPrefix": "Sortierung:",
@@ -686,7 +686,7 @@
     "title": "Echte Daten.\nBereit zur Nutzung.",
     "description": "{collections} Sammlungen und {datasets} Datensätze zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",
     "descriptionNoCount": "Sammlungen zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",
-    "placeholder": "Sammlungen suchen, z. B. Parkplätze, Wanderwege, Luftqualität …",
+    "placeholder": "Datensätze suchen, z. B. Parkplätze, Wanderwege, Luftqualität …",
     "submit": "Suchen",
     "urlOverflow": "Die Suche ist zu lang für die Adresse dieser Seite, deshalb folgt die Adresse ihr nicht mehr. Kürzen Sie den Text."
   },

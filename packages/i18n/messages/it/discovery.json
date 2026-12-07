@@ -57,7 +57,7 @@
   },
   "search": {
     "heading": "Raccolte",
-    "placeholder": "Cerca raccolte",
+    "placeholder": "Cerca dataset",
     "submit": "Cerca",
     "sortLabel": "Ordina per",
     "sortPrefix": "Ordine:",
@@ -686,7 +686,7 @@
     "title": "Dati reali.\nPronti all'uso.",
     "description": "{collections} raccolte e {datasets} dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
     "descriptionNoCount": "Raccolte su mobilità, turismo, ambiente e agricoltura. Aperte, standardizzate, sempre aggiornate.",
-    "placeholder": "Cerca raccolte, ad es. parcheggi, sentieri, qualità dell'aria…",
+    "placeholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
     "submit": "Cerca",
     "urlOverflow": "La ricerca è troppo lunga per l'indirizzo di questa pagina, quindi l'indirizzo non la segue più. Accorcia il testo."
   },

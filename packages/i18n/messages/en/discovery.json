@@ -57,7 +57,7 @@
   },
   "search": {
     "heading": "Collections",
-    "placeholder": "Search collections",
+    "placeholder": "Search datasets",
     "submit": "Search",
     "sortLabel": "Sort by",
     "sortPrefix": "Sort:",
@@ -686,7 +686,7 @@
     "title": "Real data.\nReady to use.",
     "description": "{collections} collections and {datasets} datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
     "descriptionNoCount": "Collections on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
-    "placeholder": "Search collections, e.g. parking, trails, air quality…",
+    "placeholder": "Search datasets, e.g. parking, trails, air quality…",
     "submit": "Search",
     "urlOverflow": "The search is too long for the address of this page, so the address no longer follows it. Shorten the text."
   },

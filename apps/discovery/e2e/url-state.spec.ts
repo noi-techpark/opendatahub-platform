@@ -27,7 +27,7 @@ const bolzano = '13/46.4983/11.3548'
 const tick = (page: Page, name: RegExp | string) =>
   page.locator('label', { hasText: name }).click()
 
-const searchBox = (page: Page) => page.getByPlaceholder('Search collections')
+const searchBox = (page: Page) => page.getByPlaceholder('Search datasets')
 const chips = (page: Page) =>
   page.getByRole('group', { name: 'Active filters' })
 const results = (page: Page) => page.locator('p[aria-live="polite"]')
