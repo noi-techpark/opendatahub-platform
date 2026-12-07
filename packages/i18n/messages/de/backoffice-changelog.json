@@ -96,12 +96,12 @@
     "bodyRefused": "Verwendet HTML, das die Liste erlaubter Tags ablehnt; siehe unter dem Feld.",
     "windowStart": "Ein Wartungsfenster braucht seinen Beginn.",
     "windowOrder": "Das Fenster muss nach seinem Beginn enden.",
-    "subjectUnknown": "Wähle einen registrierten Eintrag dieses Typs aus der Liste oder gib seine ID ein.",
+    "subjectUnknown": "Wähle ein registriertes Objekt dieses Typs aus der Liste oder gib seine ID ein.",
     "operation": "Gib eine Methode und einen Pfad an, etwa {example}.",
     "tooManyFields": "Höchstens {max} Felder pro Liste.",
     "tooManySubjects": "Höchstens {max} Themen.",
     "subjectDuplicate": "Dieses Thema ist schon mit derselben Operation genannt."
   },
   "clearDate": "Leeren",
-  "subjectGone": "Nicht mehr registriert: Der Katalog führt nichts mit der ID {id}. Der Eintrag darf ihn behalten."
+  "subjectGone": "Nicht mehr registriert: Der Katalog führt kein Objekt mit der ID {id}. Der Eintrag darf es behalten."
 }
