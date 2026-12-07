@@ -475,10 +475,10 @@ function changed(values: Record<string, unknown> | undefined) {
                 :label="t(formKey('collection'))"
                 :options="collectionChoices"
                 allow-custom
-                @search="collectionTyped = $event"
                 mono
                 required
                 :hint="t(key('collectionHint'))"
+                @search="collectionTyped = $event"
               />
             </template>
             <div

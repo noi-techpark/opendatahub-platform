@@ -487,7 +487,7 @@ importers:
         version: link:../../packages/widgets
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@5.9.3)
