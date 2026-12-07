@@ -213,14 +213,14 @@ function baseRun(id: string, overrides: Partial<FlowRun>): FlowRun {
   } as FlowRun
 }
 
-// Runs of the dataset and catalog flows; the lists show them only when asked for their flow, which
+// Runs of the collection and catalog flows; the lists show them only when asked for their flow, which
 // keeps the counts of the other runs stable.
 const hiddenFlows = ['gbfs', 'projection', 'timeseries-index']
 
 function targetRun(
   id: string,
   flow: string,
-  target: { datasetId?: string },
+  target: { collectionId?: string },
   status: FlowRun['status'],
   minutes: number,
   extra: Partial<FlowRun> = {},
@@ -229,8 +229,8 @@ function targetRun(
   return {
     run: baseRun(id, {
       flow,
-      distributionId: undefined,
       datasetId: undefined,
+      collectionId: undefined,
       ...target,
       trigger: 'after-run',
       status,
@@ -320,7 +320,7 @@ function failedScript(): Stored {
   }
   return {
     run: baseRun(id, {
-      distributionId: 'activities-and-pois.content',
+      datasetId: 'activities-and-pois.content',
       status: 'failed',
       failedStep: 'geometry',
       error,
@@ -379,7 +379,7 @@ function running(): Stored {
     run: {
       ...detail.run,
       id,
-      distributionId: 'parking-stations.bolzano.inventory',
+      datasetId: 'parking-stations.bolzano.inventory',
       queuedAt: ago(2),
       startedAt: ago(2),
       outputsExpireAt: later(60 * 24 * 14),
@@ -417,14 +417,14 @@ function running(): Stored {
 function succeeded(
   id: string,
   flow: string,
-  distributionId: string,
+  datasetId: string,
   minutes: number,
 ): Stored {
   const probe = flow === 'probe'
   return {
     run: baseRun(id, {
       flow,
-      distributionId,
+      datasetId,
       status: 'succeeded',
       failedStep: undefined,
       error: undefined,
@@ -529,7 +529,7 @@ function gbfsFailed(): Stored {
     run: baseRun(id, {
       flow: 'gbfs',
       revision: 1,
-      distributionId: 'bike-sharing.bolzano',
+      datasetId: 'bike-sharing.bolzano',
       status: 'failed',
       failedStep: 'feed',
       error,
@@ -600,7 +600,7 @@ function gbfsRunning(): Stored {
     run: baseRun(id, {
       flow: 'gbfs',
       revision: 1,
-      distributionId: 'bike-sharing.merano',
+      datasetId: 'bike-sharing.merano',
       status: 'running',
       failedStep: undefined,
       error: undefined,
@@ -640,7 +640,7 @@ function cancelled(): Stored {
   const id = mockRunIds.cancelled
   return {
     run: baseRun(id, {
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       status: 'cancelled',
       failedStep: undefined,
       error: undefined,
@@ -676,7 +676,7 @@ function dismissed(): Stored {
     run: {
       ...base.run,
       id,
-      distributionId: 'timeseries.example',
+      datasetId: 'timeseries.example',
       queuedAt: ago(1500),
       startedAt: ago(1500),
       finishedAt: ago(1497),
@@ -696,7 +696,7 @@ function expired(): Stored {
     run: {
       ...base.run,
       id: mockRunIds.expired,
-      distributionId: 'archive.example',
+      datasetId: 'archive.example',
       queuedAt: ago(60 * 24 * 20),
       startedAt: ago(60 * 24 * 20),
       finishedAt: ago(60 * 24 * 20 - 3),
@@ -722,7 +722,7 @@ export function resetEngineMocks() {
     targetRun(
       '0193a4d2-0000-7000-8000-000000000001',
       'projection',
-      { datasetId: 'parking-stations' },
+      { collectionId: 'parking-stations' },
       'succeeded',
       900,
     ),
@@ -777,7 +777,7 @@ function descendants(graph: StepGraph, from: string[]) {
 }
 
 function covering(run: FlowRun) {
-  return holdingPauses(pauses, run.flow, run.distributionId)
+  return holdingPauses(pauses, run.flow, run.datasetId)
 }
 
 function gbfsIo(item: Stored, stepId: string, index: number): StepIO {
@@ -1158,8 +1158,8 @@ function experiment(
     needed: Set<string>
     dry: boolean
     draft: boolean
-    distributionId?: string
     datasetId?: string
+    collectionId?: string
     reuse?: { source: Stored; rerun: Set<string> }
     params?: Record<string, unknown>
   },
@@ -1198,8 +1198,8 @@ function experiment(
     finishedAt: ago(0.5),
     outputsExpireAt: later(60 * 24 * 14),
     steps,
-    ...(input.distributionId ? { distributionId: input.distributionId } : {}),
     ...(input.datasetId ? { datasetId: input.datasetId } : {}),
+    ...(input.collectionId ? { collectionId: input.collectionId } : {}),
     ...(input.reuse
       ? {
           reuseFrom: input.reuse.source.run.id,
@@ -1259,7 +1259,7 @@ const latestNormal = (run: FlowRun) =>
   state.find(
     (item) =>
       item.run.flow === run.flow &&
-      item.run.distributionId === run.distributionId &&
+      item.run.datasetId === run.datasetId &&
       item.run.mode === 'normal',
   )
 
@@ -1296,13 +1296,10 @@ const unprocessable = (problems: { path: string; message: string }[]) =>
 export const engineHandlers: HttpHandler[] = [
   ...setupHandlers({
     pauses: () => pauses,
-    lastRun: (flow, distributionId) => {
+    lastRun: (flow, datasetId) => {
       const run = state
         .map((item) => item.run)
-        .find(
-          (item) =>
-            item.flow === flow && item.distributionId === distributionId,
-        )
+        .find((item) => item.flow === flow && item.datasetId === datasetId)
       return run
         ? {
             id: run.id,
@@ -1335,8 +1332,8 @@ export const engineHandlers: HttpHandler[] = [
     const url = new URL(request.url)
     const statuses = url.searchParams.getAll('status')
     const flow = url.searchParams.get('flow')
-    const distribution = url.searchParams.get('distributionId')
     const dataset = url.searchParams.get('datasetId')
+    const collection = url.searchParams.get('collectionId')
     const dismissedFilter = url.searchParams.get('dismissed')
     const trigger = url.searchParams.get('trigger')
     const queuedAfter = url.searchParams.get('queuedAfter')
@@ -1350,8 +1347,8 @@ export const engineHandlers: HttpHandler[] = [
         (run) =>
           (!statuses.length || statuses.includes(run.status)) &&
           (!flow || run.flow === flow) &&
-          (!distribution || run.distributionId === distribution) &&
           (!dataset || run.datasetId === dataset) &&
+          (!collection || run.collectionId === collection) &&
           (queuedAfter === null ||
             Date.parse(run.queuedAt) >= Date.parse(queuedAfter)) &&
           (dismissedFilter === null ||
@@ -1364,8 +1361,8 @@ export const engineHandlers: HttpHandler[] = [
     if (denied) return denied
     const body = (await request.json()) as {
       flow: string
-      distributionId?: string
       datasetId?: string
+      collectionId?: string
       force?: boolean
     }
     if (isInactive(body.flow))
@@ -1376,7 +1373,7 @@ export const engineHandlers: HttpHandler[] = [
       )
     const holding = covering({
       flow: body.flow,
-      distributionId: body.distributionId,
+      datasetId: body.datasetId,
     } as FlowRun)
     if (holding.length && !body.force)
       return typedProblem(
@@ -1388,8 +1385,8 @@ export const engineHandlers: HttpHandler[] = [
     const active = state.find(
       (item) =>
         item.run.flow === body.flow &&
-        item.run.distributionId === body.distributionId &&
         item.run.datasetId === body.datasetId &&
+        item.run.collectionId === body.collectionId &&
         (item.run.status === 'queued' || item.run.status === 'running'),
     )
     if (active)
@@ -1402,8 +1399,8 @@ export const engineHandlers: HttpHandler[] = [
     const id = `0193a4e0-0000-7000-8000-${String(created).padStart(12, '0')}`
     const run = baseRun(id, {
       flow: body.flow,
-      distributionId: body.distributionId,
       datasetId: body.datasetId,
+      collectionId: body.collectionId,
       trigger: 'manual',
       requestedBy: 'alice',
       status: 'queued',
@@ -1463,8 +1460,8 @@ export const engineHandlers: HttpHandler[] = [
       dry,
       draft: body.content !== undefined || draftScripts,
       ...(reuse ? { reuse } : {}),
-      ...(body.distributionId ? { distributionId: body.distributionId } : {}),
       ...(body.datasetId ? { datasetId: body.datasetId } : {}),
+      ...(body.collectionId ? { collectionId: body.collectionId } : {}),
       ...(body.params ? { params: body.params } : {}),
     })
     return HttpResponse.json(run, { status: 202 })
@@ -1506,7 +1503,7 @@ export const engineHandlers: HttpHandler[] = [
         (candidate) =>
           candidate !== item &&
           candidate.run.flow === item.run.flow &&
-          candidate.run.distributionId === item.run.distributionId &&
+          candidate.run.datasetId === item.run.datasetId &&
           (candidate.run.status === 'queued' ||
             candidate.run.status === 'running'),
       )
@@ -1520,7 +1517,7 @@ export const engineHandlers: HttpHandler[] = [
         (candidate) =>
           candidate !== item &&
           candidate.run.flow === item.run.flow &&
-          candidate.run.distributionId === item.run.distributionId &&
+          candidate.run.datasetId === item.run.datasetId &&
           candidate.run.mode === 'normal' &&
           candidate.run.queuedAt > item.run.queuedAt,
       )

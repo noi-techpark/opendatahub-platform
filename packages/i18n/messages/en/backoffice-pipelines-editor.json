@@ -23,7 +23,7 @@
       "whyHint": "Kept in the activation history.",
       "invalidOne": "This would leave 1 binding invalid.",
       "invalid": "This would leave {count} bindings invalid.",
-      "invalidNote": "They stay stored and show an error on their distribution until they are fixed. Activate anyway to go ahead.",
+      "invalidNote": "They stay stored and show an error on their dataset until they are fixed. Activate anyway to go ahead.",
       "anyway": "Activate anyway",
       "rollback": "Roll back",
       "submit": "Activate",
@@ -99,8 +99,8 @@
     "test": {
       "button": "Test flow",
       "intro": "A dry run of the flow as it is in the editor: it validates what would be written and writes nothing. The result paints the canvas.",
-      "distribution": "Distribution",
       "dataset": "Dataset",
+      "collection": "Collection",
       "wholeCatalog": "This flow runs for the whole catalog.",
       "until": "Stop after step",
       "everyStep": "Run every step",
@@ -109,8 +109,8 @@
       "starting": "Starting…",
       "more": "More options…",
       "syntaxError": "The YAML has a syntax error. Fix it before running.",
-      "chooseDistribution": "Choose the distribution to run against.",
-      "enterDataset": "Enter the dataset to run against.",
+      "chooseDataset": "Choose the dataset to run against.",
+      "enterCollection": "Enter the collection to run against.",
       "title": "Test run",
       "subtitle": "Every option of a test run"
     },
@@ -301,8 +301,8 @@
     },
     "source": {
       "line": "from {source} · {name}",
-      "distribution": "distribution",
       "dataset": "dataset",
+      "collection": "collection",
       "settings": "settings",
       "run": "run",
       "item": "item"

@@ -4,8 +4,8 @@ import { humanName } from '../words.ts'
 import type { Translate } from './messages.ts'
 
 const SOURCES = {
-  distribution: 'backoffice.pipelines.forms.source.distribution',
   dataset: 'backoffice.pipelines.forms.source.dataset',
+  collection: 'backoffice.pipelines.forms.source.collection',
   params: 'backoffice.pipelines.forms.source.params',
   run: 'backoffice.pipelines.forms.source.run',
 } as const satisfies Record<string, MessageKey>
@@ -15,7 +15,7 @@ export interface ReferenceWords {
   name: string
 }
 
-// A reference path as people read it: `fetch › snapshot`, `distribution › access URL`.
+// A reference path as people read it: `fetch › snapshot`, `dataset › access URL`.
 export function referenceWords(path: string, t: Translate): ReferenceWords {
   const parts = path.split('.')
   if (parts[0] === 'steps' && parts[2] === 'outputs' && parts.length >= 4) {
@@ -41,7 +41,7 @@ export function chipText(path: string, t: Translate): string {
   return `${words.source} › ${words.name}`
 }
 
-// What an input takes when nothing is set: "from distribution · access URL".
+// What an input takes when nothing is set: "from dataset · access URL".
 export function defaultWords(reference: string, t: Translate): string {
   const ref = exactRef(reference)
   if (!ref) return reference

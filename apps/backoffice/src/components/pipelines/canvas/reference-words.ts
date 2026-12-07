@@ -4,13 +4,13 @@ import type { Translate } from '../bindings/binding-text.ts'
 import { humanName } from '../words.ts'
 
 const roots: Record<string, MessageKey> = {
-  distribution: 'backoffice.pipelines.canvas.source.distribution',
   dataset: 'backoffice.pipelines.canvas.source.dataset',
+  collection: 'backoffice.pipelines.canvas.source.collection',
   params: 'backoffice.pipelines.canvas.source.settings',
   run: 'backoffice.pipelines.canvas.source.run',
 }
 
-// Where a value comes from, as a sentence fragment: "from distribution · access URL".
+// Where a value comes from, as a sentence fragment: "from dataset · access URL".
 export function sourceWords(t: Translate, reference: string): string {
   const ref = exactRef(reference)
   if (!ref) return reference

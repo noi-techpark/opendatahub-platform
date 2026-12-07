@@ -3,7 +3,7 @@ import { liveSpec, tileLayers } from './preview-layers.ts'
 
 const subject = {
   id: 'd.vp',
-  datasetId: 'd',
+  collectionId: 'd',
   standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
   mediaType: 'application/json',
   nature: 'realtime',
@@ -24,7 +24,7 @@ describe('tileLayers', () => {
     const [only, ...more] = tileLayers(
       { id: 'd.p', title: 'Parking', preview: { ...preview, layers: ['p'] } },
       1,
-      '/distributions/d.p',
+      '/datasets/d.p',
       titles,
     )
     expect(more).toEqual([])
@@ -32,16 +32,16 @@ describe('tileLayers', () => {
       id: 'd.p',
       title: 'Parking',
       color: 'map-kind-2',
-      meta: { href: '/distributions/d.p', sourceTitle: 'Parking' },
+      meta: { href: '/datasets/d.p', sourceTitle: 'Parking' },
       source: { type: 'tiles', layers: ['p'], serverClustering: true },
     })
   })
 
-  it('is the routes and the stops of a feed, each with a switch, a colour and the page of the distribution', () => {
+  it('is the routes and the stops of a feed, each with a switch, a colour and the page of the dataset', () => {
     const parts = tileLayers(
       { id: 'd.gtfs', title: 'GTFS', preview, bbox: [10, 45, 12, 47] },
       0,
-      '/distributions/d.gtfs',
+      '/datasets/d.gtfs',
       titles,
     )
     expect(parts.map((part) => [part.id, part.title, part.color])).toEqual([
@@ -54,19 +54,19 @@ describe('tileLayers', () => {
       bounds: [10, 45, 12, 47],
     })
     expect(parts[0]!.meta).toEqual({
-      href: '/distributions/d.gtfs',
+      href: '/datasets/d.gtfs',
       sourceTitle: 'GTFS',
     })
   })
 })
 
 describe('liveSpec', () => {
-  it('is a callout layer with the colour, the page of the distribution and the feed to poll', () => {
+  it('is a callout layer with the colour, the page of the dataset and the feed to poll', () => {
     const made = liveSpec(
       subject,
       'Vehicles',
       { color: 'map-kind-3', initial: 'A' },
-      '/distributions/d.vp',
+      '/datasets/d.vp',
     )!
     expect(made.spec).toMatchObject({
       id: 'd.vp',
@@ -75,8 +75,8 @@ describe('liveSpec', () => {
       initial: 'A',
       source: { type: 'live', marker: 'callout', features: [] },
       meta: {
-        href: '/distributions/d.vp',
-        datasetId: 'd',
+        href: '/datasets/d.vp',
+        collectionId: 'd',
         sourceTitle: 'Vehicles',
       },
     })
@@ -93,7 +93,7 @@ describe('liveSpec', () => {
         { ...subject, standard: { name: 'gtfs-rt', entity: 'Alert' } },
         'Alerts',
         { color: 'map-kind-1' },
-        '/distributions/d.alerts',
+        '/datasets/d.alerts',
       ),
     ).toBeUndefined()
   })

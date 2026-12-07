@@ -66,9 +66,9 @@ const manifest = {
   title: 'Open Data Hub map',
   shortName: 'odh-map-view',
   description:
-    "The Open Data Hub map: the catalog's geographic datasets and live vehicle feeds on one map, with the details of each place and the tools that open it.",
+    "The Open Data Hub map: the catalog's geographic collections and live vehicle feeds on one map, with the details of each place and the tools that open it.",
   descriptionAbstract:
-    "The catalog's geographic datasets and live vehicle feeds on one map.",
+    "The catalog's geographic collections and live vehicle feeds on one map.",
   license: 'AGPL-3.0-or-later',
   repositoryUrl: 'https://github.com/noi-techpark/opendatahub-platform.git',
   copyrightHolders: [{ ...person, email: 'info@noi.bz.it' }],

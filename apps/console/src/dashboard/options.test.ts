@@ -91,7 +91,7 @@ describe('what the widgets keep for Advanced', () => {
     })
   })
 
-  it('asks a map for its title only: the datasets, the view and the looks have defaults', () => {
+  it('asks a map for its title only: the collections, the view and the looks have defaults', () => {
     const { basic, advanced } = split('odh-map-view')
     expect(basic).toEqual(['title'])
     expect(advanced).toContain('layers')

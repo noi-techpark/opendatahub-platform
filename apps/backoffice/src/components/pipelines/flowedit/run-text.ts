@@ -19,9 +19,7 @@ export function runStatusText(t: Translate, status: FlowRunStatus): string {
 
 export function runTargetText(t: Translate, run: FlowRun): string {
   return (
-    run.distributionId ??
-    run.datasetId ??
-    t('backoffice.pipelines.runs.catalog')
+    run.datasetId ?? run.collectionId ?? t('backoffice.pipelines.runs.catalog')
   )
 }
 

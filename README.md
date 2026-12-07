@@ -99,9 +99,9 @@ accessibility spec: `@axe-core/playwright` scans its pages for WCAG 2.1 A and AA
 ### The backoffice
 
 `apps/backoffice` is the operators' app, on port 5183 in the dev server (`pnpm --filter
-@opendatahub/backoffice dev`). It has one module, Catalog, under `/catalog`: Datasets, Distributions,
+@opendatahub/backoffice dev`). It has one module, Catalog, under `/catalog`: Collections, Datasets,
 Data services, Tools, the Timeseries index and Pipelines (flows with the canvas editor, runs with trace
-links, the queues of the engine refreshed every 10 s, bindings, distributions, scripts under
+links, the queues of the engine refreshed every 10 s, bindings, datasets, scripts under
 `/catalog/pipelines/`; the queues as they look:
 [`apps/backoffice/docs/queues.png`](apps/backoffice/docs/queues.png)). Every call goes through the
 edge at `OPENDATAHUB_CATALOG_API_URL` with the Keycloak bearer. What a person sees comes from
@@ -115,7 +115,7 @@ Its Playwright specs run against a build served by `vite preview` on 5183 (`pnpm
 @opendatahub/backoffice test:e2e`; the build, not the dev server, so edits during a run do not
 reload the page, and a lock serialises runs because the realm allows only that origin). They need
 the local ecosystem and the catalog stack up and seeded. The catalog specs register nothing (the
-catalog cannot delete datasets): they edit a seeded entity and save the original back. The flow and
+catalog cannot delete collections): they edit a seeded entity and save the original back. The flow and
 script edit loops (`flow-edit-loop`, `script-edit-loop`) work on scratch artefacts, the flow
 `e2e-backoffice-flow-edit` and the script `e2e.backoffice-script-edit`, created when missing, so the
 seeded `content` flow and its scripts get no revisions. The scratch artefacts only gain inactive
@@ -396,7 +396,7 @@ access, time coverage, geospatial, drawn shape, box and sort; the URL of the sea
 discovery, see `apps/discovery/README.md`), the shape bounds of a WKT area (the area itself is checked and simplified by the design system's Vue-free shape entry, `opendatahub-vue-design/shape`), text in the
 chosen language, formatting, the tool links, the live-feed rule, the schema rows and the problem
 errors. `@opendatahub/catalog-ui/vue` has the vue-query composables (`useSearch` with its pages,
-`useDataset`, `useDistribution`, `useSchema`, `useParts`, `useTools`,
+`useCollection`, `useDataset`, `useSchema`, `useParts`, `useTools`,
 `useLiveFeed`); `app.use(catalogPlugin(createCatalogClient(config)))` installs them. The search is
 read anonymously.
 
@@ -409,10 +409,10 @@ tool and kind (`databrowser`: `table-view`, `custom-view`, `chart`; `analytics`:
 that only keeps huge blobs out of a dashboard. `contract/pin-links.json` holds the links the package
 builds for a few payloads; the Databrowser keeps a copy and tests its own encoder against it.
 `encodePayload` and `decodePayload` are the UTF-8 JSON in base64url the link carries. The Databrowser's
-chart pin is `{ title?, range: { preset: '24h' | '3d' | '5d' } | { from, to }, series: [{ distribution,
+chart pin is `{ title?, range: { preset: '24h' | '3d' | '5d' } | { from, to }, series: [{ dataset,
 stationType, station, dataType, period? }] }` (ISO 8601 for `from` and `to`); `chartProblem(payload)` names what
 is wrong with one, and the console words it before it shows anything. Discovery's
-dataset page uses it for "Pin map to my dashboard"; a tool adds the dependency and calls
+collection page uses it for "Pin map to my dashboard"; a tool adds the dependency and calls
 `pinLink(config.appUrls.console, ...)`.
 
 **`@opendatahub/widgets`.** A leaf: the dashboard's widgets that are custom elements, each built to
@@ -613,18 +613,18 @@ tools. Its decisions are listed below.
 
 **Discovery** (`apps/discovery`) is iteration 1 of the plan, §5: the search at the root, with its filters, sort
 and pagination (`/?q=&category=&standard=&nature=&lifecycle=&license=&access=&geospatial=&from=&to=&shape=&sort=&page=`),
-dataset (`/datasets/:id`) and distribution (`/distributions/:id`, `/schema`, `/sample`, with `/live` redirecting) pages. Texts
+collection (`/collections/:id`) and dataset (`/datasets/:id`, `/schema`, `/sample`, with `/live` redirecting) pages. Texts
 are the `discovery` area of `@opendatahub/i18n`. The area filter loads the map only when its dialog
 opens.
 
 **`@opendatahub/search-element`** (version 0.1.0). The element `<odh-search>` for the Hugo site, one ES module
 (`pnpm --filter @opendatahub/search-element build`, then `dist/odh-search.js`, with `dist/demo.html`). Top to bottom it
-shows the hero writings (headline and the count line with the number of datasets), the search box with its
+shows the hero writings (headline and the count line with the number of collections), the search box with its
 Search button, and, when asked, a row of link buttons. Attributes: `discovery-url` (an http or https URL, default
-the discovery of the build's environment); `api-url` (the catalog API the count is read from with `GET /v1/datasets?pagesize=1`,
+the discovery of the build's environment); `api-url` (the catalog API the count is read from with `GET /v1/collections?pagesize=1`,
 default the catalog of the build's environment; when it fails, or the attribute is not an http(s) URL, the count line is
 shown without a number); `hide-hero` (boolean, so its presence alone counts, whatever its value: leaves out the headline and the count line); `links` (a JSON array
-`[{"label":"Datasets","href":"https://…","variant":"primary"}]` of pill buttons under the box, no row without it;
+`[{"label":"Collections","href":"https://…","variant":"primary"}]` of pill buttons under the box, no row without it;
 each button is `primary` (filled with the accent) or `secondary` (white, the default); malformed JSON and an href that
 is not http(s) or relative are ignored, labels are text); `background-image` (an http(s) or relative address, resolved
 against the page, of a picture that covers the band, centred; without it, or with any other scheme, the band is plain) and
@@ -660,17 +660,17 @@ version its environment pins as a trusted store widget (`OPENDATAHUB_TRUSTED_STO
 the file with its SHA-384, which also let the console's Content-Security-Policy allow that one file, by its whole
 address, as a script). It sends its catalog requests through the `fetcher` the console gives it, with the
 person's token. Options, all attributes, a JSON
-`config` attribute or the `config` property: `title`, `lng`, `lat`, `zoom`, `layers` (up to ten dataset or
-distribution ids), `rail` (`open`, `collapsed`, `hidden`), `category`, `detail` (`panel`, `none`), `tools` (allow-list),
+`config` attribute or the `config` property: `title`, `lng`, `lat`, `zoom`, `layers` (up to ten collection or
+dataset ids), `rail` (`open`, `collapsed`, `hidden`), `category`, `detail` (`panel`, `none`), `tools` (allow-list),
 `cluster`, `marker`, `attribution`, and for hosts `apiBase`, `catalogSite`, `styleUrl`, `area` (WKT). `lang` sets the
-language. The rail lists the catalog's geographic datasets with a search; a dataset that has readable vehicle feeds
-(GTFS-RT VehiclePosition as JSON or protobuf, SIRI VM XML) offers them under it, and a distribution id in `layers` shows its own
-live positions or, for a static one, its own map: the map of its dataset with only that distribution drawn, standing
-under the dataset in the rail. So a GTFS network and GTFS-RT vehicles can share one map by naming
-`["<dataset>.gtfs", "<dataset>.gtfs-rt-vehicle-positions-json"]`. A preview with routes (`shapes`, `service_links`)
+language. The rail lists the catalog's geographic collections with a search; a collection that has readable vehicle feeds
+(GTFS-RT VehiclePosition as JSON or protobuf, SIRI VM XML) offers them under it, and a dataset id in `layers` shows its own
+live positions or, for a static one, its own map: the map of its collection with only that dataset drawn, standing
+under the collection in the rail. So a GTFS network and GTFS-RT vehicles can share one map by naming
+`["<collection>.gtfs", "<collection>.gtfs-rt-vehicle-positions-json"]`. A preview with routes (`shapes`, `service_links`)
 or stops (`stops`, `stop_places`) is drawn as a layer for each, `<id>/routes` and `<id>/stops`, in
 `@opendatahub/catalog-ui` (`entryDeclarations`): the stops carry the stop symbol, each has its own switch, and a
-dataset or distribution id in `layers` turns on both. Live feeds are read in the browser every 20 s, not
+collection or dataset id in `layers` turns on both. Live feeds are read in the browser every 20 s, not
 while the tab is hidden, with a backoff after a failure (20, 40, 80 s, at most 5 min), a read that lasts longer than an
 interval counted as a failure and a 3 MB cap (catalog ADR 0019); a base map that cannot be loaded is replaced by an
 empty one, so the layers are still drawn, and the page is told with an `odh-widget-error` (`code: 'base-map'`). The helper is

@@ -8,14 +8,14 @@ import type { MessageKey } from '@opendatahub/i18n'
 import type { Translate } from './messages.ts'
 
 export type RefGroup =
-  'item' | 'upstream' | 'other' | 'distribution' | 'dataset' | 'params' | 'run'
+  'item' | 'upstream' | 'other' | 'dataset' | 'collection' | 'params' | 'run'
 
 const GROUP_LABELS = {
   item: 'backoffice.pipelines.forms.refGroup.item',
   upstream: 'backoffice.pipelines.forms.refGroup.upstream',
   other: 'backoffice.pipelines.forms.refGroup.other',
-  distribution: 'backoffice.pipelines.forms.refGroup.distribution',
   dataset: 'backoffice.pipelines.forms.refGroup.dataset',
+  collection: 'backoffice.pipelines.forms.refGroup.collection',
   params: 'backoffice.pipelines.forms.refGroup.params',
   run: 'backoffice.pipelines.forms.refGroup.run',
 } as const satisfies Record<RefGroup, MessageKey>
@@ -25,8 +25,8 @@ const GROUP_ORDER: RefGroup[] = [
   'upstream',
   'other',
   'params',
-  'distribution',
   'dataset',
+  'collection',
   'run',
 ]
 
@@ -41,7 +41,7 @@ export interface RefCandidate {
   choices?: unknown[]
 }
 
-const DISTRIBUTION_FIELDS: [string, unknown[]?][] = [
+const DATASET_FIELDS: [string, unknown[]?][] = [
   ['id'],
   ['accessURL'],
   [
@@ -192,23 +192,23 @@ export function referenceCandidates(
     }
   }
   const target = flow.definition?.target
-  if (target === 'distribution') {
-    for (const [name, choices] of DISTRIBUTION_FIELDS) {
+  if (target === 'dataset') {
+    for (const [name, choices] of DATASET_FIELDS) {
       result.push({
-        path: `distribution.${name}`,
+        path: `dataset.${name}`,
         label: name,
         type: 'string',
-        group: 'distribution',
+        group: 'dataset',
         choices,
       })
     }
   }
-  if (target === 'distribution' || target === 'dataset') {
+  if (target === 'dataset' || target === 'collection') {
     result.push({
-      path: 'dataset.id',
+      path: 'collection.id',
       label: 'id',
       type: 'string',
-      group: 'dataset',
+      group: 'collection',
     })
   }
   for (const [name, type, choices] of RUN_FIELDS) {

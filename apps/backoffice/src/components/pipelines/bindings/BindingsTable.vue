@@ -120,15 +120,15 @@ function remove(id: string) {
       </template>
       <template #cell-applies="{ row }">
         <RouterLink
-          v-if="row.scope === 'distribution' && !row.orphan"
-          :to="`/catalog/distributions/${encodeURIComponent(row.distributionId ?? '')}`"
+          v-if="row.scope === 'dataset' && !row.orphan"
+          :to="`/catalog/datasets/${encodeURIComponent(row.datasetId ?? '')}`"
           class="underline"
         >
           {{ row.applies }}
         </RouterLink>
         <RouterLink
-          v-else-if="row.scope === 'dataset' && !row.orphan"
-          :to="`/catalog/datasets/${encodeURIComponent(row.datasetId ?? '')}`"
+          v-else-if="row.scope === 'collection' && !row.orphan"
+          :to="`/catalog/collections/${encodeURIComponent(row.collectionId ?? '')}`"
           class="underline"
         >
           {{ row.applies }}

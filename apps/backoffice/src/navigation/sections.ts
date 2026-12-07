@@ -17,19 +17,19 @@ const pipelines = '/catalog/pipelines'
 /** The sections of the catalog module, in the order the navigation lists them. */
 export const sections: readonly Section[] = [
   {
+    id: 'collections',
+    group: 'catalog',
+    path: '/catalog/collections',
+    prefix: '/catalog/collections',
+    labelKey: 'backoffice.catalog.sections.collections',
+    role: 'catalog-editor',
+  },
+  {
     id: 'datasets',
     group: 'catalog',
     path: '/catalog/datasets',
     prefix: '/catalog/datasets',
     labelKey: 'backoffice.catalog.sections.datasets',
-    role: 'catalog-editor',
-  },
-  {
-    id: 'distributions',
-    group: 'catalog',
-    path: '/catalog/distributions',
-    prefix: '/catalog/distributions',
-    labelKey: 'backoffice.catalog.sections.distributions',
     role: 'catalog-editor',
   },
   {
@@ -73,11 +73,11 @@ export const sections: readonly Section[] = [
     role: 'pipeline-viewer',
   },
   {
-    id: 'pipeline-distributions',
+    id: 'pipeline-datasets',
     group: 'pipelines',
-    path: `${pipelines}/distributions`,
-    prefix: `${pipelines}/distributions`,
-    labelKey: 'backoffice.pipelines.titles.distributions',
+    path: `${pipelines}/datasets`,
+    prefix: `${pipelines}/datasets`,
+    labelKey: 'backoffice.pipelines.titles.datasets',
     role: 'pipeline-viewer',
   },
   {

@@ -34,12 +34,12 @@ import {
 } from './params.ts'
 
 export interface ChangeTarget {
-  distributionId: string
+  datasetId: string
   effective: EffectiveFlow
   mode: 'schedule' | 'settings'
 }
 
-// Changing one distribution's schedule or settings gives it a binding of its own, made from what
+// Changing one dataset's schedule or settings gives it a binding of its own, made from what
 // applies to it now, and edits that: nobody has to know bindings exist.
 const emit = defineEmits<{ saved: [text: string] }>()
 
@@ -60,8 +60,8 @@ const failure = ref('')
 
 const owned = useBindings(
   () => ({
-    distributionId: target.value?.distributionId ?? '',
-    scope: 'distribution' as const,
+    datasetId: target.value?.datasetId ?? '',
+    scope: 'dataset' as const,
   }),
   () => opened.value && Boolean(target.value),
 )
@@ -156,7 +156,7 @@ async function ensureOwn(): Promise<Binding> {
   }
   return createOwn.mutateAsync({
     bindingId: winner,
-    distributionId: target.value.distributionId,
+    datasetId: target.value.datasetId,
   })
 }
 
@@ -199,7 +199,7 @@ async function submit() {
     'saved',
     t(key(settings.value ? 'savedSettings' : 'savedSchedule'), {
       flow: flow.value,
-      distribution: target.value.distributionId,
+      dataset: target.value.datasetId,
     }),
   )
   close()
@@ -227,7 +227,7 @@ defineExpose({ open, close })
       "
     >
       <p v-if="target" class="text-body text-ink-muted">
-        <span class="font-mono">{{ target.distributionId }}</span>
+        <span class="font-mono">{{ target.datasetId }}</span>
         {{ t(key(own ? 'hasOwn' : 'getsOwn')) }}
       </p>
       <p v-if="nothingToChange" class="text-body-sm" role="status">

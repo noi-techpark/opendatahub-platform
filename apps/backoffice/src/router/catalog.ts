@@ -5,6 +5,21 @@ const editor = { requiresSignIn: true, role: 'catalog-editor' } as const
 /** The catalog module's pages; every one of them writes or reads admin data as `catalog-editor`. */
 export const catalogRoutes: RouteRecordRaw[] = [
   {
+    path: 'collections',
+    component: () => import('../views/catalog/CollectionsView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.catalog.collections.title' },
+  },
+  {
+    path: 'collections/new',
+    component: () => import('../views/catalog/CollectionEditView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.catalog.collections.newTitle' },
+  },
+  {
+    path: 'collections/:id',
+    component: () => import('../views/catalog/CollectionEditView.vue'),
+    meta: { ...editor, titleKey: 'backoffice.catalog.collections.editTitle' },
+  },
+  {
     path: 'datasets',
     component: () => import('../views/catalog/DatasetsView.vue'),
     meta: { ...editor, titleKey: 'backoffice.catalog.datasets.title' },
@@ -18,21 +33,6 @@ export const catalogRoutes: RouteRecordRaw[] = [
     path: 'datasets/:id',
     component: () => import('../views/catalog/DatasetEditView.vue'),
     meta: { ...editor, titleKey: 'backoffice.catalog.datasets.editTitle' },
-  },
-  {
-    path: 'distributions',
-    component: () => import('../views/catalog/DistributionsView.vue'),
-    meta: { ...editor, titleKey: 'backoffice.catalog.distributions.title' },
-  },
-  {
-    path: 'distributions/new',
-    component: () => import('../views/catalog/DistributionEditView.vue'),
-    meta: { ...editor, titleKey: 'backoffice.catalog.distributions.newTitle' },
-  },
-  {
-    path: 'distributions/:id',
-    component: () => import('../views/catalog/DistributionEditView.vue'),
-    meta: { ...editor, titleKey: 'backoffice.catalog.distributions.editTitle' },
   },
   {
     path: 'data-services',

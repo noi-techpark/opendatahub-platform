@@ -16,7 +16,7 @@ const mail = {
 
 const summary = (id: string, providers: object[]) => ({
   id,
-  datasetId: 'parking',
+  collectionId: 'parking',
   title: { en: `Title of ${id}` },
   standard: { name: 'opendatahub-timeseries' },
   mediaType: 'application/json',
@@ -28,7 +28,7 @@ const summary = (id: string, providers: object[]) => ({
   providers,
 })
 
-const dataset = (distributions: object[], access = 'closed') => ({
+const collection = (datasets: object[], access = 'closed') => ({
   id: 'parking',
   detail: { en: { title: 'Parking' } },
   hasLanguage: ['en'],
@@ -39,22 +39,22 @@ const dataset = (distributions: object[], access = 'closed') => ({
   licenses: [],
   owners: [],
   access,
-  distributions,
+  datasets,
   dataServices: [],
 })
 
 async function open(
   path: string,
-  distributions: object[],
+  datasets: object[],
   providers: object[],
   language: 'en' | 'it' | 'de' = 'en',
 ) {
   const client = fakeCatalog({
-    '/v1/datasets/{id}': () => ok(dataset(distributions)),
-    '/v1/distributions/{id}': () =>
+    '/v1/collections/{id}': () => ok(collection(datasets)),
+    '/v1/datasets/{id}': () =>
       ok({
         id: 'parking.inventory',
-        datasetId: 'parking',
+        collectionId: 'parking',
         detail: { en: { title: 'Parking inventory' } },
         hasLanguage: ['en'],
         providers,
@@ -92,8 +92,8 @@ const hrefs = (wrapper: ReturnType<typeof mount>) =>
     wrapper.findAll('a').map((a) => [a.text(), a.attributes('href')]),
   )
 
-describe('the request step of a distribution', () => {
-  const path = '/distributions/parking.inventory/request'
+describe('the request step of a dataset', () => {
+  const path = '/datasets/parking.inventory/request'
 
   it('says what the data is, who decides, where the request goes and what happens next', async () => {
     const { wrapper } = await open(path, [], [web])
@@ -117,12 +117,10 @@ describe('the request step of a distribution', () => {
     const { to, subject, body } = mailParts(go[0]!.attributes('href'))
     expect(to).toBe('mailto:help@example.org')
     expect(subject).toBe('Access request: Parking inventory')
-    expect(body).toContain('Dataset: Parking (parking)')
+    expect(body).toContain('Collection: Parking (parking)')
+    expect(body).toContain('Dataset: Parking inventory (parking.inventory)')
     expect(body).toContain(
-      'Distribution: Parking inventory (parking.inventory)',
-    )
-    expect(body).toContain(
-      'Page: https://discovery.example/distributions/parking.inventory',
+      'Page: https://discovery.example/datasets/parking.inventory',
     )
     expect(body).toContain('Decided by: A22')
     expect(wrapper.text()).toContain('help@example.org')
@@ -157,14 +155,14 @@ describe('the request step of a distribution', () => {
     expect(subject).toBe('Zugangsanfrage: Parking inventory')
   })
 
-  it('cancels back to the distribution and has a breadcrumb through the dataset', async () => {
+  it('cancels back to the dataset and has a breadcrumb through the collection', async () => {
     const { wrapper } = await open(path, [], [web])
-    expect(hrefs(wrapper).Cancel).toBe('/distributions/parking.inventory')
+    expect(hrefs(wrapper).Cancel).toBe('/datasets/parking.inventory')
     const crumbs = wrapper.get('nav[aria-label="Breadcrumb"]')
     expect(crumbs.findAll('a').map((a) => a.attributes('href'))).toEqual([
       '/',
-      '/datasets/parking',
-      '/distributions/parking.inventory',
+      '/collections/parking',
+      '/datasets/parking.inventory',
     ])
   })
 
@@ -175,10 +173,10 @@ describe('the request step of a distribution', () => {
     expect(mailParts(go[0]!.attributes('href')).to).toBe(
       'mailto:help@example.org',
     )
-    expect(hrefs(wrapper).Cancel).toBe('/distributions/parking.inventory')
+    expect(hrefs(wrapper).Cancel).toBe('/datasets/parking.inventory')
   })
 
-  it('says the data is open, and sends nothing, for a distribution that is open', async () => {
+  it('says the data is open, and sends nothing, for a dataset that is open', async () => {
     const { wrapper } = await open(path, [], [{ name: 'A22', closed: false }])
     expect(wrapper.text()).toContain('This data is open')
     expect(wrapper.text()).not.toContain('What to write')
@@ -186,10 +184,10 @@ describe('the request step of a distribution', () => {
   })
 })
 
-describe('the request step of a dataset', () => {
-  const path = '/datasets/parking/request'
+describe('the request step of a collection', () => {
+  const path = '/collections/parking/request'
 
-  it('asks for every distribution on request at once', async () => {
+  it('asks for every dataset on request at once', async () => {
     const { wrapper } = await open(
       path,
       [
@@ -199,25 +197,27 @@ describe('the request step of a dataset', () => {
       ],
       [],
     )
-    expect(wrapper.get('dl').text()).toContain('2 distributions of Parking')
+    expect(wrapper.get('dl').text()).toContain('2 datasets of Parking')
     expect(wrapper.get('dl').text()).toContain('A22 and IDM')
     expect(wrapper.text()).toContain(
       'A22 and IDM decide who may use this data.',
     )
-    expect(hrefs(wrapper).Cancel).toBe('/datasets/parking')
+    expect(hrefs(wrapper).Cancel).toBe('/collections/parking')
     const { to, subject, body } = mailParts(
       writeButtons(wrapper)[0]!.attributes('href'),
     )
     expect(to).toBe('mailto:help@example.org')
     expect(subject).toBe('Access request: Parking')
-    expect(body).toContain('Dataset: Parking (parking)')
-    expect(body).toContain('Page: https://discovery.example/datasets/parking')
-    expect(body).not.toContain('Distribution: ')
+    expect(body).toContain('Collection: Parking (parking)')
+    expect(body).toContain(
+      'Page: https://discovery.example/collections/parking',
+    )
+    expect(body).not.toContain('Dataset: ')
   })
 })
 
 describe('the request step with several closed providers', () => {
-  const path = '/distributions/parking.inventory/request'
+  const path = '/datasets/parking.inventory/request'
   const other = {
     name: 'IDM',
     closed: true,
@@ -257,9 +257,9 @@ describe('the request step with several closed providers', () => {
     expect(wrapper.get('dl').text()).not.toContain('A22')
   })
 
-  it('does the same across the closed distributions of a dataset', async () => {
+  it('does the same across the closed datasets of a collection', async () => {
     const { wrapper } = await open(
-      '/datasets/parking/request',
+      '/collections/parking/request',
       [
         summary('parking.a', [web]),
         summary('parking.b', [other]),
@@ -270,7 +270,7 @@ describe('the request step with several closed providers', () => {
       [],
     )
     expect(writeButtons(wrapper)).toHaveLength(2)
-    expect(wrapper.get('dl').text()).toContain('2 distributions of Parking')
+    expect(wrapper.get('dl').text()).toContain('2 datasets of Parking')
     expect(wrapper.text()).not.toContain('LTS')
   })
 })

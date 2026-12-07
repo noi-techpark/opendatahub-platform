@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { Alert, Button, EmptyState, Tag } from 'opendatahub-vue-design'
+import { Alert } from 'opendatahub-vue-design'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { categoryValues } from '../../api/catalog.ts'
+import { useRoute, useRouter } from 'vue-router'
+import { datasetNewUrl } from './dataset-edit.url.ts'
+import {
+  lifecycleValues,
+  natureValues,
+  standardNameValues,
+} from '../../api/catalog.ts'
 import {
   datasetDraft,
   datasetInput,
@@ -11,42 +16,48 @@ import {
   type DatasetDraft,
 } from '../../catalog/forms.ts'
 import {
-  categoryKeys,
-  healthKeys,
   lifecycleKeys,
-  lifecycleTones,
   natureKeys,
-  natureTones,
   standardKeys,
 } from '../../catalog/labels.ts'
-import { labelIn, localized } from '../../catalog/text.ts'
-import CheckboxGroup from '../../components/form/CheckboxGroup.vue'
-import TextField from '../../components/form/TextField.vue'
+import { localized } from '../../catalog/text.ts'
+import PipelinePanel from '../../components/catalog/PipelinePanel.vue'
+import ProbesPanel from '../../components/catalog/ProbesPanel.vue'
 import DetailEditor from '../../components/editor/DetailEditor.vue'
-import ProjectionPanel from '../../components/catalog/ProjectionPanel.vue'
 import EditorLayout from '../../components/editor/EditorLayout.vue'
 import EditorSection from '../../components/editor/EditorSection.vue'
+import ProvidersEditor from '../../components/editor/ProvidersEditor.vue'
+import DatasetFlowsPanel from '../../components/pipelines/bindings/DatasetFlowsPanel.vue'
+import SelectField from '../../components/form/SelectField.vue'
+import TextField from '../../components/form/TextField.vue'
 import QueryState from '../../components/QueryState.vue'
 import { useSaveDataset } from '../../composables/use-admin.ts'
-import { config } from '../../session.ts'
-import { useDataset } from '../../composables/use-catalog.ts'
+import { useDataServices, useDataset } from '../../composables/use-catalog.ts'
 import { useEditor } from '../../composables/use-editor.ts'
+import { useRoles } from '../../composables/use-roles.ts'
+import { config } from '../../session.ts'
 
 const { t } = useMessages()
 const { current } = useLocale()
 const route = useRoute()
 const router = useRouter()
+const area = 'backoffice.catalog.datasets'
+
 const creating = computed(() => !route.params.id)
 const id = computed(() => String(route.params.id ?? ''))
 const dataset = useDataset(
   id,
   computed(() => !creating.value),
 )
+const services = useDataServices()
 const saveDataset = useSaveDataset()
+const { can } = useRoles()
+const showPipelines = computed(() => !creating.value && can('pipeline-viewer'))
+const initialCollection = datasetNewUrl.read(route.query).collection
 
 const editor = useEditor({
   source: computed(() => dataset.data.value),
-  toDraft: datasetDraft,
+  toDraft: (source) => datasetDraft(source, initialCollection),
   validate: (draft: DatasetDraft) => validateDataset(draft, creating.value),
   toInput: datasetInput,
   save: async (draft, body) => {
@@ -57,26 +68,46 @@ const editor = useEditor({
 const draft = editor.draft
 const errors = editor.errors
 
-const area = 'backoffice.catalog.datasets'
+const standardOptions = computed(() =>
+  standardNameValues.map((value) => ({ value, label: t(standardKeys[value]) })),
+)
+const natureOptions = computed(() =>
+  natureValues.map((value) => ({ value, label: t(natureKeys[value]) })),
+)
+const lifecycleOptions = computed(() =>
+  lifecycleValues.map((value) => ({ value, label: t(lifecycleKeys[value]) })),
+)
+const serviceOptions = computed(() => [
+  { value: '', label: t(`${area}.noService`) },
+  ...(services.data.value ?? []).map((service) => ({
+    value: service.id,
+    label: localized(service.detail, current.value).title,
+  })),
+])
+
 const sections = computed(() => [
   { id: 'identity', label: t(`${area}.sections.identity`) },
   { id: 'texts', label: t(`${area}.sections.texts`) },
-  { id: 'classification', label: t(`${area}.sections.classification`) },
-  ...(creating.value
-    ? []
-    : [{ id: 'distributions', label: t(`${area}.sections.distributions`) }]),
-  ...(!creating.value
+  { id: 'providers', label: t(`${area}.sections.providers`) },
+  { id: 'format', label: t(`${area}.sections.format`) },
+  { id: 'access', label: t(`${area}.sections.access`) },
+  ...(showPipelines.value
     ? [
         {
-          id: 'projection',
-          label: t('backoffice.pipelines.panels.sections.projection'),
+          id: 'engine-flows',
+          label: t('backoffice.pipelines.panels.sections.flows'),
+        },
+        {
+          id: 'enhancements',
+          label: t('backoffice.pipelines.panels.sections.enhancements'),
+        },
+        {
+          id: 'probes',
+          label: t('backoffice.pipelines.panels.sections.probes'),
         },
       ]
     : []),
 ])
-const categoryOptions = computed(() =>
-  categoryValues.map((value) => ({ value, label: t(categoryKeys[value]) })),
-)
 const title = computed(() =>
   creating.value
     ? t(`${area}.newTitle`)
@@ -84,14 +115,14 @@ const title = computed(() =>
       ? localized(dataset.data.value.detail, current.value).title
       : id.value,
 )
-const publicPage = computed(
-  () => `${config.appUrls.discovery}/datasets/${encodeURIComponent(id.value)}`,
-)
 const trail = computed(() => [
   { label: t('backoffice.modules.catalog'), href: '/catalog' },
   { label: t(`${area}.title`), href: '/catalog/datasets' },
   { label: title.value },
 ])
+const publicPage = computed(
+  () => `${config.appUrls.discovery}/datasets/${encodeURIComponent(id.value)}`,
+)
 </script>
 
 <template>
@@ -124,99 +155,97 @@ const trail = computed(() => [
     </template>
 
     <EditorSection id="identity" :title="t(`${area}.sections.identity`)">
-      <TextField
-        v-model="draft.id"
-        :label="t(`${area}.fields.id`)"
-        mono
-        :readonly="!creating"
-        :error="errors.id"
-        :hint="t(`${area}.hints.id`)"
-      />
-      <TextField
-        v-model="draft.aliases"
-        :label="t(`${area}.fields.aliases`)"
-        multiline
-        mono
-        optional
-        :hint="t(`${area}.hints.aliases`)"
-      />
+      <div class="grid gap-4 md:grid-cols-2">
+        <TextField
+          v-model="draft.collectionId"
+          :label="t(`${area}.fields.collection`)"
+          mono
+          :readonly="!creating"
+          :error="errors.collectionId"
+        />
+        <TextField
+          v-model="draft.id"
+          :label="t(`${area}.fields.id`)"
+          mono
+          :readonly="!creating"
+          :error="errors.id"
+          :hint="t(`${area}.hints.id`)"
+        />
+      </div>
     </EditorSection>
 
-    <EditorSection
-      id="texts"
-      :title="t(`${area}.sections.texts`)"
-      :description="t(`${area}.hints.texts`)"
-    >
+    <EditorSection id="texts" :title="t(`${area}.sections.texts`)">
       <DetailEditor v-model="draft.detail" :errors="errors" />
     </EditorSection>
 
     <EditorSection
-      id="classification"
-      :title="t(`${area}.sections.classification`)"
+      id="providers"
+      :title="t(`${area}.sections.providers`)"
+      :description="t(`${area}.hints.providers`)"
     >
-      <CheckboxGroup
-        v-model="draft.categories"
-        :legend="t(`${area}.fields.categories`)"
-        :options="categoryOptions"
-        :error="errors.categories"
-        :hint="t(`${area}.hints.categories`)"
-      />
-      <TextField
-        v-model="draft.tags"
-        :label="t(`${area}.fields.tags`)"
-        multiline
-        mono
-        optional
-        :error="errors.tags"
-        :hint="t(`${area}.hints.tags`)"
-      />
+      <ProvidersEditor v-model="draft.providers" :errors="errors" />
     </EditorSection>
 
-    <EditorSection
-      v-if="!creating && dataset.data.value"
-      id="distributions"
-      :title="t(`${area}.sections.distributions`)"
-    >
-      <EmptyState v-if="!dataset.data.value.distributions.length">
-        {{ t(`${area}.noDistribution`) }}
-      </EmptyState>
-      <ul v-else class="flex flex-col gap-2">
-        <li
-          v-for="item in dataset.data.value.distributions"
-          :key="item.id"
-          class="border-line bg-surface rounded-control flex flex-col gap-2 border p-3 md:flex-row md:items-center"
-        >
-          <div class="min-w-0 grow">
-            <RouterLink
-              :to="`/catalog/distributions/${encodeURIComponent(item.id)}`"
-              class="font-semibold underline"
-            >
-              {{ labelIn(item.title, current) }}
-            </RouterLink>
-            <p class="text-caption text-ink-muted font-mono">{{ item.id }}</p>
-          </div>
-          <div class="flex flex-wrap gap-1">
-            <Tag tone="dark">{{ t(standardKeys[item.standard.name]) }}</Tag>
-            <Tag :tone="natureTones[item.nature]">{{
-              t(natureKeys[item.nature])
-            }}</Tag>
-            <Tag :tone="lifecycleTones[item.lifecycle]">
-              {{ t(lifecycleKeys[item.lifecycle]) }}
-            </Tag>
-            <Tag tone="outline">{{ t(healthKeys[item.health]) }}</Tag>
-          </div>
-        </li>
-      </ul>
-      <div>
-        <Button
-          size="sm"
-          :href="`/catalog/distributions/new?dataset=${encodeURIComponent(id)}`"
-        >
-          {{ t(`${area}.addDistribution`) }}
-        </Button>
+    <EditorSection id="format" :title="t(`${area}.sections.format`)">
+      <div class="grid gap-4 md:grid-cols-3">
+        <SelectField
+          v-model="draft.standardName"
+          :label="t(`${area}.fields.standard`)"
+          :options="standardOptions"
+        />
+        <TextField
+          v-model="draft.standardVersion"
+          :label="t(`${area}.fields.version`)"
+          mono
+          optional
+        />
+        <TextField
+          v-model="draft.standardEntity"
+          :label="t(`${area}.fields.entity`)"
+          mono
+          optional
+          :hint="t(`${area}.hints.entity`)"
+        />
+        <TextField
+          v-model="draft.mediaType"
+          :label="t(`${area}.fields.mediaType`)"
+          mono
+          :error="errors.mediaType"
+        />
+        <SelectField
+          v-model="draft.nature"
+          :label="t(`${area}.fields.nature`)"
+          :options="natureOptions"
+        />
+        <SelectField
+          v-model="draft.lifecycle"
+          :label="t(`${area}.fields.lifecycle`)"
+          :options="lifecycleOptions"
+        />
       </div>
     </EditorSection>
 
-    <ProjectionPanel v-if="!creating" :dataset-id="id" />
+    <EditorSection id="access" :title="t(`${area}.sections.access`)">
+      <TextField
+        v-model="draft.accessURL"
+        :label="t(`${area}.fields.accessURL`)"
+        type="url"
+        mono
+        :error="errors.accessURL"
+        :hint="t(`${area}.hints.accessURL`)"
+      />
+      <SelectField
+        v-model="draft.accessService"
+        :label="t(`${area}.fields.servedBy`)"
+        :options="serviceOptions"
+        optional
+      />
+    </EditorSection>
+
+    <template v-if="showPipelines">
+      <DatasetFlowsPanel :dataset-id="id" />
+      <PipelinePanel v-if="dataset.data.value" :dataset="dataset.data.value" />
+      <ProbesPanel :dataset-id="id" />
+    </template>
   </EditorLayout>
 </template>

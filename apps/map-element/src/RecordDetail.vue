@@ -12,8 +12,8 @@ import type { MapText } from './text.ts'
 const props = defineProps<{
   record: MapLayerFeature
   layer: MapLayerSpec | undefined
-  datasetTitle: string | undefined
-  /** The distribution the record belongs to, when the layer draws only a part of it. */
+  collectionTitle: string | undefined
+  /** The dataset the record belongs to, when the layer draws only a part of it. */
   sourceTitle: string | undefined
   /** What can be done with the record, in the order they are shown. */
   actions: DetailAction[]
@@ -27,10 +27,10 @@ const emit = defineEmits<{
 const headingId = useId()
 const rows = computed(() => featureRows(props.record.properties))
 const belongsTo = computed(() =>
-  props.layer && props.datasetTitle
+  props.layer && props.collectionTitle
     ? fill(props.text.detail.belongsTo, {
-        dataset: props.datasetTitle,
-        distribution: props.sourceTitle ?? props.layer.title,
+        collection: props.collectionTitle,
+        dataset: props.sourceTitle ?? props.layer.title,
       })
     : '',
 )

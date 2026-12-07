@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   getDataPlan,
   tokenEnv,
-  type SnippetDistribution,
+  type SnippetDataset,
   type SnippetLanguage,
 } from './index.ts'
 
@@ -111,11 +111,11 @@ const service = {
   authentication: 'optional',
 } as const
 
-function distribution(
-  standard: SnippetDistribution['standard'],
+function dataset(
+  standard: SnippetDataset['standard'],
   accessURL: string,
-  providers: SnippetDistribution['providers'],
-): SnippetDistribution {
+  providers: SnippetDataset['providers'],
+): SnippetDataset {
   return {
     id: 'sample.thing',
     standard,
@@ -151,7 +151,7 @@ describe.each(runners.filter((runner) => runner.present))(
           )
         })
         const plan = getDataPlan(
-          distribution(
+          dataset(
             { name: 'opendatahub-content' },
             `http://127.0.0.1:${home}/v1/Poi`,
             providers,
@@ -190,7 +190,7 @@ describe.each(runners.filter((runner) => runner.present))(
           )
         })
         const plan = getDataPlan(
-          distribution(
+          dataset(
             { name: 'gbfs' },
             `http://127.0.0.1:${home}/gbfs.json`,
             providers,
@@ -221,7 +221,7 @@ describe.each(runners.filter((runner) => runner.present))(
           response.end()
         })
         const plan = getDataPlan(
-          distribution(
+          dataset(
             { name: 'siri' },
             `http://127.0.0.1:${home}/siri?datasetId=op`,
             providers,

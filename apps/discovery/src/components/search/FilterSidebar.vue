@@ -8,8 +8,8 @@ import {
   TextInput,
 } from 'opendatahub-vue-design'
 import {
-  datasetAccessValues,
-  datasetLifecycleValues,
+  collectionAccessValues,
+  collectionLifecycleValues,
   categoryValues,
   natureValues,
   standardNameValues,
@@ -147,7 +147,7 @@ const selected = (key: FacetKey, value: string) =>
   <FilterGroup :title="t('discovery.search.groups.lifecycle')">
     <div class="flex flex-col gap-3">
       <Checkbox
-        v-for="lifecycle in datasetLifecycleValues"
+        v-for="lifecycle in collectionLifecycleValues"
         :key="lifecycle"
         :model-value="selected('lifecycle', lifecycle)"
         :label="labels.lifecycle(lifecycle)"
@@ -161,7 +161,7 @@ const selected = (key: FacetKey, value: string) =>
   <FilterGroup :title="t('discovery.search.groups.access')">
     <div class="flex flex-wrap gap-1.5">
       <ChoiceChip
-        v-for="access in datasetAccessValues"
+        v-for="access in collectionAccessValues"
         :key="access"
         :selected="selected('access', access)"
         @update:selected="emit('toggle', 'access', access, $event)"

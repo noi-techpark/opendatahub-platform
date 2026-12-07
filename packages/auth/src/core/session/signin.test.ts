@@ -12,7 +12,7 @@ const origin = window.location.origin
 describe('signing in', () => {
   it('sends the browser to Keycloak with PKCE and returns to where it left', async () => {
     const { session, navigate, signInWith } = harness()
-    await session.signIn('/datasets/parking')
+    await session.signIn('/collections/parking')
     const target = new URL(navigate.mock.calls[0]![0])
     expect(target.origin + target.pathname).toBe(
       `${issuer}/protocol/openid-connect/auth`,
@@ -25,9 +25,9 @@ describe('signing in', () => {
 
     const next = await signInWith(
       tokenResponse(jwt({ preferred_username: 'bob' })),
-      '/datasets/parking',
+      '/collections/parking',
     )
-    expect(next).toBe('/datasets/parking')
+    expect(next).toBe('/collections/parking')
     expect(session.signedIn.get()).toBe(true)
     expect(session.user.get()).toBe('bob')
   })
@@ -43,7 +43,7 @@ describe('signing in', () => {
 
   it('sends the browser to the registration page and returns to where it left', async () => {
     const { session, navigate } = harness()
-    await session.register('/datasets')
+    await session.register('/collections')
     const target = new URL(navigate.mock.calls[0]![0])
     expect(target.searchParams.get('prompt')).toBe('create')
     expect(target.searchParams.get('code_challenge_method')).toBe('S256')

@@ -6,7 +6,7 @@ import { pick } from './select.ts'
 // Against the live stack: the bindings tab. The one spec that pauses a binding lifts it again.
 
 const rule = 'rule.probe.any.any'
-const ruleName = 'probe · Every distribution'
+const ruleName = 'probe · Every dataset'
 
 test.describe('the bindings tab', () => {
   test('lists the bindings of a flow with their schedule, and explains the precedence', async ({
@@ -26,7 +26,7 @@ test.describe('the bindings tab', () => {
 
     const row = page
       .getByRole('row')
-      .filter({ hasText: 'Every distribution (Content, Static)' })
+      .filter({ hasText: 'Every dataset (Content, Static)' })
     await expect(row).toContainText('every day')
     await expect(row).toContainText('Enabled')
     await expect(page.getByRole('link', { name: 'New binding' })).toBeVisible()
@@ -101,7 +101,7 @@ test.describe('the bindings tab', () => {
         page.getByRole('switch', { name: 'All pipelines active' }),
       ).toBeChecked()
       await expect(
-        page.getByText(/probe · Every distribution is paused since/),
+        page.getByText(/probe · Every dataset is paused since/),
       ).toBeVisible()
 
       await page.getByRole('button', { name: 'Paused only' }).click()

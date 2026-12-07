@@ -20,7 +20,7 @@ import type {
 } from '../../../composables/engine-types.ts'
 import {
   useCreateTestRun,
-  useDistributionFlows,
+  useDatasetFlows,
   useFlowRevision,
   useRevisions,
 } from '../../../composables/use-engine.ts'
@@ -51,10 +51,10 @@ const props = defineProps<{
   syntaxError?: boolean
   // The test run just started, offered first as the run to reuse.
   last?: string
-  // A dry run of one stored revision against one distribution, as the distribution lists start it:
+  // A dry run of one stored revision against one dataset, as the dataset lists start it:
   // nothing to edit, so the source, the edit loop and the script choices are left out.
   compact?: boolean
-  distribution?: string
+  dataset?: string
   revision?: number
 }>()
 const emit = defineEmits<{ started: [run: FlowRun] }>()
@@ -84,8 +84,8 @@ const statusKeys = {
 
 const source = ref<'draft' | 'stored'>(props.compact ? 'stored' : 'draft')
 const revision = ref(props.revision ? String(props.revision) : '')
-const distributionId = ref(props.distribution ?? '')
-const datasetId = ref('')
+const datasetId = ref(props.dataset ?? '')
+const collectionId = ref('')
 const untilStep = ref('')
 const reuseFrom = ref('')
 const rerun = ref<string[]>([])
@@ -122,13 +122,10 @@ const used = computed(() => scriptsUsed(sourceDoc.value))
 
 const targets = useTestTargets(
   () => props.flow,
-  () => props.target === 'distribution' && !props.compact,
+  () => props.target === 'dataset' && !props.compact,
 )
 const suggested = computed(() => targets.data.value ?? [])
-const effective = useDistributionFlows(
-  distributionId,
-  () => props.target === 'distribution',
-)
+const effective = useDatasetFlows(datasetId, () => props.target === 'dataset')
 const applies = computed(() =>
   effective.data.value?.flows.find((item) => item.flow === props.flow),
 )
@@ -138,18 +135,18 @@ const reusable = useReuseRuns(
   () => !props.compact,
 )
 const targetId = computed(() =>
-  props.target === 'distribution'
-    ? distributionId.value.trim()
-    : props.target === 'dataset'
-      ? datasetId.value.trim()
+  props.target === 'dataset'
+    ? datasetId.value.trim()
+    : props.target === 'collection'
+      ? collectionId.value.trim()
       : '',
 )
 const reuseOptions = computed(() => {
   const found = (reusable.data.value ?? []).filter(
     (run) =>
       !targetId.value ||
-      run.distributionId === targetId.value ||
-      run.datasetId === targetId.value,
+      run.datasetId === targetId.value ||
+      run.collectionId === targetId.value,
   )
   return found.map((run) => ({
     value: run.id,
@@ -234,10 +231,10 @@ watch(
 )
 
 const missingTarget = computed(() => {
-  if (props.target === 'distribution' && !distributionId.value.trim())
-    return t('backoffice.pipelines.testRun.missing.distribution')
   if (props.target === 'dataset' && !datasetId.value.trim())
     return t('backoffice.pipelines.testRun.missing.dataset')
+  if (props.target === 'collection' && !collectionId.value.trim())
+    return t('backoffice.pipelines.testRun.missing.collection')
   return ''
 })
 const blocked = computed(() => {
@@ -263,11 +260,11 @@ async function run() {
                 ...(storedNumber.value ? { revision: storedNumber.value } : {}),
               },
         target: {
-          ...(props.target === 'distribution'
-            ? { distributionId: distributionId.value.trim() }
-            : {}),
           ...(props.target === 'dataset'
             ? { datasetId: datasetId.value.trim() }
+            : {}),
+          ...(props.target === 'collection'
+            ? { collectionId: collectionId.value.trim() }
             : {}),
         },
         untilStep: untilStep.value,
@@ -320,23 +317,23 @@ async function run() {
       </div>
     </div>
 
-    <div v-if="target === 'distribution'" class="flex max-w-xl flex-col gap-1">
+    <div v-if="target === 'dataset'" class="flex max-w-xl flex-col gap-1">
       <p v-if="compact" class="font-bold">
-        {{ t('backoffice.pipelines.testRun.distribution') }}
+        {{ t('backoffice.pipelines.testRun.dataset') }}
         <span
           class="text-body-sm ml-1 font-mono font-normal"
           data-testid="fixed-target"
-          >{{ distributionId }}</span
+          >{{ datasetId }}</span
         >
       </p>
       <TextField
         v-else
-        v-model="distributionId"
-        :label="t('backoffice.pipelines.testRun.distribution')"
+        v-model="datasetId"
+        :label="t('backoffice.pipelines.testRun.dataset')"
         mono
         required
         list="test-targets"
-        :hint="t('backoffice.pipelines.testRun.distributionHint')"
+        :hint="t('backoffice.pipelines.testRun.datasetHint')"
       />
       <datalist v-if="!compact" id="test-targets">
         <option v-for="item in suggested" :key="item.id" :value="item.id">
@@ -344,7 +341,7 @@ async function run() {
         </option>
       </datalist>
       <p
-        v-if="distributionId && effective.data.value"
+        v-if="datasetId && effective.data.value"
         class="text-ink-muted text-body-sm"
         data-testid="binding-note"
       >
@@ -360,10 +357,10 @@ async function run() {
         </template>
       </p>
     </div>
-    <div v-else-if="target === 'dataset'" class="max-w-xl">
+    <div v-else-if="target === 'collection'" class="max-w-xl">
       <TextField
-        v-model="datasetId"
-        :label="t('backoffice.pipelines.testRun.dataset')"
+        v-model="collectionId"
+        :label="t('backoffice.pipelines.testRun.collection')"
         mono
         required
       />

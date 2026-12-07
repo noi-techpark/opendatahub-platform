@@ -109,7 +109,7 @@ export const links = {
     title: 'Free places, two stations',
     range: { preset: '24h' },
     series: ['105', '106'].map((station) => ({
-      distribution: 'parking-stations.bolzano.static',
+      dataset: 'parking-stations.bolzano.static',
       stationType: 'ParkingStation',
       station,
       dataType: 'free',

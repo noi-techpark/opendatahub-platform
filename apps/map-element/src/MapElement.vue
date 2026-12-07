@@ -256,7 +256,7 @@ defineExpose({ map })
           <RecordDetail
             :record="record"
             :layer="layer"
-            :dataset-title="details.datasetTitle(layer)"
+            :collection-title="details.collectionTitle(layer)"
             :source-title="details.sourceTitle(layer)"
             :actions="details.actionsFor(record, layer)"
             :text="text"

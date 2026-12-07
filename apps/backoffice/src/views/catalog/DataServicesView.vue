@@ -43,7 +43,9 @@ const services = useDataServices()
               </span>
               <span class="text-body-sm text-ink-muted">
                 {{
-                  t(`${area}.serves`, { count: service.servesDatasets.length })
+                  t(`${area}.serves`, {
+                    count: service.servesCollections.length,
+                  })
                 }}
               </span>
             </div>

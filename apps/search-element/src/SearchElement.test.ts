@@ -9,7 +9,7 @@ beforeEach(() => {
   catalog.mockImplementation(async (request: Request) =>
     Response.json({
       items: [],
-      total: request.url.includes('/v1/datasets') ? 37 : 412,
+      total: request.url.includes('/v1/collections') ? 37 : 412,
     }),
   )
   vi.stubGlobal('fetch', catalog)
@@ -70,13 +70,15 @@ describe('odh-search', () => {
   })
 
   describe('the hero', () => {
-    it('shows the headline and the counts of datasets and distributions, above the box', async () => {
+    it('shows the headline and the counts of collections and datasets, above the box', async () => {
       const { root } = await mount({ 'api-url': 'https://c.example' })
-      await vi.waitFor(() => expect(description(root)).toContain('37 datasets'))
+      await vi.waitFor(() =>
+        expect(description(root)).toContain('37 collections'),
+      )
       const title = root.querySelector('h1')!
       expect(title.textContent).toBe('Real data.\nReady to use.')
       expect(description(root)).toBe(
-        '37 datasets and 412 distributions on mobility, tourism, environment and agriculture. Open, standardised, always up to date.',
+        '37 collections and 412 datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.',
       )
       expect(
         title.compareDocumentPosition(root.querySelector('form')!) &
@@ -84,15 +86,15 @@ describe('odh-search', () => {
       ).toBeTruthy()
     })
 
-    it('asks the catalog for one dataset and one distribution and takes the totals', async () => {
+    it('asks the catalog for one collection and one dataset and takes the totals', async () => {
       await mount({ 'api-url': 'https://c.example' })
       await vi.waitFor(() => expect(catalog).toHaveBeenCalledTimes(2))
       const urls = catalog.mock.calls.map(
         ([request]) => (request as Request).url,
       )
       expect(urls.sort()).toEqual([
+        'https://c.example/v1/collections?pagesize=1',
         'https://c.example/v1/datasets?pagesize=1',
-        'https://c.example/v1/distributions?pagesize=1',
       ])
     })
 
@@ -101,7 +103,7 @@ describe('odh-search', () => {
       await vi.waitFor(() => expect(catalog).toHaveBeenCalledTimes(2))
       expect(
         catalog.mock.calls.map(([request]) => (request as Request).url),
-      ).toContain('https://catalog.default.example/v1/distributions?pagesize=1')
+      ).toContain('https://catalog.default.example/v1/datasets?pagesize=1')
     })
 
     it('states the count without a number when the request fails', async () => {
@@ -112,7 +114,7 @@ describe('odh-search', () => {
       await vi.waitFor(() => expect(catalog).toHaveBeenCalled())
       await new Promise((resolve) => setTimeout(resolve, 20))
       expect(description(root)).toBe(
-        'Datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.',
+        'Collections on mobility, tourism, environment and agriculture. Open, standardised, always up to date.',
       )
       expect(root.textContent).not.toMatch(/error|failed/i)
     })
@@ -121,7 +123,7 @@ describe('odh-search', () => {
       const { root } = await mount({ 'api-url': 'javascript:alert(1)' })
       await new Promise((resolve) => setTimeout(resolve, 20))
       expect(catalog).not.toHaveBeenCalled()
-      expect(description(root)).toMatch(/^Datasets on mobility/)
+      expect(description(root)).toMatch(/^Collections on mobility/)
     })
 
     it('formats the number in the language of the element', async () => {
@@ -129,7 +131,7 @@ describe('odh-search', () => {
       const { root } = await mount({ lang: 'de' })
       await vi.waitFor(() => expect(description(root)).toContain('12.345'))
       expect(description(root)).toMatch(
-        /^12\.345 Datensätze und 12\.345 Distributionen/,
+        /^12\.345 Sammlungen und 12\.345 Datensätze/,
       )
     })
 
@@ -160,10 +162,10 @@ describe('odh-search', () => {
     it('show each label as a link under the box', async () => {
       const { root } = await mount({
         links:
-          '[{"label":"Datasets","href":"https://d.example/"},{"label":"Docs","href":"/docs"}]',
+          '[{"label":"Collections","href":"https://d.example/"},{"label":"Docs","href":"/docs"}]',
       })
       expect(links(root)).toEqual([
-        ['Datasets', 'https://d.example/'],
+        ['Collections', 'https://d.example/'],
         ['Docs', '/docs'],
       ])
       const box = root.querySelector('form')!

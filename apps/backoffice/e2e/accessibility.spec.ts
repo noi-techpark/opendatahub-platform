@@ -13,20 +13,20 @@ import {
   wideViewport,
   yamlText,
 } from './edit-loop-support.ts'
-import { closedDistribution, firstDataset, openAs, writer } from './support.ts'
+import { closedDataset, firstCollection, openAs, writer } from './support.ts'
 
 // Read-only: nothing is stored, activated or run. Every scan is of the light theme, the only one.
 
 test.describe('accessibility of the catalog pages', () => {
   test('the lists of the catalog', async ({ page }) => {
-    await openAs(page, writer, '/catalog/datasets')
+    await openAs(page, writer, '/catalog/collections')
     await expect(
       page.getByRole('main').getByRole('heading', { level: 1 }),
     ).toBeVisible()
-    await scan(page, 'datasets')
+    await scan(page, 'collections')
 
     for (const section of [
-      'distributions',
+      'datasets',
       'data-services',
       'tools',
       'timeseries',
@@ -39,29 +39,29 @@ test.describe('accessibility of the catalog pages', () => {
     }
   })
 
-  test('a dataset and the providers table of a distribution', async ({
+  test('a collection and the providers table of a dataset', async ({
     page,
   }) => {
-    const dataset = await firstDataset()
-    await openAs(page, writer, `/catalog/datasets/${dataset.id}`)
+    const collection = await firstCollection()
+    await openAs(page, writer, `/catalog/collections/${collection.id}`)
     await expect(
       page.getByRole('main').getByRole('heading', { level: 1 }),
     ).toBeVisible()
-    await scan(page, 'dataset')
+    await scan(page, 'collection')
 
-    const distribution = await closedDistribution()
-    await page.goto(`/catalog/distributions/${distribution.id}`)
+    const dataset = await closedDataset()
+    await page.goto(`/catalog/datasets/${dataset.id}`)
     await expect(
       page
         .getByRole('table', { name: /^Providers/ })
         .locator('tbody tr')
         .first(),
     ).toBeVisible()
-    await scan(page, 'distribution-providers')
+    await scan(page, 'dataset-providers')
   })
 
   test('the no-access screen of a person without a role', async ({ page }) => {
-    await openAs(page, 'user', '/catalog/datasets')
+    await openAs(page, 'user', '/catalog/collections')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await scan(page, 'no-access')
   })
@@ -86,7 +86,7 @@ test.describe('accessibility of the pipelines', () => {
     }
   })
 
-  test('the lists of flows, bindings, distributions, runs and scripts', async ({
+  test('the lists of flows, bindings, datasets, runs and scripts', async ({
     page,
   }) => {
     await openAs(page, writer, '/catalog/pipelines/flows')
@@ -95,7 +95,7 @@ test.describe('accessibility of the pipelines', () => {
     ).toBeVisible()
     await scan(page, 'flows')
 
-    for (const section of ['bindings', 'distributions', 'runs', 'scripts']) {
+    for (const section of ['bindings', 'datasets', 'runs', 'scripts']) {
       await page.goto(`/catalog/pipelines/${section}`)
       await expect(
         page.getByRole('main').getByRole('heading', { level: 1 }),
@@ -207,7 +207,7 @@ test.describe('accessibility of the pipelines', () => {
 })
 
 test('keyboard users reach the content and the sidebar', async ({ page }) => {
-  await openAs(page, writer, '/catalog/datasets')
+  await openAs(page, writer, '/catalog/collections')
   await page.keyboard.press('Tab')
   await expect(
     page.getByRole('link', { name: 'Skip to content' }),

@@ -91,18 +91,18 @@ describe('setInput', () => {
       addStep(load(), { id: 'probe', kind: 'builtin', uses: 'probe.http' }),
     )
     const next = expectClean(
-      setInput(flow, 'probe', 'url', { ref: 'distribution.accessURL' }),
+      setInput(flow, 'probe', 'url', { ref: 'dataset.accessURL' }),
     )
     expect(changedLines(flow.text, next.text)).toEqual({
       removed: [],
-      added: ['    with:', '      url: ${distribution.accessURL}'],
+      added: ['    with:', '      url: ${dataset.accessURL}'],
     })
   })
 
   it('creates the key where the key order puts it, before after and retry', () => {
     const text = replaceOnce(
       demo,
-      '  - id: write\n    kind: builtin\n    uses: catalog.enhancement\n    after: [schema]\n    when:\n      - {field: distribution.nature, notIn: [realtime]}\n    with:\n      slice: content\n      recordCount: ${steps.schema.outputs.recordCount}\n      sourceVersion: "v-${steps.fetch.outputs.sourceVersion}"\n',
+      '  - id: write\n    kind: builtin\n    uses: catalog.enhancement\n    after: [schema]\n    when:\n      - {field: dataset.nature, notIn: [realtime]}\n    with:\n      slice: content\n      recordCount: ${steps.schema.outputs.recordCount}\n      sourceVersion: "v-${steps.fetch.outputs.sourceVersion}"\n',
       '  - id: write\n    kind: builtin\n    uses: catalog.enhancement\n    after: [schema]\n    retry: {maxAttempts: 2, backoffSeconds: 5}\n',
     )
     const next = expectClean(
@@ -244,7 +244,7 @@ describe('disconnect', () => {
     expect(changedLines(demo, flow.text).removed).toEqual([
       '    after: [schema]',
       '    when:',
-      '      - {field: distribution.nature, notIn: [realtime]}',
+      '      - {field: dataset.nature, notIn: [realtime]}',
       '    with:',
       '      slice: content',
       '      recordCount: ${steps.schema.outputs.recordCount}',

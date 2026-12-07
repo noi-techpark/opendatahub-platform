@@ -23,9 +23,9 @@ const tiles = {
   uses: 'geo.ingest',
   with: {
     features: '${steps.schema.outputs.features}',
-    key: '${distribution.id}',
+    key: '${dataset.id}',
   },
-  when: [{ field: 'distribution.nature', notIn: ['realtime'] }],
+  when: [{ field: 'dataset.nature', notIn: ['realtime'] }],
   retry: { maxAttempts: 2, backoffSeconds: 30 },
 }
 
@@ -40,9 +40,9 @@ describe('addStep', () => {
         '    uses: geo.ingest',
         '    with:',
         '      features: ${steps.schema.outputs.features}',
-        '      key: ${distribution.id}',
+        '      key: ${dataset.id}',
         '    when:',
-        '      - {field: distribution.nature, notIn: [realtime]}',
+        '      - {field: dataset.nature, notIn: [realtime]}',
         '    retry: {maxAttempts: 2, backoffSeconds: 30}',
       ],
     })
@@ -225,7 +225,7 @@ describe('removeStep', () => {
 
   it('refuses to remove the only step', () => {
     const one = replaceOnce(
-      'format: 1\nname: a\ntarget: distribution\nsteps:\n  - id: a\n    kind: go\n    uses: a.b\n',
+      'format: 1\nname: a\ntarget: dataset\nsteps:\n  - id: a\n    kind: go\n    uses: a.b\n',
       'a.b\n',
       'a.b\n',
     )
@@ -259,7 +259,7 @@ describe('renameStep', () => {
   it('updates conditions, nested and interpolated references', () => {
     const text = `format: 1
 name: a
-target: distribution
+target: dataset
 steps:
   - id: list
     kind: go

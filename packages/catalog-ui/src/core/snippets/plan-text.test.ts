@@ -22,7 +22,7 @@ function flatten(tree: unknown, prefix = ''): string[] {
 }
 
 describe.each(locales)('the plan texts in %s', (locale) => {
-  const plan = messages[locale].discovery.distribution.getData.plan
+  const plan = messages[locale].discovery.dataset.getData.plan
 
   it('has a message for every id the plans use', () => {
     const missing = planTextIds.filter(
@@ -38,11 +38,11 @@ describe.each(locales)('the plan texts in %s', (locale) => {
 })
 
 describe('the values of a plan text', () => {
-  const plan = messages.en.discovery.distribution.getData.plan
+  const plan = messages.en.discovery.dataset.getData.plan
 
   it('are exactly the placeholders of its message', () => {
-    for (const { distribution, service } of cases) {
-      const built = getDataPlan(distribution, service)
+    for (const { dataset, service } of cases) {
+      const built = getDataPlan(dataset, service)
       const texts: PlanText[] = [
         built.returns,
         ...built.notes,

@@ -23,10 +23,14 @@ describe('parseLinks', () => {
   it('reads label and href of each entry', () => {
     expect(
       parseLinks(
-        '[{"label":"Datasets","href":"https://d.example/"},{"label":" Docs ","href":"/docs"}]',
+        '[{"label":"Collections","href":"https://d.example/"},{"label":" Docs ","href":"/docs"}]',
       ),
     ).toEqual([
-      { label: 'Datasets', href: 'https://d.example/', variant: 'secondary' },
+      {
+        label: 'Collections',
+        href: 'https://d.example/',
+        variant: 'secondary',
+      },
       { label: 'Docs', href: '/docs', variant: 'secondary' },
     ])
   })

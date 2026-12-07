@@ -15,7 +15,7 @@ function tiles(layers: string[], over: Partial<MapLayerSpec> = {}) {
   return {
     id: 'transit.gtfs',
     title: 'GTFS',
-    meta: { distributionId: 'transit.gtfs' },
+    meta: { datasetId: 'transit.gtfs' },
     source: {
       type: 'tiles' as const,
       url: 'https://tiles.example/{z}/{x}/{y}.pbf',
@@ -38,8 +38,8 @@ describe('splitEntries', () => {
       expect.objectContaining({ layers: ['stops'], serverClustering: true }),
     ])
     expect(parts.map((part) => part.meta)).toEqual([
-      { distributionId: 'transit.gtfs' },
-      { distributionId: 'transit.gtfs' },
+      { datasetId: 'transit.gtfs' },
+      { datasetId: 'transit.gtfs' },
     ])
   })
 
@@ -79,7 +79,7 @@ describe('splitEntries', () => {
     })
   })
 
-  it('gives each entry the distributions of a merged preview under the same ids, with a kind and symbol of its own', () => {
+  it('gives each entry the datasets of a merged preview under the same ids, with a kind and symbol of its own', () => {
     const children = [{ id: 'd.gtfs', title: 'GTFS' }]
     const [routes, stops] = splitEntries(
       tiles(['shapes', 'stops'], { children }),

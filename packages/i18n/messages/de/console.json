@@ -214,7 +214,7 @@
   "firstAccess": {
     "title": "Willkommen bei Open Data Hub",
     "description": "Das können Sie jetzt tun.",
-    "explore": "Datensätze erkunden",
+    "explore": "Sammlungen erkunden",
     "exploreBody": "Offene Daten durchsuchen und herunterladen geht ohne Token.",
     "tokens": "Die APIs aus Code aufrufen?",
     "tokensBody": "Erstellen Sie ein Token, wenn Sie eines brauchen, unter Zugangsdaten und Token.",

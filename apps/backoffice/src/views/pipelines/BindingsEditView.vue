@@ -13,7 +13,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { bindingNewUrl } from './bindings-edit.url.ts'
 import { natureValues, standardNameValues } from '../../api/catalog.ts'
 import { useRoles } from '../../composables/use-roles.ts'
-import { useAdminDatasets } from '../../composables/use-admin.ts'
+import { useAdminCollections } from '../../composables/use-admin.ts'
 import type {
   Binding,
   BindingInput,
@@ -98,8 +98,8 @@ const form = reactive({
   flow: '',
   standard: '',
   nature: '',
+  collectionId: '',
   datasetId: '',
-  distributionId: '',
   enabled: true,
   schedule: scheduleParts(undefined) as ScheduleParts,
   pin: '',
@@ -145,8 +145,8 @@ function load(binding: Binding) {
   form.flow = binding.flow
   form.standard = binding.match?.standard ?? ''
   form.nature = binding.match?.nature ?? ''
+  form.collectionId = binding.collectionId ?? ''
   form.datasetId = binding.datasetId ?? ''
-  form.distributionId = binding.distributionId ?? ''
   form.enabled = binding.enabled
   form.schedule = scheduleParts(binding.schedule)
   form.pin = binding.pinnedRevision ? String(binding.pinnedRevision) : ''
@@ -165,8 +165,8 @@ const prefill = bindingNewUrl.read(route.query)
 if (creating.value) {
   if (prefill.scope) form.scope = prefill.scope
   form.flow = prefill.flow
+  form.collectionId = prefill.collection
   form.datasetId = prefill.dataset
-  form.distributionId = prefill.distribution
   form.standard = prefill.standard
   form.nature = prefill.nature
 }
@@ -182,35 +182,37 @@ const flowTarget = computed(
   () => flows.data.value?.find((item) => item.name === form.flow)?.target,
 )
 const targetWords = computed(() =>
-  t(words(flowTarget.value === 'catalog' ? 'theCatalog' : 'everyDataset')),
+  t(words(flowTarget.value === 'catalog' ? 'theCatalog' : 'everyCollection')),
 )
 const scopeOptions = computed(() =>
-  flowTarget.value === 'dataset'
+  flowTarget.value === 'collection'
     ? [
-        { value: 'all', label: t(words('everyDataset')) },
-        { value: 'dataset', label: t(words('scope.dataset')) },
+        { value: 'all', label: t(words('everyCollection')) },
+        { value: 'collection', label: t(words('scope.collection')) },
       ]
     : [
         { value: 'rule', label: t(words('scope.rule')) },
+        { value: 'collection', label: t(words('scope.collection')) },
         { value: 'dataset', label: t(words('scope.dataset')) },
-        { value: 'distribution', label: t(words('scope.distribution')) },
       ],
 )
-const datasetSearch = computed(() =>
-  creating.value && form.scope === 'dataset' ? form.datasetId.trim() : '',
+const collectionSearch = computed(() =>
+  creating.value && form.scope === 'collection' ? form.collectionId.trim() : '',
 )
-const knownDatasets = useAdminDatasets(datasetSearch)
-const datasetChoices = computed(() => knownDatasets.data.value?.items ?? [])
-// A dataset binding of a flow that runs per distribution can cover only some of the dataset's
-// distributions, by standard and nature.
+const knownCollections = useAdminCollections(collectionSearch)
+const collectionChoices = computed(
+  () => knownCollections.data.value?.items ?? [],
+)
+// A collection binding of a flow that runs per dataset can cover only some of the collection's
+// datasets, by standard and nature.
 const narrowsByMatch = computed(
   () =>
     form.scope === 'rule' ||
-    (form.scope === 'dataset' && flowTarget.value === 'distribution'),
+    (form.scope === 'collection' && flowTarget.value === 'dataset'),
 )
 const knownTargets = useTestTargets(
   () => form.flow,
-  () => creating.value && form.scope === 'distribution',
+  () => creating.value && form.scope === 'dataset',
 )
 const startOptions = useBindings(
   () => ({ flow: form.flow }),
@@ -259,10 +261,10 @@ function input(params: Record<string, unknown>): BindingInput {
     scope: form.scope,
     flow: form.flow,
     ...(narrowsByMatch.value ? { match } : {}),
-    ...(form.scope === 'dataset' ? { datasetId: form.datasetId.trim() } : {}),
-    ...(form.scope === 'distribution'
-      ? { distributionId: form.distributionId.trim() }
+    ...(form.scope === 'collection'
+      ? { collectionId: form.collectionId.trim() }
       : {}),
+    ...(form.scope === 'dataset' ? { datasetId: form.datasetId.trim() } : {}),
     params,
     schedule,
     ...(pinNumber.value ? { pinnedRevision: pinNumber.value } : {}),
@@ -286,8 +288,8 @@ watch(flowTarget, (target) => fitScope(target))
 function fitScope(target: typeof flowTarget.value) {
   if (!creating.value || !target) return
   if (target === 'catalog') form.scope = 'all'
-  else if (target === 'dataset') {
-    if (form.scope !== 'dataset') form.scope = 'all'
+  else if (target === 'collection') {
+    if (form.scope !== 'collection') form.scope = 'all'
   } else if (form.scope === 'all') form.scope = 'rule'
 }
 
@@ -306,10 +308,10 @@ function copyFrom(bindingId: string) {
 
 function problems() {
   if (!form.flow) return t(key('needFlow'))
+  if (form.scope === 'collection' && !form.collectionId.trim())
+    return t(formKey('needCollection'))
   if (form.scope === 'dataset' && !form.datasetId.trim())
     return t(formKey('needDataset'))
-  if (form.scope === 'distribution' && !form.distributionId.trim())
-    return t(formKey('needDistribution'))
   if (scheduleProblem(form.schedule)) return t(formKey('fixSchedule'))
   return ''
 }
@@ -396,9 +398,9 @@ function changed(values: Record<string, unknown> | undefined) {
         {{
           t(
             key(
-              existing.data.value.scope === 'dataset'
-                ? 'orphanDataset'
-                : 'orphanDistribution',
+              existing.data.value.scope === 'collection'
+                ? 'orphanCollection'
+                : 'orphanDataset',
             ),
           )
         }}
@@ -438,9 +440,7 @@ function changed(values: Record<string, unknown> | undefined) {
             {{ existing.data.value ? matchText(t, existing.data.value) : '' }}
           </p>
           <template
-            v-else-if="
-              flowTarget === 'distribution' || flowTarget === 'dataset'
-            "
+            v-else-if="flowTarget === 'dataset' || flowTarget === 'collection'"
           >
             <div class="flex flex-col gap-2">
               <span :id="`${pageId}-scope`" class="text-body font-bold">
@@ -452,18 +452,18 @@ function changed(values: Record<string, unknown> | undefined) {
                 :options="scopeOptions"
               />
             </div>
-            <template v-if="form.scope === 'dataset'">
+            <template v-if="form.scope === 'collection'">
               <TextField
-                v-model="form.datasetId"
-                :label="t(formKey('dataset'))"
+                v-model="form.collectionId"
+                :label="t(formKey('collection'))"
                 mono
                 required
-                :list="`${pageId}-datasets`"
-                :hint="t(key('datasetHint'))"
+                :list="`${pageId}-collections`"
+                :hint="t(key('collectionHint'))"
               />
-              <datalist :id="`${pageId}-datasets`">
+              <datalist :id="`${pageId}-collections`">
                 <option
-                  v-for="item in datasetChoices"
+                  v-for="item in collectionChoices"
                   :key="item.id"
                   :value="item.id"
                 >
@@ -488,22 +488,22 @@ function changed(values: Record<string, unknown> | undefined) {
                 :hint="
                   t(
                     key(
-                      form.scope === 'dataset'
-                        ? 'matchHintDataset'
+                      form.scope === 'collection'
+                        ? 'matchHintCollection'
                         : 'matchHintRule',
                     ),
                   )
                 "
               />
             </div>
-            <template v-else-if="form.scope === 'distribution'">
+            <template v-else-if="form.scope === 'dataset'">
               <TextField
-                v-model="form.distributionId"
-                :label="t(formKey('distribution'))"
+                v-model="form.datasetId"
+                :label="t(formKey('dataset'))"
                 mono
                 required
                 :list="`${pageId}-targets`"
-                :hint="t(key('distributionHint'))"
+                :hint="t(key('datasetHint'))"
               />
               <datalist :id="`${pageId}-targets`">
                 <option

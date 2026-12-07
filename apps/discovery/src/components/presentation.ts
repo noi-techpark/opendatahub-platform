@@ -9,11 +9,11 @@ import {
   Navigation,
   Sun,
 } from '@lucide/vue'
-import type { DatasetTag, TagTone } from 'opendatahub-vue-design'
+import type { CollectionTag, TagTone } from 'opendatahub-vue-design'
 import type {
   Category,
-  DatasetAccess,
-  DatasetLifecycle,
+  CollectionAccess,
+  CollectionLifecycle,
   Health,
   Lifecycle,
   Nature,
@@ -29,9 +29,9 @@ export const categoryIcons: Record<Category, Component> = {
   municipality: House,
 }
 
-/** How a dataset on request is tagged; open data says nothing. */
+/** How a collection on request is tagged; open data says nothing. */
 export const accessLooks: Partial<
-  Record<DatasetAccess, Pick<DatasetTag, 'tone' | 'icon'>>
+  Record<CollectionAccess, Pick<CollectionTag, 'tone' | 'icon'>>
 > = {
   partly: { tone: 'outline', icon: Lock },
   closed: { tone: 'warning', icon: Lock },
@@ -43,12 +43,13 @@ export const natureIcons: Record<Nature, Component> = {
   archive: Archive,
 }
 
-export const lifecycleTones: Record<Lifecycle | DatasetLifecycle, TagTone> = {
-  supported: 'success',
-  beta: 'outline',
-  deprecated: 'outline',
-  retired: 'muted',
-}
+export const lifecycleTones: Record<Lifecycle | CollectionLifecycle, TagTone> =
+  {
+    supported: 'success',
+    beta: 'outline',
+    deprecated: 'outline',
+    retired: 'muted',
+  }
 
 export const healthTones = {
   reachable: 'success',

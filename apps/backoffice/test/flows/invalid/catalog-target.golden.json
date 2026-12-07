@@ -5,7 +5,7 @@
       "path": "steps[0].with.mode",
       "line": 8,
       "column": 18,
-      "message": "${dataset.id}: a catalog flow has no dataset"
+      "message": "${collection.id}: a catalog flow has no collection"
     }
   ],
   "order": [

@@ -2,13 +2,13 @@
 save as: get-data.sh
 run: bash get-data.sh
 
-curl -g -fsS -H "Accept: application/x-protobuf" -o 'sample-dataset-sample-distribution.pb' 'https://rt.example.test/trip-updates'
-# sample-dataset-sample-distribution.pb is a binary GTFS Realtime FeedMessage: decode it with the Python, JavaScript, Go or Java tab
+curl -g -fsS -H "Accept: application/x-protobuf" -o 'sample-collection-sample-dataset.pb' 'https://rt.example.test/trip-updates'
+# sample-collection-sample-dataset.pb is a binary GTFS Realtime FeedMessage: decode it with the Python, JavaScript, Go or Java tab
 
 === feed / python ===
 save as: get_data.py
 install: pip install gtfs-realtime-bindings
-run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+run: python3 get_data.py > sample-collection-sample-dataset.ndjson
 
 import json
 import urllib.request
@@ -29,7 +29,7 @@ for entity in feed.entity:
 === feed / javascript ===
 save as: get-data.mjs
 install: npm install gtfs-realtime-bindings
-run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+run: node get-data.mjs > sample-collection-sample-dataset.ndjson
 
 import GtfsRealtimeBindings from "gtfs-realtime-bindings";
 
@@ -46,7 +46,7 @@ for (const entity of feed.entity) console.log(JSON.stringify(entity));
 === feed / go ===
 save as: main.go
 install: go mod init getdata && go mod tidy
-run: go run main.go > sample-dataset-sample-distribution.ndjson
+run: go run main.go > sample-collection-sample-dataset.ndjson
 
 package main
 

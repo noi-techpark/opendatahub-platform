@@ -19,8 +19,8 @@ const navItems = useSiteNav(props.config, () => ({
   to: '/',
   current:
     route.path === '/' ||
-    route.path.startsWith('/datasets') ||
-    route.path.startsWith('/distributions'),
+    route.path.startsWith('/collections') ||
+    route.path.startsWith('/datasets'),
 }))
 
 watchEffect(() => {

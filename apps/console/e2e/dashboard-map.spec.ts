@@ -103,7 +103,7 @@ test.describe('the map widget of the dashboard', () => {
     expect(feeds).toEqual([
       'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/vehicle-positions',
     ])
-    const rail = map.getByRole('complementary', { name: 'Datasets' })
+    const rail = map.getByRole('complementary', { name: 'Collections' })
     await expect(rail.getByText('Public transport').first()).toBeVisible()
 
     await map.getByRole('button', { name: 'Places' }).click()
@@ -119,15 +119,15 @@ test.describe('the map widget of the dashboard', () => {
     await expect(details.getByText('Belongs to ')).toBeVisible()
     await expect(
       details.getByRole('link', {
-        name: 'Open this distribution in the catalog',
+        name: 'Open this dataset in the catalog',
       }),
     ).toHaveAttribute(
       'href',
-      'http://discovery.localhost:8800/distributions/sta-public-transport.gtfs-rt-vehicle-positions-json',
+      'http://discovery.localhost:8800/datasets/sta-public-transport.gtfs-rt-vehicle-positions-json',
     )
   })
 
-  test('offers the live feeds of a dataset in its rail and reads one when it is switched on', async ({
+  test('offers the live feeds of a collection in its rail and reads one when it is switched on', async ({
     page,
   }) => {
     await stubTimeseriesApi(page)
@@ -149,7 +149,7 @@ test.describe('the map widget of the dashboard', () => {
     await page.reload()
     const map = page.locator('odh-map-view')
     const live = map.getByRole('list', {
-      name: 'Distributions of STA public transport',
+      name: 'Datasets of STA public transport',
     })
     // The JSON feed, the protobuf feed and the SIRI feed switch; the alerts and updates only list.
     await expect(live.getByRole('checkbox')).toHaveCount(3)
@@ -158,7 +158,7 @@ test.describe('the map widget of the dashboard', () => {
     await expect(alerts.getByRole('checkbox')).toHaveCount(0)
     await expect(
       alerts.getByRole('link', { name: /Open the page of/i }),
-    ).toHaveAttribute('href', /\/distributions\/sta-public-transport\.siri-sx$/)
+    ).toHaveAttribute('href', /\/datasets\/sta-public-transport\.siri-sx$/)
     expect(feeds).toEqual([])
     await live
       .getByText(/vehicle positions/i)

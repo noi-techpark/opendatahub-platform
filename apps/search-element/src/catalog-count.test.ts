@@ -36,26 +36,26 @@ describe('fetchCatalogTotals', () => {
     return fetcher
   }
   const totals = (url: string) =>
-    Response.json({ items: [], total: url.includes('/datasets') ? 37 : 412 })
+    Response.json({ items: [], total: url.includes('/collections') ? 37 : 412 })
 
-  it('asks for one dataset and one distribution and reads both totals', async () => {
+  it('asks for one collection and one dataset and reads both totals', async () => {
     const fetcher = answer(totals)
     expect(await fetchCatalogTotals('https://c.example')).toEqual({
-      datasets: 37,
-      distributions: 412,
+      collections: 37,
+      datasets: 412,
     })
     const urls = (fetcher.mock.calls as unknown as [Request][]).map(
       ([r]) => r.url,
     )
     expect(urls.sort()).toEqual([
+      'https://c.example/v1/collections?pagesize=1',
       'https://c.example/v1/datasets?pagesize=1',
-      'https://c.example/v1/distributions?pagesize=1',
     ])
   })
 
   it('is undefined when either list answers with an error', async () => {
     answer((url) =>
-      url.includes('/distributions')
+      url.includes('/datasets')
         ? new Response('{}', { status: 500 })
         : totals(url),
     )

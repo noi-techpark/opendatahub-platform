@@ -93,9 +93,9 @@ export function shellQuote(value: string): string {
   return `'${value.replaceAll("'", `'\\''`)}'`
 }
 
-/** File name stem of a distribution, kept to `[a-z0-9-]` because it reaches shell text: `parking-stations.inventory` gives `parking-stations-inventory`. */
-export function fileStem(distribution: Target): string {
-  return distribution.id.toLowerCase().replace(/[^a-z0-9-]+/g, '-')
+/** File name stem of a dataset, kept to `[a-z0-9-]` because it reaches shell text: `parking-stations.inventory` gives `parking-stations-inventory`. */
+export function fileStem(dataset: Target): string {
+  return dataset.id.toLowerCase().replace(/[^a-z0-9-]+/g, '-')
 }
 
 /** The page size a snippet asks for: its default, or the data service's maximum when that is lower. */

@@ -4,24 +4,24 @@
     "stops": "Fermate"
   },
   "rail": {
-    "title": "Dataset",
+    "title": "Raccolte",
     "hide": "Nascondi",
-    "search": "Cerca dataset",
-    "loading": "Caricamento dei dataset…",
-    "failed": "Non è stato possibile caricare i dataset.",
+    "search": "Cerca raccolte",
+    "loading": "Caricamento delle raccolte…",
+    "failed": "Non è stato possibile caricare le raccolte.",
     "retry": "Riprova",
-    "noMatch": "Nessun dataset corrisponde.",
+    "noMatch": "Nessuna raccolta corrisponde.",
     "shown": "{active} di {total} mostrati sulla mappa",
     "tooMany": "Si possono mostrare al massimo {max} livelli alla volta. Disattivane prima uno.",
     "live": "In diretta",
-    "distributionsOf": "Distribuzioni di {dataset}",
+    "datasetsOf": "Dataset di {collection}",
     "partsOf": "Livelli di {title}",
-    "opener": "Dataset ({count})",
+    "opener": "Raccolte ({count})",
     "toggleLive": "{title}, posizioni in diretta",
-    "distributions": "{count} distribuzioni · {shown} sulla mappa",
-    "distributionsOne": "1 distribuzione · {shown} sulla mappa",
+    "datasets": "{count} dataset · {shown} sulla mappa",
+    "datasetsOne": "1 dataset · {shown} sulla mappa",
     "notOnMap": "Non sulla mappa",
-    "withDataset": "Disegnata con il dataset",
+    "withCollection": "Disegnata con la raccolta",
     "openPage": "Apri la pagina",
     "openPageOf": "Apri la pagina di {title}"
   },
@@ -33,12 +33,12 @@
     "municipality": "Comuni"
   },
   "notes": {
-    "noWebgl": "La mappa richiede WebGL. I dataset restano elencati nel pannello.",
-    "noBaseMap": "Non è stato possibile caricare la mappa di base; i dataset sono disegnati senza.",
+    "noWebgl": "La mappa richiede WebGL. Le raccolte restano elencate nel pannello.",
+    "noBaseMap": "Non è stato possibile caricare la mappa di base; le raccolte sono disegnate senza.",
     "zoomNote": "Ingrandisci per vedere {layer}.",
-    "nothingOn": "Attiva un dataset per vederlo sulla mappa.",
+    "nothingOn": "Attiva una raccolta per vederla sulla mappa.",
     "layerFailed": "Non è stato possibile caricare {layer}.",
-    "urlOverflow": "L'indirizzo diventerebbe troppo lungo da condividere, quindi non segue più questa mappa. Disattiva un dataset per poter condividere di nuovo la vista."
+    "urlOverflow": "L'indirizzo diventerebbe troppo lungo da condividere, quindi non segue più questa mappa. Disattiva una raccolta per poter condividere di nuovo la vista."
   },
   "view": {
     "map": "Mappa",
@@ -75,13 +75,13 @@
     "attribution": "Mostra o nascondi le attribuzioni"
   },
   "detail": {
-    "belongsTo": "Appartiene a {dataset}, {distribution}",
+    "belongsTo": "Appartiene a {collection}, {dataset}",
     "kind": "Tipo",
     "id": "Identificativo",
     "actions": "Apri questo luogo",
     "api": "Apri il record nell’API",
-    "catalog": "Apri questa distribuzione nel catalogo",
-    "dataset": "Apri il dataset nel catalogo",
+    "catalog": "Apri questo dataset nel catalogo",
+    "collection": "Apri la raccolta nel catalogo",
     "area": "Apri questi {count} luoghi in {tool}"
   },
   "search": {

@@ -6,8 +6,8 @@ export {
 } from './client.ts'
 export {
   categoryValues,
-  datasetAccessValues,
-  datasetLifecycleValues,
+  collectionAccessValues,
+  collectionLifecycleValues,
   healthValues,
   languageValues,
   lifecycleValues,

@@ -35,22 +35,22 @@ export interface AccessTarget extends AccessRequest {
 }
 
 export interface AccessPlan {
-  /** The closed providers, each name once, in the order the distributions list them. */
+  /** The closed providers, each name once, in the order the datasets list them. */
   providers: string[]
   /** The places to send a request, one per distinct link, in the order the providers list them. */
   targets: AccessTarget[]
 }
 
 /**
- * Who decides, and where requests for access to these distributions go. `provider` narrows the plan to
+ * Who decides, and where requests for access to these datasets go. `provider` narrows the plan to
  * one closed provider, for a link that asks for that provider's data only.
  */
 export function accessPlanOf(
-  distributions: { providers?: Provider[] }[],
+  datasets: { providers?: Provider[] }[],
   provider?: string,
 ): AccessPlan {
-  const closed = distributions
-    .flatMap((distribution) => distribution.providers ?? [])
+  const closed = datasets
+    .flatMap((dataset) => dataset.providers ?? [])
     .filter(
       (entry) =>
         entry.closed &&
@@ -84,13 +84,13 @@ export function licenseStateOf(
   return provider.closed ? 'with-access' : 'none'
 }
 
-/** The page of the request step of a distribution, or of a dataset on request throughout; one provider narrows it. */
+/** The page of the request step of a dataset, or of a collection on request throughout; one provider narrows it. */
 export function accessRequestPath(
-  scope: 'distribution' | 'dataset',
+  scope: 'dataset' | 'collection',
   id: string,
   provider?: string,
 ) {
-  const base = `/${scope === 'dataset' ? 'datasets' : 'distributions'}/${encodeURIComponent(id)}/request`
+  const base = `/${scope === 'collection' ? 'collections' : 'datasets'}/${encodeURIComponent(id)}/request`
   return provider ? `${base}?provider=${encodeURIComponent(provider)}` : base
 }
 

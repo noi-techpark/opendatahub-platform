@@ -31,31 +31,31 @@ function navLinks(wrapper: Awaited<ReturnType<typeof open>>['wrapper']) {
 describe('the backoffice router', () => {
   it('opens the first section an editor may use', async () => {
     const { router } = await open('/catalog')
-    expect(router.currentRoute.value.path).toBe('/catalog/datasets')
+    expect(router.currentRoute.value.path).toBe('/catalog/collections')
   })
 
   it('lists the catalog and pipeline sections to a person who holds both', async () => {
-    const { wrapper } = await open('/catalog/datasets')
+    const { wrapper } = await open('/catalog/collections')
     expect(navLinks(wrapper)).toEqual([
+      '/catalog/collections',
       '/catalog/datasets',
-      '/catalog/distributions',
       '/catalog/data-services',
       '/catalog/tools',
       '/catalog/timeseries',
       '/catalog/pipelines/flows',
       '/catalog/pipelines/bindings',
-      '/catalog/pipelines/distributions',
+      '/catalog/pipelines/datasets',
       '/catalog/pipelines/runs',
       '/catalog/pipelines/queues',
       '/catalog/pipelines/scripts',
     ])
     expect(wrapper.find('aside nav a[aria-current="page"]').text()).toBe(
-      'Datasets',
+      'Collections',
     )
   })
 
   it('shows an editor no pipeline section and a viewer no catalog section', async () => {
-    const editor = await open('/catalog/datasets', ['catalog-editor'])
+    const editor = await open('/catalog/collections', ['catalog-editor'])
     expect(navLinks(editor.wrapper)).not.toContain('/catalog/pipelines/flows')
     editor.cleanup()
     cleanup = undefined
@@ -63,7 +63,7 @@ describe('the backoffice router', () => {
     expect(navLinks(viewer.wrapper)).toEqual([
       '/catalog/pipelines/flows',
       '/catalog/pipelines/bindings',
-      '/catalog/pipelines/distributions',
+      '/catalog/pipelines/datasets',
       '/catalog/pipelines/runs',
       '/catalog/pipelines/queues',
       '/catalog/pipelines/scripts',
@@ -71,8 +71,10 @@ describe('the backoffice router', () => {
   })
 
   it('shows no-access in place to a person without any catalog role', async () => {
-    const { wrapper, router } = await open('/catalog/datasets?q=park', [])
-    expect(router.currentRoute.value.fullPath).toBe('/catalog/datasets?q=park')
+    const { wrapper, router } = await open('/catalog/collections?q=park', [])
+    expect(router.currentRoute.value.fullPath).toBe(
+      '/catalog/collections?q=park',
+    )
     expect(wrapper.find('h1').text()).toBe('You have no role in the catalog')
     expect(navLinks(wrapper)).toEqual([])
     expect(wrapper.find('a[href="https://console.example"]').exists()).toBe(
@@ -81,11 +83,11 @@ describe('the backoffice router', () => {
   })
 
   it('names the missing role and what the person holds, at the URL asked for', async () => {
-    const { wrapper, router } = await open('/catalog/datasets?q=park#top', [
+    const { wrapper, router } = await open('/catalog/collections?q=park#top', [
       'pipeline-operator',
     ])
     expect(router.currentRoute.value.fullPath).toBe(
-      '/catalog/datasets?q=park#top',
+      '/catalog/collections?q=park#top',
     )
     expect(wrapper.find('h1').text()).toBe(
       'This page needs a role you do not hold',
@@ -115,18 +117,20 @@ describe('the backoffice router', () => {
     expect(wrapper.find('h1').text()).toBe(
       'This page needs a role you do not hold',
     )
-    await router.push('/catalog/datasets')
+    await router.push('/catalog/collections')
     await settle(4)
-    expect(wrapper.find('h1').text()).toContain('Datasets')
+    expect(wrapper.find('h1').text()).toContain('Collections')
   })
 
   it('says so when the access cannot be read, instead of claiming there is none', async () => {
     const { wrapper, router } = await open(
-      '/catalog/datasets?q=park',
+      '/catalog/collections?q=park',
       undefined,
       true,
     )
-    expect(router.currentRoute.value.fullPath).toBe('/catalog/datasets?q=park')
+    expect(router.currentRoute.value.fullPath).toBe(
+      '/catalog/collections?q=park',
+    )
     expect(wrapper.find('h1').text()).toBe('Your access could not be checked')
   })
 
@@ -171,7 +175,9 @@ describe('the backoffice router', () => {
       await landing.router.push('/catalog')
       landing.hold()
       await settle(4)
-      expect(landing.router.currentRoute.value.path).toBe('/catalog/datasets')
+      expect(landing.router.currentRoute.value.path).toBe(
+        '/catalog/collections',
+      )
     })
 
     it('decides it for a navigation that was still opening its page when the session came', async () => {
@@ -228,11 +234,11 @@ describe('the backoffice router', () => {
       createMemoryHistory(),
     )
     const denied = router.push('/catalog/pipelines/runs').catch(() => undefined)
-    const allowed = router.push('/catalog/datasets')
+    const allowed = router.push('/catalog/collections')
     await settle(2)
     release()
     await Promise.all([denied, allowed])
-    expect(router.currentRoute.value.path).toBe('/catalog/datasets')
+    expect(router.currentRoute.value.path).toBe('/catalog/collections')
     expect(denialOf(router).value).toBeNull()
     await router.push('/catalog/pipelines/runs')
     expect(denialOf(router).value).toEqual({
@@ -248,12 +254,12 @@ describe('the backoffice router', () => {
   })
 
   it('titles the document with the page and the app', async () => {
-    await open('/catalog/distributions')
-    expect(document.title).toBe('Distributions · Open Data Hub Backoffice')
+    await open('/catalog/datasets')
+    expect(document.title).toBe('Datasets · Open Data Hub Backoffice')
   })
 
   it('loads the target afresh when its route file could not be fetched, once', async () => {
-    const { router } = await open('/catalog/datasets')
+    const { router } = await open('/catalog/collections')
     const failing = () =>
       Promise.reject(
         new TypeError('Failed to fetch dynamically imported module: x'),
@@ -270,7 +276,7 @@ describe('the backoffice router', () => {
   })
 
   it('forgets a path once it loaded, so a later failure of it recovers again', async () => {
-    const { router } = await open('/catalog/datasets')
+    const { router } = await open('/catalog/collections')
     let broken = true
     router.addRoute({
       path: '/catalog/deployed',
@@ -295,7 +301,7 @@ describe('the backoffice router', () => {
   })
 
   it('knows a navigation is pending while a route file loads', async () => {
-    const { router } = await open('/catalog/datasets')
+    const { router } = await open('/catalog/collections')
     let release: () => void = () => undefined
     router.addRoute({
       path: '/catalog/slow',
@@ -313,7 +319,7 @@ describe('the backoffice router', () => {
   })
 
   it('does not take any other navigation error for a missing file', async () => {
-    const { router } = await open('/catalog/datasets')
+    const { router } = await open('/catalog/collections')
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     router.addRoute({
       path: '/catalog/broken',

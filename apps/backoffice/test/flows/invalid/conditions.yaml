@@ -1,18 +1,18 @@
 format: 1
 name: conditions
-target: distribution
+target: dataset
 params:
   limit: {type: integer, default: 3}
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.crawl
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
     when:
-      - {field: distribution.nature, equals: realtime, notEquals: static}
-      - {field: distribution.standard}
-      - {field: distribution.nature, equals: null}
-      - {field: distribution.nature, greaterThan: 3}
+      - {field: dataset.nature, equals: realtime, notEquals: static}
+      - {field: dataset.standard}
+      - {field: dataset.nature, equals: null}
+      - {field: dataset.nature, greaterThan: 3}
       - {field: params.limit, in: 3}
       - {field: params.limit, equals: three}
       - {field: params.limit, lessThan: 10}

@@ -17,7 +17,7 @@
       "path": "target",
       "line": 3,
       "column": 9,
-      "message": "target must be one of distribution, dataset, catalog, found \"everything\""
+      "message": "target must be one of dataset, collection, catalog, found \"everything\""
     },
     {
       "path": "colour",

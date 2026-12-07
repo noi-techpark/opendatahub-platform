@@ -29,7 +29,7 @@ describe('the snippet generators', () => {
   })
 
   it.each(locales)('and their messages in %s state none either', (locale) => {
-    const text = JSON.stringify(messages[locale].discovery.distribution.getData)
+    const text = JSON.stringify(messages[locale].discovery.dataset.getData)
     for (const pattern of forbidden) {
       expect(text.match(pattern)?.[0], `${locale} ${pattern}`).toBeUndefined()
     }

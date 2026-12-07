@@ -25,17 +25,17 @@ export const mockStepTypes: StepType[] = [
     kind: 'builtin',
     pool: 'builtin',
     description:
-      "Downloads all pages of an Open Data Hub content or timeseries API (the distribution's standard decides how the pages are walked) into one file of records, and keeps a copy of it. Also saves the source version itself on every attempt: OK with the version and last-change time, or failed with the error while keeping the last known version. A dry run reads the same data but saves nothing.",
+      "Downloads all pages of an Open Data Hub content or timeseries API (the dataset's standard decides how the pages are walked) into one file of records, and keeps a copy of it. Also saves the source version itself on every attempt: OK with the version and last-change time, or failed with the error while keeping the last known version. A dry run reads the same data but saves nothing.",
     inputs: {
       url: {
         type: 'string',
         required: true,
         label: 'Source address',
-        help: "Where to download from; the distribution's access URL.",
+        help: "Where to download from; the dataset's access URL.",
         description:
-          "Must be the distribution's access URL, the only address this step reads.",
-        example: '${distribution.accessURL}',
-        default: '${distribution.accessURL}',
+          "Must be the dataset's access URL, the only address this step reads.",
+        example: '${dataset.accessURL}',
+        default: '${dataset.accessURL}',
       },
       pageSize: {
         type: 'integer',
@@ -92,7 +92,7 @@ export const mockStepTypes: StepType[] = [
     kind: 'builtin',
     pool: 'builtin',
     description:
-      'Sends the features to the tile server as a new version of the layer and waits until it is ready. A layer the tile server does not load gives no preview and a warning. A dry run loads nothing and shows the preview the layer would have. Realtime distributions are never tiled, so the step refuses them: skip it with `when`.',
+      'Sends the features to the tile server as a new version of the layer and waits until it is ready. A layer the tile server does not load gives no preview and a warning. A dry run loads nothing and shows the preview the layer would have. Realtime datasets are never tiled, so the step refuses them: skip it with `when`.',
     inputs: {
       features: {
         type: 'file',
@@ -122,12 +122,12 @@ export const mockStepTypes: StepType[] = [
     uses: 'write.enhancement',
     title: 'Write the enhancement',
     summary:
-      'Saves what the run found out about the distribution so the catalog can show it.',
+      'Saves what the run found out about the dataset so the catalog can show it.',
     category: 'write',
     kind: 'builtin',
     pool: 'builtin',
     description:
-      'Saves the results of this flow for the distribution in the catalog.',
+      'Saves the results of this flow for the dataset in the catalog.',
     inputs: {
       records: port(
         'file',
@@ -150,17 +150,17 @@ export const mockStepTypes: StepType[] = [
     kind: 'builtin',
     pool: 'builtin',
     description:
-      "Sends one GET request to the distribution's access URL, never retried, and measures the answer: the status, the time until the response starts (the body is not read), whether the source asks for a login (401, 403 or WWW-Authenticate) and any announced rate limit. A request that gets no response is a result with its error, not a failed step. It only reads, so a dry run checks the same. Retired distributions are not checked.",
+      "Sends one GET request to the dataset's access URL, never retried, and measures the answer: the status, the time until the response starts (the body is not read), whether the source asks for a login (401, 403 or WWW-Authenticate) and any announced rate limit. A request that gets no response is a result with its error, not a failed step. It only reads, so a dry run checks the same. Retired datasets are not checked.",
     inputs: {
       url: {
         type: 'string',
         required: true,
         label: 'Address',
-        help: "The address to check; the distribution's access URL.",
+        help: "The address to check; the dataset's access URL.",
         description:
-          "Must be the distribution's own access URL, the only address this step reads.",
-        example: '${distribution.accessURL}',
-        default: '${distribution.accessURL}',
+          "Must be the dataset's own access URL, the only address this step reads.",
+        example: '${dataset.accessURL}',
+        default: '${dataset.accessURL}',
       },
       method: port('string', false, 'Method', 'The HTTP method to use.'),
     },
@@ -178,16 +178,16 @@ export const mockStepTypes: StepType[] = [
     kind: 'builtin',
     pool: 'builtin',
     description:
-      "Reads the GBFS entry document at the distribution's access URL (version 2.x with a block of feeds per language, or 3.x with one flat list; the first language that lists a feed supplies it) and lists the feeds the catalog uses, with their addresses, sorted by name. Feeds the catalog does not use, and feeds on another host than the access URL, are left out; the second kind is reported in the warnings. Fails when no feed is left.",
+      "Reads the GBFS entry document at the dataset's access URL (version 2.x with a block of feeds per language, or 3.x with one flat list; the first language that lists a feed supplies it) and lists the feeds the catalog uses, with their addresses, sorted by name. Feeds the catalog does not use, and feeds on another host than the access URL, are left out; the second kind is reported in the warnings. Fails when no feed is left.",
     inputs: {
       url: {
         type: 'string',
         required: true,
         label: 'Entry document address',
-        help: "Where the GBFS entry document is; the distribution's access URL.",
-        description: "Must be the distribution's access URL.",
-        example: '${distribution.accessURL}',
-        default: '${distribution.accessURL}',
+        help: "Where the GBFS entry document is; the dataset's access URL.",
+        description: "Must be the dataset's access URL.",
+        example: '${dataset.accessURL}',
+        default: '${dataset.accessURL}',
       },
     },
     outputs: {
@@ -228,7 +228,7 @@ export const mockStepTypes: StepType[] = [
     uses: 'fetch.download',
     title: 'Download the source',
     summary:
-      'Downloads the file the distribution points to and remembers its version.',
+      'Downloads the file the dataset points to and remembers its version.',
     category: 'fetch',
     kind: 'builtin',
     pool: 'builtin',
@@ -239,11 +239,11 @@ export const mockStepTypes: StepType[] = [
         type: 'string',
         required: true,
         label: 'Source address',
-        help: "Where to download from; the distribution's access URL.",
+        help: "Where to download from; the dataset's access URL.",
         description:
           "The access URL, or a file on the access URL's host (for example a feed its index lists).",
-        example: '${distribution.accessURL}',
-        default: '${distribution.accessURL}',
+        example: '${dataset.accessURL}',
+        default: '${dataset.accessURL}',
       },
       compareWith: {
         type: 'string',

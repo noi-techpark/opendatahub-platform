@@ -39,7 +39,7 @@ describe('pinLink', () => {
 
   it('refuses a payload over the limit so the tool can offer a smaller pin', () => {
     const big = pinLink(console_, 'catalog', 'map', {
-      layers: Array.from({ length: 5000 }, (_, index) => `dataset-${index}`),
+      layers: Array.from({ length: 5000 }, (_, index) => `collection-${index}`),
     })
     expect(big).toBeUndefined()
   })

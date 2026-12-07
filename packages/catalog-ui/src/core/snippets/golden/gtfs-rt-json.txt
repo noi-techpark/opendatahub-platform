@@ -1,13 +1,13 @@
 === feed / curl ===
 save as: get-data.sh
 install: jq
-run: bash get-data.sh > sample-dataset-sample-distribution.ndjson
+run: bash get-data.sh > sample-collection-sample-dataset.ndjson
 
 curl -g -fsS -H "Accept: application/json" 'https://rt.example.test/trip-updates' | jq -c '.entity[]'
 
 === feed / python ===
 save as: get_data.py
-run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+run: python3 get_data.py > sample-collection-sample-dataset.ndjson
 
 import json
 import urllib.request
@@ -24,7 +24,7 @@ for entity in feed["entity"]:
 
 === feed / javascript ===
 save as: get-data.mjs
-run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+run: node get-data.mjs > sample-collection-sample-dataset.ndjson
 
 const headers = { Accept: "application/json" };
 
@@ -37,7 +37,7 @@ for (const entity of feed.entity) console.log(JSON.stringify(entity));
 
 === feed / go ===
 save as: main.go
-run: go run main.go > sample-dataset-sample-distribution.ndjson
+run: go run main.go > sample-collection-sample-dataset.ndjson
 
 package main
 

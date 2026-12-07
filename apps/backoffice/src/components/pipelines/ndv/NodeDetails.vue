@@ -57,7 +57,7 @@ const props = withDefaults(
     problems: () => [],
     readonly: false,
     canAuthor: true,
-    target: 'distribution',
+    target: 'dataset',
     run: undefined,
     stepRuns: () => [],
     entries: () => [],
@@ -110,9 +110,9 @@ const testBlocked = computed(() => {
   if (props.flow.syntaxProblems.length > 0)
     return t('backoffice.pipelines.ndv.blocked.syntax')
   if (!stepTest.ready.value)
-    return props.target === 'dataset'
-      ? t('backoffice.pipelines.ndv.blocked.dataset')
-      : t('backoffice.pipelines.ndv.blocked.distribution')
+    return props.target === 'collection'
+      ? t('backoffice.pipelines.ndv.blocked.collection')
+      : t('backoffice.pipelines.ndv.blocked.dataset')
   return ''
 })
 
@@ -303,21 +303,19 @@ function go(offset: number) {
         {{ stepTest.failure.value }}
       </p>
       <div
-        v-if="
-          stepTest.needsDistribution.value && !run?.distributionId && !readonly
-        "
+        v-if="stepTest.needsDataset.value && !run?.datasetId && !readonly"
         class="border-line bg-surface-muted text-body-sm flex flex-wrap items-center gap-2 border-b px-4 py-1.5"
         data-testid="ndv-test-target"
       >
-        <label for="ndv-distribution" class="font-semibold">{{
+        <label for="ndv-dataset" class="font-semibold">{{
           t('backoffice.pipelines.ndv.target.label')
         }}</label>
         <TextInput
-          id="ndv-distribution"
+          id="ndv-dataset"
           v-model="stepTest.typed.value"
           list="ndv-targets"
           :placeholder="
-            stepTest.distributionId.value ||
+            stepTest.datasetId.value ||
             t('backoffice.pipelines.ndv.target.placeholder')
           "
           class="text-body-sm w-72 font-mono"

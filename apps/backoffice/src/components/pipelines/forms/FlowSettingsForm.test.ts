@@ -155,8 +155,8 @@ describe('params', () => {
     const h = mountSettings(
       {},
       flowText.replace(
-        '      url: ${distribution.accessURL}',
-        '      url: ${distribution.accessURL}\n      pageSize: ${params.pageSize}',
+        '      url: ${dataset.accessURL}',
+        '      url: ${dataset.accessURL}\n      pageSize: ${params.pageSize}',
       ),
     )
     await enter(byLabel(h.wrapper, 'pageSize name'), 'size')

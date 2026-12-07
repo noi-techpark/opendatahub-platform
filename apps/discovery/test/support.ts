@@ -82,7 +82,7 @@ export const summary = {
   natures: ['static', 'realtime'],
   access: 'open',
   lifecycle: 'supported',
-  distributionCount: 4,
+  datasetCount: 4,
   temporal: { start: '2019-05-01T00:00:00Z' },
   modified: '2026-11-24T10:00:00Z',
 } as const

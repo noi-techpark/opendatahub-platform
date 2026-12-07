@@ -1,13 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { scan } from './axe.ts'
 
-// A distribution of the local catalog with an analysed schema, some of its fields without data.
-const schemaPath = '/distributions/parking-stations.a22.timeseries/schema'
+// A dataset of the local catalog with an analysed schema, some of its fields without data.
+const schemaPath = '/datasets/parking-stations.a22.timeseries/schema'
 
 const rowsOf = (page: import('@playwright/test').Page) =>
-  page
-    .getByRole('table', { name: 'Fields of the distribution' })
-    .getByRole('row')
+  page.getByRole('table', { name: 'Fields of the dataset' }).getByRole('row')
 
 test.describe('the schema tab', () => {
   test('shows the fields as an expanded tree, with the counts and the filters in the URL', async ({
@@ -51,7 +49,7 @@ test.describe('the schema tab', () => {
   test('the overview has one line about the dictionary and a link to this tab', async ({
     page,
   }) => {
-    await page.goto('/distributions/parking-stations.a22.timeseries')
+    await page.goto('/datasets/parking-stations.a22.timeseries')
     const section = page.locator('section[aria-labelledby="dictionary"]')
     await expect(section).toContainText(/\d+ fields, \d+ with data/)
     await section.getByRole('link', { name: /Open Schema tab/ }).click()

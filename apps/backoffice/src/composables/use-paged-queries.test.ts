@@ -7,7 +7,7 @@ import { orchestratorExamples } from '../../test/mocks/contract-examples.ts'
 import { server } from '../../test/mocks/server.ts'
 import { settle } from '../../test/support.ts'
 import type { RunListFilter } from './engine-filters.ts'
-import { useAdminDatasets, useAdminDistributions } from './use-admin.ts'
+import { useAdminCollections, useAdminDatasets } from './use-admin.ts'
 import { useAllRevisions, useFlowRuns, useRevisions } from './use-engine.ts'
 
 const seen: URL[] = []
@@ -50,53 +50,53 @@ describe('the numbered lists', () => {
   it('ask for the page and page size and give back the total and the pages', async () => {
     const page = ref(3)
     const size = ref(20)
-    const datasets = inSetup(() => useAdminDatasets(ref(''), page, size))
+    const collections = inSetup(() => useAdminCollections(ref(''), page, size))
     await settle()
-    const first = asked('/v1/datasets')[0]!
+    const first = asked('/v1/collections')[0]!
     expect(first.searchParams.get('pagenumber')).toBe('3')
     expect(first.searchParams.get('pagesize')).toBe('20')
     expect(first.searchParams.has('limit')).toBe(false)
     expect(first.searchParams.has('cursor')).toBe(false)
-    expect(datasets.data.value).toMatchObject({
+    expect(collections.data.value).toMatchObject({
       pagenumber: 3,
       pagesize: 20,
     })
-    expect(datasets.data.value?.total).toBeGreaterThan(0)
-    expect(datasets.data.value?.totalPages).toBeGreaterThan(0)
+    expect(collections.data.value?.total).toBeGreaterThan(0)
+    expect(collections.data.value?.totalPages).toBeGreaterThan(0)
   })
 
   it('keep the page on screen while the next one loads', async () => {
     const page = ref(1)
-    const datasets = inSetup(() => useAdminDatasets(ref(''), page, ref(1)))
+    const collections = inSetup(() =>
+      useAdminCollections(ref(''), page, ref(1)),
+    )
     await settle()
-    const first = datasets.data.value
+    const first = collections.data.value
     expect(first?.pagenumber).toBe(1)
     page.value = 2
     await nextTick()
-    expect(datasets.isPlaceholderData.value).toBe(true)
-    expect(datasets.data.value).toBe(first)
+    expect(collections.isPlaceholderData.value).toBe(true)
+    expect(collections.data.value).toBe(first)
     await settle()
-    expect(datasets.data.value?.pagenumber).toBe(2)
-    expect(datasets.isPlaceholderData.value).toBe(false)
+    expect(collections.data.value?.pagenumber).toBe(2)
+    expect(collections.isPlaceholderData.value).toBe(false)
   })
 
   it('show no rows of another filter while its page loads', async () => {
     const q = ref('')
-    const datasets = inSetup(() => useAdminDatasets(q, ref(1), ref(50)))
+    const collections = inSetup(() => useAdminCollections(q, ref(1), ref(50)))
     await settle()
-    expect(datasets.data.value).toBeDefined()
-    q.value = 'no-such-dataset-anywhere'
+    expect(collections.data.value).toBeDefined()
+    q.value = 'no-such-collection-anywhere'
     await nextTick()
-    expect(datasets.isPlaceholderData.value).toBe(false)
+    expect(collections.isPlaceholderData.value).toBe(false)
   })
 
-  it('page the distributions of one dataset', async () => {
-    inSetup(() =>
-      useAdminDistributions(ref('parking-stations'), ref(2), ref(50)),
-    )
+  it('page the datasets of one collection', async () => {
+    inSetup(() => useAdminDatasets(ref('parking-stations'), ref(2), ref(50)))
     await settle()
-    const request = asked('/v1/distributions')[0]!
-    expect(request.searchParams.get('datasetId')).toBe('parking-stations')
+    const request = asked('/v1/datasets')[0]!
+    expect(request.searchParams.get('collectionId')).toBe('parking-stations')
     expect(request.searchParams.get('pagenumber')).toBe('2')
   })
 
@@ -116,8 +116,8 @@ describe('the numbered lists', () => {
 describe('the runs, paged by number', () => {
   const filter: RunListFilter = {
     flow: '',
-    distributionId: '',
     datasetId: '',
+    collectionId: '',
     trigger: '',
     status: [],
     hideDismissed: false,

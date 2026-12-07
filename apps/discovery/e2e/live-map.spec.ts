@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// The STA dataset of the local catalog lists its vehicle feeds from Open Data Hub's feed hosts. The
+// The STA collection of the local catalog lists its vehicle feeds from Open Data Hub's feed hosts. The
 // specs answer those hosts with two fixed vehicles, so what they check does not depend on the buses.
-const dataset = '/datasets/sta-public-transport'
+const collection = '/collections/sta-public-transport'
 const gtfsRt = 'sta-public-transport.gtfs-rt-vehicle-positions-json'
 const protobuf = 'sta-public-transport.gtfs-rt-vehicle-positions-protobuf'
 const siri = 'sta-public-transport.siri-vm'
@@ -92,12 +92,12 @@ async function openFeeds(page: Page) {
 const feed = async (page: Page, name: string) =>
   (await openFeeds(page)).getByRole('listitem').filter({ hasText: name })
 
-test.describe('the vehicle feeds of a dataset map', () => {
+test.describe('the vehicle feeds of a collection map', () => {
   test('are layers of the rail, on, and only the feeds the map cannot read stay listed', async ({
     page,
   }) => {
     await serveFeeds(page)
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     // The routes and the stops of the two networks, and three vehicle feeds.
     await expect(rail(page).getByRole('checkbox')).toHaveCount(7)
     for (const name of [
@@ -124,7 +124,7 @@ test.describe('the vehicle feeds of a dataset map', () => {
     page,
   }) => {
     const reads = await serveFeeds(page)
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     await expect(chip(page)).toHaveText(
       'Live · 3 feeds · 4 vehicles · just now',
     )
@@ -142,7 +142,7 @@ test.describe('the vehicle feeds of a dataset map', () => {
     page,
   }) => {
     const reads = await serveFeeds(page)
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     await expect(chip(page)).toContainText('3 feeds')
     await expect(
       await feed(page, 'STA vehicle positions (GTFS-RT protobuf)'),
@@ -154,10 +154,10 @@ test.describe('the vehicle feeds of a dataset map', () => {
     page,
   }) => {
     await serveFeeds(page)
-    await page.goto(`${dataset}/map?map=${vehicleView}`)
+    await page.goto(`${collection}/map?map=${vehicleView}`)
     await expect(chip(page)).toContainText('Live · 3 feeds')
     const map = page.getByRole('region', {
-      name: 'Map of the distributions of this dataset',
+      name: 'Map of the datasets of this collection',
     })
     await expect(map.getByText('V-401', { exact: true }).first()).toBeAttached()
     await expect(map.getByText('V-402', { exact: true }).first()).toBeAttached()
@@ -173,8 +173,8 @@ test.describe('the vehicle feeds of a dataset map', () => {
     await expect(details).toContainText('STA vehicle positions (GTFS-RT JSON)')
     await expect(details).toContainText('Route id')
     await expect(
-      details.getByRole('link', { name: 'Open this distribution' }),
-    ).toHaveAttribute('href', `/distributions/${gtfsRt}`)
+      details.getByRole('link', { name: 'Open this dataset' }),
+    ).toHaveAttribute('href', `/datasets/${gtfsRt}`)
 
     await page.reload()
     await expect(
@@ -186,7 +186,7 @@ test.describe('the vehicle feeds of a dataset map', () => {
     page,
   }) => {
     const reads = await serveFeeds(page)
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     await expect(chip(page)).toHaveText(/Live · 3 feeds · 4 vehicles/)
     await label(page, 'STA vehicle positions (GTFS-RT JSON)').click()
     await expect(
@@ -213,10 +213,10 @@ test.describe('the vehicle feeds of a dataset map', () => {
 
   test('are not read once the person leaves the map', async ({ page }) => {
     const reads = await serveFeeds(page)
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     await expect(chip(page)).toContainText('Live · 3 feeds')
     await page
-      .getByRole('navigation', { name: 'Dataset sections' })
+      .getByRole('navigation', { name: 'Collection sections' })
       .getByRole('link', { name: 'Overview' })
       .click()
     await expect(page).not.toHaveURL(/\/map/)
@@ -232,7 +232,7 @@ test.describe('the live status chip', () => {
   }) => {
     await page.setViewportSize({ width: 375, height: 700 })
     await serveFeeds(page)
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     await expect(chip(page)).toContainText('Live · 3 feeds')
     const box = (await chip(page).boundingBox())!
     expect(box.height).toBeLessThan(44)
@@ -246,7 +246,7 @@ test.describe('the live status chip', () => {
     page,
   }) => {
     await serveFeeds(page)
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     await expect(chip(page)).toContainText('Live · 3 feeds')
     await chip(page).click()
     await expect(chip(page)).toHaveAttribute('aria-expanded', 'true')
@@ -270,7 +270,7 @@ test.describe('the live status chip', () => {
         headers: cors,
       })
     })
-    await page.goto(`${dataset}/map`)
+    await page.goto(`${collection}/map`)
     await expect(chip(page)).toContainText('1 feed not read')
     const failed = await feed(page, 'STA vehicle monitoring (SIRI VM)')
     await expect(failed).toContainText('Could not be read')
@@ -282,16 +282,16 @@ test.describe('the live status chip', () => {
 })
 
 test.describe('the map of a vehicle feed', () => {
-  test('is a tab of the distribution that draws the feed live and frames the vehicles', async ({
+  test('is a tab of the dataset that draws the feed live and frames the vehicles', async ({
     page,
   }) => {
     await serveFeeds(page)
-    await page.goto(`/distributions/${gtfsRt}`)
-    const tabs = page.getByRole('navigation', { name: 'Distribution sections' })
+    await page.goto(`/datasets/${gtfsRt}`)
+    const tabs = page.getByRole('navigation', { name: 'Dataset sections' })
     await tabs.getByRole('link', { name: 'Map' }).click()
     await expect(page).toHaveURL(new RegExp(`${gtfsRt}/map$`))
     await expect(
-      page.getByRole('region', { name: 'Map of this distribution' }),
+      page.getByRole('region', { name: 'Map of this dataset' }),
     ).toBeVisible()
     await expect(chip(page)).toHaveText('Live · 2 vehicles · just now')
     await expect(
@@ -302,7 +302,7 @@ test.describe('the map of a vehicle feed', () => {
 
   test('is a tab of a protobuf feed as well', async ({ page }) => {
     await serveFeeds(page)
-    await page.goto(`/distributions/${protobuf}/map`)
+    await page.goto(`/datasets/${protobuf}/map`)
     await expect(chip(page)).toHaveText('Live · 1 vehicle · just now')
   })
 
@@ -310,20 +310,20 @@ test.describe('the map of a vehicle feed', () => {
     page,
   }) => {
     await serveFeeds(page)
-    await page.goto(`/distributions/${siri}/map`)
+    await page.goto(`/datasets/${siri}/map`)
     await expect(chip(page)).toHaveText('Live · 1 vehicle · just now')
   })
 
   test('is not offered for a feed it cannot draw', async ({ page }) => {
     await page.goto(
-      '/distributions/sta-public-transport.gtfs-rt-service-alerts-json',
+      '/datasets/sta-public-transport.gtfs-rt-service-alerts-json',
     )
     await expect(
-      page.getByRole('navigation', { name: 'Distribution sections' }),
+      page.getByRole('navigation', { name: 'Dataset sections' }),
     ).toBeVisible()
     await expect(
       page
-        .getByRole('navigation', { name: 'Distribution sections' })
+        .getByRole('navigation', { name: 'Dataset sections' })
         .getByRole('link', { name: 'Map' }),
     ).toHaveCount(0)
   })

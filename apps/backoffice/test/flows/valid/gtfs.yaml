@@ -1,13 +1,13 @@
 format: 1
 name: gtfs
 description: Download a GTFS feed, build its shapes into features, tile them, write the gtfs slice.
-target: distribution
+target: dataset
 concurrency: {runs: 1, steps: 3}       # one 150 MB feed at a time
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.download
-    with: {url: "${distribution.accessURL}", compareWith: gtfs}
+    with: {url: "${dataset.accessURL}", compareWith: gtfs}
     stopIf:
       - {field: steps.fetch.outputs.changed, equals: false}
     retry: {maxAttempts: 3, backoffSeconds: 120}
@@ -31,7 +31,7 @@ steps:
   - id: tiles
     kind: builtin
     uses: geo.ingest
-    with: {key: "${distribution.id}", version: "${run.id}", features: "${steps.features.outputs.features}"}
+    with: {key: "${dataset.id}", version: "${run.id}", features: "${steps.features.outputs.features}"}
     timeoutSeconds: 3600
   - id: write
     kind: builtin

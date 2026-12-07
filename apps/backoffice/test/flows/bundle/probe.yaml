@@ -1,7 +1,7 @@
 format: 1
 name: probe
-description: Send one request to a distribution's access URL and record reachability, latency, authentication and announced rate limits.
-target: distribution
+description: Send one request to a dataset's access URL and record reachability, latency, authentication and announced rate limits.
+target: dataset
 concurrency: {runs: 8, steps: 2}
 steps:
   # An unreachable source is a result, not a failure: the step succeeds and the probe carries the error.

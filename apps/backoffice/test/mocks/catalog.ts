@@ -1,11 +1,11 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import type {
   DataServiceInput,
+  Collection,
+  CollectionInput,
   Dataset,
   DatasetInput,
-  Distribution,
-  DistributionInput,
-  DistributionSummary,
+  DatasetSummary,
   SearchRequest,
   TimeseriesSummary,
   ToolInput,
@@ -49,19 +49,19 @@ function localize<T>(value: T, request: Request): T {
   ) as T
 }
 
-function distributionsOf(datasetId: string) {
-  return [...state.distributions.values()]
-    .filter((item) => item.datasetId === datasetId)
+function datasetsOf(collectionId: string) {
+  return [...state.datasets.values()]
+    .filter((item) => item.collectionId === collectionId)
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 
-function summary(item: Distribution): DistributionSummary {
-  const title: DistributionSummary['title'] = { en: item.detail.en.title }
+function summary(item: Dataset): DatasetSummary {
+  const title: DatasetSummary['title'] = { en: item.detail.en.title }
   if (item.detail.it) title.it = item.detail.it.title
   if (item.detail.de) title.de = item.detail.de.title
   return {
     id: item.id,
-    datasetId: item.datasetId,
+    collectionId: item.collectionId,
     title,
     standard: item.standard,
     mediaType: item.mediaType,
@@ -74,15 +74,15 @@ function summary(item: Distribution): DistributionSummary {
   }
 }
 
-function fullDataset(id: string): Dataset | undefined {
-  const stored = state.datasets.get(id)
+function fullCollection(id: string): Collection | undefined {
+  const stored = state.collections.get(id)
   if (!stored) return undefined
   const services = stored.dataServices
     .map((serviceId) => state.dataServices.get(serviceId))
     .filter((service) => service !== undefined)
   return {
     ...stored,
-    distributions: distributionsOf(id).map(summary),
+    datasets: datasetsOf(id).map(summary),
     dataServices: services.map((service) => ({
       id: service.id,
       title: { en: service.detail.en.title },
@@ -100,31 +100,31 @@ function fullDataset(id: string): Dataset | undefined {
 }
 
 function rows(): SearchRow[] {
-  return [...state.datasets.values()]
-    .filter((dataset) => state.projected.has(dataset.id))
-    .map((dataset) => {
+  return [...state.collections.values()]
+    .filter((collection) => state.projected.has(collection.id))
+    .map((collection) => {
       const row: SearchRow = {
-        id: dataset.id,
-        detail: dataset.detail,
-        hasLanguage: dataset.hasLanguage,
-        categories: dataset.categories,
-        tags: dataset.tags,
-        owners: dataset.owners,
-        licenses: dataset.licenses,
-        standards: dataset.standards,
-        natures: dataset.natures,
-        ...(dataset.access ? { access: dataset.access } : {}),
-        distributionCount: distributionsOf(dataset.id).filter(
+        id: collection.id,
+        detail: collection.detail,
+        hasLanguage: collection.hasLanguage,
+        categories: collection.categories,
+        tags: collection.tags,
+        owners: collection.owners,
+        licenses: collection.licenses,
+        standards: collection.standards,
+        natures: collection.natures,
+        ...(collection.access ? { access: collection.access } : {}),
+        datasetCount: datasetsOf(collection.id).filter(
           (item) => item.lifecycle !== 'retired',
         ).length,
-        mediaTypes: dataset.mediaTypes,
-        timeseries: dataset.timeseries ?? [],
+        mediaTypes: collection.mediaTypes,
+        timeseries: collection.timeseries ?? [],
       }
-      if (dataset.lifecycle) row.lifecycle = dataset.lifecycle
-      if (dataset.bbox) row.bbox = dataset.bbox
-      if (dataset.preview) row.preview = dataset.preview
-      if (dataset.temporal) row.temporal = dataset.temporal
-      if (dataset.modified) row.modified = dataset.modified
+      if (collection.lifecycle) row.lifecycle = collection.lifecycle
+      if (collection.bbox) row.bbox = collection.bbox
+      if (collection.preview) row.preview = collection.preview
+      if (collection.temporal) row.temporal = collection.temporal
+      if (collection.modified) row.modified = collection.modified
       return row
     })
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -157,10 +157,13 @@ function searchFromQuery(url: URL): SearchRequest {
   return request as SearchRequest
 }
 
-function reproject(datasetId: string) {
-  const stored = state.datasets.get(datasetId)
+function reproject(collectionId: string) {
+  const stored = state.collections.get(collectionId)
   if (stored)
-    state.datasets.set(datasetId, project(stored, distributionsOf(datasetId)))
+    state.collections.set(
+      collectionId,
+      project(stored, datasetsOf(collectionId)),
+    )
 }
 
 function hasIdentifier(
@@ -170,24 +173,24 @@ function hasIdentifier(
 }
 
 export const catalogHandlers: HttpHandler[] = [
-  http.get('*/v1/datasets', ({ request }) => {
+  http.get('*/v1/collections', ({ request }) => {
     const url = new URL(request.url)
     return numberedResponse(
       searchRows(rows(), searchFromQuery(url)).map(summaryOf),
       url,
     )
   }),
-  http.get('*/v1/datasets/facets', ({ request }) =>
+  http.get('*/v1/collections/facets', ({ request }) =>
     HttpResponse.json(facetsOf(rows(), searchFromQuery(new URL(request.url)))),
   ),
-  http.get('*/v1/datasets/:id', ({ params }) => {
-    const dataset = fullDataset(hasIdentifier(params))
-    return dataset ? HttpResponse.json(dataset) : notFound('dataset')
+  http.get('*/v1/collections/:id', ({ params }) => {
+    const collection = fullCollection(hasIdentifier(params))
+    return collection ? HttpResponse.json(collection) : notFound('collection')
   }),
-  http.put('*/v1/datasets/:id', async ({ params, request }) => {
+  http.put('*/v1/collections/:id', async ({ params, request }) => {
     const id = hasIdentifier(params)
-    const body = (await request.json()) as DatasetInput
-    const existing = state.datasets.get(id)
+    const body = (await request.json()) as CollectionInput
+    const existing = state.collections.get(id)
     const stored = {
       id,
       aliases: body.aliases ?? [],
@@ -206,19 +209,21 @@ export const catalogHandlers: HttpHandler[] = [
       ...(existing?.temporal ? { temporal: existing.temporal } : {}),
       ...(existing?.modified ? { modified: existing.modified } : {}),
     }
-    state.datasets.set(id, stored)
+    state.collections.set(id, stored)
     state.projected.add(id)
-    return HttpResponse.json(fullDataset(id), { status: existing ? 200 : 201 })
+    return HttpResponse.json(fullCollection(id), {
+      status: existing ? 200 : 201,
+    })
   }),
-  http.get('*/v1/distributions', ({ request }) => {
+  http.get('*/v1/datasets', ({ request }) => {
     const url = new URL(request.url)
-    const datasetId = url.searchParams.get('datasetId')
+    const collectionId = url.searchParams.get('collectionId')
     const standards = url.searchParams.getAll('standard')
     const entities = url.searchParams.getAll('entity')
     const natures = url.searchParams.getAll('nature')
     const lifecycles = url.searchParams.getAll('lifecycle')
-    const items = [...state.distributions.values()]
-      .filter((item) => !datasetId || item.datasetId === datasetId)
+    const items = [...state.datasets.values()]
+      .filter((item) => !collectionId || item.collectionId === collectionId)
       .filter(
         (item) => !standards.length || standards.includes(item.standard.name),
       )
@@ -234,9 +239,9 @@ export const catalogHandlers: HttpHandler[] = [
       .map(summary)
     return numberedResponse(items, url)
   }),
-  http.get('*/v1/distributions/:id/schema', ({ params }) => {
+  http.get('*/v1/datasets/:id/schema', ({ params }) => {
     const id = hasIdentifier(params)
-    const item = state.distributions.get(id)
+    const item = state.datasets.get(id)
     if (
       !item ||
       !['opendatahub-content', 'opendatahub-timeseries'].includes(
@@ -245,11 +250,11 @@ export const catalogHandlers: HttpHandler[] = [
       item.nature === 'archive'
     )
       return notFound(`schema of ${id}`)
-    return HttpResponse.json({ ...schemaFixture, distributionId: id })
+    return HttpResponse.json({ ...schemaFixture, datasetId: id })
   }),
-  http.get('*/v1/admin/distributions/:id/probes', ({ params }) => {
-    const item = state.distributions.get(hasIdentifier(params))
-    if (!item) return notFound('distribution')
+  http.get('*/v1/admin/datasets/:id/probes', ({ params }) => {
+    const item = state.datasets.get(hasIdentifier(params))
+    if (!item) return notFound('dataset')
     const latest = item.latestProbe
     const items = latest
       ? Array.from({ length: 6 }, (_, index) => ({
@@ -263,32 +268,32 @@ export const catalogHandlers: HttpHandler[] = [
       : []
     return HttpResponse.json({ items })
   }),
-  http.get('*/v1/distributions/:id/parts', ({ params, request }) => {
-    const item = state.distributions.get(hasIdentifier(params))
-    if (!item) return notFound('distribution')
+  http.get('*/v1/datasets/:id/parts', ({ params, request }) => {
+    const item = state.datasets.get(hasIdentifier(params))
+    if (!item) return notFound('dataset')
     const parts =
       item.nature === 'archive' ? localize(partFixtures, request) : []
     return numberedResponse(parts, new URL(request.url))
   }),
-  http.get('*/v1/distributions/:id', ({ params, request }) => {
-    const item = state.distributions.get(hasIdentifier(params))
+  http.get('*/v1/datasets/:id', ({ params, request }) => {
+    const item = state.datasets.get(hasIdentifier(params))
     return item
       ? HttpResponse.json(localize(item, request))
-      : notFound('distribution')
+      : notFound('dataset')
   }),
-  http.put('*/v1/distributions/:id', async ({ params, request }) => {
+  http.put('*/v1/datasets/:id', async ({ params, request }) => {
     const id = hasIdentifier(params)
-    const body = (await request.json()) as DistributionInput
-    if (!id.startsWith(`${body.datasetId}.`))
+    const body = (await request.json()) as DatasetInput
+    if (!id.startsWith(`${body.collectionId}.`))
       return problem(
         409,
         'Conflict',
-        `id ${id} does not start with ${body.datasetId}.`,
+        `id ${id} does not start with ${body.collectionId}.`,
       )
-    if (!state.datasets.has(body.datasetId))
-      return notFound(`dataset ${body.datasetId}`)
-    const existing = state.distributions.get(id)
-    const stored: Distribution = {
+    if (!state.collections.has(body.collectionId))
+      return notFound(`collection ${body.collectionId}`)
+    const existing = state.datasets.get(id)
+    const stored: Dataset = {
       ...body,
       id,
       enhancement: existing?.enhancement ?? { facts: [] },
@@ -298,9 +303,9 @@ export const catalogHandlers: HttpHandler[] = [
         ? { unreachableSince: existing.unreachableSince }
         : {}),
     }
-    state.distributions.set(id, stored)
-    reproject(body.datasetId)
-    state.timeseries = indexTimeseries([...state.distributions.values()])
+    state.datasets.set(id, stored)
+    reproject(body.collectionId)
+    state.timeseries = indexTimeseries([...state.datasets.values()])
     return HttpResponse.json(stored, { status: existing ? 200 : 201 })
   }),
   http.get('*/v1/timeseries', ({ request }) => {
@@ -316,7 +321,7 @@ export const catalogHandlers: HttpHandler[] = [
       )
       .map((item): TimeseriesSummary => ({
         ...item,
-        distributions: item.distributions.length,
+        datasets: item.datasets.length,
       }))
     return numberedResponse(items, url)
   }),
@@ -338,11 +343,11 @@ export const catalogHandlers: HttpHandler[] = [
   http.put('*/v1/data-services/:id', async ({ params, request }) => {
     const id = hasIdentifier(params)
     const body = (await request.json()) as DataServiceInput
-    const missing = body.servesDatasets.find(
-      (datasetId) => !state.datasets.has(datasetId),
+    const missing = body.servesCollections.find(
+      (collectionId) => !state.collections.has(collectionId),
     )
     if (missing)
-      return problem(409, 'Conflict', `dataset ${missing} is not registered`)
+      return problem(409, 'Conflict', `collection ${missing} is not registered`)
     const existing = state.dataServices.has(id)
     const stored = {
       ...body,
@@ -350,12 +355,12 @@ export const catalogHandlers: HttpHandler[] = [
       id,
     }
     state.dataServices.set(id, stored)
-    for (const dataset of state.datasets.values()) {
-      const serves = body.servesDatasets.includes(dataset.id)
-      const listed = dataset.dataServices.includes(id)
-      if (serves && !listed) dataset.dataServices.push(id)
+    for (const collection of state.collections.values()) {
+      const serves = body.servesCollections.includes(collection.id)
+      const listed = collection.dataServices.includes(id)
+      if (serves && !listed) collection.dataServices.push(id)
       if (!serves && listed)
-        dataset.dataServices = dataset.dataServices.filter(
+        collection.dataServices = collection.dataServices.filter(
           (item) => item !== id,
         )
     }
@@ -364,15 +369,11 @@ export const catalogHandlers: HttpHandler[] = [
   http.delete('*/v1/data-services/:id', ({ params }) => {
     const id = hasIdentifier(params)
     if (!state.dataServices.has(id)) return notFound('data service')
-    const user = [...state.distributions.values()].find(
+    const user = [...state.datasets.values()].find(
       (item) => item.accessService === id,
     )
     if (user)
-      return problem(
-        409,
-        'Conflict',
-        `distribution ${user.id} is served by ${id}`,
-      )
+      return problem(409, 'Conflict', `dataset ${user.id} is served by ${id}`)
     state.dataServices.delete(id)
     return new HttpResponse(null, { status: 204 })
   }),
@@ -392,21 +393,21 @@ export const catalogHandlers: HttpHandler[] = [
     if (!state.tools.delete(id)) return notFound('tool')
     return new HttpResponse(null, { status: 204 })
   }),
-  http.get('*/v1/admin/distributions/:id/enhancements', ({ params }) => {
+  http.get('*/v1/admin/datasets/:id/enhancements', ({ params }) => {
     const id = hasIdentifier(params)
-    if (!state.distributions.has(id)) return notFound('distribution')
+    if (!state.datasets.has(id)) return notFound('dataset')
     return HttpResponse.json({ items: state.slices.get(id) ?? [] })
   }),
-  http.get('*/v1/admin/datasets/:id/projection', ({ params }) => {
+  http.get('*/v1/admin/collections/:id/projection', ({ params }) => {
     const id = hasIdentifier(params)
     if (
-      !state.datasets.has(id) ||
+      !state.collections.has(id) ||
       !state.projected.has(id) ||
       id === 'skyalps-flights'
     )
       return notFound(`projection of ${id}`)
     return HttpResponse.json({
-      datasetId: id,
+      collectionId: id,
       projectedAt: '2026-11-20T08:20:11Z',
       inputHash:
         'sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c',

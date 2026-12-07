@@ -20,8 +20,8 @@ import { settle } from '../../../test/support.ts'
 const { open, requestsTo } = useBindingsHarness()
 
 const bindings = '/catalog/pipelines/bindings'
-const overridePath = `${bindings}/distribution.content.museums.pois`
-const overrideApi = '/orchestrator/bindings/distribution.content.museums.pois'
+const overridePath = `${bindings}/dataset.content.museums.pois`
+const overrideApi = '/orchestrator/bindings/dataset.content.museums.pois'
 
 const pins = '[data-script-pin="content.geometry"]'
 
@@ -53,7 +53,7 @@ describe('binding editor', { timeout: 20_000 }, () => {
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(requestsTo('PUT', overrideApi)[0]?.body).toMatchObject({
-      scope: 'distribution',
+      scope: 'dataset',
       flow: 'content',
       schedule: { everySeconds: 86_400 },
       pinnedRevision: 6,
@@ -222,13 +222,11 @@ describe('binding editor', { timeout: 20_000 }, () => {
   })
 
   it('prefills a fork from the rule it came from', async () => {
-    const { wrapper } = await open(
-      `${bindings}/new?scope=distribution&flow=probe`,
-    )
-    expect(isChosen(choice(wrapper, 'One distribution'))).toBe(true)
+    const { wrapper } = await open(`${bindings}/new?scope=dataset&flow=probe`)
+    expect(isChosen(choice(wrapper, 'One dataset'))).toBe(true)
     expect(valueOf(fieldOf(wrapper, 'Flow'))).toBe('probe')
     expect(wrapper.text()).toContain('timeoutSeconds')
-    await fieldOf(wrapper, 'Distribution').setValue('museums.pois')
+    await fieldOf(wrapper, 'Dataset').setValue('museums.pois')
     const timeout = param(wrapper, 'timeoutSeconds')
     await timeout.find('input[type="checkbox"]').setValue(true)
     await timeout.find('input[type="number"]').setValue('5')
@@ -236,18 +234,18 @@ describe('binding editor', { timeout: 20_000 }, () => {
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toMatchObject(
       {
-        scope: 'distribution',
+        scope: 'dataset',
         flow: 'probe',
-        distributionId: 'museums.pois',
+        datasetId: 'museums.pois',
         params: { timeoutSeconds: 5 },
         schedule: { everySeconds: 86_400 },
       },
     )
   })
 
-  it('asks which distributions a new binding is for, in words', async () => {
+  it('asks which datasets a new binding is for, in words', async () => {
     const { wrapper } = await open(`${bindings}/new?flow=probe`)
-    expect(isChosen(choice(wrapper, 'All matching distributions'))).toBe(true)
+    expect(isChosen(choice(wrapper, 'All matching datasets'))).toBe(true)
     expect(wrapper.text()).not.toMatch(/override|scope/i)
     await fieldOf(wrapper, 'Standard').setValue('gtfs')
     await fieldOf(wrapper, 'Nature').setValue('static')
@@ -262,33 +260,33 @@ describe('binding editor', { timeout: 20_000 }, () => {
     )
   })
 
-  it('names one distribution for a binding of its own, from the known ones', async () => {
+  it('names one dataset for a binding of its own, from the known ones', async () => {
     const { wrapper } = await open(`${bindings}/new?flow=probe`)
-    await choice(wrapper, 'One distribution').trigger('click')
+    await choice(wrapper, 'One dataset').trigger('click')
     expect(wrapper.find('[data-testid="match-fields"]').exists()).toBe(false)
-    await fieldOf(wrapper, 'Distribution').setValue('bike-sharing.merano')
+    await fieldOf(wrapper, 'Dataset').setValue('bike-sharing.merano')
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toMatchObject(
       {
-        scope: 'distribution',
+        scope: 'dataset',
         flow: 'probe',
-        distributionId: 'bike-sharing.merano',
+        datasetId: 'bike-sharing.merano',
       },
     )
   })
 
-  it('names one dataset for a binding of its own, narrowed by standard and nature', async () => {
+  it('names one collection for a binding of its own, narrowed by standard and nature', async () => {
     const { wrapper, router } = await open(`${bindings}/new?flow=probe`)
     expect(choices(wrapper)).toEqual([
-      'All matching distributions',
+      'All matching datasets',
+      'One collection',
       'One dataset',
-      'One distribution',
     ])
-    await choice(wrapper, 'One dataset').trigger('click')
+    await choice(wrapper, 'One collection').trigger('click')
     expect(wrapper.find('[data-testid="match-fields"]').exists()).toBe(true)
     expect(wrapper.text()).not.toMatch(/override|scope/i)
-    await fieldOf(wrapper, 'Dataset').setValue('bike-sharing')
+    await fieldOf(wrapper, 'Collection').setValue('bike-sharing')
     await fieldOf(wrapper, 'Standard').setValue('gbfs')
     await fieldOf(wrapper, 'Every').setValue('5')
     await fieldOf(wrapper, 'Unit').setValue('minutes')
@@ -296,45 +294,51 @@ describe('binding editor', { timeout: 20_000 }, () => {
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toEqual({
-      scope: 'dataset',
+      scope: 'collection',
       flow: 'probe',
-      datasetId: 'bike-sharing',
+      collectionId: 'bike-sharing',
       match: { standard: 'gbfs' },
       params: {},
       schedule: { everySeconds: 300 },
       enabled: true,
     })
     expect(router.currentRoute.value.path).toBe(
-      `${bindings}/dataset.probe.bike-sharing.gbfs.any`,
+      `${bindings}/collection.probe.bike-sharing.gbfs.any`,
     )
     expect(wrapper.find('h1').text()).toBe(
       'probe · bike-sharing · GBFS only · own schedule',
     )
   })
 
-  it('offers a flow of datasets one dataset as well as every dataset', async () => {
+  it('offers a flow of collections one collection as well as every collection', async () => {
     const { wrapper } = await open(
-      `${bindings}/new?scope=dataset&flow=timeseries`,
+      `${bindings}/new?scope=collection&flow=timeseries`,
     )
-    expect(isChosen(choice(wrapper, 'One dataset'))).toBe(true)
+    expect(isChosen(choice(wrapper, 'One collection'))).toBe(true)
     expect(valueOf(fieldOf(wrapper, 'Flow'))).toBe('timeseries')
   })
 
-  it('asks for the dataset before sending', async () => {
-    const { wrapper } = await open(`${bindings}/new?flow=probe&scope=dataset`)
+  it('asks for the collection before sending', async () => {
+    const { wrapper } = await open(
+      `${bindings}/new?flow=probe&scope=collection`,
+    )
     await wrapper.find('form').trigger('submit')
     await settle(2)
-    expect(wrapper.find('[role="alert"]').text()).toContain('Enter the dataset')
+    expect(wrapper.find('[role="alert"]').text()).toContain(
+      'Enter the collection',
+    )
     expect(requestsTo('POST', '/orchestrator/bindings')).toHaveLength(0)
   })
 
-  it('shows what the engine refuses for a dataset it does not know', async () => {
-    const { wrapper } = await open(`${bindings}/new?flow=probe&scope=dataset`)
-    await fieldOf(wrapper, 'Dataset').setValue('ghost')
+  it('shows what the engine refuses for a collection it does not know', async () => {
+    const { wrapper } = await open(
+      `${bindings}/new?flow=probe&scope=collection`,
+    )
+    await fieldOf(wrapper, 'Collection').setValue('ghost')
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(wrapper.find('[role="alert"]').text()).toContain(
-      'dataset ghost not found',
+      'collection ghost not found',
     )
   })
 
@@ -348,49 +352,47 @@ describe('binding editor', { timeout: 20_000 }, () => {
         .slice(0, 3),
     ).toEqual([
       "Nothing, use the flow's own settings",
-      'Every distribution (Content)',
-      'Every distribution (Content, Static)',
+      'Every dataset (Content)',
+      'Every dataset (Content, Static)',
     ])
-    await start.setValue('distribution.content.museums.pois')
+    await start.setValue('dataset.content.museums.pois')
     await settle(4)
     expect(valueOf(fieldOf(wrapper, 'Every'))).toBe('6')
     expect(valueOf(fieldOf(wrapper, 'Unit'))).toBe('hours')
     expect(valueOf(fieldOf(wrapper, 'Revision'))).toBe('6')
-    await choice(wrapper, 'One distribution').trigger('click')
-    await fieldOf(wrapper, 'Distribution').setValue('museums.other')
+    await choice(wrapper, 'One dataset').trigger('click')
+    await fieldOf(wrapper, 'Dataset').setValue('museums.other')
     await wrapper.find('form').trigger('submit')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toMatchObject(
       {
-        scope: 'distribution',
+        scope: 'dataset',
         flow: 'content',
-        distributionId: 'museums.other',
+        datasetId: 'museums.other',
         schedule: { everySeconds: 21_600 },
         pinnedRevision: 6,
       },
     )
   })
 
-  it('does not ask a flow of datasets which distributions it is for', async () => {
+  it('does not ask a flow of collections which datasets it is for', async () => {
     const { wrapper } = await open(`${bindings}/new?flow=projection`)
-    expect(wrapper.text()).toContain('Every dataset')
+    expect(wrapper.text()).toContain('Every collection')
     expect(wrapper.find('[role="radio"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Standard')
   })
 
-  it('asks for a flow and a distribution before sending', async () => {
+  it('asks for a flow and a dataset before sending', async () => {
     const { wrapper } = await open(`${bindings}/new`)
     await wrapper.find('form').trigger('submit')
     await settle(2)
     expect(wrapper.find('[role="alert"]').text()).toBe('Choose a flow.')
     await fieldOf(wrapper, 'Flow').setValue('probe')
     await settle(4)
-    await choice(wrapper, 'One distribution').trigger('click')
+    await choice(wrapper, 'One dataset').trigger('click')
     await wrapper.find('form').trigger('submit')
     await settle(2)
-    expect(wrapper.find('[role="alert"]').text()).toContain(
-      'Enter the distribution',
-    )
+    expect(wrapper.find('[role="alert"]').text()).toContain('Enter the dataset')
     expect(requestsTo('POST', '/orchestrator/bindings')).toHaveLength(0)
   })
 

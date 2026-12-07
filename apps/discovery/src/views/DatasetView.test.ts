@@ -1,7 +1,10 @@
+import { mapSymbolPaths } from 'opendatahub-vue-design/map'
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import { RouterView } from 'vue-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { appPlugins, fakeCatalog, ok } from '../../test/support.ts'
+import DatasetView from './DatasetView.vue'
 
 // The map itself needs WebGL; the tests look at what the page hands to it.
 vi.mock('../components/map/map-view.ts', async () => {
@@ -10,411 +13,1314 @@ vi.mock('../components/map/map-view.ts', async () => {
     MapView: defineComponent({
       props: {
         layers: { type: Array, default: () => [] },
-        visible: { type: Array, default: undefined },
         selected: { type: String, default: undefined },
         center: { type: Array, default: undefined },
         zoom: { type: Number, default: undefined },
       },
       emits: ['state', 'ready', 'update:visible', 'update:selected'],
       render() {
-        return h('div', {
-          'data-test': 'map',
-          'data-layers': JSON.stringify(this.layers),
-          'data-visible': JSON.stringify(this.visible ?? null),
-          'data-selected': this.selected ?? '',
-          'data-view': JSON.stringify([this.center ?? null, this.zoom ?? null]),
-        })
+        return h(
+          'div',
+          {
+            'data-test': 'map',
+            'data-layers': JSON.stringify(this.layers),
+            'data-selected': this.selected ?? '',
+            'data-view': JSON.stringify([
+              this.center ?? null,
+              this.zoom ?? null,
+            ]),
+          },
+          'map',
+        )
       },
     }),
   }
 })
 
-const tiles = (id: string) => ({
-  tiles: `https://catalog.example/tiles/${id}/{z}/{x}/{y}.pbf`,
+const preview = {
+  tiles: 'https://catalog.example/tiles/{z}/{x}/{y}.pbf',
   layers: ['stations'],
   minzoom: 8,
   maxzoom: 18,
-})
+}
 
-const summary = (id: string, nature = 'static', lifecycle = 'supported') => ({
-  id,
-  datasetId: 'parking-stations',
-  title: { en: `Title of ${id}` },
-  standard: { name: 'opendatahub-content' },
-  mediaType: 'application/json',
-  nature,
-  lifecycle,
-  closed: false,
-  accessURL: 'https://api.example/',
-  health: 'unknown',
-})
-
-const dataset = {
-  id: 'parking-stations',
-  detail: { en: { title: 'Parking stations', description: 'Car parks.' } },
+const base = {
+  id: 'parking.inventory',
+  collectionId: 'parking',
+  detail: { en: { title: 'Parking inventory', description: 'Car parks.' } },
   hasLanguage: ['en'],
+  providers: [{ name: 'A22', license: 'CC0-1.0', closed: false }],
+  standard: { name: 'opendatahub-timeseries' },
+  mediaType: 'application/json',
+  nature: 'static',
+  lifecycle: 'supported',
+  accessURL: 'https://api.example/v2/parking',
+  enhancement: { facts: [], recordCount: 12 },
+  health: 'unknown',
+}
+
+const collection = {
+  id: 'parking',
+  detail: { en: { title: 'Parking' } },
   categories: ['mobility'],
-  tags: [],
-  standards: [],
-  natures: [],
-  licenses: [],
-  owners: [],
-  access: 'open',
-  distributions: [],
+  tags: ['parking'],
+  datasets: [],
   dataServices: [],
 }
 
+const schema = {
+  datasetId: 'parking.inventory',
+  recordCount: 12,
+  fields: [
+    {
+      path: 'scode',
+      type: 'string',
+      fillPercentage: 100,
+      distinctCount: 3,
+      topValues: [],
+    },
+  ],
+}
+
+function problem(status: number) {
+  return {
+    error: { title: 'Problem', detail: 'nope' },
+    response: new Response(null, { status }),
+  }
+}
+
 async function open(
-  extra: object,
-  path = '/datasets/parking-stations',
-  distributions: Record<string, object> = {},
+  path: string,
+  options: {
+    dataset?: object
+    collection?: object
+    collectionAnswer?: () => unknown
+    service?: (id: string) => unknown
+    schema?: () => unknown
+  } = {},
 ) {
   const client = fakeCatalog({
-    '/v1/datasets/{id}': () => ok({ ...dataset, ...extra }),
-    '/v1/distributions/{id}': (init) => {
-      const id = (init as { params: { path: { id: string } } }).params.path.id
-      return ok({
-        id,
-        datasetId: 'parking-stations',
-        detail: { en: { title: `Title of ${id}` } },
-        nature: 'static',
-        enhancement: { facts: [], ...distributions[id] },
-      })
-    },
+    '/v1/datasets/{id}': () => ok({ ...base, ...options.dataset }),
+    '/v1/collections/{id}':
+      options.collectionAnswer ??
+      (() => ok({ ...collection, ...options.collection })),
+    '/v1/data-services/{id}': (init) =>
+      options.service
+        ? options.service(
+            (init as { params: { path: { id: string } } }).params.path.id,
+          )
+        : problem(404),
+    '/v1/datasets/{id}/schema': options.schema ?? (() => ok(schema)),
     '/v1/tools': () => ok({ items: [] }),
   })
-  const { plugins, router } = appPlugins(client)
+  const { plugins } = appPlugins(client)
+  const empty = defineComponent({ render: () => h('div') })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: ['', '/get-data', '/map', '/schema', '/sample']
+      .map((suffix) => ({
+        path: `/datasets/:id${suffix}`,
+        component: DatasetView,
+        meta: {
+          tab:
+            suffix === '/get-data' ? 'getData' : suffix.slice(1) || 'overview',
+        },
+      }))
+      .concat([{ path: '/:p(.*)*', component: empty, meta: { tab: '' } }]),
+  })
   await router.push(path)
   const wrapper = mount(RouterView, {
-    global: { plugins },
+    global: {
+      plugins: [...plugins.filter((p) => p !== plugins.at(-1)), router],
+    },
     attachTo: document.body,
   })
+  await flushPromises()
+  await new Promise((resolve) => setTimeout(resolve, 20))
   await flushPromises()
   return { wrapper, router }
 }
 
-const extent = { bbox: [11, 46, 12, 47] }
-const withMap = { ...extent, preview: tiles('all') }
+const tabNames = (wrapper: ReturnType<typeof mount>) =>
+  wrapper.findAll('nav[aria-label="Dataset sections"] a').map((a) => a.text())
 
-describe('DatasetView facts and coverage', () => {
-  it('leaves out the time coverage when the dataset has none, without a note about it', async () => {
-    const { wrapper } = await open({})
-    expect(wrapper.text()).not.toContain('Time coverage')
-    expect(wrapper.text()).not.toContain('Across all distributions')
+describe('DatasetView tabs', () => {
+  it('offers the overview and the schema when the schema exists', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory')
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
   })
 
-  it('shows the time coverage when there is one', async () => {
-    const { wrapper } = await open({
-      temporal: { start: '2019-05-01T00:00:00Z' },
+  it('offers no schema tab when the API says there is none', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      schema: () => problem(404),
     })
-    expect(wrapper.text()).toContain('Time coverage')
-    expect(wrapper.text()).toContain('Since 2019')
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download'])
   })
 
-  it('has no geographic coverage panel when no distribution has geometry', async () => {
-    const { wrapper } = await open({})
-    expect(wrapper.text()).not.toContain('Geographic coverage')
-    expect(wrapper.text()).not.toContain('No distribution has geometry')
-  })
-
-  it('draws the extent with its coordinates behind a toggle', async () => {
-    const { wrapper } = await open(extent)
-    expect(wrapper.text()).toContain('Geographic coverage')
-    expect(wrapper.text()).not.toContain('46.0000')
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'Show coordinates')!
-      .trigger('click')
-    expect(wrapper.text()).toContain('West 11.0000, south 46.0000')
-    expect(wrapper.text()).toContain('Hide coordinates')
+  it('offers the sample for a JSON GTFS-RT feed, and only for one', async () => {
+    const feed = {
+      nature: 'realtime',
+      standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
+    }
+    const live = await open('/datasets/parking.inventory', {
+      dataset: feed,
+      schema: () => problem(404),
+    })
+    expect(tabNames(live.wrapper)).toEqual([
+      'Overview',
+      'API & download',
+      'Map',
+      'Sample',
+    ])
+    const refused = await open('/datasets/parking.inventory', {
+      dataset: { ...feed, accessURL: 'javascript:alert(1)' },
+      schema: () => problem(404),
+    })
+    expect(tabNames(refused.wrapper)).toEqual(['Overview', 'API & download'])
   })
 })
 
-describe('DatasetView map tab', () => {
-  const distributions = [
-    summary('parking-stations.inventory'),
-    summary('parking-stations.facilities'),
-    summary('parking-stations.latest', 'realtime'),
-    summary('parking-stations.old', 'static', 'retired'),
-  ]
-  const known = {
-    'parking-stations.inventory': {
-      preview: tiles('inventory'),
-      bbox: [11, 46, 12, 47],
-    },
-    'parking-stations.facilities': { preview: tiles('facilities') },
-  }
-  const tabs = (wrapper: ReturnType<typeof mount>) =>
-    wrapper.findAll('nav[aria-label="Dataset sections"] a').map((a) => a.text())
-
-  it('has no tabs for a dataset without tiles, and sends its map path to the overview', async () => {
-    const { wrapper, router } = await open({}, '/datasets/parking-stations/map')
-    expect(tabs(wrapper)).toEqual([])
-    expect(router.currentRoute.value.path).toBe('/datasets/parking-stations')
-  })
-
-  it('offers the overview and the map when there are tiles', async () => {
-    const { wrapper } = await open(withMap)
-    expect(tabs(wrapper)).toEqual(['Overview', 'Map'])
-    const open_ = wrapper.findAll('a').find((a) => a.text() === 'Open the map')
-    expect(open_?.attributes('href')).toBe('/datasets/parking-stations/map')
-  })
-
-  const drawn = (wrapper: ReturnType<typeof mount>) =>
-    (
-      JSON.parse(
-        wrapper.get('[data-test="map"]').attributes('data-layers')!,
-      ) as { id: string; source: { url: string } }[]
-    ).map((layer) => layer.id)
-
-  const mapOf = async (path: string) => {
-    const opened = await open({ ...withMap, distributions }, path, known)
-    await vi.waitFor(() =>
-      expect(opened.wrapper.find('[data-test="map"]').exists()).toBe(true),
-    )
-    return opened
-  }
-
-  it('lists the distributions that have tiles, all on, and draws each one', async () => {
-    const { wrapper } = await mapOf('/datasets/parking-stations/map')
-    const boxes = wrapper.findAll('input[type="checkbox"]')
-    expect(boxes).toHaveLength(2)
-    expect(
-      boxes.every((box) => (box.element as HTMLInputElement).checked),
-    ).toBe(true)
-    expect(drawn(wrapper)).toEqual([
-      'parking-stations.facilities',
-      'parking-stations.inventory',
-    ])
-    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
-      'null',
-    )
-  })
-
-  it('writes a distribution the person turns off into the URL, and all on is no parameter', async () => {
-    const { wrapper, router } = await mapOf('/datasets/parking-stations/map')
-    await wrapper.findAll('input[type="checkbox"]')[0]!.setValue(false)
-    await vi.waitFor(() =>
-      expect(router.currentRoute.value.query.layers).toBe(
-        'parking-stations.inventory',
-      ),
-    )
-    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
-      '["parking-stations.inventory"]',
-    )
-    await wrapper.findAll('input[type="checkbox"]')[0]!.setValue(true)
-    await vi.waitFor(() =>
-      expect(router.currentRoute.value.query.layers).toBeUndefined(),
-    )
-  })
-
-  it('opens the layers, the view and the record of the link', async () => {
-    const { wrapper } = await mapOf(
-      '/datasets/parking-stations/map?layers=parking-stations.facilities&map=13/46.5/11.35&sel=parking-stations.facilities:7',
-    )
-    const map = wrapper.get('[data-test="map"]')
-    expect(map.attributes('data-visible')).toBe(
-      '["parking-stations.facilities"]',
-    )
-    expect(map.attributes('data-selected')).toBe(
-      'parking-stations.facilities:7',
-    )
-    expect(map.attributes('data-view')).toBe('[[11.35,46.5],13]')
-    const boxes = wrapper.findAll('input[type="checkbox"]')
-    expect(
-      boxes.map((box) => (box.element as HTMLInputElement).checked),
-    ).toEqual([true, false])
-  })
-
-  it('follows Back to the layers of the entry before', async () => {
-    const { wrapper, router } = await mapOf('/datasets/parking-stations/map')
-    await router.push({
-      path: '/datasets/parking-stations/map',
-      query: { layers: 'parking-stations.facilities' },
+describe('DatasetView redirect', () => {
+  it('sends the schema path to the overview when there is no schema', async () => {
+    const { router } = await open('/datasets/parking.inventory/schema', {
+      schema: () => problem(404),
     })
-    await flushPromises()
-    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
-      '["parking-stations.facilities"]',
-    )
-    router.back()
-    await flushPromises()
-    expect(wrapper.get('[data-test="map"]').attributes('data-visible')).toBe(
-      'null',
-    )
+    expect(router.currentRoute.value.path).toBe('/datasets/parking.inventory')
   })
 
-  it('stops drawing a distribution the person turns off', async () => {
-    const { wrapper } = await mapOf('/datasets/parking-stations/map')
-    await wrapper.findAll('input[type="checkbox"]')[0]!.setValue(false)
-    await flushPromises()
+  it('sends the sample path to the overview for a dataset that has no sample', async () => {
+    const { router } = await open('/datasets/parking.inventory/sample')
+    expect(router.currentRoute.value.path).toBe('/datasets/parking.inventory')
+  })
+
+  it('stays on the schema path when the schema failed to load, and offers to try again', async () => {
+    const { wrapper, router } = await open(
+      '/datasets/parking.inventory/schema',
+      {
+        schema: () => problem(400),
+      },
+    )
+    expect(router.currentRoute.value.path).toBe(
+      '/datasets/parking.inventory/schema',
+    )
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
+    expect(wrapper.text()).toContain('The data could not be loaded.')
     expect(
-      JSON.parse(wrapper.get('[data-test="map"]').attributes('data-visible')!),
-    ).toEqual(['parking-stations.inventory'])
+      wrapper.findAll('button').some((b) => b.text() === 'Try again'),
+    ).toBe(true)
   })
 
-  it('draws the dataset’s own tiles when no distribution has any', async () => {
+  it('shows the schema where it exists', async () => {
+    const { wrapper, router } = await open('/datasets/parking.inventory/schema')
+    expect(router.currentRoute.value.path).toBe(
+      '/datasets/parking.inventory/schema',
+    )
+    expect(wrapper.text()).toContain('scode')
+    expect(wrapper.text()).toContain(
+      '1 fields · 1 with data · analysed over 12 records',
+    )
+    expect(wrapper.text()).not.toContain('wildcard keys')
+  })
+
+  it('explains the wildcard notation behind a help button, only when the schema uses it', async () => {
+    const wildcard = {
+      ...schema,
+      fields: [{ ...schema.fields[0], path: 'values.*' }],
+    }
+    const { wrapper } = await open('/datasets/parking.inventory/schema', {
+      schema: () => ok(wildcard),
+    })
+    expect(wrapper.text()).not.toContain('wildcard key')
+    const help = wrapper.get('button[aria-label="About the field notation"]')
+    expect(
+      help.element.closest('[role="columnheader"]')?.textContent,
+    ).toContain('Field')
+    await help.trigger('click')
+    await flushPromises()
+    expect(document.body.textContent).toContain(
+      'A field with * is a wildcard key. [] marks the elements of a list.',
+    )
+
+    const plain = await open('/datasets/parking.inventory/schema')
+    expect(
+      plain.wrapper
+        .find('button[aria-label="About the field notation"]')
+        .exists(),
+    ).toBe(false)
+  })
+})
+
+describe('DatasetView schema filter in the URL', () => {
+  const two = {
+    ...schema,
+    fields: [
+      { ...schema.fields[0], path: 'scode' },
+      { ...schema.fields[0], path: 'sname' },
+    ],
+  }
+  const path = '/datasets/parking.inventory/schema'
+  const rowsOf = (wrapper: ReturnType<typeof mount>) =>
+    wrapper
+      .findAll('[role="rowgroup"] [role="cell"]')
+      .map((cell) => cell.text())
+
+  it('opens the filter of the link', async () => {
+    const { wrapper } = await open(`${path}?q=sname`, {
+      schema: () => ok(two),
+    })
+    const input = wrapper.get('input[type="text"], input[type="search"]')
+    expect((input.element as HTMLInputElement).value).toBe('sname')
+    expect(wrapper.text()).toContain('sname')
+    expect(wrapper.text()).not.toContain('scode')
+  })
+
+  it('writes what is typed into the URL after a pause and replaces the entry', async () => {
+    const { wrapper, router } = await open(path, { schema: () => ok(two) })
+    const length = window.history.length
+    await wrapper
+      .get('input[type="text"], input[type="search"]')
+      .setValue('scode')
+    expect(wrapper.text()).not.toContain('sname')
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query.q).toBe('scode'),
+    )
+    expect(window.history.length).toBe(length)
+    expect(rowsOf(wrapper).length).toBeGreaterThan(0)
+  })
+})
+
+describe('DatasetView schema tab', () => {
+  const path = '/datasets/parking.inventory/schema'
+  const field = (p: string, over: object = {}) => ({
+    ...schema.fields[0],
+    path: p,
+    ...over,
+  })
+  const tree = {
+    ...schema,
+    recordCount: 1200,
+    fields: [
+      field('scode', {
+        topValues: [{ value: 'Bolzano', count: 5 }],
+        description: 'Station code',
+      }),
+      field('blank', { fillPercentage: 0 }),
+      field('old', { deprecated: true }),
+      field('address', {
+        type: 'object',
+        children: [
+          field('address.city'),
+          field('address.zip', { fillPercentage: 0 }),
+        ],
+      }),
+    ],
+  }
+  const open_ = (suffix = '') =>
+    open(`${path}${suffix}`, { schema: () => ok(tree) })
+  const names = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('[role="row"]').map((row) => row.text())
+
+  it('says how many fields there are, with data and deprecated, over how many records', async () => {
+    const { wrapper } = await open_()
+    expect(wrapper.text()).toContain(
+      '6 fields · 4 with data · 1 deprecated · analysed over 1,200 records',
+    )
+  })
+
+  it('hides the fields without data and the deprecated ones from the filters, which the URL holds', async () => {
+    const { wrapper, router } = await open_()
+    const box = (label: RegExp) =>
+      wrapper
+        .findAll('label')
+        .find((l) => label.test(l.text()))!
+        .get('input')
+    expect(names(wrapper).join(' ')).toContain('blank')
+    await box(/Hide 2 fields without data/).setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query.empty).toBe('hide')
+    expect(wrapper.text()).not.toContain('blank')
+    expect(wrapper.text()).not.toContain('address.zip')
+    await box(/Hide 1 deprecated field/).setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query.deprecated).toBe('hide')
+    expect(wrapper.text()).not.toContain('old')
+    expect(wrapper.text()).toContain('scode')
+  })
+
+  it('opens the filters of a link, and says when a filter keeps a match out of view', async () => {
+    const { wrapper, router } = await open_('?empty=hide&q=zip')
+    expect(wrapper.text()).toContain(
+      '1 more field matches but is hidden by a filter.',
+    )
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Show them')!
+      .trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.empty).toBeUndefined()
+    expect(wrapper.text()).toContain('zip')
+  })
+
+  it('marks what the text finds, in names, descriptions and values', async () => {
+    const { wrapper } = await open_('?q=bolz')
+    expect(wrapper.findAll('mark').map((m) => m.text())).toEqual([])
+    expect(wrapper.text()).toContain('1 matching fields')
+    const byDescription = await open_('?q=station')
+    expect(byDescription.wrapper.findAll('mark').map((m) => m.text())).toEqual([
+      'Station',
+    ])
+  })
+
+  it('opens the field of a link, shows it whatever the filters hide, and writes the field into the URL when one is opened', async () => {
+    const { wrapper, router } = await open_('?empty=hide&field=blank')
+    expect(wrapper.text()).toContain('blank')
+    expect(wrapper.find('[id$="-details"]').exists()).toBe(true)
+    await wrapper.get('button[aria-label="Details for scode"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.field).toBe('scode')
+  })
+
+  it('copies a link that keeps the filters and names the field', async () => {
+    const writes: string[] = []
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (v: string) => void writes.push(v) },
+    })
+    const { wrapper } = await open_('?deprecated=hide&field=scode')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Copy link')!
+      .trigger('click')
+    await flushPromises()
+    expect(writes[0]).toContain('/datasets/parking.inventory/schema?')
+    expect(writes[0]).toContain('deprecated=hide')
+    expect(writes[0]).toContain('field=scode')
+  })
+
+  it('shows the labels of the table in the language of the page', async () => {
+    const { wrapper } = await open_()
+    expect(wrapper.text()).toContain('no data')
+    expect(wrapper.text()).toContain('deprecated')
+  })
+
+  it('puts one line about the data dictionary on the overview, with a link to the schema tab, and no table', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      schema: () => ok(tree),
+    })
+    const section = wrapper.get('section[aria-labelledby="dictionary"]')
+    expect(section.text()).toContain('6 fields, 4 with data.')
+    expect(section.get('a').attributes('href')).toBe(
+      '/datasets/parking.inventory/schema',
+    )
+    expect(section.find('table, [role="table"]').exists()).toBe(false)
+  })
+})
+
+describe('DatasetView overview', () => {
+  const extent = [11.1, 46.4, 11.6, 46.7]
+
+  it('says nothing about a time coverage the API does not have, nor about the action buttons', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory')
+    expect(wrapper.text()).not.toContain('Time covered')
+    expect(wrapper.text()).not.toContain('Not applicable')
+    expect(wrapper.text()).not.toContain('Actions apply to this dataset')
+  })
+
+  it('shows the time covered when there is one', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        enhancement: {
+          facts: [],
+          temporal: { start: '2019-05-01T00:00:00Z' },
+        },
+      },
+    })
+    expect(wrapper.text()).toContain('Time covered')
+    expect(wrapper.text()).toContain('Since 2019')
+  })
+
+  it('draws the extent in a coverage panel, with its coordinates behind a toggle', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: { enhancement: { facts: [], bbox: extent } },
+    })
+    expect(wrapper.text()).toContain('Geographic coverage')
+    expect(wrapper.text()).not.toContain('11.1000')
+    const toggle = wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Show coordinates')!
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.text()).toContain('West 11.1000, south 46.4000')
+  })
+
+  it('has no coverage panel for a dataset without an extent', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory')
+    expect(wrapper.text()).not.toContain('Geographic coverage')
+  })
+})
+
+describe('DatasetView map', () => {
+  const tiled = { enhancement: { facts: [], bbox: [11, 46, 12, 47], preview } }
+
+  it('has a map tab, and a link to it from the coverage panel, when there are tiles', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: tiled,
+    })
+    expect(tabNames(wrapper)).toEqual([
+      'Overview',
+      'API & download',
+      'Map',
+      'Schema',
+    ])
+    const link = wrapper.findAll('a').find((a) => a.text() === 'Open the map')
+    expect(link?.attributes('href')).toBe('/datasets/parking.inventory/map')
+  })
+
+  it('draws the tiles of the dataset on its map tab', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory/map', {
+      dataset: tiled,
+    })
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+    )
+    const layers = JSON.parse(
+      wrapper.get('[data-test="map"]').attributes('data-layers')!,
+    )
+    expect(layers).toHaveLength(1)
+    expect(layers[0]).toMatchObject({
+      id: 'parking.inventory',
+      source: {
+        type: 'tiles',
+        url: preview.tiles,
+        layers: ['stations'],
+        minzoom: 8,
+        maxzoom: 18,
+      },
+    })
+  })
+
+  describe('of a transit feed', () => {
+    const network = {
+      standard: { name: 'gtfs' },
+      mediaType: 'application/zip',
+      enhancement: {
+        facts: [],
+        bbox: [11, 46, 12, 47],
+        preview: { ...preview, layers: ['shapes', 'stops'] },
+      },
+    }
+
+    it('has a switch for its routes and one for its stops, and draws each as a layer of its own', async () => {
+      const { wrapper } = await open('/datasets/parking.inventory/map', {
+        dataset: network,
+      })
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+      )
+      const layers = JSON.parse(
+        wrapper.get('[data-test="map"]').attributes('data-layers')!,
+      )
+      expect(layers.map((layer: { id: string }) => layer.id)).toEqual([
+        'parking.inventory/routes',
+        'parking.inventory/stops',
+      ])
+      expect(layers[1]).toMatchObject({
+        title: 'Stops',
+        marker: { symbol: 'stop' },
+        source: { layers: ['stops'] },
+      })
+      const labels = wrapper
+        .findAll('fieldset input[type="checkbox"]')
+        .map((box) => box.element.closest('label')?.textContent?.trim())
+      expect(labels).toEqual(['Routes', 'Stops'])
+      const swatches = wrapper.findAll('fieldset li span[style]')
+      expect(swatches[0]!.find('svg').exists()).toBe(false)
+      expect(swatches[1]!.get('path').attributes('d')).toBe(mapSymbolPaths.stop)
+    })
+
+    it('keeps the layer that is on in the address', async () => {
+      const { wrapper, router } = await open(
+        '/datasets/parking.inventory/map',
+        { dataset: network },
+      )
+      await vi.waitFor(() =>
+        expect(wrapper.find('fieldset').exists()).toBe(true),
+      )
+      await wrapper
+        .findAll('fieldset input[type="checkbox"]')[0]!
+        .setValue(false)
+      await vi.waitFor(() =>
+        expect(router.currentRoute.value.query.layers).toBe(
+          'parking.inventory/stops',
+        ),
+      )
+    })
+  })
+
+  it('opens the record and the view of the link', async () => {
     const { wrapper } = await open(
-      { ...withMap, distributions },
-      '/datasets/parking-stations/map',
+      '/datasets/parking.inventory/map?map=14/46.5/11.35&sel=parking.inventory:12',
+      { dataset: tiled },
     )
     await vi.waitFor(() =>
       expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
     )
-    expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(0)
-    expect(drawn(wrapper)).toEqual(['parking-stations'])
-    const [layer] = JSON.parse(
-      wrapper.get('[data-test="map"]').attributes('data-layers')!,
-    )
-    expect(layer.source.url).toBe(tiles('all').tiles)
+    const map = wrapper.get('[data-test="map"]')
+    expect(map.attributes('data-selected')).toBe('parking.inventory:12')
+    expect(map.attributes('data-view')).toBe('[[11.35,46.5],14]')
+  })
+
+  it('has no map tab without tiles, and sends its path to the overview', async () => {
+    const { wrapper, router } = await open('/datasets/parking.inventory/map')
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
+    expect(router.currentRoute.value.path).toBe('/datasets/parking.inventory')
   })
 })
 
-describe('DatasetView access', () => {
+describe('DatasetView map of a vehicle feed', () => {
+  const feed = {
+    id: 'transit.vehicles',
+    collectionId: 'transit',
+    nature: 'realtime',
+    standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
+    accessURL: 'https://feeds.example/vehicles',
+    enhancement: { facts: [] },
+  }
+  const position = JSON.stringify({
+    entity: [
+      {
+        id: 'e1',
+        vehicle: {
+          vehicle: { id: 'bus-1', label: 'Line 1' },
+          position: { latitude: 46.5, longitude: 11.3 },
+        },
+      },
+    ],
+  })
+  const reads = vi.fn(async () => new Response(position))
+
+  afterEach(() => {
+    reads.mockClear()
+    vi.unstubAllGlobals()
+  })
+
+  it('has a map tab that draws the feed live as callouts', async () => {
+    vi.stubGlobal('fetch', reads)
+    const { wrapper } = await open('/datasets/transit.vehicles/map', {
+      dataset: feed,
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toContain('Map')
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-test="map"]').exists()).toBe(true),
+    )
+    await vi.waitFor(() => {
+      const layers = JSON.parse(
+        wrapper.get('[data-test="map"]').attributes('data-layers')!,
+      )
+      expect(layers[0]).toMatchObject({
+        id: 'transit.vehicles',
+        source: { type: 'live', marker: 'callout' },
+      })
+      expect(layers[0].source.features).toHaveLength(1)
+    })
+    expect(reads).toHaveBeenCalledWith(
+      'https://feeds.example/vehicles',
+      expect.objectContaining({ credentials: 'omit' }),
+    )
+  })
+
+  it('has no map tab for a feed the map cannot draw', async () => {
+    const { wrapper } = await open('/datasets/transit.vehicles', {
+      dataset: {
+        ...feed,
+        standard: { name: 'gtfs-rt', entity: 'Alert' },
+      },
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).not.toContain('Map')
+  })
+})
+
+describe('DatasetView links', () => {
+  it('leaves out the link to data whose URL is not http or https', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: { accessURL: 'javascript:alert(1)' },
+    })
+    const hrefs = wrapper.findAll('[href]').map((a) => a.attributes('href'))
+    expect(hrefs.some((href) => href?.startsWith('javascript:'))).toBe(false)
+  })
+
+  it('links the data in the Access URL row when it is http or https, in the same tab, with a copy icon button beside it', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory')
+    const link = wrapper
+      .findAll('a')
+      .find((a) => a.attributes('href') === 'https://api.example/v2/parking')!
+    expect(link.attributes('target')).toBeUndefined()
+    const copy =
+      link.element.parentElement!.querySelector('button[aria-label]')!
+    expect(copy.getAttribute('aria-label')).toBe('Copy address')
+    expect(copy.textContent?.trim()).toBe('')
+  })
+
+  it('has neither an Open the data nor a Copy URL button in the header', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory')
+    const header = wrapper.get('header')
+    expect(header.text()).not.toContain('Open the data')
+    expect(header.text()).not.toContain('Copy URL')
+    expect(
+      header.findAll('button').filter((b) => b.text().startsWith('Copy')),
+    ).toHaveLength(0)
+  })
+})
+
+describe('DatasetView about block', () => {
+  const frames = ['CompositeFrame', 'ResourceFrame', 'SiteFrame', 'A', 'B', 'C']
+  const withFacts = {
+    dataset: {
+      standard: { name: 'netex', version: '1.2', entity: 'accommodation' },
+      enhancement: {
+        facts: [
+          { key: 'lines', label: { en: 'Lines' }, value: 42 },
+          { key: 'frames', label: { en: 'Frames' }, value: frames },
+          { key: 'stops', label: { en: 'Stops' }, value: 0 },
+        ],
+        recordCount: 12,
+      },
+    },
+  }
+
+  it('holds the facts, with no Summary and no separate Facts section', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', withFacts)
+    const about = wrapper.get('aside dl')
+    expect(about.text()).toContain('Lines')
+    expect(about.text()).toContain('42')
+    expect(about.text()).toContain('Records')
+    expect(about.text()).not.toContain('Stops')
+    const headings = wrapper.findAll('h2').map((h) => h.text())
+    expect(headings).not.toContain('Summary')
+    expect(headings).not.toContain('Facts')
+    expect(headings.filter((h) => h === 'About this dataset')).toHaveLength(1)
+  })
+
+  it('expands a list of values in place and puts it back', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', withFacts)
+    const more = wrapper.get('aside dl button')
+    expect(more.text()).toBe('+3')
+    expect(more.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.get('aside dl').text()).not.toContain('SiteFrame, A')
+    expect(wrapper.get('aside dl').text()).toContain(
+      'CompositeFrame, ResourceFrame, SiteFrame',
+    )
+    await more.trigger('click')
+    expect(more.text()).toBe('Show less')
+    expect(more.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.get('aside dl').text()).toContain('SiteFrame, A, B, C')
+    await more.trigger('click')
+    expect(more.text()).toBe('+3')
+  })
+
+  it('names the list a button shortens, and keeps two lists apart', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        enhancement: {
+          facts: [
+            { key: 'frames', label: { en: 'Frames' }, value: frames },
+            { key: 'kinds', label: { en: 'Kinds' }, value: frames },
+            { key: 'clash', label: { en: 'Collection' }, value: 5 },
+          ],
+        },
+      },
+    })
+    const buttons = wrapper.findAll('aside dl button')
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0]!.attributes('aria-label')).toBe(
+      'Show 3 more values of Frames',
+    )
+    await buttons[0]!.trigger('click')
+    expect(buttons[0]!.attributes('aria-label')).toBe('Show less of Frames')
+    expect(buttons[0]!.text()).toBe('Show less')
+    expect(buttons[1]!.text()).toBe('+3')
+    expect(wrapper.findAll('aside dt').map((dt) => dt.text())).toEqual(
+      expect.arrayContaining(['Collection']),
+    )
+    expect(
+      wrapper.findAll('aside dt').filter((dt) => dt.text() === 'Collection'),
+    ).toHaveLength(1)
+  })
+
+  it('names the format plainly in the header and gives the version and type to the facts', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', withFacts)
+    const tags = wrapper.findAll('header span').map((tag) => tag.text())
+    expect(tags).toContain('NeTEx')
+    expect(tags.some((tag) => tag.includes('·') && tag.includes('1.2'))).toBe(
+      false,
+    )
+    const about = wrapper.get('aside dl').text()
+    expect(about).toContain('Version')
+    expect(about).toContain('1.2')
+    expect(about).toContain('Type')
+    expect(about).toContain('accommodation')
+  })
+})
+
+describe('DatasetView other datasets', () => {
+  it('lists each one as its title over its format', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      collection: {
+        datasets: [
+          {
+            id: 'parking.inventory',
+            title: { en: 'Parking inventory' },
+            standard: { name: 'opendatahub-timeseries' },
+            nature: 'static',
+          },
+          {
+            id: 'parking.feed',
+            title: { en: 'Parking feed' },
+            standard: { name: 'gtfs-rt' },
+            nature: 'realtime',
+          },
+        ],
+      },
+    })
+    const links = wrapper.findAll('aside ul a')
+    expect(links).toHaveLength(1)
+    const [title, format] = links[0]!.findAll('span')
+    expect(title?.text()).toBe('Parking feed')
+    expect(format?.text()).toBe('GTFS-RT')
+    expect(links[0]!.attributes('href')).toBe('/datasets/parking.feed')
+  })
+})
+
+describe('DatasetView content sample', () => {
+  const content = {
+    standard: { name: 'opendatahub-content', entity: 'Accommodation' },
+    accessURL: 'https://tourism.api.opendatahub.com/v1/Accommodation?lang=en',
+  }
+  const page = '/datasets/parking.inventory/sample'
+
+  function stubFetch(answer: () => Promise<Response>) {
+    const fetcher = vi.fn<(url: string) => Promise<Response>>(answer)
+    vi.stubGlobal('fetch', fetcher)
+    return fetcher
+  }
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('offers the Sample tab for content, and reads nothing until it is opened', async () => {
+    const fetcher = stubFetch(async () => new Response('{}'))
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: content,
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Sample'])
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('reads the first three records once and shows them as JSON with a copy button', async () => {
+    const fetcher = stubFetch(
+      async () =>
+        new Response(
+          JSON.stringify({
+            TotalResults: 120,
+            Items: [{ Id: 'a' }, { Id: 'b' }],
+          }),
+        ),
+    )
+    const { wrapper } = await open(page, {
+      dataset: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() => expect(wrapper.text()).toContain('"Id": "a"'))
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher.mock.calls[0]![0]).toBe(
+      'https://tourism.api.opendatahub.com/v1/Accommodation?lang=en&pagesize=3',
+    )
+    expect(wrapper.text()).toContain('Records shown: 2 of 120')
+    expect(wrapper.text()).toContain('GET https://tourism.api.opendatahub.com')
+    expect(
+      wrapper.findAll('button[aria-label="Copy the sample"]').length,
+    ).toBeGreaterThan(0)
+  })
+
+  it('says so while it reads, when the source does not answer, and when it has no records', async () => {
+    stubFetch(() => new Promise(() => undefined))
+    const waiting = await open(page, {
+      dataset: content,
+      schema: () => problem(404),
+    })
+    expect(waiting.wrapper.text()).toContain('Loading')
+
+    stubFetch(async () => new Response('no', { status: 503 }))
+    const failed = await open(page, {
+      dataset: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() =>
+      expect(failed.wrapper.text()).toContain('The source did not answer'),
+    )
+    expect(failed.wrapper.text()).toContain('The source answered 503.')
+
+    stubFetch(async () => new Response('{"TotalResults":0,"Items":[]}'))
+    const empty = await open(page, {
+      dataset: content,
+      schema: () => problem(404),
+    })
+    await vi.waitFor(() =>
+      expect(empty.wrapper.text()).toContain('The source returned no records.'),
+    )
+  })
+
+  it('has no sample for a dataset that is upon request', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        ...content,
+        providers: [{ name: 'A22', closed: true }],
+      },
+      schema: () => problem(404),
+    })
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download'])
+  })
+})
+
+describe('DatasetView timeseries', () => {
+  const observed = [
+    {
+      name: 'free',
+      unit: 'count',
+      type: 'Instantaneous',
+      period: 300,
+      url: 'https://api.example/v2/parking/free/latest',
+    },
+    { name: 'busy', unit: 'count', type: 'Instantaneous', period: 300 },
+  ]
+
+  it('lists the series in an accordion section like the others, open at once, with buttons only where the catalog gave a url', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: { enhancement: { facts: [], timeseries: observed } },
+    })
+    const trigger = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Timeseries'))!
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(trigger.text()).toContain('2')
+    expect(wrapper.find('h2#timeseries').exists()).toBe(false)
+    expect(
+      wrapper
+        .findAll('a[aria-label^="Open "]')
+        .map((a) => a.attributes('href')),
+    ).toEqual(['https://api.example/v2/parking/free/latest'])
+  })
+
+  it('follows the access and providers sections and comes before the keywords', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: { enhancement: { facts: [], timeseries: observed } },
+    })
+    const titles = wrapper
+      .findAll('h3 button')
+      .map((button) => button.text().match(/^[A-Za-z]+/)![0])
+    expect(titles.slice(0, 4)).toEqual([
+      'Endpoints',
+      'Providers',
+      'Timeseries',
+      'Keywords',
+    ])
+  })
+
+  it('draws no section for a dataset without series', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory')
+    expect(
+      wrapper.findAll('button').some((b) => b.text().startsWith('Timeseries')),
+    ).toBe(false)
+  })
+
+  it('names the update time in the details card as Updated', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        enhancement: { facts: [], modified: '2026-11-20T08:00:00Z' },
+      },
+    })
+    expect(wrapper.text()).toContain('Updated')
+    expect(wrapper.text()).not.toContain('Last changed')
+  })
+})
+
+describe('DatasetView API & download', () => {
+  const path = '/datasets/parking.inventory/get-data'
+  const service = {
+    id: 'timeseries-api',
+    title: { en: 'Timeseries API' },
+    endpointURL: 'https://api.example/v2',
+    authentication: 'optional',
+    documentation: 'https://docs.example/timeseries',
+    maxPageSize: 200,
+  }
+
+  it('is the second tab, with a path of its own', async () => {
+    const { wrapper, router } = await open(path)
+    expect(tabNames(wrapper)).toEqual(['Overview', 'API & download', 'Schema'])
+    const link = wrapper
+      .findAll('nav[aria-label="Dataset sections"] a')
+      .find((a) => a.text() === 'API & download')
+    expect(link?.attributes('href')).toBe(path)
+    expect(router.currentRoute.value.path).toBe(path)
+    expect(
+      wrapper
+        .get('nav[aria-label="Dataset sections"] [aria-current="page"]')
+        .text(),
+    ).toBe('API & download')
+  })
+
+  it('reads the data service from the collection the dataset names', async () => {
+    const { wrapper } = await open(path, {
+      dataset: { accessService: 'timeseries-api' },
+      collection: { dataServices: [service] },
+    })
+    const text = wrapper.text()
+    expect(text).toContain('Token optional')
+    expect(text).toContain('limit (200 here, default 200)')
+    const links = wrapper
+      .findAll('[data-test="service-link"]')
+      .map((a) => a.attributes('href'))
+    expect(links).toEqual(['https://docs.example/timeseries'])
+    expect(
+      wrapper
+        .findAll('a')
+        .find((a) => a.text() === 'Create a token')
+        ?.attributes('href'),
+    ).toBe('https://console.example/credentials/new')
+  })
+
+  it('needs no token but offers one, with no links, for a dataset without a data service', async () => {
+    const { wrapper } = await open(path)
+    expect(wrapper.text()).toContain('No token needed')
+    expect(wrapper.find('[data-test="token-notice"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="service-link"]').exists()).toBe(false)
+  })
+
+  it('needs a token for closed records whatever the data service says', async () => {
+    const { wrapper } = await open(path, {
+      dataset: {
+        accessService: 'timeseries-api',
+        providers: [
+          {
+            name: 'A22',
+            closed: true,
+            accessRequest: 'mailto:ask@example.org',
+          },
+        ],
+      },
+      collection: { dataServices: [{ ...service, authentication: 'none' }] },
+    })
+    expect(wrapper.text()).toContain('Token needed for closed records')
+    expect(
+      wrapper
+        .findAll('a')
+        .find((a) => a.text() === 'Request access')
+        ?.attributes('href'),
+    ).toBe('/datasets/parking.inventory/request')
+  })
+
+  it('keeps the language of the link', async () => {
+    const { wrapper } = await open(`${path}?view=python`)
+    expect(
+      wrapper
+        .findAll('[role="tab"][aria-selected="true"]')
+        .map((tab) => tab.text())
+        .filter((name) => name === 'Python'),
+    ).toEqual(['Python'])
+  })
+
+  describe('while the data service is not known yet', () => {
+    const named = { accessService: 'timeseries-api' }
+    const never = () => new Promise(() => {})
+
+    it('waits for the collection instead of saying no token is needed', async () => {
+      const { wrapper } = await open(path, {
+        dataset: named,
+        collectionAnswer: never,
+      })
+      expect(wrapper.text()).toContain('Loading')
+      expect(wrapper.text()).not.toContain('No token needed')
+      expect(wrapper.find('[data-test="get-data"]').exists()).toBe(false)
+    })
+
+    it('shows the error with a way to try again when the collection fails, and then the tab', async () => {
+      let failing = true
+      const { wrapper } = await open(path, {
+        dataset: named,
+        collectionAnswer: () =>
+          failing
+            ? problem(400)
+            : ok({ ...collection, dataServices: [service] }),
+      })
+      expect(wrapper.text()).toContain('The data could not be loaded.')
+      expect(wrapper.text()).not.toContain('No token needed')
+      expect(wrapper.find('[data-test="get-data"]').exists()).toBe(false)
+      failing = false
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text() === 'Try again')!
+        .trigger('click')
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-test="get-data"]').exists()).toBe(true),
+      )
+      expect(wrapper.text()).toContain('Token optional')
+    })
+
+    it('does not wait for the collection when the dataset names no service', async () => {
+      const { wrapper } = await open(path, { collectionAnswer: never })
+      expect(wrapper.find('[data-test="get-data"]').exists()).toBe(true)
+      expect(wrapper.text()).toContain('No token needed')
+    })
+
+    it('names the collection by neither its id nor a guess before its title arrives, and by the title after', async () => {
+      let answer: (value: unknown) => void = () => {}
+      const { wrapper } = await open(path, {
+        collectionAnswer: () => new Promise((resolve) => (answer = resolve)),
+      })
+      const crumbs = () => wrapper.get('nav[aria-label="Breadcrumb"]').text()
+      expect(crumbs()).toContain('Loading…')
+      expect(crumbs()).not.toContain('parking')
+      answer(ok(collection))
+      await vi.waitFor(() => expect(crumbs()).toContain('Parking'))
+    })
+
+    it('reads a service the collection does not list by its id', async () => {
+      const asked: string[] = []
+      const { wrapper } = await open(path, {
+        dataset: named,
+        collection: { dataServices: [] },
+        service: (id) => {
+          asked.push(id)
+          return ok({
+            id,
+            detail: { en: { title: 'Timeseries API' } },
+            hasLanguage: ['en'],
+            endpointURL: 'https://api.example/v2',
+            authentication: 'optional',
+            documentation: 'https://docs.example/timeseries',
+            maxPageSize: 200,
+            servesCollections: [],
+          })
+        },
+      })
+      expect(asked).toEqual(['timeseries-api'])
+      const text = wrapper.text()
+      expect(text).toContain('Token optional')
+      expect(text).not.toContain('No token needed')
+      expect(text).toContain('limit (200 here, default 200)')
+      expect(
+        wrapper
+          .findAll('[data-test="service-link"]')
+          .map((link) => link.attributes('href')),
+      ).toEqual(['https://docs.example/timeseries'])
+    })
+
+    it('shows the error with retry, never a token claim, when that service cannot be read', async () => {
+      let failing = true
+      const { wrapper } = await open(path, {
+        dataset: named,
+        collection: { dataServices: [] },
+        service: (id) =>
+          failing
+            ? problem(400)
+            : ok({
+                id,
+                detail: { en: { title: 'Timeseries API' } },
+                hasLanguage: ['en'],
+                endpointURL: 'https://api.example/v2',
+                authentication: 'optional',
+                servesCollections: [],
+              }),
+      })
+      expect(wrapper.text()).toContain('The data could not be loaded.')
+      expect(wrapper.text()).not.toContain('No token needed')
+      failing = false
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text() === 'Try again')!
+        .trigger('click')
+      await vi.waitFor(() => expect(wrapper.text()).toContain('Token optional'))
+    })
+  })
+})
+
+describe('DatasetView on request', () => {
   const asking = {
     name: 'A22',
     closed: true,
     accessRequest: 'https://ask.example/a22',
   }
-  const closedSummary = (id: string) => ({
-    ...summary(id),
-    closed: true,
-    providers: [asking],
-  })
-  const header = (wrapper: ReturnType<typeof mount>) =>
-    wrapper.get('header').text()
-  const requestLinks = (wrapper: ReturnType<typeof mount>) =>
-    wrapper.findAll('a').filter((a) => a.text() === 'Request access')
+  const closed = { providers: [asking] }
+  const main = (wrapper: ReturnType<typeof mount>) => wrapper.get('header')
 
-  it('says nothing about access for open data', async () => {
-    const { wrapper } = await open({
-      access: 'open',
-      distributions: [summary('parking-stations.a')],
+  it('has Request access as the one primary action, with the open data link demoted', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: closed,
     })
-    expect(header(wrapper)).not.toMatch(/request|open/i)
-    expect(requestLinks(wrapper)).toHaveLength(0)
+    const actions = main(wrapper).findAll('a')
+    const request = actions.find((a) => a.text() === 'Request access')!
+    expect(request.attributes('href')).toBe(
+      '/datasets/parking.inventory/request',
+    )
+    expect(request.classes()).toContain('bg-primary')
+    expect(main(wrapper).text()).not.toContain('Open the data')
+    expect(main(wrapper).text()).toContain('On request')
   })
 
-  it('has no banner, no header button and no count of open distributions for a dataset that is partly on request', async () => {
-    const { wrapper } = await open({
-      access: 'partly',
-      distributions: [
-        summary('parking-stations.open'),
-        closedSummary('parking-stations.closed'),
-      ],
+  it('has no alert about the closed data and no note about browsers and realtime feeds', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        ...closed,
+        nature: 'realtime',
+        mediaType: 'application/x-protobuf',
+      },
     })
-    expect(wrapper.text()).not.toContain('available on request')
-    expect(wrapper.text()).not.toMatch(/\d+ of \d+ distributions are open/)
-    expect(header(wrapper)).not.toContain('Request access')
-    expect(header(wrapper)).not.toContain('On request')
-    expect(wrapper.get('header').find('a.bg-primary').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Partly on request')
+    expect(wrapper.find('[data-test="closed-notice"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Without access')
+    expect(wrapper.text()).not.toContain('A browser cannot read')
   })
 
-  it('reads the access the catalog projected, and recomputes nothing', async () => {
-    const { wrapper } = await open({
-      access: 'open',
-      distributions: [closedSummary('parking-stations.closed')],
+  it('keeps the primary Request access in the header row of the title', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: closed,
     })
-    expect(header(wrapper)).not.toContain('On request')
-    expect(wrapper.text()).not.toContain('Partly')
+    const header = wrapper.get('header')
+    const request = header
+      .findAll('a')
+      .find((a) => a.text() === 'Request access')!
+    expect(request.classes()).toContain('bg-primary')
+    const h1Row = header.get('h1').element.parentElement!.parentElement!
+    expect(h1Row.contains(request.element)).toBe(true)
   })
 
-  it('tags a dataset that is on request throughout, with a primary Request access in the header', async () => {
-    const { wrapper } = await open({
-      access: 'closed',
-      distributions: [closedSummary('parking-stations.closed')],
+  it('has the link back to the collection on the row of the badges, above the title, and no switcher, no Updated line', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        ...closed,
+        enhancement: { facts: [], modified: '2026-11-20T08:00:00Z' },
+      },
+      collection: {
+        datasets: [
+          {
+            id: 'parking.inventory',
+            title: { en: 'A' },
+            standard: { name: 'gtfs' },
+            nature: 'static',
+          },
+          {
+            id: 'parking.other',
+            title: { en: 'B' },
+            standard: { name: 'gtfs' },
+            nature: 'static',
+          },
+        ],
+      },
     })
-    expect(header(wrapper)).toContain('On request')
-    const button = wrapper.get('header').get('a.bg-primary')
-    expect(button.text()).toBe('Request access')
-    expect(button.attributes('href')).toBe('/datasets/parking-stations/request')
-    expect(button.classes()).toContain('bg-primary')
-    expect(requestLinks(wrapper).length).toBeGreaterThan(0)
+    const header = wrapper.get('header')
+    const badge = header.findAll('span').find((n) => n.text() === 'Dataset')!
+    const back = header
+      .findAll('a[href="/collections/parking"]')
+      .find((a) => a.element.parentElement!.contains(badge.element))!
+    expect(back).toBeDefined()
+    expect(
+      back.element.compareDocumentPosition(header.get('h1').element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(header.text()).not.toContain('datasets in this collection')
+    expect(header.text()).not.toContain('A22')
+    expect(header.text()).not.toContain('CC0-1.0')
+    expect(header.text()).not.toMatch(/Updated/)
   })
 
-  it('shows no Request access when no provider says where to ask', async () => {
-    const { wrapper } = await open({
-      access: 'closed',
-      distributions: [
-        {
-          ...summary('parking-stations.closed'),
-          closed: true,
-          providers: [{ name: 'A22', closed: true }],
-        },
-      ],
+  it('leads each closed provider row to its own request when there are several', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: {
+        providers: [
+          asking,
+          {
+            name: 'IDM',
+            closed: true,
+            accessRequest: 'https://ask.example/idm',
+          },
+        ],
+      },
     })
-    expect(header(wrapper)).toContain('On request')
-    expect(requestLinks(wrapper)).toHaveLength(0)
+    const links = wrapper
+      .findAll('a')
+      .filter(
+        (a) =>
+          a.text() === 'Request access' &&
+          a.attributes('href')!.includes('provider='),
+      )
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      '/datasets/parking.inventory/request?provider=A22',
+      '/datasets/parking.inventory/request?provider=IDM',
+    ])
   })
 
-  it('tags only Beta and Deprecated, never the supported lifecycle', async () => {
-    for (const [lifecycle, shown] of [
-      ['supported', false],
-      ['beta', true],
-      ['deprecated', true],
-    ] as const) {
-      const { wrapper } = await open({ lifecycle })
-      expect(
-        header(wrapper).includes(lifecycle === 'beta' ? 'Beta' : 'Deprecated'),
-      ).toBe(shown)
-      expect(wrapper.text()).not.toMatch(/Core|Production/)
-    }
-  })
-})
-
-describe('DatasetView header and details card', () => {
-  const header = (wrapper: ReturnType<typeof mount>) => wrapper.get('header')
-
-  it('shows nothing between the breadcrumb and the title: no category chip', async () => {
-    const { wrapper } = await open({ modified: '2026-11-24T10:00:00Z' })
-    const h = header(wrapper)
-    const between = h.element.querySelector('h1')!.previousElementSibling
-    expect(between?.textContent ?? '').not.toMatch(/Mobility/i)
-    expect(h.text()).not.toMatch(/MOBILITY/i)
+  it('opens the providers section at once, with its request link to the request step', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: closed,
+    })
+    const providers = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Providers'))!
+    expect(providers.attributes('aria-expanded')).toBe('true')
+    const links = wrapper
+      .findAll('a')
+      .filter((a) => a.text() === 'Request access')
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      '/datasets/parking.inventory/request',
+      '/datasets/parking.inventory/request',
+    ])
   })
 
-  it('has no Updated line and no distributions line under the description, and the card still names the category and the update', async () => {
-    const { wrapper } = await open({
-      modified: '2026-11-24T10:00:00Z',
-      distributions: [summary('parking-stations.a')],
-    })
-    expect(header(wrapper).text()).not.toContain('Updated')
-    expect(header(wrapper).text()).not.toMatch(/Distributions/)
-    expect(header(wrapper).text()).not.toContain('See the table')
-    const card = wrapper.get('aside')
-    expect(card.text()).toContain('Mobility')
-    expect(card.text()).toContain('Last updated')
+  it('opens the providers section whether or not the data is on request, and has no Open tag for open data', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory')
+    const providers = wrapper
+      .findAll('button')
+      .find((button) => button.text().startsWith('Providers'))!
+    expect(providers.attributes('aria-expanded')).toBe('true')
+    expect(main(wrapper).text()).not.toMatch(/Open$|On request/)
+    expect(main(wrapper).text()).not.toContain('Open the data')
   })
 
-  it('shows the availability in the card as the same tag as the cards, and open as plain text', async () => {
-    const partly = await open({
-      access: 'partly',
-      distributions: [summary('parking-stations.a')],
+  it('shows the access URL and the API documentation as the same kind of link', async () => {
+    const { wrapper } = await open('/datasets/parking.inventory', {
+      dataset: { accessService: 'timeseries-api' },
+      service: () =>
+        ok({
+          id: 'timeseries-api',
+          title: { en: 'Timeseries API' },
+          endpointURL: 'https://api.example/v2',
+          endpointDescription: 'https://api.example/docs',
+          authentication: 'optional',
+        }),
+      collection: {
+        dataServices: [
+          {
+            id: 'timeseries-api',
+            title: { en: 'Timeseries API' },
+            endpointURL: 'https://api.example/v2',
+            endpointDescription: 'https://api.example/docs',
+            authentication: 'optional',
+          },
+        ],
+      },
     })
-    const tag = partly.wrapper
-      .get('aside')
-      .findAll('span')
-      .find((n) => n.text() === 'Partly on request')!
-    expect(tag.classes()).toContain('border-line-strong')
-    expect(tag.find('svg').exists()).toBe(true)
-    const closed = await open({
-      access: 'closed',
-      distributions: [summary('parking-stations.a')],
-    })
-    const warning = closed.wrapper
-      .get('aside')
-      .findAll('span')
-      .find((n) => n.text() === 'On request')!
-    expect(warning.classes()).toContain('bg-warning-soft')
-    const open_ = await open({
-      access: 'open',
-      distributions: [summary('parking-stations.a')],
-    })
-    const plain = open_.wrapper
-      .get('aside')
-      .findAll('span')
-      .find((n) => n.text() === 'Open')!
-    expect(plain.classes()).not.toContain('uppercase')
-    expect(plain.find('svg').exists()).toBe(false)
+    const address = wrapper
+      .findAll('a[href="https://api.example/v2/parking"]')
+      .find((a) => a.classes().includes('font-mono'))!
+    const docs = wrapper
+      .findAll('a[href="https://api.example/docs"]')
+      .find((a) => a.classes().includes('font-mono'))!
+    expect(docs.classes().sort()).toEqual(address.classes().sort())
+    expect(address.classes()).toEqual(
+      expect.arrayContaining(['text-accent', 'font-mono', 'underline']),
+    )
   })
 })

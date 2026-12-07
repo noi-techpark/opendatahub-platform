@@ -55,12 +55,7 @@ function seriesProblem(series: unknown): ChartProblem | undefined {
       field,
     })
     if (!isObject(entry)) return fail('series')
-    for (const field of [
-      'distribution',
-      'stationType',
-      'station',
-      'dataType',
-    ]) {
+    for (const field of ['dataset', 'stationType', 'station', 'dataType']) {
       if (!isText(entry[field])) return fail(field)
     }
     const { period } = entry
@@ -73,7 +68,7 @@ function seriesProblem(series: unknown): ChartProblem | undefined {
 
 /**
  * Checks the payload of a `databrowser`/`chart` pin: an optional title, a range that is a preset or
- * two moments in order, and at least one series that names its distribution, station type,
+ * two moments in order, and at least one series that names its dataset, station type,
  * station and data type. Returns the first problem, or nothing for a payload that is fine.
  */
 export function chartProblem(payload: unknown): ChartProblem | undefined {

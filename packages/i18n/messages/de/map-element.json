@@ -4,24 +4,24 @@
     "stops": "Haltestellen"
   },
   "rail": {
-    "title": "Datensätze",
+    "title": "Sammlungen",
     "hide": "Ausblenden",
-    "search": "Datensätze suchen",
-    "loading": "Datensätze werden geladen …",
-    "failed": "Die Datensätze konnten nicht geladen werden.",
+    "search": "Sammlungen suchen",
+    "loading": "Sammlungen werden geladen …",
+    "failed": "Die Sammlungen konnten nicht geladen werden.",
     "retry": "Erneut versuchen",
-    "noMatch": "Kein Datensatz passt.",
+    "noMatch": "Keine Sammlung passt.",
     "shown": "{active} von {total} auf der Karte angezeigt",
     "tooMany": "Es können höchstens {max} Ebenen gleichzeitig angezeigt werden. Schalten Sie zuerst eine aus.",
     "live": "Live",
-    "distributionsOf": "Distributionen von {dataset}",
+    "datasetsOf": "Datensätze von {collection}",
     "partsOf": "Ebenen von {title}",
-    "opener": "Datensätze ({count})",
+    "opener": "Sammlungen ({count})",
     "toggleLive": "{title}, Live-Positionen",
-    "distributions": "{count} Distributionen · {shown} auf der Karte",
-    "distributionsOne": "1 Distribution · {shown} auf der Karte",
+    "datasets": "{count} Datensätze · {shown} auf der Karte",
+    "datasetsOne": "1 Datensatz · {shown} auf der Karte",
     "notOnMap": "Nicht auf der Karte",
-    "withDataset": "Mit dem Datensatz gezeichnet",
+    "withCollection": "Mit der Sammlung gezeichnet",
     "openPage": "Seite öffnen",
     "openPageOf": "Seite von {title} öffnen"
   },
@@ -33,12 +33,12 @@
     "municipality": "Gemeinden"
   },
   "notes": {
-    "noWebgl": "Die Karte benötigt WebGL. Die Datensätze sind weiterhin in der Leiste aufgeführt.",
-    "noBaseMap": "Die Basiskarte konnte nicht geladen werden; die Datensätze werden ohne sie gezeichnet.",
+    "noWebgl": "Die Karte benötigt WebGL. Die Sammlungen sind weiterhin in der Leiste aufgeführt.",
+    "noBaseMap": "Die Basiskarte konnte nicht geladen werden; die Sammlungen werden ohne sie gezeichnet.",
     "zoomNote": "Zoomen Sie hinein, um {layer} zu sehen.",
-    "nothingOn": "Schalten Sie einen Datensatz ein, um ihn auf der Karte zu sehen.",
+    "nothingOn": "Schalten Sie eine Sammlung ein, um sie auf der Karte zu sehen.",
     "layerFailed": "{layer} konnte nicht geladen werden.",
-    "urlOverflow": "Die Adresse würde zu lang zum Teilen und folgt dieser Karte deshalb nicht mehr. Schalten Sie einen Datensatz aus, um die Ansicht wieder teilen zu können."
+    "urlOverflow": "Die Adresse würde zu lang zum Teilen und folgt dieser Karte deshalb nicht mehr. Schalten Sie eine Sammlung aus, um die Ansicht wieder teilen zu können."
   },
   "view": {
     "map": "Karte",
@@ -75,13 +75,13 @@
     "attribution": "Quellenangaben ein- oder ausblenden"
   },
   "detail": {
-    "belongsTo": "Gehört zu {dataset}, {distribution}",
+    "belongsTo": "Gehört zu {collection}, {dataset}",
     "kind": "Art",
     "id": "Kennung",
     "actions": "Diesen Ort öffnen",
-    "api": "Datensatz in der API öffnen",
-    "catalog": "Diese Distribution im Katalog öffnen",
-    "dataset": "Den Datensatz im Katalog öffnen",
+    "api": "Eintrag in der API öffnen",
+    "catalog": "Diesen Datensatz im Katalog öffnen",
+    "collection": "Die Sammlung im Katalog öffnen",
     "area": "Diese {count} Orte in {tool} öffnen"
   },
   "search": {

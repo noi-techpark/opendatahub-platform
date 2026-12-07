@@ -14,9 +14,9 @@ export interface SummaryContext {
   optionValue: (name: string, value: string) => string
   /** A moment as the person reads it. */
   dateTime: (value: string) => string
-  /** Station names by `<station type>/<code>` and dataset titles by id, where they are known; the code or id stands in otherwise. */
+  /** Station names by `<station type>/<code>` and collection titles by id, where they are known; the code or id stands in otherwise. */
   stationNames: ReadonlyMap<string, string>
-  datasetTitles: ReadonlyMap<string, string>
+  collectionTitles: ReadonlyMap<string, string>
 }
 
 const list = (values: unknown, none: string) =>
@@ -92,9 +92,9 @@ export function pinFacts(pin: ResolvedPin, ctx: SummaryContext): Fact[] {
     const ids = (options.layers as string[] | undefined) ?? []
     return [
       {
-        label: ctx.fact('datasets'),
+        label: ctx.fact('collections'),
         value: list(
-          ids.map((id) => ctx.datasetTitles.get(id) ?? id),
+          ids.map((id) => ctx.collectionTitles.get(id) ?? id),
           none,
         ),
       },

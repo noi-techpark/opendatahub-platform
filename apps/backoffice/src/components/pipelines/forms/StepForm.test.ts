@@ -168,8 +168,8 @@ describe('inputs from the step type', () => {
       'fetch',
       {},
       flowText.replace(
-        '      url: ${distribution.accessURL}\n',
-        '      url: ${distribution.accessURL}\n      pageSize: ${params.pageSize}\n',
+        '      url: ${dataset.accessURL}\n',
+        '      url: ${dataset.accessURL}\n      pageSize: ${params.pageSize}\n',
       ),
     )
     const section = () => h.wrapper.find('[data-section="optional-inputs"]')
@@ -177,7 +177,7 @@ describe('inputs from the step type', () => {
     await row(h, 'pageSize')
       .find('[data-testid="clear-mapping"]')
       .trigger('click')
-    expect(h.step('fetch').with).toEqual({ url: '${distribution.accessURL}' })
+    expect(h.step('fetch').with).toEqual({ url: '${dataset.accessURL}' })
     expect((section().element as HTMLDetailsElement).open).toBe(true)
   })
 
@@ -185,10 +185,10 @@ describe('inputs from the step type', () => {
     const h = mountStep(
       'fetch',
       {},
-      flowText.replace('    with:\n      url: ${distribution.accessURL}\n', ''),
+      flowText.replace('    with:\n      url: ${dataset.accessURL}\n', ''),
     )
     const chip = row(h, 'url').find('[data-testid="prewired-chip"]')
-    expect(chip.text()).toContain('from distribution · access URL')
+    expect(chip.text()).toContain('from dataset · access URL')
     expect(h.step('fetch').with).toBeUndefined()
     await chip.find('button').trigger('click')
     expect(row(h, 'url').find('[data-testid="prewired-chip"]').exists()).toBe(
@@ -319,7 +319,7 @@ describe('inputs from the step type', () => {
     await enter(field, '1.5')
     expect(row(h, 'pageSize').text()).toContain('Enter a whole number.')
     expect(field.attributes('aria-invalid')).toBe('true')
-    expect(h.step('fetch').with).toEqual({ url: '${distribution.accessURL}' })
+    expect(h.step('fetch').with).toEqual({ url: '${dataset.accessURL}' })
     await enter(field, '50')
     expect(h.step('fetch').with).toMatchObject({ pageSize: 50 })
   })
@@ -366,7 +366,7 @@ describe('conditions', () => {
     const section = h.wrapper.find('[data-conditions="when"]')
     expect(
       (byLabel(section, 'Condition 1 field').element as HTMLInputElement).value,
-    ).toBe('distribution.nature')
+    ).toBe('dataset.nature')
     expect(
       (byLabel(section, 'Condition 1 operator').element as HTMLSelectElement)
         .value,
@@ -382,7 +382,7 @@ describe('conditions', () => {
     const section = h.wrapper.find('[data-conditions="when"]')
     await section.findAll('input[type="checkbox"]')[0]!.setValue(true)
     expect(when(h)).toEqual([
-      { field: 'distribution.nature', notIn: ['realtime', 'static'] },
+      { field: 'dataset.nature', notIn: ['realtime', 'static'] },
     ])
   })
 
@@ -399,7 +399,7 @@ describe('conditions', () => {
     expect(when(h)).toHaveLength(1)
     await enter(byLabel(section, 'Condition 2 value'), '100')
     expect(when(h)).toEqual([
-      { field: 'distribution.nature', notIn: ['realtime'] },
+      { field: 'dataset.nature', notIn: ['realtime'] },
       { field: 'params.pageSize', greaterThan: 100 },
     ])
     expect(section.findAll('fieldset[data-condition]')).toHaveLength(2)
@@ -426,9 +426,7 @@ describe('conditions', () => {
     const section = h.wrapper.find('[data-conditions="when"]')
     await enter(byLabel(section, 'Condition 1 field'), '  ')
     await flushPromises()
-    expect(when(h)).toEqual([
-      { field: 'distribution.nature', notIn: ['realtime'] },
-    ])
+    expect(when(h)).toEqual([{ field: 'dataset.nature', notIn: ['realtime'] }])
   })
 
   it('removes a condition', async () => {
@@ -649,12 +647,12 @@ describe('problems from validation', () => {
       problems: problems(flowText, [
         {
           path: 'steps[3].when[0].field',
-          message: 'unknown field distribution.nature',
+          message: 'unknown field dataset.nature',
         },
       ]),
     })
     expect(h.wrapper.find('[data-condition="Condition 1"]').text()).toContain(
-      'unknown field distribution.nature',
+      'unknown field dataset.nature',
     )
   })
 

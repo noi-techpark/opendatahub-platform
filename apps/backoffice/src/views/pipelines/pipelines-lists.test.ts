@@ -112,7 +112,7 @@ describe('a flow page', () => {
     const { wrapper } = await open('/catalog/pipelines/flows/content')
     expect(wrapper.find('h1').text()).toBe('content')
     const text = wrapper.text()
-    expect(text).toContain('Per distribution')
+    expect(text).toContain('Per dataset')
     expect(text).toContain('r7')
     expect(text).toContain('r8')
     expect(text).toContain('newest')

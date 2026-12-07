@@ -8,8 +8,8 @@
     "itemOf": "{name} (the item)",
     "defaultFrom": "from {source} · {name}",
     "source": {
-      "distribution": "distribution",
       "dataset": "dataset",
+      "collection": "collection",
       "params": "settings",
       "run": "run",
       "item": "item"
@@ -18,8 +18,8 @@
       "item": "Item of the list",
       "upstream": "Steps before this one",
       "other": "Other steps (this step then waits for them)",
-      "distribution": "Distribution",
       "dataset": "Dataset",
+      "collection": "Collection",
       "params": "Flow settings",
       "run": "This run"
     },
@@ -191,7 +191,7 @@
       "description": "Description",
       "descriptionHint": "What the flow does, shown in the flow list.",
       "slice": "Kind of data",
-      "sliceHint": "Which part of a distribution's record the flow writes, such as content or timeseries. A copy of a flow says which part it takes over.",
+      "sliceHint": "Which part of a dataset's record the flow writes, such as content or timeseries. A copy of a flow says which part it takes over.",
       "ownName": "The flow's own name",
       "concurrency": "Concurrency",
       "runs": "Runs at once",
@@ -218,12 +218,12 @@
     "rewired": "{step} now runs {script}.",
     "blocked": {
       "syntax": "The YAML has a syntax error. Fix it before testing.",
-      "dataset": "Select a run of a dataset first.",
-      "distribution": "No distribution to test against: test the flow once and pick one."
+      "collection": "Select a run of a collection first.",
+      "dataset": "No dataset to test against: test the flow once and pick one."
     },
     "target": {
       "label": "Test against",
-      "placeholder": "a distribution id",
+      "placeholder": "a dataset id",
       "hint": "Dry run: writes nothing. Steps before this one reuse the selected run."
     },
     "resize": {
@@ -329,11 +329,11 @@
     "revision": "Revision",
     "activeRevision": "The active revision",
     "revisionOption": "Revision {revision}: {message}",
-    "distribution": "Distribution",
-    "distributionHint": "Suggestions are the distributions the bindings of this flow match.",
     "dataset": "Dataset",
+    "datasetHint": "Suggestions are the datasets the bindings of this flow match.",
+    "collection": "Collection",
     "bindingApplies": "The bindings run this flow here at revision {revision} with its merged params.",
-    "bindingNone": "No binding applies this flow to this distribution; the run uses the flow's param defaults.",
+    "bindingNone": "No binding applies this flow to this dataset; the run uses the flow's param defaults.",
     "wholeCatalog": "This flow runs for the whole catalog.",
     "until": "Stop after step",
     "untilAll": "Run every step",
@@ -367,8 +367,8 @@
     "jsonObject": "Enter a JSON object such as {example}.",
     "jsonInvalid": "This is not valid JSON: {reason}",
     "missing": {
-      "distribution": "Choose the distribution to run against.",
-      "dataset": "Enter the dataset to run against.",
+      "dataset": "Choose the dataset to run against.",
+      "collection": "Enter the collection to run against.",
       "syntax": "The YAML has a syntax error. Fix it before running the draft."
     },
     "starting": "Starting…",

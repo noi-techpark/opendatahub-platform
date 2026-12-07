@@ -109,10 +109,8 @@ describe('flows list', () => {
     expect(wrapper.findAll('article')).toHaveLength(4)
     const content = card(wrapper, 'content')
     expect(content.text()).toContain('Crawl a content API endpoint')
-    expect(content.text()).toContain('Per distribution')
-    expect(content.text()).toContain(
-      'Every day, for every distribution (Content',
-    )
+    expect(content.text()).toContain('Per dataset')
+    expect(content.text()).toContain('Every day, for every dataset (Content')
     expect(content.text()).toContain('r8 stored, not active')
     expect(content.text()).toMatch(/Failed|Succeeded|Running/)
     expect(content.find('a[href^="/catalog/pipelines/runs/"]').exists()).toBe(
@@ -190,7 +188,7 @@ describe('flows list', () => {
       {
         bindingIds: [
           'rule.probe.any.any',
-          'distribution.probe.sta-public-transport.netex',
+          'dataset.probe.sta-public-transport.netex',
         ],
         global: false,
         reason: 'Upstream outage',
@@ -218,7 +216,7 @@ describe('flows list', () => {
     ).toEqual({
       bindingIds: [
         'rule.probe.any.any',
-        'distribution.probe.sta-public-transport.netex',
+        'dataset.probe.sta-public-transport.netex',
       ],
       global: false,
     })
@@ -287,7 +285,7 @@ describe('flows list', () => {
       'pipeline-operator',
     ])
     expect(wrapper.text()).toContain(
-      'content · Every distribution (Content, Static) is paused',
+      'content · Every dataset (Content, Static) is paused',
     )
     await wrapper
       .find('button[aria-label="Resume the paused binding of content"]')
@@ -346,15 +344,13 @@ describe('run a flow from the list', () => {
     await dialog.find('input').setValue('')
     await submit(dialog)
     await settle(2)
-    expect(dialog.find('[role="alert"]').text()).toContain(
-      'Enter the distribution',
-    )
+    expect(dialog.find('[role="alert"]').text()).toContain('Enter the dataset')
     await dialog.find('input').setValue('sta-public-transport.siri-et')
     await submit(dialog)
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/flow-runs')[0]?.body).toEqual({
       flow: 'content',
-      distributionId: 'sta-public-transport.siri-et',
+      datasetId: 'sta-public-transport.siri-et',
       force: false,
     })
     expect(wrapper.text()).toContain('Run of content queued.')
@@ -369,7 +365,7 @@ describe('run a flow from the list', () => {
     await submit(dialog)
     await settle(8)
     expect(dialog.text()).toContain(
-      'Held by the pause on Every distribution (Content, Static)',
+      'Held by the pause on Every dataset (Content, Static)',
     )
     expect(
       dialog

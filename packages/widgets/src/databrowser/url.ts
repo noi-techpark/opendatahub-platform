@@ -21,7 +21,7 @@ export interface TableButton {
 }
 
 const datasetPath = /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/
-const distributionId = /^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/
+const datasetId = /^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/
 const fieldName = /^[A-Za-z0-9_.[\]-]+$/
 
 const bare = /^(true|false|null|-?\d+(\.\d+)?)$/
@@ -55,7 +55,7 @@ function isLocalhost(hostname: string) {
   )
 }
 
-/** The Databrowser address of a table view, or null when the dataset is neither a dataset path nor a distribution id. */
+/** The Databrowser address of a table view, or null when the dataset is neither a Databrowser dataset path nor a catalog dataset id. */
 export function tableUrl(baseUrl: string, button: TableButton): string | null {
   let base: URL
   try {
@@ -75,8 +75,8 @@ export function tableUrl(baseUrl: string, button: TableButton): string | null {
     !dataset.split('/').some((segment) => /^\.+$/.test(segment))
   ) {
     path = `/dataset/table/${dataset.split('/').map(encodeURIComponent).join('/')}`
-  } else if (distributionId.test(dataset)) {
-    path = `/catalog/distributions/${encodeURIComponent(dataset)}`
+  } else if (datasetId.test(dataset)) {
+    path = `/catalog/datasets/${encodeURIComponent(dataset)}`
   } else {
     return null
   }

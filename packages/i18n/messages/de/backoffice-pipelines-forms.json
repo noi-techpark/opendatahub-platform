@@ -8,8 +8,8 @@
     "itemOf": "{name} (das Element)",
     "defaultFrom": "aus {source} · {name}",
     "source": {
-      "distribution": "Distribution",
-      "dataset": "Dataset",
+      "dataset": "Datensatz",
+      "collection": "Sammlung",
       "params": "Einstellungen",
       "run": "Lauf",
       "item": "Element"
@@ -18,8 +18,8 @@
       "item": "Element der Liste",
       "upstream": "Schritte vor diesem",
       "other": "Andere Schritte (dieser Schritt wartet dann auf sie)",
-      "distribution": "Distribution",
-      "dataset": "Dataset",
+      "dataset": "Datensatz",
+      "collection": "Sammlung",
       "params": "Flow-Einstellungen",
       "run": "Dieser Lauf"
     },
@@ -191,7 +191,7 @@
       "description": "Beschreibung",
       "descriptionHint": "Was der Flow tut, angezeigt in der Flow-Liste.",
       "slice": "Art der Daten",
-      "sliceHint": "Welchen Teil des Eintrags einer Distribution der Flow schreibt, etwa content oder timeseries. Eine Kopie eines Flows gibt an, welchen Teil sie übernimmt.",
+      "sliceHint": "Welchen Teil des Eintrags eines Datensatzes der Flow schreibt, etwa content oder timeseries. Eine Kopie eines Flows gibt an, welchen Teil sie übernimmt.",
       "ownName": "Der eigene Name des Flows",
       "concurrency": "Parallelität",
       "runs": "Läufe gleichzeitig",
@@ -218,12 +218,12 @@
     "rewired": "{step} führt jetzt {script} aus.",
     "blocked": {
       "syntax": "Das YAML hat einen Syntaxfehler. Beheben Sie ihn vor dem Testen.",
-      "dataset": "Wählen Sie zuerst einen Lauf eines Datasets.",
-      "distribution": "Keine Distribution zum Testen: Testen Sie den Flow einmal und wählen Sie eine."
+      "collection": "Wählen Sie zuerst einen Lauf einer Sammlung.",
+      "dataset": "Kein Datensatz zum Testen: Testen Sie den Flow einmal und wählen Sie einen."
     },
     "target": {
       "label": "Testen gegen",
-      "placeholder": "eine Distributions-ID",
+      "placeholder": "eine Datensatz-ID",
       "hint": "Probelauf: schreibt nichts. Schritte vor diesem verwenden den gewählten Lauf wieder."
     },
     "resize": {
@@ -329,11 +329,11 @@
     "revision": "Revision",
     "activeRevision": "Die aktive Revision",
     "revisionOption": "Revision {revision}: {message}",
-    "distribution": "Distribution",
-    "distributionHint": "Vorschläge sind die Distributionen, auf die die Bindungen dieses Flows passen.",
-    "dataset": "Dataset",
+    "dataset": "Datensatz",
+    "datasetHint": "Vorschläge sind die Datensätze, auf die die Bindungen dieses Flows passen.",
+    "collection": "Sammlung",
     "bindingApplies": "Die Bindungen führen diesen Flow hier in Revision {revision} mit den zusammengeführten Parametern aus.",
-    "bindingNone": "Keine Bindung wendet diesen Flow auf diese Distribution an; der Lauf verwendet die Standardwerte der Flow-Parameter.",
+    "bindingNone": "Keine Bindung wendet diesen Flow auf diesen Datensatz an; der Lauf verwendet die Standardwerte der Flow-Parameter.",
     "wholeCatalog": "Dieser Flow läuft für den gesamten Katalog.",
     "until": "Nach Schritt stoppen",
     "untilAll": "Jeden Schritt ausführen",
@@ -367,8 +367,8 @@
     "jsonObject": "Geben Sie ein JSON-Objekt wie {example} ein.",
     "jsonInvalid": "Das ist kein gültiges JSON: {reason}",
     "missing": {
-      "distribution": "Wählen Sie die Distribution für den Lauf.",
-      "dataset": "Geben Sie das Dataset für den Lauf ein.",
+      "dataset": "Wählen Sie den Datensatz für den Lauf.",
+      "collection": "Geben Sie die Sammlung für den Lauf ein.",
       "syntax": "Das YAML hat einen Syntaxfehler. Beheben Sie ihn, bevor Sie den Entwurf ausführen."
     },
     "starting": "Wird gestartet…",

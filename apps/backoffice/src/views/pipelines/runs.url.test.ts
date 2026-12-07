@@ -17,12 +17,12 @@ describe('the URL of the runs list', () => {
 
   it('reads and writes the same link and keeps what is not its own', () => {
     const link =
-      'utm_source=mail&status=failed,cancelled&dismissed=all&flow=content&distribution=museums.pois&dataset=museums&trigger=schedule&since=24h'
+      'utm_source=mail&status=failed,cancelled&dismissed=all&flow=content&dataset=museums.pois&collection=museums&trigger=schedule&since=24h'
     const state = runsUrl.read(link)
     expect(runFilter(state)).toEqual({
       flow: 'content',
-      distributionId: 'museums.pois',
-      datasetId: 'museums',
+      datasetId: 'museums.pois',
+      collectionId: 'museums',
       trigger: 'schedule',
       status: ['failed', 'cancelled'],
       hideDismissed: false,
@@ -62,10 +62,10 @@ describe('the URL of the runs list', () => {
     expect(
       runsQuery({
         ...defaultFilter(),
-        distributionId: 'museums.pois',
+        datasetId: 'museums.pois',
         status: [],
         hideDismissed: false,
       }),
-    ).toEqual({ status: '', dismissed: 'all', distribution: 'museums.pois' })
+    ).toEqual({ status: '', dismissed: 'all', dataset: 'museums.pois' })
   })
 })

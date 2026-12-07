@@ -35,8 +35,8 @@ export const runsUrl = defineUrlSchema({
   // `all` shows the runs somebody dismissed, `hide` leaves them out.
   dismissed: oneOf(['hide', 'all'], { default: 'hide' }),
   flow: text({ history: 'push' }),
-  distribution: text({ history: 'push' }),
   dataset: text({ history: 'push' }),
+  collection: text({ history: 'push' }),
   trigger: oneOf(runTriggers),
   since: oneOf(windows, { default: 'any' }),
   ...pagingFields(20),
@@ -47,8 +47,8 @@ export type RunsUrlState = UrlStateOf<typeof runsUrl.fields>
 export function runFilter(state: RunsUrlState): RunListFilter {
   return {
     flow: state.flow,
-    distributionId: state.distribution,
     datasetId: state.dataset,
+    collectionId: state.collection,
     trigger: state.trigger ?? '',
     status: state.status.filter((item) => item !== undefined),
     hideDismissed: state.dismissed === 'hide',
@@ -59,8 +59,8 @@ export function runFilter(state: RunsUrlState): RunListFilter {
 export function runsPatch(filter: RunListFilter): Partial<RunsUrlState> {
   return {
     flow: filter.flow,
-    distribution: filter.distributionId,
     dataset: filter.datasetId,
+    collection: filter.collectionId,
     trigger: filter.trigger || undefined,
     status: filter.status,
     dismissed: filter.hideDismissed ? 'hide' : 'all',

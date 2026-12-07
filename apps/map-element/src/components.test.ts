@@ -52,7 +52,7 @@ describe('LayerRail', () => {
     }),
   ]
 
-  it('lists the datasets with their category and how many are on', () => {
+  it('lists the collections with their category and how many are on', () => {
     const view = rail(rows)
     expect(
       view.findAll('[data-row]').map((li) => li.attributes('data-row')),
@@ -62,7 +62,7 @@ describe('LayerRail', () => {
     expect(view.text()).toContain('1 of 3 shown on the map')
   })
 
-  it('gives a dataset drawn as its routes and its stops a switch for each, under its own, while it is on', async () => {
+  it('gives a collection drawn as its routes and its stops a switch for each, under its own, while it is on', async () => {
     const parts = [
       row('transit/routes', { title: 'Routes', on: true }),
       row('transit/stops', { title: 'Stops', on: false }),
@@ -103,7 +103,7 @@ describe('LayerRail', () => {
     )
   })
 
-  it('searches by title and by category, and keeps a dataset whose feed matches', async () => {
+  it('searches by title and by category, and keeps a collection whose feed matches', async () => {
     const view = rail(rows)
     await view.get('input[type=search]').setValue('environ')
     expect(
@@ -114,10 +114,10 @@ describe('LayerRail', () => {
       view.findAll('[data-row]').map((li) => li.attributes('data-row')),
     ).toEqual(['Transit'])
     await view.get('input[type=search]').setValue('nothing')
-    expect(view.text()).toContain('No dataset matches.')
+    expect(view.text()).toContain('No collection matches.')
   })
 
-  it('shows the live feeds of a dataset only while the dataset or the feed is on', () => {
+  it('shows the live feeds of a collection only while the collection or the feed is on', () => {
     expect(rail(rows).find('[data-row=Vehicles]').exists()).toBe(false)
     const on = [
       row('Transit', { on: true, children: [row('Vehicles', { live: true })] }),
@@ -129,32 +129,32 @@ describe('LayerRail', () => {
     expect(rail(feedOn).find('[data-row=Vehicles]').exists()).toBe(true)
   })
 
-  it('lists every distribution of a dataset that is on, and says how many are on the map', () => {
+  it('lists every dataset of a collection that is on, and says how many are on the map', () => {
     const view = rail([
       row('Transit', {
         on: true,
         onMap: 2,
         children: [
           row('Vehicles', { live: true, on: true }),
-          row('Timetables', { control: 'with-dataset', on: true }),
+          row('Timetables', { control: 'with-collection', on: true }),
           row('Alerts', { control: 'none', category: '' }),
         ],
       }),
     ])
-    expect(view.text()).toContain('3 distributions · 2 on the map')
+    expect(view.text()).toContain('3 datasets · 2 on the map')
     expect(
       view.findAll('[data-row]').map((li) => li.attributes('data-row')),
     ).toEqual(['Transit', 'Vehicles', 'Timetables', 'Alerts'])
   })
 
-  it('gives a distribution that cannot be drawn no switch, a muted note and its page', () => {
+  it('gives a dataset that cannot be drawn no switch, a muted note and its page', () => {
     const view = rail([
       row('Transit', {
         on: true,
         children: [
           row('Alerts', {
             control: 'none',
-            href: 'https://catalog.example/distributions/transit.alerts',
+            href: 'https://catalog.example/datasets/transit.alerts',
           }),
         ],
       }),
@@ -165,31 +165,31 @@ describe('LayerRail', () => {
     const link = alerts.get('a')
     expect(link.text()).toBe('Open page')
     expect(link.attributes('href')).toBe(
-      'https://catalog.example/distributions/transit.alerts',
+      'https://catalog.example/datasets/transit.alerts',
     )
     expect(link.attributes('aria-label')).toBe('Open the page of Alerts')
   })
 
-  it('draws a distribution of the dataset’s own map without a switch of its own', () => {
+  it('draws a dataset of the collection’s own map without a switch of its own', () => {
     const view = rail([
       row('Transit', {
         on: true,
-        children: [row('Timetables', { control: 'with-dataset', on: true })],
+        children: [row('Timetables', { control: 'with-collection', on: true })],
       }),
     ])
     const timetables = view.get('[data-row=Timetables]')
     expect(timetables.find('input[type=checkbox]').exists()).toBe(false)
-    expect(timetables.text()).toContain('Drawn with the dataset')
+    expect(timetables.text()).toContain('Drawn with the collection')
   })
 
-  it('counts one distribution in the singular', () => {
+  it('counts one dataset in the singular', () => {
     const view = rail([
       row('Transit', {
         on: true,
         children: [row('Alerts', { control: 'none' })],
       }),
     ])
-    expect(view.text()).toContain('1 distribution · 0 on the map')
+    expect(view.text()).toContain('1 dataset · 0 on the map')
   })
 
   it('tells the page which row was switched, and offers to try again after a failure', async () => {
@@ -197,7 +197,7 @@ describe('LayerRail', () => {
     await view.findAll('input[type=checkbox]')[1]!.setValue(true)
     expect(view.emitted('toggle')).toEqual([['Weather']])
     const failed = rail([], 'error')
-    expect(failed.text()).toContain('The datasets could not be loaded.')
+    expect(failed.text()).toContain('The collections could not be loaded.')
     const retry = failed.findAll('button').find((b) => b.text() === 'Try again')
     await retry!.trigger('click')
     expect(failed.emitted('retry')).toHaveLength(1)
@@ -224,12 +224,12 @@ describe('RecordDetail', () => {
     href: 'https://databrowser.example/r/490',
   }
 
-  it('shows the layer, the dataset it belongs to, the record and its attributes', () => {
+  it('shows the layer, the collection it belongs to, the record and its attributes', () => {
     const view = mount(RecordDetail, {
       props: {
         record,
         layer,
-        datasetTitle: 'Public transport',
+        collectionTitle: 'Public transport',
         sourceTitle: undefined,
         actions: [],
         text,
@@ -249,7 +249,7 @@ describe('RecordDetail', () => {
       props: {
         record,
         layer,
-        datasetTitle: undefined,
+        collectionTitle: undefined,
         sourceTitle: undefined,
         actions: [],
         text,
@@ -262,7 +262,7 @@ describe('RecordDetail', () => {
       props: {
         record: { ...record, kind: 'transit.rt' },
         layer,
-        datasetTitle: undefined,
+        collectionTitle: undefined,
         sourceTitle: undefined,
         actions: [],
         text,
@@ -278,7 +278,7 @@ describe('RecordDetail', () => {
       props: {
         record,
         layer,
-        datasetTitle: undefined,
+        collectionTitle: undefined,
         sourceTitle: undefined,
         actions: [action],
         text,
@@ -301,7 +301,7 @@ describe('RecordDetail', () => {
           properties: { note: '<b>bold</b>' },
         },
         layer,
-        datasetTitle: undefined,
+        collectionTitle: undefined,
         sourceTitle: undefined,
         actions: [],
         text,

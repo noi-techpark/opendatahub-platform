@@ -12,8 +12,8 @@ async function stubOrigins(page: Page, catalog: 'up' | 'down' = 'up') {
     route.fulfill({ status: 200, contentType: 'text/html', body: 'console' }),
   )
   for (const [list, total] of [
-    ['datasets', 37],
-    ['distributions', 412],
+    ['collections', 37],
+    ['datasets', 412],
   ] as const) {
     await page.route(`http://catalog.localhost:8800/v1/${list}*`, (route) =>
       catalog === 'up'
@@ -39,7 +39,7 @@ test.describe('the odh-search element on its demo page', () => {
       element.getByRole('heading', { name: 'Real data. Ready to use.' }),
     ).toBeVisible()
     await expect(
-      element.getByText(/^37 datasets and 412 distributions on mobility/),
+      element.getByText(/^37 collections and 412 datasets on mobility/),
     ).toBeVisible()
     await expect(element.getByRole('searchbox')).toBeVisible()
     await expect(element.getByRole('button', { name: 'Tourism' })).toHaveCount(
@@ -99,7 +99,7 @@ test.describe('the odh-search element on its demo page', () => {
     await stubOrigins(page, 'down')
     await page.goto('/demo.html')
     await expect(
-      page.locator('#local').getByText(/^Datasets on mobility/),
+      page.locator('#local').getByText(/^Collections on mobility/),
     ).toBeVisible()
   })
 
@@ -140,7 +140,7 @@ test.describe('the odh-search element on its demo page', () => {
     await page.goto('/demo.html')
     const element = page.locator('#links')
     await expect(element.getByRole('link')).toHaveText([
-      'Datasets',
+      'Collections',
       'API docs',
       'Console',
     ])
@@ -149,7 +149,7 @@ test.describe('the odh-search element on its demo page', () => {
         const style = getComputedStyle(link)
         return [style.backgroundColor, style.color, style.borderTopLeftRadius]
       })
-    expect(await look('Datasets')).toEqual([
+    expect(await look('Collections')).toEqual([
       'rgb(80, 116, 47)',
       'rgb(255, 255, 255)',
       '4px',
@@ -185,7 +185,7 @@ test.describe('the odh-search element on its demo page', () => {
       element.getByRole('heading', { name: "Dati reali. Pronti all'uso." }),
     ).toBeVisible()
     await expect(
-      element.getByText(/^37 dataset e 412 distribuzioni su mobilità/),
+      element.getByText(/^37 raccolte e 412 dataset su mobilità/),
     ).toBeVisible()
   })
 

@@ -2,7 +2,7 @@ export { mapUrlFields, mapUrlNames } from './url.ts'
 export { decodeGtfsRtJson, decodeSiriVm } from './live-decode.ts'
 export {
   areaActions,
-  distributionPageUrl,
+  datasetPageUrl,
   featureRows,
   recordActions,
   type ActionContext,
@@ -14,7 +14,7 @@ export {
 } from './details.ts'
 export { layerColor, layerInitial } from './layer-colors.ts'
 export {
-  distributionLayers,
+  datasetLayers,
   liveCandidates,
   liveKindOf,
   liveLayer,

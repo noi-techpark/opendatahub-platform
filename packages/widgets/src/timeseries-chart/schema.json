@@ -106,9 +106,9 @@
       "items": {
         "type": "object",
         "properties": {
-          "distribution": {
+          "dataset": {
             "type": "string",
-            "title": "Distribution",
+            "title": "Dataset",
             "default": "",
             "maxLength": 120
           },

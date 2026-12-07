@@ -114,7 +114,7 @@ describe('the queues', () => {
     expect(flowRows(wrapper)).toEqual(['probe', 'content'])
     const probe = wrapper.find('tr[data-flow="probe"]')
     expect(probe.find('th[scope="row"]').text()).toContain(
-      'Probe the access URL of a distribution',
+      'Probe the access URL of a dataset',
     )
     expect(probe.text()).toContain('12 of 12')
     expect(probe.text()).toContain('Backlog')

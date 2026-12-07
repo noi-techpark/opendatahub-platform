@@ -5,4 +5,4 @@ steps:
   - id: observe
     kind: builtin
     uses: timeseries.observe
-    with: {mode: "${dataset.id}"}
+    with: {mode: "${collection.id}"}

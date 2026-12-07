@@ -1,17 +1,17 @@
 format: 1
 name: cycle
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.crawl
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
   - id: tiles
     kind: builtin
     uses: geo.ingest
     after: [summary]
     with:
-      key: ${distribution.id}
+      key: ${dataset.id}
       version: ${run.id}
       features: ${steps.fetch.outputs.records}
   - id: summary

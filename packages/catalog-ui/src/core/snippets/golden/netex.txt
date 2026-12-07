@@ -2,7 +2,7 @@
 save as: get-data.sh
 run: bash get-data.sh
 
-curl -g -fL --progress-bar -o 'sample-dataset-sample-distribution.zip' 'https://files.example.test/netex/op.zip'
+curl -g -fL --progress-bar -o 'sample-collection-sample-dataset.zip' 'https://files.example.test/netex/op.zip'
 
 === download / python ===
 save as: get_data.py
@@ -12,7 +12,7 @@ import shutil
 import urllib.request
 
 URL = "https://files.example.test/netex/op.zip"
-FILE = "sample-dataset-sample-distribution.zip"
+FILE = "sample-collection-sample-dataset.zip"
 
 with urllib.request.urlopen(URL) as response, open(FILE, "wb") as out:
     shutil.copyfileobj(response, out)
@@ -27,7 +27,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 const url = "https://files.example.test/netex/op.zip";
-const file = "sample-dataset-sample-distribution.zip";
+const file = "sample-collection-sample-dataset.zip";
 
 const res = await fetch(url);
 if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${url}`);
@@ -50,7 +50,7 @@ import (
 
 const (
 	address = "https://files.example.test/netex/op.zip"
-	file    = "sample-dataset-sample-distribution.zip"
+	file    = "sample-collection-sample-dataset.zip"
 )
 
 func get(target string) (*http.Response, error) {
@@ -104,7 +104,7 @@ import java.nio.file.StandardCopyOption;
 
 public class GetData {
     static final String URL = "https://files.example.test/netex/op.zip";
-    static final Path FILE = Path.of("sample-dataset-sample-distribution.zip");
+    static final Path FILE = Path.of("sample-collection-sample-dataset.zip");
 
     static final HttpClient CLIENT =
             HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();

@@ -6,11 +6,11 @@ import { expectPicked, pick } from './select.ts'
 // Against the live stack: creating, editing and deleting bindings. A binding of these specs has an
 // id the stack's own bindings never have; each spec deletes the ones it made, also when it fails.
 
-const datasetBinding = 'dataset.probe.museums.opendatahub-content.any'
-const ownBinding = 'distribution.content.museums.pois'
+const collectionBinding = 'collection.probe.museums.opendatahub-content.any'
+const ownBinding = 'dataset.content.museums.pois'
 
 test.describe('the binding editor', () => {
-  test('creates a binding for one dataset and sees it decide on the distribution', async ({
+  test('creates a binding for one collection and sees it decide on the dataset', async ({
     page,
   }) => {
     const engine = await openEngine(
@@ -18,20 +18,20 @@ test.describe('the binding editor', () => {
       writer,
       '/catalog/pipelines/bindings/new?flow=probe',
     )
-    await engine.deleteBinding(datasetBinding)
+    await engine.deleteBinding(collectionBinding)
     try {
       await expect(
-        page.getByRole('radio', { name: 'All matching distributions' }),
+        page.getByRole('radio', { name: 'All matching datasets' }),
       ).toBeChecked()
-      await page.getByRole('radio', { name: 'One dataset' }).click()
-      await page.getByLabel('Dataset', { exact: true }).fill('museums')
+      await page.getByRole('radio', { name: 'One collection' }).click()
+      await page.getByLabel('Collection', { exact: true }).fill('museums')
       await pick(page.getByLabel('Standard'), {
         label: 'Content',
       })
       await page.getByLabel('Every', { exact: true }).fill('5')
       await pick(page.getByLabel('Unit'), 'minutes')
       await page.getByRole('button', { name: 'Save binding' }).click()
-      await expect(page).toHaveURL(new RegExp(`bindings/${datasetBinding}$`))
+      await expect(page).toHaveURL(new RegExp(`bindings/${collectionBinding}$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'probe · museums · Content only · own schedule',
       )
@@ -41,40 +41,40 @@ test.describe('the binding editor', () => {
         hasText: 'museums · Content only · own schedule',
       })
       await expect(row).toContainText('every 5 minutes')
-      await pick(page.getByLabel('Applies to'), 'dataset')
-      await expect(page).toHaveURL(/scope=dataset/)
+      await pick(page.getByLabel('Applies to'), 'collection')
+      await expect(page).toHaveURL(/scope=collection/)
       await expect(page.getByTestId('summary')).toHaveText('1 binding.')
 
-      await page.goto('/catalog/distributions/museums.pois')
+      await page.goto('/catalog/datasets/museums.pois')
       const probe = page.locator('article[data-flow="probe"]')
       await expect(probe.getByTestId('decided-by')).toContainText(
-        "museums · Content only · own schedule (the dataset's settings",
+        "museums · Content only · own schedule (the collection's settings",
       )
       await expect(probe).toContainText('every 5 minutes')
 
-      await page.goto('/catalog/pipelines/distributions?q=museums.pois')
+      await page.goto('/catalog/pipelines/datasets?q=museums.pois')
       await expect(
-        page
-          .locator('article[data-distribution="museums.pois"]')
-          .getByRole('link', {
-            name: 'museums · Content only · own schedule',
-          }),
+        page.locator('article[data-dataset="museums.pois"]').getByRole('link', {
+          name: 'museums · Content only · own schedule',
+        }),
       ).toBeVisible()
     } finally {
-      await engine.deleteBinding(datasetBinding)
+      await engine.deleteBinding(collectionBinding)
     }
-    expect(await engine.binding(datasetBinding)).toBeNull()
+    expect(await engine.binding(collectionBinding)).toBeNull()
   })
 
-  test('refuses a dataset the catalog does not have', async ({ page }) => {
+  test('refuses a collection the catalog does not have', async ({ page }) => {
     await openAs(
       page,
       writer,
-      '/catalog/pipelines/bindings/new?flow=probe&scope=dataset',
+      '/catalog/pipelines/bindings/new?flow=probe&scope=collection',
     )
-    await page.getByLabel('Dataset', { exact: true }).fill('no-such-dataset')
+    await page
+      .getByLabel('Collection', { exact: true })
+      .fill('no-such-collection')
     await page.getByRole('button', { name: 'Save binding' }).click()
-    await expect(page.getByRole('alert')).toContainText('no-such-dataset')
+    await expect(page.getByRole('alert')).toContainText('no-such-collection')
     await expect(page).toHaveURL(/bindings\/new/)
   })
 
@@ -92,14 +92,12 @@ test.describe('the binding editor', () => {
     )
     try {
       await expect(
-        page.getByRole('radio', { name: 'All matching distributions' }),
+        page.getByRole('radio', { name: 'All matching datasets' }),
       ).toBeChecked()
-      await page.getByRole('radio', { name: 'One distribution' }).click()
-      await page
-        .getByLabel('Distribution', { exact: true })
-        .fill('museums.pois')
+      await page.getByRole('radio', { name: 'One dataset' }).click()
+      await page.getByLabel('Dataset', { exact: true }).fill('museums.pois')
       await pick(page.getByLabel('Start from the settings of'), {
-        label: 'Every distribution (Content, Static)',
+        label: 'Every dataset (Content, Static)',
       })
       await expectPicked(page.getByLabel('Unit'), 'days')
       await page.getByRole('button', { name: 'Save binding' }).click()
@@ -157,7 +155,7 @@ test.describe('the binding editor', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: /^content · Every distribution/,
+        name: /^content · Every dataset/,
       }),
     ).toBeVisible()
     await expect(page.getByText('Only authors change bindings.')).toBeVisible()
@@ -178,14 +176,14 @@ test.describe('the binding editor', () => {
   })
 })
 
-test.describe('the pipelines of one distribution', () => {
-  test('changes the settings and the schedule of one distribution from generated forms', async ({
+test.describe('the pipelines of one dataset', () => {
+  test('changes the settings and the schedule of one dataset from generated forms', async ({
     page,
   }) => {
     const engine = await openEngine(
       page,
       writer,
-      '/catalog/distributions/museums.pois',
+      '/catalog/datasets/museums.pois',
     )
     test.skip(
       (await engine.binding(ownBinding)) !== null,
@@ -206,7 +204,7 @@ test.describe('the pipelines of one distribution', () => {
 
       await content.getByRole('button', { name: 'Change settings…' }).click()
       const dialog = page.getByRole('dialog', {
-        name: 'Change the settings of content for one distribution',
+        name: 'Change the settings of content for one dataset',
       })
       const pageSize = dialog.locator('[data-param="pageSize"]')
       await expect(pageSize.getByRole('spinbutton')).toBeDisabled()
@@ -225,7 +223,7 @@ test.describe('the pipelines of one distribution', () => {
 
       await content.getByRole('button', { name: 'Change schedule…' }).click()
       const schedule = page.getByRole('dialog', {
-        name: 'Change the schedule of content for one distribution',
+        name: 'Change the schedule of content for one dataset',
       })
       await schedule.getByLabel('Every', { exact: true }).fill('1')
       await pick(schedule.getByLabel('Unit'), 'hours')
@@ -236,15 +234,15 @@ test.describe('the pipelines of one distribution', () => {
     }
   })
 
-  test('disables a flow for the distribution and enables it again, and runs one', async ({
+  test('disables a flow for the dataset and enables it again, and runs one', async ({
     page,
   }) => {
     const engine = await openEngine(
       page,
       writer,
-      '/catalog/distributions/museums.pois',
+      '/catalog/datasets/museums.pois',
     )
-    const own = 'distribution.probe.museums.pois'
+    const own = 'dataset.probe.museums.pois'
     test.skip(
       (await engine.binding(own)) !== null,
       'museums.pois already has its own probe',
@@ -252,13 +250,11 @@ test.describe('the pipelines of one distribution', () => {
     try {
       await page.getByRole('button', { name: 'Disable flow probe' }).click()
       await page
-        .getByRole('dialog', { name: 'Disable probe for this distribution?' })
+        .getByRole('dialog', { name: 'Disable probe for this dataset?' })
         .getByRole('button', { name: 'Disable', exact: true })
         .click()
       await expect(page.locator('article[data-flow="probe"]')).toHaveCount(0)
-      await expect(
-        page.getByText('Disabled for this distribution'),
-      ).toBeVisible()
+      await expect(page.getByText('Disabled for this dataset')).toBeVisible()
       await page.getByRole('button', { name: 'Enable flow probe' }).click()
       await expect(page.locator('article[data-flow="probe"]')).toBeVisible()
 
@@ -273,7 +269,7 @@ test.describe('the pipelines of one distribution', () => {
   })
 
   test('follows the last run of a flow to its detail', async ({ page }) => {
-    await openAs(page, writer, '/catalog/distributions/museums.pois')
+    await openAs(page, writer, '/catalog/datasets/museums.pois')
     await page
       .locator('article[data-flow="content"]')
       .getByRole('link', { name: /Run details of the last content run/ })

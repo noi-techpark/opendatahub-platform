@@ -2,31 +2,31 @@ import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch, type Ref } from 'vue'
 import type { CatalogClient } from '@opendatahub/api'
 import { isNotFound, result, retryRead } from '../core/index.ts'
-import type { Distribution, PartPage } from '../core/index.ts'
+import type { Dataset, PartPage } from '../core/index.ts'
 import { useCatalogClient } from './client.ts'
 
 export const keys = {
-  total: ['datasets', 'total'] as const,
+  total: ['collections', 'total'] as const,
+  collection: (id: string) => ['collection', id] as const,
   dataset: (id: string) => ['dataset', id] as const,
-  distribution: (id: string) => ['distribution', id] as const,
-  schema: (id: string) => ['distribution', id, 'schema'] as const,
-  parts: (id: string) => ['distribution', id, 'parts'] as const,
+  schema: (id: string) => ['dataset', id, 'schema'] as const,
+  parts: (id: string) => ['dataset', id, 'parts'] as const,
   dataService: (id: string) => ['data-service', id] as const,
   tools: ['tools'] as const,
 }
 
-/** The number of datasets in the catalog and how many each facet value holds, from two requests side by side. */
-export function useDatasetOverview() {
+/** The number of collections in the catalog and how many each facet value holds, from two requests side by side. */
+export function useCollectionOverview() {
   const client = useCatalogClient()
   return useQuery({
     queryKey: keys.total,
     queryFn: async ({ signal }) => {
       const [page, facets] = await Promise.all([
-        client.GET('/v1/datasets', {
+        client.GET('/v1/collections', {
           params: { query: { pagesize: 1 } },
           signal,
         }),
-        client.GET('/v1/datasets/facets', { signal }),
+        client.GET('/v1/collections/facets', { signal }),
       ])
       return { total: result(page).total, facets: result(facets) }
     },
@@ -34,14 +34,14 @@ export function useDatasetOverview() {
   })
 }
 
-export function useDataset(id: Ref<string>, enabled?: Ref<boolean>) {
+export function useCollection(id: Ref<string>, enabled?: Ref<boolean>) {
   const client = useCatalogClient()
   return useQuery({
     enabled: enabled ?? true,
-    queryKey: computed(() => keys.dataset(id.value)),
+    queryKey: computed(() => keys.collection(id.value)),
     queryFn: async ({ signal }) =>
       result(
-        await client.GET('/v1/datasets/{id}', {
+        await client.GET('/v1/collections/{id}', {
           params: { path: { id: id.value } },
           signal,
         }),
@@ -50,7 +50,7 @@ export function useDataset(id: Ref<string>, enabled?: Ref<boolean>) {
   })
 }
 
-/** One data service by id, for a distribution whose dataset does not list it among the services it embeds. */
+/** One data service by id, for a dataset whose collection does not list it among the services it embeds. */
 export function useDataService(id: Ref<string>, enabled: Ref<boolean>) {
   const client = useCatalogClient()
   return useQuery({
@@ -67,12 +67,12 @@ export function useDataService(id: Ref<string>, enabled: Ref<boolean>) {
   })
 }
 
-function distributionQuery(client: CatalogClient, id: string) {
+function datasetQuery(client: CatalogClient, id: string) {
   return {
-    queryKey: keys.distribution(id),
+    queryKey: keys.dataset(id),
     queryFn: async ({ signal }: { signal: AbortSignal }) =>
       result(
-        await client.GET('/v1/distributions/{id}', {
+        await client.GET('/v1/datasets/{id}', {
           params: { path: { id } },
           signal,
         }),
@@ -81,32 +81,30 @@ function distributionQuery(client: CatalogClient, id: string) {
   }
 }
 
-export function useDistribution(id: Ref<string>) {
+export function useDataset(id: Ref<string>) {
   const client = useCatalogClient()
-  return useQuery(computed(() => distributionQuery(client, id.value)))
+  return useQuery(computed(() => datasetQuery(client, id.value)))
 }
 
-/** How a distribution read stands: still going, answered or failed. */
-export interface DistributionRead {
+/** How a dataset read stands: still going, answered or failed. */
+export interface DatasetRead {
   id: string
-  data: Distribution | undefined
+  data: Dataset | undefined
   isPending: boolean
   isError: boolean
 }
 
 /**
- * Several distributions, sharing the cache of `useDistribution`. No more than `limit` requests are
- * in flight at once, so a dataset of dozens of distributions does not fan out into dozens of
+ * Several datasets, sharing the cache of `useDataset`. No more than `limit` requests are
+ * in flight at once, so a collection of dozens of datasets does not fan out into dozens of
  * requests; each answer shows as soon as it arrives.
  */
-export function useDistributions(ids: Ref<string[]>, limit = 4) {
+export function useDatasets(ids: Ref<string[]>, limit = 4) {
   const client = useCatalogClient()
   const started = ref(limit)
   const queries = useQueries({
     queries: computed(() =>
-      ids.value
-        .slice(0, started.value)
-        .map((id) => distributionQuery(client, id)),
+      ids.value.slice(0, started.value).map((id) => datasetQuery(client, id)),
     ),
   })
   watch(
@@ -116,7 +114,7 @@ export function useDistributions(ids: Ref<string[]>, limit = 4) {
     },
     { immediate: true },
   )
-  return computed<DistributionRead[]>(() =>
+  return computed<DatasetRead[]>(() =>
     ids.value.map((id, index) => {
       const query = queries.value[index]
       return {
@@ -137,7 +135,7 @@ export function useSchema(id: Ref<string>) {
     queryFn: async ({ signal }) => {
       try {
         return result(
-          await client.GET('/v1/distributions/{id}/schema', {
+          await client.GET('/v1/datasets/{id}/schema', {
             params: { path: { id: id.value } },
             signal,
           }),
@@ -157,7 +155,7 @@ export function useParts(id: Ref<string>, enabled: Ref<boolean>) {
     queryKey: computed(() => keys.parts(id.value)),
     queryFn: async ({ pageParam, signal }) =>
       result(
-        await client.GET('/v1/distributions/{id}/parts', {
+        await client.GET('/v1/datasets/{id}/parts', {
           params: {
             path: { id: id.value },
             query: { pagenumber: pageParam, pagesize: 50 },

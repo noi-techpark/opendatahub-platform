@@ -6,7 +6,7 @@ import type {
 } from '../../../composables/engine-types.ts'
 import {
   bindingTags,
-  datasetScope,
+  collectionScope,
   decidedByWords,
   heldByWords,
   idWords,
@@ -22,62 +22,60 @@ const override = orchestratorExamples.getBinding as Binding
 
 describe('what a binding applies to', () => {
   it('names it', () => {
-    expect(matchText(t, rule)).toBe('Every distribution (Content)')
-    expect(matchText(t, { scope: 'rule', match: {} })).toBe(
-      'Every distribution',
-    )
+    expect(matchText(t, rule)).toBe('Every dataset (Content)')
+    expect(matchText(t, { scope: 'rule', match: {} })).toBe('Every dataset')
     expect(
       matchText(t, {
         scope: 'rule',
         match: { standard: 'gtfs', nature: 'static' },
       }),
-    ).toBe('Every distribution (GTFS, Static)')
+    ).toBe('Every dataset (GTFS, Static)')
     expect(matchText(t, override)).toBe('museums.pois · own schedule')
   })
 
-  it('names the binding of one dataset like the override of one distribution', () => {
-    expect(matchText(t, { scope: 'dataset', datasetId: 'museums' })).toBe(
+  it('names the binding of one collection like the override of one dataset', () => {
+    expect(matchText(t, { scope: 'collection', collectionId: 'museums' })).toBe(
       'museums · own schedule',
     )
     expect(
       matchText(t, {
-        scope: 'dataset',
-        datasetId: 'museums',
+        scope: 'collection',
+        collectionId: 'museums',
         match: { standard: 'gtfs', nature: 'static' },
       }),
     ).toBe('museums · GTFS, Static only · own schedule')
-    expect(datasetScope(t, 'museums', {})).toBe('museums')
+    expect(collectionScope(t, 'museums', {})).toBe('museums')
   })
 
   it('names a binding known by its id only', () => {
     expect(idWords(t, 'rule.gtfs.gtfs.static')).toBe(
-      'Every distribution (GTFS, Static)',
+      'Every dataset (GTFS, Static)',
     )
-    expect(idWords(t, 'dataset.content.museums.any.any')).toBe(
+    expect(idWords(t, 'collection.content.museums.any.any')).toBe(
       'museums · own schedule',
     )
-    expect(idWords(t, 'dataset.content.museums.gtfs.any')).toBe(
+    expect(idWords(t, 'collection.content.museums.gtfs.any')).toBe(
       'museums · GTFS only · own schedule',
     )
-    expect(idWords(t, 'distribution.content.museums.pois')).toBe(
+    expect(idWords(t, 'dataset.content.museums.pois')).toBe(
       'museums.pois · own schedule',
     )
-    expect(idWords(t, 'all.projection')).toBe('Every dataset or the catalog')
+    expect(idWords(t, 'all.projection')).toBe('Every collection or the catalog')
   })
 
   it('says in plain words which settings decide', () => {
-    expect(decidedByWords(t, 'dataset.content.museums.any.any')).toContain(
-      "dataset's settings",
+    expect(decidedByWords(t, 'collection.content.museums.any.any')).toContain(
+      "collection's settings",
     )
-    expect(decidedByWords(t, 'distribution.content.museums.pois')).toContain(
+    expect(decidedByWords(t, 'dataset.content.museums.pois')).toContain(
       'own settings',
     )
     expect(decidedByWords(t, 'rule.content.any.any')).toBe(
       'the most specific rule',
     )
     for (const id of [
-      'dataset.content.museums.any.any',
-      'distribution.content.museums.pois',
+      'collection.content.museums.any.any',
+      'dataset.content.museums.pois',
     ])
       expect(decidedByWords(t, id)).not.toMatch(/binding|override|scope/i)
   })
@@ -86,7 +84,7 @@ describe('what a binding applies to', () => {
     expect(heldByWords(t, 'global')).toBe('the pause on all pipelines')
     expect(heldByWords(t, 'flow:content')).toBe('the pause on content')
     expect(heldByWords(t, 'binding:rule.gtfs.gtfs.static')).toBe(
-      'the pause on Every distribution (GTFS, Static)',
+      'the pause on Every dataset (GTFS, Static)',
     )
   })
 })
@@ -113,8 +111,8 @@ describe('tags of a binding', () => {
     )
     const labels = (scope: Binding['scope']) =>
       bindingTags(t, { ...rule, scope, orphan: true }).map((tag) => tag.label)
-    expect(labels('distribution')).toContain('Distribution removed')
     expect(labels('dataset')).toContain('Dataset removed')
+    expect(labels('collection')).toContain('Collection removed')
   })
 })
 

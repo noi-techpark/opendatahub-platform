@@ -38,7 +38,7 @@ describe('followSession', () => {
 
   it('drops everything when the session ends', async () => {
     const { endings, client } = setup()
-    client.setQueryData(['dataset', 'a'], 1)
+    client.setQueryData(['collection', 'a'], 1)
     endings.forEach((listener) => listener())
     expect(client.getQueryCache().getAll()).toHaveLength(0)
   })

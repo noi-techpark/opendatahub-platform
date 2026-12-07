@@ -6,7 +6,7 @@ import PagedList from './PagedList.vue'
 function mountList(props: Record<string, unknown> = {}) {
   return mount(PagedList, {
     props: {
-      name: 'Datasets',
+      name: 'Collections',
       page: 2,
       pageCount: 5,
       total: 230,
@@ -23,8 +23,8 @@ describe('a paged list', () => {
     const wrapper = mountList()
     const navs = wrapper.findAll('nav')
     expect(navs.map((nav) => nav.attributes('aria-label'))).toEqual([
-      'Pagination of Datasets, above the list',
-      'Pagination of Datasets, below the list',
+      'Pagination of Collections, above the list',
+      'Pagination of Collections, below the list',
     ])
     expect(navs.map((nav) => nav.find('p').text())).toEqual([
       '51–100 of 230',

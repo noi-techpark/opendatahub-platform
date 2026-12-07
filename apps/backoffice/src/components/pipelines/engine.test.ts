@@ -415,7 +415,7 @@ describe('pause groups', () => {
     const groups = pauseGroups([
       global,
       bindingPause('rule.probe.any.any', 'probe'),
-      bindingPause('distribution.probe.a.b', 'probe', {
+      bindingPause('dataset.probe.a.b', 'probe', {
         pausedAt: '2026-11-22T09:00:00Z',
       }),
       bindingPause('rule.content.x.any', 'content'),
@@ -424,7 +424,7 @@ describe('pause groups', () => {
     expect(groups.map((group) => group.pauses.length)).toEqual([1, 2, 1, 1])
     expect(groups[0]!.target).toEqual({ global: true })
     expect(groups[1]!.target).toEqual({
-      bindingIds: ['rule.probe.any.any', 'distribution.probe.a.b'],
+      bindingIds: ['rule.probe.any.any', 'dataset.probe.a.b'],
     })
     expect(groups[1]!.pausedAt).toBe('2026-11-22T09:00:00Z')
     expect(groups[1]!.flow).toBe('probe')

@@ -8,7 +8,7 @@ import { useContentLanguage } from '../../composables/use-content-language.ts'
 const props = defineProps<{
   title: string
   properties: Record<string, unknown> | undefined
-  /** The distribution the feature belongs to, when the map draws several. */
+  /** The dataset the feature belongs to, when the map draws several. */
   source?: { title: string; href: string }
 }>()
 

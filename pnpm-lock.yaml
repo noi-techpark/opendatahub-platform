@@ -270,8 +270,8 @@ catalogs:
       specifier: ^7.13.0
       version: 7.13.0
     opendatahub-vue-design:
-      specifier: github:noi-techpark/opendatahub-vue-design#v0.3.2
-      version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2
+      specifier: github:noi-techpark/opendatahub-vue-design#v0.4.0
+      version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f
     postcss:
       specifier: ^8.5.33
       version: 8.5.33
@@ -324,7 +324,7 @@ importers:
         version: 9.39.5(jiti@1.21.7)(supports-color@10.2.2)
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
@@ -402,7 +402,7 @@ importers:
         version: 0.12.1
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@5.9.3)
@@ -505,7 +505,7 @@ importers:
         version: 1.1.1(vue@3.5.46(typescript@5.9.3))
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@5.9.3)
@@ -593,7 +593,7 @@ importers:
         version: 6.19.0
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       terra-draw:
         specifier: 'catalog:'
         version: 1.40.0
@@ -675,7 +675,7 @@ importers:
         version: 6.19.0
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@5.9.3)
@@ -739,7 +739,7 @@ importers:
         version: link:../../packages/i18n
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@5.9.3)
@@ -865,7 +865,7 @@ importers:
         version: 5.108.4(vue@3.5.46(typescript@5.9.3))
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
     devDependencies:
       '@opendatahub/eslint-config':
         specifier: workspace:*
@@ -1054,7 +1054,7 @@ importers:
         version: link:../identity
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
     devDependencies:
       '@opendatahub/eslint-config':
         specifier: workspace:*
@@ -1097,7 +1097,7 @@ importers:
     dependencies:
       opendatahub-vue-design:
         specifier: 'catalog:'
-        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
+        version: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.46(typescript@5.9.3)
@@ -2809,9 +2809,9 @@ packages:
     peerDependencies:
       typescript: ^5.x
 
-  opendatahub-vue-design@https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2:
-    resolution: {gitHosted: true, integrity: sha512-sLcah2KcrbzcmBYaYozAHO+xMDqN1s0dHz+Sqi7KlH6MqUkvxjx1lEY7ejSrkR79DAPkjA4Rh1B5KTIrB/KORQ==, tarball: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2}
-    version: 0.3.2
+  opendatahub-vue-design@https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f:
+    resolution: {gitHosted: true, integrity: sha512-X2lPnkWn67RXAV/HMYzOqQJ8aaAx73vcSYd8L5zSMW+cAKjVI4WX9gaymYU7R2XqJ82gemFmtgByVZLZPYeYGQ==, tarball: https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f}
+    version: 0.4.0
     peerDependencies:
       maplibre-gl: ^6.0.0
       terra-draw: ^1.0.0
@@ -5174,7 +5174,7 @@ snapshots:
       typescript: 5.9.3
       yargs-parser: 21.1.1
 
-  opendatahub-vue-design@https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/a4504dd4e2400d63ab818e38f1c55cc09b0b36c2(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3)):
+  opendatahub-vue-design@https://codeload.github.com/noi-techpark/opendatahub-vue-design/tar.gz/1a16f4a08ff125be8bd12b7091004e1b1203f15f(maplibre-gl@6.19.0)(terra-draw-maplibre-gl-adapter@1.5.0(maplibre-gl@6.19.0)(terra-draw@1.40.0))(terra-draw@1.40.0)(vue@3.5.46(typescript@5.9.3)):
     dependencies:
       '@internationalized/date': 3.12.4
       '@lucide/vue': 1.78.0(vue@3.5.46(typescript@5.9.3))

@@ -92,11 +92,10 @@ describe('building a condition from the form', () => {
 
   it('refuses a value outside the choices', () => {
     expect(
-      buildCondition(
-        draft('distribution.nature', 'equals', 'daily'),
-        'string',
-        ['static', 'realtime'],
-      ),
+      buildCondition(draft('dataset.nature', 'equals', 'daily'), 'string', [
+        'static',
+        'realtime',
+      ]),
     ).toEqual({
       kind: 'error',
       issue: {

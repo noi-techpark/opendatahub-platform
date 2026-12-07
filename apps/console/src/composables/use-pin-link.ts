@@ -29,10 +29,10 @@ function stationTypesOf(options: Options): string[] {
   ].filter(Boolean)
 }
 
-/** What a widget's facts name by code or id, which the pin's options only hold: the station types and whether dataset titles are wanted. */
+/** What a widget's facts name by code or id, which the pin's options only hold: the station types and whether collection titles are wanted. */
 interface NameLookup {
   stationTypes?: string[]
-  datasets?: boolean
+  collections?: boolean
 }
 
 /** The lookups each widget's pin needs, declared by widget; a widget not listed needs none. */
@@ -40,7 +40,7 @@ const nameLookups: Record<string, (options: Options) => NameLookup> = {
   'odh-timeseries-chart': (options) => ({
     stationTypes: stationTypesOf(options),
   }),
-  'odh-map-view': () => ({ datasets: true }),
+  'odh-map-view': () => ({ collections: true }),
 }
 
 const detailKey: Record<PinDetail, string> = {
@@ -127,9 +127,9 @@ export function usePinLink() {
     pin,
     (value) => {
       if (!value) return
-      const { stationTypes = [], datasets = false } =
+      const { stationTypes = [], collections = false } =
         nameLookups[value.widget]?.(value.options) ?? {}
-      void names.load(stationTypes, datasets)
+      void names.load(stationTypes, collections)
     },
     { immediate: true },
   )
@@ -149,7 +149,7 @@ export function usePinLink() {
         option.value(name, schema[name] ?? {}, value),
       dateTime: (value) => formatDateTime(value, locale.current.value),
       stationNames: names.stationNames.value,
-      datasetTitles: names.datasetTitles.value,
+      collectionTitles: names.collectionTitles.value,
     })
     return adjusted.value
       ? [

@@ -10,8 +10,8 @@ import {
 } from '../api/result.ts'
 import type {
   DataServiceInput,
+  CollectionInput,
   DatasetInput,
-  DistributionInput,
   ToolInput,
 } from '../api/types.ts'
 import { keepWithinList } from './use-paging.ts'
@@ -21,10 +21,10 @@ import { keys } from './use-catalog.ts'
 import { useFlowRuns, useRunFlow } from './use-engine.ts'
 
 export const adminKeys = {
-  datasets: (q: string, page: number, pagesize: number) =>
-    ['admin', 'datasets', q, { page, pagesize }] as const,
-  distributions: (datasetId: string, page: number, pagesize: number) =>
-    ['admin', 'distributions', datasetId, { page, pagesize }] as const,
+  collections: (q: string, page: number, pagesize: number) =>
+    ['admin', 'collections', q, { page, pagesize }] as const,
+  datasets: (collectionId: string, page: number, pagesize: number) =>
+    ['admin', 'datasets', collectionId, { page, pagesize }] as const,
   enhancements: (id: string) => ['admin', 'enhancements', id] as const,
   probes: (id: string) => ['admin', 'probes', id] as const,
   projection: (id: string) => ['admin', 'projection', id] as const,
@@ -32,19 +32,19 @@ export const adminKeys = {
   timeseriesCount: ['admin', 'timeseries-index', 'count'] as const,
 }
 
-export function useAdminDatasets(
+export function useAdminCollections(
   q: MaybeRefOrGetter<string>,
   page: MaybeRefOrGetter<number> = 1,
   pagesize: MaybeRefOrGetter<number> = 50,
 ) {
   const key = computed(() =>
-    adminKeys.datasets(toValue(q), toValue(page), toValue(pagesize)),
+    adminKeys.collections(toValue(q), toValue(page), toValue(pagesize)),
   )
   return useQuery({
     queryKey: key,
     queryFn: async ({ signal }) =>
       result(
-        await catalog.GET('/v1/datasets', {
+        await catalog.GET('/v1/collections', {
           params: {
             query: {
               ...(toValue(q) ? { q: toValue(q) } : {}),
@@ -60,26 +60,24 @@ export function useAdminDatasets(
   })
 }
 
-export function useAdminDistributions(
-  datasetId: MaybeRefOrGetter<string>,
+export function useAdminDatasets(
+  collectionId: MaybeRefOrGetter<string>,
   page: MaybeRefOrGetter<number> = 1,
   pagesize: MaybeRefOrGetter<number> = 50,
 ) {
   const key = computed(() =>
-    adminKeys.distributions(
-      toValue(datasetId),
-      toValue(page),
-      toValue(pagesize),
-    ),
+    adminKeys.datasets(toValue(collectionId), toValue(page), toValue(pagesize)),
   )
   return useQuery({
     queryKey: key,
     queryFn: async ({ signal }) =>
       result(
-        await catalog.GET('/v1/distributions', {
+        await catalog.GET('/v1/datasets', {
           params: {
             query: {
-              ...(toValue(datasetId) ? { datasetId: toValue(datasetId) } : {}),
+              ...(toValue(collectionId)
+                ? { collectionId: toValue(collectionId) }
+                : {}),
               pagenumber: toValue(page),
               pagesize: toValue(pagesize),
             },
@@ -97,7 +95,7 @@ export function useEnhancements(id: Ref<string>, enabled: Ref<boolean>) {
     queryKey: computed(() => adminKeys.enhancements(id.value)),
     queryFn: async ({ signal }) =>
       result(
-        await catalog.GET('/v1/admin/distributions/{id}/enhancements', {
+        await catalog.GET('/v1/admin/datasets/{id}/enhancements', {
           params: { path: { id: id.value } },
           signal,
         }),
@@ -112,7 +110,7 @@ export function useProbes(id: Ref<string>, enabled: Ref<boolean>) {
     queryKey: computed(() => adminKeys.probes(id.value)),
     queryFn: async ({ signal }) =>
       result(
-        await catalog.GET('/v1/admin/distributions/{id}/probes', {
+        await catalog.GET('/v1/admin/datasets/{id}/probes', {
           params: { path: { id: id.value }, query: { limit: 20 } },
           signal,
         }),
@@ -129,7 +127,7 @@ export function useProjectionStatus(id: Ref<string>, enabled: Ref<boolean>) {
     queryFn: async ({ signal }) => {
       try {
         return result(
-          await catalog.GET('/v1/admin/datasets/{id}/projection', {
+          await catalog.GET('/v1/admin/collections/{id}/projection', {
             params: { path: { id: id.value } },
             signal,
           }),
@@ -144,6 +142,23 @@ export function useProjectionStatus(id: Ref<string>, enabled: Ref<boolean>) {
   })
 }
 
+export function useSaveCollection() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body }: { id: string; body: CollectionInput }) =>
+      result(
+        await catalog.PUT('/v1/collections/{id}', {
+          params: { path: { id } },
+          body,
+        }),
+      ),
+    onSuccess: (collection) => {
+      client.setQueryData(keys.collection(collection.id), collection)
+      return client.invalidateQueries({ queryKey: ['admin', 'collections'] })
+    },
+  })
+}
+
 export function useSaveDataset() {
   const client = useQueryClient()
   return useMutation({
@@ -154,29 +169,12 @@ export function useSaveDataset() {
           body,
         }),
       ),
-    onSuccess: (dataset) => {
+    onSuccess: async (dataset) => {
       client.setQueryData(keys.dataset(dataset.id), dataset)
-      return client.invalidateQueries({ queryKey: ['admin', 'datasets'] })
-    },
-  })
-}
-
-export function useSaveDistribution() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, body }: { id: string; body: DistributionInput }) =>
-      result(
-        await catalog.PUT('/v1/distributions/{id}', {
-          params: { path: { id } },
-          body,
-        }),
-      ),
-    onSuccess: async (distribution) => {
-      client.setQueryData(keys.distribution(distribution.id), distribution)
       await client.invalidateQueries({
-        queryKey: keys.dataset(distribution.datasetId),
+        queryKey: keys.collection(dataset.collectionId),
       })
-      return client.invalidateQueries({ queryKey: ['admin', 'distributions'] })
+      return client.invalidateQueries({ queryKey: ['admin', 'datasets'] })
     },
   })
 }
@@ -285,8 +283,8 @@ export type RebuildOutcome =
 
 export const timeseriesIndexRuns = {
   flow: 'timeseries-index',
-  distributionId: '',
   datasetId: '',
+  collectionId: '',
   trigger: '' as const,
   status: [],
   hideDismissed: false,

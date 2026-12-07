@@ -92,15 +92,15 @@ export function runActive(run: Pick<FlowRun, 'status'> | undefined) {
 }
 
 function targetOf(run: FlowRun) {
-  if (run.distributionId)
-    return {
-      label: run.distributionId,
-      to: `/catalog/distributions/${encodeURIComponent(run.distributionId)}`,
-    }
   if (run.datasetId)
     return {
       label: run.datasetId,
       to: `/catalog/datasets/${encodeURIComponent(run.datasetId)}`,
+    }
+  if (run.collectionId)
+    return {
+      label: run.collectionId,
+      to: `/catalog/collections/${encodeURIComponent(run.collectionId)}`,
     }
   return { label: '', to: '' }
 }

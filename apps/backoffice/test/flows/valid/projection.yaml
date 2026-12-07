@@ -1,14 +1,14 @@
 format: 1
 name: projection
-description: Project a dataset from its distributions' slices (ADR 0008).
-target: dataset
+description: Project a collection from its datasets' slices (ADR 0008).
+target: collection
 on:
   - afterRun: {flows: [content, timeseries, gtfs, netex, gbfs, gtfs-rt, siri]}
 steps:
   - id: inputs
     kind: builtin
-    uses: catalog.projection-inputs    # admin reads of the dataset's distributions and slices
-    with: {dataset: "${dataset.id}"}
+    uses: catalog.projection-inputs    # admin reads of the collection's datasets and slices
+    with: {collection: "${collection.id}"}
   - id: project
     kind: go
     uses: projection.compute           # the 0008 rules and the input hash
@@ -18,4 +18,4 @@ steps:
   - id: write
     kind: builtin
     uses: catalog.projection
-    with: {dataset: "${dataset.id}", projection: "${steps.project.outputs.projection}"}
+    with: {collection: "${collection.id}", projection: "${steps.project.outputs.projection}"}

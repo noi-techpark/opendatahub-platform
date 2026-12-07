@@ -6,12 +6,12 @@ import { useProbes } from '../../composables/use-admin.ts'
 import QueryState from '../QueryState.vue'
 import ProbesTable from './ProbesTable.vue'
 
-const props = defineProps<{ distributionId: string }>()
+const props = defineProps<{ datasetId: string }>()
 
 const { t } = useMessages()
 const area = 'backoffice.pipelines.panels.probes'
 
-const id = computed(() => props.distributionId)
+const id = computed(() => props.datasetId)
 const probes = useProbes(
   id,
   computed(() => Boolean(id.value)),

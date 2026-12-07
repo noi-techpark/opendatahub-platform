@@ -58,7 +58,7 @@ describe('sdkCompletion', () => {
     expect(files?.info).toBe(
       'The files of a list input; a missing item is None.',
     )
-    expect(labels('    ctx.target.|')).toContain('distribution_id')
+    expect(labels('    ctx.target.|')).toContain('dataset_id')
   })
 
   it('starts after the characters already typed', () => {

@@ -1,26 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import type { DataService, Dataset, Distribution, Tool } from '../api/types.ts'
+import type { DataService, Collection, Dataset, Tool } from '../api/types.ts'
 import { catalogExamples } from '../../test/mocks/contract-examples.ts'
 import {
   dataServiceDraft,
   dataServiceInput,
+  collectionDraft,
+  collectionInput,
+  detailInput,
   datasetDraft,
   datasetInput,
-  detailInput,
-  distributionDraft,
-  distributionInput,
   lines,
   providerDraft,
   toolDraft,
   toolInput,
   validateDataService,
+  validateCollection,
   validateDataset,
-  validateDistribution,
   validateTool,
 } from './forms.ts'
 
+const collection = catalogExamples.getCollection as Collection
 const dataset = catalogExamples.getDataset as Dataset
-const distribution = catalogExamples.getDistribution as Distribution
 const service = catalogExamples.getDataService as DataService
 const tool = catalogExamples.listTools.items[0] as Tool
 
@@ -30,7 +30,7 @@ describe('form helpers', () => {
   })
 
   it('derives hasLanguage from the languages that have a title', () => {
-    const draft = datasetDraft().detail
+    const draft = collectionDraft().detail
     draft.en.title = ' Parking '
     draft.de.title = 'Parken'
     draft.de.description = ' Text '
@@ -44,96 +44,99 @@ describe('form helpers', () => {
   })
 })
 
-describe('dataset form', () => {
-  it('round-trips the owned fields of a stored dataset', () => {
-    const input = datasetInput(datasetDraft(dataset))
-    expect(input.detail).toEqual(dataset.detail)
+describe('collection form', () => {
+  it('round-trips the owned fields of a stored collection', () => {
+    const input = collectionInput(collectionDraft(collection))
+    expect(input.detail).toEqual(collection.detail)
     expect(input.hasLanguage).toEqual(['en', 'it', 'de'])
-    expect(input.aliases).toEqual(dataset.aliases)
+    expect(input.aliases).toEqual(collection.aliases)
     expect(input.categories).toEqual(['mobility'])
-    expect(input.tags).toEqual(dataset.tags)
+    expect(input.tags).toEqual(collection.tags)
     expect(input).not.toHaveProperty('owners')
   })
 
   it('leaves out empty optional fields', () => {
-    const draft = datasetDraft()
-    draft.id = 'new-dataset'
+    const draft = collectionDraft()
+    draft.id = 'new-collection'
     draft.detail.en.title = 'New'
     draft.categories = ['tourism']
-    expect(datasetInput(draft)).toEqual({
+    expect(collectionInput(draft)).toEqual({
       detail: { en: { title: 'New' } },
       hasLanguage: ['en'],
       categories: ['tourism'],
     })
-    expect(validateDataset(draft, true)).toEqual({})
+    expect(validateCollection(draft, true)).toEqual({})
   })
 
   it('requires at least one category and keeps several', () => {
-    const draft = datasetDraft()
-    draft.id = 'new-dataset'
+    const draft = collectionDraft()
+    draft.id = 'new-collection'
     draft.detail.en.title = 'New'
-    expect(validateDataset(draft, true).categories?.key).toBe(
+    expect(validateCollection(draft, true).categories?.key).toBe(
       'backoffice.catalog.validation.categoriesRequired',
     )
     draft.categories = ['tourism', 'environment']
-    expect(validateDataset(draft, true)).toEqual({})
-    expect(datasetInput(draft).categories).toEqual(['tourism', 'environment'])
+    expect(validateCollection(draft, true)).toEqual({})
+    expect(collectionInput(draft).categories).toEqual([
+      'tourism',
+      'environment',
+    ])
   })
 
   it('reports invalid ids and slugs', () => {
-    const draft = datasetDraft()
+    const draft = collectionDraft()
     draft.id = 'Not A Slug'
     draft.tags = 'tourism\nBad Tag'
     draft.detail.it.description = 'senza titolo'
-    const errors = validateDataset(draft, true)
+    const errors = validateCollection(draft, true)
     expect(Object.keys(errors).sort()).toEqual(
       ['id', 'categories', 'detail.en.title', 'detail.it.title', 'tags'].sort(),
     )
-    const reserved = { ...datasetDraft(dataset), id: 'search' }
-    expect(validateDataset(reserved, true).id?.key).toBe(
+    const reserved = { ...collectionDraft(collection), id: 'search' }
+    expect(validateCollection(reserved, true).id?.key).toBe(
       'backoffice.catalog.validation.reservedId',
     )
-    expect(validateDataset(reserved, false).id).toBeUndefined()
+    expect(validateCollection(reserved, false).id).toBeUndefined()
   })
 })
 
-describe('distribution form', () => {
+describe('dataset form', () => {
   it('round-trips the owned fields without derived ones', () => {
-    const input = distributionInput(distributionDraft(distribution))
+    const input = datasetInput(datasetDraft(dataset))
     expect(input).toMatchObject({
-      datasetId: 'parking-stations',
-      providers: distribution.providers,
-      standard: distribution.standard,
-      accessURL: distribution.accessURL,
+      collectionId: 'parking-stations',
+      providers: dataset.providers,
+      standard: dataset.standard,
+      accessURL: dataset.accessURL,
       accessService: 'opendatahub-timeseries-api',
     })
     expect(input).not.toHaveProperty('enhancement')
     expect(input).not.toHaveProperty('downloadURL')
   })
 
-  it('prefills the id with the dataset and checks the prefix', () => {
-    const draft = distributionDraft(undefined, 'parking-stations')
+  it('prefills the id with the collection and checks the prefix', () => {
+    const draft = datasetDraft(undefined, 'parking-stations')
     expect(draft.id).toBe('parking-stations.')
     draft.id = 'e-charging.alperia'
     draft.detail.en.title = 'Alperia'
     draft.providers[0]!.name = 'Alperia'
     draft.accessURL = 'https://x.example'
-    expect(validateDistribution(draft, true).id).toEqual({
+    expect(validateDataset(draft, true).id).toEqual({
       key: 'backoffice.catalog.validation.idPrefix',
       values: { prefix: 'parking-stations.' },
     })
     draft.id = 'parking-stations.alperia.latest'
-    expect(validateDistribution(draft, true)).toEqual({})
+    expect(validateDataset(draft, true)).toEqual({})
     draft.accessURL = ''
-    expect(validateDistribution(draft, true).accessURL?.key).toBe(
+    expect(validateDataset(draft, true).accessURL?.key).toBe(
       'backoffice.catalog.validation.required',
     )
   })
 })
 
-describe('distribution providers', () => {
+describe('dataset providers', () => {
   function draftWith(...names: string[]) {
-    const draft = distributionDraft(distribution)
+    const draft = datasetDraft(dataset)
     draft.providers = names.map((name) =>
       providerDraft({ name, closed: false }),
     )
@@ -141,13 +144,10 @@ describe('distribution providers', () => {
   }
 
   it('needs at least one provider with unique names', () => {
-    expect(validateDistribution(draftWith(), false).providers?.key).toBe(
+    expect(validateDataset(draftWith(), false).providers?.key).toBe(
       'backoffice.catalog.validation.providersRequired',
     )
-    const errors = validateDistribution(
-      draftWith('Bolzano', '', ' Bolzano '),
-      false,
-    )
+    const errors = validateDataset(draftWith('Bolzano', '', ' Bolzano '), false)
     expect(errors['providers.1.name']?.key).toBe(
       'backoffice.catalog.validation.required',
     )
@@ -164,7 +164,7 @@ describe('distribution providers', () => {
     draft.providers[2]!.accessRequest = 'http://geo.example/request'
     draft.providers[3]!.accessRequest = 'mailto:not-an-address'
     draft.providers[4]!.accessRequest = 'help@opendatahub.com'
-    const errors = validateDistribution(draft, false)
+    const errors = validateDataset(draft, false)
     expect(
       Object.keys(errors).filter((key) => key.endsWith('accessRequest')),
     ).toEqual([
@@ -179,7 +179,7 @@ describe('distribution providers', () => {
     draft.providers[1]!.closed = true
     draft.providers[1]!.accessRequest = ' mailto:help@opendatahub.com '
     draft.providers[0]!.license = ' CC0-1.0 '
-    expect(distributionInput(draft).providers).toEqual([
+    expect(datasetInput(draft).providers).toEqual([
       { name: 'Merano', closed: false, license: 'CC0-1.0' },
       {
         name: 'Bolzano',
@@ -189,8 +189,8 @@ describe('distribution providers', () => {
     ])
   })
 
-  it('starts a new distribution with one empty provider', () => {
-    expect(distributionDraft().providers).toEqual([providerDraft()])
+  it('starts a new dataset with one empty provider', () => {
+    expect(datasetDraft().providers).toEqual([providerDraft()])
   })
 })
 
@@ -205,16 +205,16 @@ describe('data service form', () => {
       authentication: service.authentication,
       documentation: service.documentation,
       maxPageSize: service.maxPageSize,
-      servesDatasets: service.servesDatasets,
+      servesCollections: service.servesCollections,
     })
     const draft = dataServiceDraft()
     draft.id = 'api'
     draft.detail.en.title = 'API'
     draft.endpointURL = 'not a url'
-    draft.servesDatasets = 'Bad Id'
+    draft.servesCollections = 'Bad Id'
     expect(Object.keys(validateDataService(draft, true)).sort()).toEqual([
       'endpointURL',
-      'servesDatasets',
+      'servesCollections',
     ])
   })
 })
@@ -329,7 +329,7 @@ describe('tool form', () => {
   it('accepts a record template with recordId and omits it when empty', () => {
     const draft = toolDraft(tool)
     expect(validateTool(draft, false)).toEqual({})
-    draft.recordUrlTemplate = 'https://x.example/{distributionId}'
+    draft.recordUrlTemplate = 'https://x.example/{datasetId}'
     expect(validateTool(draft, false).recordUrlTemplate).toMatchObject({
       key: 'backoffice.catalog.validation.templateNeeds',
       values: { placeholder: '{recordId}' },
@@ -349,7 +349,7 @@ describe('tool form', () => {
 
   it('accepts an area template with bbox and omits it when empty', () => {
     const draft = toolDraft(tool)
-    draft.areaUrlTemplate = 'https://x.example/{distributionId}'
+    draft.areaUrlTemplate = 'https://x.example/{datasetId}'
     expect(validateTool(draft, false).areaUrlTemplate).toEqual({
       key: 'backoffice.catalog.validation.templateNeedsEither',
       values: { first: '{bbox}', second: '{shape}' },
@@ -358,9 +358,9 @@ describe('tool form', () => {
     expect(validateTool(draft, false).areaUrlTemplate?.key).toBe(
       'backoffice.catalog.validation.templatePlaceholders',
     )
-    draft.areaUrlTemplate = 'https://x.example/{distributionId}?bbox={bbox}'
+    draft.areaUrlTemplate = 'https://x.example/{datasetId}?bbox={bbox}'
     expect(validateTool(draft, false)).toEqual({})
-    draft.areaUrlTemplate = 'https://x.example/{distributionId}?polygon={shape}'
+    draft.areaUrlTemplate = 'https://x.example/{datasetId}?polygon={shape}'
     expect(validateTool(draft, false)).toEqual({})
     draft.areaUrlTemplate = ''
     expect(toolInput(draft)).not.toHaveProperty('areaUrlTemplate')

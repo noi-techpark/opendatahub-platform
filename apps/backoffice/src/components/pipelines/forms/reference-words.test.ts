@@ -21,16 +21,14 @@ describe('reference words', () => {
   })
 
   it('names fields of the flow by their source', () => {
-    expect(chipText('distribution.accessURL', t)).toBe(
-      'distribution › access URL',
-    )
+    expect(chipText('dataset.accessURL', t)).toBe('dataset › access URL')
     expect(chipText('params.pageSize', t)).toBe('params › pageSize')
     expect(chipText('feature', t)).toBe('item › feature')
   })
 
   it('says where an automatic input comes from', () => {
-    expect(defaultWords('${distribution.accessURL}', t)).toBe(
-      'defaultFrom:distribution|access URL',
+    expect(defaultWords('${dataset.accessURL}', t)).toBe(
+      'defaultFrom:dataset|access URL',
     )
     expect(defaultWords('plain', t)).toBe('plain')
   })

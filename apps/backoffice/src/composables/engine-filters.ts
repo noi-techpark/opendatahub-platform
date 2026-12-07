@@ -5,8 +5,8 @@ export type SincePreset = 'any' | '1h' | '24h' | '7d'
 
 export interface RunListFilter {
   flow: string
-  distributionId: string
   datasetId: string
+  collectionId: string
   trigger: FlowRunTrigger | ''
   status: FlowRunStatus[]
   hideDismissed: boolean
@@ -47,8 +47,8 @@ const windows: Record<SincePreset, number> = {
 export function defaultFilter(): RunListFilter {
   return {
     flow: '',
-    distributionId: '',
     datasetId: '',
+    collectionId: '',
     trigger: '',
     status: ['failed'],
     hideDismissed: true,

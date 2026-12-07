@@ -1,4 +1,4 @@
-import type { Distribution } from './types.ts'
+import type { Dataset } from './types.ts'
 import { httpUrl } from './url.ts'
 
 export const contentSampleSize = 3
@@ -6,18 +6,18 @@ export const contentSampleSize = 3
 const maxSampleCharacters = 60_000
 
 /**
- * Where the sample of a content distribution is read: the access URL with the content API's
- * `pagesize` set to a few records and every other query parameter kept. A distribution that is
+ * Where the sample of a content dataset is read: the access URL with the content API's
+ * `pagesize` set to a few records and every other query parameter kept. A dataset that is
  * upon request cannot be read without credentials, so it has none.
  */
 export function contentSampleUrl(
-  distribution: Pick<Distribution, 'standard' | 'accessURL' | 'providers'>,
+  dataset: Pick<Dataset, 'standard' | 'accessURL' | 'providers'>,
 ): string | undefined {
-  if (distribution.standard.name !== 'opendatahub-content') return undefined
-  if (distribution.providers.some((provider) => provider.closed)) {
+  if (dataset.standard.name !== 'opendatahub-content') return undefined
+  if (dataset.providers.some((provider) => provider.closed)) {
     return undefined
   }
-  const accessURL = httpUrl(distribution.accessURL)
+  const accessURL = httpUrl(dataset.accessURL)
   if (!accessURL) return undefined
   const url = new URL(accessURL)
   url.searchParams.set('pagesize', String(contentSampleSize))

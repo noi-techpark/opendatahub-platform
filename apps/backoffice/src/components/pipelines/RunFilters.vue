@@ -61,16 +61,16 @@ function apply() {
         :options="flowOptions"
       />
       <TextField
-        v-model="draft.distributionId"
-        :label="t(`${area}.distribution`)"
-        mono
-        :placeholder="t(`${area}.distributionHint`)"
-      />
-      <TextField
         v-model="draft.datasetId"
         :label="t(`${area}.dataset`)"
         mono
         :placeholder="t(`${area}.datasetHint`)"
+      />
+      <TextField
+        v-model="draft.collectionId"
+        :label="t(`${area}.collection`)"
+        mono
+        :placeholder="t(`${area}.collectionHint`)"
       />
       <SelectField
         v-model="draft.trigger"

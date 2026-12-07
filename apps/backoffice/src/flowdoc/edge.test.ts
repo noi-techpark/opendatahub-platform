@@ -6,7 +6,7 @@ import { addStep, removeStep, renameStep } from './steps.ts'
 import { setConditions } from './conditions.ts'
 import { changedLines, expectClean } from '../../test/flows/fixtures.ts'
 
-const head = 'format: 1\nname: a\ntarget: distribution\n'
+const head = 'format: 1\nname: a\ntarget: dataset\n'
 
 describe('formatting the author chose', () => {
   it('edits a list whose dashes are not indented', () => {

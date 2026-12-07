@@ -1,8 +1,8 @@
 {
   "openPublicPage": "Apri la pagina pubblica",
   "sections": {
+    "collections": "Raccolte",
     "datasets": "Dataset",
-    "distributions": "Distribuzioni",
     "dataServices": "Servizi di dati",
     "tools": "Strumenti",
     "timeseries": "Indice delle serie temporali"
@@ -54,31 +54,31 @@
     "reservedId": "L'id {id} è riservato.",
     "categoriesRequired": "Scegli almeno una categoria.",
     "tagsNotSlugs": "I tag devono essere slug: {tags}",
-    "datasetRequired": "Scegli il dataset a cui appartiene questa distribuzione.",
-    "distributionId": "Usa l'id del dataset, un punto e uno slug, ad esempio {example}.",
+    "collectionRequired": "Scegli la raccolta a cui appartiene questo dataset.",
+    "datasetId": "Usa l'id della raccolta, un punto e uno slug, ad esempio {example}.",
     "idPrefix": "L'id deve iniziare con {prefix}",
     "providersRequired": "Aggiungi almeno un fornitore.",
     "providerDuplicate": "Un altro fornitore ha questo nome.",
     "accessRequest": "Inserisci un URL https o un indirizzo mailto:.",
-    "notDatasetIds": "Non è un id di dataset: {ids}",
+    "notCollectionIds": "Non è un id di raccolta: {ids}",
     "templateNeeds": "Includi {placeholder}, oppure lascia vuoto.",
     "templateNeedsEither": "Includi {first} oppure {second}, oppure lascia vuoto.",
     "templatePlaceholders": "Solo {placeholders} sono segnaposto.",
     "templateUrl": "Il modello deve essere un URL http o https.",
     "positiveInteger": "Inserisci un numero intero di almeno 1."
   },
-  "datasets": {
-    "title": "Dataset",
-    "newTitle": "Nuovo dataset",
-    "editTitle": "Modifica dataset",
-    "description": "Registra i dataset e modificane testi e tag.",
-    "new": "Nuovo dataset",
-    "filter": "Filtra i dataset",
-    "searchPlaceholder": "Cerca dataset",
-    "searchLabel": "Cerca dataset",
-    "empty": "Nessun dataset corrisponde.",
+  "collections": {
+    "title": "Raccolte",
+    "newTitle": "Nuova raccolta",
+    "editTitle": "Modifica raccolta",
+    "description": "Registra le raccolte e modificane testi e tag.",
+    "new": "Nuova raccolta",
+    "filter": "Filtra le raccolte",
+    "searchPlaceholder": "Cerca raccolte",
+    "searchLabel": "Cerca raccolte",
+    "empty": "Nessuna raccolta corrisponde.",
     "columns": {
-      "dataset": "Dataset",
+      "collection": "Raccolta",
       "standards": "Standard",
       "natures": "Nature",
       "providers": "Fornitori"
@@ -87,9 +87,9 @@
       "identity": "Identità",
       "texts": "Testi",
       "classification": "Classificazione",
-      "distributions": "Distribuzioni"
+      "datasets": "Dataset"
     },
-    "intro": "Solo campi propri. Fornitori, licenze, copertura e periodo provengono dalle distribuzioni tramite la proiezione e non si modificano qui.",
+    "intro": "Solo campi propri. Fornitori, licenze, copertura e periodo provengono dai dataset tramite la proiezione e non si modificano qui.",
     "fields": {
       "id": "Id",
       "aliases": "Alias",
@@ -99,26 +99,26 @@
     "hints": {
       "id": "Slug in kebab-case, definitivo una volta creato.",
       "aliases": "Identificatori precedenti che continuano a funzionare, come gli UUID di /v1/MetaData. Uno per riga.",
-      "texts": "Titolo e descrizione in ogni lingua in cui il dataset è documentato.",
-      "categories": "I domini principali del dataset, almeno uno; la ricerca pubblica filtra su di essi.",
-      "tags": "Slug indipendenti dalla lingua che classificano il dataset, come transport o tourism. Uno per riga."
+      "texts": "Titolo e descrizione in ogni lingua in cui la raccolta è documentata.",
+      "categories": "I domini principali della raccolta, almeno uno; la ricerca pubblica filtra su di essi.",
+      "tags": "Slug indipendenti dalla lingua che classificano la raccolta, come transport o tourism. Uno per riga."
     },
-    "noDistribution": "Nessuna distribuzione.",
-    "addDistribution": "Aggiungi una distribuzione"
+    "noDataset": "Nessun dataset.",
+    "addDataset": "Aggiungi un dataset"
   },
-  "distributions": {
-    "title": "Distribuzioni",
-    "newTitle": "Nuova distribuzione",
-    "editTitle": "Modifica distribuzione",
+  "datasets": {
+    "title": "Dataset",
+    "newTitle": "Nuovo dataset",
+    "editTitle": "Modifica dataset",
     "description": "Ogni flusso con formato, ciclo di vita e raggiungibilità.",
-    "new": "Nuova distribuzione",
-    "datasetFilter": "Id del dataset",
-    "allDatasets": "Tutti i dataset",
+    "new": "Nuovo dataset",
+    "collectionFilter": "Id della raccolta",
+    "allCollections": "Tutte le raccolte",
     "filter": "Filtra",
-    "empty": "Nessuna distribuzione corrisponde.",
+    "empty": "Nessun dataset corrisponde.",
     "closed": "Chiuso",
     "columns": {
-      "distribution": "Distribuzione",
+      "dataset": "Dataset",
       "format": "Formato",
       "state": "Stato",
       "health": "Salute"
@@ -130,9 +130,9 @@
       "format": "Formato",
       "access": "Accesso"
     },
-    "intro": "Fatti, copertura, schema, verifiche e file d'archivio sono scritti dalle pipeline. Una distribuzione si ritira tramite il ciclo di vita, non si elimina mai.",
+    "intro": "Fatti, copertura, schema, verifiche e file d'archivio sono scritti dalle pipeline. Un dataset si ritira tramite il ciclo di vita, non si elimina mai.",
     "fields": {
-      "dataset": "Dataset",
+      "collection": "Raccolta",
       "id": "Id",
       "standard": "Standard",
       "version": "Versione",
@@ -144,10 +144,10 @@
       "servedBy": "Servita da"
     },
     "hints": {
-      "id": "L'id del dataset, un punto e uno slug, ad esempio parking-stations.inventory.",
+      "id": "L'id della raccolta, un punto e uno slug, ad esempio parking-stations.inventory.",
       "providers": "Ogni organizzazione i cui dati sono restituiti da questo endpoint, nell'ordine in cui la pagina pubblica li elenca. I nomi sono univoci.",
       "entity": "Tipo di stazione, tipo di contenuto o entità GTFS-RT.",
-      "accessURL": "L'unico URL che un consumatore usa per ottenere i dati: l'endpoint così com'è, oppure il file, come lo zip GTFS. La distribuzione di un dataset curato può contenere il suo filtro."
+      "accessURL": "L'unico URL che un consumatore usa per ottenere i dati: l'endpoint così com'è, oppure il file, come lo zip GTFS. Il dataset di una raccolta curata può contenere il suo filtro."
     },
     "noService": "Nessuno"
   },
@@ -191,10 +191,10 @@
     "title": "Servizi di dati",
     "newTitle": "Nuovo servizio di dati",
     "editTitle": "Modifica servizio di dati",
-    "description": "API che servono dataset.",
+    "description": "API che servono raccolte.",
     "new": "Nuovo servizio di dati",
     "empty": "Nessun servizio di dati.",
-    "serves": "Dataset serviti: {count}",
+    "serves": "Raccolte servite: {count}",
     "sections": {
       "identity": "Identità",
       "texts": "Testi",
@@ -205,7 +205,7 @@
       "id": "Id",
       "endpointURL": "URL dell'endpoint",
       "endpointDescription": "Descrizione dell'endpoint",
-      "servesDatasets": "Dataset serviti",
+      "servesCollections": "Raccolte servite",
       "authentication": "Autenticazione",
       "documentation": "URL della documentazione",
       "maxPageSize": "Dimensione massima della pagina"
@@ -213,9 +213,9 @@
     "hints": {
       "endpointURL": "URL radice dell'API.",
       "endpointDescription": "URL del documento OpenAPI dell'API.",
-      "servesDatasets": "Id dei dataset, uno per riga.",
-      "access": "Ciò che un client deve sapere prima di chiamare l'API. La scheda API e download di una distribuzione li legge da qui.",
-      "authentication": "Se l'API accetta un token di Open Data Hub. Una distribuzione con un fornitore riservato ne richiede uno per i suoi record riservati, qualunque sia il valore qui.",
+      "servesCollections": "Id delle raccolte, uno per riga.",
+      "access": "Ciò che un client deve sapere prima di chiamare l'API. La scheda API e download di un dataset li legge da qui.",
+      "authentication": "Se l'API accetta un token di Open Data Hub. Un dataset con un fornitore riservato ne richiede uno per i suoi record riservati, qualunque sia il valore qui.",
       "documentation": "Una pagina per le persone sull'API, distinta dal documento OpenAPI.",
       "maxPageSize": "Il numero massimo di record che una richiesta può chiedere; il codice generato non ne chiede mai di più. Impostalo se l'API limita le pagine: senza, i cicli generati si fermano presto su una pagina corta e restituiscono troppo poco. Lascia vuoto se l'API non pone un limite."
     },
@@ -228,7 +228,7 @@
     "title": "Strumenti collegati",
     "newTitle": "Nuovo strumento collegato",
     "editTitle": "Modifica strumento",
-    "description": "Pulsanti d'azione mostrati su ogni distribuzione a cui uno strumento si applica.",
+    "description": "Pulsanti d'azione mostrati su ogni dataset a cui uno strumento si applica.",
     "new": "Nuovo strumento",
     "empty": "Nessuno strumento.",
     "anyStandard": "Qualsiasi standard",
@@ -262,7 +262,7 @@
       "urlTemplate": "{encoded} sono sostituiti codificati come URL; {path} è il percorso con la query dell'URL di accesso, non codificato.",
       "recordUrlTemplate": "Apre un singolo record da una mappa. {placeholders} sono sostituiti codificati come URL; {record} è l'id nei dati della feature.",
       "areaUrlTemplate": "Apre i record all'interno di un gruppo della mappa. {placeholders} sono sostituiti codificati come URL; {bbox} è ovest,sud,est,nord e {shape} l'area in WKT.",
-      "applies": "Una distribuzione riceve il pulsante quando standard, natura ed entità corrispondono; senza alcuna selezione o voce corrisponde qualsiasi valore.",
+      "applies": "Un dataset riceve il pulsante quando standard, natura ed entità corrispondono; senza alcuna selezione o voce corrisponde qualsiasi valore.",
       "entities": "Un valore di standard.entity per riga, confrontato esattamente, maiuscole comprese, per esempio ParkingStation. Vuoto corrisponde a qualsiasi entità."
     },
     "example": "Esempio:"

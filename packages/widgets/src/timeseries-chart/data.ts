@@ -40,8 +40,8 @@ export interface Selection {
   stationType: string
   dataType: string
   station: string
-  /** The catalog's distribution the series came from, when the pin that made the chart says so. */
-  distribution?: string
+  /** The catalog's dataset the series came from, when the pin that made the chart says so. */
+  dataset?: string
   /** Seconds between two raw values, when the pin knows it better than the API. */
   period?: number
 }
@@ -140,7 +140,7 @@ export function selectionsOf(options: Options): Selection[] {
     const stationType = text(item.stationType)
     const dataType = text(item.dataType)
     if (!station || !stationType || !dataType) return []
-    const distribution = text(item.distribution)
+    const dataset = text(item.dataset)
     const period =
       typeof item.period === 'number' && item.period > 0
         ? item.period
@@ -150,7 +150,7 @@ export function selectionsOf(options: Options): Selection[] {
         stationType,
         dataType,
         station,
-        ...(distribution ? { distribution } : {}),
+        ...(dataset ? { dataset } : {}),
         ...(period ? { period } : {}),
       },
     ]

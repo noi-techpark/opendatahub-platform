@@ -12,8 +12,8 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoles } from '../../composables/use-roles.ts'
 import { useBindings, useFlows } from '../../composables/use-engine.ts'
-import { useAllDistributions } from '../../composables/use-engine-distributions.ts'
-import { distributionCount } from '../../components/pipelines/distributions/distributions.ts'
+import { useAllDatasets } from '../../composables/use-engine-datasets.ts'
+import { datasetCount } from '../../components/pipelines/datasets/datasets.ts'
 import ListPage from '../../components/ListPage.vue'
 import UrlOverflow from '../../components/UrlOverflow.vue'
 import PauseBanner from '../../components/pipelines/PauseBanner.vue'
@@ -29,7 +29,7 @@ const url = useUrlState(flowsUrl, { router: useRouter() })
 const canAuthor = computed(() => can('pipeline-author'))
 const flows = useFlows()
 const bindings = useBindings({})
-const catalog = useAllDistributions(() => ({ standard: '', nature: '' }))
+const catalog = useAllDatasets(() => ({ standard: '', nature: '' }))
 const message = ref('')
 
 const search = computed(() => url.state.value.q)
@@ -130,8 +130,8 @@ const inactiveCount = computed(
           <FlowListItem
             :flow="flow"
             :bindings="bindings.data.value ?? []"
-            :distributions="
-              distributionCount(
+            :datasets="
+              datasetCount(
                 flow.name,
                 bindings.data.value ?? [],
                 catalog.data.value ?? [],

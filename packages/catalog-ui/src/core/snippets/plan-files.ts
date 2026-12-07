@@ -95,7 +95,7 @@ export function siriPlan(context: PlanContext): GetDataPlan {
     notes: [
       text('siri.noteSize'),
       ...(/[?&]datasetid=/i.test(d.accessURL)
-        ? [text('siri.noteDataset')]
+        ? [text('siri.noteDatasetId')]
         : []),
     ],
     recipes: [fileRecipe(context, { file: `${fileStem(d)}.xml` })],

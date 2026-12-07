@@ -49,7 +49,7 @@
       {
         "key": "api-url",
         "type": "text",
-        "label": "Catalog API address, for the live count of datasets.",
+        "label": "Catalog API address, for the live count of collections.",
         "required": false,
         "options": {
           "default": ""

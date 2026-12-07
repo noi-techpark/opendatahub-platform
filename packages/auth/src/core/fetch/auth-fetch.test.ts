@@ -57,7 +57,7 @@ describe('the authenticated fetch', () => {
     setToken('')
     let known!: () => void
     hold(new Promise<void>((resolve) => (known = resolve)))
-    const sent = authFetch(`${apiUrl}/v1/datasets`)
+    const sent = authFetch(`${apiUrl}/v1/collections`)
     await Promise.resolve()
     expect(calls).toHaveLength(0)
     setToken('token-2')
@@ -69,26 +69,26 @@ describe('the authenticated fetch', () => {
   it('does not hold a request for any other origin', async () => {
     const { authFetch, calls, hold } = setup()
     hold(new Promise<void>(() => {}))
-    await authFetch('https://third-party.example/v1/datasets')
+    await authFetch('https://third-party.example/v1/collections')
     expect(calls).toHaveLength(1)
   })
 
   it('adds the bearer for an API origin', async () => {
     const { authFetch, calls } = setup()
-    await authFetch(`${apiUrl}/v1/datasets`)
+    await authFetch(`${apiUrl}/v1/collections`)
     expect(calls[0]!.authorization).toBe('Bearer token-1')
   })
 
   it('never sends the bearer to another origin', async () => {
     const { authFetch, calls } = setup()
-    await authFetch('https://third-party.example/v1/datasets')
+    await authFetch('https://third-party.example/v1/collections')
     expect(calls[0]!.authorization).toBeNull()
   })
 
   it('goes out anonymously without a session', async () => {
     const { authFetch, calls, answers, unauthorized } = setup({ token: '' })
     answers.push(401)
-    const response = await authFetch(`${apiUrl}/v1/datasets`)
+    const response = await authFetch(`${apiUrl}/v1/collections`)
     expect(calls[0]!.authorization).toBeNull()
     expect(response.status).toBe(401)
     expect(unauthorized).not.toHaveBeenCalled()
@@ -97,7 +97,7 @@ describe('the authenticated fetch', () => {
   it('sends a request refused with 401 again with the renewed token, body intact', async () => {
     const { authFetch, calls, answers } = setup({ renewable: true })
     answers.push(401, 200)
-    const response = await authFetch(`${apiUrl}/v1/datasets`, {
+    const response = await authFetch(`${apiUrl}/v1/collections`, {
       method: 'POST',
       body: JSON.stringify({ title: 'Parking' }),
       headers: { 'Content-Type': 'application/json' },
@@ -118,7 +118,7 @@ describe('the authenticated fetch', () => {
       renewable: true,
     })
     answers.push(401, 401)
-    const response = await authFetch(`${apiUrl}/v1/datasets`)
+    const response = await authFetch(`${apiUrl}/v1/collections`)
     expect(response.status).toBe(401)
     expect(calls).toHaveLength(2)
     expect(unauthorized).toHaveBeenCalledOnce()
@@ -127,21 +127,21 @@ describe('the authenticated fetch', () => {
   it('returns the 401 when the session cannot renew', async () => {
     const { authFetch, calls, answers } = setup({ renewable: false })
     answers.push(401)
-    expect((await authFetch(`${apiUrl}/v1/datasets`)).status).toBe(401)
+    expect((await authFetch(`${apiUrl}/v1/collections`)).status).toBe(401)
     expect(calls).toHaveLength(1)
   })
 
   it('tells the session which epoch the request left in', async () => {
     const { authFetch, answers, unauthorized } = setup({ renewable: true })
     answers.push(401, 200)
-    await authFetch(`${apiUrl}/v1/datasets`)
+    await authFetch(`${apiUrl}/v1/collections`)
     expect(unauthorized).toHaveBeenCalledWith('token-1', 0)
   })
 
   it('leaves other statuses alone', async () => {
     const { authFetch, answers, unauthorized } = setup({ renewable: true })
     answers.push(403)
-    expect((await authFetch(`${apiUrl}/v1/datasets`)).status).toBe(403)
+    expect((await authFetch(`${apiUrl}/v1/collections`)).status).toBe(403)
     expect(unauthorized).not.toHaveBeenCalled()
   })
 
@@ -149,14 +149,14 @@ describe('the authenticated fetch', () => {
     const { authFetch, calls, answers } = setup({ renewable: true })
     answers.push(401, 200)
     const client = createClient<{
-      '/v1/datasets': {
+      '/v1/collections': {
         put: {
           requestBody: { content: { 'application/json': { a: number } } }
           responses: { 200: { content?: never } }
         }
       }
     }>({ baseUrl: apiUrl, fetch: authFetch })
-    const { response } = await client.PUT('/v1/datasets', { body: { a: 1 } })
+    const { response } = await client.PUT('/v1/collections', { body: { a: 1 } })
     expect(response.status).toBe(200)
     expect(calls.map((call) => call.body)).toEqual(['{"a":1}', '{"a":1}'])
   })

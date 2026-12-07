@@ -153,13 +153,13 @@ async function remove() {
         :hint="t(`${area}.hints.documentation`)"
       />
       <TextField
-        v-model="draft.servesDatasets"
-        :label="t(`${area}.fields.servesDatasets`)"
+        v-model="draft.servesCollections"
+        :label="t(`${area}.fields.servesCollections`)"
         multiline
         mono
         optional
-        :error="errors.servesDatasets"
-        :hint="t(`${area}.hints.servesDatasets`)"
+        :error="errors.servesCollections"
+        :hint="t(`${area}.hints.servesCollections`)"
       />
     </EditorSection>
     <EditorSection

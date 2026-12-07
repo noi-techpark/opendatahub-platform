@@ -73,14 +73,14 @@ describe('parsePin', () => {
     expect(map.ok && map.pin.fixed).toEqual([])
   })
 
-  it('accepts a catalogue distribution address', () => {
+  it('accepts a catalogue dataset address', () => {
     const link = pinLink(consoleUrl, 'databrowser', 'table-view', {
       label: 'Sensors',
-      url: 'https://databrowser.opendatahub.com/catalog/distributions/parking-stations.bolzano.inventory',
+      url: 'https://databrowser.opendatahub.com/catalog/datasets/parking-stations.bolzano.inventory',
     })
     const result = parsePin(search(link), origins)
     expect(result.ok && result.pin.options).toMatchObject({
-      url: 'https://databrowser.opendatahub.com/catalog/distributions/parking-stations.bolzano.inventory',
+      url: 'https://databrowser.opendatahub.com/catalog/datasets/parking-stations.bolzano.inventory',
     })
   })
 
@@ -178,7 +178,7 @@ describe('parsePin', () => {
 
   describe('a chart from the Databrowser', () => {
     const series = (station: string, over: object = {}) => ({
-      distribution: 'parking-stations.bolzano.inventory',
+      dataset: 'parking-stations.bolzano.inventory',
       stationType: 'ParkingStation',
       station,
       dataType: 'free',
@@ -208,7 +208,7 @@ describe('parsePin', () => {
             period: '24h',
             series: [
               {
-                distribution: 'parking-stations.bolzano.inventory',
+                dataset: 'parking-stations.bolzano.inventory',
                 stationType: 'ParkingStation',
                 station: '105',
                 dataType: 'free',

@@ -60,9 +60,9 @@ export const pipelinesRoutes: RouteRecordRaw[] = [
     meta: { ...viewer, titleKey: 'backoffice.pipelines.titles.editFlow' },
   },
   {
-    path: 'pipelines/distributions',
-    component: () => import('../views/pipelines/DistributionsView.vue'),
-    meta: { ...viewer, titleKey: 'backoffice.pipelines.titles.distributions' },
+    path: 'pipelines/datasets',
+    component: () => import('../views/pipelines/DatasetsView.vue'),
+    meta: { ...viewer, titleKey: 'backoffice.pipelines.titles.datasets' },
   },
   {
     path: 'pipelines/scripts',

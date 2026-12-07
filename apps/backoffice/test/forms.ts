@@ -11,7 +11,7 @@ import type { StepType } from '../src/composables/engine-types.ts'
 export const flowText = `format: 1
 name: demo
 description: Demo flow.
-target: distribution
+target: dataset
 params:
   pageSize: {type: integer, default: 200, description: Records per page.}
   feeds:
@@ -22,7 +22,7 @@ steps:
     kind: builtin
     uses: fetch.crawl
     with:
-      url: \${distribution.accessURL}
+      url: \${dataset.accessURL}
   - id: schema
     kind: go
     uses: records.schema
@@ -39,7 +39,7 @@ steps:
     uses: catalog.enhancement
     after: [schema]
     when:
-      - {field: distribution.nature, notIn: [realtime]}
+      - {field: dataset.nature, notIn: [realtime]}
 `
 
 function port(
@@ -59,13 +59,13 @@ export const stepTypes = [
     category: 'fetch',
     kind: 'builtin',
     pool: 'builtin',
-    description: 'Crawls the distribution.',
+    description: 'Crawls the dataset.',
     inputs: {
       url: port('string', true, 'Where to crawl.', {
         label: 'Source address',
-        help: "Where to download from; the distribution's access URL.",
-        default: '${distribution.accessURL}',
-        example: '${distribution.accessURL}',
+        help: "Where to download from; the dataset's access URL.",
+        default: '${dataset.accessURL}',
+        example: '${dataset.accessURL}',
       }),
       pageSize: port('integer', false, '', {
         label: 'Records per page',

@@ -20,12 +20,12 @@ export interface EditorNotice {
 export const flowTemplate = `format: 1
 name: my-flow
 description: What the flow does.
-target: distribution
+target: dataset
 steps:
   - id: probe
     kind: builtin
     uses: probe.http
-    with: {url: "\${distribution.accessURL}"}
+    with: {url: "\${dataset.accessURL}"}
 `
 
 // The editing session of one flow. The document is the only copy of the text: the canvas, the

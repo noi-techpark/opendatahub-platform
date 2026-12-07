@@ -23,7 +23,7 @@
       "whyHint": "Conservato nella cronologia delle attivazioni.",
       "invalidOne": "Questo renderebbe non valida 1 associazione.",
       "invalid": "Questo renderebbe non valide {count} associazioni.",
-      "invalidNote": "Restano salvate e mostrano un errore sulla loro distribuzione finché non vengono corrette. Attiva comunque per procedere.",
+      "invalidNote": "Restano salvate e mostrano un errore sul loro dataset finché non vengono corrette. Attiva comunque per procedere.",
       "anyway": "Attiva comunque",
       "rollback": "Riporta indietro",
       "submit": "Attiva",
@@ -99,8 +99,8 @@
     "test": {
       "button": "Prova il flusso",
       "intro": "Un'esecuzione di prova del flusso così com'è nell'editor: convalida ciò che verrebbe scritto e non scrive nulla. Il risultato colora la tela.",
-      "distribution": "Distribuzione",
       "dataset": "Dataset",
+      "collection": "Raccolta",
       "wholeCatalog": "Questo flusso viene eseguito per l'intero catalogo.",
       "until": "Fermati dopo il passo",
       "everyStep": "Esegui ogni passo",
@@ -109,8 +109,8 @@
       "starting": "Avvio in corso…",
       "more": "Altre opzioni…",
       "syntaxError": "Il YAML ha un errore di sintassi. Correggilo prima di eseguire.",
-      "chooseDistribution": "Scegli la distribuzione su cui eseguire.",
-      "enterDataset": "Inserisci il dataset su cui eseguire.",
+      "chooseDataset": "Scegli il dataset su cui eseguire.",
+      "enterCollection": "Inserisci la raccolta su cui eseguire.",
       "title": "Prova",
       "subtitle": "Tutte le opzioni di una prova"
     },
@@ -301,8 +301,8 @@
     },
     "source": {
       "line": "da {source} · {name}",
-      "distribution": "distribuzione",
       "dataset": "dataset",
+      "collection": "raccolta",
       "settings": "impostazioni",
       "run": "esecuzione",
       "item": "elemento"

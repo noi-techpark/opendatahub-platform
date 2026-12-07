@@ -44,9 +44,9 @@ function button(wrapper: VueWrapper, text: string) {
   return found
 }
 
-describe('the dataset projection', () => {
+describe('the collection projection', () => {
   it('shows the projection status and queues "project now"', async () => {
-    const { wrapper } = await open('/catalog/datasets/parking-stations')
+    const { wrapper } = await open('/catalog/collections/parking-stations')
     expect(wrapper.find('#projection').text()).toContain('20 Nov 2026')
     await button(wrapper, 'Project now').trigger('click')
     await settle()
@@ -54,14 +54,14 @@ describe('the dataset projection', () => {
     expect(post.url).toBe('/orchestrator/flow-runs')
     expect(post.body).toEqual({
       flow: 'projection',
-      datasetId: 'parking-stations',
+      collectionId: 'parking-stations',
       force: false,
     })
     expect(wrapper.text()).toContain('Projection queued.')
   })
 
   it('shows the projection status to an editor, without runs or the lever, and asks the engine for nothing', async () => {
-    const { wrapper } = await open('/catalog/datasets/parking-stations', [
+    const { wrapper } = await open('/catalog/collections/parking-stations', [
       'catalog-editor',
     ])
     const panel = wrapper.find('#projection')
@@ -78,7 +78,7 @@ describe('the dataset projection', () => {
   })
 
   it('lets a viewer read the runs but not start one', async () => {
-    const { wrapper } = await open('/catalog/datasets/parking-stations', [
+    const { wrapper } = await open('/catalog/collections/parking-stations', [
       'catalog-editor',
       'pipeline-viewer',
     ])
@@ -89,10 +89,10 @@ describe('the dataset projection', () => {
   })
 })
 
-describe('the engine sections of a distribution', () => {
+describe('the engine sections of a dataset', () => {
   it('lists the slices flows wrote with status and versions', async () => {
     const { wrapper } = await open(
-      '/catalog/distributions/sta-public-transport.siri-et',
+      '/catalog/datasets/sta-public-transport.siri-et',
     )
     const enhancements = wrapper.find('#enhancements')
     const rows = enhancements.findAll('tbody tr')
@@ -108,7 +108,7 @@ describe('the engine sections of a distribution', () => {
 
   it('shows the recent probes with the operator fields', async () => {
     const { wrapper } = await open(
-      '/catalog/distributions/parking-stations.inventory',
+      '/catalog/datasets/parking-stations.inventory',
     )
     const probes = wrapper.find('#probes')
     expect(probes.findAll('thead th').map((cell) => cell.text())).toEqual([
@@ -125,7 +125,7 @@ describe('the engine sections of a distribution', () => {
 
   it('does not offer the engine sections to an editor, and asks the engine for nothing', async () => {
     const { wrapper } = await open(
-      '/catalog/distributions/parking-stations.inventory',
+      '/catalog/datasets/parking-stations.inventory',
       ['catalog-editor'],
     )
     expect(wrapper.find('#probes').exists()).toBe(false)

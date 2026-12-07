@@ -8,35 +8,35 @@ export {
 } from './feed.ts'
 export * from './map/index.ts'
 export {
-  closedDistributions,
+  closedDatasets,
   isArchived,
   mediaLabel,
-  sortDistributions,
-} from './distributions.ts'
+  sortDatasets,
+} from './datasets.ts'
 export {
-  accessOfDistribution,
+  accessOfDataset,
   distinctProviders,
   distinctValues,
-  distributionAccessValues,
-  distributionCounts,
-  distributionFacets,
-  distributionPageSizes,
-  distributionSorts,
-  emptyDistributionFilters,
-  filterDistributions,
+  datasetAccessValues,
+  datasetCounts,
+  datasetFacets,
+  datasetPageSizes,
+  datasetSorts,
+  emptyDatasetFilters,
+  filterDatasets,
   licenseOf,
   noLicense,
-  orderDistributions,
+  orderDatasets,
   pageWindow,
   providersOf,
-  type DistributionAccess,
-  type DistributionCounts,
-  type DistributionFacet,
-  type DistributionFilters,
-  type DistributionSort,
+  type DatasetAccess,
+  type DatasetCounts,
+  type DatasetFacet,
+  type DatasetFilters,
+  type DatasetSort,
   type PageWindow,
   type ProviderEntry,
-} from './distribution-filters.ts'
+} from './dataset-filters.ts'
 export {
   coverageYears,
   formatBytes,

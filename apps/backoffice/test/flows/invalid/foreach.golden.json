@@ -23,7 +23,7 @@
       "path": "steps[4].forEach.items",
       "line": 28,
       "column": 22,
-      "message": "forEach items must be a list, but ${distribution.id} is a string"
+      "message": "forEach items must be a list, but ${dataset.id} is a string"
     },
     {
       "path": "steps[5].forEach.maxParallel",
@@ -47,13 +47,13 @@
       "path": "steps[6].with.url",
       "line": 38,
       "column": 17,
-      "message": "unknown reference ${feed.url}; start with distribution, dataset, params, run or steps"
+      "message": "unknown reference ${feed.url}; start with dataset, collection, params, run or steps"
     },
     {
       "path": "steps[7].stopIf[0].field",
       "line": 45,
       "column": 17,
-      "message": "unknown reference ${feed.name}; start with distribution, dataset, params, run or steps"
+      "message": "unknown reference ${feed.name}; start with dataset, collection, params, run or steps"
     },
     {
       "path": "steps[8].with.feeds",

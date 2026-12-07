@@ -5,10 +5,10 @@ import { humanize, labelIn, localized } from '../text.ts'
 import { splitEntries, type EntryTitles } from './entries.ts'
 import { layerColor, layerInitial } from './layer-colors.ts'
 import type {
+  Collection,
+  CollectionSummary,
   Dataset,
   DatasetSummary,
-  Distribution,
-  DistributionSummary,
   Language,
   Nature,
   Preview,
@@ -17,8 +17,8 @@ import type {
 
 /** What a layer carries back in every event and slot: where its records come from. */
 export interface LayerMeta {
-  datasetId: string
-  distributionId?: string
+  collectionId: string
+  datasetId?: string
   standard?: StandardName
   nature?: Nature
 }
@@ -42,9 +42,9 @@ export interface MapLayers {
 
 export interface MapLayersInput {
   /** Each becomes a tiles layer, or a live layer when it is a vehicle feed a browser can read. */
-  distributions?: Distribution[]
-  /** Each becomes one tiles layer of the dataset's merged preview, its distributions the children. */
-  datasets?: Array<Dataset | DatasetSummary>
+  datasets?: Dataset[]
+  /** Each becomes one tiles layer of the collection's merged preview, its datasets the children. */
+  collections?: Array<Collection | CollectionSummary>
 }
 
 export interface MapLayersOptions {
@@ -55,20 +55,17 @@ export interface MapLayersOptions {
 
 /** The vehicle feeds a browser can read: GTFS-RT VehiclePosition as JSON or protobuf, SIRI vehicle monitoring as XML. */
 export function liveKindOf(
-  distribution: Pick<
-    Distribution,
-    'standard' | 'mediaType' | 'nature' | 'accessURL'
-  >,
+  dataset: Pick<Dataset, 'standard' | 'mediaType' | 'nature' | 'accessURL'>,
 ): { url: string; kind: LiveKind } | undefined {
-  const feed = liveFeed(distribution)
+  const feed = liveFeed(dataset)
   if (feed?.format === 'xml') return { url: feed.url, kind: 'siri-vm-xml' }
-  if (distribution.standard.entity !== 'VehiclePosition') return undefined
+  if (dataset.standard.entity !== 'VehiclePosition') return undefined
   if (feed) return { url: feed.url, kind: 'gtfs-rt-json' }
-  const bytes = protobufFeed(distribution)
+  const bytes = protobufFeed(dataset)
   return bytes ? { url: bytes.url, kind: 'gtfs-rt-protobuf' } : undefined
 }
 
-/** The distribution ids a dataset's merged tile URL draws, from its `keys` parameter. */
+/** The dataset ids a collection's merged tile URL draws, from its `keys` parameter. */
 export function previewKeys(tiles: string): string[] {
   const found = /[?&]keys=([^&]*)/.exec(tiles)
   if (!found) return []
@@ -90,19 +87,18 @@ function tilesSource(preview: Preview, bbox: number[] | undefined) {
   }
 }
 
-function datasetLayer(
-  dataset: Dataset | DatasetSummary,
+function collectionLayer(
+  collection: Collection | CollectionSummary,
   options: MapLayersOptions,
 ): MapLayerSpec | undefined {
-  const { preview } = dataset
+  const { preview } = collection
   if (!preview) return undefined
-  const summaries =
-    'distributions' in dataset ? (dataset.distributions ?? []) : []
+  const summaries = 'datasets' in collection ? (collection.datasets ?? []) : []
   const children = previewKeys(preview.tiles).map((key): MapLayerSpec => {
     const known = summaries.find((item) => item.id === key)
     const meta: LayerMeta = {
-      datasetId: dataset.id,
-      distributionId: key,
+      collectionId: collection.id,
+      datasetId: key,
       ...(known ? { standard: known.standard.name, nature: known.nature } : {}),
     }
     return {
@@ -115,47 +111,47 @@ function datasetLayer(
     }
   })
   return {
-    id: dataset.id,
-    title: localized(dataset.detail, options.lang).title,
-    kind: dataset.id,
+    id: collection.id,
+    title: localized(collection.detail, options.lang).title,
+    kind: collection.id,
     ...(children.length > 0 ? { children } : {}),
-    source: tilesSource(preview, dataset.bbox),
-    meta: { datasetId: dataset.id } satisfies LayerMeta,
+    source: tilesSource(preview, collection.bbox),
+    meta: { collectionId: collection.id } satisfies LayerMeta,
   }
 }
 
-/** What a distribution has to say for its feed to be drawn: the summary of a dataset's list says all of it. */
+/** What a dataset has to say for its feed to be drawn: the summary of a collection's list says all of it. */
 export type LiveSubject = Pick<
-  Distribution,
-  'id' | 'datasetId' | 'standard' | 'mediaType' | 'nature' | 'accessURL'
+  Dataset,
+  'id' | 'collectionId' | 'standard' | 'mediaType' | 'nature' | 'accessURL'
 >
 
 /**
  * The live layer of a vehicle feed a browser can read and the feed to poll for it, or nothing for
- * any other distribution. The layer starts without positions; the page that polls fills it.
+ * any other dataset. The layer starts without positions; the page that polls fills it.
  */
 export function liveLayer(
-  distribution: LiveSubject,
+  dataset: LiveSubject,
   title: string,
 ): { layer: MapLayerSpec; live: LiveFeedSpec } | undefined {
-  const feed = liveKindOf(distribution)
+  const feed = liveKindOf(dataset)
   if (!feed) return undefined
   const meta: LayerMeta = {
-    datasetId: distribution.datasetId,
-    distributionId: distribution.id,
-    standard: distribution.standard.name,
-    nature: distribution.nature,
+    collectionId: dataset.collectionId,
+    datasetId: dataset.id,
+    standard: dataset.standard.name,
+    nature: dataset.nature,
   }
   return {
     layer: {
-      id: distribution.id,
+      id: dataset.id,
       title,
-      kind: distribution.id,
+      kind: dataset.id,
       source: { type: 'live', features: [] },
       meta,
     },
     live: {
-      layerId: distribution.id,
+      layerId: dataset.id,
       url: feed.url,
       kind: feed.kind,
       intervalMs: pollInterval,
@@ -163,39 +159,39 @@ export function liveLayer(
   }
 }
 
-/** The realtime distributions of a list whose feed a browser can read and that are not retired. */
+/** The realtime datasets of a list whose feed a browser can read and that are not retired. */
 export function liveCandidates<
-  T extends LiveSubject & Pick<DistributionSummary, 'lifecycle'>,
->(distributions: T[]): T[] {
-  return distributions.filter(
+  T extends LiveSubject & Pick<DatasetSummary, 'lifecycle'>,
+>(datasets: T[]): T[] {
+  return datasets.filter(
     (item) => item.lifecycle !== 'retired' && liveKindOf(item) !== undefined,
   )
 }
 
-function distributionLayer(
-  distribution: Distribution,
+function datasetLayer(
+  dataset: Dataset,
   options: MapLayersOptions,
 ): { layer: MapLayerSpec; live?: LiveFeedSpec } | undefined {
-  const title = localized(distribution.detail, options.lang).title
-  const { preview, bbox } = distribution.enhancement
+  const title = localized(dataset.detail, options.lang).title
+  const { preview, bbox } = dataset.enhancement
   if (preview) {
     const meta: LayerMeta = {
-      datasetId: distribution.datasetId,
-      distributionId: distribution.id,
-      standard: distribution.standard.name,
-      nature: distribution.nature,
+      collectionId: dataset.collectionId,
+      datasetId: dataset.id,
+      standard: dataset.standard.name,
+      nature: dataset.nature,
     }
     return {
       layer: {
-        id: distribution.id,
+        id: dataset.id,
         title,
-        kind: distribution.id,
+        kind: dataset.id,
         source: tilesSource(preview, bbox),
         meta,
       },
     }
   }
-  return liveLayer(distribution, title)
+  return liveLayer(dataset, title)
 }
 
 function colored(layers: MapLayerSpec[]): MapLayerSpec[] {
@@ -215,14 +211,14 @@ function colored(layers: MapLayerSpec[]): MapLayerSpec[] {
 
 /**
  * The layers of a map from what the catalog says, and the live feeds the page has to read for
- * them. A static distribution with tiles is a tiles layer, a dataset's merged preview one tiles
- * layer with the distributions as children, a vehicle feed a live layer, and anything else
+ * them. A static dataset with tiles is a tiles layer, a collection's merged preview one tiles
+ * layer with the datasets as children, a vehicle feed a live layer, and anything else
  * nothing. A tiles layer whose preview has routes or stops is several layers, one for each
- * (`splitEntries`), with their ids in `members`. Layer ids are distribution ids and dataset ids,
+ * (`splitEntries`), with their ids in `members`. Layer ids are dataset ids and collection ids,
  * with an entry's key after a `/`, so a selection is `<layer id>:<record id>`; a later layer with
  * a taken id is dropped.
  */
-export function distributionLayers(
+export function datasetLayers(
   input: MapLayersInput,
   options: MapLayersOptions,
 ): MapLayers {
@@ -242,14 +238,14 @@ export function distributionLayers(
     }
     return true
   }
-  for (const dataset of input.datasets ?? []) {
-    const layer = datasetLayer(dataset, options)
+  for (const collection of input.collections ?? []) {
+    const layer = collectionLayer(collection, options)
     if (layer?.children?.some((child) => taken.has(child.id))) continue
     add(layer)
     layer?.children?.forEach((child) => taken.add(child.id))
   }
-  for (const distribution of input.distributions ?? []) {
-    const made = distributionLayer(distribution, options)
+  for (const dataset of input.datasets ?? []) {
+    const made = datasetLayer(dataset, options)
     if (made && add(made.layer) && made.live) live.push(made.live)
   }
   return { layers: colored(layers), live, members }

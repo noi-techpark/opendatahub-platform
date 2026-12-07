@@ -7,7 +7,7 @@ import { stepTypes } from '../../../../test/canvas.ts'
 
 const flowText = `format: 1
 name: suggest
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
@@ -61,7 +61,7 @@ describe('what an input takes from upstream', () => {
   it('takes the nearest upstream step first', () => {
     const chained = loadFlow(`format: 1
 name: chained
-target: distribution
+target: dataset
 steps:
   - id: first
     kind: builtin

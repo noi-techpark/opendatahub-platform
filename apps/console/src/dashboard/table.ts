@@ -9,7 +9,7 @@ export function tableOfUrl(address: string) {
     return null
   }
   const table = /^\/dataset\/table\/(.+)$/.exec(url.pathname)
-  const catalog = /^\/catalog\/distributions\/([^/]+)$/.exec(url.pathname)
+  const catalog = /^\/catalog\/datasets\/([^/]+)$/.exec(url.pathname)
   const raw = table?.[1] ?? catalog?.[1]
   if (!raw) return null
   let dataset: string

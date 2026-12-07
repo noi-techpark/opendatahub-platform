@@ -247,7 +247,7 @@ test.describe('a signed-out visitor', () => {
   for (const [app, path, heading] of [
     ['console', '/profile', 'Sign in to continue'],
     ['backoffice', '/catalog', 'Sign in to continue'],
-    ['discovery', '/', 'Datasets'],
+    ['discovery', '/', 'Collections'],
   ] as const) {
     test(`of the ${app} sees its final content while Keycloak has not answered, and the load event does not wait for it`, async ({
       page,

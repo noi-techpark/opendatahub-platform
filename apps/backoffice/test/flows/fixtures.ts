@@ -3,7 +3,7 @@ import { loadFlow, type FlowDoc } from '../../src/flowdoc/document.ts'
 export const demo = `format: 1
 name: demo
 description: Demo flow.
-target: distribution
+target: dataset
 concurrency: {runs: 4, steps: 4}
 params:
   pageSize: {type: integer, default: 200, description: Records per page.}   # page size
@@ -13,7 +13,7 @@ steps:
     kind: builtin
     uses: fetch.crawl                 # trailing comment
     with:
-      url: \${distribution.accessURL}
+      url: \${dataset.accessURL}
       pageSize: \${params.pageSize}
     stopIf:
       - {field: steps.fetch.outputs.changed, equals: false}
@@ -29,7 +29,7 @@ steps:
     uses: catalog.enhancement
     after: [schema]
     when:
-      - {field: distribution.nature, notIn: [realtime]}
+      - {field: dataset.nature, notIn: [realtime]}
     with:
       slice: content
       recordCount: \${steps.schema.outputs.recordCount}

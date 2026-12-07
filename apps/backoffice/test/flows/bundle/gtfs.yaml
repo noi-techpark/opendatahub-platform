@@ -1,7 +1,7 @@
 format: 1
 name: gtfs
 description: Download a GTFS feed, read its tables and shapes into entity files, count them and look up the routes of shapes in SQL, let the gtfs.rules script decide validity, facts and layers, tile the stops and shapes, write the gtfs slice.
-target: distribution
+target: dataset
 concurrency: {runs: 1, steps: 3}
 steps:
   # Writes the fetch slice (sourceVersion, modified) on every attempt; stops the run when nothing changed.
@@ -191,7 +191,7 @@ steps:
     kind: builtin
     uses: geo.ingest
     when:
-      - {field: distribution.nature, notIn: [realtime]}
+      - {field: dataset.nature, notIn: [realtime]}
       - {field: steps.features.outputs.featureCount, greaterThan: 0}
     with:
       version: ${run.id}

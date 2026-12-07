@@ -1,9 +1,9 @@
 format: 1
 name: slice-unknown
-target: distribution
+target: dataset
 slice: projection
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.download
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}

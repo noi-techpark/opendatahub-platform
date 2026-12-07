@@ -36,7 +36,7 @@ import {
   type ParamStates,
 } from './params.ts'
 
-// One binding of a flow: the rule, the override or the dataset and catalog entry that makes it run.
+// One binding of a flow: the rule, the override or the collection and catalog entry that makes it run.
 // Bindings are resources of their own, so saving and deleting here act at once.
 const props = defineProps<{
   flow: string
@@ -63,8 +63,8 @@ const form = reactive({
   scope: 'rule' as BindingScope,
   standard: '',
   nature: '',
+  collectionId: '',
   datasetId: '',
-  distributionId: '',
   enabled: true,
   schedule: scheduleParts(undefined) as ScheduleParts,
   pin: '',
@@ -76,25 +76,25 @@ const confirming = ref(false)
 
 const creating = computed(() => props.binding === undefined)
 const scopes = computed(() => {
-  if (props.target === 'distribution')
-    return [
-      { value: 'rule' as const, label: t(words('scope.rule')) },
-      { value: 'dataset' as const, label: t(words('scope.dataset')) },
-      { value: 'distribution' as const, label: t(words('scope.distribution')) },
-    ]
   if (props.target === 'dataset')
     return [
-      { value: 'all' as const, label: t(words('everyDataset')) },
+      { value: 'rule' as const, label: t(words('scope.rule')) },
+      { value: 'collection' as const, label: t(words('scope.collection')) },
       { value: 'dataset' as const, label: t(words('scope.dataset')) },
+    ]
+  if (props.target === 'collection')
+    return [
+      { value: 'all' as const, label: t(words('everyCollection')) },
+      { value: 'collection' as const, label: t(words('scope.collection')) },
     ]
   return [{ value: 'all' as const, label: t(words('theCatalog')) }]
 })
-// A dataset binding of a flow that runs per distribution can cover only some of the dataset's
-// distributions, by standard and nature.
+// A collection binding of a flow that runs per dataset can cover only some of the collection's
+// datasets, by standard and nature.
 const narrowsByMatch = computed(
   () =>
     form.scope === 'rule' ||
-    (form.scope === 'dataset' && props.target === 'distribution'),
+    (form.scope === 'collection' && props.target === 'dataset'),
 )
 const standardOptions = computed(() => [
   { value: '', label: t(words('anyStandard')) },
@@ -134,8 +134,8 @@ function load(binding: Binding | undefined) {
   form.scope = binding?.scope ?? scopes.value[0]!.value
   form.standard = binding?.match?.standard ?? ''
   form.nature = binding?.match?.nature ?? ''
+  form.collectionId = binding?.collectionId ?? ''
   form.datasetId = binding?.datasetId ?? ''
-  form.distributionId = binding?.distributionId ?? ''
   form.enabled = binding?.enabled ?? true
   form.schedule = scheduleParts(binding?.schedule)
   form.pin = binding?.pinnedRevision ? String(binding.pinnedRevision) : ''
@@ -158,10 +158,10 @@ function input(params: Record<string, unknown>): BindingInput {
     scope: form.scope,
     flow: props.flow,
     ...(narrowsByMatch.value ? { match } : {}),
-    ...(form.scope === 'dataset' ? { datasetId: form.datasetId.trim() } : {}),
-    ...(form.scope === 'distribution'
-      ? { distributionId: form.distributionId.trim() }
+    ...(form.scope === 'collection'
+      ? { collectionId: form.collectionId.trim() }
       : {}),
+    ...(form.scope === 'dataset' ? { datasetId: form.datasetId.trim() } : {}),
     params,
     schedule,
     ...(pinNumber.value ? { pinnedRevision: pinNumber.value } : {}),
@@ -173,12 +173,12 @@ function input(params: Record<string, unknown>): BindingInput {
 
 async function submit() {
   failure.value = ''
-  if (form.scope === 'dataset' && !form.datasetId.trim()) {
-    failure.value = t(formKey('needDataset'))
+  if (form.scope === 'collection' && !form.collectionId.trim()) {
+    failure.value = t(formKey('needCollection'))
     return
   }
-  if (form.scope === 'distribution' && !form.distributionId.trim()) {
-    failure.value = t(formKey('needDistribution'))
+  if (form.scope === 'dataset' && !form.datasetId.trim()) {
+    failure.value = t(formKey('needDataset'))
     return
   }
   if (scheduleProblem(form.schedule)) {
@@ -243,13 +243,13 @@ async function confirmDelete() {
         :disabled="!creating"
       />
       <TextField
-        v-if="form.scope === 'dataset'"
-        v-model="form.datasetId"
-        :label="t(formKey('dataset'))"
+        v-if="form.scope === 'collection'"
+        v-model="form.collectionId"
+        :label="t(formKey('collection'))"
         mono
         required
         :readonly="!creating"
-        :hint="t(formKey('datasetHint'))"
+        :hint="t(formKey('collectionHint'))"
       />
       <template v-if="narrowsByMatch">
         <SelectField
@@ -267,13 +267,13 @@ async function confirmDelete() {
         />
       </template>
       <TextField
-        v-if="form.scope === 'distribution'"
-        v-model="form.distributionId"
-        :label="t(formKey('distribution'))"
+        v-if="form.scope === 'dataset'"
+        v-model="form.datasetId"
+        :label="t(formKey('dataset'))"
         mono
         required
         :readonly="!creating"
-        :hint="t(formKey('distributionHint'))"
+        :hint="t(formKey('datasetHint'))"
       />
     </fieldset>
     <fieldset class="flex flex-col gap-3" :disabled="!canAuthor">

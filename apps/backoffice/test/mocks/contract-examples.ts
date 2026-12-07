@@ -1,7 +1,7 @@
 import { catalogValues, orchestratorValues } from '@opendatahub/api'
 
 export const catalogExamples = {
-  listDatasets: {
+  listCollections: {
     items: [
       {
         id: 'parking-stations',
@@ -21,7 +21,7 @@ export const catalogExamples = {
         natures: ['static', 'realtime'],
         access: 'open',
         lifecycle: 'supported',
-        distributionCount: 2,
+        datasetCount: 2,
         bbox: [11.13, 46.48, 11.37, 46.68],
         temporal: { start: '2014-03-01T00:00:00Z' },
         modified: '2026-11-20T08:00:00Z',
@@ -32,8 +32,8 @@ export const catalogExamples = {
     totalPages: 1,
     pagenumber: 1,
     pagesize: 50,
-  } satisfies catalogValues.operations['listDatasets']['responses'][200]['content']['application/json'],
-  listDatasetFacets: {
+  } satisfies catalogValues.operations['listCollections']['responses'][200]['content']['application/json'],
+  listCollectionFacets: {
     category: [{ value: 'mobility', count: 1 }],
     tag: [{ value: 'parking', count: 1 }],
     license: [{ value: 'CC0-1.0', count: 6 }],
@@ -63,15 +63,15 @@ export const catalogExamples = {
       { value: 'free', count: 1 },
       { value: 'occupied', count: 1 },
     ],
-  } satisfies catalogValues.operations['listDatasetFacets']['responses'][200]['content']['application/json'],
-  getDataset: {
+  } satisfies catalogValues.operations['listCollectionFacets']['responses'][200]['content']['application/json'],
+  getCollection: {
     id: 'parking-stations',
     aliases: ['178ea911-cc54-418e-b42e-52cad18f1ec1'],
     detail: {
       en: {
         title: 'Parking stations',
         description:
-          'Parking facilities in South Tyrol with their capacity and occupancy, one distribution per access mode.',
+          'Parking facilities in South Tyrol with their capacity and occupancy, one dataset per access mode.',
       },
       it: { title: 'Parcheggi' },
       de: { title: 'Parkplätze' },
@@ -97,10 +97,10 @@ export const catalogExamples = {
       minzoom: 6,
       maxzoom: 18,
     },
-    distributions: [
+    datasets: [
       {
         id: 'parking-stations.inventory',
-        datasetId: 'parking-stations',
+        collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         standard: {
           name: 'opendatahub-timeseries',
@@ -125,7 +125,7 @@ export const catalogExamples = {
       },
       {
         id: 'parking-stations.latest',
-        datasetId: 'parking-stations',
+        collectionId: 'parking-stations',
         title: { en: 'Parking stations, latest occupancy' },
         standard: {
           name: 'opendatahub-timeseries',
@@ -160,15 +160,15 @@ export const catalogExamples = {
           'https://docs.opendatahub.com/use-data/time-series-api/reference/',
       },
     ],
-  } satisfies catalogValues.operations['getDataset']['responses'][200]['content']['application/json'],
-  putDataset: {
+  } satisfies catalogValues.operations['getCollection']['responses'][200]['content']['application/json'],
+  putCollection: {
     id: 'parking-stations',
     aliases: ['178ea911-cc54-418e-b42e-52cad18f1ec1'],
     detail: {
       en: {
         title: 'Parking stations',
         description:
-          'Parking facilities in South Tyrol with their capacity and occupancy, one distribution per access mode.',
+          'Parking facilities in South Tyrol with their capacity and occupancy, one dataset per access mode.',
       },
       it: { title: 'Parcheggi' },
       de: { title: 'Parkplätze' },
@@ -194,10 +194,10 @@ export const catalogExamples = {
       minzoom: 6,
       maxzoom: 18,
     },
-    distributions: [
+    datasets: [
       {
         id: 'parking-stations.inventory',
-        datasetId: 'parking-stations',
+        collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         standard: {
           name: 'opendatahub-timeseries',
@@ -222,7 +222,7 @@ export const catalogExamples = {
       },
       {
         id: 'parking-stations.latest',
-        datasetId: 'parking-stations',
+        collectionId: 'parking-stations',
         title: { en: 'Parking stations, latest occupancy' },
         standard: {
           name: 'opendatahub-timeseries',
@@ -257,12 +257,12 @@ export const catalogExamples = {
           'https://docs.opendatahub.com/use-data/time-series-api/reference/',
       },
     ],
-  } satisfies catalogValues.operations['putDataset']['responses'][200]['content']['application/json'],
-  listDistributions: {
+  } satisfies catalogValues.operations['putCollection']['responses'][200]['content']['application/json'],
+  listDatasets: {
     items: [
       {
         id: 'parking-stations.inventory',
-        datasetId: 'parking-stations',
+        collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         standard: {
           name: 'opendatahub-timeseries',
@@ -290,10 +290,10 @@ export const catalogExamples = {
     totalPages: 1,
     pagenumber: 1,
     pagesize: 50,
-  } satisfies catalogValues.operations['listDistributions']['responses'][200]['content']['application/json'],
-  getDistribution: {
+  } satisfies catalogValues.operations['listDatasets']['responses'][200]['content']['application/json'],
+  getDataset: {
     id: 'parking-stations.inventory',
-    datasetId: 'parking-stations',
+    collectionId: 'parking-stations',
     detail: {
       en: {
         title: 'Parking stations, inventory',
@@ -367,10 +367,10 @@ export const catalogExamples = {
       statusCode: 200,
       latencyMs: 184,
     },
-  } satisfies catalogValues.operations['getDistribution']['responses'][200]['content']['application/json'],
-  putDistribution: {
+  } satisfies catalogValues.operations['getDataset']['responses'][200]['content']['application/json'],
+  putDataset: {
     id: 'parking-stations.inventory',
-    datasetId: 'parking-stations',
+    collectionId: 'parking-stations',
     detail: {
       en: {
         title: 'Parking stations, inventory',
@@ -444,9 +444,9 @@ export const catalogExamples = {
       statusCode: 200,
       latencyMs: 184,
     },
-  } satisfies catalogValues.operations['putDistribution']['responses'][200]['content']['application/json'],
-  getDistributionSchema: {
-    distributionId: 'activities-and-pois.lts',
+  } satisfies catalogValues.operations['putDataset']['responses'][200]['content']['application/json'],
+  getDatasetSchema: {
+    datasetId: 'activities-and-pois.lts',
     topValuesLimit: 100,
     recordCount: 46012,
     fields: [
@@ -479,8 +479,8 @@ export const catalogExamples = {
         ],
       },
     ],
-  } satisfies catalogValues.operations['getDistributionSchema']['responses'][200]['content']['application/json'],
-  listDistributionParts: {
+  } satisfies catalogValues.operations['getDatasetSchema']['responses'][200]['content']['application/json'],
+  listDatasetParts: {
     items: [
       {
         key: '2019/2019-06.json.gz',
@@ -496,7 +496,7 @@ export const catalogExamples = {
     totalPages: 1,
     pagenumber: 1,
     pagesize: 50,
-  } satisfies catalogValues.operations['listDistributionParts']['responses'][200]['content']['application/json'],
+  } satisfies catalogValues.operations['listDatasetParts']['responses'][200]['content']['application/json'],
   listTimeseries: {
     items: [
       {
@@ -506,8 +506,8 @@ export const catalogExamples = {
         type: 'Instantaneous',
         periods: [60, 300],
         stationTypes: ['ParkingSensor', 'ParkingStation'],
+        collections: 2,
         datasets: 2,
-        distributions: 2,
       },
     ],
     total: 1,
@@ -522,11 +522,11 @@ export const catalogExamples = {
     type: 'Instantaneous',
     periods: [60, 300],
     stationTypes: ['ParkingSensor', 'ParkingStation'],
-    datasets: 2,
-    distributions: [
+    collections: 2,
+    datasets: [
       {
         id: 'parking-sensors.inventory',
-        datasetId: 'parking-sensors',
+        collectionId: 'parking-sensors',
         title: { en: 'Parking sensors, inventory' },
         stationType: 'ParkingSensor',
         nature: 'static',
@@ -534,7 +534,7 @@ export const catalogExamples = {
       },
       {
         id: 'parking-stations.inventory',
-        datasetId: 'parking-stations',
+        collectionId: 'parking-stations',
         title: { en: 'Parking stations, inventory' },
         stationType: 'ParkingStation',
         nature: 'static',
@@ -560,7 +560,7 @@ export const catalogExamples = {
         authentication: 'optional',
         documentation:
           'https://docs.opendatahub.com/use-data/time-series-api/reference/',
-        servesDatasets: ['parking-stations', 'e-charging-stations'],
+        servesCollections: ['parking-stations', 'e-charging-stations'],
       },
     ],
   } satisfies catalogValues.operations['listDataServices']['responses'][200]['content']['application/json'],
@@ -580,7 +580,7 @@ export const catalogExamples = {
     authentication: 'optional',
     documentation:
       'https://docs.opendatahub.com/use-data/time-series-api/reference/',
-    servesDatasets: ['parking-stations', 'e-charging-stations'],
+    servesCollections: ['parking-stations', 'e-charging-stations'],
   } satisfies catalogValues.operations['getDataService']['responses'][200]['content']['application/json'],
   putDataService: {
     id: 'opendatahub-timeseries-api',
@@ -598,7 +598,7 @@ export const catalogExamples = {
     authentication: 'optional',
     documentation:
       'https://docs.opendatahub.com/use-data/time-series-api/reference/',
-    servesDatasets: ['parking-stations', 'e-charging-stations'],
+    servesCollections: ['parking-stations', 'e-charging-stations'],
   } satisfies catalogValues.operations['putDataService']['responses'][200]['content']['application/json'],
   listTools: {
     items: [
@@ -607,17 +607,17 @@ export const catalogExamples = {
         detail: {
           en: {
             title: 'Open in Databrowser',
-            description: 'Browse and filter the records of this distribution.',
+            description: 'Browse and filter the records of this dataset.',
           },
         },
         hasLanguage: ['en'],
         icon: 'https://databrowser.opendatahub.com/safari-pinned-tab.svg',
         urlTemplate:
-          'https://databrowser.opendatahub.com/catalog/distributions/{distributionId}',
+          'https://databrowser.opendatahub.com/catalog/datasets/{datasetId}',
         recordUrlTemplate:
-          'https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}',
+          'https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}',
         areaUrlTemplate:
-          'https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}',
+          'https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}',
         appliesTo: {
           standards: ['opendatahub-content', 'opendatahub-timeseries'],
           natures: ['static'],
@@ -630,26 +630,26 @@ export const catalogExamples = {
     detail: {
       en: {
         title: 'Open in Databrowser',
-        description: 'Browse and filter the records of this distribution.',
+        description: 'Browse and filter the records of this dataset.',
       },
     },
     hasLanguage: ['en'],
     icon: 'https://databrowser.opendatahub.com/safari-pinned-tab.svg',
     urlTemplate:
-      'https://databrowser.opendatahub.com/catalog/distributions/{distributionId}',
+      'https://databrowser.opendatahub.com/catalog/datasets/{datasetId}',
     recordUrlTemplate:
-      'https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}',
+      'https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}',
     areaUrlTemplate:
-      'https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}',
+      'https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}',
     appliesTo: {
       standards: ['opendatahub-content', 'opendatahub-timeseries'],
       natures: ['static'],
     },
   } satisfies catalogValues.operations['putTool']['responses'][200]['content']['application/json'],
-  listDistributionEnhancements: {
+  listDatasetEnhancements: {
     items: [
       {
-        distributionId: 'parking-stations.inventory',
+        datasetId: 'parking-stations.inventory',
         pipeline: 'timeseries',
         jobId: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
         pipelineVersion: '1.4.0+flow.7',
@@ -685,8 +685,8 @@ export const catalogExamples = {
         },
       },
     ],
-  } satisfies catalogValues.operations['listDistributionEnhancements']['responses'][200]['content']['application/json'],
-  listDistributionProbes: {
+  } satisfies catalogValues.operations['listDatasetEnhancements']['responses'][200]['content']['application/json'],
+  listDatasetProbes: {
     items: [
       {
         at: '2026-11-20T08:15:02Z',
@@ -700,18 +700,18 @@ export const catalogExamples = {
         },
       },
     ],
-  } satisfies catalogValues.operations['listDistributionProbes']['responses'][200]['content']['application/json'],
-  getDatasetProjectionStatus: {
-    datasetId: 'parking-stations',
+  } satisfies catalogValues.operations['listDatasetProbes']['responses'][200]['content']['application/json'],
+  getCollectionProjectionStatus: {
+    collectionId: 'parking-stations',
     projectedAt: '2026-11-20T08:20:11Z',
     inputHash:
       'sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c',
     jobId: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
-  } satisfies catalogValues.operations['getDatasetProjectionStatus']['responses'][200]['content']['application/json'],
+  } satisfies catalogValues.operations['getCollectionProjectionStatus']['responses'][200]['content']['application/json'],
   listEnhancements: {
     items: [
       {
-        distributionId: 'parking-stations.inventory',
+        datasetId: 'parking-stations.inventory',
         pipeline: 'timeseries',
         jobId: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
         pipelineVersion: '1.4.0+flow.7',
@@ -750,12 +750,12 @@ export const orchestratorExamples = {
       uses: 'catalog.enhancement',
       title: 'Write the enhancement',
       summary:
-        'Saves what the run found out about the distribution so the catalog can show it.',
+        'Saves what the run found out about the dataset so the catalog can show it.',
       category: 'write',
       kind: 'builtin',
       pool: 'builtin',
       description:
-        'Saves the results of this flow for the distribution in the catalog.',
+        'Saves the results of this flow for the dataset in the catalog.',
       inputs: {
         slice: {
           type: 'string',
@@ -768,7 +768,7 @@ export const orchestratorExamples = {
           type: 'list',
           required: false,
           label: 'Facts',
-          help: 'Counts and descriptions shown on the distribution page.',
+          help: 'Counts and descriptions shown on the dataset page.',
           suggest: { fromOutput: 'facts' },
         },
       },
@@ -789,7 +789,7 @@ export const orchestratorExamples = {
       name: 'content',
       description:
         'Crawl a content API endpoint, extract record geometry and schema, write the content slice.',
-      target: 'distribution',
+      target: 'dataset',
       activeRevision: 7,
       latestRevision: 8,
       paused: false,
@@ -812,8 +812,8 @@ export const orchestratorExamples = {
   getFlow: {
     flow: {
       name: 'probe',
-      description: 'Check that a distribution answers.',
-      target: 'distribution',
+      description: 'Check that a dataset answers.',
+      target: 'dataset',
       activeRevision: 2,
       latestRevision: 2,
       paused: false,
@@ -826,7 +826,7 @@ export const orchestratorExamples = {
       sha256:
         '3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a',
       content:
-        'format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n',
+        'format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n',
       message: 'Probe with HEAD first',
       author: 'alice',
       writerKind: 'human',
@@ -840,7 +840,7 @@ export const orchestratorExamples = {
         revision: 8,
         sha256:
           '9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b',
-        message: 'Skip tiles for realtime distributions',
+        message: 'Skip tiles for realtime datasets',
         author: 'alice',
         writerKind: 'human',
         createdAt: '2026-11-22T10:12:00Z',
@@ -858,7 +858,7 @@ export const orchestratorExamples = {
     revision: 2,
     sha256: '3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a',
     content:
-      'format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n',
+      'format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n',
     message: 'Probe with HEAD first',
     author: 'alice',
     writerKind: 'human',
@@ -881,13 +881,13 @@ export const orchestratorExamples = {
     from: 7,
     to: 8,
     unified:
-      '--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: distribution.nature\n+      notIn: [realtime]\n',
+      '--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: dataset.nature\n+      notIn: [realtime]\n',
   } satisfies orchestratorValues.operations['diffFlowRevision']['responses'][200]['content']['application/json'],
   activateFlowRevision: {
     name: 'content',
     description:
       'Crawl a content API endpoint, extract record geometry and schema, write the content slice.',
-    target: 'distribution',
+    target: 'dataset',
     activeRevision: 6,
     latestRevision: 8,
     paused: false,
@@ -898,7 +898,7 @@ export const orchestratorExamples = {
     name: 'content',
     description:
       'Crawl a content API endpoint, extract record geometry and schema, write the content slice.',
-    target: 'distribution',
+    target: 'dataset',
     latestRevision: 8,
     paused: false,
     updatedAt: '2026-11-22T11:30:00Z',
@@ -1027,10 +1027,10 @@ export const orchestratorExamples = {
     },
   ] satisfies orchestratorValues.operations['listBindings']['responses'][200]['content']['application/json'],
   createBinding: {
-    id: 'distribution.content.museums.pois',
-    scope: 'distribution',
+    id: 'dataset.content.museums.pois',
+    scope: 'dataset',
     flow: 'content',
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     params: { sources: ['GpsInfo', 'Geo', 'LatLon'] },
     schedule: { everySeconds: 21600 },
     enabled: true,
@@ -1052,10 +1052,10 @@ export const orchestratorExamples = {
     },
   ] satisfies orchestratorValues.operations['pauseBindings']['responses'][200]['content']['application/json'],
   getBinding: {
-    id: 'distribution.content.museums.pois',
-    scope: 'distribution',
+    id: 'dataset.content.museums.pois',
+    scope: 'dataset',
     flow: 'content',
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     params: { sources: ['GpsInfo', 'Geo', 'LatLon'] },
     pinnedRevision: 6,
     scriptPins: { 'content.geometry': 5 },
@@ -1075,10 +1075,10 @@ export const orchestratorExamples = {
     },
   } satisfies orchestratorValues.operations['getBinding']['responses'][200]['content']['application/json'],
   replaceBinding: {
-    id: 'distribution.content.museums.pois',
-    scope: 'distribution',
+    id: 'dataset.content.museums.pois',
+    scope: 'dataset',
     flow: 'content',
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     params: { sources: ['GpsInfo', 'Geo', 'LatLon'] },
     pinnedRevision: 6,
     schedule: { everySeconds: 21600 },
@@ -1090,10 +1090,10 @@ export const orchestratorExamples = {
     paused: null,
   } satisfies orchestratorValues.operations['replaceBinding']['responses'][200]['content']['application/json'],
   setBindingSchedule: {
-    id: 'distribution.content.museums.pois',
-    scope: 'distribution',
+    id: 'dataset.content.museums.pois',
+    scope: 'dataset',
     flow: 'content',
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     params: {},
     schedule: { everySeconds: 3600 },
     enabled: true,
@@ -1103,10 +1103,10 @@ export const orchestratorExamples = {
     writtenAt: '2026-11-22T12:00:00Z',
   } satisfies orchestratorValues.operations['setBindingSchedule']['responses'][200]['content']['application/json'],
   overrideBinding: {
-    id: 'distribution.content.museums.pois',
-    scope: 'distribution',
+    id: 'dataset.content.museums.pois',
+    scope: 'dataset',
     flow: 'content',
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     params: {},
     schedule: { everySeconds: 86400 },
     enabled: true,
@@ -1126,8 +1126,8 @@ export const orchestratorExamples = {
       after: { schedule: { everySeconds: 3600 } },
     },
   ] satisfies orchestratorValues.operations['listBindingHistory']['responses'][200]['content']['application/json'],
-  listDistributionFlows: {
-    distributionId: 'museums.pois',
+  listDatasetFlows: {
+    datasetId: 'museums.pois',
     standard: 'opendatahub-content',
     nature: 'static',
     lifecycle: 'supported',
@@ -1141,9 +1141,9 @@ export const orchestratorExamples = {
         schedule: { everySeconds: 21600 },
         bindingIds: [
           'rule.content.opendatahub-content.static',
-          'distribution.content.museums.pois',
+          'dataset.content.museums.pois',
         ],
-        winningBindingId: 'distribution.content.museums.pois',
+        winningBindingId: 'dataset.content.museums.pois',
         nextRunAt: '2026-11-22T18:00:00Z',
         lastRun: {
           id: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
@@ -1168,16 +1168,16 @@ export const orchestratorExamples = {
         revision: 3,
         pinned: false,
         params: {},
-        bindingIds: ['distribution.gtfs.museums.pois'],
-        winningBindingId: 'distribution.gtfs.museums.pois',
+        bindingIds: ['dataset.gtfs.museums.pois'],
+        winningBindingId: 'dataset.gtfs.museums.pois',
         error: 'flow gtfs: param feedUrl is required and has no default',
       },
     ],
-  } satisfies orchestratorValues.operations['listDistributionFlows']['responses'][200]['content']['application/json'],
-  listAllDistributionFlows: {
+  } satisfies orchestratorValues.operations['listDatasetFlows']['responses'][200]['content']['application/json'],
+  listAllDatasetFlows: {
     items: [
       {
-        distributionId: 'museums.pois',
+        datasetId: 'museums.pois',
         standard: 'opendatahub-content',
         nature: 'static',
         lifecycle: 'supported',
@@ -1199,7 +1199,7 @@ export const orchestratorExamples = {
     totalPages: 1,
     pagenumber: 1,
     pagesize: 50,
-  } satisfies orchestratorValues.operations['listAllDistributionFlows']['responses'][200]['content']['application/json'],
+  } satisfies orchestratorValues.operations['listAllDatasetFlows']['responses'][200]['content']['application/json'],
   listPauses: [
     {
       key: 'binding:rule.content.opendatahub-content.static',
@@ -1226,7 +1226,7 @@ export const orchestratorExamples = {
         id: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
         flow: 'content',
         revision: 7,
-        distributionId: 'museums.pois',
+        datasetId: 'museums.pois',
         trigger: 'schedule',
         mode: 'normal',
         status: 'failed',
@@ -1237,7 +1237,7 @@ export const orchestratorExamples = {
         error: {
           kind: 'retryable',
           message:
-            'PUT http://metadata-api:8080/v1/distributions/museums.pois/enhancements/content: 503 Service Unavailable',
+            'PUT http://metadata-api:8080/v1/datasets/museums.pois/enhancements/content: 503 Service Unavailable',
         },
         traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
         queuedAt: '2026-11-22T12:00:00Z',
@@ -1259,7 +1259,7 @@ export const orchestratorExamples = {
     id: '0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44',
     flow: 'content',
     revision: 7,
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     trigger: 'manual',
     mode: 'normal',
     requestedBy: 'bob',
@@ -1276,7 +1276,7 @@ export const orchestratorExamples = {
     id: '0193a4d0-3a10-7e21-9b11-2c4d6e8f0a12',
     flow: 'content',
     revision: 7,
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     trigger: 'test',
     mode: 'dry-run',
     requestedBy: 'alice',
@@ -1299,7 +1299,7 @@ export const orchestratorExamples = {
       id: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
       flow: 'content',
       revision: 7,
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       trigger: 'schedule',
       mode: 'normal',
       status: 'running',
@@ -1356,7 +1356,7 @@ export const orchestratorExamples = {
     id: '0193a4e1-0a20-7c11-9d31-4e5f6a7b8c9d',
     flow: 'content',
     revision: 7,
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     trigger: 'retry',
     reuseFrom: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
     rerunSteps: ['geometry', 'summary', 'tiles'],
@@ -1378,7 +1378,7 @@ export const orchestratorExamples = {
     id: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
     flow: 'content',
     revision: 7,
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     trigger: 'schedule',
     mode: 'normal',
     status: 'running',
@@ -1395,7 +1395,7 @@ export const orchestratorExamples = {
     id: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
     flow: 'content',
     revision: 7,
-    distributionId: 'museums.pois',
+    datasetId: 'museums.pois',
     trigger: 'schedule',
     mode: 'normal',
     status: 'failed',
@@ -1514,7 +1514,7 @@ export const orchestratorExamples = {
         level: 'warn',
         source: 'script',
         message: 'record has no position',
-        distributionId: 'museums.pois',
+        datasetId: 'museums.pois',
         flow: 'content',
         traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
         spanId: '53995c3f42cd8ad8',
@@ -1530,7 +1530,7 @@ export const orchestratorExamples = {
         name: 'probe',
         revision: 2,
         content:
-          'format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n',
+          'format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n',
       },
     ],
     scripts: [
@@ -1556,8 +1556,7 @@ export const orchestratorExamples = {
     flows: [
       {
         flow: 'probe',
-        description:
-          'Probe the access URL of a distribution and record its health.',
+        description: 'Probe the access URL of a dataset and record its health.',
         current: true,
         cap: 12,
         revisions: [3],

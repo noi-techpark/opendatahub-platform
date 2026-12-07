@@ -2,7 +2,7 @@ import type { Language, SnippetCode, TokenMode } from './types.ts'
 
 /**
  * The prose of a plan, by id, for the app to translate: the messages sit under
- * `discovery.distribution.getData.plan.<id>` of `@opendatahub/i18n`, with the values as placeholders.
+ * `discovery.dataset.getData.plan.<id>` of `@opendatahub/i18n`, with the values as placeholders.
  * A text marks code with backticks.
  */
 export const planTextIds = [
@@ -47,7 +47,7 @@ export const planTextIds = [
   'siri.returns',
   'siri.returnsEntity',
   'siri.noteSize',
-  'siri.noteDataset',
+  'siri.noteDatasetId',
   'netex.returns',
   'netex.noteSize',
   'netex.noteEtag',

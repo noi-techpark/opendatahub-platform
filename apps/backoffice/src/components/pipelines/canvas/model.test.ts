@@ -59,7 +59,7 @@ describe('canvas model of the content flow', () => {
     const bare = buildCanvasModel(
       loadFlow(`format: 1
 name: bare
-target: distribution
+target: dataset
 steps:
   - id: write
     kind: builtin
@@ -94,7 +94,7 @@ steps:
     expect(
       node('tiles').when.map((item) => describeCondition(english, item)),
     ).toEqual([
-      'distribution.nature is not one of realtime',
+      'dataset.nature is not one of realtime',
       'steps.geometry.outputs.stats.features is greater than 0',
     ])
     expect(
@@ -151,7 +151,7 @@ steps:
   it('dashes an edge that only a condition draws', () => {
     const flow = loadFlow(`format: 1
 name: gate
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
@@ -238,7 +238,7 @@ describe('typed connections', () => {
     )
     const flow = loadFlow(`format: 1
 name: tail
-target: distribution
+target: dataset
 steps:
   - id: write
     kind: builtin
@@ -378,7 +378,7 @@ describe('canvas model with a trigger and problems', () => {
 describe('typed sockets', () => {
   const sockets = loadFlow(`format: 1
 name: sockets
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
@@ -452,9 +452,9 @@ steps:
     const url = fetch.inputs.find((port) => port.name === 'url')!
     expect(url).toMatchObject({
       set: false,
-      default: '${distribution.accessURL}',
+      default: '${dataset.accessURL}',
     })
-    expect(subline(english, url)).toBe('from distribution · access URL')
+    expect(subline(english, url)).toBe('from dataset · access URL')
   })
 
   it('reads a mapped input and a typed value as a second line', () => {
@@ -462,7 +462,7 @@ steps:
     expect(page.value).toBe('50')
     expect(subline(english, page)).toBe('50')
     const mapped = node('fetch').inputs.find((port) => port.name === 'url')!
-    expect(subline(english, mapped)).toBe('from distribution · access URL')
+    expect(subline(english, mapped)).toBe('from dataset · access URL')
   })
 
   it('keeps every dependency that is not a wire as a run-order edge', () => {

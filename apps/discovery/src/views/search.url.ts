@@ -12,8 +12,8 @@ import {
 } from 'opendatahub-vue-design/url-state'
 import {
   categoryValues,
-  datasetAccessValues,
-  datasetLifecycleValues,
+  collectionAccessValues,
+  collectionLifecycleValues,
   natureValues,
   searchSortValues,
   standardNameValues,
@@ -44,10 +44,10 @@ export const searchUrl = defineUrlSchema({
   category: facet(categoryValues),
   standard: facet(standardNameValues),
   nature: facet(natureValues),
-  lifecycle: facet(datasetLifecycleValues),
+  lifecycle: facet(collectionLifecycleValues),
   // Any licence the catalog lists, so no fixed set.
   license: list(text({ maxLength: 120 }), { style: 'repeat' }),
-  access: facet(datasetAccessValues),
+  access: facet(collectionAccessValues),
   geospatial: triState(),
   from: coverageDate(),
   to: coverageDate(),

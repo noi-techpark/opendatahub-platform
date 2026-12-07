@@ -279,7 +279,7 @@ services:
 
   # The Open Data Hub Databrowser (opendatahub-databrowser, branch feat/catalog-integration), a static
   # SPA built by Vite from the checkout (DATABROWSER_SRC); the VITE_APP_* values are fixed at build
-  # time. It resolves datasets through the local catalog; the data APIs and the upload endpoints are
+  # time. It resolves catalog datasets through the local catalog; the data APIs and the upload endpoints are
   # the testing environment's, as in the repository's .env.example. Sign-in uses the local Keycloak,
   # which the public data APIs do not know, so data requests are anonymous (VITE_APP_DATA_API_AUTH).
   databrowser:
@@ -327,8 +327,8 @@ services:
 
   # The Open Data Hub Analytics (opendatahub-analytics-v2, branch feat/catalog-integration), a static SPA
   # built by Vite from the checkout (ANALYTICS_SRC); the VITE_* values are fixed at build time. It
-  # resolves catalog distributions through the local catalog; the mobility and content APIs are the
-  # public production ones the catalog's distributions point to. Its sign-in uses the local Keycloak.
+  # resolves catalog datasets through the local catalog; the mobility and content APIs are the
+  # public production ones the catalog's datasets point to. Its sign-in uses the local Keycloak.
   analytics:
     image: odh-analytics:platform-local
     build:

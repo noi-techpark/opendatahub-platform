@@ -16,17 +16,19 @@ const rule = orchestratorExamples.listBindings[0] as Binding
 const override = orchestratorExamples.getBinding as Binding
 
 describe('what a binding applies to', () => {
-  it('ranks the scopes from `all` to one distribution', () => {
+  it('ranks the scopes from `all` to one dataset', () => {
     const rank = (scope: Binding['scope'], match: Binding['match'] = {}) =>
       bindingRank({ scope, match })
     expect(rank('all')).toBeLessThan(rank('rule'))
     expect(rank('rule', { standard: 'gtfs', nature: 'static' })).toBeLessThan(
-      rank('dataset'),
+      rank('collection'),
     )
-    expect(rank('dataset')).toBeLessThan(rank('dataset', { nature: 'static' }))
+    expect(rank('collection')).toBeLessThan(
+      rank('collection', { nature: 'static' }),
+    )
     expect(
-      rank('dataset', { standard: 'gtfs', nature: 'static' }),
-    ).toBeLessThan(rank('distribution'))
+      rank('collection', { standard: 'gtfs', nature: 'static' }),
+    ).toBeLessThan(rank('dataset'))
   })
 })
 
@@ -93,16 +95,16 @@ describe('script pins', () => {
 })
 
 describe('bindingInputOf', () => {
-  it('keeps the dataset of a dataset binding', () => {
+  it('keeps the collection of a collection binding', () => {
     const own = {
       ...rule,
-      scope: 'dataset',
-      datasetId: 'museums',
+      scope: 'collection',
+      collectionId: 'museums',
       match: { standard: 'gtfs' },
     } as Binding
     expect(bindingInputOf(own, {})).toMatchObject({
-      scope: 'dataset',
-      datasetId: 'museums',
+      scope: 'collection',
+      collectionId: 'museums',
       match: { standard: 'gtfs' },
     })
   })
@@ -115,9 +117,9 @@ describe('bindingInputOf', () => {
       enabled: false,
     })
     expect(input).toEqual({
-      scope: 'distribution',
+      scope: 'dataset',
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       params: { pageSize: 10 },
       schedule: null,
       scriptPins: { 'content.geometry': 5 },
@@ -130,7 +132,7 @@ describe('bindingInputOf', () => {
     const input = bindingInputOf(rule, {})
     expect(input.match).toEqual({ standard: 'opendatahub-content' })
     expect(input.schedule).toEqual({ everySeconds: 86_400 })
-    expect(input).not.toHaveProperty('distributionId')
+    expect(input).not.toHaveProperty('datasetId')
   })
 })
 

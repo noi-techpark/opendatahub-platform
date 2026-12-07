@@ -1,8 +1,8 @@
 format: 1
 name: syntax-error
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.download
-   with: {url: "${distribution.accessURL}"}
+   with: {url: "${dataset.accessURL}"}

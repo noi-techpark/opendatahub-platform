@@ -4,24 +4,24 @@
     "stops": "Stops"
   },
   "rail": {
-    "title": "Datasets",
+    "title": "Collections",
     "hide": "Hide",
-    "search": "Search datasets",
-    "loading": "Loading datasets…",
-    "failed": "The datasets could not be loaded.",
+    "search": "Search collections",
+    "loading": "Loading collections…",
+    "failed": "The collections could not be loaded.",
     "retry": "Try again",
-    "noMatch": "No dataset matches.",
+    "noMatch": "No collection matches.",
     "shown": "{active} of {total} shown on the map",
     "tooMany": "Up to {max} layers can be shown at once. Switch one off first.",
     "live": "Live",
-    "distributionsOf": "Distributions of {dataset}",
+    "datasetsOf": "Datasets of {collection}",
     "partsOf": "Layers of {title}",
-    "opener": "Datasets ({count})",
+    "opener": "Collections ({count})",
     "toggleLive": "{title}, live positions",
-    "distributions": "{count} distributions · {shown} on the map",
-    "distributionsOne": "1 distribution · {shown} on the map",
+    "datasets": "{count} datasets · {shown} on the map",
+    "datasetsOne": "1 dataset · {shown} on the map",
     "notOnMap": "Not on the map",
-    "withDataset": "Drawn with the dataset",
+    "withCollection": "Drawn with the collection",
     "openPage": "Open page",
     "openPageOf": "Open the page of {title}"
   },
@@ -33,12 +33,12 @@
     "municipality": "Municipality"
   },
   "notes": {
-    "noWebgl": "The map needs WebGL. The datasets are still listed in the rail.",
-    "noBaseMap": "The base map could not be loaded; datasets are drawn without it.",
+    "noWebgl": "The map needs WebGL. The collections are still listed in the rail.",
+    "noBaseMap": "The base map could not be loaded; collections are drawn without it.",
     "zoomNote": "Zoom in to see {layer}.",
-    "nothingOn": "Switch a dataset on to see it on the map.",
+    "nothingOn": "Switch a collection on to see it on the map.",
     "layerFailed": "{layer} could not be loaded.",
-    "urlOverflow": "The address would grow too long to share, so it no longer follows this map. Switch a dataset off to share the view again."
+    "urlOverflow": "The address would grow too long to share, so it no longer follows this map. Switch a collection off to share the view again."
   },
   "view": {
     "map": "Map",
@@ -75,13 +75,13 @@
     "attribution": "Toggle attribution"
   },
   "detail": {
-    "belongsTo": "Belongs to {dataset}, {distribution}",
+    "belongsTo": "Belongs to {collection}, {dataset}",
     "kind": "Kind",
     "id": "Identifier",
     "actions": "Open this place",
     "api": "Open the record in the API",
-    "catalog": "Open this distribution in the catalog",
-    "dataset": "Open the dataset in the catalog",
+    "catalog": "Open this dataset in the catalog",
+    "collection": "Open the collection in the catalog",
     "area": "Open these {count} places in {tool}"
   },
   "search": {

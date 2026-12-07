@@ -122,7 +122,7 @@
     "requestAccess": "Richiedi accesso",
     "requestSubject": "Accesso al widget {title}",
     "unavailable": "Questa mappa non è disponibile in questo ambiente. Resta nella dashboard con le sue opzioni finché non la rimuovi.",
-    "urlOverflow": "L'indirizzo diventerebbe troppo lungo da condividere, quindi non segue più questa mappa. Disattiva un dataset per poter condividere di nuovo la vista."
+    "urlOverflow": "L'indirizzo diventerebbe troppo lungo da condividere, quindi non segue più questa mappa. Disattiva una raccolta per poter condividere di nuovo la vista."
   },
   "widgets": {
     "tools": {
@@ -142,8 +142,8 @@
       "description": "Un breve paragrafo di testo semplice."
     },
     "map": {
-      "title": "Mappa con elenco dei dataset",
-      "description": "Una mappa con un elenco per attivare e disattivare i dataset geografici del catalogo e i flussi di veicoli in diretta."
+      "title": "Mappa con elenco delle raccolte",
+      "description": "Una mappa con un elenco per attivare e disattivare le raccolte geografiche del catalogo e i flussi di veicoli in diretta."
     },
     "chart": {
       "title": "Grafico di serie temporali",
@@ -171,9 +171,9 @@
     "remove": "Rimuovi {item} {number}",
     "removeShort": "Rimuovi",
     "upTo": "Al massimo {max}.",
-    "datasetsLoading": "Caricamento dei dataset…",
-    "datasetsFailed": "Impossibile caricare i dataset.",
-    "datasetsEmpty": "Il catalogo non ha dataset geografici.",
+    "collectionsLoading": "Caricamento delle raccolte…",
+    "collectionsFailed": "Impossibile caricare le raccolte.",
+    "collectionsEmpty": "Il catalogo non ha raccolte geografiche.",
     "stationsSearch": "Cerca stazioni",
     "stationsHint": "Digita parte di un nome per trovare stazioni di questo tipo.",
     "stationsLoading": "Ricerca in corso…",
@@ -198,14 +198,14 @@
         "hint": "0 mostra il mondo, 18 una strada."
       },
       "layers": {
-        "label": "Dataset mostrati all'inizio",
-        "hint": "Fino a dieci dataset."
+        "label": "Raccolte mostrate all'inizio",
+        "hint": "Fino a dieci raccolte."
       },
       "rail": {
-        "label": "Elenco dei dataset"
+        "label": "Elenco delle raccolte"
       },
       "category": {
-        "label": "Dataset elencati nella lista"
+        "label": "Raccolte elencate nella lista"
       },
       "stationType": {
         "label": "Tipo di stazione"
@@ -252,7 +252,7 @@
         "hint": "Identificativi degli strumenti; vuoto offre tutti quelli applicabili."
       },
       "cluster": {
-        "label": "Gruppi di più dataset"
+        "label": "Gruppi di più raccolte"
       },
       "marker": {
         "label": "Segnaposto"
@@ -313,8 +313,8 @@
       "cluster": {
         "none": "Automatico",
         "merged": "Un segnaposto a bande",
-        "per-layer": "Uno per dataset",
-        "per-layer-hide": "Uno per dataset, il più piccolo nascosto"
+        "per-layer": "Uno per raccolta",
+        "per-layer-hide": "Uno per raccolta, il più piccolo nascosto"
       },
       "marker": {
         "pin": "Spillo",
@@ -408,7 +408,7 @@
       "measurement": "Misura",
       "period": "Periodo",
       "groupedBy": "Raggruppato per",
-      "datasets": "Dataset",
+      "collections": "Raccolte",
       "centre": "Centro",
       "none": "Nessuno",
       "defaultOrder": "Ordine predefinito",

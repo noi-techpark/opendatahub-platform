@@ -165,7 +165,7 @@
         "inputs": "Typed access to the step inputs.",
         "params": "The flow params as bound for this run, read-only.",
         "outputs": "Sets the declared outputs.",
-        "target": "The distribution and dataset of the run.",
+        "target": "The dataset and collection of the run.",
         "run": "Run, step, attempt and mode.",
         "log": "Structured logging, masked before it leaves.",
         "metrics": "Counters and gauges.",
@@ -205,10 +205,10 @@
         "asOutput": "Makes the counters an object output, so a writer step can put them in facts."
       },
       "target": {
-        "distributionId": "The distribution of the run.",
         "datasetId": "The dataset of the run.",
-        "accessUrl": "accessURL of the distribution.",
-        "standard": "Standard of the distribution.",
+        "collectionId": "The collection of the run.",
+        "accessUrl": "accessURL of the dataset.",
+        "standard": "Standard of the dataset.",
         "nature": "static, realtime or archive."
       },
       "run": {

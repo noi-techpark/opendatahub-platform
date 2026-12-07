@@ -7,22 +7,25 @@ describe('keepWithinList', () => {
 
   it('keeps the previous page while another page of the same list loads', () => {
     const previous = { items: [1] }
-    const decide = keep(['datasets', 'bike', { page: 2 }])
+    const decide = keep(['collections', 'bike', { page: 2 }])
     expect(
-      decide(previous, { queryKey: ['datasets', 'bike', { page: 1 }] }),
+      decide(previous, { queryKey: ['collections', 'bike', { page: 1 }] }),
     ).toBe(previous)
   })
 
   it('shows nothing from the list of another filter', () => {
-    const decide = keep(['datasets', 'park', { page: 1 }])
+    const decide = keep(['collections', 'park', { page: 1 }])
     expect(
-      decide({ items: [1] }, { queryKey: ['datasets', 'bike', { page: 1 }] }),
+      decide(
+        { items: [1] },
+        { queryKey: ['collections', 'bike', { page: 1 }] },
+      ),
     ).toBeUndefined()
   })
 
   it('has nothing to keep before the first answer', () => {
     expect(
-      keep(['datasets', { page: 1 }])(undefined, undefined),
+      keep(['collections', { page: 1 }])(undefined, undefined),
     ).toBeUndefined()
   })
 })

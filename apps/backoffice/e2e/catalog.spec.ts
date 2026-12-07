@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import {
   catalog,
-  closedDistribution,
-  firstDataset,
+  closedDataset,
+  firstCollection,
   openAs,
   writer,
 } from './support.ts'
@@ -11,8 +11,8 @@ test.describe('the catalog module', () => {
   test('asks a visitor to sign in, and shows a person without a role no-access at the URL asked for', async ({
     page,
   }) => {
-    await openAs(page, 'user', '/catalog/datasets?q=park')
-    await expect(page).toHaveURL(/\/catalog\/datasets\?q=park$/)
+    await openAs(page, 'user', '/catalog/collections?q=park')
+    await expect(page).toHaveURL(/\/catalog\/collections\?q=park$/)
     await expect(
       page.getByRole('heading', {
         level: 1,
@@ -22,19 +22,19 @@ test.describe('the catalog module', () => {
     await expect(
       page
         .getByRole('navigation', { name: 'Account' })
-        .getByRole('link', { name: 'Datasets' }),
+        .getByRole('link', { name: 'Collections' }),
     ).toHaveCount(0)
   })
 
   test('explains a page that needs another role, in place, and opens the one a person may use', async ({
     page,
   }) => {
-    await openAs(page, 'pipeline-viewer', '/catalog/datasets?q=park')
-    await expect(page).toHaveURL(/\/catalog\/datasets\?q=park$/)
+    await openAs(page, 'pipeline-viewer', '/catalog/collections?q=park')
+    await expect(page).toHaveURL(/\/catalog\/collections\?q=park$/)
     await expect(page.getByText('It needs catalog-editor')).toBeVisible()
     await expect(page.getByText('pipeline-viewer')).toBeVisible()
     await page.reload()
-    await expect(page).toHaveURL(/\/catalog\/datasets\?q=park$/)
+    await expect(page).toHaveURL(/\/catalog\/collections\?q=park$/)
     await expect(page.getByText('It needs catalog-editor')).toBeVisible()
     await page.getByRole('link', { name: 'Open a page you may use' }).click()
     await expect(page).toHaveURL(/\/catalog\/pipelines\/flows$/)
@@ -58,20 +58,15 @@ test.describe('the catalog module', () => {
 
   test('shows an editor the catalog sections', async ({ page }) => {
     await openAs(page, 'editor', '/catalog')
-    await expect(page).toHaveURL(/\/catalog\/datasets$/)
+    await expect(page).toHaveURL(/\/catalog\/collections$/)
     const sections = page.getByRole('navigation', { name: 'Account' })
-    for (const name of [
-      'Datasets',
-      'Distributions',
-      'Data services',
-      'Tools',
-    ]) {
+    for (const name of ['Collections', 'Datasets', 'Data services', 'Tools']) {
       await expect(sections.getByRole('link', { name })).toBeVisible()
     }
     await expect(page.getByTestId('environment-badge')).toHaveText(/local$/i)
   })
 
-  test('requires a category for a new dataset and registers nothing', async ({
+  test('requires a category for a new collection and registers nothing', async ({
     page,
   }) => {
     const writes: string[] = []
@@ -80,7 +75,7 @@ test.describe('the catalog module', () => {
         writes.push(`${request.method()} ${request.url()}`)
       }
     })
-    await openAs(page, writer, '/catalog/datasets/new')
+    await openAs(page, writer, '/catalog/collections/new')
     await page.getByLabel('Id', { exact: true }).fill('never-registered')
     await page.getByLabel('Title (English)').fill('Never registered')
     const group = page.getByRole('group', { name: /^Categories/ })
@@ -102,9 +97,9 @@ test.describe('the catalog module', () => {
     expect(writes).toEqual([])
   })
 
-  test('saves a dataset unchanged', async ({ page }) => {
-    const dataset = await firstDataset()
-    await openAs(page, writer, `/catalog/datasets/${dataset.id}`)
+  test('saves a collection unchanged', async ({ page }) => {
+    const collection = await firstCollection()
+    await openAs(page, writer, `/catalog/collections/${collection.id}`)
     await expect(
       page.getByRole('heading', { name: 'Classification' }),
     ).toBeVisible()
@@ -117,7 +112,7 @@ test.describe('the catalog module', () => {
     const write = page.waitForResponse(
       (response) =>
         response.request().method() === 'PUT' &&
-        response.url().includes(`/v1/datasets/${dataset.id}`),
+        response.url().includes(`/v1/collections/${collection.id}`),
     )
     await page.getByRole('button', { name: 'Save' }).click()
     expect((await write).ok()).toBe(true)
@@ -127,9 +122,9 @@ test.describe('the catalog module', () => {
   })
 
   test('edits the providers table and saves it unchanged', async ({ page }) => {
-    const distribution = await closedDistribution()
-    const count = distribution.providers.length
-    await openAs(page, writer, `/catalog/distributions/${distribution.id}`)
+    const dataset = await closedDataset()
+    const count = dataset.providers.length
+    await openAs(page, writer, `/catalog/datasets/${dataset.id}`)
     const table = page.getByRole('table', { name: /^Providers/ })
     const rows = table.locator('tbody tr')
     await expect(rows).toHaveCount(count)
@@ -143,16 +138,16 @@ test.describe('the catalog module', () => {
     ])
     await expect(
       page.getByRole('textbox', { name: 'Name of provider 1', exact: true }),
-    ).toHaveValue(distribution.providers[0]!.name)
+    ).toHaveValue(dataset.providers[0]!.name)
     await expect(
       page.getByRole('checkbox', {
         name: 'Closed data of provider 1',
         exact: true,
       }),
-    ).toBeChecked({ checked: distribution.providers[0]!.closed })
+    ).toBeChecked({ checked: dataset.providers[0]!.closed })
 
     if (count > 1) {
-      const second = distribution.providers[1]!.name
+      const second = dataset.providers[1]!.name
       await page.getByRole('button', { name: `Move ${second} up` }).click()
       await expect(
         page.getByRole('textbox', { name: 'Name of provider 1', exact: true }),
@@ -183,14 +178,14 @@ test.describe('the catalog module', () => {
     const write = page.waitForResponse(
       (response) =>
         response.request().method() === 'PUT' &&
-        response.url().includes(`/v1/distributions/${distribution.id}`),
+        response.url().includes(`/v1/datasets/${dataset.id}`),
     )
     await page.getByRole('button', { name: 'Save' }).click()
     expect((await write).ok()).toBe(true)
-    const { data: saved } = await catalog().GET('/v1/distributions/{id}', {
-      params: { path: { id: distribution.id } },
+    const { data: saved } = await catalog().GET('/v1/datasets/{id}', {
+      params: { path: { id: dataset.id } },
     })
-    expect(saved?.providers).toEqual(distribution.providers)
+    expect(saved?.providers).toEqual(dataset.providers)
   })
 
   test('edits a data service and a tool and restores them', async ({

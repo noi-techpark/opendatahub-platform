@@ -21,16 +21,16 @@ import { afterDebounce, settle } from '../../../test/support.ts'
 const { open, requestsTo } = useBindingsHarness()
 
 const bindings = '/catalog/pipelines/bindings'
-const ruleStatic = 'Every distribution (Content, Static)'
+const ruleStatic = 'Every dataset (Content, Static)'
 const flowOf = (row: DOMWrapper<Element>) =>
   row.find('a[href^="/catalog/pipelines/flows/"]').text()
 const bulkBar = (wrapper: VueWrapper) =>
   wrapper.find('[data-testid="bulk-bar"]')
 
-describe('a dataset binding in the pages', { timeout: 20_000 }, () => {
+describe('a collection binding in the pages', { timeout: 20_000 }, () => {
   async function createFor(wrapper: VueWrapper) {
-    await choice(wrapper, 'One dataset').trigger('click')
-    await fieldOf(wrapper, 'Dataset').setValue('museums')
+    await choice(wrapper, 'One collection').trigger('click')
+    await fieldOf(wrapper, 'Collection').setValue('museums')
     await fieldOf(wrapper, 'Every').setValue('5')
     await fieldOf(wrapper, 'Unit').setValue('minutes')
     await settle(4)
@@ -38,33 +38,35 @@ describe('a dataset binding in the pages', { timeout: 20_000 }, () => {
     await settle(8)
   }
 
-  it('reads like the override of a distribution in the bindings list and filters by scope', async () => {
+  it('reads like the override of a dataset in the bindings list and filters by scope', async () => {
     const { wrapper, router } = await open(`${bindings}/new?flow=probe`)
     await createFor(wrapper)
     await router.push(`${bindings}?flow=probe`)
     await settle(8)
     const row = rowWith(wrapper, 'museums · own schedule')
     expect(row.text()).toContain('every 5 minutes')
-    expect(row.find('a[href="/catalog/datasets/museums"]').exists()).toBe(true)
-    await router.push(`${bindings}?scope=dataset`)
+    expect(row.find('a[href="/catalog/collections/museums"]').exists()).toBe(
+      true,
+    )
+    await router.push(`${bindings}?scope=collection`)
     await settle(8)
     expect(
       requestsTo('GET', '/orchestrator/bindings').at(-1)?.search.get('scope'),
-    ).toBe('dataset')
+    ).toBe('collection')
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
   })
 
-  it('shows on the distribution that the dataset decides', async () => {
+  it('shows on the dataset that the collection decides', async () => {
     const { wrapper, router } = await open(`${bindings}/new?flow=probe`)
     await createFor(wrapper)
-    await router.push('/catalog/distributions/museums.pois')
+    await router.push('/catalog/datasets/museums.pois')
     await settle(10)
     const probe = card(wrapper, 'probe')
     const decided = probe.find('[data-testid="decided-by"]')
     expect(decided.text()).toContain('museums · own schedule')
-    expect(decided.text()).toContain("the dataset's settings")
+    expect(decided.text()).toContain("the collection's settings")
     expect(decided.find('a').attributes('href')).toBe(
-      `${bindings}/dataset.probe.museums.any.any`,
+      `${bindings}/collection.probe.museums.any.any`,
     )
     expect(probe.text()).toContain('every 5 minutes')
     expect(
@@ -72,23 +74,23 @@ describe('a dataset binding in the pages', { timeout: 20_000 }, () => {
     ).toContain('own settings')
   })
 
-  it('is overridden for one distribution from the dataset binding that wins', async () => {
+  it('is overridden for one dataset from the collection binding that wins', async () => {
     const { wrapper, router } = await open(`${bindings}/new?flow=probe`)
     await createFor(wrapper)
-    await router.push('/catalog/distributions/museums.pois')
+    await router.push('/catalog/datasets/museums.pois')
     await settle(10)
     await button(card(wrapper, 'probe'), 'Change schedule…').trigger('click')
     await settle(6)
-    const dialog = dialogOf('Change the schedule of probe for one distribution')
+    const dialog = dialogOf('Change the schedule of probe for one dataset')
     await fieldOf(dialog, 'Schedule').setValue('manual')
     await dialog.find('form').trigger('submit')
     await settle(10)
     expect(
       requestsTo(
         'POST',
-        '/orchestrator/bindings/dataset.probe.museums.any.any/override',
+        '/orchestrator/bindings/collection.probe.museums.any.any/override',
       )[0]?.body,
-    ).toEqual({ distributionId: 'museums.pois' })
+    ).toEqual({ datasetId: 'museums.pois' })
   })
 })
 
@@ -116,8 +118,7 @@ describe('bindings list', { timeout: 20_000 }, () => {
         .findAll('tbody tr')
         .some(
           (row) =>
-            flowOf(row) === 'probe' &&
-            row.text().includes('Every distribution'),
+            flowOf(row) === 'probe' && row.text().includes('Every dataset'),
         ),
     ).toBe(true)
   })
@@ -127,16 +128,14 @@ describe('bindings list', { timeout: 20_000 }, () => {
     const disabled = rowWith(wrapper, 'sta-public-transport.netex')
     expect(disabled.text()).toContain('Manual only')
     expect(disabled.text()).toContain('Disabled')
-    expect(rowWith(wrapper, 'ghost.dist').text()).toContain(
-      'Distribution removed',
-    )
+    expect(rowWith(wrapper, 'ghost.data').text()).toContain('Dataset removed')
   })
 
   it('explains which binding wins once', async () => {
     const { wrapper } = await open(bindings)
     const text = wrapper.find('[data-testid="precedence"]').text()
     expect(text).toContain('the most specific one decides')
-    expect(text).toContain("a distribution's own schedule")
+    expect(text).toContain("a dataset's own schedule")
     expect(text).not.toMatch(/override|scope/i)
   })
 
@@ -146,7 +145,7 @@ describe('bindings list', { timeout: 20_000 }, () => {
     expect(wrapper.find('h1').text()).toBe('Bindings of content')
     const rows = rowTexts(wrapper)
     expect(rows).toHaveLength(3)
-    expect(rows[0]).toContain('Every distribution (Content)')
+    expect(rows[0]).toContain('Every dataset (Content)')
     expect(rows[1]).toContain(ruleStatic)
     expect(rows[2]).toContain('museums.pois · own schedule')
     expect(
@@ -219,12 +218,12 @@ describe('bindings list', { timeout: 20_000 }, () => {
       true,
     )
     const edit = wrapper.find(
-      'a[aria-label="Edit binding probe · Every distribution"]',
+      'a[aria-label="Edit binding probe · Every dataset"]',
     )
     expect(edit.attributes('href')).toBe(`${bindings}/rule.probe.any.any`)
     expect(
       wrapper
-        .find('button[aria-label="Delete binding probe · Every distribution"]')
+        .find('button[aria-label="Delete binding probe · Every dataset"]')
         .exists(),
     ).toBe(true)
   })
@@ -240,18 +239,18 @@ describe('bindings list', { timeout: 20_000 }, () => {
     expect(
       requestsTo(
         'DELETE',
-        '/orchestrator/bindings/distribution.probe.sta-public-transport.netex',
+        '/orchestrator/bindings/dataset.probe.sta-public-transport.netex',
       ),
     ).toHaveLength(1)
     const rows = rowTexts(wrapper)
     expect(rows).toHaveLength(1)
-    expect(rows[0]).toContain('Every distribution')
+    expect(rows[0]).toContain('Every dataset')
   })
 
   it('pauses the selected bindings with one reason, and resumes them', async () => {
     const { wrapper } = await open(`${bindings}?flow=probe`, operator)
     expect(bulkBar(wrapper).exists()).toBe(false)
-    await boxOf(wrapper, 'Every distribution').setValue(true)
+    await boxOf(wrapper, 'Every dataset').setValue(true)
     await boxOf(wrapper, 'sta-public-transport.netex').setValue(true)
     expect(bulkBar(wrapper).text()).toContain('2 selected')
     await button(bulkBar(wrapper), 'Pause selected').trigger('click')
@@ -263,19 +262,19 @@ describe('bindings list', { timeout: 20_000 }, () => {
       {
         bindingIds: [
           'rule.probe.any.any',
-          'distribution.probe.sta-public-transport.netex',
+          'dataset.probe.sta-public-transport.netex',
         ],
         global: false,
         reason: 'Upstream outage',
       },
     )
-    const rule = rowWith(wrapper, 'Every distribution')
+    const rule = rowWith(wrapper, 'Every dataset')
     expect(rule.text()).toContain('Paused')
     expect(rule.text()).toContain('Upstream outage')
     expect(wrapper.text()).toContain('Paused 2 bindings.')
     expect(bulkBar(wrapper).exists()).toBe(false)
 
-    await boxOf(wrapper, 'Every distribution').setValue(true)
+    await boxOf(wrapper, 'Every dataset').setValue(true)
     await button(bulkBar(wrapper), 'Resume selected').trigger('click')
     await button(dialogOf('Resume 1 selected binding?'), 'Resume').trigger(
       'click',
@@ -294,7 +293,7 @@ describe('bindings list', { timeout: 20_000 }, () => {
       .find('input')
     await all.setValue(true)
     expect(bulkBar(wrapper).text()).toContain('7 selected')
-    await rowWith(wrapper, 'Every distribution')
+    await rowWith(wrapper, 'Every dataset')
       .find('input[type="checkbox"]')
       .setValue(false)
     expect(bulkBar(wrapper).text()).toContain('6 selected')
@@ -373,21 +372,21 @@ describe('bindings list', { timeout: 20_000 }, () => {
     expect(wrapper.find(`a[href^="${bindings}/new"]`).exists()).toBe(false)
     expect(
       wrapper
-        .find('a[aria-label="Open binding probe · Every distribution"]')
+        .find('a[aria-label="Open binding probe · Every dataset"]')
         .exists(),
     ).toBe(true)
     expect(wrapper.find('button[aria-label^="Delete binding"]').exists()).toBe(
       false,
     )
-    expect(wrapper.text()).not.toContain('Override for a distribution')
-    expect(boxOf(wrapper, 'Every distribution').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Override for a dataset')
+    expect(boxOf(wrapper, 'Every dataset').exists()).toBe(true)
   })
 
   it('shows a viewer a read-only list without selection actions', async () => {
     const { wrapper } = await open(`${bindings}?flow=probe`, viewer)
-    await boxOf(wrapper, 'Every distribution').setValue(true)
+    await boxOf(wrapper, 'Every dataset').setValue(true)
     expect(bulkBar(wrapper).exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('Override for a distribution')
+    expect(wrapper.text()).not.toContain('Override for a dataset')
     expect(
       wrapper
         .find('button[role="switch"][aria-label="All pipelines active"]')

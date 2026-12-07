@@ -4,8 +4,8 @@
     {
       "source": "webcomponent",
       "tag": "odh-timeseries-chart",
-      "version": "0.3.5",
-      "url": "/widgets/odh-timeseries-chart@0.3.5.js",
+      "version": "0.3.6",
+      "url": "/widgets/odh-timeseries-chart@0.3.6.js",
       "title": "Time series chart",
       "description": "One measurement for up to four stations over a period, from the timeseries API.",
       "category": "Charts",
@@ -17,7 +17,7 @@
         "w": 4,
         "h": 4
       },
-      "integrity": "sha384-QPjE2nqSVks7STMvgOmbYhMeaUmE7uoNsY0Tnwm8mx7P/senwsBI1uUsrtncyZam",
+      "integrity": "sha384-+sgBLmoHRvXizSfLP26o9Dvbewsr2cNvUEWEhAboPVlMOt5xJi6nPQJa2sVNOBla",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Time series chart",
@@ -159,9 +159,9 @@
             "items": {
               "type": "object",
               "properties": {
-                "distribution": {
+                "dataset": {
                   "type": "string",
-                  "title": "Distribution",
+                  "title": "Dataset",
                   "default": "",
                   "maxLength": 120
                 },
@@ -203,17 +203,17 @@
           }
         }
       },
-      "bytes": 142665
+      "bytes": 142645
     }
   ],
   "elements": {
     "odh-map-view": {
-      "title": "Map with dataset rail",
-      "description": "A map with a left rail to switch the catalogue's geographic datasets and live vehicle feeds on and off.",
+      "title": "Map with collection rail",
+      "description": "A map with a left rail to switch the catalogue's geographic collections and live vehicle feeds on and off.",
       "options": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "Map with dataset rail",
-        "description": "A map with a left rail to switch the catalogue's geographic datasets and live vehicle feeds on and off.",
+        "title": "Map with collection rail",
+        "description": "A map with a left rail to switch the catalogue's geographic collections and live vehicle feeds on and off.",
         "type": "object",
         "properties": {
           "title": {
@@ -249,20 +249,20 @@
           },
           "layers": {
             "type": "array",
-            "title": "Datasets shown at first",
-            "description": "Up to ten datasets or distributions. A dataset shows its merged map; a distribution shows its own map, or its vehicles live when it is a readable feed.",
+            "title": "Collections shown at first",
+            "description": "Up to ten collections or datasets. A collection shows its merged map; a dataset shows its own map, or its vehicles live when it is a readable feed.",
             "maxItems": 10,
             "default": [],
             "items": {
               "type": "string",
               "maxLength": 120
             },
-            "x-control": "datasets",
+            "x-control": "collections",
             "x-advanced": true
           },
           "rail": {
             "type": "string",
-            "title": "Dataset rail",
+            "title": "Collection rail",
             "enum": [
               "open",
               "collapsed",
@@ -278,7 +278,7 @@
           },
           "category": {
             "type": "string",
-            "title": "Datasets listed in the rail",
+            "title": "Collections listed in the rail",
             "enum": [
               "",
               "mobility",
@@ -327,7 +327,7 @@
           },
           "cluster": {
             "type": "string",
-            "title": "Clusters of several datasets",
+            "title": "Clusters of several collections",
             "enum": [
               "",
               "merged",
@@ -337,8 +337,8 @@
             "x-enum-labels": [
               "Automatic",
               "One banded pin",
-              "One per dataset",
-              "One per dataset, smaller hidden"
+              "One per collection",
+              "One per collection, smaller hidden"
             ],
             "default": "",
             "x-advanced": true
@@ -409,7 +409,7 @@
           },
           "query": {
             "type": "string",
-            "title": "Dataset search",
+            "title": "Collection search",
             "description": "The text typed in the rail's search. A host that keeps the map's state in its own address sets it.",
             "default": "",
             "maxLength": 80,

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { scan } from './axe.ts'
 
-// A dataset on request throughout and one distribution of it, answered by the specs themselves: no
-// dataset of the local catalog is closed throughout.
+// A collection on request throughout and one dataset of it, answered by the specs themselves: no
+// collection of the local catalog is closed throughout.
 const provider = {
   name: 'A22',
   technicalProvider: 'NOI Techpark',
@@ -12,7 +12,7 @@ const provider = {
 
 const summary = {
   id: 'toll.traffic',
-  datasetId: 'toll',
+  collectionId: 'toll',
   title: { en: 'Traffic on the A22' },
   standard: { name: 'opendatahub-timeseries' },
   mediaType: 'application/json',
@@ -24,7 +24,7 @@ const summary = {
   providers: [provider],
 }
 
-const dataset = {
+const collection = {
   id: 'toll',
   detail: { en: { title: 'Toll stations', description: 'Traffic at tolls.' } },
   hasLanguage: ['en'],
@@ -35,11 +35,11 @@ const dataset = {
   licenses: [],
   owners: [],
   access: 'closed',
-  distributions: [summary],
+  datasets: [summary],
   dataServices: [],
 }
 
-const distribution = {
+const dataset = {
   ...summary,
   detail: { en: { title: 'Traffic on the A22' } },
   hasLanguage: ['en'],
@@ -58,10 +58,10 @@ async function stubCatalog(page: Page) {
         ? route.fulfill({ status: 204, headers: cors })
         : route.fulfill({ json, headers: cors }),
     )
-  await answer(/\/v1\/datasets\/toll$/, dataset)
-  await answer(/\/v1\/distributions\/toll\.traffic$/, distribution)
-  await answer(/\/v1\/distributions\/toll\.traffic\/schema$/, {
-    distributionId: 'toll.traffic',
+  await answer(/\/v1\/collections\/toll$/, collection)
+  await answer(/\/v1\/datasets\/toll\.traffic$/, dataset)
+  await answer(/\/v1\/datasets\/toll\.traffic\/schema$/, {
+    datasetId: 'toll.traffic',
     recordCount: 0,
     fields: [],
   })
@@ -75,7 +75,7 @@ const sideways = (page: Page) =>
       document.documentElement.clientWidth,
   )
 
-test.describe('a dataset on request throughout', () => {
+test.describe('a collection on request throughout', () => {
   test.beforeEach(async ({ page }) => {
     await stubCatalog(page)
   })
@@ -83,24 +83,24 @@ test.describe('a dataset on request throughout', () => {
   test('is tagged, and its header has the one primary Request access', async ({
     page,
   }) => {
-    await page.goto('/datasets/toll')
+    await page.goto('/collections/toll')
     const header = page.locator('main header').first()
     await expect(header).toContainText('On request')
     const ask = header.getByRole('link', { name: 'Request access' })
-    await expect(ask).toHaveAttribute('href', '/datasets/toll/request')
+    await expect(ask).toHaveAttribute('href', '/collections/toll/request')
     await ask.click()
-    await expect(page).toHaveURL(/\/datasets\/toll\/request$/)
+    await expect(page).toHaveURL(/\/collections\/toll\/request$/)
   })
 
   test('the request step says what, who, where and what next, and opens a prefilled email in the same tab', async ({
     page,
   }) => {
-    await page.goto('/datasets/toll/request')
+    await page.goto('/collections/toll/request')
     await expect(
       page.getByRole('heading', { name: 'Request access', level: 1 }),
     ).toBeVisible()
     const summaryList = page.locator('dl').first()
-    await expect(summaryList).toContainText('1 distributions of Toll stations')
+    await expect(summaryList).toContainText('1 datasets of Toll stations')
     await expect(summaryList).toContainText('A22')
     await expect(summaryList).toContainText('help@')
     await expect(page.getByText('What to write')).toHaveCount(0)
@@ -115,20 +115,20 @@ test.describe('a dataset on request throughout', () => {
     expect(href).toMatch(/^mailto:help@[^?]+\?subject=/)
     const query = new URLSearchParams(href.split('?')[1])
     expect(query.get('subject')).toBe('Access request: Toll stations')
-    expect(query.get('body')).toContain('Dataset: Toll stations (toll)')
-    expect(query.get('body')).toContain('/datasets/toll')
+    expect(query.get('body')).toContain('Collection: Toll stations (toll)')
+    expect(query.get('body')).toContain('/collections/toll')
     expect(query.get('body')).toContain('Decided by: A22')
     await expect(go).not.toHaveAttribute('target', /.+/)
     await expect(
       page.locator('a[href^="https://opendatahub.com"]'),
     ).toHaveCount(0)
     await page.getByRole('link', { name: 'Cancel' }).click()
-    await expect(page).toHaveURL(/\/datasets\/toll$/)
-    await scan(page, 'dataset-request')
+    await expect(page).toHaveURL(/\/collections\/toll$/)
+    await scan(page, 'collection-request')
   })
 })
 
-test.describe('a distribution on request', () => {
+test.describe('a dataset on request', () => {
   test.beforeEach(async ({ page }) => {
     await stubCatalog(page)
   })
@@ -136,13 +136,10 @@ test.describe('a distribution on request', () => {
   test('has Request access as its primary action level with the title, and the providers open', async ({
     page,
   }) => {
-    await page.goto('/distributions/toll.traffic')
+    await page.goto('/datasets/toll.traffic')
     const header = page.locator('main header').first()
     const ask = header.getByRole('link', { name: 'Request access' })
-    await expect(ask).toHaveAttribute(
-      'href',
-      '/distributions/toll.traffic/request',
-    )
+    await expect(ask).toHaveAttribute('href', '/datasets/toll.traffic/request')
     await expect(ask).toHaveClass(/bg-primary/)
     await expect(header.getByText('Open the data')).toHaveCount(0)
     await expect(header.getByRole('button', { name: /^Copy/ })).toHaveCount(0)
@@ -151,13 +148,13 @@ test.describe('a distribution on request', () => {
     await expect(
       page.getByRole('button', { name: /^Providers/ }),
     ).toHaveAttribute('aria-expanded', 'true')
-    await scan(page, 'distribution-closed')
+    await scan(page, 'dataset-closed')
   })
 
   test('shows the access URL and the API documentation in the same link style', async ({
     page,
   }) => {
-    await page.goto('/distributions/toll.traffic')
+    await page.goto('/datasets/toll.traffic')
     const link = page.getByRole('link', {
       name: 'https://api.example/v2/traffic',
     })
@@ -174,10 +171,10 @@ test.describe('a distribution on request', () => {
   test('the request step is a page of the app and none of its links opens a tab', async ({
     page,
   }) => {
-    await page.goto('/distributions/toll.traffic/request')
+    await page.goto('/datasets/toll.traffic/request')
     await expect(page.locator('dl').first()).toContainText('Traffic on the A22')
     await expect(page.locator('a[target="_blank"]')).toHaveCount(0)
-    await scan(page, 'distribution-request')
+    await scan(page, 'dataset-request')
   })
 })
 
@@ -188,7 +185,7 @@ test.describe('the request step on a phone', () => {
     page,
   }) => {
     await stubCatalog(page)
-    await page.goto('/distributions/toll.traffic/request')
+    await page.goto('/datasets/toll.traffic/request')
     const go = page.getByRole('link', { name: 'Send request' })
     await expect(go).toBeVisible()
     expect(await sideways(page)).toBe(false)
@@ -201,7 +198,7 @@ test.describe('the request step with two providers on request', () => {
     page,
   }) => {
     const two = {
-      ...distribution,
+      ...dataset,
       providers: [
         provider,
         { name: 'IDM', closed: true, accessRequest: 'mailto:idm@example.org' },
@@ -211,23 +208,23 @@ test.describe('the request step with two providers on request', () => {
       'access-control-allow-origin': '*',
       'access-control-allow-headers': '*',
     }
-    await page.route(/\/v1\/distributions\/toll\.traffic$/, (route) =>
+    await page.route(/\/v1\/datasets\/toll\.traffic$/, (route) =>
       route.request().method() === 'OPTIONS'
         ? route.fulfill({ status: 204, headers: cors })
         : route.fulfill({ json: two, headers: cors }),
     )
-    await page.route(/\/v1\/datasets\/toll$/, (route) =>
+    await page.route(/\/v1\/collections\/toll$/, (route) =>
       route.request().method() === 'OPTIONS'
         ? route.fulfill({ status: 204, headers: cors })
-        : route.fulfill({ json: dataset, headers: cors }),
+        : route.fulfill({ json: collection, headers: cors }),
     )
-    await page.route(/\/v1\/distributions\/toll\.traffic\/schema$/, (route) =>
+    await page.route(/\/v1\/datasets\/toll\.traffic\/schema$/, (route) =>
       route.fulfill({ status: 404, headers: cors, json: {} }),
     )
     await page.route(/\/v1\/tools$/, (route) =>
       route.fulfill({ json: { items: [] }, headers: cors }),
     )
-    await page.goto('/distributions/toll.traffic/request')
+    await page.goto('/datasets/toll.traffic/request')
     const go = page.getByRole('link', { name: 'Send request' })
     await expect(go).toHaveCount(2)
     await expect(go.nth(0)).toHaveAttribute('href', /^mailto:help@/)
@@ -238,7 +235,7 @@ test.describe('the request step with two providers on request', () => {
     await expect(page.getByText('For A22')).toBeVisible()
     await expect(page.getByText('For IDM')).toBeVisible()
 
-    await page.goto('/distributions/toll.traffic')
+    await page.goto('/datasets/toll.traffic')
     await page.getByRole('link', { name: 'Request access' }).last().click()
     await expect(page).toHaveURL(/request\?provider=IDM$/)
     const narrowed = page.getByRole('link', { name: 'Send request' })

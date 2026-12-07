@@ -1,22 +1,22 @@
 format: 1
 name: foreach
-target: distribution
+target: dataset
 slice: gbfs
 steps:
   - id: discover
     kind: builtin
     uses: gbfs.discover
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
   - id: no-as
     kind: builtin
     uses: fetch.download
     forEach: {items: "${steps.discover.outputs.feeds}"}
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
   - id: reserved
     kind: builtin
     uses: fetch.download
     forEach: {items: "${steps.discover.outputs.feeds}", as: steps}
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
   - id: not-a-list
     kind: builtin
     uses: fetch.download
@@ -25,7 +25,7 @@ steps:
   - id: wrong-type
     kind: builtin
     uses: fetch.download
-    forEach: {items: "${distribution.id}", as: feed}
+    forEach: {items: "${dataset.id}", as: feed}
     with: {url: "${feed.url}"}
   - id: bounds
     kind: builtin

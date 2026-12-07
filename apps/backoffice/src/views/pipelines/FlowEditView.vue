@@ -126,7 +126,7 @@ const scriptNames = computed(() => scripts.value.map((script) => script.name))
 const trigger = computed(() =>
   triggerSummary(t, bindings.data.value ?? [], editor.shown.value.definition),
 )
-const target = computed(() => flow.value?.target ?? 'distribution')
+const target = computed(() => flow.value?.target ?? 'dataset')
 
 let started = false
 watch(

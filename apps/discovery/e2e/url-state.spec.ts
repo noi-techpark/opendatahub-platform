@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectPicked } from './select.ts'
 
-const parking = '/datasets/parking-stations'
-// The static distributions of the dataset, which the map draws; the first is the one the specs choose.
+const parking = '/collections/parking-stations'
+// The static datasets of the collection, which the map draws; the first is the one the specs choose.
 const inventory = 'parking-stations.bolzano.static'
 const facilities = 'parking-stations.sta.facilities-static'
 const drawn = [
@@ -27,7 +27,7 @@ const bolzano = '13/46.4983/11.3548'
 const tick = (page: Page, name: RegExp | string) =>
   page.locator('label', { hasText: name }).click()
 
-const searchBox = (page: Page) => page.getByPlaceholder('Search datasets')
+const searchBox = (page: Page) => page.getByPlaceholder('Search collections')
 const chips = (page: Page) =>
   page.getByRole('group', { name: 'Active filters' })
 const results = (page: Page) => page.locator('p[aria-live="polite"]')
@@ -175,25 +175,25 @@ test.describe('the search keeps its state in the URL', () => {
   })
 })
 
-test.describe('a dataset keeps its tab and its filter in the URL', () => {
+test.describe('a collection keeps its tab and its filter in the URL', () => {
   const tableRow = (page: Page, name: string) =>
     page.getByRole('link', { name, exact: true })
 
   test('opens the data type of the link, changes it, and Back restores it', async ({
     page,
   }) => {
-    await page.goto(`${parking}?nature=realtime#distributions`)
+    await page.goto(`${parking}?nature=realtime#datasets`)
     await expect(tableRow(page, realtimeTitle).first()).toBeVisible()
     await expect(tableRow(page, facilitiesTitle)).toHaveCount(0)
 
     await page
       .getByRole('button', { name: 'Remove filter: Type: Realtime' })
       .click()
-    await expect(page).toHaveURL(/\/datasets\/parking-stations#distributions$/)
+    await expect(page).toHaveURL(/\/collections\/parking-stations#datasets$/)
     await expect(tableRow(page, facilitiesTitle).first()).toBeVisible()
 
     await page.goBack()
-    await expect(page).toHaveURL(/nature=realtime#distributions$/)
+    await expect(page).toHaveURL(/nature=realtime#datasets$/)
     await expect(tableRow(page, facilitiesTitle)).toHaveCount(0)
 
     await page.reload()
@@ -206,25 +206,27 @@ test.describe('a dataset keeps its tab and its filter in the URL', () => {
   }) => {
     await page.goto(`${parking}?nature=static`)
     await page
-      .getByRole('navigation', { name: 'Dataset sections' })
+      .getByRole('navigation', { name: 'Collection sections' })
       .getByRole('link', { name: 'Map' })
       .click()
-    await expect(page).toHaveURL(/\/datasets\/parking-stations\/map$/)
+    await expect(page).toHaveURL(/\/collections\/parking-stations\/map$/)
     await page.goBack()
-    await expect(page).toHaveURL(/\/datasets\/parking-stations\?nature=static$/)
+    await expect(page).toHaveURL(
+      /\/collections\/parking-stations\?nature=static$/,
+    )
     await expect(tableRow(page, realtimeTitle)).toHaveCount(0)
   })
 })
 
-test.describe('a distribution keeps its tab and its filter in the URL', () => {
-  const overview = `/distributions/${inventory}`
+test.describe('a dataset keeps its tab and its filter in the URL', () => {
+  const overview = `/datasets/${inventory}`
 
   test('the schema filter is written after a pause, replaces the entry and opens again', async ({
     page,
   }) => {
     await page.goto(overview)
     await page
-      .getByRole('navigation', { name: 'Distribution sections' })
+      .getByRole('navigation', { name: 'Dataset sections' })
       .getByRole('link', { name: 'Schema' })
       .click()
     await expect(page).toHaveURL(/\/schema$/)
@@ -241,7 +243,7 @@ test.describe('a distribution keeps its tab and its filter in the URL', () => {
 
     await page.goBack()
     await expect(page).toHaveURL(
-      new RegExp(`/distributions/${inventory.replaceAll('.', '\\.')}$`),
+      new RegExp(`/datasets/${inventory.replaceAll('.', '\\.')}$`),
     )
   })
 
@@ -255,7 +257,7 @@ test.describe('a distribution keeps its tab and its filter in the URL', () => {
   })
 })
 
-test.describe('the map of a dataset keeps its layers, its view and its record in the URL', () => {
+test.describe('the map of a collection keeps its layers, its view and its record in the URL', () => {
   const rail = (page: Page) => page.getByRole('group', { name: 'Layers' })
   const layerBox = (page: Page, name: RegExp | string) =>
     rail(page).getByRole('checkbox', { name })
@@ -275,7 +277,7 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
     await rail(page).getByRole('button', { name: 'Hide all' }).click()
     await expect(page).toHaveURL(/layers=(&|$)/)
     await expect(
-      page.getByText('Turn on a distribution to see it on the map.'),
+      page.getByText('Turn on a dataset to see it on the map.'),
     ).toBeVisible()
 
     await page.reload()
@@ -283,7 +285,7 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
       rail(page).getByRole('checkbox', { checked: true }),
     ).toHaveCount(0)
     await expect(
-      page.getByText('Turn on a distribution to see it on the map.'),
+      page.getByText('Turn on a dataset to see it on the map.'),
     ).toBeVisible()
   })
 
@@ -291,12 +293,12 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
     await page.setViewportSize({ width: 1280, height: 1400 })
     await page.goto(parking)
     await page
-      .getByRole('navigation', { name: 'Dataset sections' })
+      .getByRole('navigation', { name: 'Collection sections' })
       .getByRole('link', { name: 'Map' })
       .click()
     await expect(page).toHaveURL(/\/map$/)
     const frame = page.getByRole('region', {
-      name: 'Map of the distributions of this dataset',
+      name: 'Map of the datasets of this collection',
     })
     await expect(frame.locator('canvas')).toBeVisible()
     await expect(page.getByRole('button', { name: /^Places \(/ })).toBeVisible()
@@ -326,7 +328,7 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
     expect(query(page).get('map')).toBe(panned)
 
     await page.goBack()
-    await expect(page).toHaveURL(/\/datasets\/parking-stations$/)
+    await expect(page).toHaveURL(/\/collections\/parking-stations$/)
   })
 
   test('switching a layer on a bare URL writes the layers and no view', async ({
@@ -381,7 +383,7 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
     await expect(heading).toBeVisible()
   })
 
-  test('reopens a record whose distribution answers late, with its card', async ({
+  test('reopens a record whose dataset answers late, with its card', async ({
     page,
   }) => {
     await page.goto(`${parking}/map?layers=${inventory}&map=${bolzano}`)
@@ -391,7 +393,7 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
     await place.click()
     await expect(page).toHaveURL(/sel=/)
 
-    await page.route(`**/v1/distributions/${inventory}`, async (route) => {
+    await page.route(`**/v1/datasets/${inventory}`, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500))
       await route.continue()
     })
@@ -404,14 +406,14 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
   }) => {
     await page.goto(parking)
     await page.goto(
-      `/distributions/${inventory}/map?map=${bolzano}&sel=${inventory}:nope`,
+      `/datasets/${inventory}/map?map=${bolzano}&sel=${inventory}:nope`,
     )
     await expect(
-      page.getByRole('region', { name: 'Map of this distribution' }),
+      page.getByRole('region', { name: 'Map of this dataset' }),
     ).toBeVisible()
     await page.waitForTimeout(3000)
     await page.goBack()
-    await expect(page).toHaveURL(/\/datasets\/parking-stations$/)
+    await expect(page).toHaveURL(/\/collections\/parking-stations$/)
   })
 
   test('Back restores the view of the entry before a record was chosen', async ({
@@ -429,11 +431,11 @@ test.describe('the map of a dataset keeps its layers, its view and its record in
   })
 })
 
-test.describe('the map of a distribution keeps its view and its record in the URL', () => {
+test.describe('the map of a dataset keeps its view and its record in the URL', () => {
   test('opens the view of the link and chooses a place', async ({ page }) => {
-    await page.goto(`/distributions/${inventory}/map?map=${bolzano}`)
+    await page.goto(`/datasets/${inventory}/map?map=${bolzano}`)
     await expect(
-      page.getByRole('region', { name: 'Map of this distribution' }),
+      page.getByRole('region', { name: 'Map of this dataset' }),
     ).toBeVisible()
     await page.getByRole('button', { name: /^Places \(/ }).click()
     const place = page.locator('button[aria-pressed="false"]').first()

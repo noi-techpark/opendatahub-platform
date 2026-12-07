@@ -100,7 +100,10 @@ describe('migrateEntries', () => {
     expect(later[0]!.options.url).toBe(
       'https://databrowser.example/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id&rawsort=-Id',
     )
-    const notATable = { ...hotels, options: { label: 'x', dataset: '../etc' } }
+    const notATable = {
+      ...hotels,
+      options: { label: 'x', dataset: '../etc' },
+    }
     expect(migrateEntries([notATable], context)).toEqual([notATable])
   })
 

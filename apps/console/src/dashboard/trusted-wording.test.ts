@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 // Vitest runs in the console's own directory.
 const repository = resolve(process.cwd(), '../..')
 
-// Where the dashboard's widgets are built, offered, worded and decided. A "curated dataset" of the
+// Where the dashboard's widgets are built, offered, worded and decided. A "curated collection" of the
 // catalog is another thing, and its files are not among these.
 const scanned = [
   'apps/console/src',

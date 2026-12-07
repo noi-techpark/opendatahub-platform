@@ -29,7 +29,7 @@ import {
 const props = defineProps<{
   /** Where discovery is served; the default is the production site. */
   discoveryUrl?: string
-  /** The catalog API the count of datasets is read from; the default is the production one. */
+  /** The catalog API the count of collections is read from; the default is the production one. */
   apiUrl?: string
   /** Leaves out the headline and the count line, so the box (and the links) remain. */
   hideHero?: boolean
@@ -109,11 +109,8 @@ const description = computed(() => {
   const counted = totals.value
   if (!counted) return text.value.descriptionNoCount
   return text.value.description
+    .replace('{collections}', formatNumber(counted.collections, language.value))
     .replace('{datasets}', formatNumber(counted.datasets, language.value))
-    .replace(
-      '{distributions}',
-      formatNumber(counted.distributions, language.value),
-    )
 })
 
 function submit() {

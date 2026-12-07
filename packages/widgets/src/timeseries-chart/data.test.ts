@@ -255,7 +255,7 @@ describe('selectionsOf', () => {
         stations: ['105'],
         series: [
           {
-            distribution: 'meteo.stations',
+            dataset: 'meteo.stations',
             stationType: 'MeteoStation',
             station: 'S1',
             dataType: 'air-temperature',
@@ -273,7 +273,7 @@ describe('selectionsOf', () => {
         stationType: 'MeteoStation',
         station: 'S1',
         dataType: 'air-temperature',
-        distribution: 'meteo.stations',
+        dataset: 'meteo.stations',
         period: 600,
       },
     ])

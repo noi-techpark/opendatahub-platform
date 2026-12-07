@@ -9,11 +9,11 @@ export {
 export { usePolling, type Polling } from './polling.ts'
 export {
   useDataService,
+  useCollection,
+  useCollectionOverview,
   useDataset,
-  useDatasetOverview,
-  useDistribution,
-  useDistributions,
-  type DistributionRead,
+  useDatasets,
+  type DatasetRead,
   useParts,
   useSchema,
   useTools,

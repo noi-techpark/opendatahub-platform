@@ -10,7 +10,7 @@ import {
 import type { PinPayloads } from './index.ts'
 
 const series = {
-  distribution: 'parking-stations.bolzano.inventory',
+  dataset: 'parking-stations.bolzano.inventory',
   stationType: 'ParkingStation',
   station: '105',
   dataType: 'free',
@@ -118,9 +118,9 @@ describe('chartProblem', () => {
       { code: 'series-entry', index: 0, field: 'station' },
     ],
     [
-      'a series with no distribution',
-      payload({ series: [{ ...series, distribution: undefined }] }),
-      { code: 'series-entry', index: 0, field: 'distribution' },
+      'a series with no dataset',
+      payload({ series: [{ ...series, dataset: undefined }] }),
+      { code: 'series-entry', index: 0, field: 'dataset' },
     ],
     [
       'a period that is not a positive number',
@@ -150,12 +150,12 @@ describe('the databrowser chart pin', () => {
 })
 
 describe('the size of a chart pin', () => {
-  // Bicibox stations of South Tyrol: four-digit codes, the free places of one distribution.
+  // Bicibox stations of South Tyrol: four-digit codes, the free places of one dataset.
   const bicibox = (count: number) =>
     payload({
       title: 'free',
       series: Array.from({ length: count }, (_, index) => ({
-        distribution: 'bike-parking.sta.timeseries',
+        dataset: 'bike-parking.sta.timeseries',
         stationType: 'BikeParking',
         station: String(1900 + index),
         dataType: 'free',

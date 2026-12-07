@@ -25,7 +25,7 @@ export interface InputRow {
   required: boolean | null
   // Rarely needed, so editors fold it.
   optional: boolean
-  // What the input takes when nothing is set, as a reference such as `${distribution.accessURL}`.
+  // What the input takes when nothing is set, as a reference such as `${dataset.accessURL}`.
   default: string
   description: string
   declared: boolean

@@ -27,8 +27,8 @@ const emit = defineEmits<{ started: [run: FlowRun]; more: [] }>()
 const { t } = useMessages()
 const open = ref(false)
 const root = ref<HTMLElement>()
-const distributionId = ref('')
 const datasetId = ref('')
+const collectionId = ref('')
 const untilStep = ref('')
 const reuse = ref(true)
 const failure = ref('')
@@ -37,7 +37,7 @@ const drafts = useScriptDrafts()
 
 const targets = useTestTargets(
   () => props.flow,
-  () => props.target === 'distribution' && open.value,
+  () => props.target === 'dataset' && open.value,
 )
 const reusable = computed(
   () =>
@@ -48,10 +48,10 @@ const reusable = computed(
 const missing = computed(() => {
   if (props.syntaxError)
     return t('backoffice.pipelines.flowEditor.test.syntaxError')
-  if (props.target === 'distribution' && !distributionId.value.trim())
-    return t('backoffice.pipelines.flowEditor.test.chooseDistribution')
   if (props.target === 'dataset' && !datasetId.value.trim())
-    return t('backoffice.pipelines.flowEditor.test.enterDataset')
+    return t('backoffice.pipelines.flowEditor.test.chooseDataset')
+  if (props.target === 'collection' && !collectionId.value.trim())
+    return t('backoffice.pipelines.flowEditor.test.enterCollection')
   return ''
 })
 const untilOptions = computed(() => [
@@ -62,15 +62,15 @@ const untilOptions = computed(() => [
 watch(open, (now) => {
   if (!now) return
   failure.value = ''
-  if (props.run?.distributionId && !distributionId.value)
-    distributionId.value = props.run.distributionId
   if (props.run?.datasetId && !datasetId.value)
     datasetId.value = props.run.datasetId
+  if (props.run?.collectionId && !collectionId.value)
+    collectionId.value = props.run.collectionId
 })
 watch(
   () => targets.data.value,
   (list) => {
-    if (!distributionId.value && list?.[0]) distributionId.value = list[0].id
+    if (!datasetId.value && list?.[0]) datasetId.value = list[0].id
   },
 )
 
@@ -125,11 +125,11 @@ async function submit() {
         flow: props.flow,
         source: { draft: props.doc.text },
         target: {
-          ...(props.target === 'distribution'
-            ? { distributionId: distributionId.value.trim() }
-            : {}),
           ...(props.target === 'dataset'
             ? { datasetId: datasetId.value.trim() }
+            : {}),
+          ...(props.target === 'collection'
+            ? { collectionId: collectionId.value.trim() }
             : {}),
         },
         untilStep: untilStep.value,
@@ -180,10 +180,10 @@ onBeforeUnmount(() =>
       <p class="text-ink-muted text-body-sm">
         {{ t('backoffice.pipelines.flowEditor.test.intro') }}
       </p>
-      <div v-if="target === 'distribution'" class="flex flex-col gap-1">
+      <div v-if="target === 'dataset'" class="flex flex-col gap-1">
         <TextField
-          v-model="distributionId"
-          :label="t('backoffice.pipelines.flowEditor.test.distribution')"
+          v-model="datasetId"
+          :label="t('backoffice.pipelines.flowEditor.test.dataset')"
           mono
           required
           list="test-flow-targets"
@@ -199,9 +199,9 @@ onBeforeUnmount(() =>
         </datalist>
       </div>
       <TextField
-        v-else-if="target === 'dataset'"
-        v-model="datasetId"
-        :label="t('backoffice.pipelines.flowEditor.test.dataset')"
+        v-else-if="target === 'collection'"
+        v-model="collectionId"
+        :label="t('backoffice.pipelines.flowEditor.test.collection')"
         mono
         required
       />

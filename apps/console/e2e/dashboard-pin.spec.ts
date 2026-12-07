@@ -237,7 +237,7 @@ test.describe('pinning from another tool', () => {
     await stubBaseMap(page)
     const catalogRequests: string[] = []
     page.on('request', (request) => {
-      if (request.url().includes('/v1/datasets?'))
+      if (request.url().includes('/v1/collections?'))
         catalogRequests.push(request.url())
     })
     const bearer = captureBearer(page)
@@ -256,7 +256,7 @@ test.describe('pinning from another tool', () => {
     await page.goto(links.table)
     const rail = addRail(page)
     await expect(rail).toContainText('From Databrowser · Table view')
-    // Basics holds no distribution, filter or address; Advanced holds all of them.
+    // Basics holds no dataset, filter or address; Advanced holds all of them.
     await expect(rail).not.toContainText('tourism/Accommodation')
     await expect(rail).not.toContainText('eq(Active,true)')
     await expect(rail.getByLabel('Address')).toHaveCount(0)
@@ -361,7 +361,7 @@ test.describe('pinning from another tool', () => {
           range: { from: 'yesterday', to: 'today' },
           series: [
             {
-              distribution: 'd.x',
+              dataset: 'd.x',
               stationType: 'T',
               station: '1',
               dataType: 'free',

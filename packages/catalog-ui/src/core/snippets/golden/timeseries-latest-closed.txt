@@ -1,9 +1,9 @@
 === try / curl ===
-save as: sample-dataset-sample-distribution-try.sh
+save as: sample-collection-sample-dataset-try.sh
 install: jq
-run: bash sample-dataset-sample-distribution-try.sh
+run: bash sample-collection-sample-dataset-try.sh
 
-# Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+# Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 : "${OPENDATAHUB_TOKEN:?Set OPENDATAHUB_TOKEN first}"
 auth=(-H "Authorization: Bearer $OPENDATAHUB_TOKEN")
 
@@ -18,7 +18,7 @@ import os
 import sys
 import urllib.request
 
-# Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+# Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 TOKEN = os.environ.get("OPENDATAHUB_TOKEN") or sys.exit("Set OPENDATAHUB_TOKEN first")
 HEADERS = {"Authorization": f"Bearer {TOKEN}"}
 ORIGIN = "https://series.example.test"  # the token goes to this origin only
@@ -42,7 +42,7 @@ print(json.dumps(page["data"], indent=2, ensure_ascii=False))
 save as: try-it.mjs
 run: node try-it.mjs
 
-// Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+// Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 const token = process.env.OPENDATAHUB_TOKEN;
 if (!token) throw new Error("Set OPENDATAHUB_TOKEN first");
 const headers = { Authorization: `Bearer ${token}` };
@@ -92,7 +92,7 @@ func get(target string) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+	// Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 	token := os.Getenv("OPENDATAHUB_TOKEN")
 	if token == "" {
 		return nil, fmt.Errorf("set OPENDATAHUB_TOKEN first")
@@ -148,7 +148,7 @@ public class TryIt {
     static HttpRequest request(String url) {
         var uri = URI.create(url);
         var builder = HttpRequest.newBuilder(uri);
-        // Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+        // Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
         var token = System.getenv("OPENDATAHUB_TOKEN");
         if (token == null || token.isBlank()) {
             throw new IllegalStateException("Set OPENDATAHUB_TOKEN first");
@@ -171,12 +171,12 @@ public class TryIt {
 }
 
 === all / curl ===
-save as: sample-dataset-sample-distribution.sh
+save as: sample-collection-sample-dataset.sh
 install: jq
-run: bash sample-dataset-sample-distribution.sh > sample-dataset-sample-distribution.ndjson
+run: bash sample-collection-sample-dataset.sh > sample-collection-sample-dataset.ndjson
 
 set -e
-# Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+# Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 : "${OPENDATAHUB_TOKEN:?Set OPENDATAHUB_TOKEN first}"
 auth=(-H "Authorization: Bearer $OPENDATAHUB_TOKEN")
 
@@ -191,14 +191,14 @@ done
 
 === all / python ===
 save as: get_data.py
-run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+run: python3 get_data.py > sample-collection-sample-dataset.ndjson
 
 import json
 import os
 import sys
 import urllib.request
 
-# Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+# Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 TOKEN = os.environ.get("OPENDATAHUB_TOKEN") or sys.exit("Set OPENDATAHUB_TOKEN first")
 HEADERS = {"Authorization": f"Bearer {TOKEN}"}
 ORIGIN = "https://series.example.test"  # the token goes to this origin only
@@ -234,9 +234,9 @@ while True:
 
 === all / javascript ===
 save as: get-data.mjs
-run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+run: node get-data.mjs > sample-collection-sample-dataset.ndjson
 
-// Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+// Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 const token = process.env.OPENDATAHUB_TOKEN;
 if (!token) throw new Error("Set OPENDATAHUB_TOKEN first");
 const headers = { Authorization: `Bearer ${token}` };
@@ -254,7 +254,7 @@ for (let offset = 0; ; offset += limit) {
 
 === all / go ===
 save as: main.go
-run: go run main.go > sample-dataset-sample-distribution.ndjson
+run: go run main.go > sample-collection-sample-dataset.ndjson
 
 package main
 
@@ -303,7 +303,7 @@ func get(target string) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+	// Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
 	token := os.Getenv("OPENDATAHUB_TOKEN")
 	if token == "" {
 		return nil, fmt.Errorf("set OPENDATAHUB_TOKEN first")
@@ -368,7 +368,7 @@ public class GetData {
     static HttpRequest request(String url) {
         var uri = URI.create(url);
         var builder = HttpRequest.newBuilder(uri);
-        // Required: this distribution has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
+        // Required: this dataset has closed data. export OPENDATAHUB_TOKEN=odh_pat_...
         var token = System.getenv("OPENDATAHUB_TOKEN");
         if (token == null || token.isBlank()) {
             throw new IllegalStateException("Set OPENDATAHUB_TOKEN first");

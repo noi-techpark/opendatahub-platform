@@ -1,0 +1,10 @@
+format: 1
+name: dataset-trigger
+target: dataset
+on:
+  - afterRun: {flows: [content]}
+steps:
+  - id: fetch
+    kind: builtin
+    uses: fetch.download
+    with: {url: "${dataset.accessURL}"}

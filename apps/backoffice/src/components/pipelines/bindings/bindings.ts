@@ -5,14 +5,14 @@ import type {
   BindingSchedule,
 } from '../../../composables/engine-types.ts'
 
-// How specific a binding is, which decides what wins for a distribution: `all` is the least, then
-// rules by what they match, then the bindings of one dataset, then one distribution's own.
+// How specific a binding is, which decides what wins for a dataset: `all` is the least, then
+// rules by what they match, then the bindings of one collection, then one dataset's own.
 export function bindingRank(binding: Pick<Binding, 'scope' | 'match'>) {
-  if (binding.scope === 'distribution') return 8
+  if (binding.scope === 'dataset') return 8
   if (binding.scope === 'all') return -1
   const matched =
     (binding.match?.standard ? 2 : 0) + (binding.match?.nature ? 1 : 0)
-  return binding.scope === 'dataset' ? 4 + matched : matched
+  return binding.scope === 'collection' ? 4 + matched : matched
 }
 
 export type ScheduleUnit = 'minutes' | 'hours' | 'days'
@@ -90,8 +90,8 @@ export function bindingInputOf(
     version: binding.version,
   }
   if (binding.match) input.match = binding.match
+  if (binding.collectionId) input.collectionId = binding.collectionId
   if (binding.datasetId) input.datasetId = binding.datasetId
-  if (binding.distributionId) input.distributionId = binding.distributionId
   if (merged.pinnedRevision) input.pinnedRevision = merged.pinnedRevision
   if (merged.scriptPins && Object.keys(merged.scriptPins).length)
     input.scriptPins = merged.scriptPins

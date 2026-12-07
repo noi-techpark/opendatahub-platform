@@ -2,9 +2,9 @@ import { createCatalogClient } from '@opendatahub/api'
 import type { CatalogClient } from '@opendatahub/api'
 import type {
   Category,
+  Collection,
+  CollectionSummary,
   Dataset,
-  DatasetSummary,
-  Distribution,
   Language,
   Tool,
 } from '@opendatahub/catalog-ui'
@@ -37,16 +37,16 @@ const railPageSize = 50
 /** Pages of the rail read at most: a map is not the place to browse a catalog of thousands. */
 const railPages = 4
 
-/** The geographic datasets the rail lists, by title: those with a map of their own, a page at a time. */
-export async function loadRailDatasets(
+/** The geographic collections the rail lists, by title: those with a map of their own, a page at a time. */
+export async function loadRailCollections(
   client: CatalogClient,
   query: { category: string; lang: Language },
   signal?: AbortSignal,
-): Promise<DatasetSummary[]> {
-  const items: DatasetSummary[] = []
+): Promise<CollectionSummary[]> {
+  const items: CollectionSummary[] = []
   for (let pagenumber = 1; pagenumber <= railPages; pagenumber++) {
     const page = value(
-      await client.GET('/v1/datasets', {
+      await client.GET('/v1/collections', {
         params: {
           query: {
             geospatial: true,
@@ -68,6 +68,19 @@ export async function loadRailDatasets(
   return items.filter((item) => item.preview)
 }
 
+export async function loadCollection(
+  client: CatalogClient,
+  id: string,
+  signal?: AbortSignal,
+): Promise<Collection> {
+  return value(
+    await client.GET('/v1/collections/{id}', {
+      params: { path: { id } },
+      signal,
+    }),
+  )
+}
+
 export async function loadDataset(
   client: CatalogClient,
   id: string,
@@ -75,19 +88,6 @@ export async function loadDataset(
 ): Promise<Dataset> {
   return value(
     await client.GET('/v1/datasets/{id}', {
-      params: { path: { id } },
-      signal,
-    }),
-  )
-}
-
-export async function loadDistribution(
-  client: CatalogClient,
-  id: string,
-  signal?: AbortSignal,
-): Promise<Distribution> {
-  return value(
-    await client.GET('/v1/distributions/{id}', {
       params: { path: { id } },
       signal,
     }),
@@ -106,7 +106,7 @@ export async function loadTools(
   }
 }
 
-/** A distribution id names its dataset before the first dot; a dataset id has none. */
-export const isDistributionId = (id: string) => id.includes('.')
+/** A dataset id names its collection before the first dot; a collection id has none. */
+export const isDatasetId = (id: string) => id.includes('.')
 
-export const datasetIdOf = (id: string) => id.split('.')[0]!
+export const collectionIdOf = (id: string) => id.split('.')[0]!

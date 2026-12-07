@@ -10,7 +10,7 @@ import {
   engineOrigin,
   useBindings,
   useDeleteBinding,
-  useDistributionFlows,
+  useDatasetFlows,
   useFlowRevision,
   useOverrideBinding,
   usePauseBindings,
@@ -88,18 +88,18 @@ describe('reads', () => {
     const first = requests('GET', '/orchestrator/bindings')[0]!
     expect(first.search.get('flow')).toBe('content')
     expect(first.search.get('scope')).toBe('rule')
-    expect(first.search.has('distributionId')).toBe(false)
+    expect(first.search.has('datasetId')).toBe(false)
     expect(value.data.value?.every((item) => item.scope === 'rule')).toBe(true)
   })
 
-  it('does not ask for a distribution that is not named', async () => {
+  it('does not ask for a dataset that is not named', async () => {
     const id = ref('')
-    inSetup(() => useDistributionFlows(id))
+    inSetup(() => useDatasetFlows(id))
     await settle(3)
-    expect(requests('GET', /distributions/)).toHaveLength(0)
+    expect(requests('GET', /datasets/)).toHaveLength(0)
     id.value = 'museums.pois'
     await settle()
-    expect(requests('GET', /distributions/)).toHaveLength(1)
+    expect(requests('GET', /datasets/)).toHaveLength(1)
   })
 
   it('reads the active revision of a flow, or a given one', async () => {
@@ -233,10 +233,10 @@ describe('writes', () => {
   it('refreshes the resolved flows when a binding changes', async () => {
     const { value } = inSetup(() => ({
       save: useSaveBinding(),
-      flows: useDistributionFlows('museums.pois'),
+      flows: useDatasetFlows('museums.pois'),
     }))
     await settle()
-    const path = /distributions\/museums.pois\/flows/
+    const path = /datasets\/museums.pois\/flows/
     const before = requests('GET', path).length
     await value.save.mutateAsync({
       binding: {
@@ -254,13 +254,11 @@ describe('writes', () => {
 
   it('deletes a binding and sets only a schedule', async () => {
     const remove = inSetup(() => useDeleteBinding())
-    await remove.value.mutateAsync(
-      'distribution.probe.sta-public-transport.netex',
-    )
+    await remove.value.mutateAsync('dataset.probe.sta-public-transport.netex')
     expect(
       requests(
         'DELETE',
-        '/orchestrator/bindings/distribution.probe.sta-public-transport.netex',
+        '/orchestrator/bindings/dataset.probe.sta-public-transport.netex',
       ),
     ).toHaveLength(1)
   })
@@ -297,18 +295,18 @@ describe('writes', () => {
     })
   })
 
-  it('creates the override of a binding for one distribution', async () => {
+  it('creates the override of a binding for one dataset', async () => {
     const { value } = inSetup(() => useOverrideBinding())
     const created = await value.mutateAsync({
       bindingId: 'rule.content.opendatahub-content.static',
-      distributionId: 'activities-and-pois.pois',
+      datasetId: 'activities-and-pois.pois',
     })
-    expect(created.id).toBe('distribution.content.activities-and-pois.pois')
+    expect(created.id).toBe('dataset.content.activities-and-pois.pois')
     expect(
       requests(
         'POST',
         '/orchestrator/bindings/rule.content.opendatahub-content.static/override',
       )[0]?.body,
-    ).toEqual({ distributionId: 'activities-and-pois.pois' })
+    ).toEqual({ datasetId: 'activities-and-pois.pois' })
   })
 })

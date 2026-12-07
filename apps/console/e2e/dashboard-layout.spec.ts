@@ -70,7 +70,7 @@ test.describe('laying out the dashboard', () => {
     await page.getByRole('button', { name: 'Add widget' }).first().click()
     const drawer = addRail(page)
     for (const title of [
-      'Map with dataset rail',
+      'Map with collection rail',
       'Time series chart',
       'Text',
     ]) {

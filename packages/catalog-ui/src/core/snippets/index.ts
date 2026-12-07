@@ -10,7 +10,7 @@ import {
 import { contentPlan, timeseriesPlan } from './plan-records.ts'
 import type { GetDataPlan, PlanLink } from './plan-text.ts'
 import type {
-  SnippetDistribution,
+  SnippetDataset,
   SnippetService,
   Target,
   TokenMode,
@@ -22,7 +22,7 @@ export {
   tokenEnv,
   type Language as SnippetLanguage,
   type SnippetCode,
-  type SnippetDistribution,
+  type SnippetDataset,
   type SnippetService,
   type TokenMode,
 } from './types.ts'
@@ -38,17 +38,15 @@ export {
   type Recipe,
 } from './plan-text.ts'
 
-const isClosed = (distribution: Pick<SnippetDistribution, 'providers'>) =>
-  distribution.providers.some((provider) => provider.closed)
+const isClosed = (dataset: Pick<SnippetDataset, 'providers'>) =>
+  dataset.providers.some((provider) => provider.closed)
 
-/** A closed distribution needs a token; otherwise the data service says whether its API takes one. */
+/** A closed dataset needs a token; otherwise the data service says whether its API takes one. */
 export function tokenMode(
-  distribution: Pick<SnippetDistribution, 'providers'>,
+  dataset: Pick<SnippetDataset, 'providers'>,
   service?: Pick<SnippetService, 'authentication'>,
 ): TokenMode {
-  return isClosed(distribution)
-    ? 'required'
-    : (service?.authentication ?? 'none')
+  return isClosed(dataset) ? 'required' : (service?.authentication ?? 'none')
 }
 
 /** The links the data service carries, kept when they are web addresses. */
@@ -61,35 +59,32 @@ function linksOf(service?: SnippetService): PlanLink[] {
   return links
 }
 
-function targetOf(
-  distribution: SnippetDistribution,
-  service?: SnippetService,
-): Target {
+function targetOf(dataset: SnippetDataset, service?: SnippetService): Target {
   return {
-    id: distribution.id,
-    standard: distribution.standard,
-    mediaType: distribution.mediaType,
-    accessURL: distribution.accessURL,
-    closed: isClosed(distribution),
+    id: dataset.id,
+    standard: dataset.standard,
+    mediaType: dataset.mediaType,
+    accessURL: dataset.accessURL,
+    closed: isClosed(dataset),
     maxPageSize: service?.maxPageSize,
   }
 }
 
 /**
- * What the Get data tab shows for a distribution: the code that fetches it, in every language, with
+ * What the Get data tab shows for a dataset: the code that fetches it, in every language, with
  * the facts around it. The generator is chosen by the standard, never by the URL; every address in
  * the output comes from `accessURL` and every link from the data service.
  */
 export function getDataPlan(
-  distribution: SnippetDistribution,
+  dataset: SnippetDataset,
   service?: SnippetService,
 ): GetDataPlan {
   const context: PlanContext = {
-    d: targetOf(distribution, service),
-    token: tokenMode(distribution, service),
+    d: targetOf(dataset, service),
+    token: tokenMode(dataset, service),
     links: linksOf(service),
   }
-  switch (distribution.standard.name) {
+  switch (dataset.standard.name) {
     case 'opendatahub-content':
       return contentPlan(context)
     case 'opendatahub-timeseries':

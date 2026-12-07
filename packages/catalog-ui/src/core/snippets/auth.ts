@@ -20,7 +20,7 @@ const scoped = ({ mode, follows }: RequestHeaders) =>
 
 const tokenComment = (mode: TokenMode) =>
   mode === 'required'
-    ? `Required: this distribution has closed data. export ${tokenEnv}=odh_pat_...`
+    ? `Required: this dataset has closed data. export ${tokenEnv}=odh_pat_...`
     : `Optional: export ${tokenEnv}=odh_pat_... to send your token`
 
 export const needsHeaders = ({ mode, accept }: RequestHeaders) =>

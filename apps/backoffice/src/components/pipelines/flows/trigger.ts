@@ -2,7 +2,7 @@ import type { Binding, Flow } from '../../../composables/engine-types.ts'
 import type { MessageKey } from '@opendatahub/i18n'
 import {
   capitalised,
-  datasetScope,
+  collectionScope,
   intervalText,
   lowercased,
   ruleWords,
@@ -22,20 +22,20 @@ export interface TriggerSummary {
 const maxLines = 3
 
 function subject(t: Translate, binding: Binding, target: Flow['target']) {
-  if (binding.scope === 'distribution')
-    return t(key('forTarget'), {
-      target: binding.distributionId ?? t(key('oneDistribution')),
-    })
   if (binding.scope === 'dataset')
     return t(key('forTarget'), {
-      target: datasetScope(
+      target: binding.datasetId ?? t(key('oneDataset')),
+    })
+  if (binding.scope === 'collection')
+    return t(key('forTarget'), {
+      target: collectionScope(
         t,
-        binding.datasetId ?? t(key('oneDataset')),
+        binding.collectionId ?? t(key('oneCollection')),
         binding.match,
       ),
     })
   if (target === 'catalog') return t(key('forCatalog'))
-  if (target === 'dataset') return t(key('forEveryDataset'))
+  if (target === 'collection') return t(key('forEveryCollection'))
   return t(key('forTarget'), {
     target: lowercased(ruleWords(t, binding.match)),
   })
@@ -52,11 +52,11 @@ function ruleLine(t: Translate, binding: Binding, target: Flow['target']) {
   )
 }
 
-// Bindings of single datasets or distributions: one line each when there is one, else a count.
+// Bindings of single collections or datasets: one line each when there is one, else a count.
 function foldedLines(
   t: Translate,
   own: Binding[],
-  scope: 'dataset' | 'distribution',
+  scope: 'collection' | 'dataset',
   target: Flow['target'],
 ) {
   const found = own.filter(
@@ -77,7 +77,7 @@ function afterRunLine(t: Translate, flows: string[]) {
 }
 
 // What starts a flow, in plain words, from its enabled bindings and its `on.afterRun` trigger.
-// Bindings for single datasets and distributions are folded into one line each so a long list
+// Bindings for single collections and datasets are folded into one line each so a long list
 // stays readable.
 export function triggerSummary(
   t: Translate,
@@ -90,15 +90,14 @@ export function triggerSummary(
       binding.flow === flow.name && binding.enabled && !binding.orphan,
   )
   const rules = own.filter(
-    (binding) =>
-      binding.scope !== 'distribution' && binding.scope !== 'dataset',
+    (binding) => binding.scope !== 'dataset' && binding.scope !== 'collection',
   )
   const lines = rules
     .map((binding) => ruleLine(t, binding, flow.target))
     .filter(Boolean)
   lines.push(
+    ...foldedLines(t, own, 'collection', flow.target),
     ...foldedLines(t, own, 'dataset', flow.target),
-    ...foldedLines(t, own, 'distribution', flow.target),
   )
   const after = afterRunLine(t, afterRun)
   if (after) lines.push(after)

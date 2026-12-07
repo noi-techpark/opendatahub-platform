@@ -1,8 +1,4 @@
-import type {
-  DataServiceSummary,
-  Distribution,
-  StandardName,
-} from '../types.ts'
+import type { DataServiceSummary, Dataset, StandardName } from '../types.ts'
 
 /** `syntax` is the highlighter's name for the language of the code. */
 export const languages = [
@@ -19,13 +15,13 @@ export const languageIds: readonly Language[] = languages.map(
   (language) => language.id,
 )
 
-/** What the generators read of a distribution: a summary and the full record both fit. */
-export type SnippetDistribution = Pick<
-  Distribution,
+/** What the generators read of a dataset: a summary and the full record both fit. */
+export type SnippetDataset = Pick<
+  Dataset,
   'id' | 'standard' | 'mediaType' | 'accessURL' | 'providers'
 >
 
-/** What the generators read of the data service a distribution names. */
+/** What the generators read of the data service a dataset names. */
 export type SnippetService = Pick<
   DataServiceSummary,
   | 'title'
@@ -38,7 +34,7 @@ export type SnippetService = Pick<
 /** `none`: the API ignores a token. `optional`: open data answers without one. `required`: closed data. */
 export type TokenMode = 'none' | 'optional' | 'required'
 
-/** The distribution and its data service as the generators use them; every address in the output comes from `accessURL`. */
+/** The dataset and its data service as the generators use them; every address in the output comes from `accessURL`. */
 export interface Target {
   id: string
   standard: { name: StandardName; entity?: string }

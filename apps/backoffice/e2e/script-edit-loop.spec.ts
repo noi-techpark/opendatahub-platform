@@ -35,7 +35,7 @@ let stored = 0
 // A dry test run of the scratch flow with the chosen script; the result is the panel of its first step.
 async function runWithScript(page: Page, choice: RegExp) {
   const form = await openTestRun(page)
-  await form.getByLabel('Distribution').fill(target)
+  await form.getByLabel('Dataset').fill(target)
   await chooseScript(form, choice)
   await expect(form.getByRole('checkbox', { name: /^Dry run/ })).toBeChecked()
   await form.getByRole('button', { name: 'Start dry run' }).click()

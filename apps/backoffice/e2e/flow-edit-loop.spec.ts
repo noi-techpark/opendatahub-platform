@@ -178,7 +178,7 @@ test.describe('the flow editor on the live engine', () => {
     await closeModal(page)
     await expect(step(page, added)).toBeVisible()
     const form = await openTestRun(page)
-    await form.getByLabel('Distribution').fill(target)
+    await form.getByLabel('Dataset').fill(target)
     await chooseScript(form, /^Revision \d+:/)
     await form.getByRole('button', { name: 'Start dry run' }).click()
     const result = page.getByTestId('test-run-result')

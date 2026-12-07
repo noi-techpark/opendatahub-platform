@@ -20,7 +20,7 @@ steps:
     kind: builtin
     uses: fetch.download
     with:
-      url: ${distribution.accessURL}
+      url: ${dataset.accessURL}
       url: duplicate
   - kind: builtin
     uses: fetch.download

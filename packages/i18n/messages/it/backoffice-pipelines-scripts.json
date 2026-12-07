@@ -165,7 +165,7 @@
         "inputs": "Accesso tipizzato agli input del passo.",
         "params": "I parametri del flusso così come associati a questa esecuzione, in sola lettura.",
         "outputs": "Imposta gli output dichiarati.",
-        "target": "La distribuzione e il dataset dell'esecuzione.",
+        "target": "Il dataset e la raccolta dell'esecuzione.",
         "run": "Esecuzione, passo, tentativo e modalità.",
         "log": "Log strutturato, con i segreti mascherati prima dell'uscita.",
         "metrics": "Contatori e indicatori.",
@@ -205,10 +205,10 @@
         "asOutput": "Rende i contatori un output oggetto, così un passo di scrittura può metterli nei fatti."
       },
       "target": {
-        "distributionId": "La distribuzione dell'esecuzione.",
         "datasetId": "Il dataset dell'esecuzione.",
-        "accessUrl": "accessURL della distribuzione.",
-        "standard": "Standard della distribuzione.",
+        "collectionId": "La raccolta dell'esecuzione.",
+        "accessUrl": "accessURL del dataset.",
+        "standard": "Standard del dataset.",
         "nature": "static, realtime o archive."
       },
       "run": {

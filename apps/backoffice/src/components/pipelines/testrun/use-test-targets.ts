@@ -8,15 +8,15 @@ export interface TestTarget {
   id: string
   title: string
   // Why the target is offered: a binding for it alone, or a rule that matches it.
-  because: 'override' | 'dataset' | 'rule'
+  because: 'override' | 'collection' | 'rule'
 }
 
 const live = ['beta', 'supported', 'deprecated'] as const
 const perRule = 50
 
-// The distributions a flow is bound to: the overrides name them, and each enabled rule, and each
-// enabled binding of one dataset, is asked of the catalog by its standard and nature. Which bindings win for a distribution is left to
-// the engine (`listDistributionFlows`), not worked out here.
+// The datasets a flow is bound to: the overrides name them, and each enabled rule, and each
+// enabled binding of one collection, is asked of the catalog by its standard and nature. Which bindings win for a dataset is left to
+// the engine (`listDatasetFlows`), not worked out here.
 export function useTestTargets(
   flow: MaybeRefOrGetter<string>,
   enabled: MaybeRefOrGetter<boolean> = true,
@@ -32,24 +32,28 @@ export function useTestTargets(
       ).filter((binding) => binding.enabled && !binding.orphan)
       const found = new Map<string, TestTarget>()
       for (const binding of bindings)
-        if (binding.scope === 'distribution' && binding.distributionId)
-          found.set(binding.distributionId, {
-            id: binding.distributionId,
-            title: binding.distributionId,
+        if (binding.scope === 'dataset' && binding.datasetId)
+          found.set(binding.datasetId, {
+            id: binding.datasetId,
+            title: binding.datasetId,
             because: 'override',
           })
       const rules = bindings.filter(
-        (binding) => binding.scope === 'rule' || binding.scope === 'dataset',
+        (binding) => binding.scope === 'rule' || binding.scope === 'collection',
       )
       const lists = await Promise.all(
         rules.map(async (rule) => ({
           because:
-            rule.scope === 'dataset' ? ('dataset' as const) : ('rule' as const),
+            rule.scope === 'collection'
+              ? ('collection' as const)
+              : ('rule' as const),
           page: result(
-            await catalog.GET('/v1/distributions', {
+            await catalog.GET('/v1/datasets', {
               params: {
                 query: {
-                  ...(rule.datasetId ? { datasetId: rule.datasetId } : {}),
+                  ...(rule.collectionId
+                    ? { collectionId: rule.collectionId }
+                    : {}),
                   ...(rule.match?.standard
                     ? { standard: [rule.match.standard] }
                     : {}),

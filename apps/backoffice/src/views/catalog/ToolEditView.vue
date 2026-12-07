@@ -61,9 +61,9 @@ const natureOptions = computed(() =>
   natureValues.map((value) => ({ value, label: t(natureKeys[value]) })),
 )
 
-const sampleDistribution = {
+const sampleDataset = {
   id: 'parking-stations.bolzano.inventory',
-  datasetId: 'parking-stations',
+  collectionId: 'parking-stations',
   accessURL:
     'https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.FAMAS',
   standard: { name: 'opendatahub-timeseries' },
@@ -71,12 +71,12 @@ const sampleDistribution = {
 } as const
 const sampleRecord = {
   id: 'parking-stations.inventory',
-  datasetId: 'parking-stations',
+  collectionId: 'parking-stations',
 }
 
 const example = computed(() => {
   if (errors.value.urlTemplate || !draft.value.urlTemplate) return ''
-  return toolUrl(draft.value.urlTemplate, sampleDistribution)
+  return toolUrl(draft.value.urlTemplate, sampleDataset)
 })
 const recordExample = computed(() => {
   const template = draft.value.recordUrlTemplate
@@ -118,8 +118,8 @@ async function remove() {
   }
 }
 
-const recordPlaceholders = '{distributionId}, {datasetId}, {recordId}'
-const areaPlaceholders = '{distributionId}, {datasetId}, {bbox}, {shape}'
+const recordPlaceholders = '{datasetId}, {collectionId}, {recordId}'
+const areaPlaceholders = '{datasetId}, {collectionId}, {bbox}, {shape}'
 </script>
 
 <template>
@@ -185,7 +185,7 @@ const areaPlaceholders = '{distributionId}, {datasetId}, {bbox}, {shape}'
         :error="errors.urlTemplate"
         :hint="
           t(`${area}.hints.urlTemplate`, {
-            encoded: '{distributionId}, {datasetId}, {accessURL}',
+            encoded: '{datasetId}, {collectionId}, {accessURL}',
             path: '{accessPath}',
           })
         "

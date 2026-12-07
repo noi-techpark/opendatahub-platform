@@ -6,8 +6,8 @@ import { bindingScopes } from '../../components/pipelines/bindings/bindings-list
 export const bindingNewUrl = defineUrlSchema({
   flow: text(),
   scope: oneOf(bindingScopes),
+  collection: text(),
   dataset: text(),
-  distribution: text(),
   standard: text(),
   nature: text(),
 })

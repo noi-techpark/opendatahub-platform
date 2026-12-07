@@ -11,13 +11,13 @@ import {
 import { effectiveSort, type SearchSort } from '@opendatahub/catalog-ui'
 import {
   pageSize,
-  useDatasetOverview,
+  useCollectionOverview,
   useSearch,
 } from '@opendatahub/catalog-ui/vue'
 import { I18nT, useMessages } from '@opendatahub/i18n/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import AreaFilterDialog from '../components/search/AreaFilterDialog.vue'
-import DatasetResultCard from '../components/search/DatasetResultCard.vue'
+import CollectionResultCard from '../components/search/CollectionResultCard.vue'
 import FilterSidebar from '../components/search/FilterSidebar.vue'
 import DiscoveryFooter from '../components/DiscoveryFooter.vue'
 import QueryState from '../components/QueryState.vue'
@@ -33,7 +33,7 @@ const { number } = useContentLanguage()
 const search = useSearchState()
 const requestedPage = computed(() => search.state.value.page)
 const results = useSearch(search.request, requestedPage)
-const overview = useDatasetOverview()
+const overview = useCollectionOverview()
 const { chips, remove } = useActiveFilters(search)
 
 usePageTitle(() => t('discovery.search.heading'))
@@ -221,8 +221,8 @@ const settled = computed(() => !results.query.isPending.value)
           class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4"
           :aria-busy="results.query.isPlaceholderData.value"
         >
-          <li v-for="dataset in results.items.value" :key="dataset.id">
-            <DatasetResultCard :dataset="dataset" />
+          <li v-for="collection in results.items.value" :key="collection.id">
+            <CollectionResultCard :collection="collection" />
           </li>
         </ul>
 

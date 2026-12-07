@@ -16,7 +16,7 @@ const pagesBottom = (page: Page) =>
 
 const dottedId = 'parking-stations.bolzano.static'
 const dottedTitle = 'Parking stations by the Municipality of Bolzano, static'
-// A static distribution on the first page of the table of its dataset, which is sorted by title.
+// A static dataset on the first page of the table of its collection, which is sorted by title.
 const listedTitle = 'Parking facilities by STA, static'
 
 test.describe('discovery on the local ecosystem', () => {
@@ -25,7 +25,7 @@ test.describe('discovery on the local ecosystem', () => {
   }) => {
     await page.goto('/')
     await expect(results(page)).toBeVisible()
-    await page.getByPlaceholder('Search datasets').fill('parking')
+    await page.getByPlaceholder('Search collections').fill('parking')
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/\?q=parking/)
     await expect(
@@ -37,7 +37,7 @@ test.describe('discovery on the local ecosystem', () => {
     page,
   }) => {
     await page.goto('/?q=parking')
-    const box = page.getByPlaceholder('Search datasets')
+    const box = page.getByPlaceholder('Search collections')
     await expect(box).toHaveValue('parking')
     await page.getByRole('button', { name: 'Clear the search' }).click()
     await expect(box).toHaveValue('')
@@ -105,8 +105,8 @@ test.describe('discovery on the local ecosystem', () => {
     }
   })
 
-  test('has no search page of its own at /datasets', async ({ page }) => {
-    await page.goto('/datasets')
+  test('has no search page of its own at /collections', async ({ page }) => {
+    await page.goto('/collections')
     await expect(
       page.getByRole('heading', { name: 'Page not found' }),
     ).toBeVisible()
@@ -146,7 +146,7 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page).toHaveURL(/sort=modified/)
   })
 
-  test('sorting by name lists the datasets alphabetically', async ({
+  test('sorting by name lists the collections alphabetically', async ({
     page,
   }) => {
     await page.goto('/?sort=title')
@@ -165,11 +165,12 @@ test.describe('discovery on the local ecosystem', () => {
     await page.goto('/')
     const request = page.waitForRequest(
       (r) =>
-        r.url().includes('/v1/datasets') && r.url().includes('lifecycle=beta'),
+        r.url().includes('/v1/collections') &&
+        r.url().includes('lifecycle=beta'),
     )
     await tick(page, 'Beta')
     await request
-    await expect(page.getByText('No dataset matches')).toBeVisible()
+    await expect(page.getByText('No collection matches')).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()
     await expect(results(page)).toBeVisible()
   })
@@ -193,7 +194,7 @@ test.describe('discovery on the local ecosystem', () => {
   }) => {
     await page.goto('/')
     await expect(results(page)).toContainText(
-      /\d+ (of \d+ )?datasets · Page 1 of \d+/,
+      /\d+ (of \d+ )?collections · Page 1 of \d+/,
     )
     await pagesBottom(page).getByRole('button', { name: 'Next page' }).click()
     await expect(page).toHaveURL(/page=2/)
@@ -228,7 +229,10 @@ test.describe('discovery on the local ecosystem', () => {
     await dialog.getByLabel('North').fill('46.6')
     await dialog.getByRole('button', { name: 'Set area', exact: true }).click()
     await dialog
-      .getByRole('button', { name: 'Show datasets in this area', exact: true })
+      .getByRole('button', {
+        name: 'Show collections in this area',
+        exact: true,
+      })
       .click()
     await expect(dialog).toBeHidden()
     await expect(page).toHaveURL(/shape=POLYGON/)
@@ -286,16 +290,14 @@ test.describe('discovery on the local ecosystem', () => {
     ).toContainText('Geospatial: Yes')
   })
 
-  test('a dataset page lists its distributions, services and coverage', async ({
+  test('a collection page lists its datasets, services and coverage', async ({
     page,
   }) => {
-    await page.goto('/datasets/parking-stations')
+    await page.goto('/collections/parking-stations')
     await expect(
       page.getByRole('heading', { level: 1, name: 'Parking stations' }),
     ).toBeVisible()
-    await expect(
-      page.getByRole('heading', { name: 'Distributions' }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Datasets' })).toBeVisible()
     await expect(
       page.getByRole('link', { name: listedTitle }).first(),
     ).toBeVisible()
@@ -307,17 +309,17 @@ test.describe('discovery on the local ecosystem', () => {
       page
         .getByRole('navigation', { name: 'Breadcrumb' })
         .getByRole('listitem'),
-    ).toHaveText([/^Datasets/, 'Parking stations'])
+    ).toHaveText([/^Collections/, 'Parking stations'])
 
     await page.getByRole('button', { name: /^Filters/ }).click()
     await page.getByRole('button', { name: /^Realtime/ }).click()
     await expect(page.getByRole('link', { name: listedTitle })).toHaveCount(0)
   })
 
-  test('a distribution lists its timeseries with the address the catalog gives, and its dataset does not', async ({
+  test('a dataset lists its timeseries with the address the catalog gives, and its collection does not', async ({
     page,
   }) => {
-    await page.goto('/distributions/parking-stations.bolzano.timeseries')
+    await page.goto('/datasets/parking-stations.bolzano.timeseries')
     const section = page.getByRole('region', { name: /^Timeseries/ })
     await expect(section).toBeVisible()
     const open = section.getByRole('link', { name: /^Open / }).first()
@@ -328,7 +330,7 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(
       section.getByRole('button', { name: /^Copy URL of / }).first(),
     ).toBeVisible()
-    await page.goto('/datasets/parking-stations')
+    await page.goto('/collections/parking-stations')
     await expect(
       page.getByRole('heading', { name: 'Parking stations' }).first(),
     ).toBeVisible()
@@ -337,10 +339,10 @@ test.describe('discovery on the local ecosystem', () => {
     ).toHaveCount(0)
   })
 
-  test('the dataset header has nothing between the breadcrumb and the title, and no Updated or distributions line', async ({
+  test('the collection header has nothing between the breadcrumb and the title, and no Updated or datasets line', async ({
     page,
   }) => {
-    await page.goto('/datasets/parking-stations')
+    await page.goto('/collections/parking-stations')
     const header = page.locator('main header').first()
     await expect(header.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(header).not.toContainText('Mobility')
@@ -351,12 +353,12 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(card.getByText('Partly on request')).toBeVisible()
   })
 
-  test('the other distributions of a dataset scroll inside a card beside the content, and stack under it on a phone', async ({
+  test('the other datasets of a collection scroll inside a card beside the content, and stack under it on a phone', async ({
     page,
   }) => {
-    await page.goto('/distributions/parking-stations.a22.timeseries')
+    await page.goto('/datasets/parking-stations.a22.timeseries')
     const region = page.getByRole('region', {
-      name: 'Other distributions of this dataset',
+      name: 'Other datasets of this collection',
     })
     await expect(region).toBeVisible()
     const scrolls = () =>
@@ -366,19 +368,19 @@ test.describe('discovery on the local ecosystem', () => {
     expect(await scrolls()).toBe(true)
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(
-      page.getByRole('region', { name: 'Other distributions of this dataset' }),
+      page.getByRole('region', { name: 'Other datasets of this collection' }),
     ).toHaveCount(0)
   })
 
-  test('an unknown dataset says so', async ({ page }) => {
-    await page.goto('/datasets/no-such-dataset')
-    await expect(page.getByText('Dataset not found')).toBeVisible()
+  test('an unknown collection says so', async ({ page }) => {
+    await page.goto('/collections/no-such-collection')
+    await expect(page.getByText('Collection not found')).toBeVisible()
   })
 
-  test('a distribution with a dotted id opens by deep link, with its tabs', async ({
+  test('a dataset with a dotted id opens by deep link, with its tabs', async ({
     page,
   }) => {
-    await page.goto(`/distributions/${dottedId}`)
+    await page.goto(`/datasets/${dottedId}`)
     await expect(
       page.getByRole('heading', {
         level: 1,
@@ -399,7 +401,7 @@ test.describe('discovery on the local ecosystem', () => {
     ).toHaveCount(0)
 
     await page
-      .getByRole('navigation', { name: 'Distribution sections' })
+      .getByRole('navigation', { name: 'Dataset sections' })
       .getByRole('link', { name: 'Schema' })
       .click()
     await expect(page).toHaveURL(new RegExp(`${dottedId}/schema$`))
@@ -410,13 +412,13 @@ test.describe('discovery on the local ecosystem', () => {
     await expect(page.getByText(/No field matches/)).toBeVisible()
   })
 
-  test('moving between the tabs of a distribution never loads the document again', async ({
+  test('moving between the tabs of a dataset never loads the document again', async ({
     page,
   }) => {
     const id = 'parking-stations.bolzano.static'
-    await page.goto(`/distributions/${id}`)
+    await page.goto(`/datasets/${id}`)
     const tabs = page.getByRole('navigation', {
-      name: 'Distribution sections',
+      name: 'Dataset sections',
     })
     await expect(tabs.getByRole('link', { name: 'Overview' })).toBeVisible()
     await page.evaluate(() => {
@@ -459,13 +461,13 @@ test.describe('discovery on the local ecosystem', () => {
         }),
       }),
     )
-    await page.goto(`/distributions/${id}/sample`)
+    await page.goto(`/datasets/${id}/sample`)
     await expect(page.getByRole('heading', { name: 'Sample' })).toBeVisible()
     await expect(page.getByText('"id": "bus-1"')).toBeVisible()
     await expect(page.getByTestId('live-updated')).toBeVisible()
   })
 
-  test('the sample of a content distribution reads three records only when the tab is opened', async ({
+  test('the sample of a content dataset reads three records only when the tab is opened', async ({
     page,
   }) => {
     const requested: string[] = []
@@ -481,13 +483,13 @@ test.describe('discovery on the local ecosystem', () => {
         }),
       })
     })
-    await page.goto('/distributions/accommodation.lts')
+    await page.goto('/datasets/accommodation.lts')
     await expect(
       page.getByRole('heading', { name: 'Accommodations by LTS', level: 1 }),
     ).toBeVisible()
     expect(requested).toHaveLength(0)
     await page
-      .getByRole('navigation', { name: 'Distribution sections' })
+      .getByRole('navigation', { name: 'Dataset sections' })
       .getByRole('link', { name: 'Sample' })
       .click()
     await expect(page.getByText('"Id": "hotel-1"')).toBeVisible()
@@ -502,11 +504,11 @@ test.describe('discovery on the local ecosystem', () => {
   test('a tab that does not apply falls back to the overview', async ({
     page,
   }) => {
-    await page.goto(`/distributions/${dottedId}/sample`)
+    await page.goto(`/datasets/${dottedId}/sample`)
     await expect(page).toHaveURL(new RegExp(`${dottedId}$`))
   })
 
-  test('an archive distribution is not an archived one: nature and lifecycle differ', async ({
+  test('an archive dataset is not an archived one: nature and lifecycle differ', async ({
     page,
   }) => {
     await page.goto('/?nature=archive')
@@ -524,7 +526,7 @@ test.describe('discovery on the local ecosystem', () => {
     await page.goto('/')
     await pick(page.getByLabel('Language'), 'de')
     await expect(page.getByRole('heading', { name: 'Kategorie' })).toBeVisible()
-    await expect(page.getByText(/\d+ Datensätze/)).toBeVisible()
+    await expect(page.getByText(/\d+ Sammlungen/)).toBeVisible()
     await pick(page.getByLabel('Sprache'), 'en')
     await expect(page.getByRole('heading', { name: 'Category' })).toBeVisible()
   })

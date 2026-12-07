@@ -10,7 +10,7 @@ const traceId = '4bf92f3577b34da6a3ce929d0e0e4736'
 const base = {
   flow: 'content',
   revision: 7,
-  distributionId: 'museums.pois',
+  datasetId: 'museums.pois',
   mode: 'normal',
   dismissed: false,
   force: false,

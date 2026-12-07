@@ -9,7 +9,7 @@ export interface Reachability {
   unreachableSince?: string
 }
 
-/** What the public page says of a distribution's source: the latest probe and, while it is down, since when. */
+/** What the public page says of a dataset's source: the latest probe and, while it is down, since when. */
 export function reachability(
   health: Health,
   probe: PublicProbe | undefined,

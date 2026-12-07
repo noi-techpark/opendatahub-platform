@@ -165,7 +165,7 @@
         "inputs": "Typisierter Zugriff auf die Eingaben des Schritts.",
         "params": "Die Flow-Parameter, wie sie für diesen Lauf gebunden sind, schreibgeschützt.",
         "outputs": "Setzt die deklarierten Ausgaben.",
-        "target": "Die Distribution und das Dataset des Laufs.",
+        "target": "Der Datensatz und die Sammlung des Laufs.",
         "run": "Lauf, Schritt, Versuch und Modus.",
         "log": "Strukturiertes Logging, vor der Ausgabe maskiert.",
         "metrics": "Zähler und Messwerte.",
@@ -205,10 +205,10 @@
         "asOutput": "Macht die Zähler zu einer Objektausgabe, damit ein Schreibschritt sie in die Fakten übernehmen kann."
       },
       "target": {
-        "distributionId": "Die Distribution des Laufs.",
-        "datasetId": "Das Dataset des Laufs.",
-        "accessUrl": "accessURL der Distribution.",
-        "standard": "Standard der Distribution.",
+        "datasetId": "Der Datensatz des Laufs.",
+        "collectionId": "Die Sammlung des Laufs.",
+        "accessUrl": "accessURL des Datensatzes.",
+        "standard": "Standard des Datensatzes.",
         "nature": "static, realtime oder archive."
       },
       "run": {

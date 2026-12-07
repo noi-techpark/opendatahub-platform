@@ -1,7 +1,7 @@
 format: 1
 name: gtfs-rt
 description: Sample a GTFS-RT feed, read its entities and vehicle positions, write the gtfs-rt slice. Realtime data is never tiled.
-target: distribution
+target: dataset
 concurrency: {runs: 4, steps: 3}
 params:
   sampleCount: {type: integer, default: 3, description: "Readings of the feed in all, the first one included."}

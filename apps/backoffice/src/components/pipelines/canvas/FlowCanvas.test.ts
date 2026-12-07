@@ -22,12 +22,12 @@ let mounted: VueWrapper | undefined
 
 const twoSteps = loadFlow(`format: 1
 name: two
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.crawl
-    with: {url: "\${distribution.accessURL}"}
+    with: {url: "\${dataset.accessURL}"}
   - id: write
     kind: builtin
     uses: write.enhancement
@@ -227,7 +227,7 @@ describe('drawing a flow', () => {
       .trigger('click')
     await settle()
     const url = stepNode(wrapper, 'fetch').find('[data-input="url"]')
-    expect(url.text()).toContain('from distribution · access URL')
+    expect(url.text()).toContain('from dataset · access URL')
     expect(url.find('.is-needed').exists()).toBe(false)
   })
 
@@ -321,7 +321,7 @@ describe('drawing a flow', () => {
       {},
       loadFlow(`format: 1
 name: gate
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
@@ -732,7 +732,7 @@ describe('connecting and disconnecting from the step menu', () => {
 describe('connecting sockets by drag', () => {
   const sockets = loadFlow(`format: 1
 name: sockets
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
@@ -1029,7 +1029,7 @@ describe('deleting a step', () => {
   it('refuses to delete the last step', async () => {
     const single = loadFlow(`format: 1
 name: one
-target: distribution
+target: dataset
 steps:
   - id: only
     kind: builtin

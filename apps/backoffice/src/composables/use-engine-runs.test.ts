@@ -93,7 +93,7 @@ describe('retrying', () => {
     const create = inSetup(() => useCreateTestRun())
     const test = await create.mutateAsync({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       dryRun: false,
     })
     expect(test).toMatchObject({ trigger: 'test', mode: 'normal' })
@@ -108,7 +108,7 @@ describe('retrying', () => {
     const create = inSetup(() => useCreateTestRun())
     await create.mutateAsync({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       dryRun: true,
     })
     const retry = inSetup(() => useRetryRun())
@@ -236,7 +236,7 @@ describe('test runs that reuse', () => {
     const queued = await create.mutateAsync({
       flow: 'content',
       revision: 7,
-      distributionId: 'activities-and-pois.content',
+      datasetId: 'activities-and-pois.content',
       reuseFrom: mockRunIds.failedScript,
       untilStep: 'geometry',
       rerunSteps: ['geometry'],
@@ -261,7 +261,7 @@ describe('test runs that reuse', () => {
       .mutateAsync({
         flow: 'content',
         revision: 7,
-        distributionId: 'museums.pois',
+        datasetId: 'museums.pois',
         reuseFrom: mockRunIds.succeeded,
         dryRun: false,
       })

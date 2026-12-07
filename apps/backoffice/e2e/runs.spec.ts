@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { ids, mockRuns, type EngineMock } from './runs-support.ts'
-import { distributionWith, firstDataset, openAs, writer } from './support.ts'
+import { datasetWith, firstCollection, openAs, writer } from './support.ts'
 import { expectPicked, pick } from './select.ts'
 
 function mock(extra: Partial<EngineMock> = {}): EngineMock {
@@ -297,11 +297,11 @@ test.describe('a failed run', () => {
 })
 
 test.describe('the engine sections of the catalog pages', () => {
-  test('shows the projection on a dataset to a person with an engine role', async ({
+  test('shows the projection on a collection to a person with an engine role', async ({
     page,
   }) => {
-    const dataset = await firstDataset()
-    await openAs(page, writer, `/catalog/datasets/${dataset.id}`)
+    const collection = await firstCollection()
+    await openAs(page, writer, `/catalog/collections/${collection.id}`)
     const projection = page.locator('#projection')
     await expect(
       projection.getByRole('heading', { name: 'Projection' }),
@@ -316,11 +316,11 @@ test.describe('the engine sections of the catalog pages', () => {
     ).toBeVisible()
   })
 
-  test('shows the slices flows wrote and the probes of a distribution', async ({
+  test('shows the slices flows wrote and the probes of a dataset', async ({
     page,
   }) => {
-    const distribution = await distributionWith('opendatahub-timeseries')
-    await openAs(page, writer, `/catalog/distributions/${distribution.id}`)
+    const dataset = await datasetWith('opendatahub-timeseries')
+    await openAs(page, writer, `/catalog/datasets/${dataset.id}`)
     const enhancements = page.locator('#enhancements')
     await expect(
       enhancements.getByRole('heading', { name: 'Enhancements' }),
@@ -343,12 +343,12 @@ test.describe('the engine sections of the catalog pages', () => {
   })
 
   test('keeps the engine sections away from an editor', async ({ page }) => {
-    const distribution = await distributionWith('opendatahub-timeseries')
+    const dataset = await datasetWith('opendatahub-timeseries')
     const asked: string[] = []
     page.on('request', (request) => {
       if (request.url().includes('/orchestrator/')) asked.push(request.url())
     })
-    await openAs(page, 'editor', `/catalog/distributions/${distribution.id}`)
+    await openAs(page, 'editor', `/catalog/datasets/${dataset.id}`)
     await expect(page.getByRole('heading', { name: 'Format' })).toBeVisible()
     await expect(page.locator('#probes')).toHaveCount(0)
     await expect(page.locator('#enhancements')).toHaveCount(0)

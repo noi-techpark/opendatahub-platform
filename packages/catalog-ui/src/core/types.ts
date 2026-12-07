@@ -4,16 +4,16 @@ export type Area = CatalogSchemas['Area']
 export type Category = CatalogSchemas['Category']
 export type DataService = CatalogSchemas['DataService']
 export type DataServiceSummary = CatalogSchemas['DataServiceSummary']
-export type Dataset = CatalogSchemas['Dataset']
-export type DatasetAccess = CatalogSchemas['DatasetAccess']
-export type DatasetLifecycle = CatalogSchemas['DatasetLifecycle']
-export type DatasetPage = CatalogSchemas['DatasetPage']
-export type DatasetSummary = CatalogSchemas['DatasetSummary']
+export type Collection = CatalogSchemas['Collection']
+export type CollectionAccess = CatalogSchemas['CollectionAccess']
+export type CollectionLifecycle = CatalogSchemas['CollectionLifecycle']
+export type CollectionPage = CatalogSchemas['CollectionPage']
+export type CollectionSummary = CatalogSchemas['CollectionSummary']
 export type DateRange = CatalogSchemas['DateRange']
 export type Detail = CatalogSchemas['Detail']
-export type Distribution = CatalogSchemas['Distribution']
-export type DistributionSchema = CatalogSchemas['DistributionSchema']
-export type DistributionSummary = CatalogSchemas['DistributionSummary']
+export type Dataset = CatalogSchemas['Dataset']
+export type DatasetSchema = CatalogSchemas['DatasetSchema']
+export type DatasetSummary = CatalogSchemas['DatasetSummary']
 export type Facets = CatalogSchemas['Facets']
 export type Fact = CatalogSchemas['Fact']
 export type FactValue = CatalogSchemas['FactValue']
@@ -29,7 +29,7 @@ export type Provider = CatalogSchemas['Provider']
 export type PublicProbe = CatalogSchemas['PublicProbe']
 export type SchemaField = CatalogSchemas['SchemaField']
 export type SearchRequest = Omit<
-  NonNullable<CatalogPaths['/v1/datasets']['get']['parameters']['query']>,
+  NonNullable<CatalogPaths['/v1/collections']['get']['parameters']['query']>,
   'pagenumber' | 'pagesize'
 >
 export type FacetsRequest = Omit<SearchRequest, 'sort' | 'lang'>

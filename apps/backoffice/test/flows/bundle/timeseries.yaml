@@ -1,7 +1,7 @@
 format: 1
 name: timeseries
 description: Crawl an Open Data Hub timeseries API route, extract station geometry, series, time coverage and schema, write the timeseries slice.
-target: distribution
+target: dataset
 concurrency: {runs: 4, steps: 4}
 params:
   pageSize: {type: integer, default: 10000, description: Records per timeseries API page.}
@@ -74,7 +74,7 @@ steps:
     uses: timeseries.stations
     with:
       records: ${steps.fetch.outputs.records}
-      accessURL: ${distribution.accessURL}
+      accessURL: ${dataset.accessURL}
     outputs:
       features: {type: file, description: One GeoJSONSeq point per station.}
       stats: {type: object, description: "Records, features and bbox of the stations."}
@@ -92,7 +92,7 @@ steps:
     kind: builtin
     uses: geo.ingest
     when:
-      - {field: distribution.nature, notIn: [realtime]}
+      - {field: dataset.nature, notIn: [realtime]}
       - {field: steps.stations.outputs.stats.features, greaterThan: 0}
     with:
       version: ${run.id}

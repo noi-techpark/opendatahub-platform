@@ -5,9 +5,9 @@ import { accessPlanOf } from './providers.ts'
 const context: AccessMailContext = {
   lang: 'en',
   helpEmail: 'help@example.org',
-  dataset: { id: 'toll', title: 'Toll stations' },
-  distribution: { id: 'toll.traffic', title: 'Traffic on the A22' },
-  pageUrl: 'https://discovery.example/distributions/toll.traffic',
+  collection: { id: 'toll', title: 'Toll stations' },
+  dataset: { id: 'toll.traffic', title: 'Traffic on the A22' },
+  pageUrl: 'https://discovery.example/datasets/toll.traffic',
 }
 
 const closed = (name: string, accessRequest?: string) => ({
@@ -82,9 +82,9 @@ describe('accessMailsOf', () => {
       '',
       'I would like to ask for access to the following data on Open Data Hub.',
       '',
-      'Dataset: Toll stations (toll)',
-      'Distribution: Traffic on the A22 (toll.traffic)',
-      'Page: https://discovery.example/distributions/toll.traffic',
+      'Collection: Toll stations (toll)',
+      'Dataset: Traffic on the A22 (toll.traffic)',
+      'Page: https://discovery.example/datasets/toll.traffic',
       'Decided by: A22 and IDM',
       '',
       'To decide, you need to know:',
@@ -97,16 +97,16 @@ describe('accessMailsOf', () => {
     expect(body).not.toMatch(/(^|[^\r])\n/)
   })
 
-  it('asks for the dataset as a whole when no distribution is named', () => {
+  it('asks for the collection as a whole when no dataset is named', () => {
     const [mail] = accessMailsOf(plan(closed('A22')), {
       ...context,
-      distribution: undefined,
-      pageUrl: 'https://discovery.example/datasets/toll',
+      dataset: undefined,
+      pageUrl: 'https://discovery.example/collections/toll',
     })
     const { subject, body } = parts(mail!.href)
     expect(subject).toBe('Access request: Toll stations')
-    expect(body).toContain('Distributions: every one of this dataset')
-    expect(body).not.toContain('Distribution: ')
+    expect(body).toContain('Datasets: every one of this collection')
+    expect(body).not.toContain('Dataset: ')
   })
 
   it.each([
@@ -125,8 +125,8 @@ describe('accessMailsOf', () => {
       plan(closed('A', 'mailto:a@b.c?bcc=evil@x.y')),
       {
         ...context,
-        dataset: { id: 'toll', title: 'T&body=x\r\nBcc: evil@x.y' },
-        distribution: undefined,
+        collection: { id: 'toll', title: 'T&body=x\r\nBcc: evil@x.y' },
+        dataset: undefined,
       },
     )
     const { head, subject } = parts(mail!.href)

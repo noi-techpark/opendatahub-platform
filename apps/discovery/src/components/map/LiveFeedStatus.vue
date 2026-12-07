@@ -30,9 +30,9 @@ function ago(updatedAt: number | undefined) {
       : elapsed(new Date(updatedAt).toISOString(), props.now)
   if (!passed) return ''
   if (passed.unit === 'now') {
-    return t('discovery.distribution.reachability.ago.now')
+    return t('discovery.dataset.reachability.ago.now')
   }
-  return t(`discovery.distribution.reachability.ago.${passed.unit}`, {
+  return t(`discovery.dataset.reachability.ago.${passed.unit}`, {
     count: passed.amount,
   })
 }

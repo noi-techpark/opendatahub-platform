@@ -1,6 +1,6 @@
 format: 1
 name: types
-target: distribution
+target: dataset
 params:
   sources: {type: list, default: [Geo]}
 steps:
@@ -8,13 +8,13 @@ steps:
     kind: builtin
     uses: fetch.crawl
     with:
-      url: ${distribution.accessURL}
-      pageSize: ${distribution.id}
+      url: ${dataset.accessURL}
+      pageSize: ${dataset.id}
       compareWith: 12
   - id: records
     kind: go
     uses: fetch.crawl
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
   - id: schema
     kind: go
     uses: records.schema

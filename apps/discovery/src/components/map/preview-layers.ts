@@ -17,14 +17,14 @@ export interface PreviewLayerSource {
   bbox?: BBox
 }
 
-/** What a layer hands back in every event and slot: where its record's page is, and the distribution it belongs to. */
+/** What a layer hands back in every event and slot: where its record's page is, and the dataset it belongs to. */
 export interface PreviewLayerMeta {
   href: string
   sourceTitle: string
 }
 
 /**
- * The tiles of a distribution, or of the dataset's own map, as the layers the server clusters: its
+ * The tiles of a dataset, or of the collection's own map, as the layers the server clusters: its
  * routes and its stops apart where the preview has them (`splitEntries`), each in its own colour
  * from the place `index` of the map's colours.
  */
@@ -54,7 +54,7 @@ export function tileLayers(
 
 /**
  * The positions of a vehicle feed as a layer that draws each vehicle as a callout labelled with
- * its own name, with the feed to poll for it; nothing for a distribution a browser cannot read.
+ * its own name, with the feed to poll for it; nothing for a dataset a browser cannot read.
  */
 export function liveSpec(
   subject: LiveSubject,

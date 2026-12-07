@@ -3,14 +3,14 @@ info:
   title: Open Data Hub Catalog API
   version: 1.0.0
   description: >-
-    The Open Data Hub catalog: where developers, agents and chatbots find a dataset, judge whether it
+    The Open Data Hub catalog: where developers, agents and chatbots find a collection, judge whether it
     fits and learn how to get it. The catalog describes data and points to it; it never serves or
-    proxies data. Consumers fetch from a distribution's `accessURL`.
+    proxies data. Consumers fetch from a dataset's `accessURL`.
 
 
-    Access is split by writer kind. Public reads are anonymous. Owned fields (datasets,
-    distributions, data services, tools) are written with a `human` IAM bearer token (role
-    `catalog-editor`). Derived fields (enhancements, schemas, probes, archive parts, dataset
+    Access is split by writer kind. Public reads are anonymous. Owned fields (collections,
+    datasets, data services, tools) are written with a `human` IAM bearer token (role
+    `catalog-editor`). Derived fields (enhancements, schemas, probes, archive parts, collection
     projections, the timeseries index) are written only by pipelines with an `automation` IAM
     bearer token (role `catalog-automation`), and
     every such write carries the `jobId` of the orchestrator run that produced it. Admin reads
@@ -27,42 +27,42 @@ servers:
   - url: http://localhost:8080
     description: Local metadata API from the compose deployment.
 tags:
+  - name: collections
+    description: Collections and their search.
   - name: datasets
-    description: Datasets and their search.
-  - name: distributions
-    description: Distributions and the public results pipelines derive for them.
+    description: Datasets and the public results pipelines derive for them.
   - name: data-services
-    description: APIs that serve datasets.
+    description: APIs that serve collections.
   - name: timeseries
     description: >-
       The catalog-wide index of measured series (`free`, `occupied`, `NO2`), the second navigation
-      axis next to datasets, projected from the timeseries pipeline's enhancements.
+      axis next to collections, projected from the timeseries pipeline's enhancements.
   - name: tools
-    description: Connected tools rendered as action buttons on matching distributions.
+    description: Connected tools rendered as action buttons on matching datasets.
   - name: pipeline-writes
     description: Derived fields written by pipelines with an automation token.
   - name: admin
     description: Operator fields for the backoffice and the projection pipelines.
 security: []
 paths:
-  /v1/datasets:
+  /v1/collections:
     get:
-      operationId: listDatasets
-      summary: Search datasets
+      operationId: listCollections
+      summary: Search collections
       description: >-
-        Lists one page of the datasets matching every given filter. Repeating a filter matches any
-        of its values; different filters must all match. `shape` (a WKT polygon) keeps the datasets
+        Lists one page of the collections matching every given filter. Repeating a filter matches any
+        of its values; different filters must all match. `shape` (a WKT polygon) keeps the collections
         with geometry inside it, converted to H3 cells (resolution 7, or 5 when the shape covers
-        more than about 20,000 cells at resolution 7) and matched against each dataset's projected
-        cells with the simplified hull as prefilter; datasets without geometry never match a shape.
+        more than about 20,000 cells at resolution 7) and matched against each collection's projected
+        cells with the simplified hull as prefilter; collections without geometry never match a shape.
         `sort` picks the order: `relevance` (the default) is the share of the shape's cells the
-        dataset covers (`shapeCoverage`) when there is a shape, then text relevance over title and
+        collection covers (`shapeCoverage`) when there is a shape, then text relevance over title and
         description in every language plus tags when `q` is set, then the id; `modified` is newest
         first and `title` is alphabetical in the language `lang`, both of which still report
         `shapeCoverage`. Every order ends in the id, so a page is stable between two reads. Pages
         are numbered from 1 with `pagenumber` and `pagesize`; a page past the last is empty. The
-        facet counts for the same filters are `GET /v1/datasets/facets`. Anonymous.
-      tags: [datasets]
+        facet counts for the same filters are `GET /v1/collections/facets`. Anonymous.
+      tags: [collections]
       parameters:
         - $ref: '#/components/parameters/Query'
         - $ref: '#/components/parameters/Sort'
@@ -75,7 +75,7 @@ paths:
         - $ref: '#/components/parameters/MediaTypeFilter'
         - $ref: '#/components/parameters/NatureFilter'
         - $ref: '#/components/parameters/AccessFilter'
-        - $ref: '#/components/parameters/DatasetLifecycleFilter'
+        - $ref: '#/components/parameters/CollectionLifecycleFilter'
         - $ref: '#/components/parameters/GeospatialFilter'
         - $ref: '#/components/parameters/TimeseriesFilter'
         - $ref: '#/components/parameters/BBoxFilter'
@@ -85,27 +85,27 @@ paths:
         - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
-          description: One page of matching datasets with the paging fields.
+          description: One page of matching collections with the paging fields.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DatasetPage'
+                $ref: '#/components/schemas/CollectionPage'
               examples:
-                datasetPage:
-                  $ref: '#/components/examples/DatasetPage'
+                collectionPage:
+                  $ref: '#/components/examples/CollectionPage'
         '400':
           $ref: '#/components/responses/BadRequest'
-  /v1/datasets/facets:
+  /v1/collections/facets:
     get:
-      operationId: listDatasetFacets
-      summary: Count the facets of a dataset search
+      operationId: listCollectionFacets
+      summary: Count the facets of a collection search
       description: >-
-        Counts, for the same filters as `GET /v1/datasets`, how many matching datasets have each
+        Counts, for the same filters as `GET /v1/collections`, how many matching collections have each
         value of each facet. Each facet counts the result set with every filter applied except its
         own, so a selected value does not hide its alternatives; values with a count of zero are
-        left out. It takes no `sort`, `lang` or paging parameter. The dataset id `facets` is
-        reserved so that this path never shadows a dataset. Anonymous.
-      tags: [datasets]
+        left out. It takes no `sort`, `lang` or paging parameter. The collection id `facets` is
+        reserved so that this path never shadows a collection. Anonymous.
+      tags: [collections]
       parameters:
         - $ref: '#/components/parameters/Query'
         - $ref: '#/components/parameters/CategoryFilter'
@@ -116,7 +116,7 @@ paths:
         - $ref: '#/components/parameters/MediaTypeFilter'
         - $ref: '#/components/parameters/NatureFilter'
         - $ref: '#/components/parameters/AccessFilter'
-        - $ref: '#/components/parameters/DatasetLifecycleFilter'
+        - $ref: '#/components/parameters/CollectionLifecycleFilter'
         - $ref: '#/components/parameters/GeospatialFilter'
         - $ref: '#/components/parameters/TimeseriesFilter'
         - $ref: '#/components/parameters/BBoxFilter'
@@ -134,6 +134,194 @@ paths:
                   $ref: '#/components/examples/Facets'
         '400':
           $ref: '#/components/responses/BadRequest'
+  /v1/collections/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CollectionIdPath'
+    get:
+      operationId: getCollection
+      summary: Get a collection
+      description: >-
+        Returns the collection's owned fields, its projection (the distinct provider names and
+        licenses over the providers of its non-retired datasets, their standards, media
+        types, natures and timeseries, their bbox, temporal extent and map preview) and short
+        summaries of its datasets and data services. An old
+        `/v1/MetaData` UUID listed in `aliases` resolves to the same collection; the response always
+        carries the canonical id. Facts, schemas and parts are on the dataset
+        endpoints. Anonymous.
+      tags: [collections]
+      responses:
+        '200':
+          description: The collection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+              examples:
+                collection:
+                  $ref: '#/components/examples/Collection'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: putCollection
+      summary: Register or replace a collection
+      description: >-
+        Creates the collection or replaces all of its owned fields. Idempotent: sending the same body
+        twice leaves the same state. Projected fields cannot be written here; they are written only
+        by the projection pipeline. The id `facets` is reserved. Requires a `human` bearer token.
+      tags: [collections]
+      security:
+        - iamBearer: []
+      requestBody:
+        required: true
+        description: Every owned field of the collection; omitted optional fields are cleared.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionInput'
+            example:
+              aliases: [178ea911-cc54-418e-b42e-52cad18f1ec1]
+              detail:
+                en:
+                  title: Parking stations
+                  description: >-
+                    Parking facilities in South Tyrol with their capacity and occupancy, one
+                    dataset per access mode.
+                it:
+                  title: Parcheggi
+                  description: >-
+                    Parcheggi in Alto Adige con capacità e occupazione, un dataset per
+                    modalità di accesso.
+              hasLanguage: [en, it]
+              categories: [mobility]
+              tags: [parking]
+      responses:
+        '200':
+          description: The collection was replaced; the stored collection is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+              examples:
+                collection:
+                  $ref: '#/components/examples/Collection'
+        '201':
+          description: The collection was created; the stored collection is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+              examples:
+                collection:
+                  $ref: '#/components/examples/Collection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: deleteCollection
+      summary: Delete a collection
+      description: >-
+        Removes a collection registered by mistake, with the owned fields it carries; its aliases are free
+        again and a data service no longer lists it in `servesCollections`. Refused with 409 while the
+        collection has any dataset, retired ones included: delete them, or register them again under the
+        other collection, first, so a delete never removes more than the one thing named. The id must be the canonical id, an
+        alias is answered with 404. A dataset that is no longer served retires through
+        `lifecycle` instead. The delete is logged with the writer and the id. Requires a `human`
+        bearer token with the role `catalog-editor`.
+      tags: [collections]
+      security:
+        - iamBearer: []
+      responses:
+        '204':
+          description: The collection was deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The collection still has datasets, retired ones included.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://opendatahub.com/problems/conflict
+                title: Conflict
+                status: 409
+                detail: collection parking-stations still has datasets [parking-stations.bolzano.inventory]
+  /v1/datasets:
+    get:
+      operationId: listDatasets
+      summary: List datasets
+      description: >-
+        Lists datasets as summaries, ordered by id. Used by the orchestrator to find what to
+        schedule and dispatch, and by the backoffice. Repeating a filter matches any of its values.
+        Anonymous.
+      tags: [datasets]
+      parameters:
+        - name: collectionId
+          in: query
+          required: false
+          description: Only datasets of this collection.
+          schema:
+            $ref: '#/components/schemas/CollectionId'
+          example: parking-stations
+        - $ref: '#/components/parameters/StandardFilter'
+        - $ref: '#/components/parameters/EntityFilter'
+        - $ref: '#/components/parameters/NatureFilter'
+        - name: lifecycle
+          in: query
+          required: false
+          description: Only datasets in one of these lifecycle states.
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Lifecycle'
+          example: [beta, supported, deprecated]
+        - $ref: '#/components/parameters/PageNumber'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of dataset summaries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetPage'
+              example:
+                items:
+                  - id: parking-stations.bolzano.static
+                    collectionId: parking-stations
+                    title:
+                      en: Parking stations, inventory
+                    standard:
+                      name: opendatahub-timeseries
+                      version: v2
+                      entity: ParkingStation
+                    mediaType: application/json
+                    nature: static
+                    lifecycle: supported
+                    closed: false
+                    providers:
+                      - name: Municipality of Bolzano
+                        technicalProvider: NOI Techpark
+                        license: CC0-1.0
+                        closed: false
+                    accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
+                    health: reachable
+                total: 1
+                totalPages: 1
+                pagenumber: 1
+                pagesize: 50
+        '400':
+          $ref: '#/components/responses/BadRequest'
   /v1/datasets/{id}:
     parameters:
       - $ref: '#/components/parameters/DatasetIdPath'
@@ -141,13 +329,9 @@ paths:
       operationId: getDataset
       summary: Get a dataset
       description: >-
-        Returns the dataset's owned fields, its projection (the distinct provider names and
-        licenses over the providers of its non-retired distributions, their standards, media
-        types, natures and timeseries, their bbox, temporal extent and map preview) and short
-        summaries of its distributions and data services. An old
-        `/v1/MetaData` UUID listed in `aliases` resolves to the same dataset; the response always
-        carries the canonical id. Facts, schemas and parts are on the distribution
-        endpoints. Anonymous.
+        Returns the dataset's owned fields, the public part of its enhancement (merged over
+        every pipeline that analysed it) and its latest probe reduced to a status line. Operator fields
+        (pipeline status, versions, errors, probe history) are on the admin endpoints. Anonymous.
       tags: [datasets]
       responses:
         '200':
@@ -165,9 +349,12 @@ paths:
       operationId: putDataset
       summary: Register or replace a dataset
       description: >-
-        Creates the dataset or replaces all of its owned fields. Idempotent: sending the same body
-        twice leaves the same state. Projected fields cannot be written here; they are written only
-        by the projection pipeline. The id `facets` is reserved. Requires a `human` bearer token.
+        Creates the dataset or replaces all of its owned fields. Idempotent. A dataset is
+        one endpoint and lists every provider whose data it returns; provider names must be unique
+        within the list. The id must start with `collectionId` followed by a dot, and the collection must
+        exist; `accessService`, when set, must name a registered data service. Derived fields
+        cannot be written here; the summary's `closed` is derived from the providers on this write.
+        Requires a `human` bearer token.
       tags: [datasets]
       security:
         - iamBearer: []
@@ -179,21 +366,30 @@ paths:
             schema:
               $ref: '#/components/schemas/DatasetInput'
             example:
-              aliases: [178ea911-cc54-418e-b42e-52cad18f1ec1]
+              collectionId: parking-stations
               detail:
                 en:
-                  title: Parking stations
-                  description: >-
-                    Parking facilities in South Tyrol with their capacity and occupancy, one
-                    distribution per access mode.
-                it:
-                  title: Parcheggi
-                  description: >-
-                    Parcheggi in Alto Adige con capacità e occupazione, una distribuzione per
-                    modalità di accesso.
-              hasLanguage: [en, it]
-              categories: [mobility]
-              tags: [parking]
+                  title: Parking stations, inventory
+                  description: Parking facilities of every provider with their capacity.
+              hasLanguage: [en]
+              providers:
+                - name: Municipality of Bolzano
+                  technicalProvider: NOI Techpark
+                  license: CC0-1.0
+                  closed: false
+                - name: Municipality of Merano
+                  technicalProvider: NOI Techpark
+                  license: CC0-1.0
+                  closed: false
+              standard:
+                name: opendatahub-timeseries
+                version: v2
+                entity: ParkingStation
+              mediaType: application/json
+              nature: static
+              lifecycle: supported
+              accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
+              accessService: opendatahub-timeseries-api
       responses:
         '200':
           description: The dataset was replaced; the stored dataset is returned.
@@ -225,13 +421,15 @@ paths:
       operationId: deleteDataset
       summary: Delete a dataset
       description: >-
-        Removes a dataset registered by mistake, with the owned fields it carries; its aliases are free
-        again and a data service no longer lists it in `servesDatasets`. Refused with 409 while the
-        dataset has any distribution, retired ones included: delete them, or register them again under the
-        other dataset, first, so a delete never removes more than the one thing named. The id must be the canonical id, an
-        alias is answered with 404. A distribution that is no longer served retires through
-        `lifecycle` instead. The delete is logged with the writer and the id. Requires a `human`
-        bearer token with the role `catalog-editor`.
+        Removes a dataset registered by mistake together with what hangs on it: its
+        enhancement slices, schema, probes, archive listing and parts. Its collection stays, and the
+        collection's projection stays as it was until the collection's next projection run, which also runs
+        for a collection left without any dataset and writes the empty projection. The layer of
+        geo-api and the graphs of public-transport-querify keyed by the id are removed by the flows
+        `geo-prune` and `querify-prune`, and the dataset's flow bindings become orphans the
+        engine lists. A dataset that is no longer served retires through `lifecycle` instead.
+        The delete is logged with the writer and the id. Requires a `human` bearer token with the
+        role `catalog-editor`.
       tags: [datasets]
       security:
         - iamBearer: []
@@ -244,235 +442,37 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-        '409':
-          description: The dataset still has distributions, retired ones included.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-              example:
-                type: https://opendatahub.com/problems/conflict
-                title: Conflict
-                status: 409
-                detail: dataset parking-stations still has distributions [parking-stations.bolzano.inventory]
-  /v1/distributions:
-    get:
-      operationId: listDistributions
-      summary: List distributions
-      description: >-
-        Lists distributions as summaries, ordered by id. Used by the orchestrator to find what to
-        schedule and dispatch, and by the backoffice. Repeating a filter matches any of its values.
-        Anonymous.
-      tags: [distributions]
-      parameters:
-        - name: datasetId
-          in: query
-          required: false
-          description: Only distributions of this dataset.
-          schema:
-            $ref: '#/components/schemas/DatasetId'
-          example: parking-stations
-        - $ref: '#/components/parameters/StandardFilter'
-        - $ref: '#/components/parameters/EntityFilter'
-        - $ref: '#/components/parameters/NatureFilter'
-        - name: lifecycle
-          in: query
-          required: false
-          description: Only distributions in one of these lifecycle states.
-          style: form
-          explode: true
-          schema:
-            type: array
-            items:
-              $ref: '#/components/schemas/Lifecycle'
-          example: [beta, supported, deprecated]
-        - $ref: '#/components/parameters/PageNumber'
-        - $ref: '#/components/parameters/PageSize'
-      responses:
-        '200':
-          description: One page of distribution summaries.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DistributionPage'
-              example:
-                items:
-                  - id: parking-stations.bolzano.static
-                    datasetId: parking-stations
-                    title:
-                      en: Parking stations, inventory
-                    standard:
-                      name: opendatahub-timeseries
-                      version: v2
-                      entity: ParkingStation
-                    mediaType: application/json
-                    nature: static
-                    lifecycle: supported
-                    closed: false
-                    providers:
-                      - name: Municipality of Bolzano
-                        technicalProvider: NOI Techpark
-                        license: CC0-1.0
-                        closed: false
-                    accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
-                    health: reachable
-                total: 1
-                totalPages: 1
-                pagenumber: 1
-                pagesize: 50
-        '400':
-          $ref: '#/components/responses/BadRequest'
-  /v1/distributions/{id}:
+  /v1/datasets/{id}/schema:
     parameters:
-      - $ref: '#/components/parameters/DistributionIdPath'
+      - $ref: '#/components/parameters/DatasetIdPath'
     get:
-      operationId: getDistribution
-      summary: Get a distribution
+      operationId: getDatasetSchema
+      summary: Get the field schema of a dataset
       description: >-
-        Returns the distribution's owned fields, the public part of its enhancement (merged over
-        every pipeline that analysed it) and its latest probe reduced to a status line. Operator fields
-        (pipeline status, versions, errors, probe history) are on the admin endpoints. Anonymous.
-      tags: [distributions]
-      responses:
-        '200':
-          description: The distribution.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Distribution'
-              examples:
-                distribution:
-                  $ref: '#/components/examples/Distribution'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      operationId: putDistribution
-      summary: Register or replace a distribution
-      description: >-
-        Creates the distribution or replaces all of its owned fields. Idempotent. A distribution is
-        one endpoint and lists every provider whose data it returns; provider names must be unique
-        within the list. The id must start with `datasetId` followed by a dot, and the dataset must
-        exist; `accessService`, when set, must name a registered data service. Derived fields
-        cannot be written here; the summary's `closed` is derived from the providers on this write.
-        Requires a `human` bearer token.
-      tags: [distributions]
-      security:
-        - iamBearer: []
-      requestBody:
-        required: true
-        description: Every owned field of the distribution; omitted optional fields are cleared.
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DistributionInput'
-            example:
-              datasetId: parking-stations
-              detail:
-                en:
-                  title: Parking stations, inventory
-                  description: Parking facilities of every provider with their capacity.
-              hasLanguage: [en]
-              providers:
-                - name: Municipality of Bolzano
-                  technicalProvider: NOI Techpark
-                  license: CC0-1.0
-                  closed: false
-                - name: Municipality of Merano
-                  technicalProvider: NOI Techpark
-                  license: CC0-1.0
-                  closed: false
-              standard:
-                name: opendatahub-timeseries
-                version: v2
-                entity: ParkingStation
-              mediaType: application/json
-              nature: static
-              lifecycle: supported
-              accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
-              accessService: opendatahub-timeseries-api
-      responses:
-        '200':
-          description: The distribution was replaced; the stored distribution is returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Distribution'
-              examples:
-                distribution:
-                  $ref: '#/components/examples/Distribution'
-        '201':
-          description: The distribution was created; the stored distribution is returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Distribution'
-              examples:
-                distribution:
-                  $ref: '#/components/examples/Distribution'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-    delete:
-      operationId: deleteDistribution
-      summary: Delete a distribution
-      description: >-
-        Removes a distribution registered by mistake together with what hangs on it: its
-        enhancement slices, schema, probes, archive listing and parts. Its dataset stays, and the
-        dataset's projection stays as it was until the dataset's next projection run, which also runs
-        for a dataset left without any distribution and writes the empty projection. The layer of
-        geo-api and the graphs of public-transport-querify keyed by the id are removed by the flows
-        `geo-prune` and `querify-prune`, and the distribution's flow bindings become orphans the
-        engine lists. A distribution that is no longer served retires through `lifecycle` instead.
-        The delete is logged with the writer and the id. Requires a `human` bearer token with the
-        role `catalog-editor`.
-      tags: [distributions]
-      security:
-        - iamBearer: []
-      responses:
-        '204':
-          description: The distribution was deleted.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /v1/distributions/{id}/schema:
-    parameters:
-      - $ref: '#/components/parameters/DistributionIdPath'
-    get:
-      operationId: getDistributionSchema
-      summary: Get the field schema of a distribution
-      description: >-
-        Returns the field tree of a distribution whose format has no spec (Open Data Hub content
+        Returns the field tree of a dataset whose format has no spec (Open Data Hub content
         records, timeseries station metadata): per field its path, type, description from the
         OpenAPI document, fill percentage, distinct count and at most 100 top values. Computed once
         per source version. Open standards (GTFS, GTFS-RT, NeTEx, SIRI, GBFS) declare their spec in
-        `standard` instead and answer 404 here, as does a distribution not
+        `standard` instead and answer 404 here, as does a dataset not
         analysed yet. Anonymous.
-      tags: [distributions]
+      tags: [datasets]
       responses:
         '200':
           description: The field tree.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DistributionSchema'
+                $ref: '#/components/schemas/DatasetSchema'
               examples:
-                distributionSchema:
-                  $ref: '#/components/examples/DistributionSchema'
+                datasetSchema:
+                  $ref: '#/components/examples/DatasetSchema'
         '404':
           $ref: '#/components/responses/NotFound'
     put:
-      operationId: putDistributionSchema
-      summary: Write the field schema of a distribution
+      operationId: putDatasetSchema
+      summary: Write the field schema of a dataset
       description: >-
-        Replaces the distribution's field tree. Written by the `timeseries` and `content` pipelines
+        Replaces the dataset's field tree. Written by the `timeseries` and `content` pipelines
         only, for the source version they analysed. Idempotent by `jobId`: repeating a write of the
         stored job replaces it with the same result; a write from a job older than the stored one
         is rejected with 409. More than 100 top values on a field is rejected with 400. Requires an
@@ -486,7 +486,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DistributionSchemaInput'
+              $ref: '#/components/schemas/DatasetSchemaInput'
             example:
               jobId: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
               pipeline: content
@@ -514,12 +514,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-  /v1/distributions/{id}/probes:
+  /v1/datasets/{id}/probes:
     parameters:
-      - $ref: '#/components/parameters/DistributionIdPath'
+      - $ref: '#/components/parameters/DatasetIdPath'
     post:
-      operationId: createDistributionProbe
-      summary: Record a probe of a distribution
+      operationId: createDatasetProbe
+      summary: Record a probe of a dataset
       description: >-
         Records one reachability probe, written by the `probe` pipeline. Idempotent by `jobId`: a
         second post with the same job replaces that job's probe instead of adding one. Requires an
@@ -555,16 +555,16 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /v1/distributions/{id}/parts:
+  /v1/datasets/{id}/parts:
     parameters:
-      - $ref: '#/components/parameters/DistributionIdPath'
+      - $ref: '#/components/parameters/DatasetIdPath'
     get:
-      operationId: listDistributionParts
-      summary: List the parts of an archive distribution
+      operationId: listDatasetParts
+      summary: List the parts of an archive dataset
       description: >-
-        Returns the files of a distribution with `nature: archive`, ordered by period start. Each
+        Returns the files of a dataset with `nature: archive`, ordered by period start. Each
         part has its own `downloadURL`. Empty for other natures. Anonymous.
-      tags: [distributions]
+      tags: [datasets]
       parameters:
         - $ref: '#/components/parameters/PageNumber'
         - $ref: '#/components/parameters/PageSize'
@@ -593,11 +593,11 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     put:
-      operationId: putDistributionParts
-      summary: Replace the parts of an archive distribution
+      operationId: putDatasetParts
+      summary: Replace the parts of an archive dataset
       description: >-
-        Replaces the full list of parts of an archive distribution, written by the `archive`
-        pipeline after listing the archive. Rejected with 400 for a distribution whose nature is not
+        Replaces the full list of parts of an archive dataset, written by the `archive`
+        pipeline after listing the archive. Rejected with 400 for a dataset whose nature is not
         `archive`. Idempotent by `jobId`; a write from a job older than the stored one is rejected
         with 409. Requires an `automation` bearer token.
       tags: [pipeline-writes]
@@ -633,9 +633,9 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-  /v1/distributions/{id}/enhancements/{pipeline}:
+  /v1/datasets/{id}/enhancements/{pipeline}:
     parameters:
-      - $ref: '#/components/parameters/DistributionIdPath'
+      - $ref: '#/components/parameters/DatasetIdPath'
       - name: pipeline
         in: path
         required: true
@@ -646,10 +646,10 @@ paths:
           $ref: '#/components/schemas/PipelineName'
         example: timeseries
     put:
-      operationId: putDistributionEnhancement
-      summary: Write one pipeline's enhancement slice of a distribution
+      operationId: putDatasetEnhancement
+      summary: Write one pipeline's enhancement slice of a dataset
       description: >-
-        Replaces the slice of the distribution's enhancement owned by this pipeline; other
+        Replaces the slice of the dataset's enhancement owned by this pipeline; other
         pipelines' slices are untouched. Public reads merge the slices. Idempotent by `jobId`:
         repeating a write of the stored job replaces it with the same result, and a write from a
         job older than the stored one (UUIDv7 order) is rejected with 409 so a late retry never
@@ -715,14 +715,14 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-  /v1/datasets/{id}/projection:
+  /v1/collections/{id}/projection:
     parameters:
-      - $ref: '#/components/parameters/DatasetIdPath'
+      - $ref: '#/components/parameters/CollectionIdPath'
     put:
-      operationId: putDatasetProjection
-      summary: Write the projection of a dataset
+      operationId: putCollectionProjection
+      summary: Write the projection of a collection
       description: >-
-        Replaces the dataset's projected fields, written only by the `projection` pipeline and only
+        Replaces the collection's projected fields, written only by the `projection` pipeline and only
         when its input hash changed. The writer must be the automation identity of the projection
         pipeline; any other writer gets 403. Idempotent by `jobId`; a write from a job older than
         the stored one is rejected with 409. Requires an `automation` bearer token.
@@ -776,9 +776,9 @@ paths:
       summary: List the measured timeseries
       description: >-
         Lists the catalog-wide timeseries index, ordered by name: per series name its unit, type,
-        the periods and station types it is measured in, and how many datasets and distributions
+        the periods and station types it is measured in, and how many collections and datasets
         carry it. The index is stored by the `timeseries-index` pipeline, never computed on read,
-        and covers non-retired distributions only. Anonymous.
+        and covers non-retired datasets only. Anonymous.
       tags: [timeseries]
       parameters:
         - name: q
@@ -806,8 +806,8 @@ paths:
                     type: Instantaneous
                     periods: [60, 300]
                     stationTypes: [ParkingSensor, ParkingStation]
+                    collections: 2
                     datasets: 2
-                    distributions: 2
                 total: 1
                 totalPages: 1
                 pagenumber: 1
@@ -843,17 +843,17 @@ paths:
                   type: Instantaneous
                   periods: [60, 300]
                   stationTypes: [ParkingSensor, ParkingStation]
-                  datasets: 2
-                  distributions:
+                  collections: 2
+                  datasets:
                     - id: parking-sensors.inventory
-                      datasetId: parking-sensors
+                      collectionId: parking-sensors
                       title:
                         en: Parking sensors, inventory
                       stationType: ParkingSensor
                       nature: static
                       period: 60
                     - id: parking-stations.bolzano.static
-                      datasetId: parking-stations
+                      collectionId: parking-stations
                       title:
                         en: Parking stations, inventory
                       stationType: ParkingStation
@@ -885,13 +885,13 @@ paths:
       operationId: getTimeseries
       summary: Get one timeseries
       description: >-
-        Returns one series of the index with every non-retired distribution that carries it, so a
+        Returns one series of the index with every non-retired dataset that carries it, so a
         consumer looking for parking occupancy reaches both parking stations and parking sensors.
         Measurements stay with the timeseries API; the catalog copies none. Anonymous.
       tags: [timeseries]
       responses:
         '200':
-          description: The series and its distributions.
+          description: The series and its datasets.
           content:
             application/json:
               schema:
@@ -930,7 +930,7 @@ paths:
                       - it
                     endpointURL: https://mobility.api.opendatahub.com/v2
                     endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
-                    servesDatasets:
+                    servesCollections:
                       - parking-stations
                       - e-charging-stations
   /v1/data-services/{id}:
@@ -939,7 +939,7 @@ paths:
     get:
       operationId: getDataService
       summary: Get a data service
-      description: Returns one data service with its endpoint, OpenAPI document and served datasets. Anonymous.
+      description: Returns one data service with its endpoint, OpenAPI document and served collections. Anonymous.
       tags: [data-services]
       responses:
         '200':
@@ -958,7 +958,7 @@ paths:
       summary: Register or replace a data service
       description: >-
         Creates the data service or replaces all of its fields. Idempotent. Every id in
-        `servesDatasets` must name a registered dataset. Requires a `human` bearer token.
+        `servesCollections` must name a registered collection. Requires a `human` bearer token.
       tags: [data-services]
       security:
         - iamBearer: []
@@ -977,7 +977,7 @@ paths:
               hasLanguage: [en]
               endpointURL: https://mobility.api.opendatahub.com/v2
               endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
-              servesDatasets: [parking-stations, e-charging-stations]
+              servesCollections: [parking-stations, e-charging-stations]
       responses:
         '200':
           description: The data service was replaced; the stored data service is returned.
@@ -1009,7 +1009,7 @@ paths:
       operationId: deleteDataService
       summary: Delete a data service
       description: >-
-        Removes the data service. Distributions whose `accessService` names it are refused with 409
+        Removes the data service. Datasets whose `accessService` names it are refused with 409
         until they point elsewhere. Requires a `human` bearer token.
       tags: [data-services]
       security:
@@ -1030,9 +1030,9 @@ paths:
       operationId: listTools
       summary: List connected tools
       description: >-
-        Lists every connected tool. The frontend renders an action button on a distribution for each
+        Lists every connected tool. The frontend renders an action button on a dataset for each
         tool whose `appliesTo` matches it, filling the URL template itself; the API does not resolve
-        templates per distribution. A tool with a `recordUrlTemplate` also links single records and
+        templates per dataset. A tool with a `recordUrlTemplate` also links single records and
         one with an `areaUrlTemplate` links a map area, as on the map. Anonymous.
       tags: [tools]
       responses:
@@ -1047,14 +1047,14 @@ paths:
                   - id: databrowser
                     detail:
                       en:
-                        title: Open in the databrowser
-                        description: Browse and filter the records of this distribution.
+                        title: Open in Databrowser
+                        description: Browse and filter the records of this dataset.
                     hasLanguage:
                       - en
                     icon: https://databrowser.opendatahub.com/safari-pinned-tab.svg
-                    urlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
-                    recordUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
-                    areaUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+                    urlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}
+                    recordUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}
+                    areaUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}
                     appliesTo:
                       standards:
                         - opendatahub-content
@@ -1092,13 +1092,13 @@ paths:
             example:
               detail:
                 en:
-                  title: Open in the databrowser
-                  description: Browse and filter the records of this distribution.
+                  title: Open in Databrowser
+                  description: Browse and filter the records of this dataset.
               hasLanguage: [en]
               icon: https://databrowser.opendatahub.com/safari-pinned-tab.svg
-              urlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
-              recordUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
-              areaUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+              urlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}
+              recordUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}
+              areaUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}
               appliesTo:
                 standards: [opendatahub-content, opendatahub-timeseries]
                 natures: [static]
@@ -1130,7 +1130,7 @@ paths:
     delete:
       operationId: deleteTool
       summary: Delete a connected tool
-      description: Removes the tool; its action buttons disappear from every distribution. Requires a `human` bearer token.
+      description: Removes the tool; its action buttons disappear from every dataset. Requires a `human` bearer token.
       tags: [tools]
       security:
         - iamBearer: []
@@ -1143,12 +1143,12 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /v1/admin/distributions/{id}/enhancements:
+  /v1/admin/datasets/{id}/enhancements:
     parameters:
-      - $ref: '#/components/parameters/DistributionIdPath'
+      - $ref: '#/components/parameters/DatasetIdPath'
     get:
-      operationId: listDistributionEnhancements
-      summary: List the enhancement slices of a distribution with operator fields
+      operationId: listDatasetEnhancements
+      summary: List the enhancement slices of a dataset with operator fields
       description: >-
         Returns every pipeline's slice as stored: status, error, pipeline and source versions,
         `enhancedAt` and `jobId`, plus the derived fields including the simplified hull and H3
@@ -1159,14 +1159,14 @@ paths:
         - iamBearer: []
       responses:
         '200':
-          description: Every slice of the distribution, ordered by pipeline name.
+          description: Every slice of the dataset, ordered by pipeline name.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnhancementSliceList'
               example:
                 items:
-                  - distributionId: parking-stations.bolzano.static
+                  - datasetId: parking-stations.bolzano.static
                     pipeline: timeseries
                     jobId: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                     pipelineVersion: 1.4.0+flow.7
@@ -1215,16 +1215,16 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /v1/admin/distributions/{id}/probes:
+  /v1/admin/datasets/{id}/probes:
     parameters:
-      - $ref: '#/components/parameters/DistributionIdPath'
+      - $ref: '#/components/parameters/DatasetIdPath'
     get:
-      operationId: listDistributionProbes
-      summary: List recent probes of a distribution with operator fields
+      operationId: listDatasetProbes
+      summary: List recent probes of a dataset with operator fields
       description: >-
         Returns the most recent reachability probes, newest first, with what the probe saw of the
         source: authentication, announced rate limit and error. The newest one is the
-        distribution's health; the public distribution carries only that one, reduced to what a
+        dataset's health; the public dataset carries only that one, reduced to what a
         status line needs. Probe history is operator data. Requires a bearer token of either
         writer kind.
       tags: [admin]
@@ -1264,14 +1264,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /v1/admin/datasets/{id}/projection:
+  /v1/admin/collections/{id}/projection:
     parameters:
-      - $ref: '#/components/parameters/DatasetIdPath'
+      - $ref: '#/components/parameters/CollectionIdPath'
     get:
-      operationId: getDatasetProjectionStatus
-      summary: Get the operator fields of a dataset's projection
+      operationId: getCollectionProjectionStatus
+      summary: Get the operator fields of a collection's projection
       description: >-
-        Returns when the dataset was last projected, by which job, and the hash of the inputs. The
+        Returns when the collection was last projected, by which job, and the hash of the inputs. The
         backoffice shows it next to "project now"; the projection pipeline compares the hash to
         decide whether to write. 404 until the first projection. Requires a bearer token of either
         writer kind.
@@ -1286,7 +1286,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProjectionStatus'
               example:
-                datasetId: parking-stations
+                collectionId: parking-stations
                 projectedAt: '2026-11-20T08:20:11Z'
                 inputHash: sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c
                 jobId: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
@@ -1299,10 +1299,10 @@ paths:
   /v1/admin/enhancements:
     get:
       operationId: listEnhancements
-      summary: List one pipeline's enhancement slices across every distribution
+      summary: List one pipeline's enhancement slices across every dataset
       description: >-
-        Returns the stored slices of one pipeline for every distribution, ordered by distribution
-        id, with the same operator and derived fields as the per-distribution admin read. The
+        Returns the stored slices of one pipeline for every dataset, ordered by dataset
+        id, with the same operator and derived fields as the per-dataset admin read. The
         `timeseries-index` pipeline reads every `timeseries` slice here to build the index.
         Requires a bearer token of either writer kind.
       tags: [admin]
@@ -1320,14 +1320,14 @@ paths:
         - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
-          description: One page of slices, ordered by distribution id.
+          description: One page of slices, ordered by dataset id.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EnhancementSlicePage'
               example:
                 items:
-                  - distributionId: parking-stations.bolzano.static
+                  - datasetId: parking-stations.bolzano.static
                     pipeline: timeseries
                     jobId: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                     pipelineVersion: 1.4.0+flow.7
@@ -1400,23 +1400,23 @@ components:
         admin reads. Each operation states the writer kind it needs; a valid token of the wrong kind
         or without the role gets 403.
   parameters:
-    DatasetIdPath:
+    CollectionIdPath:
       name: id
       in: path
       required: true
-      description: Dataset id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
+      description: Collection id (kebab-case slug); on reads an alias such as an old `/v1/MetaData` UUID also resolves.
       schema:
         type: string
         minLength: 1
         maxLength: 128
       example: parking-stations
-    DistributionIdPath:
+    DatasetIdPath:
       name: id
       in: path
       required: true
-      description: Distribution id, `<dataset-id>.<slug>[.<slug>]`.
+      description: Dataset id, `<collection-id>.<slug>[.<slug>]`.
       schema:
-        $ref: '#/components/schemas/DistributionId'
+        $ref: '#/components/schemas/DatasetId'
       example: parking-stations.bolzano.static
     DataServiceIdPath:
       name: id
@@ -1460,7 +1460,7 @@ components:
       name: category
       in: query
       required: false
-      description: Categories; matches datasets in any of them.
+      description: Categories; matches collections in any of them.
       style: form
       explode: true
       schema:
@@ -1472,7 +1472,7 @@ components:
       name: tag
       in: query
       required: false
-      description: Tags; matches datasets with any of them.
+      description: Tags; matches collections with any of them.
       style: form
       explode: true
       schema:
@@ -1485,8 +1485,8 @@ components:
       in: query
       required: false
       description: >-
-        Licenses (SPDX id or license URI, exact); matches datasets where any provider of a
-        non-retired distribution has one of them.
+        Licenses (SPDX id or license URI, exact); matches collections where any provider of a
+        non-retired dataset has one of them.
       style: form
       explode: true
       schema:
@@ -1499,8 +1499,8 @@ components:
       in: query
       required: false
       description: >-
-        Provider names (exact); matches datasets where one of them provides data to a non-retired
-        distribution.
+        Provider names (exact); matches collections where one of them provides data to a non-retired
+        dataset.
       style: form
       explode: true
       schema:
@@ -1525,8 +1525,8 @@ components:
       in: query
       required: false
       description: >-
-        Entities (`standard.entity`, exact); matches distributions serving any of them, for example
-        every distribution of `ParkingStation`.
+        Entities (`standard.entity`, exact); matches datasets serving any of them, for example
+        every dataset of `ParkingStation`.
       style: form
       explode: true
       schema:
@@ -1539,7 +1539,7 @@ components:
       name: mediaType
       in: query
       required: false
-      description: Media types (exact); matches datasets where any distribution has one of them.
+      description: Media types (exact); matches collections where any dataset has one of them.
       style: form
       explode: true
       schema:
@@ -1564,14 +1564,14 @@ components:
       in: query
       required: false
       description: >-
-        Dataset access levels; matches datasets whose projected `access` is any of them. A dataset
-        with no non-retired distribution has no access level, so no value matches it.
+        Collection access levels; matches collections whose projected `access` is any of them. A collection
+        with no non-retired dataset has no access level, so no value matches it.
       style: form
       explode: true
       schema:
         type: array
         items:
-          $ref: '#/components/schemas/DatasetAccess'
+          $ref: '#/components/schemas/CollectionAccess'
       example: [open, partly]
     Sort:
       name: sort
@@ -1581,7 +1581,7 @@ components:
         Result order. `relevance` (default): the share of a drawn shape covered when there is one,
         then text relevance when `q` is set, then id; without a shape or `q` it is the order by
         id, so the value is accepted but changes nothing. `modified`: newest `modified` first,
-        datasets without one last. `title`: the title in `lang` (English when the dataset has none
+        collections without one last. `title`: the title in `lang` (English when the collection has none
         or an empty one in that language), case-insensitive, in the collation of that language, so
         that Ä sorts with A in German. Ties break by id.
       schema:
@@ -1592,32 +1592,32 @@ components:
       in: query
       required: false
       description: >-
-        Language whose title `sort=title` orders by, with that language's collation; a dataset
+        Language whose title `sort=title` orders by, with that language's collation; a collection
         without a title in it is ordered by its English one. Ignored by the other orders.
       schema:
         $ref: '#/components/schemas/Language'
       example: it
-    DatasetLifecycleFilter:
+    CollectionLifecycleFilter:
       name: lifecycle
       in: query
       required: false
       description: >-
-        Dataset lifecycles; matches datasets whose projected `lifecycle` is any of them. `retired`
-        is not a dataset lifecycle, and a dataset with no non-retired distribution has none, so no
+        Collection lifecycles; matches collections whose projected `lifecycle` is any of them. `retired`
+        is not a collection lifecycle, and a collection with no non-retired dataset has none, so no
         value matches it.
       style: form
       explode: true
       schema:
         type: array
         items:
-          $ref: '#/components/schemas/DatasetLifecycle'
+          $ref: '#/components/schemas/CollectionLifecycle'
       example: [supported, beta]
     GeospatialFilter:
       name: geospatial
       in: query
       required: false
       description: >-
-        `true` keeps datasets with a bounding box (some non-retired distribution has geometry),
+        `true` keeps collections with a bounding box (some non-retired dataset has geometry),
         `false` keeps those without.
       schema:
         type: boolean
@@ -1627,8 +1627,8 @@ components:
       in: query
       required: false
       description: >-
-        Series names (exact, as in `GET /v1/timeseries`); matches datasets whose non-retired
-        distributions carry any of them.
+        Series names (exact, as in `GET /v1/timeseries`); matches collections whose non-retired
+        datasets carry any of them.
       style: form
       explode: true
       schema:
@@ -1640,7 +1640,7 @@ components:
       name: bbox
       in: query
       required: false
-      description: '`west,south,east,north` in EPSG:4326; keeps datasets whose bounding box intersects it.'
+      description: '`west,south,east,north` in EPSG:4326; keeps collections whose bounding box intersects it.'
       style: form
       explode: false
       schema:
@@ -1652,7 +1652,7 @@ components:
       required: false
       description: >-
         ISO 8601 interval `<start>/<end>` of dates or RFC 3339 times, `..` for an open bound; keeps
-        datasets whose temporal coverage overlaps it. Datasets without temporal coverage never match.
+        collections whose temporal coverage overlaps it. Collections without temporal coverage never match.
       schema:
         $ref: '#/components/schemas/TemporalInterval'
       example: 2025-01-01/..
@@ -1663,7 +1663,7 @@ components:
       description: >-
         A drawn area as WKT, a `POLYGON` or a `MULTIPOLYGON` whose rings may have holes, with
         coordinates as longitude then latitude in EPSG:4326 as in GeoJSON; no `SRID=` suffix, no
-        other geometry type, no `bbc` or `bbi`. Keeps datasets whose geometry lies inside it. At most
+        other geometry type, no `bbc` or `bbi`. Keeps collections whose geometry lies inside it. At most
         5000 characters, 250 vertices over all rings and 10 polygons in a `MULTIPOLYGON`, every ring
         closed; a longer shape is answered with 400 and never simplified, so the client simplifies
         it first.
@@ -1715,11 +1715,11 @@ components:
             type: https://opendatahub.com/problems/not-found
             title: Not found
             status: 404
-            detail: distribution parking-stations.bolzano.static not found
+            detail: dataset parking-stations.bolzano.static not found
     Conflict:
       description: >-
         The write conflicts with stored state: a referenced entity is missing, an id does not match
-        its dataset, or the stored result comes from a newer job.
+        its collection, or the stored result comes from a newer job.
       content:
         application/problem+json:
           schema:
@@ -1730,18 +1730,18 @@ components:
             status: 409
             detail: slice timeseries was written by a newer job 0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44
   schemas:
-    DatasetId:
+    CollectionId:
       type: string
       pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
       maxLength: 128
-      description: Dataset id, a kebab-case slug.
+      description: Collection id, a kebab-case slug.
       example: parking-stations
-    DistributionId:
+    DatasetId:
       type: string
       pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$
       maxLength: 200
       description: >-
-        Distribution id, `<dataset-id>.<slug>[.<slug>]`; it is also the geo-api layer key.
+        Dataset id, `<collection-id>.<slug>[.<slug>]`; it is also the geo-api layer key.
       example: parking-stations.bolzano.static
     DataServiceId:
       type: string
@@ -1784,8 +1784,8 @@ components:
         - netex
         - gbfs
       description: >-
-        Format a distribution is served in. Only formats Open Data Hub actually serves; a new one is
-        added together with a real distribution.
+        Format a dataset is served in. Only formats Open Data Hub actually serves; a new one is
+        added together with a real dataset.
       example: opendatahub-timeseries
     Nature:
       type: string
@@ -1798,33 +1798,33 @@ components:
       type: string
       enum: [beta, supported, deprecated, retired]
       description: >-
-        Support state of a distribution, independent of its nature. `retired` means the
-        distribution itself is gone; retired distributions are left out of the projection.
+        Support state of a dataset, independent of its nature. `retired` means the
+        dataset itself is gone; retired datasets are left out of the projection.
       example: supported
-    DatasetLifecycle:
+    CollectionLifecycle:
       type: string
       enum: [supported, beta, deprecated]
-      x-enum-varnames: [DatasetLifecycleSupported, DatasetLifecycleBeta, DatasetLifecycleDeprecated]
+      x-enum-varnames: [CollectionLifecycleSupported, CollectionLifecycleBeta, CollectionLifecycleDeprecated]
       description: >-
-        How alive a dataset is, projected from its non-retired distributions: the most alive of
+        How alive a collection is, projected from its non-retired datasets: the most alive of
         their lifecycles, `supported` over `beta` over `deprecated`. There is no `retired`: a
-        dataset whose distributions are all retired has no lifecycle.
+        collection whose datasets are all retired has no lifecycle.
       example: supported
-    DatasetAccess:
+    CollectionAccess:
       type: string
       enum: [open, partly, closed]
-      x-enum-varnames: [DatasetAccessOpen, DatasetAccessPartly, DatasetAccessClosed]
+      x-enum-varnames: [CollectionAccessOpen, CollectionAccessPartly, CollectionAccessClosed]
       description: >-
-        How much of a dataset needs a request for access, projected from its non-retired
-        distributions. A distribution is closed when any of its providers is closed (its `closed`).
-        `open`: no non-retired distribution is closed. `partly`: some but not all are closed.
-        `closed`: every one is. A dataset with no non-retired distribution has no access level.
+        How much of a collection needs a request for access, projected from its non-retired
+        datasets. A dataset is closed when any of its providers is closed (its `closed`).
+        `open`: no non-retired dataset is closed. `partly`: some but not all are closed.
+        `closed`: every one is. A collection with no non-retired dataset has no access level.
       example: partly
     SearchSort:
       type: string
       enum: [relevance, modified, title]
       description: >-
-        Order of a dataset search: `relevance` (the share of a drawn shape covered, then text
+        Order of a collection search: `relevance` (the share of a drawn shape covered, then text
         relevance, then id), `modified` (newest first) or `title` (alphabetical in the requested
         language, by that language's collation). Ties always break by id.
       example: relevance
@@ -1859,7 +1859,7 @@ components:
       type: string
       enum: [mobility, tourism, environment, agriculture, municipality]
       description: >-
-        A top-level domain a dataset belongs to. The set is fixed: the webapp holds the label and
+        A top-level domain a collection belongs to. The set is fixed: the webapp holds the label and
         icon of each value, and adding one is a contract change and a release of the API and the
         webapp (ADR 0030).
       example: mobility
@@ -1868,7 +1868,7 @@ components:
       pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
       maxLength: 64
       description: >-
-        Language-neutral slug that classifies a dataset, such as `tourism` or `parking`.
+        Language-neutral slug that classifies a collection, such as `tourism` or `parking`.
       example: parking
     Text:
       type: object
@@ -2080,9 +2080,9 @@ components:
       additionalProperties: false
       required: [name]
       description: >-
-        The format a distribution is served in, with its version and entity where they apply.
+        The format a dataset is served in, with its version and entity where they apply.
         `version` and `entity` are required when `name` is `opendatahub-content` or
-        `opendatahub-timeseries`; tools key their views on them. Writing such a distribution
+        `opendatahub-timeseries`; tools key their views on them. Writing such a dataset
         without them is a 400.
       properties:
         name:
@@ -2108,7 +2108,7 @@ components:
       additionalProperties: false
       required: [key, label, value]
       description: >-
-        One observation that helps a consumer decide whether a distribution fits: a count, a date
+        One observation that helps a consumer decide whether a dataset fits: a count, a date
         range or values from a fixed list. Defined once per format; at most about eight per format.
       properties:
         key:
@@ -2154,12 +2154,12 @@ components:
       additionalProperties: false
       required: [tiles, layers, minzoom, maxzoom]
       description: >-
-        Vector tiles of the distribution's geometry on geo-api, written by the pipeline after
-        geo-api loaded the layer. Realtime distributions never have one.
+        Vector tiles of the dataset's geometry on geo-api, written by the pipeline after
+        geo-api loaded the layer. Realtime datasets never have one.
       properties:
         tiles:
           type: string
-          description: MVT URL template with `{z}`, `{x}` and `{y}`; the layer key is the distribution id.
+          description: MVT URL template with `{z}`, `{x}` and `{y}`; the layer key is the dataset id.
           example: http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf
         layers:
           type: array
@@ -2180,18 +2180,18 @@ components:
           maximum: 24
           description: Highest zoom level with tiles.
           example: 18
-    DatasetInput:
+    CollectionInput:
       type: object
       additionalProperties: false
       required: [detail, hasLanguage, categories]
-      description: The owned fields of a dataset, as written from the backoffice.
+      description: The owned fields of a collection, as written from the backoffice.
       properties:
         aliases:
           type: array
           items:
             type: string
           uniqueItems: true
-          description: Old identifiers that keep resolving to this dataset, such as `/v1/MetaData` UUIDs.
+          description: Old identifiers that keep resolving to this collection, such as `/v1/MetaData` UUIDs.
           example: [178ea911-cc54-418e-b42e-52cad18f1ec1]
         detail:
           $ref: '#/components/schemas/Detail'
@@ -2210,16 +2210,16 @@ components:
             $ref: '#/components/schemas/Category'
           minItems: 1
           uniqueItems: true
-          description: The dataset's categories; at least one, each at most once.
+          description: The collection's categories; at least one, each at most once.
           example: [mobility]
         tags:
           type: array
           items:
             $ref: '#/components/schemas/Tag'
           uniqueItems: true
-          description: Tags that classify the dataset.
+          description: Tags that classify the collection.
           example: [parking]
-    Dataset:
+    Collection:
       type: object
       additionalProperties: false
       required:
@@ -2234,22 +2234,22 @@ components:
         - standards
         - mediaTypes
         - natures
-        - distributions
+        - datasets
         - dataServices
       description: >-
-        A dataset as read: its owned fields, the fields projected from its non-retired
-        distributions (empty until the first projection) and summaries of its distributions and
+        A collection as read: its owned fields, the fields projected from its non-retired
+        datasets (empty until the first projection) and summaries of its datasets and
         data services.
       properties:
         id:
-          $ref: '#/components/schemas/DatasetId'
-          description: Canonical dataset id.
+          $ref: '#/components/schemas/CollectionId'
+          description: Canonical collection id.
           example: parking-stations
         aliases:
           type: array
           items:
             type: string
-          description: Old identifiers that resolve to this dataset.
+          description: Old identifiers that resolve to this collection.
           example: [178ea911-cc54-418e-b42e-52cad18f1ec1]
         detail:
           $ref: '#/components/schemas/Detail'
@@ -2268,7 +2268,7 @@ components:
             $ref: '#/components/schemas/Category'
           uniqueItems: true
           description: >-
-            The dataset's categories; a dataset written before categories existed reads an empty
+            The collection's categories; a collection written before categories existed reads an empty
             list until it is rewritten.
           example: [mobility]
         tags:
@@ -2283,7 +2283,7 @@ components:
             type: string
           description: >-
             Projected distinct provider names, the union over the providers of the non-retired
-            distributions.
+            datasets.
           example: [Municipality of Bolzano, Municipality of Merano]
         licenses:
           type: array
@@ -2291,82 +2291,82 @@ components:
             type: string
           description: >-
             Projected distinct licenses, the union over the providers of the non-retired
-            distributions; providers without a license add none.
+            datasets; providers without a license add none.
           example: [CC0-1.0]
         standards:
           type: array
           items:
             $ref: '#/components/schemas/StandardName'
-          description: Projected distinct standards of the non-retired distributions.
+          description: Projected distinct standards of the non-retired datasets.
           example: [opendatahub-timeseries]
         mediaTypes:
           type: array
           items:
             type: string
-          description: Projected distinct media types of the non-retired distributions.
+          description: Projected distinct media types of the non-retired datasets.
           example: [application/json]
         natures:
           type: array
           items:
             $ref: '#/components/schemas/Nature'
-          description: Projected distinct natures of the non-retired distributions.
+          description: Projected distinct natures of the non-retired datasets.
           example: [static, realtime]
         access:
-          $ref: '#/components/schemas/DatasetAccess'
+          $ref: '#/components/schemas/CollectionAccess'
           description: >-
-            Projected; whether the non-retired distributions are all open, some closed or all
-            closed. Absent while the dataset has no non-retired distribution or has not been
+            Projected; whether the non-retired datasets are all open, some closed or all
+            closed. Absent while the collection has no non-retired dataset or has not been
             projected yet.
           example: open
         lifecycle:
-          $ref: '#/components/schemas/DatasetLifecycle'
+          $ref: '#/components/schemas/CollectionLifecycle'
           description: >-
-            Projected; the most alive lifecycle among the non-retired distributions (`supported`,
-            then `beta`, then `deprecated`). Absent while the dataset has no non-retired
-            distribution or has not been projected yet.
+            Projected; the most alive lifecycle among the non-retired datasets (`supported`,
+            then `beta`, then `deprecated`). Absent while the collection has no non-retired
+            dataset or has not been projected yet.
           example: supported
         timeseries:
           type: array
           items:
             $ref: '#/components/schemas/TimeseriesName'
           description: >-
-            Projected distinct series names carried by the non-retired distributions, as in
+            Projected distinct series names carried by the non-retired datasets, as in
             `GET /v1/timeseries`; absent when none carries any.
           example: [free, occupied]
         bbox:
           $ref: '#/components/schemas/BBox'
-          description: Projected union of the distributions' bounding boxes; absent without geometry.
+          description: Projected union of the datasets' bounding boxes; absent without geometry.
           example: [11.13, 46.48, 11.37, 46.68]
         temporal:
           $ref: '#/components/schemas/Temporal'
           description: >-
-            Projected union of the distributions' temporal coverage; the end is open while a
-            supported non-archive distribution exists. Absent when no distribution has one.
+            Projected union of the datasets' temporal coverage; the end is open while a
+            supported non-archive dataset exists. Absent when no dataset has one.
           example:
             start: '2014-03-01T00:00:00Z'
         modified:
           type: string
           format: date-time
-          description: Projected; the latest `modified` among the distributions.
+          description: Projected; the latest `modified` among the datasets.
           example: '2026-11-20T08:00:00Z'
         preview:
           $ref: '#/components/schemas/Preview'
           description: >-
-            Projected; the dataset's own map merging the geometry of its non-retired, non-realtime
-            distributions. The `bbox` stays the queryable extent; this is for drawing.
+            Projected; the collection's own map merging the geometry of its non-retired, non-realtime
+            datasets. The `bbox` stays the queryable extent; this is for drawing.
           example:
             tiles: http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0
             layers: [points]
             minzoom: 6
             maxzoom: 18
-        distributions:
+        datasets:
           type: array
           items:
-            $ref: '#/components/schemas/DistributionSummary'
-          description: Summaries of every distribution of the dataset, retired ones included, ordered by id.
+            $ref: '#/components/schemas/DatasetSummary'
+          description: Summaries of every dataset of the collection, retired ones included, ordered by id.
           example:
             - id: parking-stations.bolzano.static
-              datasetId: parking-stations
+              collectionId: parking-stations
               title:
                 en: Parking stations, inventory
               standard:
@@ -2388,22 +2388,22 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DataServiceSummary'
-          description: Summaries of the data services that serve this dataset.
+          description: Summaries of the data services that serve this collection.
           example:
             - id: opendatahub-timeseries-api
               title:
                 en: Open Data Hub timeseries API
               endpointURL: https://mobility.api.opendatahub.com/v2
               authentication: optional
-    DatasetSummary:
+    CollectionSummary:
       type: object
       additionalProperties: false
-      required: [id, detail, hasLanguage, categories, tags, owners, licenses, standards, natures, distributionCount]
-      description: A dataset in a search result.
+      required: [id, detail, hasLanguage, categories, tags, owners, licenses, standards, natures, datasetCount]
+      description: A collection in a search result.
       properties:
         id:
-          $ref: '#/components/schemas/DatasetId'
-          description: Dataset id.
+          $ref: '#/components/schemas/CollectionId'
+          description: Collection id.
           example: parking-stations
         detail:
           $ref: '#/components/schemas/Detail'
@@ -2422,7 +2422,7 @@ components:
             $ref: '#/components/schemas/Category'
           uniqueItems: true
           description: >-
-            The dataset's categories; a dataset written before categories existed reads an empty
+            The collection's categories; a collection written before categories existed reads an empty
             list until it is rewritten.
           example: [mobility]
         tags:
@@ -2456,22 +2456,22 @@ components:
           description: Projected distinct natures.
           example: [static, realtime]
         access:
-          $ref: '#/components/schemas/DatasetAccess'
+          $ref: '#/components/schemas/CollectionAccess'
           description: >-
-            Projected; whether the non-retired distributions are all open, some closed or all
-            closed. Absent while the dataset has no non-retired distribution or has not been
+            Projected; whether the non-retired datasets are all open, some closed or all
+            closed. Absent while the collection has no non-retired dataset or has not been
             projected yet.
           example: open
         lifecycle:
-          $ref: '#/components/schemas/DatasetLifecycle'
+          $ref: '#/components/schemas/CollectionLifecycle'
           description: >-
-            Projected; the most alive lifecycle among the non-retired distributions. Absent while
-            the dataset has no non-retired distribution or has not been projected yet.
+            Projected; the most alive lifecycle among the non-retired datasets. Absent while
+            the collection has no non-retired dataset or has not been projected yet.
           example: supported
-        distributionCount:
+        datasetCount:
           type: integer
           minimum: 0
-          description: Number of the dataset's distributions that are not retired, read at request time.
+          description: Number of the collection's datasets that are not retired, read at request time.
           example: 2
         bbox:
           $ref: '#/components/schemas/BBox'
@@ -2485,13 +2485,13 @@ components:
         modified:
           type: string
           format: date-time
-          description: Projected latest modification of any distribution.
+          description: Projected latest modification of any dataset.
           example: '2026-11-20T08:00:00Z'
         preview:
           $ref: '#/components/schemas/Preview'
           description: >-
-            Projected; the dataset's own map, so a map can list the datasets that have one without
-            reading each. Absent when no distribution has geometry.
+            Projected; the collection's own map, so a map can list the collections that have one without
+            reading each. Absent when no dataset has geometry.
           example:
             tiles: http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0
             layers: [points]
@@ -2501,13 +2501,13 @@ components:
           format: double
           minimum: 0
           maximum: 1
-          description: Share of the search shape's H3 cells this dataset covers; present only for shape searches.
+          description: Share of the search shape's H3 cells this collection covers; present only for shape searches.
           example: 0.62
     FacetValue:
       type: object
       additionalProperties: false
       required: [value, count]
-      description: One value of a facet and how many datasets have it.
+      description: One value of a facet and how many collections have it.
       properties:
         value:
           type: string
@@ -2517,7 +2517,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Number of datasets with this value.
+          description: Number of collections with this value.
           example: 7
     Facets:
       type: object
@@ -2531,7 +2531,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FacetValue'
-          description: Counts per category; a dataset counts in each of its categories.
+          description: Counts per category; a collection counts in each of its categories.
           example: [{value: mobility, count: 4}]
         tag:
           type: array
@@ -2579,7 +2579,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FacetValue'
-          description: Counts per dataset lifecycle; datasets without one are not counted.
+          description: Counts per collection lifecycle; collections without one are not counted.
           example: [{value: supported, count: 5}, {value: beta, count: 1}]
         geospatial:
           type: array
@@ -2593,17 +2593,17 @@ components:
             $ref: '#/components/schemas/FacetValue'
           description: Counts per series name.
           example: [{value: free, count: 2}, {value: occupied, count: 2}]
-    DatasetPage:
+    CollectionPage:
       type: object
       additionalProperties: false
       required: [items, total, totalPages, pagenumber, pagesize]
-      description: One page of a dataset search; the facet counts are `GET /v1/datasets/facets`.
+      description: One page of a collection search; the facet counts are `GET /v1/collections/facets`.
       properties:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetSummary'
-          description: The datasets of this page, in result order.
+            $ref: '#/components/schemas/CollectionSummary'
+          description: The collections of this page, in result order.
           example:
             - id: parking-stations
               detail: {en: {title: Parking stations}}
@@ -2616,7 +2616,7 @@ components:
               natures: [static, realtime]
               access: open
               lifecycle: supported
-              distributionCount: 2
+              datasetCount: 2
         total:
           type: integer
           format: int64
@@ -2651,8 +2651,8 @@ components:
       additionalProperties: false
       required: [name, closed]
       description: >-
-        One organisation whose data a distribution returns, with the terms its data comes under.
-        The dataset projects the union of its distributions' providers.
+        One organisation whose data a dataset returns, with the terms its data comes under.
+        The collection projects the union of its datasets' providers.
       example:
         name: Municipality of Merano
         technicalProvider: NOI Techpark
@@ -2687,30 +2687,30 @@ components:
             Where to ask for access to closed data, an `https` page or a `mailto` address; the
             frontend renders it as the request-access action.
           example: mailto:help@opendatahub.com
-    DistributionSummary:
+    DatasetSummary:
       type: object
       additionalProperties: false
-      required: [id, datasetId, title, standard, mediaType, nature, lifecycle, providers, closed, accessURL, health]
+      required: [id, collectionId, title, standard, mediaType, nature, lifecycle, providers, closed, accessURL, health]
       description: >-
-        A distribution as listed by `GET /v1/distributions` and embedded in its dataset, with the
+        A dataset as listed by `GET /v1/datasets` and embedded in its collection, with the
         providers a client needs to show and filter by provider and license.
       properties:
         id:
-          $ref: '#/components/schemas/DistributionId'
-          description: Distribution id.
-          example: parking-stations.bolzano.static
-        datasetId:
           $ref: '#/components/schemas/DatasetId'
-          description: The dataset the distribution belongs to, for grouping a list by dataset.
+          description: Dataset id.
+          example: parking-stations.bolzano.static
+        collectionId:
+          $ref: '#/components/schemas/CollectionId'
+          description: The collection the dataset belongs to, for grouping a list by collection.
           example: parking-stations
         title:
           $ref: '#/components/schemas/LocalizedLabel'
-          description: Title per language, from the distribution's `detail`.
+          description: Title per language, from the dataset's `detail`.
           example:
             en: Parking stations, inventory
         standard:
           $ref: '#/components/schemas/Standard'
-          description: Format the distribution is served in.
+          description: Format the dataset is served in.
           example:
             name: opendatahub-timeseries
             version: v2
@@ -2732,8 +2732,8 @@ components:
           items:
             $ref: '#/components/schemas/Provider'
           description: >-
-            The distribution's providers as stored, in the order they were written; the same list
-            as `providers` of the full distribution. A distribution is written with at least one.
+            The dataset's providers as stored, in the order they were written; the same list
+            as `providers` of the full dataset. A dataset is written with at least one.
           example:
             - name: Municipality of Bolzano
               technicalProvider: NOI Techpark
@@ -2744,7 +2744,7 @@ components:
         closed:
           type: boolean
           description: >-
-            True when any provider of the distribution is closed; derived when the distribution is
+            True when any provider of the dataset is closed; derived when the dataset is
             written.
           example: false
         accessURL:
@@ -2760,28 +2760,28 @@ components:
           type: string
           format: date-time
           description: >-
-            When the data last changed, as the distribution's `enhancement.modified` reads (the
+            When the data last changed, as the dataset's `enhancement.modified` reads (the
             fetch slice, the archive slice for an archive). Absent until a first run observed it.
           example: '2026-11-20T08:00:00Z'
         accessRequest:
           type: string
           format: uri
           description: >-
-            Where to ask for access to this distribution's closed data: the `accessRequest` of the
+            Where to ask for access to this dataset's closed data: the `accessRequest` of the
             first closed provider, in the providers' order, that has one. Absent when no closed
             provider has one.
           example: mailto:help@opendatahub.com
-    DistributionInput:
+    DatasetInput:
       type: object
       additionalProperties: false
-      required: [datasetId, detail, hasLanguage, providers, standard, mediaType, nature, lifecycle, accessURL]
+      required: [collectionId, detail, hasLanguage, providers, standard, mediaType, nature, lifecycle, accessURL]
       description: >-
-        The owned fields of a distribution, as written from the backoffice. A distribution is one
+        The owned fields of a dataset, as written from the backoffice. A dataset is one
         endpoint, never a filtered cut of one by provider.
       properties:
-        datasetId:
-          $ref: '#/components/schemas/DatasetId'
-          description: The dataset this distribution belongs to; must be the prefix of its id.
+        collectionId:
+          $ref: '#/components/schemas/CollectionId'
+          description: The collection this dataset belongs to; must be the prefix of its id.
           example: parking-stations
         detail:
           $ref: '#/components/schemas/Detail'
@@ -2812,7 +2812,7 @@ components:
               closed: false
         standard:
           $ref: '#/components/schemas/Standard'
-          description: Format the distribution is served in.
+          description: Format the dataset is served in.
           example:
             name: opendatahub-timeseries
             version: v2
@@ -2834,7 +2834,7 @@ components:
           format: uri
           description: >-
             The one URL a consumer uses to get the data: an API endpoint or a file location. The
-            catalog never builds or parses upstream query syntax; a curated dataset's distribution
+            catalog never builds or parses upstream query syntax; a curated collection's dataset
             may point at a filtered URL, registered as is.
           example: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
         accessService:
@@ -2846,13 +2846,13 @@ components:
       additionalProperties: false
       required: [facts]
       description: >-
-        The public derived fields of a distribution, merged over the pipelines' slices. Each field
-        comes from the one pipeline that computes it for the distribution's format; facts are
+        The public derived fields of a dataset, merged over the pipelines' slices. Each field
+        comes from the one pipeline that computes it for the dataset's format; facts are
         concatenated in pipeline order. Fields no pipeline computed are absent.
       properties:
         bbox:
           $ref: '#/components/schemas/BBox'
-          description: Bounding box of the distribution's geometry.
+          description: Bounding box of the dataset's geometry.
           example: [11.31, 46.48, 11.37, 46.51]
         temporal:
           $ref: '#/components/schemas/Temporal'
@@ -2881,7 +2881,7 @@ components:
               value: 32
         preview:
           $ref: '#/components/schemas/Preview'
-          description: Vector tiles of the geometry; absent for realtime distributions.
+          description: Vector tiles of the geometry; absent for realtime datasets.
           example:
             tiles: http://localhost:8090/api/tiles/layer/parking-stations.bolzano.static/{z}/{x}/{y}.pbf
             layers: [stations]
@@ -2892,7 +2892,7 @@ components:
           items:
             $ref: '#/components/schemas/TimeseriesObservation'
           description: >-
-            Series the distribution carries, one item per name and period, written by the
+            Series the dataset carries, one item per name and period, written by the
             `timeseries` pipeline; absent for other formats.
           example:
             - name: free
@@ -2900,12 +2900,12 @@ components:
               description: Free parking spaces
               type: Instantaneous
               period: 300
-    Distribution:
+    Dataset:
       type: object
       additionalProperties: false
       required:
         - id
-        - datasetId
+        - collectionId
         - detail
         - hasLanguage
         - providers
@@ -2917,16 +2917,16 @@ components:
         - enhancement
         - health
       description: >-
-        A distribution as read: its owned fields, the public part of its enhancement and its latest
+        A dataset as read: its owned fields, the public part of its enhancement and its latest
         probe.
       properties:
         id:
-          $ref: '#/components/schemas/DistributionId'
-          description: Distribution id.
-          example: parking-stations.bolzano.static
-        datasetId:
           $ref: '#/components/schemas/DatasetId'
-          description: The dataset it belongs to.
+          description: Dataset id.
+          example: parking-stations.bolzano.static
+        collectionId:
+          $ref: '#/components/schemas/CollectionId'
+          description: The collection it belongs to.
           example: parking-stations
         detail:
           $ref: '#/components/schemas/Detail'
@@ -2957,7 +2957,7 @@ components:
               closed: false
         standard:
           $ref: '#/components/schemas/Standard'
-          description: Format the distribution is served in.
+          description: Format the dataset is served in.
           example:
             name: opendatahub-timeseries
             version: v2
@@ -3010,20 +3010,20 @@ components:
             probes, so when every retained probe is unreachable this is the oldest retained one and
             the outage began no later than then.
           example: '2026-11-22T14:05:00Z'
-    DistributionPage:
+    DatasetPage:
       type: object
       additionalProperties: false
       required: [items, total, totalPages, pagenumber, pagesize]
-      description: One page of distribution summaries.
+      description: One page of dataset summaries.
       properties:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/DistributionSummary'
-          description: Distributions of this page, ordered by id.
+            $ref: '#/components/schemas/DatasetSummary'
+          description: Datasets of this page, ordered by id.
           example:
             - id: parking-stations.bolzano.static
-              datasetId: parking-stations
+              collectionId: parking-stations
               title:
                 en: Parking stations, inventory
               standard:
@@ -3145,15 +3145,15 @@ components:
             $ref: '#/components/schemas/SchemaField'
           description: Nested fields of an object or of the elements of an array.
           example: []
-    DistributionSchema:
+    DatasetSchema:
       type: object
       additionalProperties: false
-      required: [distributionId, topValuesLimit, recordCount, fields]
-      description: Field tree of a distribution whose format has no spec.
+      required: [datasetId, topValuesLimit, recordCount, fields]
+      description: Field tree of a dataset whose format has no spec.
       properties:
-        distributionId:
-          $ref: '#/components/schemas/DistributionId'
-          description: The distribution.
+        datasetId:
+          $ref: '#/components/schemas/DatasetId'
+          description: The dataset.
           example: activities-and-pois.lts
         topValuesLimit:
           type: integer
@@ -3180,7 +3180,7 @@ components:
               topValues:
                 - value: Parkplatz
                   count: 212
-    DistributionSchemaInput:
+    DatasetSchemaInput:
       type: object
       additionalProperties: false
       required: [jobId, pipeline, sourceVersion, recordCount, fields]
@@ -3369,7 +3369,7 @@ components:
       type: object
       additionalProperties: false
       required: [key, period, size, sha256, downloadURL]
-      description: One file of an archive distribution.
+      description: One file of an archive dataset.
       properties:
         key:
           type: string
@@ -3466,7 +3466,7 @@ components:
       type: object
       additionalProperties: false
       required: [jobId, pipelineVersion, status, facts]
-      description: One pipeline's slice of a distribution's enhancement, as written by that pipeline.
+      description: One pipeline's slice of a dataset's enhancement, as written by that pipeline.
       properties:
         jobId:
           $ref: '#/components/schemas/JobId'
@@ -3498,7 +3498,7 @@ components:
           example: [11.31, 46.48, 11.37, 46.51]
         hull:
           $ref: '#/components/schemas/Area'
-          description: Simplified hull of the geometry, for search and the dataset map.
+          description: Simplified hull of the geometry, for search and the collection map.
           example:
             type: Polygon
             coordinates:
@@ -3548,7 +3548,7 @@ components:
           items:
             $ref: '#/components/schemas/TimeseriesObservation'
           description: >-
-            Series the distribution carries, one item per name and period, written only by
+            Series the dataset carries, one item per name and period, written only by
             the `timeseries` pipeline.
           example:
             - name: free
@@ -3559,12 +3559,12 @@ components:
     EnhancementSlice:
       type: object
       additionalProperties: false
-      required: [distributionId, pipeline, jobId, pipelineVersion, status, enhancedAt, facts]
+      required: [datasetId, pipeline, jobId, pipelineVersion, status, enhancedAt, facts]
       description: One pipeline's slice as stored, with its operator fields. Admin only.
       properties:
-        distributionId:
-          $ref: '#/components/schemas/DistributionId'
-          description: The distribution the slice describes.
+        datasetId:
+          $ref: '#/components/schemas/DatasetId'
+          description: The dataset the slice describes.
           example: parking-stations.bolzano.static
         pipeline:
           $ref: '#/components/schemas/PipelineName'
@@ -3654,7 +3654,7 @@ components:
           items:
             $ref: '#/components/schemas/TimeseriesObservation'
           description: >-
-            Series the distribution carries, one item per name and period, in `timeseries`
+            Series the dataset carries, one item per name and period, in `timeseries`
             slices only.
           example:
             - name: free
@@ -3666,7 +3666,7 @@ components:
       type: object
       additionalProperties: false
       required: [items]
-      description: Every slice of a distribution's enhancement.
+      description: Every slice of a dataset's enhancement.
       properties:
         items:
           type: array
@@ -3674,7 +3674,7 @@ components:
             $ref: '#/components/schemas/EnhancementSlice'
           description: Slices ordered by pipeline name; empty before the first analysis.
           example:
-            - distributionId: parking-stations.bolzano.static
+            - datasetId: parking-stations.bolzano.static
               pipeline: timeseries
               jobId: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
               pipelineVersion: 1.4.0+flow.7
@@ -3721,15 +3721,15 @@ components:
       type: object
       additionalProperties: false
       required: [items, total, totalPages, pagenumber, pagesize]
-      description: One page of one pipeline's slices across distributions.
+      description: One page of one pipeline's slices across datasets.
       properties:
         items:
           type: array
           items:
             $ref: '#/components/schemas/EnhancementSlice'
-          description: Slices ordered by distribution id.
+          description: Slices ordered by dataset id.
           example:
-            - distributionId: parking-stations.bolzano.static
+            - datasetId: parking-stations.bolzano.static
               pipeline: timeseries
               jobId: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
               pipelineVersion: 1.4.0+flow.7
@@ -3767,7 +3767,7 @@ components:
       type: object
       additionalProperties: false
       required: [jobId, inputHash, owners, licenses, standards, mediaTypes, natures]
-      description: A dataset's projection as written by the projection pipeline.
+      description: A collection's projection as written by the projection pipeline.
       properties:
         jobId:
           $ref: '#/components/schemas/JobId'
@@ -3776,54 +3776,54 @@ components:
         inputHash:
           type: string
           pattern: ^sha256:[0-9a-f]{64}$
-          description: Hash of the distributions and enhancements the projection was computed from.
+          description: Hash of the datasets and enhancements the projection was computed from.
           example: sha256:4e1a9c0b7d2f3e5a6c8b9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c
         owners:
           type: array
           items:
             type: string
           uniqueItems: true
-          description: Distinct provider names over the providers of the non-retired distributions.
+          description: Distinct provider names over the providers of the non-retired datasets.
           example: [Municipality of Bolzano, Municipality of Merano]
         licenses:
           type: array
           items:
             type: string
           uniqueItems: true
-          description: Distinct licenses over the providers of the non-retired distributions.
+          description: Distinct licenses over the providers of the non-retired datasets.
           example: [CC0-1.0]
         standards:
           type: array
           items:
             $ref: '#/components/schemas/StandardName'
           uniqueItems: true
-          description: Distinct standards of the non-retired distributions.
+          description: Distinct standards of the non-retired datasets.
           example: [opendatahub-timeseries]
         mediaTypes:
           type: array
           items:
             type: string
           uniqueItems: true
-          description: Distinct media types of the non-retired distributions.
+          description: Distinct media types of the non-retired datasets.
           example: [application/json]
         natures:
           type: array
           items:
             $ref: '#/components/schemas/Nature'
           uniqueItems: true
-          description: Distinct natures of the non-retired distributions.
+          description: Distinct natures of the non-retired datasets.
           example: [static, realtime]
         access:
-          $ref: '#/components/schemas/DatasetAccess'
+          $ref: '#/components/schemas/CollectionAccess'
           description: >-
-            The access level of the non-retired distributions (`DatasetAccess`); absent when every
-            distribution is retired or there is none.
+            The access level of the non-retired datasets (`CollectionAccess`); absent when every
+            dataset is retired or there is none.
           example: open
         lifecycle:
-          $ref: '#/components/schemas/DatasetLifecycle'
+          $ref: '#/components/schemas/CollectionLifecycle'
           description: >-
-            The most alive lifecycle among the non-retired distributions, `supported` over `beta`
-            over `deprecated`; absent when every distribution is retired or there is none.
+            The most alive lifecycle among the non-retired datasets, `supported` over `beta`
+            over `deprecated`; absent when every dataset is retired or there is none.
           example: supported
         timeseries:
           type: array
@@ -3831,42 +3831,42 @@ components:
             $ref: '#/components/schemas/TimeseriesName'
           uniqueItems: true
           description: >-
-            Distinct series names over the `timeseries` slices of the non-retired distributions;
+            Distinct series names over the `timeseries` slices of the non-retired datasets;
             absent or empty when none carries any.
           example: [free, occupied]
         bbox:
           $ref: '#/components/schemas/BBox'
-          description: Union of the distributions' bounding boxes.
+          description: Union of the datasets' bounding boxes.
           example: [11.13, 46.48, 11.37, 46.68]
         hull:
           $ref: '#/components/schemas/Area'
-          description: Simplified union of the distributions' hulls.
+          description: Simplified union of the datasets' hulls.
           example:
             type: Polygon
             coordinates:
               - [[11.13, 46.48], [11.37, 46.48], [11.37, 46.68], [11.13, 46.68], [11.13, 46.48]]
         h3:
           $ref: '#/components/schemas/H3Cells'
-          description: Union of the distributions' H3 cells.
+          description: Union of the datasets' H3 cells.
           example:
             r7: [871f8a2f4ffffff, 871f8a2f6ffffff]
             r5: [851f8a2bfffffff]
         temporal:
           $ref: '#/components/schemas/Temporal'
-          description: Union of the distributions' coverage; open end while a supported non-archive distribution exists.
+          description: Union of the datasets' coverage; open end while a supported non-archive dataset exists.
           example:
             start: '2014-03-01T00:00:00Z'
         modified:
           type: string
           format: date-time
-          description: Latest `modified` among the distributions.
+          description: Latest `modified` among the datasets.
           example: '2026-11-20T08:00:00Z'
         preview:
           $ref: '#/components/schemas/Preview'
           description: >-
-            The dataset's own map: one tile source merging the geometry of every non-retired,
-            non-realtime distribution with a preview, built by the projection pipeline. Absent when
-            no distribution has geometry.
+            The collection's own map: one tile source merging the geometry of every non-retired,
+            non-realtime dataset with a preview, built by the projection pipeline. Absent when
+            no dataset has geometry.
           example:
             tiles: http://localhost:8000/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.bolzano.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0
             layers: [points]
@@ -3875,12 +3875,12 @@ components:
     ProjectionStatus:
       type: object
       additionalProperties: false
-      required: [datasetId, projectedAt, inputHash, jobId]
-      description: Operator fields of a dataset's projection. Admin only.
+      required: [collectionId, projectedAt, inputHash, jobId]
+      description: Operator fields of a collection's projection. Admin only.
       properties:
-        datasetId:
-          $ref: '#/components/schemas/DatasetId'
-          description: The dataset.
+        collectionId:
+          $ref: '#/components/schemas/CollectionId'
+          description: The collection.
           example: parking-stations
         projectedAt:
           type: string
@@ -3908,7 +3908,7 @@ components:
       additionalProperties: false
       required: [name, unit, type, period]
       description: >-
-        One series a distribution carries at one period, as the timeseries pipeline read it from
+        One series a dataset carries at one period, as the timeseries pipeline read it from
         the timeseries API's data types.
       properties:
         name:
@@ -3943,7 +3943,7 @@ components:
           maxLength: 2048
           description: >-
             Address of this one series' data in the timeseries API, written by the `timeseries`
-            pipeline: the distribution's `accessURL` with the series name as a path segment (in the
+            pipeline: the dataset's `accessURL` with the series name as a path segment (in the
             `*` slot of a latest `accessURL`, appended to an inventory one) and its query kept.
             Absent when the `accessURL` has neither shape or the name contains `%`, which the
             timeseries API answers with 404. It says where the data is, not that there is data now.
@@ -3951,7 +3951,7 @@ components:
     TimeseriesSummary:
       type: object
       additionalProperties: false
-      required: [name, unit, type, periods, stationTypes, datasets, distributions]
+      required: [name, unit, type, periods, stationTypes, collections, datasets]
       description: One series of the timeseries index, as listed.
       properties:
         name:
@@ -3986,59 +3986,59 @@ components:
           items:
             type: string
           uniqueItems: true
-          description: Distinct station types (`standard.entity`) of the distributions carrying it, ascending.
+          description: Distinct station types (`standard.entity`) of the datasets carrying it, ascending.
           example: [ParkingSensor, ParkingStation]
+        collections:
+          type: integer
+          minimum: 0
+          description: Number of collections with a non-retired dataset carrying it.
+          example: 2
         datasets:
           type: integer
           minimum: 0
-          description: Number of datasets with a non-retired distribution carrying it.
+          description: Number of non-retired datasets carrying it.
           example: 2
-        distributions:
-          type: integer
-          minimum: 0
-          description: Number of non-retired distributions carrying it.
-          example: 2
-    TimeseriesDistribution:
+    TimeseriesDataset:
       type: object
       additionalProperties: false
-      required: [id, datasetId, title, stationType, nature, period]
-      description: A distribution that carries a series, at one period.
+      required: [id, collectionId, title, stationType, nature, period]
+      description: A dataset that carries a series, at one period.
       properties:
         id:
-          $ref: '#/components/schemas/DistributionId'
-          description: Distribution id.
-          example: parking-stations.bolzano.static
-        datasetId:
           $ref: '#/components/schemas/DatasetId'
-          description: The dataset it belongs to.
+          description: Dataset id.
+          example: parking-stations.bolzano.static
+        collectionId:
+          $ref: '#/components/schemas/CollectionId'
+          description: The collection it belongs to.
           example: parking-stations
         title:
           $ref: '#/components/schemas/LocalizedLabel'
-          description: Title per language, from the distribution's `detail`.
+          description: Title per language, from the dataset's `detail`.
           example:
             en: Parking stations, inventory
         stationType:
           type: string
-          description: The distribution's `standard.entity`.
+          description: The dataset's `standard.entity`.
           example: ParkingStation
         nature:
           $ref: '#/components/schemas/Nature'
-          description: The distribution's nature.
+          description: The dataset's nature.
           example: static
         period:
           type: integer
           minimum: 0
           description: >-
-            Measurement period in seconds, 0 for a series recorded per event; a distribution measuring at
+            Measurement period in seconds, 0 for a series recorded per event; a dataset measuring at
             several periods appears once per period.
           example: 300
     Timeseries:
       type: object
       additionalProperties: false
-      required: [name, unit, type, periods, stationTypes, datasets, distributions]
+      required: [name, unit, type, periods, stationTypes, collections, datasets]
       description: >-
-        One series of the timeseries index with the distributions that carry it. The fields are
-        those of the summary, except that `distributions` lists them instead of counting them.
+        One series of the timeseries index with the datasets that carry it. The fields are
+        those of the summary, except that `datasets` lists them instead of counting them.
       properties:
         name:
           $ref: '#/components/schemas/TimeseriesName'
@@ -4072,28 +4072,28 @@ components:
           items:
             type: string
           uniqueItems: true
-          description: Distinct station types of the distributions carrying it, ascending.
+          description: Distinct station types of the datasets carrying it, ascending.
           example: [ParkingSensor, ParkingStation]
-        datasets:
+        collections:
           type: integer
           minimum: 0
-          description: Number of distinct datasets in `distributions`.
+          description: Number of distinct collections in `datasets`.
           example: 2
-        distributions:
+        datasets:
           type: array
           items:
-            $ref: '#/components/schemas/TimeseriesDistribution'
-          description: Non-retired distributions carrying the series, ordered by id and period.
+            $ref: '#/components/schemas/TimeseriesDataset'
+          description: Non-retired datasets carrying the series, ordered by id and period.
           example:
             - id: parking-sensors.inventory
-              datasetId: parking-sensors
+              collectionId: parking-sensors
               title:
                 en: Parking sensors, inventory
               stationType: ParkingSensor
               nature: static
               period: 60
             - id: parking-stations.bolzano.static
-              datasetId: parking-stations
+              collectionId: parking-stations
               title:
                 en: Parking stations, inventory
               stationType: ParkingStation
@@ -4117,8 +4117,8 @@ components:
               type: Instantaneous
               periods: [60, 300]
               stationTypes: [ParkingSensor, ParkingStation]
+              collections: 2
               datasets: 2
-              distributions: 2
         total:
           type: integer
           format: int64
@@ -4154,7 +4154,7 @@ components:
         inputHash:
           type: string
           pattern: ^sha256:[0-9a-f]{64}$
-          description: Hash of the `timeseries` slices and distributions the index was built from.
+          description: Hash of the `timeseries` slices and datasets the index was built from.
           example: sha256:7c2e4a1b9d0f3e6a5c8b7d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a
         items:
           type: array
@@ -4168,10 +4168,10 @@ components:
               type: Instantaneous
               periods: [300]
               stationTypes: [ParkingStation]
-              datasets: 1
-              distributions:
+              collections: 1
+              datasets:
                 - id: parking-stations.bolzano.static
-                  datasetId: parking-stations
+                  collectionId: parking-stations
                   title:
                     en: Parking stations, inventory
                   stationType: ParkingStation
@@ -4203,13 +4203,13 @@ components:
       description: >-
         Whether a data service takes an Open Data Hub token from IAM. `none`: the API takes no token.
         `optional`: the API serves open data anonymously and more (closed records, higher limits)
-        with a bearer token. That a distribution with a closed provider needs a token for its closed
+        with a bearer token. That a dataset with a closed provider needs a token for its closed
         records is not stored here; clients derive it from the providers.
       example: optional
     DataServiceInput:
       type: object
       additionalProperties: false
-      required: [detail, hasLanguage, endpointURL, servesDatasets]
+      required: [detail, hasLanguage, endpointURL, servesCollections]
       description: The fields of a data service, as written from the backoffice.
       properties:
         detail:
@@ -4255,18 +4255,18 @@ components:
             states no cap: a client then uses its own default page size for the protocol. A write
             replaces the stored value, so an absent field resets it.
           example: 200
-        servesDatasets:
+        servesCollections:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetId'
+            $ref: '#/components/schemas/CollectionId'
           uniqueItems: true
-          description: Datasets the API serves.
+          description: Collections the API serves.
           example: [parking-stations, e-charging-stations]
     DataService:
       type: object
       additionalProperties: false
-      required: [id, detail, hasLanguage, endpointURL, authentication, servesDatasets]
-      description: An API that serves datasets.
+      required: [id, detail, hasLanguage, endpointURL, authentication, servesCollections]
+      description: An API that serves collections.
       properties:
         id:
           $ref: '#/components/schemas/DataServiceId'
@@ -4309,17 +4309,17 @@ components:
             Largest page size the API accepts; clients never ask for more. Absent when the API
             states no cap: a client then uses its own default page size for the protocol.
           example: 200
-        servesDatasets:
+        servesCollections:
           type: array
           items:
-            $ref: '#/components/schemas/DatasetId'
-          description: Datasets the API serves.
+            $ref: '#/components/schemas/CollectionId'
+          description: Collections the API serves.
           example: [parking-stations, e-charging-stations]
     DataServiceSummary:
       type: object
       additionalProperties: false
       required: [id, title, endpointURL, authentication]
-      description: A data service as embedded in a dataset.
+      description: A data service as embedded in a collection.
       properties:
         id:
           $ref: '#/components/schemas/DataServiceId'
@@ -4383,7 +4383,7 @@ components:
               endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
               authentication: optional
               documentation: https://docs.opendatahub.com/use-data/time-series-api/reference/
-              servesDatasets:
+              servesCollections:
                 - parking-stations
                 - e-charging-stations
     ToolAppliesTo:
@@ -4391,7 +4391,7 @@ components:
       additionalProperties: false
       required: [standards, natures]
       description: >-
-        Which distributions get the tool's button: a distribution matches when its standard is in
+        Which datasets get the tool's button: a dataset matches when its standard is in
         `standards`, its nature in `natures` and its `standard.entity` in `entities`; an empty or
         absent list matches any.
       properties:
@@ -4417,7 +4417,7 @@ components:
             maxLength: 128
           uniqueItems: true
           description: >-
-            Matching entities (`standard.entity`), compared exactly, case included; a distribution
+            Matching entities (`standard.entity`), compared exactly, case included; a dataset
             without an entity does not match a non-empty list. Empty or absent matches any, and an
             empty list is stored and returned as absent.
           example: [ParkingStation, MeteoStation, EChargingStation]
@@ -4432,7 +4432,7 @@ components:
           description: Button label (`title`) and tooltip (`description`) per language.
           example:
             en:
-              title: Open in the databrowser
+              title: Open in Databrowser
         hasLanguage:
           $ref: '#/components/schemas/HasLanguage'
           description: Languages present in `detail`.
@@ -4445,37 +4445,37 @@ components:
         urlTemplate:
           type: string
           description: >-
-            URL with placeholders `{distributionId}`, `{datasetId}` and `{accessURL}`, which the
-            frontend replaces with the URL-encoded values of the distribution, and `{accessPath}`, replaced unencoded with the path and query of
+            URL with placeholders `{datasetId}`, `{collectionId}` and `{accessURL}`, which the
+            frontend replaces with the URL-encoded values of the dataset, and `{accessPath}`, replaced unencoded with the path and query of
             `accessURL` without the leading slash (e.g. `v1/ODHActivityPoi?source=lts`). No other
             placeholder is accepted.
-          example: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
+          example: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}
         recordUrlTemplate:
           type: string
           description: >-
-            Optional URL that opens one record of a distribution in the tool, for maps and record
-            lists. Placeholders `{distributionId}`, `{datasetId}` and `{recordId}`, replaced with
+            Optional URL that opens one record of a dataset in the tool, for maps and record
+            lists. Placeholders `{datasetId}`, `{collectionId}` and `{recordId}`, replaced with
             their URL-encoded values; `{recordId}` is the record id carried in the feature data
             (`data.id`), never the numeric tile feature id, and the template must contain it. No other
             placeholder is accepted. Omitted when the tool cannot open a single record.
-          example: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
+          example: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}
         areaUrlTemplate:
           type: string
           description: >-
-            Optional URL that opens the records of a distribution inside a map area in the tool,
+            Optional URL that opens the records of a dataset inside a map area in the tool,
             for the "show in table" action of a map cluster and for a drawn area. Placeholders
-            `{distributionId}`, `{datasetId}`, `{bbox}` and `{shape}`, replaced with their URL-encoded
+            `{datasetId}`, `{collectionId}`, `{bbox}` and `{shape}`, replaced with their URL-encoded
             values. `{bbox}` is `west,south,east,north` in decimal degrees (EPSG:4326), encoded as a
-            whole. `{shape}` is the area as WKT, as the `shape` parameter of `GET /v1/datasets` takes
+            whole. `{shape}` is the area as WKT, as the `shape` parameter of `GET /v1/collections` takes
             it: a `POLYGON` or `MULTIPOLYGON`, longitude then latitude in EPSG:4326, no `SRID=` suffix,
             at most 5000 characters, 250 vertices and 10 polygons, encoded as a whole; for example
-            `https://tool.example/{distributionId}?area={shape}`. A template contains `{bbox}`, `{shape}`
+            `https://tool.example/{datasetId}?area={shape}`. A template contains `{bbox}`, `{shape}`
             or both, and every placeholder is filled from the same area. No other placeholder is
             accepted. Omitted when the tool cannot filter by area.
-          example: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+          example: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}
         appliesTo:
           $ref: '#/components/schemas/ToolAppliesTo'
-          description: Which distributions get the button.
+          description: Which datasets get the button.
           example:
             standards: [opendatahub-content]
             natures: []
@@ -4494,7 +4494,7 @@ components:
           description: Button label and tooltip per language.
           example:
             en:
-              title: Open in the databrowser
+              title: Open in Databrowser
         hasLanguage:
           $ref: '#/components/schemas/HasLanguage'
           description: Languages present in `detail`.
@@ -4506,26 +4506,26 @@ components:
           example: https://databrowser.opendatahub.com/safari-pinned-tab.svg
         urlTemplate:
           type: string
-          description: URL with `{distributionId}`, `{datasetId}`, `{accessURL}` (URL-encoded) and `{accessPath}` (unencoded path and query of `accessURL`) placeholders; no other is accepted.
-          example: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
+          description: URL with `{datasetId}`, `{collectionId}`, `{accessURL}` (URL-encoded) and `{accessPath}` (unencoded path and query of `accessURL`) placeholders; no other is accepted.
+          example: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}
         recordUrlTemplate:
           type: string
           description: >-
-            Optional URL that opens one record in the tool, with `{distributionId}`, `{datasetId}`
+            Optional URL that opens one record in the tool, with `{datasetId}`, `{collectionId}`
             and `{recordId}` (the record id in the feature data) placeholders, all URL-encoded; it
             contains `{recordId}`.
-          example: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
+          example: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}
         areaUrlTemplate:
           type: string
           description: >-
-            Optional URL that opens the records inside a map area, with `{distributionId}`,
-            `{datasetId}`, `{bbox}` (`west,south,east,north`, decimal degrees, encoded as a whole)
+            Optional URL that opens the records inside a map area, with `{datasetId}`,
+            `{collectionId}`, `{bbox}` (`west,south,east,north`, decimal degrees, encoded as a whole)
             and `{shape}` (the area as WKT, encoded as a whole; see `ToolInput`) placeholders; it
             contains `{bbox}` or `{shape}`.
-          example: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+          example: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}
         appliesTo:
           $ref: '#/components/schemas/ToolAppliesTo'
-          description: Which distributions get the button.
+          description: Which datasets get the button.
           example:
             standards: [opendatahub-content]
             natures: []
@@ -4544,14 +4544,14 @@ components:
             - id: databrowser
               detail:
                 en:
-                  title: Open in the databrowser
-                  description: Browse and filter the records of this distribution.
+                  title: Open in Databrowser
+                  description: Browse and filter the records of this dataset.
               hasLanguage:
                 - en
               icon: https://databrowser.opendatahub.com/safari-pinned-tab.svg
-              urlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
-              recordUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
-              areaUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+              urlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}
+              recordUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}
+              areaUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}
               appliesTo:
                 standards:
                   - opendatahub-content
@@ -4582,14 +4582,14 @@ components:
         detail:
           type: string
           description: What went wrong in this request.
-          example: dataset parking-stations not found
+          example: collection parking-stations not found
         instance:
           type: string
           description: The request path.
-          example: /v1/datasets/parking-stations
+          example: /v1/collections/parking-stations
   examples:
-    Dataset:
-      summary: The parking stations dataset
+    Collection:
+      summary: The parking stations collection
       value:
         id: parking-stations
         aliases: [178ea911-cc54-418e-b42e-52cad18f1ec1]
@@ -4597,7 +4597,7 @@ components:
           en:
             title: Parking stations
             description: >-
-              Parking facilities in South Tyrol with their capacity and occupancy, one distribution
+              Parking facilities in South Tyrol with their capacity and occupancy, one dataset
               per access mode.
           it:
             title: Parcheggi
@@ -4623,9 +4623,9 @@ components:
           layers: [points]
           minzoom: 6
           maxzoom: 18
-        distributions:
+        datasets:
           - id: parking-stations.bolzano.static
-            datasetId: parking-stations
+            collectionId: parking-stations
             title:
               en: Parking stations, inventory
             standard:
@@ -4644,7 +4644,7 @@ components:
             accessURL: https://mobility.api.opendatahub.com/v2/flat/ParkingStation
             health: reachable
           - id: parking-stations.bolzano.timeseries
-            datasetId: parking-stations
+            collectionId: parking-stations
             title:
               en: Parking stations by the Municipality of Bolzano, timeseries
             standard:
@@ -4670,7 +4670,7 @@ components:
             endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
             authentication: optional
             documentation: https://docs.opendatahub.com/use-data/time-series-api/reference/
-    DatasetPage:
+    CollectionPage:
       summary: A page of a search
       value:
         items:
@@ -4688,7 +4688,7 @@ components:
             natures: [static, realtime]
             access: open
             lifecycle: supported
-            distributionCount: 2
+            datasetCount: 2
             bbox: [11.13, 46.48, 11.37, 46.68]
             temporal:
               start: '2014-03-01T00:00:00Z'
@@ -4712,11 +4712,11 @@ components:
         lifecycle: [{value: supported, count: 5}, {value: beta, count: 1}]
         geospatial: [{value: 'true', count: 5}, {value: 'false', count: 2}]
         timeseries: [{value: free, count: 1}, {value: occupied, count: 1}]
-    Distribution:
-      summary: A timeseries distribution
+    Dataset:
+      summary: A timeseries dataset
       value:
         id: parking-stations.bolzano.static
-        datasetId: parking-stations
+        collectionId: parking-stations
         detail:
           en:
             title: Parking stations, inventory
@@ -4769,10 +4769,10 @@ components:
           at: '2026-11-20T08:15:02Z'
           statusCode: 200
           latencyMs: 184
-    DistributionSchema:
-      summary: Field tree of a content distribution
+    DatasetSchema:
+      summary: Field tree of a content dataset
       value:
-        distributionId: activities-and-pois.lts
+        datasetId: activities-and-pois.lts
         topValuesLimit: 100
         recordCount: 46012
         fields:
@@ -4815,20 +4815,20 @@ components:
         endpointDescription: https://mobility.api.opendatahub.com/v2/apispec
         authentication: optional
         documentation: https://docs.opendatahub.com/use-data/time-series-api/reference/
-        servesDatasets: [parking-stations, e-charging-stations]
+        servesCollections: [parking-stations, e-charging-stations]
     Tool:
       summary: The Open Data Hub databrowser
       value:
         id: databrowser
         detail:
           en:
-            title: Open in the databrowser
-            description: Browse and filter the records of this distribution.
+            title: Open in Databrowser
+            description: Browse and filter the records of this dataset.
         hasLanguage: [en]
         icon: https://databrowser.opendatahub.com/safari-pinned-tab.svg
-        urlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}
-        recordUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}/records/{recordId}
-        areaUrlTemplate: https://databrowser.opendatahub.com/catalog/distributions/{distributionId}?bbox={bbox}
+        urlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}
+        recordUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}/records/{recordId}
+        areaUrlTemplate: https://databrowser.opendatahub.com/catalog/datasets/{datasetId}?bbox={bbox}
         appliesTo:
           standards: [opendatahub-content, opendatahub-timeseries]
           natures: [static]
@@ -4841,17 +4841,17 @@ components:
         type: Instantaneous
         periods: [60, 300]
         stationTypes: [ParkingSensor, ParkingStation]
-        datasets: 2
-        distributions:
+        collections: 2
+        datasets:
           - id: parking-sensors.inventory
-            datasetId: parking-sensors
+            collectionId: parking-sensors
             title:
               en: Parking sensors, inventory
             stationType: ParkingSensor
             nature: static
             period: 60
           - id: parking-stations.bolzano.static
-            datasetId: parking-stations
+            collectionId: parking-stations
             title:
               en: Parking stations, inventory
             stationType: ParkingStation

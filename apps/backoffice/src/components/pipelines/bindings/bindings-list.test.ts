@@ -11,8 +11,8 @@ import {
 } from './bindings-list.ts'
 
 const flows = [
-  { name: 'content', target: 'distribution' },
-  { name: 'projection', target: 'dataset' },
+  { name: 'content', target: 'dataset' },
+  { name: 'projection', target: 'collection' },
   { name: 'timeseries-index', target: 'catalog' },
 ] as Flow[]
 
@@ -98,25 +98,25 @@ describe('what the engine is asked', () => {
 describe('what a binding applies to', () => {
   it('says it in words by scope and by the target of the flow', () => {
     expect(appliesTo(t, binding({}), flows)).toBe(
-      'Every distribution (Content, Static)',
+      'Every dataset (Content, Static)',
     )
     expect(
       appliesTo(
         t,
-        binding({ scope: 'distribution', distributionId: 'museums.pois' }),
+        binding({ scope: 'dataset', datasetId: 'museums.pois' }),
         flows,
       ),
     ).toBe('museums.pois · own schedule')
     expect(
       appliesTo(
         t,
-        binding({ scope: 'dataset', datasetId: 'museums', match: {} }),
+        binding({ scope: 'collection', collectionId: 'museums', match: {} }),
         flows,
       ),
     ).toBe('museums · own schedule')
     expect(
       appliesTo(t, binding({ scope: 'all', flow: 'projection' }), flows),
-    ).toBe('Every dataset')
+    ).toBe('Every collection')
     expect(
       appliesTo(t, binding({ scope: 'all', flow: 'timeseries-index' }), flows),
     ).toBe('The catalog')
@@ -124,8 +124,8 @@ describe('what a binding applies to', () => {
 
   it('sorts by flow, then from the least specific rule to the override', () => {
     const list = [
-      binding({ id: 'd', scope: 'distribution', distributionId: 'a.b' }),
-      binding({ id: 'ds', scope: 'dataset', datasetId: 'a', match: {} }),
+      binding({ id: 'd', scope: 'dataset', datasetId: 'a.b' }),
+      binding({ id: 'c', scope: 'collection', collectionId: 'a', match: {} }),
       binding({ id: 's', match: { standard: 'gtfs', nature: 'static' } }),
       binding({ id: 'a', match: {} }),
       binding({ id: 'p', flow: 'probe', match: {} }),
@@ -133,7 +133,7 @@ describe('what a binding applies to', () => {
     expect(sortBindings(list).map((item) => item.id)).toEqual([
       'a',
       's',
-      'ds',
+      'c',
       'd',
       'p',
     ])

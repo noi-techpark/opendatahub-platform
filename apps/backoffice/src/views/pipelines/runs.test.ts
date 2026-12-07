@@ -148,27 +148,27 @@ describe('flow runs list', () => {
     expect(link.text()).toContain('content')
   })
 
-  it('filters by trigger and dataset too, in the query and the request', async () => {
+  it('filters by trigger and collection too, in the query and the request', async () => {
     const { wrapper, router } = await open('/catalog/pipelines/runs')
     const trigger = wrapper
       .findAll('select')
       .find((item) => item.text().includes('Any trigger'))!
     await trigger.setValue('schedule')
-    const dataset = wrapper
+    const collection = wrapper
       .findAll('label')
-      .find((item) => item.text() === 'Dataset')!
+      .find((item) => item.text() === 'Collection')!
     await wrapper
-      .find(`#${CSS.escape(dataset.attributes('for')!)}`)
+      .find(`#${CSS.escape(collection.attributes('for')!)}`)
       .setValue('museums')
     await wrapper.find('form[aria-label="Filter runs"]').trigger('submit')
     await settle(8)
     expect(router.currentRoute.value.query).toMatchObject({
       trigger: 'schedule',
-      dataset: 'museums',
+      collection: 'museums',
     })
     const last = requestsTo('GET', '/orchestrator/flow-runs').at(-1)!
     expect(last.search.get('trigger')).toBe('schedule')
-    expect(last.search.get('datasetId')).toBe('museums')
+    expect(last.search.get('collectionId')).toBe('museums')
   })
 
   it('switches between the views', async () => {
@@ -768,7 +768,7 @@ describe('flow run detail', () => {
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/flow-runs')[0]!.body).toEqual({
       flow: 'content',
-      distributionId: 'archive.example',
+      datasetId: 'archive.example',
       force: false,
     })
     expect(wrapper.text()).toContain('Queued a new run')
@@ -780,7 +780,7 @@ describe('flow run detail', () => {
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/flow-runs')[0]!.body).toEqual({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       force: false,
     })
     expect(wrapper.find('[data-testid="held-by-pause"]').text()).toContain(
@@ -790,7 +790,7 @@ describe('flow run detail', () => {
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/flow-runs')[1]!.body).toEqual({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       force: true,
     })
     expect(wrapper.text()).toContain('Queued a new run')

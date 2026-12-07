@@ -10,10 +10,10 @@ afterEach(() => {
 describe('RegisterPage', () => {
   it('leaves for the registration of Keycloak and comes back to next', async () => {
     const context = harness()
-    context.mountShell(RegisterPage, { next: '/datasets/a' })
+    context.mountShell(RegisterPage, { next: '/collections/a' })
     await vi.waitFor(() => expect(context.navigated).toHaveLength(1))
     const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
-    expect(flow.next).toBe('/datasets/a')
+    expect(flow.next).toBe('/collections/a')
     expect(context.navigated.at(-1)).toContain('prompt=create')
   })
 

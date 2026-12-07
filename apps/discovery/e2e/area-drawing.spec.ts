@@ -63,7 +63,7 @@ async function drawPolygon(
 async function applyArea(page: Page) {
   const dialog = page.getByRole('dialog')
   await dialog
-    .getByRole('button', { name: 'Show datasets in this area', exact: true })
+    .getByRole('button', { name: 'Show collections in this area', exact: true })
     .click()
   await expect(dialog).toBeHidden()
   await expect(page).toHaveURL(/shape=/)
@@ -106,11 +106,11 @@ test.describe('drawing the area on the map', () => {
     ).toContainText('Area')
     await expect(
       page
-        .getByRole('list', { name: /datasets/i })
+        .getByRole('list', { name: /collections/i })
         .or(page.locator('article'))
         .first(),
     ).toBeVisible()
-    await expect(page).not.toHaveURL(/\/(datasets|distributions)\/[^?]/)
+    await expect(page).not.toHaveURL(/\/(collections|datasets)\/[^?]/)
   })
 
   test('redraws the polygon, then clears the area', async ({ page }) => {

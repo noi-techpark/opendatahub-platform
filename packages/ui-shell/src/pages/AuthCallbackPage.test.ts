@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 async function arrive(context: ReturnType<typeof harness>, query: string) {
-  await context.session.signIn('/datasets')
+  await context.session.signIn('/collections')
   const { state } = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
   window.history.replaceState(
     null,
@@ -66,7 +66,7 @@ describe('AuthCallbackPage', () => {
     const wrapper = context.mountShell(AuthCallbackPage)
     expect(wrapper.text()).toBe('Signing you in…')
     await flushPromises()
-    expect(go.mock.calls).toEqual([['/datasets']])
+    expect(go.mock.calls).toEqual([['/collections']])
   })
 
   it('goes nowhere when it is gone before IAM has answered', async () => {
@@ -121,7 +121,7 @@ describe('AuthCallbackPage', () => {
     await wrapper.get('button').trigger('click')
     await flushPromises()
     const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
-    expect(flow.next).toBe('/datasets')
+    expect(flow.next).toBe('/collections')
   })
 
   it('refuses an answer that belongs to no request of this tab', async () => {

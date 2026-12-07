@@ -104,10 +104,8 @@ describe('words of a run', () => {
   })
 
   it('names the target, the catalog when the run has none', () => {
-    expect(runTargetOf({ ...failed, distributionId: 'a.b' }, en).label).toBe(
-      'a.b',
-    )
-    const none = { ...failed, distributionId: undefined, datasetId: undefined }
+    expect(runTargetOf({ ...failed, datasetId: 'a.b' }, en).label).toBe('a.b')
+    const none = { ...failed, datasetId: undefined, collectionId: undefined }
     expect(runTargetOf(none, en).label).toBe('The catalog')
     expect(runTargetOf(none, de).label).toBe('Der Katalog')
   })

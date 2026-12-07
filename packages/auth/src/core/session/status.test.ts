@@ -134,7 +134,7 @@ describe('the status of the session', () => {
       bodies.push(request.headers.get('Authorization'))
       return tokenResponse(jwt())
     })
-    const sent = context.session.fetch(`${apiUrl}/v1/datasets`)
+    const sent = context.session.fetch(`${apiUrl}/v1/collections`)
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(bodies).toEqual([])
     answer(`?code=c&state=${context.state}`)
@@ -272,7 +272,7 @@ describe('a request held while the hint is checked', () => {
       )
       return new Response(null, { status: 401 })
     })
-    const request = context.session.fetch(`${apiUrl}/v1/datasets`)
+    const request = context.session.fetch(`${apiUrl}/v1/collections`)
     answer(`?error=login_required&state=${context.state}`)
     await request
     expect(sent).toEqual([null])

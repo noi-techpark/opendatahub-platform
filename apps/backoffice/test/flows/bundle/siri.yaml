@@ -1,7 +1,7 @@
 format: 1
 name: siri
 description: Sample a SIRI endpoint, read its deliveries and vehicle locations, write the siri slice. Realtime data is never tiled.
-target: distribution
+target: dataset
 concurrency: {runs: 4, steps: 3}
 params:
   sampleCount: {type: integer, default: 3, description: "Readings of the endpoint in all, the first one included."}
@@ -21,7 +21,7 @@ steps:
     retry: {maxAttempts: 3, backoffSeconds: 60}
     timeoutSeconds: 1800
 
-  # Reads the deliveries of the distribution's service into entity files, streaming the XML:
+  # Reads the deliveries of the dataset's service into entity files, streaming the XML:
   # vehicle activities with their locations, journeys, situations and one line per reading.
   # No rule is applied here.
   - id: decode
@@ -30,7 +30,7 @@ steps:
     with:
       snapshot: ${steps.fetch.outputs.snapshot}
       samples: ${steps.fetch.outputs.samples}
-      services: ${distribution.entity}
+      services: ${dataset.entity}
     retry: {maxAttempts: 2, backoffSeconds: 60}
     timeoutSeconds: 600
     resources: {memoryMB: 1024}

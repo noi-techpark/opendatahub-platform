@@ -31,18 +31,18 @@ function counts() {
   return ok({ category: [{ value: 'mobility', count: 3 }] })
 }
 
-function dataset(total: number, seen: string[] = []) {
+function collection(total: number, seen: string[] = []) {
   return fakeClient({
     GET: (path, init) => {
       seen.push(path)
-      return path === '/v1/datasets/facets' ? counts() : list(total)(init)
+      return path === '/v1/collections/facets' ? counts() : list(total)(init)
     },
   })
 }
 
 describe('useSearch', () => {
   it('loads the page asked for and counts the pages from the response', async () => {
-    const { value } = await withComposable(dataset(45), () =>
+    const { value } = await withComposable(collection(45), () =>
       useSearch(ref({ q: 'x' }), ref(3)),
     )
     expect(value.items.value.map((item) => item.id)).toEqual([
@@ -60,8 +60,9 @@ describe('useSearch', () => {
     const queries: Record<string, unknown>[] = []
     const client = fakeClient({
       GET: (path, init) => {
-        if (path === '/v1/datasets') queries.push((init as Init).params.query)
-        return path === '/v1/datasets/facets' ? counts() : list(45)(init)
+        if (path === '/v1/collections')
+          queries.push((init as Init).params.query)
+        return path === '/v1/collections/facets' ? counts() : list(45)(init)
       },
     })
     await withComposable(client, () => useSearch(ref({ q: 'x' }), ref(2)))
@@ -73,13 +74,13 @@ describe('useSearch', () => {
     const client = fakeClient({
       GET: (path, init) => {
         queries[path] = (init as Init).params.query
-        return path === '/v1/datasets/facets' ? counts() : list(45)(init)
+        return path === '/v1/collections/facets' ? counts() : list(45)(init)
       },
     })
     const { value } = await withComposable(client, () =>
       useSearch(ref({ q: 'x', sort: 'title', lang: 'en' }), ref(2)),
     )
-    expect(queries['/v1/datasets/facets']).toEqual({ q: 'x' })
+    expect(queries['/v1/collections/facets']).toEqual({ q: 'x' })
     expect(value.facets.value).toEqual({
       category: [{ value: 'mobility', count: 3 }],
     })
@@ -88,17 +89,17 @@ describe('useSearch', () => {
   it('keeps the facets when only the page changes', async () => {
     const seen: string[] = []
     const page = ref(1)
-    await withComposable(dataset(45, seen), () => useSearch(ref({}), page))
+    await withComposable(collection(45, seen), () => useSearch(ref({}), page))
     page.value = 2
     await flushPromises()
-    expect(seen.filter((path) => path === '/v1/datasets')).toHaveLength(2)
-    expect(seen.filter((path) => path === '/v1/datasets/facets')).toHaveLength(
-      1,
-    )
+    expect(seen.filter((path) => path === '/v1/collections')).toHaveLength(2)
+    expect(
+      seen.filter((path) => path === '/v1/collections/facets'),
+    ).toHaveLength(1)
   })
 
   it('answers a page past the last with no items and the real page count', async () => {
-    const { value } = await withComposable(dataset(3), () =>
+    const { value } = await withComposable(collection(3), () =>
       useSearch(ref({}), ref(9)),
     )
     expect(value.items.value).toEqual([])
@@ -111,7 +112,7 @@ describe('useSearch', () => {
     const client = fakeClient({
       GET: (path, init) => {
         seen.push((init as Init).params.query)
-        return path === '/v1/datasets/facets' ? counts() : list(0)(init)
+        return path === '/v1/collections/facets' ? counts() : list(0)(init)
       },
     })
     await withComposable(client, () => useSearch(ref({ shape }), ref(1)))

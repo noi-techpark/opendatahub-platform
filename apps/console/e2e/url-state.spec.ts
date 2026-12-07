@@ -162,7 +162,7 @@ test.describe('the maps of the dashboard in its address', () => {
     expect((await lastState(page, 1))?.active).toEqual(['sta-public-transport'])
 
     const feeds = second.getByRole('list', {
-      name: 'Distributions of STA public transport',
+      name: 'Datasets of STA public transport',
     })
     await feeds
       .getByText(/vehicle positions/i)
@@ -248,7 +248,7 @@ test.describe('the maps of the dashboard in its address', () => {
     const rail = page
       .locator('odh-map-view')
       .nth(1)
-      .getByRole('complementary', { name: 'Datasets' })
+      .getByRole('complementary', { name: 'Collections' })
     await rail.getByRole('searchbox').fill('transport')
     await expect.poll(() => query(page).get('b.q')).toBe('transport')
     expect(query(page).get('a.q')).toBeNull()
@@ -257,7 +257,7 @@ test.describe('the maps of the dashboard in its address', () => {
       page
         .locator('odh-map-view')
         .nth(1)
-        .getByRole('complementary', { name: 'Datasets' })
+        .getByRole('complementary', { name: 'Collections' })
         .getByRole('searchbox'),
     ).toHaveValue('transport')
   })
@@ -271,7 +271,7 @@ test.describe('the maps of the dashboard in its address', () => {
       page
         .locator('odh-map-view')
         .nth(1)
-        .getByRole('complementary', { name: 'Datasets' }),
+        .getByRole('complementary', { name: 'Collections' }),
     ).toBeVisible()
     await expect
       .poll(async () => (await lastState(page, 1))?.zoom)

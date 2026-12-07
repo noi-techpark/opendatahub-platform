@@ -19,8 +19,8 @@ export interface BindingsFilter {
 
 export const bindingScopes: BindingScope[] = [
   'rule',
+  'collection',
   'dataset',
-  'distribution',
   'all',
 ]
 
@@ -63,10 +63,10 @@ export function serverFilter(filter: BindingsFilter): BindingFilter {
 export function appliesTo(t: Translate, binding: Binding, flows: Flow[]) {
   if (binding.scope !== 'all') return matchText(t, binding)
   const target = flows.find((flow) => flow.name === binding.flow)?.target
-  return t(words(target === 'catalog' ? 'theCatalog' : 'everyDataset'))
+  return t(words(target === 'catalog' ? 'theCatalog' : 'everyCollection'))
 }
 
-// A binding by its flow and what it applies to: "gtfs · Every distribution (GTFS, Static)".
+// A binding by its flow and what it applies to: "gtfs · Every dataset (GTFS, Static)".
 export function bindingName(t: Translate, binding: Binding, flows: Flow[]) {
   return `${binding.flow} · ${appliesTo(t, binding, flows)}`
 }

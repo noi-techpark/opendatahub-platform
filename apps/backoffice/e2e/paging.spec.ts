@@ -17,32 +17,32 @@ const below = (page: Page, list: string) =>
   })
 
 test.describe('paging the lists of the catalog module', () => {
-  test('pages the datasets, with a pager above and below, in the address', async ({
+  test('pages the collections, with a pager above and below, in the address', async ({
     page,
   }) => {
-    await openAs(page, 'editor', '/catalog/datasets?pagesize=20')
-    await expect(above(page, 'Datasets')).toContainText(/^1–20 of \d+$/)
-    await expect(below(page, 'Datasets')).toContainText(/^1–20 of \d+$/)
+    await openAs(page, 'editor', '/catalog/collections?pagesize=20')
+    await expect(above(page, 'Collections')).toContainText(/^1–20 of \d+$/)
+    await expect(below(page, 'Collections')).toContainText(/^1–20 of \d+$/)
     await expect(
-      below(page, 'Datasets').getByRole('button', { name: 'Previous page' }),
+      below(page, 'Collections').getByRole('button', { name: 'Previous page' }),
     ).toBeDisabled()
     await expect(page.getByRole('button', { name: /show more/i })).toHaveCount(
       0,
     )
     const first = (await page.locator('tbody tr').first().textContent())!
 
-    await below(page, 'Datasets')
+    await below(page, 'Collections')
       .getByRole('button', { name: 'Next page' })
       .click()
     await expect.poll(() => query(page)).toEqual({ pagesize: '20', page: '2' })
-    await expect(above(page, 'Datasets')).toContainText(/^21–\d+ of \d+$/)
+    await expect(above(page, 'Collections')).toContainText(/^21–\d+ of \d+$/)
     await expect(
-      above(page, 'Datasets').getByRole('button', { name: 'Page 2' }),
+      above(page, 'Collections').getByRole('button', { name: 'Page 2' }),
     ).toHaveAttribute('aria-current', 'page')
     await expect(page.locator('tbody tr').first()).not.toHaveText(first)
 
     await page.goBack()
-    await expect(page).toHaveURL(/\/catalog\/datasets\?pagesize=20$/)
+    await expect(page).toHaveURL(/\/catalog\/collections\?pagesize=20$/)
     await expect(page.locator('tbody tr').first()).toHaveText(first)
     await page.goForward()
     await expect.poll(() => query(page)).toEqual({ pagesize: '20', page: '2' })
@@ -51,28 +51,28 @@ test.describe('paging the lists of the catalog module', () => {
   test('starts again at the first page when the page size changes', async ({
     page,
   }) => {
-    await openAs(page, 'editor', '/catalog/datasets?pagesize=20&page=2')
-    await expect(above(page, 'Datasets')).toContainText(/^21–/)
+    await openAs(page, 'editor', '/catalog/collections?pagesize=20&page=2')
+    await expect(above(page, 'Collections')).toContainText(/^21–/)
     const size = page.getByRole('combobox', { name: 'Rows per page' }).first()
     await pick(size, '100')
-    await expect(page).toHaveURL(/\/catalog\/datasets\?pagesize=100$/)
-    await expect(above(page, 'Datasets')).toContainText(/^1–\d+ of \d+$/)
+    await expect(page).toHaveURL(/\/catalog\/collections\?pagesize=100$/)
+    await expect(above(page, 'Collections')).toContainText(/^1–\d+ of \d+$/)
     await expectPicked(size, '100')
   })
 
   test('shows the last page for a page past it and leaves the address', async ({
     page,
   }) => {
-    await openAs(page, 'editor', '/catalog/datasets?pagesize=20&page=99')
-    await expect(above(page, 'Datasets')).toContainText(/^21–\d+ of \d+/)
+    await openAs(page, 'editor', '/catalog/collections?pagesize=20&page=99')
+    await expect(above(page, 'Collections')).toContainText(/^21–\d+ of \d+/)
     expect(query(page)).toEqual({ pagesize: '20', page: '99' })
   })
 
   test('turns the page with the keyboard and announces the range', async ({
     page,
   }) => {
-    await openAs(page, 'editor', '/catalog/distributions?pagesize=20')
-    const next = above(page, 'Distributions').getByRole('button', {
+    await openAs(page, 'editor', '/catalog/datasets?pagesize=20')
+    const next = above(page, 'Datasets').getByRole('button', {
       name: 'Next page',
     })
     await next.focus()
@@ -82,14 +82,14 @@ test.describe('paging the lists of the catalog module', () => {
     await expect(
       page.getByRole('status').filter({ hasText: 'Showing' }),
     ).toHaveText(/^Showing 21–40 of \d+$/)
-    await scan(page, 'distributions-paged')
+    await scan(page, 'datasets-paged')
   })
 
   test('brings the top of the list into view after a change from the pager below', async ({
     page,
   }) => {
-    await openAs(page, 'editor', '/catalog/datasets?pagesize=20')
-    const next = below(page, 'Datasets').getByRole('button', {
+    await openAs(page, 'editor', '/catalog/collections?pagesize=20')
+    const next = below(page, 'Collections').getByRole('button', {
       name: 'Next page',
     })
     await next.scrollIntoViewIfNeeded()
@@ -103,7 +103,7 @@ test.describe('paging the lists of the catalog module', () => {
       )
       .toBeLessThan(0)
     await next.click()
-    await expect(above(page, 'Datasets')).toContainText(/^21–/)
+    await expect(above(page, 'Collections')).toContainText(/^21–/)
     await expect
       .poll(() =>
         page
@@ -115,22 +115,22 @@ test.describe('paging the lists of the catalog module', () => {
       .toBeGreaterThanOrEqual(-1)
   })
 
-  test('pages the distributions and goes back to page one on a filter', async ({
+  test('pages the datasets and goes back to page one on a filter', async ({
     page,
   }) => {
-    await openAs(page, 'editor', '/catalog/distributions?pagesize=20')
-    await expect(above(page, 'Distributions')).toContainText(/^1–20 of \d+$/)
-    await below(page, 'Distributions')
+    await openAs(page, 'editor', '/catalog/datasets?pagesize=20')
+    await expect(above(page, 'Datasets')).toContainText(/^1–20 of \d+$/)
+    await below(page, 'Datasets')
       .getByRole('button', { name: 'Page 3' })
       .click()
     await expect.poll(() => query(page)).toEqual({ pagesize: '20', page: '3' })
-    await expect(above(page, 'Distributions')).toContainText(/^41–\d+ of \d+$/)
+    await expect(above(page, 'Datasets')).toContainText(/^41–\d+ of \d+$/)
 
-    await page.getByLabel('Dataset').fill('parking-stations')
+    await page.getByLabel('Collection').fill('parking-stations')
     await page.getByRole('button', { name: 'Filter' }).click()
     await expect
       .poll(() => query(page))
-      .toEqual({ dataset: 'parking-stations', pagesize: '20' })
+      .toEqual({ collection: 'parking-stations', pagesize: '20' })
   })
 })
 
@@ -139,7 +139,7 @@ test.describe('paging the runs', () => {
     const runs = Array.from({ length: total }, (_, index) => ({
       ...failedRun,
       id: `0193a4d0-0000-7000-8000-${String(index).padStart(12, '0')}`,
-      distributionId: `bulk.run-${String(index).padStart(2, '0')}`,
+      datasetId: `bulk.run-${String(index).padStart(2, '0')}`,
     }))
     await page.route(/\/orchestrator\/flow-runs\?/, async (route) => {
       const params = new URL(route.request().url()).searchParams

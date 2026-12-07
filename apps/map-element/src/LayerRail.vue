@@ -56,11 +56,11 @@ const summary = computed(() => {
   })
 })
 
-const distributionsLine = (row: RailRow) =>
+const datasetsLine = (row: RailRow) =>
   fill(
     row.children.length === 1
-      ? props.text.rail.distributionsOne
-      : props.text.rail.distributions,
+      ? props.text.rail.datasetsOne
+      : props.text.rail.datasets,
     { count: row.children.length, shown: row.onMap },
   )
 </script>
@@ -132,12 +132,10 @@ const distributionsLine = (row: RailRow) =>
           class="border-line mb-1 ml-6 border-l pl-2"
         >
           <p class="text-caption text-ink-muted py-1">
-            {{ distributionsLine(row) }}
+            {{ datasetsLine(row) }}
           </p>
           <ul
-            :aria-label="
-              fill(text.rail.distributionsOf, { dataset: row.title })
-            "
+            :aria-label="fill(text.rail.datasetsOf, { collection: row.title })"
           >
             <li
               v-for="child in row.children"
@@ -165,8 +163,8 @@ const distributionsLine = (row: RailRow) =>
                 <p>{{ child.title }}</p>
                 <p class="text-caption text-ink-muted">
                   {{
-                    child.control === 'with-dataset'
-                      ? text.rail.withDataset
+                    child.control === 'with-collection'
+                      ? text.rail.withCollection
                       : text.rail.notOnMap
                   }}
                 </p>

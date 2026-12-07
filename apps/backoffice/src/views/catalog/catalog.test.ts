@@ -40,18 +40,18 @@ async function open(path: string) {
   return mounted
 }
 
-function datasetsPaged(asked: string[], totalPages = 2) {
+function collectionsPaged(asked: string[], totalPages = 2) {
   server.use(
-    http.get('*/v1/datasets', ({ request }) => {
+    http.get('*/v1/collections', ({ request }) => {
       const params = new URL(request.url).searchParams
       asked.push(`${params.get('pagenumber')}/${params.get('pagesize')}`)
       const pagenumber = Number(params.get('pagenumber'))
-      const id = pagenumber === 1 ? 'first-dataset' : 'second-dataset'
+      const id = pagenumber === 1 ? 'first-collection' : 'second-collection'
       return HttpResponse.json({
         items:
           pagenumber > totalPages
             ? []
-            : [{ ...datasetItem, id, detail: { en: { title: id } } }],
+            : [{ ...collectionItem, id, detail: { en: { title: id } } }],
         total: 80,
         totalPages,
         pagenumber,
@@ -61,7 +61,7 @@ function datasetsPaged(asked: string[], totalPages = 2) {
   )
 }
 
-const datasetItem = {
+const collectionItem = {
   hasLanguage: ['en'],
   categories: ['mobility'],
   tags: [],
@@ -70,14 +70,14 @@ const datasetItem = {
   standards: [],
   natures: [],
   closed: false,
-  distributionCount: 0,
+  datasetCount: 0,
 }
 
 describe('the catalog lists', () => {
-  it('pages the datasets with a pager above and below that stay in step', async () => {
+  it('pages the collections with a pager above and below that stay in step', async () => {
     const asked: string[] = []
-    datasetsPaged(asked)
-    const { wrapper, router } = await open('/catalog/datasets')
+    collectionsPaged(asked)
+    const { wrapper, router } = await open('/catalog/collections')
     expect(asked).toEqual(['1/50'])
     expect(pagerSummary(wrapper, 'above')).toBe('1–50 of 80')
     expect(pagerSummary(wrapper, 'below')).toBe('1–50 of 80')
@@ -89,8 +89,8 @@ describe('the catalog lists', () => {
     await settle(6)
     expect(asked).toEqual(['1/50', '2/50'])
     expect(router.currentRoute.value.query).toEqual({ page: '2' })
-    expect(wrapper.text()).toContain('second-dataset')
-    expect(wrapper.text()).not.toContain('first-dataset')
+    expect(wrapper.text()).toContain('second-collection')
+    expect(wrapper.text()).not.toContain('first-collection')
     expect(pagerSummary(wrapper, 'above')).toBe('51–80 of 80')
     expect(
       pagerButton(wrapper, 'Page 2', 'above').attributes('aria-current'),
@@ -102,20 +102,20 @@ describe('the catalog lists', () => {
     router.go(-1)
     await settle(6)
     expect(router.currentRoute.value.query).toEqual({})
-    expect(wrapper.text()).toContain('first-dataset')
+    expect(wrapper.text()).toContain('first-collection')
   })
 
   it('opens the page and page size of the link', async () => {
     const asked: string[] = []
-    datasetsPaged(asked)
-    await open('/catalog/datasets?page=2&pagesize=20')
+    collectionsPaged(asked)
+    await open('/catalog/collections?page=2&pagesize=20')
     expect(asked).toEqual(['2/20'])
   })
 
   it('goes back to page one when the search changes', async () => {
     const asked: string[] = []
-    datasetsPaged(asked)
-    const { wrapper, router } = await open('/catalog/datasets?q=bike&page=2')
+    collectionsPaged(asked)
+    const { wrapper, router } = await open('/catalog/collections?q=bike&page=2')
     await wrapper.find('input[type="text"]').setValue('park')
     await wrapper.find('form[role="search"]').trigger('submit')
     await settle(6)
@@ -125,22 +125,22 @@ describe('the catalog lists', () => {
 
   it('shows the last page for a page past it and leaves the address as it is', async () => {
     const asked: string[] = []
-    datasetsPaged(asked)
-    const { wrapper, router } = await open('/catalog/datasets?page=9')
+    collectionsPaged(asked)
+    const { wrapper, router } = await open('/catalog/collections?page=9')
     await settle(6)
     expect(asked).toEqual(['9/50', '2/50'])
     expect(router.currentRoute.value.query).toEqual({ page: '9' })
-    expect(wrapper.text()).toContain('second-dataset')
+    expect(wrapper.text()).toContain('second-collection')
     expect(pagerSummary(wrapper, 'above')).toBe('51–80 of 80')
     await pagerButton(wrapper, 'Previous page').trigger('click')
     await settle(6)
     expect(router.currentRoute.value.query).toEqual({})
-    expect(wrapper.text()).toContain('first-dataset')
+    expect(wrapper.text()).toContain('first-collection')
   })
 
   it('shows no empty list for a page past the last one while the last is loading', async () => {
     server.use(
-      http.get('*/v1/datasets', async ({ request }) => {
+      http.get('*/v1/collections', async ({ request }) => {
         const params = new URL(request.url).searchParams
         const page = Number(params.get('pagenumber'))
         if (page === 2) await delay(1500)
@@ -148,7 +148,13 @@ describe('the catalog lists', () => {
           items:
             page > 2
               ? []
-              : [{ ...datasetItem, id: 'x', detail: { en: { title: 'x' } } }],
+              : [
+                  {
+                    ...collectionItem,
+                    id: 'x',
+                    detail: { en: { title: 'x' } },
+                  },
+                ],
           total: 80,
           totalPages: 2,
           pagenumber: page,
@@ -156,24 +162,24 @@ describe('the catalog lists', () => {
         })
       }),
     )
-    const { wrapper } = await open('/catalog/datasets?page=9')
+    const { wrapper } = await open('/catalog/collections?page=9')
     await new Promise((resolve) => setTimeout(resolve, 600))
-    expect(wrapper.text()).not.toContain('No dataset matches.')
+    expect(wrapper.text()).not.toContain('No collection matches.')
     expect(wrapper.text()).toContain('Loading')
   })
 
   it('reads a page size that is not offered as the default', async () => {
     const asked: string[] = []
-    datasetsPaged(asked)
-    await open('/catalog/datasets?pagesize=7')
+    collectionsPaged(asked)
+    await open('/catalog/collections?pagesize=7')
     expect(asked).toEqual(['1/50'])
   })
 })
 
 describe('the catalog lists in the address', () => {
-  function datasetsAsked(asked: (string | null)[]) {
+  function collectionsAsked(asked: (string | null)[]) {
     server.use(
-      http.get('*/v1/datasets', ({ request }) => {
+      http.get('*/v1/collections', ({ request }) => {
         asked.push(new URL(request.url).searchParams.get('q'))
         return HttpResponse.json({
           items: [],
@@ -186,10 +192,10 @@ describe('the catalog lists in the address', () => {
     )
   }
 
-  it('searches the datasets by the text of the link, and writes a submitted search', async () => {
+  it('searches the collections by the text of the link, and writes a submitted search', async () => {
     const asked: (string | null)[] = []
-    datasetsAsked(asked)
-    const { wrapper, router } = await open('/catalog/datasets?q=bike')
+    collectionsAsked(asked)
+    const { wrapper, router } = await open('/catalog/collections?q=bike')
     expect(asked).toEqual(['bike'])
     expect(wrapper.find('input[type="text"]').element).toHaveProperty(
       'value',
@@ -209,15 +215,15 @@ describe('the catalog lists in the address', () => {
     )
   })
 
-  it('filters the distributions by the dataset of the link', async () => {
+  it('filters the datasets by the collection of the link', async () => {
     const { wrapper, router } = await open(
-      '/catalog/distributions?dataset=bike-sharing',
+      '/catalog/datasets?collection=bike-sharing',
     )
     const input = wrapper.find('input.font-mono')
     expect(input.element).toHaveProperty('value', 'bike-sharing')
     expect(
       wrapper
-        .find('a[href="/catalog/distributions/new?dataset=bike-sharing"]')
+        .find('a[href="/catalog/datasets/new?collection=bike-sharing"]')
         .exists(),
     ).toBe(true)
     await input.setValue('')
@@ -227,16 +233,16 @@ describe('the catalog lists in the address', () => {
   })
 })
 
-describe('dataset editing', () => {
-  it('lists the datasets with a link to each', async () => {
-    const { wrapper } = await open('/catalog/datasets')
-    expect(wrapper.find('h1').text()).toContain('Datasets')
-    const link = wrapper.find('a[href="/catalog/datasets/parking-stations"]')
+describe('collection editing', () => {
+  it('lists the collections with a link to each', async () => {
+    const { wrapper } = await open('/catalog/collections')
+    expect(wrapper.find('h1').text()).toContain('Collections')
+    const link = wrapper.find('a[href="/catalog/collections/parking-stations"]')
     expect(link.text()).toBe('Parking stations')
   })
 
   it('saves owned fields with a PUT', async () => {
-    const { wrapper } = await open('/catalog/datasets/parking-stations')
+    const { wrapper } = await open('/catalog/collections/parking-stations')
     expect(wrapper.find('h1').text()).toBe('Parking stations')
     await wrapper
       .findAll('[role="tab"]')
@@ -247,7 +253,7 @@ describe('dataset editing', () => {
     await wrapper.find('form').trigger('submit')
     await settle(8)
     const put = requests.find((request) => request.method === 'PUT')!
-    expect(put.url).toBe('/v1/datasets/parking-stations')
+    expect(put.url).toBe('/v1/collections/parking-stations')
     expect(put.body).toMatchObject({
       detail: { de: { title: 'Parkplätze' } },
       hasLanguage: ['en', 'it', 'de'],
@@ -257,7 +263,7 @@ describe('dataset editing', () => {
   })
 
   it('validates before writing anything', async () => {
-    const { wrapper } = await open('/catalog/datasets/new')
+    const { wrapper } = await open('/catalog/collections/new')
     await field(wrapper, 'Id').setValue('Bad Id')
     await wrapper.find('form').trigger('submit')
     await settle()
@@ -267,7 +273,7 @@ describe('dataset editing', () => {
   })
 
   it('requires at least one category before writing', async () => {
-    const { wrapper } = await open('/catalog/datasets/new')
+    const { wrapper } = await open('/catalog/collections/new')
     await field(wrapper, 'Id').setValue('weather-stations')
     await field(wrapper, 'Title (English)').setValue('Weather stations')
     await wrapper.find('form').trigger('submit')
@@ -276,8 +282,8 @@ describe('dataset editing', () => {
     expect(requests.some((request) => request.method === 'PUT')).toBe(false)
   })
 
-  it('creates a dataset and opens it for editing', async () => {
-    const { wrapper, router } = await open('/catalog/datasets/new')
+  it('creates a collection and opens it for editing', async () => {
+    const { wrapper, router } = await open('/catalog/collections/new')
     await field(wrapper, 'Id').setValue('weather-stations')
     await field(wrapper, 'Title (English)').setValue('Weather stations')
     await option(wrapper, 'Categories', 'Environment').setValue(true)
@@ -287,33 +293,33 @@ describe('dataset editing', () => {
     const put = requests.find((request) => request.method === 'PUT')!
     expect(put.body).toMatchObject({ categories: ['environment', 'tourism'] })
     expect(router.currentRoute.value.path).toBe(
-      '/catalog/datasets/weather-stations',
+      '/catalog/collections/weather-stations',
     )
   })
 })
 
-describe('the dataset page', () => {
-  it('links the public page of the dataset to discovery', async () => {
-    const { wrapper } = await open('/catalog/datasets/parking-stations')
+describe('the collection page', () => {
+  it('links the public page of the collection to discovery', async () => {
+    const { wrapper } = await open('/catalog/collections/parking-stations')
     expect(
       wrapper
-        .find('a[href^="https://discovery.example/datasets/"]')
+        .find('a[href^="https://discovery.example/collections/"]')
         .attributes('href'),
-    ).toBe('https://discovery.example/datasets/parking-stations')
+    ).toBe('https://discovery.example/collections/parking-stations')
   })
 
-  it('shows the plain format label of a distribution, without version or entity', async () => {
-    const { wrapper } = await open('/catalog/datasets/parking-stations')
-    const section = wrapper.find('#distributions')
+  it('shows the plain format label of a dataset, without version or entity', async () => {
+    const { wrapper } = await open('/catalog/collections/parking-stations')
+    const section = wrapper.find('#datasets')
     expect(section.text()).toContain('Time series')
     expect(section.text()).not.toContain('Time series ·')
   })
 })
 
-describe('distribution editing', () => {
+describe('dataset editing', () => {
   it('edits the providers list and saves it in order without derived fields', async () => {
     const { wrapper } = await open(
-      '/catalog/distributions/parking-stations.inventory',
+      '/catalog/datasets/parking-stations.inventory',
     )
     const rows = () => wrapper.findAll('#providers tbody tr')
     expect(rows()).toHaveLength(3)
@@ -339,7 +345,7 @@ describe('distribution editing', () => {
     await wrapper.find('form').trigger('submit')
     await settle(8)
     const put = requests.find((request) => request.method === 'PUT')!
-    expect(put.url).toBe('/v1/distributions/parking-stations.inventory')
+    expect(put.url).toBe('/v1/datasets/parking-stations.inventory')
     const body = put.body as { providers: { name: string; closed: boolean }[] }
     expect(body.providers.map((provider) => provider.name)).toEqual([
       'Autostrada del Brennero',
@@ -356,7 +362,7 @@ describe('distribution editing', () => {
   })
 
   it('rejects a malformed access request before saving', async () => {
-    const { wrapper } = await open('/catalog/distributions/museums.pois')
+    const { wrapper } = await open('/catalog/datasets/museums.pois')
     await field(wrapper, 'Request access of provider 1').setValue(
       'www.example.com',
     )
@@ -366,27 +372,27 @@ describe('distribution editing', () => {
     expect(requests.some((entry) => entry.method === 'PUT')).toBe(false)
   })
 
-  it('prefills a new distribution with its dataset', async () => {
+  it('prefills a new dataset with its collection', async () => {
     const { wrapper } = await open(
-      '/catalog/distributions/new?dataset=bike-sharing',
+      '/catalog/datasets/new?collection=bike-sharing',
     )
-    expect((field(wrapper, 'Dataset').element as HTMLInputElement).value).toBe(
-      'bike-sharing',
-    )
+    expect(
+      (field(wrapper, 'Collection').element as HTMLInputElement).value,
+    ).toBe('bike-sharing')
     expect((field(wrapper, 'Id').element as HTMLInputElement).value).toBe(
       'bike-sharing.',
     )
   })
 
-  it('links the public page of a distribution to discovery', async () => {
+  it('links the public page of a dataset to discovery', async () => {
     const { wrapper } = await open(
-      '/catalog/distributions/parking-stations.inventory',
+      '/catalog/datasets/parking-stations.inventory',
     )
     expect(
       wrapper
-        .find('a[href^="https://discovery.example/distributions/"]')
+        .find('a[href^="https://discovery.example/datasets/"]')
         .attributes('href'),
-    ).toBe('https://discovery.example/distributions/parking-stations.inventory')
+    ).toBe('https://discovery.example/datasets/parking-stations.inventory')
   })
 })
 

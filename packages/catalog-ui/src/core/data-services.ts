@@ -1,6 +1,6 @@
 import type { DataService, DataServiceSummary } from './types.ts'
 
-/** A data service read on its own as the summary a dataset embeds, which is what the pages use. */
+/** A data service read on its own as the summary a collection embeds, which is what the pages use. */
 export function summaryOf(service: DataService): DataServiceSummary {
   const { detail } = service
   return {

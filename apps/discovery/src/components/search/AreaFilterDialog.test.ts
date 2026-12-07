@@ -57,7 +57,7 @@ describe('AreaFilterDialog', () => {
     expect(body().textContent).toContain(
       'The area was simplified from 400 to 90 points to fit the search.',
     )
-    press('Show datasets in this area')
+    press('Show collections in this area')
     await flushPromises()
     expect(wrapper.emitted('apply')).toEqual([
       ['POLYGON ((1 2, 3 2, 3 4, 1 2))'],
@@ -68,7 +68,7 @@ describe('AreaFilterDialog', () => {
     const wrapper = await dialog(square)
     press('Clear area')
     await flushPromises()
-    press('Show datasets in this area')
+    press('Show collections in this area')
     await flushPromises()
     expect(wrapper.emitted('apply')).toEqual([[undefined]])
   })

@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: >-
     The orchestrator is the catalog's pipeline flow engine (ADR 0027). It stores flows and
-    scripts as immutable revisions, binds distributions, datasets and the catalog to flows,
+    scripts as immutable revisions, binds datasets, collections and the catalog to flows,
     schedules and triggers flow runs, dispatches their steps to workers over RabbitMQ, owns
     timeouts, retries, pauses and the run history with step logs. This document defines its HTTP
     API for the backoffice, `catalogctl` and agents, and, under `components/schemas`, the RabbitMQ
@@ -43,7 +43,7 @@ tags:
   - name: scripts
     description: Scripts run by the script worker, as immutable revisions.
   - name: bindings
-    description: Which flows run for which distribution, dataset or the catalog, with which params.
+    description: Which flows run for which dataset, collection or the catalog, with which params.
   - name: pauses
     description: Pauses of everything (`global`) and of single bindings.
   - name: flow-runs
@@ -82,11 +82,11 @@ paths:
               example:
                 - uses: catalog.enhancement
                   title: Write the enhancement
-                  summary: Saves what the run found out about the distribution so the catalog can show it.
+                  summary: Saves what the run found out about the dataset so the catalog can show it.
                   category: write
                   kind: builtin
                   pool: builtin
-                  description: Saves the results of this flow for the distribution in the catalog.
+                  description: Saves the results of this flow for the dataset in the catalog.
                   inputs:
                     slice:
                       type: string
@@ -98,7 +98,7 @@ paths:
                       type: list
                       required: false
                       label: Facts
-                      help: Counts and descriptions shown on the distribution page.
+                      help: Counts and descriptions shown on the dataset page.
                       suggest:
                         fromOutput: facts
                   outputs:
@@ -134,7 +134,7 @@ paths:
               example:
                 - name: content
                   description: Crawl a content API endpoint, extract record geometry and schema, write the content slice.
-                  target: distribution
+                  target: dataset
                   activeRevision: 7
                   latestRevision: 8
                   paused: false
@@ -163,7 +163,7 @@ paths:
             schema:
               $ref: '#/components/schemas/FlowValidationRequest'
             example:
-              content: "format: 1\nname: content\ntarget: distribution\nsteps: []\n"
+              content: "format: 1\nname: content\ntarget: dataset\nsteps: []\n"
       responses:
         '200':
           description: >-
@@ -208,8 +208,8 @@ paths:
               example:
                 flow:
                   name: probe
-                  description: Check that a distribution answers.
-                  target: distribution
+                  description: Check that a dataset answers.
+                  target: dataset
                   activeRevision: 2
                   latestRevision: 2
                   paused: false
@@ -219,7 +219,7 @@ paths:
                   flow: probe
                   revision: 2
                   sha256: 3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a
-                  content: "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                  content: "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n"
                   message: Probe with HEAD first
                   author: alice
                   writerKind: human
@@ -256,7 +256,7 @@ paths:
                 items:
                   - revision: 8
                     sha256: 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
-                    message: Skip tiles for realtime distributions
+                    message: Skip tiles for realtime datasets
                     author: alice
                     writerKind: human
                     createdAt: '2026-11-22T10:12:00Z'
@@ -295,7 +295,7 @@ paths:
             schema:
               $ref: '#/components/schemas/RevisionInput'
             example:
-              content: "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+              content: "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n"
               message: Probe with HEAD first
               baseRevision: 1
               activate: false
@@ -310,7 +310,7 @@ paths:
                 flow: probe
                 revision: 2
                 sha256: 3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a
-                content: "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                content: "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n"
                 message: Probe with HEAD first
                 author: alice
                 writerKind: human
@@ -327,7 +327,7 @@ paths:
                 revision: 8
                 sha256: 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
                 content: "format: 1\nname: content\n..."
-                message: Skip tiles for realtime distributions
+                message: Skip tiles for realtime datasets
                 author: alice
                 writerKind: human
                 createdAt: '2026-11-22T10:12:00Z'
@@ -401,7 +401,7 @@ paths:
               example:
                 from: 7
                 to: 8
-                unified: "--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: distribution.nature\n+      notIn: [realtime]\n"
+                unified: "--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: dataset.nature\n+      notIn: [realtime]\n"
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -448,7 +448,7 @@ paths:
               example:
                 name: content
                 description: Crawl a content API endpoint, extract record geometry and schema, write the content slice.
-                target: distribution
+                target: dataset
                 activeRevision: 6
                 latestRevision: 8
                 paused: false
@@ -476,7 +476,7 @@ paths:
                 status: 422
                 detail: 1 binding would become invalid
                 problems:
-                  - path: distribution.content.museums.siag
+                  - path: dataset.content.museums.siag
                     message: param pageSize is not declared by revision 8
   /orchestrator/flows/{flow}/deactivate:
     parameters:
@@ -517,7 +517,7 @@ paths:
               example:
                 name: content
                 description: Crawl a content API endpoint, extract record geometry and schema, write the content slice.
-                target: distribution
+                target: dataset
                 latestRevision: 8
                 paused: false
                 updatedAt: '2026-11-22T11:30:00Z'
@@ -840,8 +840,8 @@ paths:
       operationId: listBindings
       summary: List bindings
       description: >-
-        Lists the bindings: default rules by standard and nature, the bindings of one dataset,
-        per-distribution overrides, and the bindings of dataset and catalog flows. Each carries its schedule, whether it is paused,
+        Lists the bindings: default rules by standard and nature, the bindings of one collection,
+        per-dataset overrides, and the bindings of collection and catalog flows. Each carries its schedule, whether it is paused,
         when it fires next and its last run, so a list needs no other call. Requires role
         `pipeline-viewer`.
       x-required-role: pipeline-viewer
@@ -854,17 +854,17 @@ paths:
           schema:
             $ref: '#/components/schemas/FlowName'
           example: content
-        - name: distributionId
-          in: query
-          required: false
-          description: Only the overrides of this distribution (use `listDistributionFlows` for what applies to it).
-          schema:
-            type: string
-          example: museums.siag
         - name: datasetId
           in: query
           required: false
-          description: Only the bindings of this dataset, those with scope dataset.
+          description: Only the overrides of this dataset (use `listDatasetFlows` for what applies to it).
+          schema:
+            type: string
+          example: museums.siag
+        - name: collectionId
+          in: query
+          required: false
+          description: Only the bindings of this collection, those with scope collection.
           schema:
             type: string
           example: museums
@@ -891,7 +891,7 @@ paths:
           example: failed
       responses:
         '200':
-          description: The matching bindings, rules first, then dataset bindings, then overrides by distribution.
+          description: The matching bindings, rules first, then collection bindings, then overrides by dataset.
           content:
             application/json:
               schema:
@@ -929,10 +929,10 @@ paths:
       operationId: createBinding
       summary: Create a binding
       description: >-
-        Creates a rule (`scope: rule`, matching standard and nature), the binding of one dataset
-        (`scope: dataset`, optionally narrowed by standard and nature), a distribution override
-        (`scope: distribution`) or the binding of a flow for every dataset or the catalog (`scope:
-        all`). The id is derived from scope, flow and match, dataset or distribution, so a second
+        Creates a rule (`scope: rule`, matching standard and nature), the binding of one collection
+        (`scope: collection`, optionally narrowed by standard and nature), a dataset override
+        (`scope: dataset`) or the binding of a flow for every collection or the catalog (`scope:
+        all`). The id is derived from scope, flow and match, collection or dataset, so a second
         binding for the same key gets 409. Every binding states its own schedule: an interval, or `null` for manual
         runs and after-run triggers only; a missing schedule is 422. Params are validated against
         the flow's declared params. Requires role `pipeline-author`.
@@ -949,20 +949,20 @@ paths:
               override:
                 summary: Museums try GpsInfo first and run every six hours
                 value:
-                  scope: distribution
+                  scope: dataset
                   flow: content
-                  distributionId: museums.siag
+                  datasetId: museums.siag
                   params:
                     sources: [GpsInfo, Geo, LatLon]
                   schedule:
                     everySeconds: 21600
                   enabled: true
-              dataset:
-                summary: The museums dataset runs the content flow hourly, for its content distributions only
+              collection:
+                summary: The museums collection runs the content flow hourly, for its content datasets only
                 value:
-                  scope: dataset
+                  scope: collection
                   flow: content
-                  datasetId: museums
+                  collectionId: museums
                   match:
                     standard: opendatahub-content
                   params: {}
@@ -970,7 +970,7 @@ paths:
                     everySeconds: 3600
                   enabled: true
               rule:
-                summary: Every GTFS static distribution runs the gtfs flow daily
+                summary: Every GTFS static dataset runs the gtfs flow daily
                 value:
                   scope: rule
                   flow: gtfs
@@ -989,10 +989,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.siag
-                scope: distribution
+                id: dataset.content.museums.siag
+                scope: dataset
                 flow: content
-                distributionId: museums.siag
+                datasetId: museums.siag
                 params:
                   sources: [GpsInfo, Geo, LatLon]
                 schedule:
@@ -1026,7 +1026,7 @@ paths:
         bindings of that flow for that target, at every specificity. Schedules and after-run
         triggers queue nothing while held; manual runs and retries get 409 unless they set
         `force`; dry test runs are never held. Running runs continue. Pausing again replaces the
-        reason and keeps the original author and time. To pause one distribution only, create its
+        reason and keeps the original author and time. To pause one dataset only, create its
         override first (`overrideBinding`) and pause that. Requires role `pipeline-operator`.
       x-required-role: pipeline-operator
       tags: [bindings, pauses]
@@ -1038,7 +1038,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PauseBatchInput'
             example:
-              bindingIds: [rule.content.opendatahub-content.static, distribution.content.museums.siag]
+              bindingIds: [rule.content.opendatahub-content.static, dataset.content.museums.siag]
               reason: Source migrating to a new host
       responses:
         '200':
@@ -1111,10 +1111,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.siag
-                scope: distribution
+                id: dataset.content.museums.siag
+                scope: dataset
                 flow: content
-                distributionId: museums.siag
+                datasetId: museums.siag
                 params:
                   sources: [GpsInfo, Geo, LatLon]
                 pinnedRevision: 6
@@ -1145,7 +1145,7 @@ paths:
       summary: Replace a binding
       description: >-
         Replaces the binding's params, schedule, pinned revision, script pins and enabled flag. Scope, flow,
-        match and distribution are its identity and cannot change. The schedule is required (an
+        match and dataset are its identity and cannot change. The schedule is required (an
         interval or `null`). `version` must be the stored version, else 409. A pause of the binding
         stays. Requires role `pipeline-author`.
       x-required-role: pipeline-author
@@ -1158,9 +1158,9 @@ paths:
             schema:
               $ref: '#/components/schemas/BindingInput'
             example:
-              scope: distribution
+              scope: dataset
               flow: content
-              distributionId: museums.siag
+              datasetId: museums.siag
               params:
                 sources: [GpsInfo, Geo, LatLon]
               pinnedRevision: 6
@@ -1176,10 +1176,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.siag
-                scope: distribution
+                id: dataset.content.museums.siag
+                scope: dataset
                 flow: content
-                distributionId: museums.siag
+                datasetId: museums.siag
                 params:
                   sources: [GpsInfo, Geo, LatLon]
                 pinnedRevision: 6
@@ -1208,7 +1208,7 @@ paths:
       summary: Delete a binding
       description: >-
         Deletes a binding and its pause; the change is kept in its history. Deleting an override
-        returns the distribution to its rules. Requires role `pipeline-author`.
+        returns the dataset to its rules. Requires role `pipeline-author`.
       x-required-role: pipeline-author
       tags: [bindings]
       responses:
@@ -1229,7 +1229,7 @@ paths:
       description: >-
         Changes only the schedule of a binding: an operator's lever that needs no author role.
         `schedule: null` turns scheduling off for the binding (after-run triggers and manual runs
-        still work). To change one distribution only, create its override with `overrideBinding`
+        still work). To change one dataset only, create its override with `overrideBinding`
         first. Requires role `pipeline-operator`.
       x-required-role: pipeline-operator
       tags: [bindings]
@@ -1252,10 +1252,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.siag
-                scope: distribution
+                id: dataset.content.museums.siag
+                scope: dataset
                 flow: content
-                distributionId: museums.siag
+                datasetId: museums.siag
                 params: {}
                 schedule:
                   everySeconds: 3600
@@ -1279,28 +1279,28 @@ paths:
       - $ref: '#/components/parameters/BindingIdPath'
     post:
       operationId: overrideBinding
-      summary: Create the override of a binding for one distribution
+      summary: Create the override of a binding for one dataset
       description: >-
-        Creates the distribution-scope binding of the given distribution for the flow of this
-        binding, mirroring what applies to that distribution now: the merged params of its
+        Creates the dataset-scope binding of the given dataset for the flow of this
+        binding, mirroring what applies to that dataset now: the merged params of its
         matching bindings, the schedule and pinned revision of the most specific one and their
-        merged script pins. Nothing a run does changes; the override only gives the distribution
+        merged script pins. Nothing a run does changes; the override only gives the dataset
         a binding of its own, which can then be paused, scheduled or edited alone. It answers 200
-        with the existing override when there is one. The source is a rule or dataset binding that
-        matches the distribution; `all` bindings and overrides have nothing to override (409). A
-        flow that targets datasets or the catalog has no binding for one distribution (422).
+        with the existing override when there is one. The source is a rule or collection binding that
+        matches the dataset; `all` bindings and overrides have nothing to override (409). A
+        flow that targets collections or the catalog has no binding for one dataset (422).
         Requires role `pipeline-operator`.
       x-required-role: pipeline-operator
       tags: [bindings]
       requestBody:
         required: true
-        description: The distribution to override for.
+        description: The dataset to override for.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/BindingOverrideInput'
             example:
-              distributionId: museums.siag
+              datasetId: museums.siag
       responses:
         '200':
           description: The override existed.
@@ -1309,10 +1309,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.siag
-                scope: distribution
+                id: dataset.content.museums.siag
+                scope: dataset
                 flow: content
-                distributionId: museums.siag
+                datasetId: museums.siag
                 params: {}
                 schedule:
                   everySeconds: 86400
@@ -1329,10 +1329,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/Binding'
               example:
-                id: distribution.content.museums.siag
-                scope: distribution
+                id: dataset.content.museums.siag
+                scope: dataset
                 flow: content
-                distributionId: museums.siag
+                datasetId: museums.siag
                 params: {}
                 schedule:
                   everySeconds: 86400
@@ -1389,26 +1389,26 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /orchestrator/distributions/{distributionId}/flows:
+  /orchestrator/datasets/{datasetId}/flows:
     parameters:
-      - name: distributionId
+      - name: datasetId
         in: path
         required: true
-        description: The distribution, as registered in the catalog.
+        description: The dataset, as registered in the catalog.
         schema:
           type: string
         example: museums.siag
     get:
-      operationId: listDistributionFlows
-      summary: Resolve the flows of a distribution
+      operationId: listDatasetFlows
+      summary: Resolve the flows of a dataset
       description: >-
-        Resolves what the engine does for one distribution: the flows its standard and nature
-        match, the bindings of its dataset and its overrides select, each with the effective
+        Resolves what the engine does for one dataset: the flows its standard and nature
+        match, the bindings of its collection and its overrides select, each with the effective
         revision, the script revisions a run
         started now would use, merged params, schedule, next run, last run and the bindings that
-        contribute: the winning one (the most specific: override, then dataset binding, then rule),
+        contribute: the winning one (the most specific: override, then collection binding, then rule),
         all of them and which are paused. A run is held when `global` or any contributing binding
-        is paused. A flow without an active revision is listed as inactive. The distribution's
+        is paused. A flow without an active revision is listed as inactive. The dataset's
         standard, nature and lifecycle are read from the catalog at request time. Requires role
         `pipeline-viewer`.
       x-required-role: pipeline-viewer
@@ -1419,9 +1419,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DistributionFlows'
+                $ref: '#/components/schemas/DatasetFlows'
               example:
-                distributionId: museums.siag
+                datasetId: museums.siag
                 standard: opendatahub-content
                 nature: static
                 lifecycle: supported
@@ -1436,8 +1436,8 @@ paths:
                       sources: [GpsInfo, Geo, LatLon]
                     schedule:
                       everySeconds: 21600
-                    bindingIds: [rule.content.opendatahub-content.static, distribution.content.museums.siag]
-                    winningBindingId: distribution.content.museums.siag
+                    bindingIds: [rule.content.opendatahub-content.static, dataset.content.museums.siag]
+                    winningBindingId: dataset.content.museums.siag
                     nextRunAt: '2026-11-22T18:00:00Z'
                     lastRun:
                       id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
@@ -1458,8 +1458,8 @@ paths:
                     revision: 3
                     pinned: false
                     params: {}
-                    bindingIds: [distribution.gtfs.museums.siag]
-                    winningBindingId: distribution.gtfs.museums.siag
+                    bindingIds: [dataset.gtfs.museums.siag]
+                    winningBindingId: dataset.gtfs.museums.siag
                     error: 'flow gtfs: param feedUrl is required and has no default'
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -1467,18 +1467,18 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /orchestrator/distribution-flows:
+  /orchestrator/dataset-flows:
     get:
-      operationId: listAllDistributionFlows
-      summary: Resolve the flows of many distributions
+      operationId: listAllDatasetFlows
+      summary: Resolve the flows of many datasets
       description: >-
-        What `listDistributionFlows` answers, for every distribution of the catalog in one list:
+        What `listDatasetFlows` answers, for every dataset of the catalog in one list:
         for each, the flows that apply with their effective revision, params, schedule, next run,
         last run, winning and contributing bindings and pauses, resolved from one read of the
-        bindings, the pauses and the schedule state. Distributions are ordered by id and paged
-        like other lists. With `flow`, only the distributions the flow applies to are listed, and
-        each carries only that flow. `standard` and `nature` narrow the distributions as in the
-        catalog's own listing. Retired distributions are listed with no flows. Requires role
+        bindings, the pauses and the schedule state. Datasets are ordered by id and paged
+        like other lists. With `flow`, only the datasets the flow applies to are listed, and
+        each carries only that flow. `standard` and `nature` narrow the datasets as in the
+        catalog's own listing. Retired datasets are listed with no flows. Requires role
         `pipeline-viewer`.
       x-required-role: pipeline-viewer
       tags: [bindings]
@@ -1486,21 +1486,21 @@ paths:
         - name: flow
           in: query
           required: false
-          description: Only the distributions this flow applies to, with only this flow.
+          description: Only the datasets this flow applies to, with only this flow.
           schema:
             $ref: '#/components/schemas/FlowName'
           example: content
         - name: standard
           in: query
           required: false
-          description: Only distributions of this standard.
+          description: Only datasets of this standard.
           schema:
             $ref: '#/components/schemas/StandardName'
           example: opendatahub-content
         - name: nature
           in: query
           required: false
-          description: Only distributions of this nature.
+          description: Only datasets of this nature.
           schema:
             $ref: '#/components/schemas/Nature'
           example: static
@@ -1508,14 +1508,14 @@ paths:
         - $ref: '#/components/parameters/PageSize'
       responses:
         '200':
-          description: One page of distributions with the flows that apply to each, ordered by distribution id.
+          description: One page of datasets with the flows that apply to each, ordered by dataset id.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DistributionFlowsPage'
+                $ref: '#/components/schemas/DatasetFlowsPage'
               example:
                 items:
-                  - distributionId: museums.siag
+                  - datasetId: museums.siag
                     standard: opendatahub-content
                     nature: static
                     lifecycle: supported
@@ -1668,7 +1668,7 @@ paths:
                 generatedAt: '2026-12-01T10:15:00Z'
                 flows:
                   - flow: probe
-                    description: Probe the access URL of a distribution and record its health.
+                    description: Probe the access URL of a dataset and record its health.
                     current: true
                     cap: 12
                     revisions: [3]
@@ -1756,17 +1756,17 @@ paths:
       x-required-role: pipeline-viewer
       tags: [flow-runs]
       parameters:
-        - name: distributionId
-          in: query
-          required: false
-          description: Only runs for this distribution.
-          schema:
-            type: string
-          example: museums.siag
         - name: datasetId
           in: query
           required: false
-          description: Only runs for this dataset (dataset flows such as `projection`).
+          description: Only runs for this dataset.
+          schema:
+            type: string
+          example: museums.siag
+        - name: collectionId
+          in: query
+          required: false
+          description: Only runs for this collection (collection flows such as `projection`).
           schema:
             type: string
           example: museums
@@ -1826,7 +1826,7 @@ paths:
                   - id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                     flow: content
                     revision: 7
-                    distributionId: museums.siag
+                    datasetId: museums.siag
                     trigger: schedule
                     mode: normal
                     status: failed
@@ -1838,7 +1838,7 @@ paths:
                     failedStep: write
                     error:
                       kind: retryable
-                      message: 'PUT http://metadata-api:8080/v1/distributions/museums.siag/enhancements/content: 503 Service Unavailable'
+                      message: 'PUT http://metadata-api:8080/v1/datasets/museums.siag/enhancements/content: 503 Service Unavailable'
                     traceId: 4bf92f3577b34da6a3ce929d0e0e4736
                     queuedAt: '2026-11-22T12:00:00Z'
                     outputsExpired: false
@@ -1865,7 +1865,7 @@ paths:
       operationId: createFlowRun
       summary: Start a flow run
       description: >-
-        Queues a run of a flow for one distribution, one dataset, or the catalog, outside its
+        Queues a run of a flow for one dataset, one collection, or the catalog, outside its
         schedule, with the binding's effective revision and params plus any param overrides given.
         Script revisions are resolved when the run starts and recorded on it. Steps that stop a run
         early when nothing changed (`stopIf` on fetch) are ignored when `force` is set. A flow and
@@ -1886,7 +1886,7 @@ paths:
               $ref: '#/components/schemas/FlowRunRequest'
             example:
               flow: content
-              distributionId: museums.siag
+              datasetId: museums.siag
               params:
                 pageSize: 50
               force: true
@@ -1901,7 +1901,7 @@ paths:
                 id: 0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44
                 flow: content
                 revision: 7
-                distributionId: museums.siag
+                datasetId: museums.siag
                 trigger: manual
                 mode: normal
                 requestedBy: bob
@@ -1936,7 +1936,7 @@ paths:
       summary: Test-run a flow against a target
       description: >-
         Runs a flow revision, a draft that is not stored (`content`), or stored script revisions
-        and drafts in place of the resolved ones, against a chosen distribution or dataset. In a
+        and drafts in place of the resolved ones, against a chosen dataset or collection. In a
         dry run (the default) builtin writers validate their payload against the catalog or
         geo-layers contract and return it as their output instead of writing; nothing reaches
         metadata-api or geo-api, and fetch reads the source without storing a snapshot.
@@ -1961,7 +1961,7 @@ paths:
               $ref: '#/components/schemas/TestRunRequest'
             example:
               flow: content
-              distributionId: museums.siag
+              datasetId: museums.siag
               scripts:
                 content.geometry:
                   content: "from opendatahub_flow import step\n..."
@@ -1979,7 +1979,7 @@ paths:
                 id: 0193a4d0-3a10-7e21-9b11-2c4d6e8f0a12
                 flow: content
                 revision: 7
-                distributionId: museums.siag
+                datasetId: museums.siag
                 trigger: test
                 mode: dry-run
                 requestedBy: alice
@@ -2036,7 +2036,7 @@ paths:
                   id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                   flow: content
                   revision: 7
-                  distributionId: museums.siag
+                  datasetId: museums.siag
                   trigger: schedule
                   mode: normal
                   status: running
@@ -2137,7 +2137,7 @@ paths:
                 id: 0193a4e1-0a20-7c11-9d31-4e5f6a7b8c9d
                 flow: content
                 revision: 7
-                distributionId: museums.siag
+                datasetId: museums.siag
                 trigger: retry
                 reuseFrom: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                 rerunSteps: [geometry, summary, tiles]
@@ -2203,7 +2203,7 @@ paths:
                 id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                 flow: content
                 revision: 7
-                distributionId: museums.siag
+                datasetId: museums.siag
                 trigger: schedule
                 mode: normal
                 status: running
@@ -2254,7 +2254,7 @@ paths:
                 id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
                 flow: content
                 revision: 7
-                distributionId: museums.siag
+                datasetId: museums.siag
                 trigger: schedule
                 mode: normal
                 status: failed
@@ -2602,16 +2602,16 @@ paths:
       operationId: searchLogs
       summary: Search logs
       description: >-
-        Searches stored log entries across runs by distribution, flow, run, step, level, time and
+        Searches stored log entries across runs by dataset, flow, run, step, level, time and
         text (case-insensitive substring of the message), newest first. Requires role
         `pipeline-viewer`.
       x-required-role: pipeline-viewer
       tags: [logs]
       parameters:
-        - name: distributionId
+        - name: datasetId
           in: query
           required: false
-          description: Only entries of runs for this distribution.
+          description: Only entries of runs for this dataset.
           schema:
             type: string
           example: museums.siag
@@ -2676,7 +2676,7 @@ paths:
                     level: warn
                     source: script
                     message: record has no position
-                    distributionId: museums.siag
+                    datasetId: museums.siag
                     flow: content
                     traceId: 4bf92f3577b34da6a3ce929d0e0e4736
                     spanId: 53995c3f42cd8ad8
@@ -2721,7 +2721,7 @@ paths:
                 flows:
                   - name: probe
                     revision: 2
-                    content: "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                    content: "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n"
                 scripts:
                   - name: content.geometry
                     language: python
@@ -2774,7 +2774,7 @@ paths:
                 format: 1
                 flows:
                   - name: probe
-                    content: "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                    content: "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n"
                 scripts: []
                 bindings: []
               message: Bootstrap from engine/
@@ -2855,10 +2855,10 @@ components:
       name: bindingId
       in: path
       required: true
-      description: Id of the binding, derived from its scope, flow and match or distribution.
+      description: Id of the binding, derived from its scope, flow and match or dataset.
       schema:
         $ref: '#/components/schemas/BindingId'
-      example: distribution.content.museums.siag
+      example: dataset.content.museums.siag
     RunIdPath:
       name: runId
       in: path
@@ -2973,7 +2973,7 @@ components:
             type: https://opendatahub.com/problems/invalid-request
             title: Invalid request
             status: 400
-            detail: flow projection needs a datasetId and no distributionId
+            detail: flow projection needs a collectionId and no datasetId
     Unauthorized:
       description: The bearer token is missing or unknown.
       content:
@@ -3010,7 +3010,7 @@ components:
             status: 403
             detail: operation needs role pipeline-operator
     NotFound:
-      description: The target distribution or dataset does not exist in the catalog, or the flow, script, revision, binding, run or step does not exist.
+      description: The target dataset or collection does not exist in the catalog, or the flow, script, revision, binding, run or step does not exist.
       content:
         application/problem+json:
           schema:
@@ -3019,7 +3019,7 @@ components:
             type: https://opendatahub.com/problems/not-found
             title: Not found
             status: 404
-            detail: distribution parking-stations.bolzano.static not found
+            detail: dataset parking-stations.bolzano.static not found
     Conflict:
       description: >-
         A run of the same pipeline or flow for the same target is active, a pause holds the
@@ -3131,12 +3131,12 @@ components:
         - siri
         - netex
         - gbfs
-      description: Standard of a distribution, as in the catalog contract.
+      description: Standard of a dataset, as in the catalog contract.
       example: gtfs
     Nature:
       type: string
       enum: [static, realtime, archive]
-      description: Nature of a distribution, as in the catalog contract.
+      description: Nature of a dataset, as in the catalog contract.
       example: static
     RetryPolicy:
       type: object
@@ -3186,11 +3186,11 @@ components:
       example: human
     FlowTarget:
       type: string
-      enum: [distribution, dataset, catalog]
+      enum: [dataset, collection, catalog]
       description: >-
-        What one run of the flow is for: one distribution, one dataset (`projection`), or the
+        What one run of the flow is for: one dataset, one collection (`projection`), or the
         whole catalog (`timeseries-index`).
-      example: distribution
+      example: dataset
     StepKind:
       type: string
       enum: [builtin, go, script]
@@ -3242,7 +3242,7 @@ components:
       required: [field]
       description: >-
         One comparison on a field; exactly one operator is set. There is no expression language.
-        `field` is `distribution.<field>`, `params.<name>`, `run.<field>`,
+        `field` is `dataset.<field>`, `params.<name>`, `run.<field>`,
         `steps.<id>.outputs.<name>[.<key>…]` (a path into an object output; outputs of a skipped
         step are null) or, in a `finally` step only, `run.outcome` (`succeeded`, `failed` or
         `stopped`).
@@ -3250,7 +3250,7 @@ components:
         field:
           type: string
           description: The field compared.
-          example: distribution.nature
+          example: dataset.nature
         equals:
           description: True when the field equals this value.
           example: realtime
@@ -3363,9 +3363,9 @@ components:
           description: >-
             Inputs. A value that is exactly one reference (`${...}`) keeps the referenced type; a
             string containing references is interpolated as text. References:
-            `${distribution.<field>}` (`id`, `accessURL`, `standard`, `entity`, `nature`,
+            `${dataset.<field>}` (`id`, `accessURL`, `standard`, `entity`, `nature`,
             `lifecycle`, `mediaType`; `entity` is the catalog's `standard.entity`, for SIRI the
-            service VM, ET or SX, and empty when the distribution has none), `${dataset.id}`,
+            service VM, ET or SX, and empty when the dataset has none), `${collection.id}`,
             `${params.<name>}`, `${run.id}`,
             `${run.force}`, `${run.mode}`, `${run.trigger}` and `${steps.<id>.outputs.<name>}`;
             in a `forEach` step also `${<as>}` and `${<as>.<key>}`, and an output of a `forEach`
@@ -3375,7 +3375,7 @@ components:
           example:
             records: ${steps.fetch.outputs.records}
             sources: ${params.sources}
-            service: ${distribution.entity}
+            service: ${dataset.entity}
         after:
           type: array
           items:
@@ -3402,7 +3402,7 @@ components:
             Run only when every condition holds; otherwise the step is `skipped`, its outputs are
             null, and steps depending on it still run (they may test the outputs with `exists`).
           example:
-            - field: distribution.nature
+            - field: dataset.nature
               notIn: [realtime]
         stopIf:
           type: array
@@ -3482,7 +3482,7 @@ components:
           description: >-
             Name of the entry in `with` and `when` of the step: `${<as>}`, `${<as>.<key>}` for a
             field of an object entry, and a condition `field` that starts with it. It may not be
-            `distribution`, `dataset`, `params`, `run` or `steps`.
+            `dataset`, `collection`, `params`, `run` or `steps`.
           example: feed
         maxParallel:
           type: integer
@@ -3506,7 +3506,7 @@ components:
       required: [flows]
       description: >-
         Queue this flow after a run of one of `flows` succeeded and was not stopped early. For a
-        dataset flow the target is the run's dataset; for a catalog flow the catalog. A run of
+        collection flow the target is the run's collection; for a catalog flow the catalog. A run of
         this flow already running is asked to run again once it ends.
       properties:
         flows:
@@ -3551,7 +3551,7 @@ components:
         target:
           $ref: '#/components/schemas/FlowTarget'
           description: What one run is for.
-          example: distribution
+          example: dataset
         slice:
           type: string
           enum: [archive, content, gbfs, gtfs, gtfs-rt, netex, siri, timeseries]
@@ -3598,7 +3598,7 @@ components:
               kind: builtin
               uses: probe.http
               with:
-                url: ${distribution.accessURL}
+                url: ${dataset.accessURL}
         layout:
           $ref: '#/components/schemas/FlowLayout'
           description: >-
@@ -3699,7 +3699,7 @@ components:
         example:
           type: string
           description: Inputs only. A sample value written as it would be in a flow.
-          example: ${distribution.accessURL}
+          example: ${dataset.accessURL}
         optional:
           type: boolean
           description: >-
@@ -3711,10 +3711,10 @@ components:
           type: string
           description: >-
             Inputs only. A reference the engine resolves when the flow does not give the input, so
-            the input wires itself. It may only name the distribution, the dataset or the run's
-            params (`${distribution.accessURL}`, `${params.sources}`); a registry that names anything
+            the input wires itself. It may only name the dataset, the collection or the run's
+            params (`${dataset.accessURL}`, `${params.sources}`); a registry that names anything
             else is rejected at load. An input with a default is never reported as missing.
-          example: ${distribution.accessURL}
+          example: ${dataset.accessURL}
         suggest:
           $ref: '#/components/schemas/StepPortSuggest'
           description: >-
@@ -3819,7 +3819,7 @@ components:
           type: string
           maxLength: 262144
           description: The YAML text.
-          example: "format: 1\nname: probe\ntarget: distribution\nsteps: []\n"
+          example: "format: 1\nname: probe\ntarget: dataset\nsteps: []\n"
     ValidationProblem:
       type: object
       additionalProperties: false
@@ -3868,7 +3868,7 @@ components:
           example:
             format: 1
             name: probe
-            target: distribution
+            target: dataset
             steps:
               - id: probe
                 kind: builtin
@@ -3963,7 +3963,7 @@ components:
         target:
           $ref: '#/components/schemas/FlowTarget'
           description: From the active revision.
-          example: distribution
+          example: dataset
         activeRevision:
           type: integer
           minimum: 1
@@ -4001,7 +4001,7 @@ components:
           description: The flow.
           example:
             name: probe
-            target: distribution
+            target: dataset
             activeRevision: 2
             latestRevision: 2
             paused: false
@@ -4030,7 +4030,7 @@ components:
           type: string
           maxLength: 262144
           description: The flow YAML, stored byte for byte.
-          example: "format: 1\nname: probe\ntarget: distribution\nsteps: []\n"
+          example: "format: 1\nname: probe\ntarget: dataset\nsteps: []\n"
         message:
           type: string
           minLength: 1
@@ -4065,7 +4065,7 @@ components:
         message:
           type: string
           description: Why it changed.
-          example: Skip tiles for realtime distributions
+          example: Skip tiles for realtime datasets
         author:
           type: string
           description: Writer who stored it.
@@ -4102,7 +4102,7 @@ components:
           example:
             - revision: 8
               sha256: 9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b
-              message: Skip tiles for realtime distributions
+              message: Skip tiles for realtime datasets
               author: alice
               writerKind: human
               createdAt: '2026-11-22T10:12:00Z'
@@ -4158,7 +4158,7 @@ components:
           example:
             format: 1
             name: probe
-            target: distribution
+            target: dataset
             steps:
               - id: probe
                 kind: builtin
@@ -4174,7 +4174,7 @@ components:
         message:
           type: string
           description: Why it changed.
-          example: Skip tiles for realtime distributions
+          example: Skip tiles for realtime datasets
         author:
           type: string
           description: Writer who stored it, through the API, the backoffice or an import.
@@ -4240,7 +4240,7 @@ components:
           description: >-
             Flows only: activate although some enabled, unpinned binding of the flow would become
             invalid under the revision (see 422 `invalid-bindings`). Those bindings stay stored and
-            show an error in `listDistributionFlows` until they are fixed. Ignored for scripts.
+            show an error in `listDatasetFlows` until they are fixed. Ignored for scripts.
           example: false
     DeactivateRequest:
       type: object
@@ -4422,28 +4422,28 @@ components:
           example: 3
     BindingScope:
       type: string
-      enum: [rule, dataset, distribution, all]
+      enum: [rule, collection, dataset, all]
       description: >-
-        `rule`: every distribution matching standard and nature (absent matches any); `dataset`:
-        one dataset, for its distributions that match standard and nature (absent matches any)
-        when the flow targets distributions, or for the dataset itself when it targets datasets;
-        `distribution`: an override for one distribution; `all`: the binding of a dataset or
-        catalog flow (every dataset, or the catalog). Specificity, most specific first:
-        distribution, dataset, rule, all.
+        `rule`: every dataset matching standard and nature (absent matches any); `collection`:
+        one collection, for its datasets that match standard and nature (absent matches any)
+        when the flow targets datasets, or for the collection itself when it targets collections;
+        `dataset`: an override for one dataset; `all`: the binding of a collection or
+        catalog flow (every collection, or the catalog). Specificity, most specific first:
+        dataset, collection, rule, all.
       example: rule
     BindingId:
       type: string
-      pattern: ^(rule\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|dataset\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|distribution\.[a-z0-9-]+\.[a-z0-9.-]+|all\.[a-z0-9-]+)$
+      pattern: ^(rule\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|collection\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|dataset\.[a-z0-9-]+\.[a-z0-9.-]+|all\.[a-z0-9-]+)$
       description: >-
-        Derived id: `rule.<flow>.<standard|any>.<nature|any>`, `dataset.<flow>.<dataset
-        id>.<standard|any>.<nature|any>`, `distribution.<flow>.<distribution id>` or
+        Derived id: `rule.<flow>.<standard|any>.<nature|any>`, `collection.<flow>.<collection
+        id>.<standard|any>.<nature|any>`, `dataset.<flow>.<dataset id>` or
         `all.<flow>`.
       example: rule.gtfs.gtfs.static
     BindingMatch:
       type: object
       additionalProperties: false
       description: >-
-        What a rule matches, or what a dataset binding narrows its dataset's distributions to; an
+        What a rule matches, or what a collection binding narrows its collection's datasets to; an
         absent field matches any.
       properties:
         standard:
@@ -4470,37 +4470,37 @@ components:
       additionalProperties: false
       required: [scope, flow, schedule]
       description: >-
-        A binding. Resolution for a distribution: each flow matched by an enabled rule, dataset
+        A binding. Resolution for a dataset: each flow matched by an enabled rule, collection
         binding or override applies once; params merge flow defaults, then rules from least to
-        most specific (none, nature, standard, both), then the bindings of the distribution's
-        dataset in the same order, then the override; the schedule and the pinned revision are
-        those of the most specific binding (override, dataset binding, rule), which also decides
+        most specific (none, nature, standard, both), then the bindings of the dataset's
+        collection in the same order, then the override; the schedule and the pinned revision are
+        those of the most specific binding (override, collection binding, rule), which also decides
         when the flow runs (a binding never inherits a schedule), and script pins merge per script
-        like params. An override or dataset binding with `enabled: false` removes the flow from the
-        distribution when it is the most specific one; one for a flow no rule matches adds it (a
-        fork). For a flow that targets datasets, a dataset binding outranks `all` for its dataset
+        like params. An override or collection binding with `enabled: false` removes the flow from the
+        dataset when it is the most specific one; one for a flow no rule matches adds it (a
+        fork). For a flow that targets collections, a collection binding outranks `all` for its collection
         and takes no match.
       properties:
         scope:
           $ref: '#/components/schemas/BindingScope'
           description: Scope.
-          example: distribution
+          example: dataset
         flow:
           $ref: '#/components/schemas/FlowName'
           description: The flow bound.
           example: content
         match:
           $ref: '#/components/schemas/BindingMatch'
-          description: For `rule`, and for `dataset` of a flow that targets distributions.
+          description: For `rule`, and for `collection` of a flow that targets datasets.
           example:
             standard: opendatahub-content
+        collectionId:
+          type: string
+          description: For `collection`; must have a dataset in the catalog when created.
+          example: museums
         datasetId:
           type: string
-          description: For `dataset`; must have a distribution in the catalog when created.
-          example: museums
-        distributionId:
-          type: string
-          description: For `distribution`; must exist in the catalog when created.
+          description: For `dataset`; must exist in the catalog when created.
           example: museums.siag
         params:
           type: object
@@ -4528,7 +4528,7 @@ components:
             type: integer
             minimum: 1
           description: >-
-            Run these script revisions instead of the active ones, for the distributions this
+            Run these script revisions instead of the active ones, for the datasets this
             binding applies to: a canary of a script. A pin wins over the active revision and over
             a `<script>@<revision>` in the flow.
           example:
@@ -4552,27 +4552,27 @@ components:
         id:
           $ref: '#/components/schemas/BindingId'
           description: Derived id.
-          example: distribution.content.museums.siag
+          example: dataset.content.museums.siag
         scope:
           $ref: '#/components/schemas/BindingScope'
           description: Scope.
-          example: distribution
+          example: dataset
         flow:
           $ref: '#/components/schemas/FlowName'
           description: The flow bound.
           example: content
         match:
           $ref: '#/components/schemas/BindingMatch'
-          description: For `rule`, and for `dataset` of a flow that targets distributions.
+          description: For `rule`, and for `collection` of a flow that targets datasets.
           example:
             standard: opendatahub-content
+        collectionId:
+          type: string
+          description: For `collection`.
+          example: museums
         datasetId:
           type: string
           description: For `dataset`.
-          example: museums
-        distributionId:
-          type: string
-          description: For `distribution`.
           example: museums.siag
         params:
           type: object
@@ -4607,8 +4607,8 @@ components:
         orphan:
           type: boolean
           description: >-
-            True when the distribution of an override no longer exists in the catalog or is
-            retired, or when the dataset of a dataset binding has no distribution that is not
+            True when the dataset of an override no longer exists in the catalog or is
+            retired, or when the collection of a collection binding has no dataset that is not
             retired; an orphan binding is inert.
           example: false
         version:
@@ -4672,17 +4672,17 @@ components:
           example: '2026-11-22T08:00:41Z'
         target:
           type: string
-          description: The distribution or dataset it ran for; absent for a catalog run.
+          description: The dataset or collection it ran for; absent for a catalog run.
           example: museums.siag
     BindingOverrideInput:
       type: object
       additionalProperties: false
-      required: [distributionId]
-      description: The distribution to create an override for.
+      required: [datasetId]
+      description: The dataset to create an override for.
       properties:
-        distributionId:
+        datasetId:
           type: string
-          description: The distribution; it must exist in the catalog and be matched by the source binding.
+          description: The dataset; it must exist in the catalog and be matched by the source binding.
           example: museums.siag
     BindingScheduleInput:
       type: object
@@ -4764,7 +4764,7 @@ components:
       additionalProperties: false
       required: [flow, pinned, params, bindingIds]
       description: >-
-        One flow as it applies to a distribution after resolving its bindings. A pair that cannot
+        One flow as it applies to a dataset after resolving its bindings. A pair that cannot
         run, for example because its merged params do not fit the flow, is listed with
         `error` and is inert: nothing is scheduled or queued for it. A manual run still starts.
       properties:
@@ -4812,7 +4812,7 @@ components:
         winningBindingId:
           $ref: '#/components/schemas/BindingId'
           description: >-
-            The most specific contributing binding (distribution override, then dataset binding,
+            The most specific contributing binding (dataset override, then collection binding,
             then rule), the one that decides schedule and pinned revision. Absent when none is
             enabled.
           example: rule.content.opendatahub-content.static
@@ -4848,19 +4848,19 @@ components:
           example: param pageSize is not declared by revision 8
         lastRun:
           $ref: '#/components/schemas/RunRef'
-          description: The last run of this flow for the distribution.
+          description: The last run of this flow for the dataset.
           example:
             id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
             status: succeeded
-    DistributionFlows:
+    DatasetFlows:
       type: object
       additionalProperties: false
-      required: [distributionId, standard, nature, lifecycle, flows]
-      description: What the engine does for one distribution.
+      required: [datasetId, standard, nature, lifecycle, flows]
+      description: What the engine does for one dataset.
       properties:
-        distributionId:
+        datasetId:
           type: string
-          description: The distribution.
+          description: The dataset.
           example: museums.siag
         standard:
           $ref: '#/components/schemas/StandardName'
@@ -4873,7 +4873,7 @@ components:
         lifecycle:
           type: string
           enum: [beta, supported, deprecated, retired]
-          description: Its lifecycle, read from the catalog; retired distributions run nothing.
+          description: Its lifecycle, read from the catalog; retired datasets run nothing.
           example: supported
         flows:
           type: array
@@ -4886,19 +4886,19 @@ components:
               pinned: false
               params: {}
               bindingIds: [rule.probe.any.any]
-    DistributionFlowsPage:
+    DatasetFlowsPage:
       type: object
       additionalProperties: false
       required: [items, total, totalPages, pagenumber, pagesize]
-      description: One page of distributions with the flows that apply to each.
+      description: One page of datasets with the flows that apply to each.
       properties:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/DistributionFlows'
-          description: Distributions ordered by id.
+            $ref: '#/components/schemas/DatasetFlows'
+          description: Datasets ordered by id.
           example:
-            - distributionId: museums.siag
+            - datasetId: museums.siag
               standard: opendatahub-content
               nature: static
               lifecycle: supported
@@ -4931,7 +4931,7 @@ components:
           example: 50
     PauseKey:
       type: string
-      pattern: ^(global|binding:(rule\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|dataset\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|distribution\.[a-z0-9-]+\.[a-z0-9.-]+|all\.[a-z0-9-]+))$
+      pattern: ^(global|binding:(rule\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|collection\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z0-9-]+\.[a-z]+|dataset\.[a-z0-9-]+\.[a-z0-9.-]+|all\.[a-z0-9-]+))$
       description: '`global` or `binding:<binding id>`.'
       example: binding:rule.content.opendatahub-content.static
     Pause:
@@ -5054,7 +5054,7 @@ components:
         description:
           type: string
           description: What the flow does, from its active revision, else from the newest revision the queue holds.
-          example: Probe the access URL of a distribution and record its health.
+          example: Probe the access URL of a dataset and record its health.
         current:
           type: boolean
           description: >-
@@ -5633,7 +5633,7 @@ components:
       additionalProperties: false
       required: [id, flow, revision, trigger, mode, status, dismissed, force, params, traceId, queuedAt, outputsExpired, steps]
       description: >-
-        One execution of a flow for a distribution, a dataset or the catalog. Its id is the `jobId`
+        One execution of a flow for a dataset, a collection or the catalog. Its id is the `jobId`
         of every catalog write it makes.
       properties:
         id:
@@ -5653,13 +5653,13 @@ components:
           type: boolean
           description: True when a test run runs unstored content.
           example: false
-        distributionId:
-          type: string
-          description: Target distribution.
-          example: museums.siag
         datasetId:
           type: string
           description: Target dataset.
+          example: museums.siag
+        collectionId:
+          type: string
+          description: Target collection.
           example: museums
         trigger:
           $ref: '#/components/schemas/FlowRunTrigger'
@@ -5792,7 +5792,7 @@ components:
             id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
             flow: probe
             revision: 2
-            distributionId: museums.siag
+            datasetId: museums.siag
             trigger: schedule
             mode: normal
             status: succeeded
@@ -5836,7 +5836,7 @@ components:
             - id: 0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07
               flow: probe
               revision: 2
-              distributionId: museums.siag
+              datasetId: museums.siag
               trigger: schedule
               mode: normal
               status: succeeded
@@ -5882,13 +5882,13 @@ components:
           $ref: '#/components/schemas/FlowName'
           description: The flow.
           example: content
-        distributionId:
-          type: string
-          description: For distribution flows.
-          example: museums.siag
         datasetId:
           type: string
           description: For dataset flows.
+          example: museums.siag
+        collectionId:
+          type: string
+          description: For collection flows.
           example: museums
         params:
           type: object
@@ -5944,13 +5944,13 @@ components:
           example:
             content.geometry:
               revision: 5
-        distributionId:
-          type: string
-          description: Target distribution.
-          example: museums.siag
         datasetId:
           type: string
           description: Target dataset.
+          example: museums.siag
+        collectionId:
+          type: string
+          description: Target collection.
           example: museums
         params:
           type: object
@@ -6312,9 +6312,9 @@ components:
           pattern: ^[0-9a-f]{16}$
           description: Span active when written (a script span or the step span).
           example: 53995c3f42cd8ad8
-        distributionId:
+        datasetId:
           type: string
-          description: The run's distribution; set in search results.
+          description: The run's dataset; set in search results.
           example: museums.siag
         flow:
           $ref: '#/components/schemas/FlowName'
@@ -6579,26 +6579,26 @@ components:
             The enhancement slice the run's flow owns: the flow's declared `slice`, else its name.
             The writer steps accept this slice and the shared `fetch` slice, and no other.
           example: content
-        distributionId:
-          type: string
-          description: Distribution id.
-          example: museums.siag
         datasetId:
           type: string
-          description: Dataset id (also set for distribution runs).
+          description: Dataset id.
+          example: museums.siag
+        collectionId:
+          type: string
+          description: Collection id (also set for dataset runs).
           example: museums
         standard:
           $ref: '#/components/schemas/StandardName'
-          description: Distribution standard.
+          description: Dataset standard.
           example: opendatahub-content
         nature:
           $ref: '#/components/schemas/Nature'
-          description: Distribution nature.
+          description: Dataset nature.
           example: static
         accessURL:
           type: string
           format: uri
-          description: Distribution access URL.
+          description: Dataset access URL.
           example: https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
     FileInput:
       type: object
@@ -6795,8 +6795,8 @@ components:
           $ref: '#/components/schemas/StepTarget'
           description: The run's target.
           example:
-            distributionId: museums.siag
-            datasetId: museums
+            datasetId: museums.siag
+            collectionId: museums
             standard: opendatahub-content
             nature: static
             accessURL: https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
@@ -7276,26 +7276,26 @@ components:
           $ref: '#/components/schemas/RunMode'
           description: Run mode.
           example: normal
-        distributionId:
-          type: string
-          description: Target distribution.
-          example: museums.siag
         datasetId:
           type: string
           description: Target dataset.
+          example: museums.siag
+        collectionId:
+          type: string
+          description: Target collection.
           example: museums
         standard:
           $ref: '#/components/schemas/StandardName'
-          description: Standard of the target distribution.
+          description: Standard of the target dataset.
           example: opendatahub-content
         nature:
           $ref: '#/components/schemas/Nature'
-          description: Nature of the target distribution.
+          description: Nature of the target dataset.
           example: static
         accessURL:
           type: string
           format: uri
-          description: Access URL of the target distribution.
+          description: Access URL of the target dataset.
           example: https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
         params:
           type: object
@@ -7414,7 +7414,7 @@ components:
         detail:
           type: string
           description: What went wrong in this request.
-          example: dataset parking-stations not found
+          example: collection parking-stations not found
         instance:
           type: string
           description: The request path.

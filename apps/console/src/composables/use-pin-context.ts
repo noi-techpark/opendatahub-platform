@@ -1,6 +1,6 @@
 import { useLocale } from '@opendatahub/i18n/vue'
 import { ref } from 'vue'
-import { loadMapDatasets } from '../dashboard/datasets.ts'
+import { loadMapCollections } from '../dashboard/collections.ts'
 import { createStationFinder } from '../dashboard/stations.ts'
 
 /**
@@ -14,9 +14,9 @@ export function usePinNames(
 ) {
   const locale = useLocale()
   const stationNames = ref(new Map<string, string>())
-  const datasetTitles = ref(new Map<string, string>())
+  const collectionTitles = ref(new Map<string, string>())
 
-  async function load(stationTypes: string[], wantsDatasets: boolean) {
+  async function load(stationTypes: string[], wantsCollections: boolean) {
     const tasks: Promise<void>[] = []
     // Without a timeseries API the stations keep their codes.
     const finder = timeseriesApiUrl
@@ -39,12 +39,12 @@ export function usePinNames(
           .catch(() => undefined),
       )
     }
-    if (wantsDatasets) {
+    if (wantsCollections) {
       tasks.push(
-        loadMapDatasets(catalogApiUrl, locale.current.value)
+        loadMapCollections(catalogApiUrl, locale.current.value)
           .then(
             (list) =>
-              void (datasetTitles.value = new Map(
+              void (collectionTitles.value = new Map(
                 list.map((d) => [d.id, d.title]),
               )),
           )
@@ -54,5 +54,5 @@ export function usePinNames(
     await Promise.all(tasks)
   }
 
-  return { stationNames, datasetTitles, load }
+  return { stationNames, collectionTitles, load }
 }

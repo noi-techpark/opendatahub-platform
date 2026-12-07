@@ -407,13 +407,13 @@ export interface paths {
         };
         /**
          * List bindings
-         * @description Lists the bindings: default rules by standard and nature, the bindings of one dataset, per-distribution overrides, and the bindings of dataset and catalog flows. Each carries its schedule, whether it is paused, when it fires next and its last run, so a list needs no other call. Requires role `pipeline-viewer`.
+         * @description Lists the bindings: default rules by standard and nature, the bindings of one collection, per-dataset overrides, and the bindings of collection and catalog flows. Each carries its schedule, whether it is paused, when it fires next and its last run, so a list needs no other call. Requires role `pipeline-viewer`.
          */
         get: operations["listBindings"];
         put?: never;
         /**
          * Create a binding
-         * @description Creates a rule (`scope: rule`, matching standard and nature), the binding of one dataset (`scope: dataset`, optionally narrowed by standard and nature), a distribution override (`scope: distribution`) or the binding of a flow for every dataset or the catalog (`scope: all`). The id is derived from scope, flow and match, dataset or distribution, so a second binding for the same key gets 409. Every binding states its own schedule: an interval, or `null` for manual runs and after-run triggers only; a missing schedule is 422. Params are validated against the flow's declared params. Requires role `pipeline-author`.
+         * @description Creates a rule (`scope: rule`, matching standard and nature), the binding of one collection (`scope: collection`, optionally narrowed by standard and nature), a dataset override (`scope: dataset`) or the binding of a flow for every collection or the catalog (`scope: all`). The id is derived from scope, flow and match, collection or dataset, so a second binding for the same key gets 409. Every binding states its own schedule: an interval, or `null` for manual runs and after-run triggers only; a missing schedule is 422. Params are validated against the flow's declared params. Requires role `pipeline-author`.
          */
         post: operations["createBinding"];
         delete?: never;
@@ -433,7 +433,7 @@ export interface paths {
         put?: never;
         /**
          * Pause bindings
-         * @description Pauses the listed bindings and, with `global`, the whole engine, all or none: when one binding does not exist nothing is paused (404). A run of a flow for a target is held when `global` is paused or any binding that contributes to its resolution is: the matching bindings of that flow for that target, at every specificity. Schedules and after-run triggers queue nothing while held; manual runs and retries get 409 unless they set `force`; dry test runs are never held. Running runs continue. Pausing again replaces the reason and keeps the original author and time. To pause one distribution only, create its override first (`overrideBinding`) and pause that. Requires role `pipeline-operator`.
+         * @description Pauses the listed bindings and, with `global`, the whole engine, all or none: when one binding does not exist nothing is paused (404). A run of a flow for a target is held when `global` is paused or any binding that contributes to its resolution is: the matching bindings of that flow for that target, at every specificity. Schedules and after-run triggers queue nothing while held; manual runs and retries get 409 unless they set `force`; dry test runs are never held. Running runs continue. Pausing again replaces the reason and keeps the original author and time. To pause one dataset only, create its override first (`overrideBinding`) and pause that. Requires role `pipeline-operator`.
          */
         post: operations["pauseBindings"];
         delete?: never;
@@ -468,8 +468,8 @@ export interface paths {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -482,13 +482,13 @@ export interface paths {
         get: operations["getBinding"];
         /**
          * Replace a binding
-         * @description Replaces the binding's params, schedule, pinned revision, script pins and enabled flag. Scope, flow, match and distribution are its identity and cannot change. The schedule is required (an interval or `null`). `version` must be the stored version, else 409. A pause of the binding stays. Requires role `pipeline-author`.
+         * @description Replaces the binding's params, schedule, pinned revision, script pins and enabled flag. Scope, flow, match and dataset are its identity and cannot change. The schedule is required (an interval or `null`). `version` must be the stored version, else 409. A pause of the binding stays. Requires role `pipeline-author`.
          */
         put: operations["replaceBinding"];
         post?: never;
         /**
          * Delete a binding
-         * @description Deletes a binding and its pause; the change is kept in its history. Deleting an override returns the distribution to its rules. Requires role `pipeline-author`.
+         * @description Deletes a binding and its pause; the change is kept in its history. Deleting an override returns the dataset to its rules. Requires role `pipeline-author`.
          */
         delete: operations["deleteBinding"];
         options?: never;
@@ -502,8 +502,8 @@ export interface paths {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -512,7 +512,7 @@ export interface paths {
         get?: never;
         /**
          * Set the schedule of a binding
-         * @description Changes only the schedule of a binding: an operator's lever that needs no author role. `schedule: null` turns scheduling off for the binding (after-run triggers and manual runs still work). To change one distribution only, create its override with `overrideBinding` first. Requires role `pipeline-operator`.
+         * @description Changes only the schedule of a binding: an operator's lever that needs no author role. `schedule: null` turns scheduling off for the binding (after-run triggers and manual runs still work). To change one dataset only, create its override with `overrideBinding` first. Requires role `pipeline-operator`.
          */
         put: operations["setBindingSchedule"];
         post?: never;
@@ -528,8 +528,8 @@ export interface paths {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -538,8 +538,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create the override of a binding for one distribution
-         * @description Creates the distribution-scope binding of the given distribution for the flow of this binding, mirroring what applies to that distribution now: the merged params of its matching bindings, the schedule and pinned revision of the most specific one and their merged script pins. Nothing a run does changes; the override only gives the distribution a binding of its own, which can then be paused, scheduled or edited alone. It answers 200 with the existing override when there is one. The source is a rule or dataset binding that matches the distribution; `all` bindings and overrides have nothing to override (409). A flow that targets datasets or the catalog has no binding for one distribution (422). Requires role `pipeline-operator`.
+         * Create the override of a binding for one dataset
+         * @description Creates the dataset-scope binding of the given dataset for the flow of this binding, mirroring what applies to that dataset now: the merged params of its matching bindings, the schedule and pinned revision of the most specific one and their merged script pins. Nothing a run does changes; the override only gives the dataset a binding of its own, which can then be paused, scheduled or edited alone. It answers 200 with the existing override when there is one. The source is a rule or collection binding that matches the dataset; `all` bindings and overrides have nothing to override (409). A flow that targets collections or the catalog has no binding for one dataset (422). Requires role `pipeline-operator`.
          */
         post: operations["overrideBinding"];
         delete?: never;
@@ -554,8 +554,8 @@ export interface paths {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -574,24 +574,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/orchestrator/distributions/{distributionId}/flows": {
+    "/orchestrator/datasets/{datasetId}/flows": {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /**
-                 * @description The distribution, as registered in the catalog.
+                 * @description The dataset, as registered in the catalog.
                  * @example museums.siag
                  */
-                distributionId: string;
+                datasetId: string;
             };
             cookie?: never;
         };
         /**
-         * Resolve the flows of a distribution
-         * @description Resolves what the engine does for one distribution: the flows its standard and nature match, the bindings of its dataset and its overrides select, each with the effective revision, the script revisions a run started now would use, merged params, schedule, next run, last run and the bindings that contribute: the winning one (the most specific: override, then dataset binding, then rule), all of them and which are paused. A run is held when `global` or any contributing binding is paused. A flow without an active revision is listed as inactive. The distribution's standard, nature and lifecycle are read from the catalog at request time. Requires role `pipeline-viewer`.
+         * Resolve the flows of a dataset
+         * @description Resolves what the engine does for one dataset: the flows its standard and nature match, the bindings of its collection and its overrides select, each with the effective revision, the script revisions a run started now would use, merged params, schedule, next run, last run and the bindings that contribute: the winning one (the most specific: override, then collection binding, then rule), all of them and which are paused. A run is held when `global` or any contributing binding is paused. A flow without an active revision is listed as inactive. The dataset's standard, nature and lifecycle are read from the catalog at request time. Requires role `pipeline-viewer`.
          */
-        get: operations["listDistributionFlows"];
+        get: operations["listDatasetFlows"];
         put?: never;
         post?: never;
         delete?: never;
@@ -600,7 +600,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/orchestrator/distribution-flows": {
+    "/orchestrator/dataset-flows": {
         parameters: {
             query?: never;
             header?: never;
@@ -608,10 +608,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Resolve the flows of many distributions
-         * @description What `listDistributionFlows` answers, for every distribution of the catalog in one list: for each, the flows that apply with their effective revision, params, schedule, next run, last run, winning and contributing bindings and pauses, resolved from one read of the bindings, the pauses and the schedule state. Distributions are ordered by id and paged like other lists. With `flow`, only the distributions the flow applies to are listed, and each carries only that flow. `standard` and `nature` narrow the distributions as in the catalog's own listing. Retired distributions are listed with no flows. Requires role `pipeline-viewer`.
+         * Resolve the flows of many datasets
+         * @description What `listDatasetFlows` answers, for every dataset of the catalog in one list: for each, the flows that apply with their effective revision, params, schedule, next run, last run, winning and contributing bindings and pauses, resolved from one read of the bindings, the pauses and the schedule state. Datasets are ordered by id and paged like other lists. With `flow`, only the datasets the flow applies to are listed, and each carries only that flow. `standard` and `nature` narrow the datasets as in the catalog's own listing. Retired datasets are listed with no flows. Requires role `pipeline-viewer`.
          */
-        get: operations["listAllDistributionFlows"];
+        get: operations["listAllDatasetFlows"];
         put?: never;
         post?: never;
         delete?: never;
@@ -705,7 +705,7 @@ export interface paths {
         put?: never;
         /**
          * Start a flow run
-         * @description Queues a run of a flow for one distribution, one dataset, or the catalog, outside its schedule, with the binding's effective revision and params plus any param overrides given. Script revisions are resolved when the run starts and recorded on it. Steps that stop a run early when nothing changed (`stopIf` on fetch) are ignored when `force` is set. A flow and target have at most one running and one queued run: while one runs, the new run waits queued behind it. 409 while a run of the same flow for the same target is already queued (`run-active`), while `global` or a binding that contributes to its resolution is paused and `force` is not set (`paused`, which lists the pause keys), and while the flow is inactive (`flow-inactive`; `force` does not override it). Requires role `pipeline-operator`; the writer is recorded as `requestedBy`.
+         * @description Queues a run of a flow for one dataset, one collection, or the catalog, outside its schedule, with the binding's effective revision and params plus any param overrides given. Script revisions are resolved when the run starts and recorded on it. Steps that stop a run early when nothing changed (`stopIf` on fetch) are ignored when `force` is set. A flow and target have at most one running and one queued run: while one runs, the new run waits queued behind it. 409 while a run of the same flow for the same target is already queued (`run-active`), while `global` or a binding that contributes to its resolution is paused and `force` is not set (`paused`, which lists the pause keys), and while the flow is inactive (`flow-inactive`; `force` does not override it). Requires role `pipeline-operator`; the writer is recorded as `requestedBy`.
          */
         post: operations["createFlowRun"];
         delete?: never;
@@ -725,7 +725,7 @@ export interface paths {
         put?: never;
         /**
          * Test-run a flow against a target
-         * @description Runs a flow revision, a draft that is not stored (`content`), or stored script revisions and drafts in place of the resolved ones, against a chosen distribution or dataset. In a dry run (the default) builtin writers validate their payload against the catalog or geo-layers contract and return it as their output instead of writing; nothing reaches metadata-api or geo-api, and fetch reads the source without storing a snapshot. `untilStep` stops after a step and everything it needs. With `reuseFrom`, a step whose memo key (step definition, script source, resolved inputs) equals one that succeeded in that run takes its recorded outputs instead of running; `rerunSteps` always run. A test run with `reuseFrom`, `untilStep` and a draft script is the fast edit loop on one step (it replaces the former step replay). With `untilStep` no `finally` step runs; without it they run as in any run, and in a dry run their writers validate and show their payload. Test runs ignore pauses, are never retried automatically and are hidden from run lists unless `trigger=test`. A run that is not a dry run needs stored revisions, may reuse only from the latest run of its flow and target (409 `newer-run`). Requires role `pipeline-author`.
+         * @description Runs a flow revision, a draft that is not stored (`content`), or stored script revisions and drafts in place of the resolved ones, against a chosen dataset or collection. In a dry run (the default) builtin writers validate their payload against the catalog or geo-layers contract and return it as their output instead of writing; nothing reaches metadata-api or geo-api, and fetch reads the source without storing a snapshot. `untilStep` stops after a step and everything it needs. With `reuseFrom`, a step whose memo key (step definition, script source, resolved inputs) equals one that succeeded in that run takes its recorded outputs instead of running; `rerunSteps` always run. A test run with `reuseFrom`, `untilStep` and a draft script is the fast edit loop on one step (it replaces the former step replay). With `untilStep` no `finally` step runs; without it they run as in any run, and in a dry run their writers validate and show their payload. Test runs ignore pauses, are never retried automatically and are hidden from run lists unless `trigger=test`. A run that is not a dry run needs stored revisions, may reuse only from the latest run of its flow and target (409 `newer-run`). Requires role `pipeline-author`.
          */
         post: operations["createTestRun"];
         delete?: never;
@@ -997,7 +997,7 @@ export interface paths {
         };
         /**
          * Search logs
-         * @description Searches stored log entries across runs by distribution, flow, run, step, level, time and text (case-insensitive substring of the message), newest first. Requires role `pipeline-viewer`.
+         * @description Searches stored log entries across runs by dataset, flow, run, step, level, time and text (case-insensitive substring of the message), newest first. Requires role `pipeline-viewer`.
          */
         get: operations["searchLogs"];
         put?: never;
@@ -1059,13 +1059,13 @@ export interface components {
          */
         JobId: string;
         /**
-         * @description Standard of a distribution, as in the catalog contract.
+         * @description Standard of a dataset, as in the catalog contract.
          * @example gtfs
          * @enum {string}
          */
         StandardName: "opendatahub-content" | "opendatahub-timeseries" | "gtfs" | "gtfs-rt" | "siri" | "netex" | "gbfs";
         /**
-         * @description Nature of a distribution, as in the catalog contract.
+         * @description Nature of a dataset, as in the catalog contract.
          * @example static
          * @enum {string}
          */
@@ -1110,11 +1110,11 @@ export interface components {
          */
         WriterKind: "human" | "automation";
         /**
-         * @description What one run of the flow is for: one distribution, one dataset (`projection`), or the whole catalog (`timeseries-index`).
-         * @example distribution
+         * @description What one run of the flow is for: one dataset, one collection (`projection`), or the whole catalog (`timeseries-index`).
+         * @example dataset
          * @enum {string}
          */
-        FlowTarget: "distribution" | "dataset" | "catalog";
+        FlowTarget: "dataset" | "collection" | "catalog";
         /**
          * @description `builtin`: Go code in the step worker that talks to the outside (fetch, probe, catalog writes, geo-api ingest) and is the only kind that holds tokens. `go`: Go code in the step worker that only computes on its inputs (format parsers). `script`: a stored script run by the script worker, which holds no secret.
          * @example script
@@ -1164,11 +1164,11 @@ export interface components {
              */
             description?: string;
         };
-        /** @description One comparison on a field; exactly one operator is set. There is no expression language. `field` is `distribution.<field>`, `params.<name>`, `run.<field>`, `steps.<id>.outputs.<name>[.<key>…]` (a path into an object output; outputs of a skipped step are null) or, in a `finally` step only, `run.outcome` (`succeeded`, `failed` or `stopped`). */
+        /** @description One comparison on a field; exactly one operator is set. There is no expression language. `field` is `dataset.<field>`, `params.<name>`, `run.<field>`, `steps.<id>.outputs.<name>[.<key>…]` (a path into an object output; outputs of a skipped step are null) or, in a `finally` step only, `run.outcome` (`succeeded`, `failed` or `stopped`). */
         Condition: {
             /**
              * @description The field compared.
-             * @example distribution.nature
+             * @example dataset.nature
              */
             field: string;
             /**
@@ -1273,11 +1273,11 @@ export interface components {
              */
             uses: string;
             /**
-             * @description Inputs. A value that is exactly one reference (`${...}`) keeps the referenced type; a string containing references is interpolated as text. References: `${distribution.<field>}` (`id`, `accessURL`, `standard`, `entity`, `nature`, `lifecycle`, `mediaType`; `entity` is the catalog's `standard.entity`, for SIRI the service VM, ET or SX, and empty when the distribution has none), `${dataset.id}`, `${params.<name>}`, `${run.id}`, `${run.force}`, `${run.mode}`, `${run.trigger}` and `${steps.<id>.outputs.<name>}`; in a `forEach` step also `${<as>}` and `${<as>.<key>}`, and an output of a `forEach` step is a list in entry order. In a `finally` step a reference to a step that did not succeed is null, and no input is required.
+             * @description Inputs. A value that is exactly one reference (`${...}`) keeps the referenced type; a string containing references is interpolated as text. References: `${dataset.<field>}` (`id`, `accessURL`, `standard`, `entity`, `nature`, `lifecycle`, `mediaType`; `entity` is the catalog's `standard.entity`, for SIRI the service VM, ET or SX, and empty when the dataset has none), `${collection.id}`, `${params.<name>}`, `${run.id}`, `${run.force}`, `${run.mode}`, `${run.trigger}` and `${steps.<id>.outputs.<name>}`; in a `forEach` step also `${<as>}` and `${<as>.<key>}`, and an output of a `forEach` step is a list in entry order. In a `finally` step a reference to a step that did not succeed is null, and no input is required.
              * @example {
              *       "records": "${steps.fetch.outputs.records}",
              *       "sources": "${params.sources}",
-             *       "service": "${distribution.entity}"
+             *       "service": "${dataset.entity}"
              *     }
              */
             with?: {
@@ -1304,7 +1304,7 @@ export interface components {
              * @description Run only when every condition holds; otherwise the step is `skipped`, its outputs are null, and steps depending on it still run (they may test the outputs with `exists`).
              * @example [
              *       {
-             *         "field": "distribution.nature",
+             *         "field": "dataset.nature",
              *         "notIn": [
              *           "realtime"
              *         ]
@@ -1373,7 +1373,7 @@ export interface components {
              */
             items: string;
             /**
-             * @description Name of the entry in `with` and `when` of the step: `${<as>}`, `${<as>.<key>}` for a field of an object entry, and a condition `field` that starts with it. It may not be `distribution`, `dataset`, `params`, `run` or `steps`.
+             * @description Name of the entry in `with` and `when` of the step: `${<as>}`, `${<as>.<key>}` for a field of an object entry, and a condition `field` that starts with it. It may not be `dataset`, `collection`, `params`, `run` or `steps`.
              * @example feed
              */
             as: string;
@@ -1390,7 +1390,7 @@ export interface components {
              */
             maxItems: number;
         };
-        /** @description Queue this flow after a run of one of `flows` succeeded and was not stopped early. For a dataset flow the target is the run's dataset; for a catalog flow the catalog. A run of this flow already running is asked to run again once it ends. */
+        /** @description Queue this flow after a run of one of `flows` succeeded and was not stopped early. For a collection flow the target is the run's collection; for a catalog flow the catalog. A run of this flow already running is asked to run again once it ends. */
         AfterRunTrigger: {
             /**
              * @description The flows whose runs trigger this one.
@@ -1438,7 +1438,7 @@ export interface components {
             description?: string;
             /**
              * @description What one run is for.
-             * @example distribution
+             * @example dataset
              */
             target: components["schemas"]["FlowTarget"];
             /**
@@ -1489,7 +1489,7 @@ export interface components {
              *         "kind": "builtin",
              *         "uses": "probe.http",
              *         "with": {
-             *           "url": "${distribution.accessURL}"
+             *           "url": "${dataset.accessURL}"
              *         }
              *       }
              *     ]
@@ -1603,7 +1603,7 @@ export interface components {
             help?: string;
             /**
              * @description Inputs only. A sample value written as it would be in a flow.
-             * @example ${distribution.accessURL}
+             * @example ${dataset.accessURL}
              */
             example?: string;
             /**
@@ -1612,8 +1612,8 @@ export interface components {
              */
             optional?: boolean;
             /**
-             * @description Inputs only. A reference the engine resolves when the flow does not give the input, so the input wires itself. It may only name the distribution, the dataset or the run's params (`${distribution.accessURL}`, `${params.sources}`); a registry that names anything else is rejected at load. An input with a default is never reported as missing.
-             * @example ${distribution.accessURL}
+             * @description Inputs only. A reference the engine resolves when the flow does not give the input, so the input wires itself. It may only name the dataset, the collection or the run's params (`${dataset.accessURL}`, `${params.sources}`); a registry that names anything else is rejected at load. An input with a default is never reported as missing.
+             * @example ${dataset.accessURL}
              */
             default?: string;
             /** @description Inputs only. Wiring hint for editors, such as mapping `snapshot` from the fetch step upstream; the engine ignores it. */
@@ -1709,7 +1709,7 @@ export interface components {
              * @description The YAML text.
              * @example format: 1
              *     name: probe
-             *     target: distribution
+             *     target: dataset
              *     steps: []
              */
             content: string;
@@ -1759,7 +1759,7 @@ export interface components {
              * @example {
              *       "format": 1,
              *       "name": "probe",
-             *       "target": "distribution",
+             *       "target": "dataset",
              *       "steps": [
              *         {
              *           "id": "probe",
@@ -1867,7 +1867,7 @@ export interface components {
             description?: string;
             /**
              * @description From the active revision.
-             * @example distribution
+             * @example dataset
              */
             target: components["schemas"]["FlowTarget"];
             /**
@@ -1903,7 +1903,7 @@ export interface components {
              * @description The flow.
              * @example {
              *       "name": "probe",
-             *       "target": "distribution",
+             *       "target": "dataset",
              *       "activeRevision": 2,
              *       "latestRevision": 2,
              *       "paused": false,
@@ -1934,7 +1934,7 @@ export interface components {
              * @description The flow YAML, stored byte for byte.
              * @example format: 1
              *     name: probe
-             *     target: distribution
+             *     target: dataset
              *     steps: []
              */
             content: string;
@@ -1969,7 +1969,7 @@ export interface components {
             sha256: components["schemas"]["Sha256"];
             /**
              * @description Why it changed.
-             * @example Skip tiles for realtime distributions
+             * @example Skip tiles for realtime datasets
              */
             message: string;
             /**
@@ -2007,7 +2007,7 @@ export interface components {
              *       {
              *         "revision": 8,
              *         "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
-             *         "message": "Skip tiles for realtime distributions",
+             *         "message": "Skip tiles for realtime datasets",
              *         "author": "alice",
              *         "writerKind": "human",
              *         "createdAt": "2026-11-22T10:12:00Z",
@@ -2067,7 +2067,7 @@ export interface components {
              * @example {
              *       "format": 1,
              *       "name": "probe",
-             *       "target": "distribution",
+             *       "target": "dataset",
              *       "steps": [
              *         {
              *           "id": "probe",
@@ -2093,7 +2093,7 @@ export interface components {
             graph?: components["schemas"]["StepGraph"];
             /**
              * @description Why it changed.
-             * @example Skip tiles for realtime distributions
+             * @example Skip tiles for realtime datasets
              */
             message: string;
             /**
@@ -2155,7 +2155,7 @@ export interface components {
              */
             message: string;
             /**
-             * @description Flows only: activate although some enabled, unpinned binding of the flow would become invalid under the revision (see 422 `invalid-bindings`). Those bindings stay stored and show an error in `listDistributionFlows` until they are fixed. Ignored for scripts.
+             * @description Flows only: activate although some enabled, unpinned binding of the flow would become invalid under the revision (see 422 `invalid-bindings`). Those bindings stay stored and show an error in `listDatasetFlows` until they are fixed. Ignored for scripts.
              * @default false
              * @example false
              */
@@ -2346,17 +2346,17 @@ export interface components {
             parentRevision?: number;
         };
         /**
-         * @description `rule`: every distribution matching standard and nature (absent matches any); `dataset`: one dataset, for its distributions that match standard and nature (absent matches any) when the flow targets distributions, or for the dataset itself when it targets datasets; `distribution`: an override for one distribution; `all`: the binding of a dataset or catalog flow (every dataset, or the catalog). Specificity, most specific first: distribution, dataset, rule, all.
+         * @description `rule`: every dataset matching standard and nature (absent matches any); `collection`: one collection, for its datasets that match standard and nature (absent matches any) when the flow targets datasets, or for the collection itself when it targets collections; `dataset`: an override for one dataset; `all`: the binding of a collection or catalog flow (every collection, or the catalog). Specificity, most specific first: dataset, collection, rule, all.
          * @example rule
          * @enum {string}
          */
-        BindingScope: "rule" | "dataset" | "distribution" | "all";
+        BindingScope: "rule" | "collection" | "dataset" | "all";
         /**
-         * @description Derived id: `rule.<flow>.<standard|any>.<nature|any>`, `dataset.<flow>.<dataset id>.<standard|any>.<nature|any>`, `distribution.<flow>.<distribution id>` or `all.<flow>`.
+         * @description Derived id: `rule.<flow>.<standard|any>.<nature|any>`, `collection.<flow>.<collection id>.<standard|any>.<nature|any>`, `dataset.<flow>.<dataset id>` or `all.<flow>`.
          * @example rule.gtfs.gtfs.static
          */
         BindingId: string;
-        /** @description What a rule matches, or what a dataset binding narrows its dataset's distributions to; an absent field matches any. */
+        /** @description What a rule matches, or what a collection binding narrows its collection's datasets to; an absent field matches any. */
         BindingMatch: {
             /**
              * @description Standard to match.
@@ -2377,11 +2377,11 @@ export interface components {
              */
             everySeconds: number;
         };
-        /** @description A binding. Resolution for a distribution: each flow matched by an enabled rule, dataset binding or override applies once; params merge flow defaults, then rules from least to most specific (none, nature, standard, both), then the bindings of the distribution's dataset in the same order, then the override; the schedule and the pinned revision are those of the most specific binding (override, dataset binding, rule), which also decides when the flow runs (a binding never inherits a schedule), and script pins merge per script like params. An override or dataset binding with `enabled: false` removes the flow from the distribution when it is the most specific one; one for a flow no rule matches adds it (a fork). For a flow that targets datasets, a dataset binding outranks `all` for its dataset and takes no match. */
+        /** @description A binding. Resolution for a dataset: each flow matched by an enabled rule, collection binding or override applies once; params merge flow defaults, then rules from least to most specific (none, nature, standard, both), then the bindings of the dataset's collection in the same order, then the override; the schedule and the pinned revision are those of the most specific binding (override, collection binding, rule), which also decides when the flow runs (a binding never inherits a schedule), and script pins merge per script like params. An override or collection binding with `enabled: false` removes the flow from the dataset when it is the most specific one; one for a flow no rule matches adds it (a fork). For a flow that targets collections, a collection binding outranks `all` for its collection and takes no match. */
         BindingInput: {
             /**
              * @description Scope.
-             * @example distribution
+             * @example dataset
              */
             scope: components["schemas"]["BindingScope"];
             /**
@@ -2390,22 +2390,22 @@ export interface components {
              */
             flow: components["schemas"]["FlowName"];
             /**
-             * @description For `rule`, and for `dataset` of a flow that targets distributions.
+             * @description For `rule`, and for `collection` of a flow that targets datasets.
              * @example {
              *       "standard": "opendatahub-content"
              *     }
              */
             match?: components["schemas"]["BindingMatch"];
             /**
-             * @description For `dataset`; must have a distribution in the catalog when created.
+             * @description For `collection`; must have a dataset in the catalog when created.
              * @example museums
              */
-            datasetId?: string;
+            collectionId?: string;
             /**
-             * @description For `distribution`; must exist in the catalog when created.
+             * @description For `dataset`; must exist in the catalog when created.
              * @example museums.siag
              */
-            distributionId?: string;
+            datasetId?: string;
             /**
              * @description Param overrides, validated against the flow's declared params.
              * @example {
@@ -2432,7 +2432,7 @@ export interface components {
              */
             pinnedRevision?: number;
             /**
-             * @description Run these script revisions instead of the active ones, for the distributions this binding applies to: a canary of a script. A pin wins over the active revision and over a `<script>@<revision>` in the flow.
+             * @description Run these script revisions instead of the active ones, for the datasets this binding applies to: a canary of a script. A pin wins over the active revision and over a `<script>@<revision>` in the flow.
              * @example {
              *       "content.geometry": 5
              *     }
@@ -2456,12 +2456,12 @@ export interface components {
         Binding: {
             /**
              * @description Derived id.
-             * @example distribution.content.museums.siag
+             * @example dataset.content.museums.siag
              */
             id: components["schemas"]["BindingId"];
             /**
              * @description Scope.
-             * @example distribution
+             * @example dataset
              */
             scope: components["schemas"]["BindingScope"];
             /**
@@ -2470,22 +2470,22 @@ export interface components {
              */
             flow: components["schemas"]["FlowName"];
             /**
-             * @description For `rule`, and for `dataset` of a flow that targets distributions.
+             * @description For `rule`, and for `collection` of a flow that targets datasets.
              * @example {
              *       "standard": "opendatahub-content"
              *     }
              */
             match?: components["schemas"]["BindingMatch"];
             /**
-             * @description For `dataset`.
+             * @description For `collection`.
              * @example museums
              */
-            datasetId?: string;
+            collectionId?: string;
             /**
-             * @description For `distribution`.
+             * @description For `dataset`.
              * @example museums.siag
              */
-            distributionId?: string;
+            datasetId?: string;
             /**
              * @description Param overrides.
              * @example {
@@ -2526,7 +2526,7 @@ export interface components {
              */
             enabled: boolean;
             /**
-             * @description True when the distribution of an override no longer exists in the catalog or is retired, or when the dataset of a dataset binding has no distribution that is not retired; an orphan binding is inert.
+             * @description True when the dataset of an override no longer exists in the catalog or is retired, or when the collection of a collection binding has no dataset that is not retired; an orphan binding is inert.
              * @example false
              */
             orphan?: boolean;
@@ -2592,18 +2592,18 @@ export interface components {
              */
             finishedAt?: string;
             /**
-             * @description The distribution or dataset it ran for; absent for a catalog run.
+             * @description The dataset or collection it ran for; absent for a catalog run.
              * @example museums.siag
              */
             target?: string;
         };
-        /** @description The distribution to create an override for. */
+        /** @description The dataset to create an override for. */
         BindingOverrideInput: {
             /**
-             * @description The distribution; it must exist in the catalog and be matched by the source binding.
+             * @description The dataset; it must exist in the catalog and be matched by the source binding.
              * @example museums.siag
              */
-            distributionId: string;
+            datasetId: string;
         };
         /** @description A new schedule for a binding. */
         BindingScheduleInput: {
@@ -2686,7 +2686,7 @@ export interface components {
              */
             finishedAt?: string;
         };
-        /** @description One flow as it applies to a distribution after resolving its bindings. A pair that cannot run, for example because its merged params do not fit the flow, is listed with `error` and is inert: nothing is scheduled or queued for it. A manual run still starts. */
+        /** @description One flow as it applies to a dataset after resolving its bindings. A pair that cannot run, for example because its merged params do not fit the flow, is listed with `error` and is inert: nothing is scheduled or queued for it. A manual run still starts. */
         EffectiveFlow: {
             /**
              * @description The flow.
@@ -2736,7 +2736,7 @@ export interface components {
              */
             bindingIds: components["schemas"]["BindingId"][];
             /**
-             * @description The most specific contributing binding (distribution override, then dataset binding, then rule), the one that decides schedule and pinned revision. Absent when none is enabled.
+             * @description The most specific contributing binding (dataset override, then collection binding, then rule), the one that decides schedule and pinned revision. Absent when none is enabled.
              * @example rule.content.opendatahub-content.static
              */
             winningBindingId?: components["schemas"]["BindingId"];
@@ -2769,7 +2769,7 @@ export interface components {
              */
             error?: string;
             /**
-             * @description The last run of this flow for the distribution.
+             * @description The last run of this flow for the dataset.
              * @example {
              *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *       "status": "succeeded"
@@ -2777,13 +2777,13 @@ export interface components {
              */
             lastRun?: components["schemas"]["RunRef"];
         };
-        /** @description What the engine does for one distribution. */
-        DistributionFlows: {
+        /** @description What the engine does for one dataset. */
+        DatasetFlows: {
             /**
-             * @description The distribution.
+             * @description The dataset.
              * @example museums.siag
              */
-            distributionId: string;
+            datasetId: string;
             /**
              * @description Its standard, read from the catalog.
              * @example opendatahub-content
@@ -2795,7 +2795,7 @@ export interface components {
              */
             nature: components["schemas"]["Nature"];
             /**
-             * @description Its lifecycle, read from the catalog; retired distributions run nothing.
+             * @description Its lifecycle, read from the catalog; retired datasets run nothing.
              * @example supported
              * @enum {string}
              */
@@ -2816,13 +2816,13 @@ export interface components {
              */
             flows: components["schemas"]["EffectiveFlow"][];
         };
-        /** @description One page of distributions with the flows that apply to each. */
-        DistributionFlowsPage: {
+        /** @description One page of datasets with the flows that apply to each. */
+        DatasetFlowsPage: {
             /**
-             * @description Distributions ordered by id.
+             * @description Datasets ordered by id.
              * @example [
              *       {
-             *         "distributionId": "museums.siag",
+             *         "datasetId": "museums.siag",
              *         "standard": "opendatahub-content",
              *         "nature": "static",
              *         "lifecycle": "supported",
@@ -2839,7 +2839,7 @@ export interface components {
              *       }
              *     ]
              */
-            items: components["schemas"]["DistributionFlows"][];
+            items: components["schemas"]["DatasetFlows"][];
             /**
              * Format: int64
              * @description Number of items over every page.
@@ -2986,7 +2986,7 @@ export interface components {
             flow: components["schemas"]["FlowName"];
             /**
              * @description What the flow does, from its active revision, else from the newest revision the queue holds.
-             * @example Probe the access URL of a distribution and record its health.
+             * @example Probe the access URL of a dataset and record its health.
              */
             description?: string;
             /**
@@ -3539,7 +3539,7 @@ export interface components {
              */
             stepRunId: components["schemas"]["StepRunId"];
         };
-        /** @description One execution of a flow for a distribution, a dataset or the catalog. Its id is the `jobId` of every catalog write it makes. */
+        /** @description One execution of a flow for a dataset, a collection or the catalog. Its id is the `jobId` of every catalog write it makes. */
         FlowRun: {
             /**
              * @description Run id.
@@ -3562,15 +3562,15 @@ export interface components {
              */
             draft?: boolean;
             /**
-             * @description Target distribution.
+             * @description Target dataset.
              * @example museums.siag
              */
-            distributionId?: string;
+            datasetId?: string;
             /**
-             * @description Target dataset.
+             * @description Target collection.
              * @example museums
              */
-            datasetId?: string;
+            collectionId?: string;
             /**
              * @description Why it started.
              * @example schedule
@@ -3722,7 +3722,7 @@ export interface components {
              *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *       "flow": "probe",
              *       "revision": 2,
-             *       "distributionId": "museums.siag",
+             *       "datasetId": "museums.siag",
              *       "trigger": "schedule",
              *       "mode": "normal",
              *       "status": "succeeded",
@@ -3768,7 +3768,7 @@ export interface components {
              *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
              *         "flow": "probe",
              *         "revision": 2,
-             *         "distributionId": "museums.siag",
+             *         "datasetId": "museums.siag",
              *         "trigger": "schedule",
              *         "mode": "normal",
              *         "status": "succeeded",
@@ -3819,15 +3819,15 @@ export interface components {
              */
             flow: components["schemas"]["FlowName"];
             /**
-             * @description For distribution flows.
+             * @description For dataset flows.
              * @example museums.siag
              */
-            distributionId?: string;
+            datasetId?: string;
             /**
-             * @description For dataset flows.
+             * @description For collection flows.
              * @example museums
              */
-            datasetId?: string;
+            collectionId?: string;
             /**
              * @description Param overrides for this run only.
              * @example {
@@ -3889,15 +3889,15 @@ export interface components {
                 [key: string]: components["schemas"]["ScriptOverride"];
             };
             /**
-             * @description Target distribution.
+             * @description Target dataset.
              * @example museums.siag
              */
-            distributionId?: string;
+            datasetId?: string;
             /**
-             * @description Target dataset.
+             * @description Target collection.
              * @example museums
              */
-            datasetId?: string;
+            collectionId?: string;
             /**
              * @description Param overrides on top of the target's binding.
              * @example {
@@ -4290,10 +4290,10 @@ export interface components {
              */
             spanId?: string;
             /**
-             * @description The run's distribution; set in search results.
+             * @description The run's dataset; set in search results.
              * @example museums.siag
              */
-            distributionId?: string;
+            datasetId?: string;
             /**
              * @description The run's flow; set in search results.
              * @example content
@@ -4558,28 +4558,28 @@ export interface components {
              */
             slice?: string;
             /**
-             * @description Distribution id.
+             * @description Dataset id.
              * @example museums.siag
-             */
-            distributionId?: string;
-            /**
-             * @description Dataset id (also set for distribution runs).
-             * @example museums
              */
             datasetId?: string;
             /**
-             * @description Distribution standard.
+             * @description Collection id (also set for dataset runs).
+             * @example museums
+             */
+            collectionId?: string;
+            /**
+             * @description Dataset standard.
              * @example opendatahub-content
              */
             standard?: components["schemas"]["StandardName"];
             /**
-             * @description Distribution nature.
+             * @description Dataset nature.
              * @example static
              */
             nature?: components["schemas"]["Nature"];
             /**
              * Format: uri
-             * @description Distribution access URL.
+             * @description Dataset access URL.
              * @example https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
              */
             accessURL?: string;
@@ -4792,8 +4792,8 @@ export interface components {
             /**
              * @description The run's target.
              * @example {
-             *       "distributionId": "museums.siag",
-             *       "datasetId": "museums",
+             *       "datasetId": "museums.siag",
+             *       "collectionId": "museums",
              *       "standard": "opendatahub-content",
              *       "nature": "static",
              *       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums"
@@ -5301,28 +5301,28 @@ export interface components {
              */
             mode: components["schemas"]["RunMode"];
             /**
-             * @description Target distribution.
-             * @example museums.siag
-             */
-            distributionId?: string;
-            /**
              * @description Target dataset.
-             * @example museums
+             * @example museums.siag
              */
             datasetId?: string;
             /**
-             * @description Standard of the target distribution.
+             * @description Target collection.
+             * @example museums
+             */
+            collectionId?: string;
+            /**
+             * @description Standard of the target dataset.
              * @example opendatahub-content
              */
             standard?: components["schemas"]["StandardName"];
             /**
-             * @description Nature of the target distribution.
+             * @description Nature of the target dataset.
              * @example static
              */
             nature?: components["schemas"]["Nature"];
             /**
              * Format: uri
-             * @description Access URL of the target distribution.
+             * @description Access URL of the target dataset.
              * @example https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums
              */
             accessURL?: string;
@@ -5447,7 +5447,7 @@ export interface components {
             status: number;
             /**
              * @description What went wrong in this request.
-             * @example dataset parking-stations not found
+             * @example collection parking-stations not found
              */
             detail?: string;
             /**
@@ -5471,7 +5471,7 @@ export interface components {
                  *       "type": "https://opendatahub.com/problems/invalid-request",
                  *       "title": "Invalid request",
                  *       "status": 400,
-                 *       "detail": "flow projection needs a datasetId and no distributionId"
+                 *       "detail": "flow projection needs a collectionId and no datasetId"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -5528,7 +5528,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The target distribution or dataset does not exist in the catalog, or the flow, script, revision, binding, run or step does not exist. */
+        /** @description The target dataset or collection does not exist in the catalog, or the flow, script, revision, binding, run or step does not exist. */
         NotFound: {
             headers: {
                 [name: string]: unknown;
@@ -5539,7 +5539,7 @@ export interface components {
                  *       "type": "https://opendatahub.com/problems/not-found",
                  *       "title": "Not found",
                  *       "status": 404,
-                 *       "detail": "distribution parking-stations.bolzano.static not found"
+                 *       "detail": "dataset parking-stations.bolzano.static not found"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -5651,8 +5651,8 @@ export interface components {
          */
         RevisionPath: number;
         /**
-         * @description Id of the binding, derived from its scope, flow and match or distribution.
-         * @example distribution.content.museums.siag
+         * @description Id of the binding, derived from its scope, flow and match or dataset.
+         * @example dataset.content.museums.siag
          */
         BindingIdPath: components["schemas"]["BindingId"];
         /**
@@ -5737,11 +5737,11 @@ export interface operations {
                      *       {
                      *         "uses": "catalog.enhancement",
                      *         "title": "Write the enhancement",
-                     *         "summary": "Saves what the run found out about the distribution so the catalog can show it.",
+                     *         "summary": "Saves what the run found out about the dataset so the catalog can show it.",
                      *         "category": "write",
                      *         "kind": "builtin",
                      *         "pool": "builtin",
-                     *         "description": "Saves the results of this flow for the distribution in the catalog.",
+                     *         "description": "Saves the results of this flow for the dataset in the catalog.",
                      *         "inputs": {
                      *           "slice": {
                      *             "type": "string",
@@ -5754,7 +5754,7 @@ export interface operations {
                      *             "type": "list",
                      *             "required": false,
                      *             "label": "Facts",
-                     *             "help": "Counts and descriptions shown on the distribution page.",
+                     *             "help": "Counts and descriptions shown on the dataset page.",
                      *             "suggest": {
                      *               "fromOutput": "facts"
                      *             }
@@ -5802,7 +5802,7 @@ export interface operations {
                      *       {
                      *         "name": "content",
                      *         "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
-                     *         "target": "distribution",
+                     *         "target": "dataset",
                      *         "activeRevision": 7,
                      *         "latestRevision": 8,
                      *         "paused": false,
@@ -5830,7 +5830,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "content": "format: 1\nname: content\ntarget: distribution\nsteps: []\n"
+                 *       "content": "format: 1\nname: content\ntarget: dataset\nsteps: []\n"
                  *     }
                  */
                 "application/json": components["schemas"]["FlowValidationRequest"];
@@ -5892,8 +5892,8 @@ export interface operations {
                      * @example {
                      *       "flow": {
                      *         "name": "probe",
-                     *         "description": "Check that a distribution answers.",
-                     *         "target": "distribution",
+                     *         "description": "Check that a dataset answers.",
+                     *         "target": "dataset",
                      *         "activeRevision": 2,
                      *         "latestRevision": 2,
                      *         "paused": false,
@@ -5904,7 +5904,7 @@ export interface operations {
                      *         "flow": "probe",
                      *         "revision": 2,
                      *         "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
-                     *         "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
+                     *         "content": "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n",
                      *         "message": "Probe with HEAD first",
                      *         "author": "alice",
                      *         "writerKind": "human",
@@ -5959,7 +5959,7 @@ export interface operations {
                      *         {
                      *           "revision": 8,
                      *           "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
-                     *           "message": "Skip tiles for realtime distributions",
+                     *           "message": "Skip tiles for realtime datasets",
                      *           "author": "alice",
                      *           "writerKind": "human",
                      *           "createdAt": "2026-11-22T10:12:00Z",
@@ -6000,7 +6000,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
+                 *       "content": "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n",
                  *       "message": "Probe with HEAD first",
                  *       "baseRevision": 1,
                  *       "activate": false
@@ -6021,7 +6021,7 @@ export interface operations {
                      *       "flow": "probe",
                      *       "revision": 2,
                      *       "sha256": "3f1c9a7e5b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a",
-                     *       "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n",
+                     *       "content": "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n",
                      *       "message": "Probe with HEAD first",
                      *       "author": "alice",
                      *       "writerKind": "human",
@@ -6044,7 +6044,7 @@ export interface operations {
                      *       "revision": 8,
                      *       "sha256": "9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
                      *       "content": "format: 1\nname: content\n...",
-                     *       "message": "Skip tiles for realtime distributions",
+                     *       "message": "Skip tiles for realtime datasets",
                      *       "author": "alice",
                      *       "writerKind": "human",
                      *       "createdAt": "2026-11-22T10:12:00Z",
@@ -6146,7 +6146,7 @@ export interface operations {
                      * @example {
                      *       "from": 7,
                      *       "to": 8,
-                     *       "unified": "--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: distribution.nature\n+      notIn: [realtime]\n"
+                     *       "unified": "--- content r7\n+++ content r8\n@@ -30,6 +30,9 @@\n   - id: tiles\n+    when:\n+      field: dataset.nature\n+      notIn: [realtime]\n"
                      *     }
                      */
                     "application/json": components["schemas"]["RevisionDiff"];
@@ -6195,7 +6195,7 @@ export interface operations {
                      * @example {
                      *       "name": "content",
                      *       "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
-                     *       "target": "distribution",
+                     *       "target": "dataset",
                      *       "activeRevision": 6,
                      *       "latestRevision": 8,
                      *       "paused": false,
@@ -6224,7 +6224,7 @@ export interface operations {
                      *       "detail": "1 binding would become invalid",
                      *       "problems": [
                      *         {
-                     *           "path": "distribution.content.museums.siag",
+                     *           "path": "dataset.content.museums.siag",
                      *           "message": "param pageSize is not declared by revision 8"
                      *         }
                      *       ]
@@ -6270,7 +6270,7 @@ export interface operations {
                      * @example {
                      *       "name": "content",
                      *       "description": "Crawl a content API endpoint, extract record geometry and schema, write the content slice.",
-                     *       "target": "distribution",
+                     *       "target": "dataset",
                      *       "latestRevision": 8,
                      *       "paused": false,
                      *       "updatedAt": "2026-11-22T11:30:00Z",
@@ -6688,15 +6688,15 @@ export interface operations {
                  */
                 flow?: components["schemas"]["FlowName"];
                 /**
-                 * @description Only the overrides of this distribution (use `listDistributionFlows` for what applies to it).
+                 * @description Only the overrides of this dataset (use `listDatasetFlows` for what applies to it).
                  * @example museums.siag
                  */
-                distributionId?: string;
+                datasetId?: string;
                 /**
-                 * @description Only the bindings of this dataset, those with scope dataset.
+                 * @description Only the bindings of this collection, those with scope collection.
                  * @example museums
                  */
-                datasetId?: string;
+                collectionId?: string;
                 /**
                  * @description Only bindings of this scope.
                  * @example rule
@@ -6719,7 +6719,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The matching bindings, rules first, then dataset bindings, then overrides by distribution. */
+            /** @description The matching bindings, rules first, then collection bindings, then overrides by dataset. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6784,10 +6784,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.siag",
-                     *       "scope": "distribution",
+                     *       "id": "dataset.content.museums.siag",
+                     *       "scope": "dataset",
                      *       "flow": "content",
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "params": {
                      *         "sources": [
                      *           "GpsInfo",
@@ -6831,7 +6831,7 @@ export interface operations {
                  * @example {
                  *       "bindingIds": [
                  *         "rule.content.opendatahub-content.static",
-                 *         "distribution.content.museums.siag"
+                 *         "dataset.content.museums.siag"
                  *       ],
                  *       "reason": "Source migrating to a new host"
                  *     }
@@ -6907,8 +6907,8 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6924,10 +6924,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.siag",
-                     *       "scope": "distribution",
+                     *       "id": "dataset.content.museums.siag",
+                     *       "scope": "dataset",
                      *       "flow": "content",
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "params": {
                      *         "sources": [
                      *           "GpsInfo",
@@ -6971,8 +6971,8 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -6983,9 +6983,9 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "scope": "distribution",
+                 *       "scope": "dataset",
                  *       "flow": "content",
-                 *       "distributionId": "museums.siag",
+                 *       "datasetId": "museums.siag",
                  *       "params": {
                  *         "sources": [
                  *           "GpsInfo",
@@ -7013,10 +7013,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.siag",
-                     *       "scope": "distribution",
+                     *       "id": "dataset.content.museums.siag",
+                     *       "scope": "dataset",
                      *       "flow": "content",
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "params": {
                      *         "sources": [
                      *           "GpsInfo",
@@ -7053,8 +7053,8 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -7080,8 +7080,8 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -7110,10 +7110,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.siag",
-                     *       "scope": "distribution",
+                     *       "id": "dataset.content.museums.siag",
+                     *       "scope": "dataset",
                      *       "flow": "content",
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "params": {},
                      *       "schedule": {
                      *         "everySeconds": 3600
@@ -7141,19 +7141,19 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
             cookie?: never;
         };
-        /** @description The distribution to override for. */
+        /** @description The dataset to override for. */
         requestBody: {
             content: {
                 /**
                  * @example {
-                 *       "distributionId": "museums.siag"
+                 *       "datasetId": "museums.siag"
                  *     }
                  */
                 "application/json": components["schemas"]["BindingOverrideInput"];
@@ -7168,10 +7168,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.siag",
-                     *       "scope": "distribution",
+                     *       "id": "dataset.content.museums.siag",
+                     *       "scope": "dataset",
                      *       "flow": "content",
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "params": {},
                      *       "schedule": {
                      *         "everySeconds": 86400
@@ -7195,10 +7195,10 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "id": "distribution.content.museums.siag",
-                     *       "scope": "distribution",
+                     *       "id": "dataset.content.museums.siag",
+                     *       "scope": "dataset",
                      *       "flow": "content",
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "params": {},
                      *       "schedule": {
                      *         "everySeconds": 86400
@@ -7228,8 +7228,8 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description Id of the binding, derived from its scope, flow and match or distribution.
-                 * @example distribution.content.museums.siag
+                 * @description Id of the binding, derived from its scope, flow and match or dataset.
+                 * @example dataset.content.museums.siag
                  */
                 bindingId: components["parameters"]["BindingIdPath"];
             };
@@ -7271,16 +7271,16 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    listDistributionFlows: {
+    listDatasetFlows: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /**
-                 * @description The distribution, as registered in the catalog.
+                 * @description The dataset, as registered in the catalog.
                  * @example museums.siag
                  */
-                distributionId: string;
+                datasetId: string;
             };
             cookie?: never;
         };
@@ -7294,7 +7294,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "standard": "opendatahub-content",
                      *       "nature": "static",
                      *       "lifecycle": "supported",
@@ -7319,9 +7319,9 @@ export interface operations {
                      *           },
                      *           "bindingIds": [
                      *             "rule.content.opendatahub-content.static",
-                     *             "distribution.content.museums.siag"
+                     *             "dataset.content.museums.siag"
                      *           ],
-                     *           "winningBindingId": "distribution.content.museums.siag",
+                     *           "winningBindingId": "dataset.content.museums.siag",
                      *           "nextRunAt": "2026-11-22T18:00:00Z",
                      *           "lastRun": {
                      *             "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
@@ -7353,15 +7353,15 @@ export interface operations {
                      *           "pinned": false,
                      *           "params": {},
                      *           "bindingIds": [
-                     *             "distribution.gtfs.museums.siag"
+                     *             "dataset.gtfs.museums.siag"
                      *           ],
-                     *           "winningBindingId": "distribution.gtfs.museums.siag",
+                     *           "winningBindingId": "dataset.gtfs.museums.siag",
                      *           "error": "flow gtfs: param feedUrl is required and has no default"
                      *         }
                      *       ]
                      *     }
                      */
-                    "application/json": components["schemas"]["DistributionFlows"];
+                    "application/json": components["schemas"]["DatasetFlows"];
                 };
             };
             401: components["responses"]["Unauthorized"];
@@ -7369,21 +7369,21 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    listAllDistributionFlows: {
+    listAllDatasetFlows: {
         parameters: {
             query?: {
                 /**
-                 * @description Only the distributions this flow applies to, with only this flow.
+                 * @description Only the datasets this flow applies to, with only this flow.
                  * @example content
                  */
                 flow?: components["schemas"]["FlowName"];
                 /**
-                 * @description Only distributions of this standard.
+                 * @description Only datasets of this standard.
                  * @example opendatahub-content
                  */
                 standard?: components["schemas"]["StandardName"];
                 /**
-                 * @description Only distributions of this nature.
+                 * @description Only datasets of this nature.
                  * @example static
                  */
                 nature?: components["schemas"]["Nature"];
@@ -7404,7 +7404,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One page of distributions with the flows that apply to each, ordered by distribution id. */
+            /** @description One page of datasets with the flows that apply to each, ordered by dataset id. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7414,7 +7414,7 @@ export interface operations {
                      * @example {
                      *       "items": [
                      *         {
-                     *           "distributionId": "museums.siag",
+                     *           "datasetId": "museums.siag",
                      *           "standard": "opendatahub-content",
                      *           "nature": "static",
                      *           "lifecycle": "supported",
@@ -7444,7 +7444,7 @@ export interface operations {
                      *       "pagesize": 50
                      *     }
                      */
-                    "application/json": components["schemas"]["DistributionFlowsPage"];
+                    "application/json": components["schemas"]["DatasetFlowsPage"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -7586,7 +7586,7 @@ export interface operations {
                      *       "flows": [
                      *         {
                      *           "flow": "probe",
-                     *           "description": "Probe the access URL of a distribution and record its health.",
+                     *           "description": "Probe the access URL of a dataset and record its health.",
                      *           "current": true,
                      *           "cap": 12,
                      *           "revisions": [
@@ -7689,15 +7689,15 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Only runs for this distribution.
+                 * @description Only runs for this dataset.
                  * @example museums.siag
                  */
-                distributionId?: string;
+                datasetId?: string;
                 /**
-                 * @description Only runs for this dataset (dataset flows such as `projection`).
+                 * @description Only runs for this collection (collection flows such as `projection`).
                  * @example museums
                  */
-                datasetId?: string;
+                collectionId?: string;
                 /**
                  * @description Only runs of this flow.
                  * @example content
@@ -7755,7 +7755,7 @@ export interface operations {
                      *           "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *           "flow": "content",
                      *           "revision": 7,
-                     *           "distributionId": "museums.siag",
+                     *           "datasetId": "museums.siag",
                      *           "trigger": "schedule",
                      *           "mode": "normal",
                      *           "status": "failed",
@@ -7772,7 +7772,7 @@ export interface operations {
                      *           "failedStep": "write",
                      *           "error": {
                      *             "kind": "retryable",
-                     *             "message": "PUT http://metadata-api:8080/v1/distributions/museums.siag/enhancements/content: 503 Service Unavailable"
+                     *             "message": "PUT http://metadata-api:8080/v1/datasets/museums.siag/enhancements/content: 503 Service Unavailable"
                      *           },
                      *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
                      *           "queuedAt": "2026-11-22T12:00:00Z",
@@ -7820,7 +7820,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "flow": "content",
-                 *       "distributionId": "museums.siag",
+                 *       "datasetId": "museums.siag",
                  *       "params": {
                  *         "pageSize": 50
                  *       },
@@ -7842,7 +7842,7 @@ export interface operations {
                      *       "id": "0193a4c9-1f20-7c55-8e0a-3b6d2c1f9e44",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "trigger": "manual",
                      *       "mode": "normal",
                      *       "requestedBy": "bob",
@@ -7893,7 +7893,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "flow": "content",
-                 *       "distributionId": "museums.siag",
+                 *       "datasetId": "museums.siag",
                  *       "scripts": {
                  *         "content.geometry": {
                  *           "content": "from opendatahub_flow import step\n..."
@@ -7919,7 +7919,7 @@ export interface operations {
                      *       "id": "0193a4d0-3a10-7e21-9b11-2c4d6e8f0a12",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "trigger": "test",
                      *       "mode": "dry-run",
                      *       "requestedBy": "alice",
@@ -7991,7 +7991,7 @@ export interface operations {
                      *         "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *         "flow": "content",
                      *         "revision": 7,
-                     *         "distributionId": "museums.siag",
+                     *         "datasetId": "museums.siag",
                      *         "trigger": "schedule",
                      *         "mode": "normal",
                      *         "status": "running",
@@ -8112,7 +8112,7 @@ export interface operations {
                      *       "id": "0193a4e1-0a20-7c11-9d31-4e5f6a7b8c9d",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "trigger": "retry",
                      *       "reuseFrom": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *       "rerunSteps": [
@@ -8196,7 +8196,7 @@ export interface operations {
                      *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "trigger": "schedule",
                      *       "mode": "normal",
                      *       "status": "running",
@@ -8254,7 +8254,7 @@ export interface operations {
                      *       "id": "0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07",
                      *       "flow": "content",
                      *       "revision": 7,
-                     *       "distributionId": "museums.siag",
+                     *       "datasetId": "museums.siag",
                      *       "trigger": "schedule",
                      *       "mode": "normal",
                      *       "status": "failed",
@@ -8683,10 +8683,10 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Only entries of runs for this distribution.
+                 * @description Only entries of runs for this dataset.
                  * @example museums.siag
                  */
-                distributionId?: string;
+                datasetId?: string;
                 /**
                  * @description Only entries of runs of this flow.
                  * @example content
@@ -8752,7 +8752,7 @@ export interface operations {
                      *           "level": "warn",
                      *           "source": "script",
                      *           "message": "record has no position",
-                     *           "distributionId": "museums.siag",
+                     *           "datasetId": "museums.siag",
                      *           "flow": "content",
                      *           "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
                      *           "spanId": "53995c3f42cd8ad8"
@@ -8798,7 +8798,7 @@ export interface operations {
                      *         {
                      *           "name": "probe",
                      *           "revision": 2,
-                     *           "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                     *           "content": "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n"
                      *         }
                      *       ],
                      *       "scripts": [
@@ -8847,7 +8847,7 @@ export interface operations {
                  *         "flows": [
                  *           {
                  *             "name": "probe",
-                 *             "content": "format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${distribution.accessURL}}\n"
+                 *             "content": "format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: probe\n    kind: builtin\n    uses: probe.http\n    with: {url: ${dataset.accessURL}}\n"
                  *           }
                  *         ],
                  *         "scripts": [],
@@ -8911,7 +8911,7 @@ export const pathsOrchestratorExportGetParametersQueryRevisionsValues: ReadonlyA
 export const standardNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StandardName"]> = ["opendatahub-content", "opendatahub-timeseries", "gtfs", "gtfs-rt", "siri", "netex", "gbfs"];
 export const natureValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Nature"]> = ["static", "realtime", "archive"];
 export const writerKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WriterKind"]> = ["human", "automation"];
-export const flowTargetValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowTarget"]> = ["distribution", "dataset", "catalog"];
+export const flowTargetValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlowTarget"]> = ["dataset", "collection", "catalog"];
 export const stepKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepKind"]> = ["builtin", "go", "script"];
 export const stepPoolValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepPool"]> = ["builtin", "compute", "script"];
 export const valueTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ValueType"]> = ["string", "integer", "number", "boolean", "list", "object", "file"];
@@ -8921,9 +8921,9 @@ export const stepTypeCategoryValues: ReadonlyArray<FlattenedDeepRequired<compone
 export const stepTypeGrantsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["grants"]> = ["network", "catalog-read", "catalog-write", "projection-write", "geo-ingest", "transit-ingest", "snapshot-write", "upstream-auth"];
 export const stepTypeDryRunValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepType"]["dryRun"]> = ["same", "validate", "skip"];
 export const scriptLanguageValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ScriptLanguage"]> = ["python"];
-export const bindingScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BindingScope"]> = ["rule", "dataset", "distribution", "all"];
+export const bindingScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BindingScope"]> = ["rule", "collection", "dataset", "all"];
 export const bindingChangeActionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["BindingChange"]["action"]> = ["created", "replaced", "schedule", "deleted", "imported"];
-export const distributionFlowsLifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DistributionFlows"]["lifecycle"]> = ["beta", "supported", "deprecated", "retired"];
+export const datasetFlowsLifecycleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatasetFlows"]["lifecycle"]> = ["beta", "supported", "deprecated", "retired"];
 export const pauseScopeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Pause"]["scope"]> = ["global", "binding"];
 export const queueStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["QueueState"]> = ["idle", "running", "full", "waiting", "backlog"];
 export const databasePoolPoolValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DatabasePool"]["pool"]> = ["engine", "api"];

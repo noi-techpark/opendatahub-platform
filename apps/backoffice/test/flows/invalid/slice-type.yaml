@@ -1,9 +1,9 @@
 format: 1
 name: slice-type
-target: distribution
+target: dataset
 slice: [content]
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.download
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}

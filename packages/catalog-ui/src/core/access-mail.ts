@@ -5,13 +5,13 @@ import {
 } from '@opendatahub/i18n'
 import type { AccessPlan } from './providers.ts'
 
-/** What a request for access names: the dataset, and the distribution when the request is for one. */
+/** What a request for access names: the collection, and the dataset when the request is for one. */
 export interface AccessMailContext {
   lang: Locale
   /** The Open Data Hub help address, where a request goes when the provider gave no address of its own. */
   helpEmail: string
-  dataset: { id: string; title: string }
-  distribution?: { id: string; title: string }
+  collection: { id: string; title: string }
+  dataset?: { id: string; title: string }
   /** Where the data is on discovery, so the reader of the email can open it. */
   pageUrl: string
 }
@@ -27,9 +27,9 @@ type MailText =
   | 'subject'
   | 'greeting'
   | 'intro'
+  | 'collection'
   | 'dataset'
-  | 'distribution'
-  | 'distributions'
+  | 'datasets'
   | 'page'
   | 'decidedBy'
   | 'about'
@@ -79,15 +79,15 @@ function mailtoLink(
       ),
       values,
     )
-  const { dataset, distribution } = context
-  const subject = text('subject', { title: (distribution ?? dataset).title })
+  const { collection, dataset } = context
+  const subject = text('subject', { title: (dataset ?? collection).title })
   const body = [
     text('greeting'),
     '',
     text('intro'),
     '',
-    text('dataset', dataset),
-    distribution ? text('distribution', distribution) : text('distributions'),
+    text('collection', collection),
+    dataset ? text('dataset', dataset) : text('datasets'),
     text('page', { url: context.pageUrl }),
     text('decidedBy', {
       providers: new Intl.ListFormat(context.lang, {

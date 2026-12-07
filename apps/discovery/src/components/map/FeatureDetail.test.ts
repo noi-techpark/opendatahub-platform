@@ -34,13 +34,13 @@ describe('FeatureDetail', () => {
     expect(wrapper.find('a').exists()).toBe(false)
   })
 
-  it('names the distribution of the feature and links to it', () => {
+  it('names the dataset of the feature and links to it', () => {
     const wrapper = render({
-      source: { title: 'Bike sharing Merano', href: '/distributions/a.b' },
+      source: { title: 'Bike sharing Merano', href: '/datasets/a.b' },
     })
     expect(wrapper.text()).toContain('Bike sharing Merano')
     const link = wrapper.get('a')
-    expect(link.attributes('href')).toBe('/distributions/a.b')
-    expect(link.text()).toBe('Open this distribution')
+    expect(link.attributes('href')).toBe('/datasets/a.b')
+    expect(link.text()).toBe('Open this dataset')
   })
 })

@@ -29,12 +29,12 @@ const opened = ref(false)
 const start = useStartFlowRun()
 const targets = useTestTargets(
   () => props.flow.name,
-  () => opened.value && props.flow.target === 'distribution',
+  () => opened.value && props.flow.target === 'dataset',
 )
 
 const needsTarget = computed(() => props.flow.target !== 'catalog')
 const targetLabel = computed(() =>
-  t(key(props.flow.target === 'dataset' ? 'dataset' : 'distribution')),
+  t(key(props.flow.target === 'collection' ? 'collection' : 'dataset')),
 )
 const overriding = computed(() => heldBy.value.length > 0)
 
@@ -63,10 +63,8 @@ async function submit() {
   try {
     await start.mutateAsync({
       flow: props.flow.name,
-      ...(props.flow.target === 'distribution'
-        ? { distributionId: value }
-        : {}),
       ...(props.flow.target === 'dataset' ? { datasetId: value } : {}),
+      ...(props.flow.target === 'collection' ? { collectionId: value } : {}),
       force: overriding.value,
     })
   } catch (error) {
@@ -113,7 +111,7 @@ defineExpose({ open, close })
           :hint="
             t(
               key(
-                flow.target === 'dataset' ? 'hintDataset' : 'hintDistribution',
+                flow.target === 'collection' ? 'hintCollection' : 'hintDataset',
               ),
             )
           "

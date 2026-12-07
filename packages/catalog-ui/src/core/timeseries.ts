@@ -13,7 +13,7 @@ export type TimeseriesRow = {
 }
 
 /**
- * A distribution lists one observation per name and period; a person reads one row per name. The
+ * A dataset lists one observation per name and period; a person reads one row per name. The
  * unit, description and address are the first the observations give.
  */
 export function groupTimeseries(

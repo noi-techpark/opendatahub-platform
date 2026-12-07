@@ -39,7 +39,7 @@
     "request": "Request access"
   },
   "notFound": {
-    "back": "All datasets"
+    "back": "All collections"
   },
   "loadFailed": "The data could not be loaded.",
   "footer": {
@@ -48,15 +48,15 @@
     "platform": "Platform",
     "tools": "Tools",
     "support": "Support",
-    "datasets": "Datasets",
+    "collections": "Collections",
     "apiDocs": "API docs",
     "console": "Console",
     "website": "opendatahub.com",
     "sendRequest": "Send a request"
   },
   "search": {
-    "heading": "Datasets",
-    "placeholder": "Search datasets",
+    "heading": "Collections",
+    "placeholder": "Search collections",
     "submit": "Search",
     "sortLabel": "Sort by",
     "sortPrefix": "Sort:",
@@ -70,9 +70,9 @@
     "activeFilters": "Active filters",
     "clearAll": "Clear all",
     "removeFilter": "Remove filter",
-    "count": "{count} datasets",
-    "countOne": "1 dataset",
-    "empty": "No dataset matches this search and these filters.",
+    "count": "{count} collections",
+    "countOne": "1 collection",
+    "empty": "No collection matches this search and these filters.",
     "clearFilters": "Clear filters",
     "pagination": {
       "label": "Pages of results",
@@ -86,7 +86,7 @@
     "groups": {
       "category": "Category",
       "standard": "Format",
-      "standardHint": "In any distribution",
+      "standardHint": "In any dataset",
       "nature": "Data type",
       "lifecycle": "Lifecycle",
       "access": "Access",
@@ -123,8 +123,8 @@
     },
     "area": {
       "title": "Filter by area",
-      "description": "Draw a rectangle or polygon, or enter its edges. Datasets whose coverage overlaps the area are kept.",
-      "apply": "Show datasets in this area",
+      "description": "Draw a rectangle or polygon, or enter its edges. Collections whose coverage overlaps the area are kept.",
+      "apply": "Show collections in this area",
       "clear": "Clear area",
       "tooComplex": "This area cannot be reduced to what a search takes. Draw a simpler one.",
       "map": "Map to draw the area on",
@@ -168,12 +168,12 @@
       "announceCleared": "Area cleared",
       "announceInvalid": "Area is invalid: {reason}"
     },
-    "countOf": "{count} of {total} datasets",
+    "countOf": "{count} of {total} collections",
     "clearQuery": "Clear the search"
   },
   "card": {
-    "distributions": "{count} distributions",
-    "distributionOne": "1 distribution",
+    "datasets": "{count} datasets",
+    "datasetOne": "1 dataset",
     "updated": "Updated {date}",
     "dataFrom": "Data from {year}"
   },
@@ -187,19 +187,19 @@
   },
   "map": {
     "title": "Map",
-    "datasetLabel": "Map of the distributions of this dataset",
-    "distributionLabel": "Map of this distribution",
-    "entriesTitle": "Parts of the distribution on the map",
+    "collectionLabel": "Map of the datasets of this collection",
+    "datasetLabel": "Map of this dataset",
+    "entriesTitle": "Parts of the dataset on the map",
     "showAll": "Show all",
     "hideAll": "Hide all",
     "entries": {
       "routes": "Routes",
       "stops": "Stops"
     },
-    "nothingOn": "Turn on a distribution to see it on the map.",
-    "loading": "Loading the maps of the distributions…",
-    "loadingMore": "Loading more distributions…",
-    "someFailed": "The map of some distributions could not be loaded.",
+    "nothingOn": "Turn on a dataset to see it on the map.",
+    "loading": "Loading the maps of the datasets…",
+    "loadingMore": "Loading more datasets…",
+    "someFailed": "The map of some datasets could not be loaded.",
     "live": {
       "label": "Live",
       "waiting": "Reading the feeds…",
@@ -215,7 +215,7 @@
       "unreadable": "Not a vehicle feed this map reads.",
       "retry": "Try again"
     },
-    "open": "Open this distribution",
+    "open": "Open this dataset",
     "view": {
       "list": "Places",
       "cluster": "{count} places",
@@ -255,23 +255,23 @@
     "openLayers": "Layers",
     "layersDone": "Done"
   },
-  "dataset": {
-    "notFoundTitle": "Dataset not found",
-    "notFoundBody": "No dataset has this identifier. It may have been renamed.",
+  "collection": {
+    "notFoundTitle": "Collection not found",
+    "notFoundBody": "No collection has this identifier. It may have been renamed.",
     "breadcrumb": "Breadcrumb",
     "languageNote": "Not available in your language; shown in English.",
-    "distributions": "Distributions",
-    "distributionsLabel": "Distributions of this dataset",
-    "noDistributions": "No distribution is registered yet.",
+    "datasets": "Datasets",
+    "datasetsLabel": "Datasets of this collection",
+    "noDatasets": "No dataset is registered yet.",
     "columns": {
-      "name": "Distribution",
+      "name": "Dataset",
       "provider": "Provider",
       "license": "Licence",
       "access": "Access",
       "standard": "Type",
       "nature": "Updates"
     },
-    "noServices": "No API is registered for this dataset.",
+    "noServices": "No API is registered for this collection.",
     "documentation": "API documentation",
     "facts": {
       "coverage": "Time coverage",
@@ -294,43 +294,43 @@
       "services": "Data services",
       "tools": "Open in a tool"
     },
-    "tabsLabel": "Dataset sections",
+    "tabsLabel": "Collection sections",
     "tabs": {
       "overview": "Overview",
       "map": "Map"
     },
     "table": {
-      "searchLabel": "Search distributions",
+      "searchLabel": "Search datasets",
       "searchPlaceholder": "Search title, id or provider",
       "filters": "Filters",
       "filtersActive": "Filters ({count})",
-      "filtersLabel": "Filters of the distributions",
+      "filtersLabel": "Filters of the datasets",
       "sheetTitle": "Filters",
-      "showCount": "Show {count} distributions",
-      "showOne": "Show 1 distribution",
-      "count": "{count} distributions",
-      "countOne": "1 distribution",
-      "matching": "{count} of {total} distributions match",
-      "matchingOne": "1 of {total} distributions matches",
+      "showCount": "Show {count} datasets",
+      "showOne": "Show 1 dataset",
+      "count": "{count} datasets",
+      "countOne": "1 dataset",
+      "matching": "{count} of {total} datasets match",
+      "matchingOne": "1 of {total} datasets matches",
       "filteredBy": "Filtered by",
       "clearAll": "Clear all",
       "removeFilter": "Remove filter",
-      "empty": "No distribution matches these filters.",
+      "empty": "No dataset matches these filters.",
       "clearFilters": "Clear filters",
-      "sortLabel": "Sort distributions",
+      "sortLabel": "Sort datasets",
       "sortPrefix": "Sort:",
       "sort": {
         "title": "Title",
         "provider": "Provider"
       },
-      "sizeLabel": "Distributions per page",
+      "sizeLabel": "Datasets per page",
       "sizePrefix": "Per page:",
       "pagination": {
         "previous": "Previous page",
         "next": "Next page",
         "page": "Page {page}",
         "range": "{from}–{to} of {total}",
-        "label": "Pages of distributions"
+        "label": "Pages of datasets"
       },
       "groups": {
         "format": "Format",
@@ -377,12 +377,12 @@
       "allLicenses": "All licences"
     }
   },
-  "distribution": {
-    "badge": "Distribution",
-    "notFoundTitle": "Distribution not found",
-    "notFoundBody": "No distribution has this identifier.",
+  "dataset": {
+    "badge": "Dataset",
+    "notFoundTitle": "Dataset not found",
+    "notFoundBody": "No dataset has this identifier.",
     "breadcrumb": "Breadcrumb",
-    "tabsLabel": "Distribution sections",
+    "tabsLabel": "Dataset sections",
     "tabs": {
       "overview": "Overview",
       "getData": "API & download",
@@ -433,13 +433,13 @@
       "entity": "Type",
       "producer": "Producer",
       "producerMore": "{count} providers, e.g. {name}",
-      "dataset": "Dataset",
+      "collection": "Collection",
       "fields": "Fields",
       "more": "Show {count} more values of {label}",
       "showLess": "Show less",
       "showLessOf": "Show less of {label}"
     },
-    "others": "Other distributions of this dataset",
+    "others": "Other datasets of this collection",
     "parts": {
       "title": "Files",
       "label": "Files of this archive",
@@ -456,7 +456,7 @@
       "search": "Find a field",
       "searchPlaceholder": "Find a field by name, description or value",
       "none": "No field matches “{query}”.",
-      "caption": "Fields of the distribution",
+      "caption": "Fields of the dataset",
       "loadFailed": "The schema could not be loaded.",
       "help": "About the field notation",
       "notation": "A field with * is a wildcard key. [] marks the elements of a list.",
@@ -525,7 +525,7 @@
       "failed": "The request failed.",
       "truncated": "Only the beginning is shown; Copy takes the whole answer."
     },
-    "aboutTitle": "About this distribution",
+    "aboutTitle": "About this dataset",
     "sections": {
       "endpoints": "Endpoints and formats",
       "providers": "Providers",
@@ -540,14 +540,14 @@
     },
     "timeseries": {
       "title": "Timeseries",
-      "note": "Each row is one timeseries of this distribution. Its URL returns the data of that series only; the values stay with the timeseries API.",
+      "note": "Each row is one timeseries of this dataset. Its URL returns the data of that series only; the values stay with the timeseries API.",
       "name": "Timeseries",
       "unit": "Unit",
       "type": "Type",
       "every": "Every",
       "filter": "Filter timeseries",
       "filterPlaceholder": "Filter timeseries, e.g. NO2",
-      "caption": "Timeseries of this distribution",
+      "caption": "Timeseries of this dataset",
       "actions": "URL of the timeseries",
       "copy": "Copy URL of {name}",
       "open": "Open {name}",
@@ -565,7 +565,7 @@
         "required": "Token needed for closed records"
       },
       "notice": {
-        "requiredTitle": "This distribution has closed data",
+        "requiredTitle": "This dataset has closed data",
         "optionalTitle": "A token gives you greater quotas",
         "requiredOne": "{providers} restricts some of what this address returns. Without a token the API returns the open part only, so this code asks for one.",
         "requiredMany": "{providers} restrict some of what this address returns. Without a token the API returns the open part only, so this code asks for one.",
@@ -611,7 +611,7 @@
           "paging": "pagenumber from 1 and pagesize ({pageSize} here, default 10); stop when NextPage is null",
           "noteFirstPage": "`pagenumber` is always sent: without it some endpoints answer a bare array instead of the page object.",
           "noteFields": "Add `fields=Id,Shortname` to the address to get only those fields, and `language=en` for one language.",
-          "noteAll": "`pagesize=-1` returns everything in one response; for a large distribution, page instead.",
+          "noteAll": "`pagesize=-1` returns everything in one response; for a large dataset, page instead.",
           "noteClosed": "Closed records come only with a token that carries the right roles; without one the API leaves them out.",
           "trySummary": "Asks for the first {count} records and prints them.",
           "allSummary": "Follows NextPage from the first page to the last."
@@ -642,19 +642,19 @@
           "returnsJson": "A GTFS Realtime FeedMessage as JSON: `header` and `entity[]`. The code prints one entity per line.",
           "format": "the Accept header picks it: {mediaType}",
           "paging": "none: the whole feed each time (FULL_DATASET)",
-          "noteJsonToo": "The same address answers JSON when the `Accept` header is `application/json`; the catalog lists that as its own distribution.",
-          "noteProtobufToo": "The same address answers protobuf when the `Accept` header is `application/x-protobuf`; the catalog lists that as its own distribution.",
+          "noteJsonToo": "The same address answers JSON when the `Accept` header is `application/json`; the catalog lists that as its own dataset.",
+          "noteProtobufToo": "The same address answers protobuf when the `Accept` header is `application/x-protobuf`; the catalog lists that as its own dataset.",
           "noteSnapshot": "The feed is a snapshot: poll again to follow it, and no faster than `header.timestamp` changes.",
           "noteBindings": "The bindings are named above each snippet: `gtfs-realtime-bindings` for Python and JavaScript, the MobilityData module for Go, `com.google.transit` for Java.",
           "feedProtobuf": "Fetch and decode the feed",
           "feedJson": "Fetch the feed",
-          "feedSummary": "Requests the feed in the format of this distribution."
+          "feedSummary": "Requests the feed in the format of this dataset."
         },
         "siri": {
           "returns": "A SIRI document: XML with a ServiceDelivery element. The code saves it as it arrives.",
           "returnsEntity": "A SIRI {entity} document: XML with a ServiceDelivery element. The code saves it as it arrives.",
           "noteSize": "A SIRI document can be large, so the code writes it to disk as it arrives.",
-          "noteDataset": "`datasetId` in the address selects the operator."
+          "noteDatasetId": "`datasetId` in the address selects the operator."
         },
         "netex": {
           "returns": "The NeTEx export of the operator as one zip of XML files, mirrored by Open Data Hub.",
@@ -683,9 +683,9 @@
   "searchElement": {
     "label": "Search the Open Data Hub catalog",
     "title": "Real data.\nReady to use.",
-    "description": "{datasets} datasets and {distributions} distributions on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
-    "descriptionNoCount": "Datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
-    "placeholder": "Search datasets, e.g. parking, trails, air quality…",
+    "description": "{collections} collections and {datasets} datasets on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
+    "descriptionNoCount": "Collections on mobility, tourism, environment and agriculture. Open, standardised, always up to date.",
+    "placeholder": "Search collections, e.g. parking, trails, air quality…",
     "submit": "Search",
     "urlOverflow": "The search is too long for the address of this page, so the address no longer follows it. Shorten the text."
   },
@@ -698,7 +698,7 @@
     "back": "Back to {title}",
     "breadcrumb": "Breadcrumb",
     "what": "Data",
-    "whatMany": "{count} distributions of {dataset}",
+    "whatMany": "{count} datasets of {collection}",
     "decidedBy": "Decided by",
     "goesTo": "Your request goes to",
     "nextTitle": "What happens next",
@@ -720,9 +720,9 @@
       "subject": "Access request: {title}",
       "greeting": "Hello,",
       "intro": "I would like to ask for access to the following data on Open Data Hub.",
+      "collection": "Collection: {title} ({id})",
       "dataset": "Dataset: {title} ({id})",
-      "distribution": "Distribution: {title} ({id})",
-      "distributions": "Distributions: every one of this dataset that is on request",
+      "datasets": "Datasets: every one of this collection that is on request",
       "page": "Page: {url}",
       "decidedBy": "Decided by: {providers}",
       "about": "To decide, you need to know:",

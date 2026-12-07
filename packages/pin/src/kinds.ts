@@ -18,9 +18,9 @@ export interface FilterPayload {
 export type ChartRange =
   { preset: '24h' | '3d' | '5d' } | { from: string; to: string }
 
-/** One measurement of one station of a distribution. */
+/** One measurement of one station of a dataset. */
 export interface ChartSeries {
-  distribution: string
+  dataset: string
   stationType: string
   station: string
   dataType: string

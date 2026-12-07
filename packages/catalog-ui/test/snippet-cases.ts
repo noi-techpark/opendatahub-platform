@@ -1,5 +1,5 @@
 import type {
-  SnippetDistribution,
+  SnippetDataset,
   SnippetService,
 } from '../src/core/snippets/index.ts'
 
@@ -9,13 +9,13 @@ export const closed = [
   { name: 'Closed Provider', closed: true },
 ]
 
-export function distribution(
-  standard: SnippetDistribution['standard'],
+export function dataset(
+  standard: SnippetDataset['standard'],
   accessURL: string,
-  options: Partial<SnippetDistribution> = {},
-): SnippetDistribution {
+  options: Partial<SnippetDataset> = {},
+): SnippetDataset {
   return {
-    id: 'sample-dataset.sample-distribution',
+    id: 'sample-collection.sample-dataset',
     standard,
     mediaType: 'application/json',
     accessURL,
@@ -30,14 +30,14 @@ export function service(options: Partial<SnippetService> = {}): SnippetService {
 
 export interface Case {
   name: string
-  distribution: SnippetDistribution
+  dataset: SnippetDataset
   service?: SnippetService
 }
 
 export const cases: Case[] = [
   {
     name: 'content-optional',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'opendatahub-content', entity: 'Accommodation' },
       'https://content.example.test/v1/Accommodation?tagfilter=hotel&pagesize=3',
     ),
@@ -45,7 +45,7 @@ export const cases: Case[] = [
   },
   {
     name: 'content-closed',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'opendatahub-content', entity: 'Poi' },
       'https://content.example.test/v1/Poi',
       { providers: closed },
@@ -54,7 +54,7 @@ export const cases: Case[] = [
   },
   {
     name: 'content-odd-url',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'opendatahub-content', entity: 'Poi' },
       "https://content.example.test/v1/Poi?rawfilter=in(TagIds.[],'lifts')&filter={a|b}&PageSize=7&language=en%20US#top",
     ),
@@ -62,7 +62,7 @@ export const cases: Case[] = [
   },
   {
     name: 'content-no-token',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'opendatahub-content' },
       'https://content.example.test/v1/Event',
     ),
@@ -70,7 +70,7 @@ export const cases: Case[] = [
   },
   {
     name: 'timeseries-optional',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'opendatahub-timeseries', entity: 'ParkingStation' },
       'https://series.example.test/v2/flat/ParkingStation?where=sactive.eq.true&limit=5',
     ),
@@ -78,7 +78,7 @@ export const cases: Case[] = [
   },
   {
     name: 'timeseries-latest-closed',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'opendatahub-timeseries', entity: 'ParkingStation' },
       'https://series.example.test/v2/flat/ParkingStation/*/latest',
       { providers: closed },
@@ -87,7 +87,7 @@ export const cases: Case[] = [
   },
   {
     name: 'gtfs',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'gtfs' },
       'https://files.example.test/feeds/static.zip',
       { mediaType: 'application/zip' },
@@ -95,7 +95,7 @@ export const cases: Case[] = [
   },
   {
     name: 'gtfs-rt-protobuf',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'gtfs-rt' },
       'https://rt.example.test/trip-updates',
       { mediaType: 'application/x-protobuf' },
@@ -104,7 +104,7 @@ export const cases: Case[] = [
   },
   {
     name: 'gtfs-rt-json',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'gtfs-rt' },
       'https://rt.example.test/trip-updates',
     ),
@@ -112,7 +112,7 @@ export const cases: Case[] = [
   },
   {
     name: 'siri',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'siri', entity: 'VM' },
       'https://siri.example.test/vm?datasetId=op',
       { mediaType: 'application/xml' },
@@ -121,7 +121,7 @@ export const cases: Case[] = [
   },
   {
     name: 'netex',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'netex' },
       'https://files.example.test/netex/op.zip',
       { mediaType: 'application/zip' },
@@ -129,7 +129,7 @@ export const cases: Case[] = [
   },
   {
     name: 'gbfs',
-    distribution: distribution(
+    dataset: dataset(
       { name: 'gbfs', version: '2.3' },
       'https://share.example.test/gbfs/gbfs.json',
     ),

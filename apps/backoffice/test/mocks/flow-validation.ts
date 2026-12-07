@@ -34,7 +34,7 @@ import type {
 // required inputs, references, `after` and cycles.
 
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const targets = ['distribution', 'dataset', 'catalog']
+const targets = ['dataset', 'collection', 'catalog']
 const kinds = ['builtin', 'go', 'script']
 const topLevel = [
   'format',
@@ -65,7 +65,7 @@ const stepKeys = [
   'resources',
 ]
 const runFields = ['id', 'force', 'mode', 'trigger']
-const distributionFields = [
+const datasetFields = [
   'id',
   'accessURL',
   'standard',
@@ -528,20 +528,20 @@ function checkRef(
       )
     return { ok: true, type: second === 'force' ? 'boolean' : 'string' }
   }
-  if (root === 'distribution') {
-    if (target !== undefined && target !== 'distribution')
-      return fail(`${text}: a ${String(target)} flow has no distribution`)
-    if (ref.parts.length !== 2 || !distributionFields.includes(second ?? ''))
+  if (root === 'dataset') {
+    if (target !== undefined && target !== 'dataset')
+      return fail(`${text}: a ${String(target)} flow has no dataset`)
+    if (ref.parts.length !== 2 || !datasetFields.includes(second ?? ''))
       return fail(
-        `${text} is not a distribution field; use ${distributionFields.slice(0, -1).join(', ')} or ${distributionFields[distributionFields.length - 1]}`,
+        `${text} is not a dataset field; use ${datasetFields.slice(0, -1).join(', ')} or ${datasetFields[datasetFields.length - 1]}`,
       )
     return { ok: true, type: 'string' }
   }
-  if (root === 'dataset') {
+  if (root === 'collection') {
     if (target === 'catalog')
-      return fail(`${text}: a catalog flow has no dataset`)
+      return fail(`${text}: a catalog flow has no collection`)
     if (ref.parts.length !== 2 || second !== 'id')
-      return fail(`${text} is not a dataset field; use dataset.id`)
+      return fail(`${text} is not a collection field; use collection.id`)
     return { ok: true, type: 'string' }
   }
   if (root === 'params') {
@@ -562,8 +562,8 @@ function checkRef(
   if (root !== 'steps')
     return fail(
       item !== undefined && use.kind !== 'stopIf'
-        ? `unknown reference ${text}; start with distribution, dataset, params, run, steps or ${item}`
-        : `unknown reference ${text}; start with distribution, dataset, params, run or steps`,
+        ? `unknown reference ${text}; start with dataset, collection, params, run, steps or ${item}`
+        : `unknown reference ${text}; start with dataset, collection, params, run or steps`,
     )
   if (third !== 'outputs' || !fourth)
     return fail(`${text}: a step output is written steps.<id>.outputs.<name>`)

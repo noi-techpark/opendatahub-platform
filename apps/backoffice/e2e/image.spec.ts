@@ -48,7 +48,7 @@ test.describe('the backoffice image', () => {
     for (const path of ['/favicon.ico', '/foo.js', '/assets/missing.css']) {
       expect((await request.get(path)).status(), path).toBe(404)
     }
-    const shell = await request.get('/catalog/datasets')
+    const shell = await request.get('/catalog/collections')
     expect(shell.status()).toBe(200)
     expect(await shell.text()).toContain('<div id="app">')
     expect(shell.headers()['content-security-policy']).toContain(
@@ -60,7 +60,7 @@ test.describe('the backoffice image', () => {
     request,
   }) => {
     const nonces = new Set<string>()
-    for (const path of ['/catalog/datasets', '/catalog/tools']) {
+    for (const path of ['/catalog/collections', '/catalog/tools']) {
       const response = await request.get(path)
       const policy = response.headers()['content-security-policy'] ?? ''
       const nonce = /style-src 'self' 'nonce-([0-9a-f]+)'/.exec(policy)?.[1]

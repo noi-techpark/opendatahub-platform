@@ -10,7 +10,7 @@ import {
 
 const flow = loadFlow(`format: 1
 name: demo
-target: distribution
+target: dataset
 steps:
   - id: fetch
     kind: builtin
@@ -41,7 +41,7 @@ describe('scriptsUsed', () => {
   it('reports a pin only when every step of the script pins the same revision', () => {
     const pinned = loadFlow(`format: 1
 name: demo
-target: distribution
+target: dataset
 steps:
   - {id: a, kind: script, uses: "content.geometry@3"}
   - {id: b, kind: script, uses: "content.geometry@3"}
@@ -90,14 +90,14 @@ describe('testRunRequest', () => {
       testRunRequest({
         flow: 'content',
         source: { draft: 'format: 1\n' },
-        target: { distributionId: 'museums.pois' },
+        target: { datasetId: 'museums.pois' },
         dryRun: true,
         scripts: {},
       }),
     ).toEqual({
       flow: 'content',
       content: 'format: 1\n',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       dryRun: true,
     })
   })
@@ -107,7 +107,7 @@ describe('testRunRequest', () => {
       testRunRequest({
         flow: 'content',
         source: { revision: 6 },
-        target: { datasetId: 'museums' },
+        target: { collectionId: 'museums' },
         untilStep: 'geometry',
         dryRun: false,
         params: { pageSize: 20 },
@@ -116,7 +116,7 @@ describe('testRunRequest', () => {
     ).toEqual({
       flow: 'content',
       revision: 6,
-      datasetId: 'museums',
+      collectionId: 'museums',
       untilStep: 'geometry',
       params: { pageSize: 20 },
       scripts: { 'content.geometry': { revision: 2 } },
@@ -129,7 +129,7 @@ describe('testRunRequest', () => {
       testRunRequest({
         flow: 'content',
         source: {},
-        target: { distributionId: 'museums.pois' },
+        target: { datasetId: 'museums.pois' },
         untilStep: 'geometry',
         reuseFrom: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
         rerunSteps: ['geometry'],
@@ -138,7 +138,7 @@ describe('testRunRequest', () => {
       }),
     ).toEqual({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       untilStep: 'geometry',
       reuseFrom: '0193a4c2-7d1e-7b3a-9c41-5e2f8a6b1d07',
       rerunSteps: ['geometry'],

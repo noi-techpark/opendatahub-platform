@@ -12,13 +12,13 @@ import RunsTable from '../pipelines/RunsTable.vue'
 import { useRunFormat } from '../pipelines/use-run-format.ts'
 import QueryState from '../QueryState.vue'
 
-const props = defineProps<{ datasetId: string }>()
+const props = defineProps<{ collectionId: string }>()
 
 const { t } = useMessages()
 const { dateTime } = useRunFormat()
 const area = 'backoffice.pipelines.panels.projection'
 
-const id = computed(() => props.datasetId)
+const id = computed(() => props.collectionId)
 const enabled = computed(() => Boolean(id.value))
 const status = useProjectionStatus(id, enabled)
 const { can } = useRoles()
@@ -27,8 +27,8 @@ const canProject = computed(() => can('pipeline-operator'))
 const runs = useFlowRuns(
   () => ({
     flow: 'projection',
-    distributionId: '',
-    datasetId: id.value,
+    datasetId: '',
+    collectionId: id.value,
     trigger: '',
     status: [],
     hideDismissed: false,
@@ -51,7 +51,7 @@ async function project() {
   try {
     await runFlow.mutateAsync({
       flow: 'projection',
-      datasetId: id.value,
+      collectionId: id.value,
       force: false,
     })
     message.value = t(`${area}.queued`)

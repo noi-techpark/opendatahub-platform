@@ -1,57 +1,13 @@
-import {
-  defineUrlSchema,
-  int,
-  list,
-  oneOf,
-  text,
-  type Codec,
-} from 'opendatahub-vue-design/url-state'
-import {
-  lifecycleValues,
-  natureValues,
-  standardNameValues,
-} from '@opendatahub/api'
-import {
-  distributionAccessValues,
-  distributionPageSizes,
-  distributionSorts,
-} from '@opendatahub/catalog-ui'
-
-const facet = <const V extends string>(values: readonly V[]) =>
-  list(oneOf(values), { style: 'repeat' })
-
-const pageSizes: readonly number[] = distributionPageSizes
-
-/** One of the sizes the table offers; any other number is invalid. */
-function pageSize(): Codec<number> {
-  const base = int({ default: distributionPageSizes[0] })
-  return {
-    ...base,
-    parse(values) {
-      const value = base.parse(values)
-      return value !== undefined && pageSizes.includes(value)
-        ? value
-        : undefined
-    },
-  }
-}
+import { defineUrlSchema, oneOf, text } from 'opendatahub-vue-design/url-state'
 
 /**
- * URL schema of /datasets/:id: the search, filters, order and page of the table of distributions.
- * `provider` holds provider names, `license` licenses as written (`none` for a provider without one)
- * and `media` one media type; `access` is the quick choice between open distributions and those on
- * request, absent for all. The map tab has `mapUrl`.
+ * URL schema of /datasets/:id and /datasets/:id/schema: the words that narrow the time
+ * series or the schema fields, and on the schema tab the field whose details are open and the two
+ * filters (`empty=hide` and `deprecated=hide`). The map tab has `mapUrl`.
  */
 export const datasetUrl = defineUrlSchema({
-  q: text({ maxLength: 200 }),
-  access: oneOf(distributionAccessValues, { history: 'push' }),
-  standard: facet(standardNameValues),
-  media: text({ maxLength: 120, history: 'push' }),
-  nature: facet(natureValues),
-  lifecycle: facet(lifecycleValues),
-  provider: list(text({ maxLength: 200 }), { style: 'repeat' }),
-  license: list(text({ maxLength: 200 }), { style: 'repeat' }),
-  sort: oneOf(distributionSorts, { default: 'title' }),
-  page: int({ min: 1, default: 1 }),
-  pagesize: pageSize(),
+  q: text(),
+  field: text({ history: 'push', maxLength: 300 }),
+  empty: oneOf(['hide'], { history: 'push' }),
+  deprecated: oneOf(['hide'], { history: 'push' }),
 })

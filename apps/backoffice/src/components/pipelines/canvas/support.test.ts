@@ -70,7 +70,7 @@ describe('layout', () => {
   it('lays out a flow with a cycle without hanging', async () => {
     const cyclic = loadFlow(`format: 1
 name: loop
-target: distribution
+target: dataset
 steps:
   - id: a
     kind: builtin

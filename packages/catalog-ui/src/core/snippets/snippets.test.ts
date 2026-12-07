@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   cases,
   closed,
-  distribution,
+  dataset,
   open,
   service,
 } from '../../../test/snippet-cases.ts'
@@ -42,14 +42,14 @@ function render(plan: GetDataPlan): string {
 
 describe('the code of the Get data tab', () => {
   it.each(cases)('is stable for $name', async (entry) => {
-    const plan = getDataPlan(entry.distribution, entry.service)
+    const plan = getDataPlan(entry.dataset, entry.service)
     await expect(render(plan)).toMatchFileSnapshot(`./golden/${entry.name}.txt`)
   })
 
   it.each(cases)(
     'has Try it first where the API pages, in every language: $name',
-    ({ distribution, service }) => {
-      const plan = getDataPlan(distribution, service)
+    ({ dataset, service }) => {
+      const plan = getDataPlan(dataset, service)
       for (const recipe of plan.recipes) {
         expect(Object.keys(recipe.code).sort()).toEqual(
           [...snippetLanguageIds].sort(),
@@ -58,7 +58,7 @@ describe('the code of the Get data tab', () => {
       const ids = plan.recipes.map((recipe) => recipe.id)
       if (
         ['opendatahub-content', 'opendatahub-timeseries'].includes(
-          distribution.standard.name,
+          dataset.standard.name,
         )
       ) {
         expect(ids).toEqual(['try', 'all'])
@@ -68,7 +68,7 @@ describe('the code of the Get data tab', () => {
 
   it('asks the content API for a page of ten and then of a hundred', () => {
     const plan = getDataPlan(
-      named('content-optional').distribution,
+      named('content-optional').dataset,
       named('content-optional').service,
     )
     const [tryIt, all] = plan.recipes
@@ -80,14 +80,14 @@ describe('the code of the Get data tab', () => {
 
   it('never asks for more than the data service allows', () => {
     const plan = getDataPlan(
-      named('content-closed').distribution,
+      named('content-closed').dataset,
       named('content-closed').service,
     )
     expect(plan.recipes[1]!.code.curl.code).toContain('pagesize=50')
     expect(plan.recipes[1]!.code.curl.code).not.toContain('pagesize=100')
 
     const small = getDataPlan(
-      named('content-closed').distribution,
+      named('content-closed').dataset,
       service({ maxPageSize: 4 }),
     )
     expect(small.recipes[0]!.code.go.code).toContain('pagesize=4')
@@ -95,8 +95,8 @@ describe('the code of the Get data tab', () => {
   })
 
   it('pages the timeseries API with limit and offset and keeps the other parameters', () => {
-    const { distribution, service } = named('timeseries-optional')
-    const [tryIt, all] = getDataPlan(distribution, service).recipes
+    const { dataset, service } = named('timeseries-optional')
+    const [tryIt, all] = getDataPlan(dataset, service).recipes
     expect(tryIt!.code.curl.code).toContain(
       'where=sactive.eq.true&limit=10&offset=0',
     )
@@ -119,7 +119,7 @@ describe('the token', () => {
     ],
     ['a closed provider and no service', closed, undefined, 'required'],
   ] as const)('is %s: %s', (_, providers, authentication, expected) => {
-    const d = distribution(
+    const d = dataset(
       { name: 'opendatahub-content' },
       'https://content.example.test/v1/Poi',
       { providers: [...providers] },
@@ -133,7 +133,7 @@ describe('the token', () => {
     'shows in the code as the mode says: %s',
     (name) => {
       const entry = cases.find((candidate) => candidate.name === name)!
-      const plan = getDataPlan(entry.distribution, entry.service)
+      const plan = getDataPlan(entry.dataset, entry.service)
       for (const recipe of plan.recipes) {
         for (const language of snippetLanguageIds) {
           const code = recipe.code[language].code
@@ -152,8 +152,8 @@ describe('the token', () => {
   )
 
   it('is never written into the code', () => {
-    for (const { distribution, service } of cases) {
-      const plan = getDataPlan(distribution, service)
+    for (const { dataset, service } of cases) {
+      const plan = getDataPlan(dataset, service)
       for (const recipe of plan.recipes) {
         for (const language of snippetLanguageIds) {
           expect(recipe.code[language].code).not.toMatch(
@@ -172,10 +172,10 @@ describe('the addresses', () => {
     )
 
   it.each(cases)(
-    'come only from the distribution: $name',
-    ({ distribution, service }) => {
-      const plan = getDataPlan(distribution, service)
-      const allowed = new Set([new URL(distribution.accessURL).host])
+    'come only from the dataset: $name',
+    ({ dataset, service }) => {
+      const plan = getDataPlan(dataset, service)
+      const allowed = new Set([new URL(dataset.accessURL).host])
       const texts = [
         ...plan.recipes.flatMap((recipe) =>
           snippetLanguageIds.map((language) => recipe.code[language].code),
@@ -194,14 +194,14 @@ describe('the addresses', () => {
     },
   )
 
-  it('follow another distribution without any other change', () => {
+  it('follow another dataset without any other change', () => {
     const [a, b] = ['https://one.example.test', 'https://two.example.test']
     const first = getDataPlan(
-      distribution({ name: 'opendatahub-content' }, `${a}/v1/Poi`),
+      dataset({ name: 'opendatahub-content' }, `${a}/v1/Poi`),
       service(),
     )
     const second = getDataPlan(
-      distribution({ name: 'opendatahub-content' }, `${b}/v1/Poi`),
+      dataset({ name: 'opendatahub-content' }, `${b}/v1/Poi`),
       service(),
     )
     for (const language of snippetLanguageIds) {
@@ -217,7 +217,7 @@ describe('the addresses', () => {
       ...service(),
       endpointURL: 'https://service.example.test/v1',
     } as SnippetService
-    const plan = getDataPlan(named('content-optional').distribution, s)
+    const plan = getDataPlan(named('content-optional').dataset, s)
     const all = plan.recipes.flatMap((recipe) =>
       snippetLanguageIds.map((language) => recipe.code[language].code),
     )
@@ -228,7 +228,7 @@ describe('the addresses', () => {
 describe('the links of the data service', () => {
   it('are its documentation and its OpenAPI description, as written', () => {
     const plan = getDataPlan(
-      named('content-optional').distribution,
+      named('content-optional').dataset,
       service({
         documentation: 'https://docs.example.test/api',
         endpointDescription: 'https://api.example.test/apispec',
@@ -242,12 +242,12 @@ describe('the links of the data service', () => {
 
   it('are left out when the service has none, has no service, or the address is not a web address', () => {
     expect(
-      getDataPlan(named('content-optional').distribution, service()).links,
+      getDataPlan(named('content-optional').dataset, service()).links,
     ).toEqual([])
-    expect(getDataPlan(named('gtfs').distribution).links).toEqual([])
+    expect(getDataPlan(named('gtfs').dataset).links).toEqual([])
     expect(
       getDataPlan(
-        named('content-optional').distribution,
+        named('content-optional').dataset,
         service({ documentation: 'javascript:alert(1)' }),
       ).links,
     ).toEqual([])
@@ -255,12 +255,12 @@ describe('the links of the data service', () => {
 })
 
 describe('the code for an address with characters a tool refuses', () => {
-  const { distribution, service } = named('content-odd-url')
-  const [tryIt, all] = getDataPlan(distribution, service).recipes
+  const { dataset, service } = named('content-odd-url')
+  const [tryIt, all] = getDataPlan(dataset, service).recipes
 
   it('is read by curl with -g, in every call', () => {
-    for (const { distribution, service } of cases) {
-      for (const recipe of getDataPlan(distribution, service).recipes) {
+    for (const { dataset, service } of cases) {
+      for (const recipe of getDataPlan(dataset, service).recipes) {
         const calls = recipe.code.curl.code
           .split('\n')
           .flatMap((line) => line.match(/curl [^|)]*/g) ?? [])
@@ -296,9 +296,9 @@ describe('Try it in every language', () => {
   it.each(['content-optional', 'timeseries-optional'])(
     'prints the array of records and fails on an error status: %s',
     (name) => {
-      const { distribution, service } = named(name)
+      const { dataset, service } = named(name)
       const field = name.startsWith('content') ? 'Items' : 'data'
-      const code = getDataPlan(distribution, service).recipes[0]!.code
+      const code = getDataPlan(dataset, service).recipes[0]!.code
       expect(code.curl.code).toContain(`.${field}[]`)
       expect(code.curl.code).toContain('--fail-with-body')
       expect(code.python.code).toContain(`page["${field}"]`)
@@ -316,8 +316,8 @@ describe('Try it in every language', () => {
 describe('the token and the origin', () => {
   it('is bound to the origin of the access URL wherever the code follows an address', () => {
     for (const name of ['content-optional', 'content-closed']) {
-      const { distribution, service } = named(name)
-      const code = getDataPlan(distribution, service).recipes[1]!.code
+      const { dataset, service } = named(name)
+      const code = getDataPlan(dataset, service).recipes[1]!.code
       expect(code.curl.code).toContain(`origin='https://content.example.test'`)
       expect(code.curl.code).toContain('[[ "$url" == "$origin"/* ]]')
       expect(code.python.code).toContain('def headers_for(url)')
@@ -325,21 +325,20 @@ describe('the token and the origin', () => {
       expect(code.go.code).toContain('sameOrigin(target)')
       expect(code.java.code).toContain('sameOrigin(uri)')
     }
-    const feed = getDataPlan(named('gbfs').distribution, service()).recipes[1]!
-      .code
+    const feed = getDataPlan(named('gbfs').dataset, service()).recipes[1]!.code
     expect(feed.curl.code).toContain('[[ "$url" == "$origin"/* ]]')
   })
 
   it('is taken off a redirect to another origin', () => {
-    const { distribution, service } = named('content-optional')
-    const code = getDataPlan(distribution, service).recipes[0]!.code
+    const { dataset, service } = named('content-optional')
+    const code = getDataPlan(dataset, service).recipes[0]!.code
     expect(code.python.code).toContain('remove_header("Authorization")')
     expect(code.go.code).toContain('req.Header.Del("Authorization")')
   })
 
   it('has no origin logic where there is no token', () => {
-    const { distribution, service } = named('content-no-token')
-    for (const recipe of getDataPlan(distribution, service).recipes) {
+    const { dataset, service } = named('content-no-token')
+    for (const recipe of getDataPlan(dataset, service).recipes) {
       for (const language of snippetLanguageIds) {
         const code = recipe.code[language].code
         expect(code).not.toMatch(/origin|ORIGIN|sameOrigin|headers_for/)
@@ -353,7 +352,7 @@ describe('the notes follow the address', () => {
 
   it('say that the address has characters a shell reads only when it has them', () => {
     const plain = getDataPlan(
-      distribution(
+      dataset(
         { name: 'opendatahub-timeseries' },
         'https://series.example.test/v2/flat/ParkingStation',
       ),
@@ -361,7 +360,7 @@ describe('the notes follow the address', () => {
     )
     expect(textsOf(plain)).not.toContain('timeseries.noteQuote')
     const star = getDataPlan(
-      named('timeseries-latest-closed').distribution,
+      named('timeseries-latest-closed').dataset,
       service(),
     )
     expect(textsOf(star)).toContain('timeseries.noteQuote')
@@ -369,12 +368,12 @@ describe('the notes follow the address', () => {
 
   it('describe the latest values and the flat answer only for an address that has them', () => {
     const latest = getDataPlan(
-      named('timeseries-latest-closed').distribution,
+      named('timeseries-latest-closed').dataset,
       service(),
     )
     expect(latest.returns.id).toBe('timeseries.returnsLatest')
     const stations = getDataPlan(
-      distribution(
+      dataset(
         { name: 'opendatahub-timeseries' },
         'https://series.example.test/v2/tree/ParkingStation',
       ),
@@ -388,11 +387,11 @@ describe('the notes follow the address', () => {
   })
 
   it('mention the operator only for an address that selects one', () => {
-    const withDataset = getDataPlan(named('siri').distribution)
-    expect(textsOf(withDataset)).toContain('siri.noteDataset')
+    const withOperator = getDataPlan(named('siri').dataset)
+    expect(textsOf(withOperator)).toContain('siri.noteDatasetId')
     const without = getDataPlan(
-      distribution({ name: 'siri' }, 'https://siri.example.test/vm'),
+      dataset({ name: 'siri' }, 'https://siri.example.test/vm'),
     )
-    expect(textsOf(without)).not.toContain('siri.noteDataset')
+    expect(textsOf(without)).not.toContain('siri.noteDatasetId')
   })
 })

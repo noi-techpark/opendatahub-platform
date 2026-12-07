@@ -1,8 +1,8 @@
 {
   "title": "Open Data Hub map",
   "shortName": "odh-map-view",
-  "description": "The Open Data Hub map: the catalog's geographic datasets and live vehicle feeds on one map, with the details of each place and the tools that open it.",
-  "descriptionAbstract": "The catalog's geographic datasets and live vehicle feeds on one map.",
+  "description": "The Open Data Hub map: the catalog's geographic collections and live vehicle feeds on one map, with the details of each place and the tools that open it.",
+  "descriptionAbstract": "The catalog's geographic collections and live vehicle feeds on one map.",
   "license": "AGPL-3.0-or-later",
   "repositoryUrl": "https://github.com/noi-techpark/opendatahub-platform.git",
   "copyrightHolders": [
@@ -90,7 +90,7 @@
       {
         "key": "layers",
         "type": "text",
-        "label": "Datasets shown at first. Up to ten datasets or distributions. A dataset shows its merged map; a distribution shows its own map, or its vehicles live when it is a readable feed. Separated by commas.",
+        "label": "Collections shown at first. Up to ten collections or datasets. A collection shows its merged map; a dataset shows its own map, or its vehicles live when it is a readable feed. Separated by commas.",
         "required": false,
         "options": {
           "default": ""
@@ -99,7 +99,7 @@
       {
         "key": "rail",
         "type": "select",
-        "label": "Dataset rail",
+        "label": "Collection rail",
         "required": false,
         "options": {
           "values": [
@@ -113,7 +113,7 @@
       {
         "key": "category",
         "type": "select",
-        "label": "Datasets listed in the rail",
+        "label": "Collections listed in the rail",
         "required": false,
         "options": {
           "values": [
@@ -152,7 +152,7 @@
       {
         "key": "cluster",
         "type": "select",
-        "label": "Clusters of several datasets",
+        "label": "Clusters of several collections",
         "required": false,
         "options": {
           "values": [

@@ -1,6 +1,6 @@
 format: 1
 name: references
-target: distribution
+target: dataset
 params:
   pageSize: {type: integer, default: 200}
   sources: {type: list, default: [Geo]}
@@ -9,7 +9,7 @@ steps:
     kind: builtin
     uses: fetch.crawl
     with:
-      url: ${distribution.url}
+      url: ${dataset.url}
       pageSize: ${params.pageSzie}
       compareWith: ${runs.id}
   - id: describe
@@ -24,7 +24,7 @@ steps:
     kind: builtin
     uses: catalog.enhancement
     with:
-      slice: content ${distribution.id
+      slice: content ${dataset.id
       sourceVersion: sources are ${params.sources}
       modified: ${run.nothing}
       facts: ${steps.fetch.outputs.records.name}
@@ -34,4 +34,4 @@ steps:
     uses: catalog.schema
     with:
       slice: ${}
-      sourceVersion: ${dataset.name}
+      sourceVersion: ${collection.name}

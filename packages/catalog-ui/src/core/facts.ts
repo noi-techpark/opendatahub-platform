@@ -20,7 +20,7 @@ function isEmpty(value: FactValue) {
   return !value.from && !value.to
 }
 
-/** The facts of a distribution as rows, in the order the API gives them and in the page language. */
+/** The facts of a dataset as rows, in the order the API gives them and in the page language. */
 export function factRows(
   facts: Fact[],
   lang: Language,

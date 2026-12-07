@@ -246,10 +246,8 @@ function testFrom(stepId?: string) {
     const queued = await testRun.mutateAsync({
       flow: source.flow,
       revision: source.revision,
-      ...(source.distributionId
-        ? { distributionId: source.distributionId }
-        : {}),
       ...(source.datasetId ? { datasetId: source.datasetId } : {}),
+      ...(source.collectionId ? { collectionId: source.collectionId } : {}),
       params: source.params,
       reuseFrom: source.id,
       ...(stepId ? { untilStep: stepId, rerunSteps: [stepId] } : {}),

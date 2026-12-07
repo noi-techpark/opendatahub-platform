@@ -16,9 +16,9 @@ describe('the bearer origins of a session', () => {
     })
     await context.signInWith(tokenResponse(jwt()))
     context.network.mockResolvedValue(new Response(null))
-    await context.session.fetch('https://catalog.example/v1/datasets')
+    await context.session.fetch('https://catalog.example/v1/collections')
     await context.session.fetch('https://account.example/v1/me')
-    await context.session.fetch('https://other.example/v1/datasets')
+    await context.session.fetch('https://other.example/v1/collections')
     const bearers = context.network.mock.calls
       .slice(-3)
       .map((call) => (call[0] as Request).headers.get('Authorization'))
@@ -47,7 +47,7 @@ describe('a fetch for one API of the session', () => {
     await context.signInWith(tokenResponse(jwt()))
     expect(
       await bearersOf(context, [
-        'https://catalog.example/v1/datasets',
+        'https://catalog.example/v1/collections',
         'https://catalog.example/v1/',
       ]),
     ).toEqual([`Bearer ${jwt()}`, `Bearer ${jwt()}`])
@@ -71,7 +71,7 @@ describe('a fetch for one API of the session', () => {
       'https://catalog.example/v1/..%2forchestrator/v1/flows',
     ],
     ['an encoded backslash', 'https://catalog.example/v1/..%5Corchestrator'],
-    ['the prefix without its slash', 'https://catalog.example/v1x/datasets'],
+    ['the prefix without its slash', 'https://catalog.example/v1x/collections'],
     ['the origin alone', 'https://catalog.example/'],
     ['another API of the session', 'https://account.example/v1/me'],
     ['another host', 'https://tiles.example/0/0/0.png'],
@@ -84,7 +84,7 @@ describe('a fetch for one API of the session', () => {
   it('makes a redirect of a request with the bearer an error', async () => {
     const context = harness()
     await context.signInWith(tokenResponse(jwt()))
-    await bearersOf(context, ['https://catalog.example/v1/datasets'])
+    await bearersOf(context, ['https://catalog.example/v1/collections'])
     const sent = context.network.mock.calls.at(-1)![0] as Request
     expect(sent.redirect).toBe('error')
   })
@@ -109,7 +109,7 @@ describe('a fetch for one API of the session', () => {
       context.network.mockResolvedValueOnce(tokenResponse(renewed))
       await vi.advanceTimersByTimeAsync(31_000)
       context.network.mockResolvedValue(new Response(null))
-      await catalog('https://catalog.example/v1/datasets')
+      await catalog('https://catalog.example/v1/collections')
       const sent = context.network.mock.calls.at(-1)![0] as Request
       expect(sent.headers.get('Authorization')).toBe(`Bearer ${renewed}`)
     } finally {
@@ -130,7 +130,7 @@ describe('a fetch for one API of the session', () => {
         .mockResolvedValueOnce(new Response(null, { status: 401 }))
         .mockResolvedValueOnce(tokenResponse(renewed))
         .mockResolvedValueOnce(new Response('ok'))
-      const response = await catalog('https://catalog.example/v1/datasets')
+      const response = await catalog('https://catalog.example/v1/collections')
       expect(await response.text()).toBe('ok')
       const retried = context.network.mock.calls.at(-1)![0] as Request
       expect(retried.headers.get('Authorization')).toBe(`Bearer ${renewed}`)
@@ -153,7 +153,7 @@ describe('a fetch for one API of the session', () => {
             tokenResponse(jwt({ round }), { expires_in: 3600 }),
           )
           .mockResolvedValueOnce(new Response(null, { status: 401 }))
-        const response = await catalog('https://catalog.example/v1/datasets')
+        const response = await catalog('https://catalog.example/v1/collections')
         expect(response.status).toBe(401)
       }
       expect(context.session.signInNeeded.get()).toBe(false)

@@ -57,13 +57,12 @@ export const engineKeys = {
   bindings: (filter: BindingFilter) => ['engine', 'bindings', filter] as const,
   binding: (id: string) => ['engine', 'binding', id] as const,
   bindingHistory: (id: string) => ['engine', 'binding', id, 'history'] as const,
-  distributionFlows: (id: string) =>
-    ['engine', 'distribution-flows', id] as const,
-  allDistributionFlows: (filter: {
+  datasetFlows: (id: string) => ['engine', 'dataset-flows', id] as const,
+  allDatasetFlows: (filter: {
     standard: string
     nature: string
     flow?: string
-  }) => ['engine', 'distribution-flows', 'all', filter] as const,
+  }) => ['engine', 'dataset-flows', 'all', filter] as const,
   io: (id: string, step: string, item?: number) =>
     ['engine', 'io', id, step, item ?? null] as const,
   compare: (id: string, against?: string) =>
@@ -96,10 +95,10 @@ async function fetchFlowRuns(
       params: {
         query: {
           ...(current.flow ? { flow: current.flow } : {}),
-          ...(current.distributionId
-            ? { distributionId: current.distributionId }
-            : {}),
           ...(current.datasetId ? { datasetId: current.datasetId } : {}),
+          ...(current.collectionId
+            ? { collectionId: current.collectionId }
+            : {}),
           ...(current.trigger ? { trigger: current.trigger } : {}),
           ...(current.status.length ? { status: current.status } : {}),
           ...(current.hideDismissed ? { dismissed: false } : {}),
@@ -263,10 +262,10 @@ export function useRetriedAs(run: MaybeRefOrGetter<FlowRun | undefined>) {
                 trigger: 'retry',
                 pagenumber: page,
                 pagesize: 50,
-                ...(source.distributionId
-                  ? { distributionId: source.distributionId }
-                  : {}),
                 ...(source.datasetId ? { datasetId: source.datasetId } : {}),
+                ...(source.collectionId
+                  ? { collectionId: source.collectionId }
+                  : {}),
               },
             },
             signal,
@@ -323,10 +322,10 @@ export function useCreateFlowRun() {
         await engine.POST('/orchestrator/flow-runs', {
           body: {
             flow: input.run.flow,
-            ...(input.run.distributionId
-              ? { distributionId: input.run.distributionId }
-              : {}),
             ...(input.run.datasetId ? { datasetId: input.run.datasetId } : {}),
+            ...(input.run.collectionId
+              ? { collectionId: input.run.collectionId }
+              : {}),
             force: input.force ?? false,
           },
         }),
@@ -461,8 +460,8 @@ export type RevisionKind = 'flows' | 'scripts'
 export interface BindingFilter {
   flow?: string
   scope?: BindingScope
+  collectionId?: string
   datasetId?: string
-  distributionId?: string
   paused?: boolean
   lastStatus?: FlowRunStatus
 }
@@ -766,7 +765,7 @@ export function useActivateScript() {
       Promise.all([
         afterScriptChange(client),
         client.invalidateQueries({
-          queryKey: ['engine', 'distribution-flows'],
+          queryKey: ['engine', 'dataset-flows'],
         }),
       ]),
   })
@@ -786,10 +785,10 @@ export function useBindings(
             query: {
               ...(current.flow ? { flow: current.flow } : {}),
               ...(current.scope ? { scope: current.scope } : {}),
-              ...(current.datasetId ? { datasetId: current.datasetId } : {}),
-              ...(current.distributionId
-                ? { distributionId: current.distributionId }
+              ...(current.collectionId
+                ? { collectionId: current.collectionId }
                 : {}),
+              ...(current.datasetId ? { datasetId: current.datasetId } : {}),
               ...(current.paused !== undefined
                 ? { paused: current.paused }
                 : {}),
@@ -835,25 +834,21 @@ export function useBindingHistory(id: MaybeRefOrGetter<string>) {
   })
 }
 
-// What the engine does for one distribution: the API resolves the rules, never the browser.
-export function useDistributionFlows(
-  distributionId: MaybeRefOrGetter<string>,
+// What the engine does for one dataset: the API resolves the rules, never the browser.
+export function useDatasetFlows(
+  datasetId: MaybeRefOrGetter<string>,
   enabled: MaybeRefOrGetter<boolean> = true,
 ) {
   return useQuery({
-    queryKey: computed(() =>
-      engineKeys.distributionFlows(toValue(distributionId)),
-    ),
+    queryKey: computed(() => engineKeys.datasetFlows(toValue(datasetId))),
     queryFn: async ({ signal }) =>
       result(
-        await engine.GET('/orchestrator/distributions/{distributionId}/flows', {
-          params: { path: { distributionId: toValue(distributionId) } },
+        await engine.GET('/orchestrator/datasets/{datasetId}/flows', {
+          params: { path: { datasetId: toValue(datasetId) } },
           signal,
         }),
       ),
-    enabled: computed(
-      () => Boolean(toValue(distributionId)) && toValue(enabled),
-    ),
+    enabled: computed(() => Boolean(toValue(datasetId)) && toValue(enabled)),
     retry: retryRead,
     refetchInterval: listInterval,
   })
@@ -863,7 +858,7 @@ function afterBindingChange(client: ReturnType<typeof useQueryClient>) {
   return Promise.all([
     client.invalidateQueries({ queryKey: ['engine', 'bindings'] }),
     client.invalidateQueries({ queryKey: ['engine', 'binding'] }),
-    client.invalidateQueries({ queryKey: ['engine', 'distribution-flows'] }),
+    client.invalidateQueries({ queryKey: ['engine', 'dataset-flows'] }),
   ])
 }
 
@@ -926,7 +921,7 @@ function afterPauseChange(client: ReturnType<typeof useQueryClient>) {
     client.invalidateQueries({ queryKey: ['engine', 'flows'] }),
     client.invalidateQueries({ queryKey: ['engine', 'bindings'] }),
     client.invalidateQueries({ queryKey: ['engine', 'binding'] }),
-    client.invalidateQueries({ queryKey: ['engine', 'distribution-flows'] }),
+    client.invalidateQueries({ queryKey: ['engine', 'dataset-flows'] }),
   ])
 }
 
@@ -969,43 +964,41 @@ export function useResumeBindings() {
   })
 }
 
-// Gives one distribution a binding of its own that mirrors what applies to it now; the answer is
+// Gives one dataset a binding of its own that mirrors what applies to it now; the answer is
 // the existing override when there is one.
 export function useOverrideBinding() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (input: {
       bindingId: string
-      distributionId: string
+      datasetId: string
     }): Promise<Binding> =>
       result(
         await engine.POST('/orchestrator/bindings/{bindingId}/override', {
           params: { path: { bindingId: input.bindingId } },
-          body: { distributionId: input.distributionId },
+          body: { datasetId: input.datasetId },
         }),
       ),
     onSuccess: () => afterBindingChange(client),
   })
 }
 
-// A manual run of one flow for one distribution or dataset; `force` overrides a pause that covers it.
+// A manual run of one flow for one dataset or collection; `force` overrides a pause that covers it.
 export function useRunFlow() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (input: {
       flow: string
-      distributionId?: string
       datasetId?: string
+      collectionId?: string
       force: boolean
     }) =>
       result(
         await engine.POST('/orchestrator/flow-runs', {
           body: {
             flow: input.flow,
-            ...(input.distributionId
-              ? { distributionId: input.distributionId }
-              : {}),
             ...(input.datasetId ? { datasetId: input.datasetId } : {}),
+            ...(input.collectionId ? { collectionId: input.collectionId } : {}),
             force: input.force,
           },
         }),
@@ -1014,7 +1007,7 @@ export function useRunFlow() {
       Promise.all([
         client.invalidateQueries({ queryKey: ['engine', 'runs'] }),
         client.invalidateQueries({
-          queryKey: ['engine', 'distribution-flows'],
+          queryKey: ['engine', 'dataset-flows'],
         }),
       ]),
   })
@@ -1061,7 +1054,7 @@ function afterFlowChange(
     client.invalidateQueries({
       queryKey: ['engine', 'flows', 'revision', name],
     }),
-    client.invalidateQueries({ queryKey: ['engine', 'distribution-flows'] }),
+    client.invalidateQueries({ queryKey: ['engine', 'dataset-flows'] }),
   ])
 }
 

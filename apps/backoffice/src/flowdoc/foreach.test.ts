@@ -12,13 +12,13 @@ import { validVectors } from '../../test/flows/vectors.ts'
 
 const gbfs = `format: 1
 name: gbfs
-target: distribution
+target: dataset
 slice: gbfs
 steps:
   - id: discover
     kind: builtin
     uses: gbfs.discover
-    with: {url: "\${distribution.accessURL}"}
+    with: {url: "\${dataset.accessURL}"}
   # One download per feed.
   - id: feed
     kind: builtin
@@ -89,7 +89,7 @@ describe('forEach in the document', () => {
 describe('setForEach', () => {
   const plain = `format: 1
 name: x
-target: distribution
+target: dataset
 steps:
   - id: discover
     kind: builtin
@@ -146,10 +146,7 @@ steps:
   })
 
   it.each([
-    [
-      { items: '${steps.discover.outputs.feeds}', as: 'steps' },
-      /not distribution/,
-    ],
+    [{ items: '${steps.discover.outputs.feeds}', as: 'steps' }, /not dataset/],
     [{ items: '${steps.discover.outputs.feeds}', as: '1x' }, /as must be/],
     [
       { items: 'steps.discover.outputs.feeds', as: 'feed' },

@@ -1,20 +1,20 @@
 format: 1
 name: foreach
 description: One download per feed a source lists, read together, recorded in the gbfs slice.
-target: distribution
+target: dataset
 slice: gbfs
 steps:
   - id: discover
     kind: builtin
     uses: gbfs.discover
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
   - id: feed
     kind: builtin
     uses: fetch.download
     forEach: {items: "${steps.discover.outputs.feeds}", as: feed, maxParallel: 4, maxItems: 30}
     when:
       - {field: feed.name, notEquals: vehicle_status}
-      - {field: distribution.nature, notIn: [archive]}
+      - {field: dataset.nature, notIn: [archive]}
     with: {url: "${feed.url}"}
     retry: {maxAttempts: 3, backoffSeconds: 30}
   - id: read

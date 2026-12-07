@@ -14,7 +14,7 @@ import {
 import type {
   ActionContext,
   DetailAction,
-  Distribution,
+  Dataset,
   Language,
   LayerMeta,
 } from '@opendatahub/catalog-ui'
@@ -35,8 +35,8 @@ interface Inputs {
   emit: (name: string, detail?: unknown, cancelable?: boolean) => boolean
 }
 
-const distributionIdOf = (layer: MapLayerSpec | undefined, fallback: string) =>
-  (layer?.meta as LayerMeta | undefined)?.distributionId ?? fallback
+const datasetIdOf = (layer: MapLayerSpec | undefined, fallback: string) =>
+  (layer?.meta as LayerMeta | undefined)?.datasetId ?? fallback
 
 /** What a selected place or a cluster offers: its details, the tools that open it, and the areas of a cluster. */
 export function useDetails({
@@ -55,7 +55,7 @@ export function useDetails({
     labels: {
       api: text.value.detail.api,
       catalog: text.value.detail.catalog,
-      dataset: text.value.detail.dataset,
+      collection: text.value.detail.collection,
       area: (count, tool) => fill(text.value.detail.area, { count, tool }),
     },
   }))
@@ -68,38 +68,38 @@ export function useDetails({
       properties: feature.properties,
       meta: layer?.meta,
     })
-    void data.distribution(distributionIdOf(layer, feature.layerId))
+    void data.dataset(datasetIdOf(layer, feature.layerId))
   }
 
   function actionsFor(
     record: MapLayerFeature,
     layer: MapLayerSpec | undefined,
   ) {
-    const distribution = data.distributionFor(
-      distributionIdOf(layer, record.layerId),
-    )
-    if (!distribution) return []
+    const dataset = data.datasetFor(datasetIdOf(layer, record.layerId))
+    if (!dataset) return []
     const href = record.properties.href
     return recordActions(
-      distribution,
+      dataset,
       record.id,
       context.value,
       typeof href === 'string' ? href : undefined,
     )
   }
 
-  function datasetTitle(layer: MapLayerSpec | undefined) {
-    const id = (layer?.meta as LayerMeta | undefined)?.datasetId
-    const dataset = id ? data.datasetOf(id) : undefined
-    return dataset ? localized(dataset.detail, language.value).title : undefined
+  function collectionTitle(layer: MapLayerSpec | undefined) {
+    const id = (layer?.meta as LayerMeta | undefined)?.collectionId
+    const collection = id ? data.collectionOf(id) : undefined
+    return collection
+      ? localized(collection.detail, language.value).title
+      : undefined
   }
 
-  /** The distribution a layer's places belong to: the layer's own title unless it draws only a part of one, such as its stops. */
+  /** The dataset a layer's places belong to: the layer's own title unless it draws only a part of one, such as its stops. */
   function sourceTitle(layer: MapLayerSpec | undefined) {
-    const id = (layer?.meta as LayerMeta | undefined)?.distributionId
-    const distribution = id ? data.distributionFor(id) : undefined
-    return distribution
-      ? localized(distribution.detail, language.value).title
+    const id = (layer?.meta as LayerMeta | undefined)?.datasetId
+    const dataset = id ? data.datasetFor(id) : undefined
+    return dataset
+      ? localized(dataset.detail, language.value).title
       : layer?.title
   }
 
@@ -112,21 +112,21 @@ export function useDetails({
       (event.layer ? { [event.layer.id]: event.count } : {})
     const entries = Object.entries(counts).filter(([, count]) => count > 0)
     const found = await Promise.all(
-      entries.map(([id]) => data.distribution(entryBase(id))),
+      entries.map(([id]) => data.dataset(entryBase(id))),
     )
     if (mine !== run) return
     const shape = simplifyShape(event.shape).wkt
     const known = allLayers(layers.value)
     areaGroups.value = entries.flatMap(([id, count], index) => {
-      const distribution: Distribution | undefined = found[index]
-      if (!distribution) return []
+      const dataset: Dataset | undefined = found[index]
+      if (!dataset) return []
       return [
         {
           layerId: id,
           title: known.find((layer) => layer.id === id)?.title ?? id,
           count,
           actions: areaActions(
-            distribution,
+            dataset,
             count,
             { bbox: event.bbox, shape },
             context.value,
@@ -149,7 +149,7 @@ export function useDetails({
     onSelect,
     onCluster,
     actionsFor,
-    datasetTitle,
+    collectionTitle,
     sourceTitle,
     areaGroups,
     navigate,

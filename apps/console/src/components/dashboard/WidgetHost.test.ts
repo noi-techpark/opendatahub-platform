@@ -174,11 +174,11 @@ describe('the token of a trusted element', () => {
   it("gives an element that declares an API the person's token for that API, and the renewed one after a renewal", async () => {
     const { placed, accessToken, bearerOf } = await element('odh-with-token')
     expect(placed.fetcher).toBeTypeOf('function')
-    expect(await bearerOf(`${config.catalogApiUrl}/v1/datasets`)).toBe(
+    expect(await bearerOf(`${config.catalogApiUrl}/v1/collections`)).toBe(
       'Bearer token-1',
     )
     accessToken.set('token-2')
-    expect(await bearerOf(`${config.catalogApiUrl}/v1/datasets`)).toBe(
+    expect(await bearerOf(`${config.catalogApiUrl}/v1/collections`)).toBe(
       'Bearer token-2',
     )
   })

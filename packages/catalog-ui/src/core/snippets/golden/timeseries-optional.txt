@@ -1,7 +1,7 @@
 === try / curl ===
-save as: sample-dataset-sample-distribution-try.sh
+save as: sample-collection-sample-dataset-try.sh
 install: jq
-run: bash sample-dataset-sample-distribution-try.sh
+run: bash sample-collection-sample-dataset-try.sh
 
 # Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
 auth=(); [ -n "$OPENDATAHUB_TOKEN" ] && auth=(-H "Authorization: Bearer $OPENDATAHUB_TOKEN")
@@ -165,9 +165,9 @@ public class TryIt {
 }
 
 === all / curl ===
-save as: sample-dataset-sample-distribution.sh
+save as: sample-collection-sample-dataset.sh
 install: jq
-run: bash sample-dataset-sample-distribution.sh > sample-dataset-sample-distribution.ndjson
+run: bash sample-collection-sample-dataset.sh > sample-collection-sample-dataset.ndjson
 
 set -e
 # Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
@@ -184,7 +184,7 @@ done
 
 === all / python ===
 save as: get_data.py
-run: python3 get_data.py > sample-dataset-sample-distribution.ndjson
+run: python3 get_data.py > sample-collection-sample-dataset.ndjson
 
 import json
 import os
@@ -226,7 +226,7 @@ while True:
 
 === all / javascript ===
 save as: get-data.mjs
-run: node get-data.mjs > sample-dataset-sample-distribution.ndjson
+run: node get-data.mjs > sample-collection-sample-dataset.ndjson
 
 // Optional: export OPENDATAHUB_TOKEN=odh_pat_... to send your token
 const token = process.env.OPENDATAHUB_TOKEN;
@@ -245,7 +245,7 @@ for (let offset = 0; ; offset += limit) {
 
 === all / go ===
 save as: main.go
-run: go run main.go > sample-dataset-sample-distribution.ndjson
+run: go run main.go > sample-collection-sample-dataset.ndjson
 
 package main
 

@@ -27,8 +27,8 @@ export function useLastRun(flow: MaybeRefOrGetter<string>) {
 
 export interface FlowRunTargetInput {
   flow: string
-  distributionId?: string
   datasetId?: string
+  collectionId?: string
   force: boolean
 }
 
@@ -41,10 +41,8 @@ export function useStartFlowRun() {
         await engine.POST('/orchestrator/flow-runs', {
           body: {
             flow: input.flow,
-            ...(input.distributionId
-              ? { distributionId: input.distributionId }
-              : {}),
             ...(input.datasetId ? { datasetId: input.datasetId } : {}),
+            ...(input.collectionId ? { collectionId: input.collectionId } : {}),
             force: input.force,
           },
         }),
@@ -53,7 +51,7 @@ export function useStartFlowRun() {
       Promise.all([
         client.invalidateQueries({ queryKey: ['engine', 'runs'] }),
         client.invalidateQueries({
-          queryKey: ['engine', 'distribution-flows'],
+          queryKey: ['engine', 'dataset-flows'],
         }),
       ]),
   })

@@ -1,5 +1,5 @@
 import type {
-  DatasetSummary,
+  CollectionSummary,
   FacetValue,
   Facets,
   SearchRequest,
@@ -19,7 +19,7 @@ const listKeys = [
   'access',
 ] as const
 
-type Row = DatasetSummary & {
+type Row = CollectionSummary & {
   mediaTypes: string[]
   timeseries: string[]
 }
@@ -168,14 +168,14 @@ export function searchRows(rows: Row[], request: SearchRequest): Row[] {
 }
 
 /** What a list row shows of a stored row. */
-export function summaryOf(row: Row): DatasetSummary {
-  const summary: DatasetSummary & Partial<Row> = { ...row }
+export function summaryOf(row: Row): CollectionSummary {
+  const summary: CollectionSummary & Partial<Row> = { ...row }
   delete summary.mediaTypes
   delete summary.timeseries
-  return summary as DatasetSummary
+  return summary as CollectionSummary
 }
 
-/** The counts of `GET /v1/datasets/facets`: each facet over the rows every other filter matches. */
+/** The counts of `GET /v1/collections/facets`: each facet over the rows every other filter matches. */
 export function facetsOf(rows: Row[], request: SearchRequest): Facets {
   return Object.fromEntries(
     [...listKeys, 'geospatial' as const].map((key) => [

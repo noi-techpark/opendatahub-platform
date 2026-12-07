@@ -59,13 +59,13 @@ describe('completing a sign-in', () => {
 
   it('carries where the person was going on every failure of its own request', async () => {
     const context = harness()
-    const state = await stateOf(context, '/datasets?q=bus')
+    const state = await stateOf(context, '/collections?q=bus')
     const refused = await rejection(
       context.session.completeLogin(
         new URLSearchParams({ state, error: 'access_denied' }),
       ),
     )
-    expect(refused.next).toBe('/datasets?q=bus')
+    expect(refused.next).toBe('/collections?q=bus')
 
     const second = await stateOf(context, '/tools')
     context.network.mockRejectedValueOnce(new TypeError('offline'))

@@ -22,21 +22,21 @@ import { engine } from '../../composables/use-engine.ts'
 
 const { open, requestsTo } = useBindingsHarness()
 
-const distributionPage = '/catalog/distributions/museums.pois'
+const datasetPage = '/catalog/datasets/museums.pois'
 const overridePath = '/orchestrator/bindings/rule.probe.any.any/override'
 
 const changeDialog = (flow: string, what: 'settings' | 'schedule') =>
-  dialogOf(`Change the ${what} of ${flow} for one distribution`)
+  dialogOf(`Change the ${what} of ${flow} for one dataset`)
 
 async function submitChange(flow: string, what: 'settings' | 'schedule') {
   await changeDialog(flow, what).find('form').trigger('submit')
 }
 
-describe('distribution page: flows panel', { timeout: 20_000 }, () => {
+describe('dataset page: flows panel', { timeout: 20_000 }, () => {
   it('shows the flows the API resolved, with their revision, params and last run', async () => {
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     expect(
-      requestsTo('GET', '/orchestrator/distributions/museums.pois/flows'),
+      requestsTo('GET', '/orchestrator/datasets/museums.pois/flows'),
     ).toHaveLength(1)
     const content = card(wrapper, 'content')
     expect(content.text()).toContain('Revision 6, pinned')
@@ -50,7 +50,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
       .findAll('a')
       .map((link) => decodeURIComponent(link.attributes('href') ?? ''))
     expect(links).toContain(
-      '/catalog/pipelines/bindings/distribution.content.museums.pois',
+      '/catalog/pipelines/bindings/dataset.content.museums.pois',
     )
     expect(links).toContain(
       '/catalog/pipelines/bindings/rule.content.opendatahub-content.static',
@@ -61,7 +61,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('shows the script revisions a run started now would use', async () => {
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     const scripts = card(wrapper, 'content').find(
       '[data-testid="script-revisions"]',
     )
@@ -74,10 +74,10 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     ).toBe(true)
   })
 
-  it('names the binding that holds a flow of the distribution', async () => {
-    const { wrapper } = await open(distributionPage)
+  it('names the binding that holds a flow of the dataset', async () => {
+    const { wrapper } = await open(datasetPage)
     expect(card(wrapper, 'content').text()).toContain(
-      'Held by the pause on Every distribution (Content, Static)',
+      'Held by the pause on Every dataset (Content, Static)',
     )
     expect(card(wrapper, 'probe').text()).not.toContain('Held by')
     const toggle = pauseSwitch(wrapper, 'content')
@@ -86,18 +86,18 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('lets an operator pause one flow through an override and resume it', async () => {
-    const { wrapper } = await open(distributionPage, operator)
+    const { wrapper } = await open(datasetPage, operator)
     await pauseSwitch(wrapper, 'probe').trigger('click')
     const dialog = dialogOf('Pause probe for museums.pois?')
     await dialog.find('textarea').setValue('Host migration')
     await dialog.find('form').trigger('submit')
     await settle(10)
     expect(requestsTo('POST', overridePath)[0]?.body).toEqual({
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
     })
     expect(requestsTo('POST', '/orchestrator/bindings/pause')[0]?.body).toEqual(
       {
-        bindingIds: ['distribution.probe.museums.pois'],
+        bindingIds: ['dataset.probe.museums.pois'],
         global: false,
         reason: 'Host migration',
       },
@@ -117,7 +117,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     expect(
       requestsTo('POST', '/orchestrator/bindings/resume')[0]?.body,
     ).toEqual({
-      bindingIds: ['distribution.probe.museums.pois'],
+      bindingIds: ['dataset.probe.museums.pois'],
       global: false,
     })
     expect(pauseSwitch(wrapper, 'probe').attributes('aria-checked')).toBe(
@@ -125,24 +125,24 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     )
   })
 
-  it('does not save the distribution when a dialog in the panel is submitted', async () => {
-    const { wrapper } = await open(distributionPage, operator)
+  it('does not save the dataset when a dialog in the panel is submitted', async () => {
+    const { wrapper } = await open(datasetPage, operator)
     await pauseSwitch(wrapper, 'probe').trigger('click')
     dialogOf('Pause probe for museums.pois?')
       .find('form')
       .element.dispatchEvent(new Event('submit'))
     await settle(10)
-    expect(requestsTo('PUT', '/v1/distributions/museums.pois')).toHaveLength(0)
+    expect(requestsTo('PUT', '/v1/datasets/museums.pois')).toHaveLength(0)
     expect(requestsTo('POST', '/orchestrator/bindings/pause')).toHaveLength(1)
   })
 
   it('runs a flow now and forces it through a pause', async () => {
-    const { wrapper } = await open(distributionPage, operator)
+    const { wrapper } = await open(datasetPage, operator)
     await button(card(wrapper, 'content'), 'Run now').trigger('click')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/flow-runs')[0]?.body).toEqual({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       force: true,
     })
     expect(card(wrapper, 'content').text()).toContain('Run of content queued.')
@@ -154,11 +154,11 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
       params: { path: { flow: 'probe' } },
       body: { message: 'Source moving' },
     })
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     const probe = card(wrapper, 'probe')
     expect(probe.text()).toContain('Inactive')
     expect(probe.find('[data-testid="flow-inactive"]').text()).toContain(
-      'probe is inactive, so nothing runs for this distribution.',
+      'probe is inactive, so nothing runs for this dataset.',
     )
     expect(
       probe.find('button[aria-label="Run now: probe"]').attributes('disabled'),
@@ -170,9 +170,9 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
 
   it('shows why a flow is inert and offers no run for it', async () => {
     server.use(
-      http.get('*/orchestrator/distributions/museums.pois/flows', () =>
+      http.get('*/orchestrator/datasets/museums.pois/flows', () =>
         HttpResponse.json({
-          distributionId: 'museums.pois',
+          datasetId: 'museums.pois',
           standard: 'opendatahub-content',
           nature: 'static',
           lifecycle: 'supported',
@@ -181,17 +181,17 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
               flow: 'gtfs',
               pinned: false,
               params: {},
-              bindingIds: ['distribution.gtfs.museums.pois'],
+              bindingIds: ['dataset.gtfs.museums.pois'],
               error: 'param feedUrl is not declared by revision 3',
             },
           ],
         }),
       ),
     )
-    const { wrapper } = await open(distributionPage, operator)
+    const { wrapper } = await open(datasetPage, operator)
     const gtfs = card(wrapper, 'gtfs')
     expect(gtfs.find('[role="alert"]').text()).toBe(
-      'Nothing runs for this distribution: param feedUrl is not declared by revision 3',
+      'Nothing runs for this dataset: param feedUrl is not declared by revision 3',
     )
     expect(gtfs.text()).toContain('No revision to run')
     expect(gtfs.text()).not.toContain('Revision undefined')
@@ -207,7 +207,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
         ),
       ),
     )
-    const { wrapper } = await open(distributionPage, operator)
+    const { wrapper } = await open(datasetPage, operator)
     await button(card(wrapper, 'probe'), 'Run now').trigger('click')
     await settle(8)
     expect(card(wrapper, 'probe').find('[role="alert"]').text()).toBe(
@@ -216,7 +216,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('lets an author change settings from a form generated from the typed settings', async () => {
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     await button(card(wrapper, 'content'), 'Change settings…').trigger('click')
     await settle(8)
     const dialog = changeDialog('content', 'settings')
@@ -236,13 +236,13 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     await settle(8)
     const put = requestsTo(
       'PUT',
-      '/orchestrator/bindings/distribution.content.museums.pois',
+      '/orchestrator/bindings/dataset.content.museums.pois',
     )
     expect(put).toHaveLength(1)
     expect(put[0]?.body).toEqual({
-      scope: 'distribution',
+      scope: 'dataset',
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       params: {
         sources: ['GpsInfo', 'Geo', 'LatLon'],
         pageSize: 50,
@@ -261,7 +261,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('refuses an invalid setting before sending anything', async () => {
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     await button(card(wrapper, 'content'), 'Change settings…').trigger('click')
     await settle(8)
     const pageSize = param(changeDialog('content', 'settings'), 'pageSize')
@@ -273,8 +273,8 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     expect(requestsTo('PUT', /bindings/)).toHaveLength(0)
   })
 
-  it('gives the distribution its own binding when an author changes the schedule of a flow that has none', async () => {
-    const { wrapper } = await open(distributionPage)
+  it('gives the dataset its own binding when an author changes the schedule of a flow that has none', async () => {
+    const { wrapper } = await open(datasetPage)
     await button(card(wrapper, 'probe'), 'Change schedule…').trigger('click')
     await settle(8)
     const dialog = changeDialog('probe', 'schedule')
@@ -284,19 +284,19 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     await submitChange('probe', 'schedule')
     await settle(10)
     expect(requestsTo('POST', overridePath)[0]?.body).toEqual({
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
     })
     expect(
       requestsTo(
         'PUT',
-        '/orchestrator/bindings/distribution.probe.museums.pois/schedule',
+        '/orchestrator/bindings/dataset.probe.museums.pois/schedule',
       )[0]?.body,
     ).toEqual({ schedule: { everySeconds: 3600 }, version: 1 })
     expect(card(wrapper, 'probe').text()).toContain('every hour')
   })
 
   it('pins a revision', async () => {
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     await button(card(wrapper, 'content'), 'Change settings…').trigger('click')
     await settle(8)
     const dialog = changeDialog('content', 'settings')
@@ -307,20 +307,20 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     await settle(8)
     const put = requestsTo(
       'PUT',
-      '/orchestrator/bindings/distribution.content.museums.pois',
+      '/orchestrator/bindings/dataset.content.museums.pois',
     )
     expect(put[0]?.body).not.toHaveProperty('pinnedRevision')
     expect(card(wrapper, 'content').text()).toContain('Revision 7, active')
   })
 
-  it('keeps the settings of a distribution while the settings of the flow load', async () => {
+  it('keeps the settings of a dataset while the settings of the flow load', async () => {
     server.use(
       http.get('*/orchestrator/flows/:flow/revisions/:revision', async () => {
         await delay('infinite')
         return HttpResponse.json({})
       }),
     )
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     await button(card(wrapper, 'content'), 'Change settings…').trigger('click')
     await settle(6)
     const dialog = changeDialog('content', 'settings')
@@ -330,14 +330,14 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     expect(requestsTo('PUT', /bindings/)).toHaveLength(0)
   })
 
-  it('does not offer to change a flow until what applies to the distribution is known', async () => {
+  it('does not offer to change a flow until what applies to the dataset is known', async () => {
     server.use(
       http.get('*/orchestrator/bindings', async () => {
         await delay('infinite')
         return HttpResponse.json({})
       }),
     )
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     const content = card(wrapper, 'content')
     expect(content.find('[data-testid="overrides-pending"]').exists()).toBe(
       true,
@@ -346,8 +346,8 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
       expect(button(content, name).attributes('disabled'), name).toBeDefined()
   })
 
-  it('lets an operator change the schedule of a distribution, and no more', async () => {
-    const { wrapper } = await open(distributionPage, operator)
+  it('lets an operator change the schedule of a dataset, and no more', async () => {
+    const { wrapper } = await open(datasetPage, operator)
     const content = card(wrapper, 'content')
     expect(hasButton(content, 'Disable')).toBe(false)
     expect(hasButton(content, 'Change settings')).toBe(false)
@@ -366,14 +366,14 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     expect(
       requestsTo(
         'PUT',
-        '/orchestrator/bindings/distribution.content.museums.pois/schedule',
+        '/orchestrator/bindings/dataset.content.museums.pois/schedule',
       )[0]?.body,
     ).toEqual({ schedule: null, version: 3 })
     expect(card(wrapper, 'content').text()).toContain('Manual only')
   })
 
   it('gives a flow without a binding of its own one when an operator changes its schedule', async () => {
-    const { wrapper } = await open(distributionPage, operator)
+    const { wrapper } = await open(datasetPage, operator)
     await button(card(wrapper, 'probe'), 'Change schedule…').trigger('click')
     await settle(6)
     const dialog = changeDialog('probe', 'schedule')
@@ -383,31 +383,31 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
     await submitChange('probe', 'schedule')
     await settle(10)
     expect(requestsTo('POST', overridePath)[0]?.body).toEqual({
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
     })
     expect(
       requestsTo(
         'PUT',
-        '/orchestrator/bindings/distribution.probe.museums.pois/schedule',
+        '/orchestrator/bindings/dataset.probe.museums.pois/schedule',
       )[0]?.body,
     ).toEqual({ schedule: { everySeconds: 3600 }, version: 1 })
     expect(requestsTo('POST', '/orchestrator/bindings')).toHaveLength(0)
   })
 
-  it('disables a flow for the distribution and enables it again', async () => {
-    const { wrapper } = await open(distributionPage)
+  it('disables a flow for the dataset and enables it again', async () => {
+    const { wrapper } = await open(datasetPage)
     await button(card(wrapper, 'probe'), 'Disable flow probe').trigger('click')
     await button(
-      dialogOf('Disable probe for this distribution?'),
+      dialogOf('Disable probe for this dataset?'),
       'Disable',
     ).trigger('click')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toMatchObject(
-      { scope: 'distribution', flow: 'probe', enabled: false },
+      { scope: 'dataset', flow: 'probe', enabled: false },
     )
     expect(wrapper.find('article[data-flow="probe"]').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Disabled for this distribution')
-    expect(hasDialog('Disable probe for this distribution?')).toBe(false)
+    expect(wrapper.text()).toContain('Disabled for this dataset')
+    expect(hasDialog('Disable probe for this dataset?')).toBe(false)
 
     await button(wrapper, 'Enable flow probe').trigger('click')
     await settle(8)
@@ -415,17 +415,15 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('adds a flow no rule matches, as an override', async () => {
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     expect(wrapper.find('article[data-flow="timeseries"]').exists()).toBe(false)
-    await fieldOf(wrapper, 'Add a flow to this distribution').setValue(
-      'timeseries',
-    )
+    await fieldOf(wrapper, 'Add a flow to this dataset').setValue('timeseries')
     await button(wrapper, 'Add flow').trigger('click')
     await settle(8)
     expect(requestsTo('POST', '/orchestrator/bindings')[0]?.body).toEqual({
-      scope: 'distribution',
+      scope: 'dataset',
       flow: 'timeseries',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       params: {},
       schedule: { everySeconds: 86_400 },
       enabled: true,
@@ -434,14 +432,12 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('lists the recent runs with links to their detail', async () => {
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     const runs = requestsTo('GET', '/orchestrator/flow-runs')[0]!
-    expect(runs.search.get('distributionId')).toBe('museums.pois')
+    expect(runs.search.get('datasetId')).toBe('museums.pois')
     const table = wrapper
       .findAll('table')
-      .find((item) =>
-        item.text().includes('Recent flow runs of this distribution'),
-      )!
+      .find((item) => item.text().includes('Recent flow runs of this dataset'))!
     expect(table.findAll('tbody tr').length).toBeGreaterThan(0)
     expect(table.find('a[href^="/catalog/pipelines/runs/"]').exists()).toBe(
       true,
@@ -449,7 +445,7 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('hides every control from a viewer', async () => {
-    const { wrapper } = await open(distributionPage, viewer)
+    const { wrapper } = await open(datasetPage, viewer)
     expect(card(wrapper, 'content').exists()).toBe(true)
     const engineFlows = wrapper.find('#engine-flows')
     for (const name of [
@@ -465,18 +461,16 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
   })
 
   it('shows nothing of the engine to a session without an engine role', async () => {
-    const { wrapper } = await open(distributionPage, ['catalog-editor'])
+    const { wrapper } = await open(datasetPage, ['catalog-editor'])
     expect(wrapper.find('#engine-flows').exists()).toBe(false)
-    expect(
-      requestsTo('GET', /distributions\/museums.pois\/flows/),
-    ).toHaveLength(0)
+    expect(requestsTo('GET', /datasets\/museums.pois\/flows/)).toHaveLength(0)
   })
 
-  it('says a retired distribution runs nothing', async () => {
+  it('says a retired dataset runs nothing', async () => {
     server.use(
-      http.get('*/orchestrator/distributions/:id/flows', () =>
+      http.get('*/orchestrator/datasets/:id/flows', () =>
         HttpResponse.json({
-          distributionId: 'museums.pois',
+          datasetId: 'museums.pois',
           standard: 'opendatahub-content',
           nature: 'static',
           lifecycle: 'retired',
@@ -484,20 +478,20 @@ describe('distribution page: flows panel', { timeout: 20_000 }, () => {
         }),
       ),
     )
-    const { wrapper } = await open(distributionPage)
-    expect(wrapper.text()).toContain('A retired distribution runs nothing.')
+    const { wrapper } = await open(datasetPage)
+    expect(wrapper.text()).toContain('A retired dataset runs nothing.')
   })
 
   it('answers a 403 with the engine message', async () => {
     server.use(
-      http.get('*/orchestrator/distributions/:id/flows', () =>
+      http.get('*/orchestrator/datasets/:id/flows', () =>
         HttpResponse.json(
           { title: 'Forbidden', status: 403, detail: 'this needs a role' },
           { status: 403 },
         ),
       ),
     )
-    const { wrapper } = await open(distributionPage)
+    const { wrapper } = await open(datasetPage)
     expect(wrapper.find('#engine-flows').text()).toContain('this needs a role')
   })
 })

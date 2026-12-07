@@ -15,13 +15,13 @@ test.describe('the flow list', () => {
       page.getByRole('heading', { level: 1, name: 'Flows' }),
     ).toBeVisible()
     const probe = page.locator('article[data-flow="probe"]')
-    await expect(probe).toContainText('Per distribution')
+    await expect(probe).toContainText('Per dataset')
     await expect(probe).toContainText('Every 15 minutes')
     await expect(
       probe.getByRole('switch', { name: 'probe active' }),
     ).toBeChecked()
     await expect(page.locator('article[data-flow="projection"]')).toContainText(
-      'Per dataset',
+      'Per collection',
     )
     await expect(
       page.locator('article[data-flow="timeseries-index"]'),
@@ -103,22 +103,22 @@ test.describe('the flow list', () => {
     })
   })
 
-  test('runs a flow for a distribution', async ({ page }) => {
+  test('runs a flow for a dataset', async ({ page }) => {
     await openAs(page, writer, '/catalog/pipelines/flows')
     await page.getByRole('button', { name: 'Run probe now' }).click()
     const dialog = page.getByRole('dialog', { name: 'Run probe' })
-    await dialog.getByLabel('Distribution').fill('museums.pois')
+    await dialog.getByLabel('Dataset').fill('museums.pois')
     await dialog.getByRole('button', { name: 'Run now' }).click()
     await expect(page.getByText('Run of probe queued.')).toBeVisible()
   })
 
-  test('links a flow to the distributions it runs for and to its bindings', async ({
+  test('links a flow to the datasets it runs for and to its bindings', async ({
     page,
   }) => {
     await openAs(page, writer, '/catalog/pipelines/flows')
     const content = page.locator('article[data-flow="content"]')
-    await content.getByRole('link', { name: /Distributions \(\d+\)/ }).click()
-    await expect(page).toHaveURL(/\/pipelines\/distributions\?flow=content/)
+    await content.getByRole('link', { name: /Datasets \(\d+\)/ }).click()
+    await expect(page).toHaveURL(/\/pipelines\/datasets\?flow=content/)
     await expectPicked(page.getByLabel('Flow', { exact: true }), 'content')
     await page.goBack()
     await page

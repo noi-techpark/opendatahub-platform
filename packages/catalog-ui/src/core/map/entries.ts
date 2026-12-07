@@ -37,7 +37,7 @@ export const entryDeclarations: readonly EntryDeclaration[] = [
   },
 ]
 
-/** Entry ids follow their layer's id after this: it is no part of a dataset or distribution id and needs no escaping in an address. */
+/** Entry ids follow their layer's id after this: it is no part of a collection or dataset id and needs no escaping in an address. */
 export const entrySeparator = '/'
 
 export const entryId = (layerId: string, key: EntryKey) =>
@@ -52,7 +52,7 @@ export function entryColor(index: number, key: EntryKey) {
   return layerColor(index + colorShift)
 }
 
-/** A distribution a merged preview draws, as one entry draws it: the same key to match the tiles' features, and the look of the entry. */
+/** A dataset a merged preview draws, as one entry draws it: the same key to match the tiles' features, and the look of the entry. */
 function keyOf(child: MapLayerSpec, declaration: EntryDeclaration) {
   return {
     ...child,
@@ -98,7 +98,7 @@ function restOf(layer: MapLayerSpec): MapLayerSpec | undefined {
  * The layers a tiles layer is drawn as: one entry for each group of source layers that
  * `entryDeclarations` names, then the layer itself with what they leave, if anything. A layer that
  * is no tiles layer, or names none of them, is returned as it is. Entries carry the layer's `meta`
- * and its children, the distributions of a merged preview, each with the entry's look: the same
+ * and its children, the datasets of a merged preview, each with the entry's look: the same
  * ids, which the tiles' keys name and a switch turns on and off, and a kind of its own.
  */
 export function splitEntries(

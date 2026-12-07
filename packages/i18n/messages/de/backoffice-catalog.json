@@ -1,8 +1,8 @@
 {
   "openPublicPage": "Öffentliche Seite öffnen",
   "sections": {
+    "collections": "Sammlungen",
     "datasets": "Datensätze",
-    "distributions": "Distributionen",
     "dataServices": "Datendienste",
     "tools": "Werkzeuge",
     "timeseries": "Zeitreihenindex"
@@ -54,31 +54,31 @@
     "reservedId": "Die ID {id} ist reserviert.",
     "categoriesRequired": "Wählen Sie mindestens eine Kategorie.",
     "tagsNotSlugs": "Tags müssen Slugs sein: {tags}",
-    "datasetRequired": "Wählen Sie den Datensatz, zu dem diese Distribution gehört.",
-    "distributionId": "Verwenden Sie die Datensatz-ID, einen Punkt und einen Slug, zum Beispiel {example}.",
+    "collectionRequired": "Wählen Sie die Sammlung, zu der dieser Datensatz gehört.",
+    "datasetId": "Verwenden Sie die Sammlungs-ID, einen Punkt und einen Slug, zum Beispiel {example}.",
     "idPrefix": "Die ID muss mit {prefix} beginnen",
     "providersRequired": "Fügen Sie mindestens einen Anbieter hinzu.",
     "providerDuplicate": "Ein anderer Anbieter hat diesen Namen.",
     "accessRequest": "Geben Sie eine https-URL oder eine mailto:-Adresse ein.",
-    "notDatasetIds": "Keine Datensatz-ID: {ids}",
+    "notCollectionIds": "Keine Sammlungs-ID: {ids}",
     "templateNeeds": "Fügen Sie {placeholder} ein oder lassen Sie das Feld leer.",
     "templateNeedsEither": "Fügen Sie {first} oder {second} ein oder lassen Sie das Feld leer.",
     "templatePlaceholders": "Nur {placeholders} sind Platzhalter.",
     "templateUrl": "Die Vorlage muss eine http- oder https-URL sein.",
     "positiveInteger": "Geben Sie eine ganze Zahl ab 1 ein."
   },
-  "datasets": {
-    "title": "Datensätze",
-    "newTitle": "Neuer Datensatz",
-    "editTitle": "Datensatz bearbeiten",
-    "description": "Datensätze registrieren und ihre Texte und Tags bearbeiten.",
-    "new": "Neuer Datensatz",
-    "filter": "Datensätze filtern",
-    "searchPlaceholder": "Datensätze suchen",
-    "searchLabel": "Datensätze suchen",
-    "empty": "Kein Datensatz passt.",
+  "collections": {
+    "title": "Sammlungen",
+    "newTitle": "Neue Sammlung",
+    "editTitle": "Sammlung bearbeiten",
+    "description": "Sammlungen registrieren und ihre Texte und Tags bearbeiten.",
+    "new": "Neue Sammlung",
+    "filter": "Sammlungen filtern",
+    "searchPlaceholder": "Sammlungen suchen",
+    "searchLabel": "Sammlungen suchen",
+    "empty": "Keine Sammlung passt.",
     "columns": {
-      "dataset": "Datensatz",
+      "collection": "Sammlung",
       "standards": "Standards",
       "natures": "Arten",
       "providers": "Anbieter"
@@ -87,9 +87,9 @@
       "identity": "Identität",
       "texts": "Texte",
       "classification": "Klassifizierung",
-      "distributions": "Distributionen"
+      "datasets": "Datensätze"
     },
-    "intro": "Nur eigene Felder. Anbieter, Lizenzen, Abdeckung und Zeitraum stammen über die Projektion aus den Distributionen und können hier nicht bearbeitet werden.",
+    "intro": "Nur eigene Felder. Anbieter, Lizenzen, Abdeckung und Zeitraum stammen über die Projektion aus den Datensätzen und können hier nicht bearbeitet werden.",
     "fields": {
       "id": "ID",
       "aliases": "Aliase",
@@ -99,26 +99,26 @@
     "hints": {
       "id": "Slug in Kebab-Case, nach dem Anlegen dauerhaft.",
       "aliases": "Frühere Kennungen, die weiterhin aufgelöst werden, etwa UUIDs aus /v1/MetaData. Eine pro Zeile.",
-      "texts": "Titel und Beschreibung in jeder Sprache, in der der Datensatz dokumentiert ist.",
-      "categories": "Die obersten Bereiche des Datensatzes, mindestens einer; die öffentliche Suche filtert danach.",
-      "tags": "Sprachneutrale Slugs, die den Datensatz klassifizieren, etwa transport oder tourism. Einer pro Zeile."
+      "texts": "Titel und Beschreibung in jeder Sprache, in der die Sammlung dokumentiert ist.",
+      "categories": "Die obersten Bereiche der Sammlung, mindestens einer; die öffentliche Suche filtert danach.",
+      "tags": "Sprachneutrale Slugs, die die Sammlung klassifizieren, etwa transport oder tourism. Einer pro Zeile."
     },
-    "noDistribution": "Noch keine Distribution.",
-    "addDistribution": "Distribution hinzufügen"
+    "noDataset": "Noch kein Datensatz.",
+    "addDataset": "Datensatz hinzufügen"
   },
-  "distributions": {
-    "title": "Distributionen",
-    "newTitle": "Neue Distribution",
-    "editTitle": "Distribution bearbeiten",
+  "datasets": {
+    "title": "Datensätze",
+    "newTitle": "Neuer Datensatz",
+    "editTitle": "Datensatz bearbeiten",
     "description": "Jeder Feed mit Format, Lebenszyklus und Erreichbarkeit.",
-    "new": "Neue Distribution",
-    "datasetFilter": "Datensatz-ID",
-    "allDatasets": "Alle Datensätze",
+    "new": "Neuer Datensatz",
+    "collectionFilter": "Sammlungs-ID",
+    "allCollections": "Alle Sammlungen",
     "filter": "Filtern",
-    "empty": "Keine Distribution passt.",
+    "empty": "Kein Datensatz passt.",
     "closed": "Geschlossen",
     "columns": {
-      "distribution": "Distribution",
+      "dataset": "Datensatz",
       "format": "Format",
       "state": "Status",
       "health": "Zustand"
@@ -130,9 +130,9 @@
       "format": "Format",
       "access": "Zugang"
     },
-    "intro": "Fakten, Abdeckung, Schema, Prüfungen und Archivdateien werden von den Pipelines geschrieben. Eine Distribution wird über ihren Lebenszyklus eingestellt, nie gelöscht.",
+    "intro": "Fakten, Abdeckung, Schema, Prüfungen und Archivdateien werden von den Pipelines geschrieben. Ein Datensatz wird über seinen Lebenszyklus eingestellt, nie gelöscht.",
     "fields": {
-      "dataset": "Datensatz",
+      "collection": "Sammlung",
       "id": "ID",
       "standard": "Standard",
       "version": "Version",
@@ -144,10 +144,10 @@
       "servedBy": "Bereitgestellt von"
     },
     "hints": {
-      "id": "Die Datensatz-ID, ein Punkt und ein Slug, zum Beispiel parking-stations.inventory.",
+      "id": "Die Sammlungs-ID, ein Punkt und ein Slug, zum Beispiel parking-stations.inventory.",
       "providers": "Jede Organisation, deren Daten dieser Endpunkt liefert, in der Reihenfolge, in der die öffentliche Seite sie aufführt. Namen sind eindeutig.",
       "entity": "Stationstyp, Inhaltstyp oder GTFS-RT-Entität.",
-      "accessURL": "Die eine URL, mit der Nutzer die Daten abrufen: der Endpunkt selbst oder die Datei, etwa das GTFS-Zip. Die Distribution eines kuratierten Datensatzes kann ihren Filter tragen."
+      "accessURL": "Die eine URL, mit der Nutzer die Daten abrufen: der Endpunkt selbst oder die Datei, etwa das GTFS-Zip. Der Datensatz einer kuratierten Sammlung kann ihren Filter tragen."
     },
     "noService": "Keiner"
   },
@@ -191,10 +191,10 @@
     "title": "Datendienste",
     "newTitle": "Neuer Datendienst",
     "editTitle": "Datendienst bearbeiten",
-    "description": "APIs, die Datensätze bereitstellen.",
+    "description": "APIs, die Sammlungen bereitstellen.",
     "new": "Neuer Datendienst",
     "empty": "Noch kein Datendienst.",
-    "serves": "Bereitgestellte Datensätze: {count}",
+    "serves": "Bereitgestellte Sammlungen: {count}",
     "sections": {
       "identity": "Identität",
       "texts": "Texte",
@@ -205,7 +205,7 @@
       "id": "ID",
       "endpointURL": "Endpunkt-URL",
       "endpointDescription": "Endpunktbeschreibung",
-      "servesDatasets": "Stellt Datensätze bereit",
+      "servesCollections": "Stellt Sammlungen bereit",
       "authentication": "Authentifizierung",
       "documentation": "URL der Dokumentation",
       "maxPageSize": "Größte Seitengröße"
@@ -213,11 +213,11 @@
     "hints": {
       "endpointURL": "Stamm-URL der API.",
       "endpointDescription": "URL des OpenAPI-Dokuments der API.",
-      "servesDatasets": "Datensatz-IDs, eine pro Zeile.",
-      "access": "Was ein Client wissen muss, bevor er die API aufruft. Der Reiter API & Download einer Distribution liest diese Angaben.",
-      "authentication": "Ob die API ein Token von Open Data Hub annimmt. Eine Distribution mit geschlossenem Anbieter braucht für ihre geschlossenen Datensätze eines, was auch immer hier steht.",
+      "servesCollections": "Sammlungs-IDs, eine pro Zeile.",
+      "access": "Was ein Client wissen muss, bevor er die API aufruft. Der Reiter API & Download eines Datensatzes liest diese Angaben.",
+      "authentication": "Ob die API ein Token von Open Data Hub annimmt. Ein Datensatz mit geschlossenem Anbieter braucht für seine geschlossenen Einträge eines, was auch immer hier steht.",
       "documentation": "Eine Seite für Menschen über die API, getrennt vom OpenAPI-Dokument.",
-      "maxPageSize": "Die größte Zahl an Datensätzen, die eine Anfrage verlangen darf; der erzeugte Code fragt nie mehr ab. Setzen Sie sie, wenn die API ihre Seiten begrenzt: Ohne sie enden die erzeugten Schleifen früh auf einer begrenzten, kurzen Seite und liefern zu wenig. Leer lassen, wenn die API keine Grenze setzt."
+      "maxPageSize": "Die größte Zahl an Einträgen, die eine Anfrage verlangen darf; der erzeugte Code fragt nie mehr ab. Setzen Sie sie, wenn die API ihre Seiten begrenzt: Ohne sie enden die erzeugten Schleifen früh auf einer begrenzten, kurzen Seite und liefern zu wenig. Leer lassen, wenn die API keine Grenze setzt."
     },
     "authentication": {
       "none": "Keine: Die API nimmt kein Token an",
@@ -228,7 +228,7 @@
     "title": "Verbundene Werkzeuge",
     "newTitle": "Neues verbundenes Werkzeug",
     "editTitle": "Werkzeug bearbeiten",
-    "description": "Aktionsschaltflächen, die bei jeder Distribution erscheinen, für die ein Werkzeug gilt.",
+    "description": "Aktionsschaltflächen, die bei jedem Datensatz erscheinen, für den ein Werkzeug gilt.",
     "new": "Neues Werkzeug",
     "empty": "Noch kein Werkzeug.",
     "anyStandard": "Beliebiger Standard",
@@ -250,7 +250,7 @@
       "tooltip": "Kurzinfo",
       "icon": "Icon-URL",
       "urlTemplate": "URL-Vorlage",
-      "recordUrlTemplate": "URL-Vorlage für Datensätze",
+      "recordUrlTemplate": "URL-Vorlage für Einträge",
       "areaUrlTemplate": "URL-Vorlage für Bereiche",
       "standards": "Standards",
       "natures": "Arten",
@@ -262,7 +262,7 @@
       "urlTemplate": "{encoded} werden URL-kodiert ersetzt; {path} ist Pfad und Query der Zugriffs-URL, unkodiert.",
       "recordUrlTemplate": "Öffnet einen einzelnen Eintrag aus einer Karte. {placeholders} werden URL-kodiert ersetzt; {record} ist die ID in den Feature-Daten.",
       "areaUrlTemplate": "Öffnet die Einträge innerhalb eines Kartenclusters. {placeholders} werden URL-kodiert ersetzt; {bbox} ist West,Süd,Ost,Nord und {shape} das Gebiet als WKT.",
-      "applies": "Eine Distribution erhält die Schaltfläche, wenn Standard, Art und Entität passen; ohne Auswahl oder Eintrag passt jeder Wert.",
+      "applies": "Ein Datensatz erhält die Schaltfläche, wenn Standard, Art und Entität passen; ohne Auswahl oder Eintrag passt jeder Wert.",
       "entities": "Ein Wert von standard.entity pro Zeile, exakt verglichen, auch in der Groß- und Kleinschreibung, zum Beispiel ParkingStation. Leer passt zu jeder Entität."
     },
     "example": "Beispiel:"

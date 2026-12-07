@@ -14,11 +14,11 @@ const service: DataService = {
   authentication: 'optional',
   documentation: 'https://docs.example/api',
   maxPageSize: 50,
-  servesDatasets: ['sample'],
+  servesCollections: ['sample'],
 }
 
 describe('summaryOf', () => {
-  it('keeps what a dataset embeds of a service, with the titles of the languages it has', () => {
+  it('keeps what a collection embeds of a service, with the titles of the languages it has', () => {
     expect(summaryOf(service)).toEqual({
       id: 'content-api',
       title: { en: 'Content API', de: 'Content-API' },
@@ -37,7 +37,7 @@ describe('summaryOf', () => {
       hasLanguage: ['en'],
       endpointURL: 'https://api.example',
       authentication: 'none',
-      servesDatasets: [],
+      servesCollections: [],
     })
     expect(bare).toEqual({
       id: 'x',

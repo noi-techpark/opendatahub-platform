@@ -17,12 +17,12 @@ export function useContentLanguage() {
   function coverage(temporal: Temporal | undefined) {
     const { from, to } = coverageYears(temporal)
     if (from !== undefined && to !== undefined) {
-      return t('discovery.dataset.facts.range', { from, to })
+      return t('discovery.collection.facts.range', { from, to })
     }
     if (from !== undefined)
-      return t('discovery.dataset.facts.since', { year: from })
+      return t('discovery.collection.facts.since', { year: from })
     if (to !== undefined)
-      return t('discovery.dataset.facts.until', { year: to })
+      return t('discovery.collection.facts.until', { year: to })
     return ''
   }
 

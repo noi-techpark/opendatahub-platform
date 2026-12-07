@@ -122,7 +122,7 @@
     "requestAccess": "Zugriff anfordern",
     "requestSubject": "Zugriff auf das Widget {title}",
     "unavailable": "Diese Karte ist in dieser Umgebung nicht verfügbar. Sie bleibt mit ihren Optionen auf Ihrem Dashboard, bis Sie sie entfernen.",
-    "urlOverflow": "Die Adresse würde zu lang zum Teilen und folgt dieser Karte deshalb nicht mehr. Schalten Sie einen Datensatz aus, um die Ansicht wieder teilen zu können."
+    "urlOverflow": "Die Adresse würde zu lang zum Teilen und folgt dieser Karte deshalb nicht mehr. Schalten Sie eine Sammlung aus, um die Ansicht wieder teilen zu können."
   },
   "widgets": {
     "tools": {
@@ -142,8 +142,8 @@
       "description": "Ein kurzer Absatz aus reinem Text."
     },
     "map": {
-      "title": "Karte mit Datensatzleiste",
-      "description": "Eine Karte mit einer Leiste, um die geografischen Datensätze des Katalogs und Live-Fahrzeugdaten ein- und auszuschalten."
+      "title": "Karte mit Sammlungsleiste",
+      "description": "Eine Karte mit einer Leiste, um die geografischen Sammlungen des Katalogs und Live-Fahrzeugdaten ein- und auszuschalten."
     },
     "chart": {
       "title": "Zeitreihendiagramm",
@@ -171,9 +171,9 @@
     "remove": "{item} {number} entfernen",
     "removeShort": "Entfernen",
     "upTo": "Höchstens {max}.",
-    "datasetsLoading": "Datensätze werden geladen …",
-    "datasetsFailed": "Die Datensätze konnten nicht geladen werden.",
-    "datasetsEmpty": "Der Katalog enthält keine geografischen Datensätze.",
+    "collectionsLoading": "Sammlungen werden geladen …",
+    "collectionsFailed": "Die Sammlungen konnten nicht geladen werden.",
+    "collectionsEmpty": "Der Katalog enthält keine geografischen Sammlungen.",
     "stationsSearch": "Stationen suchen",
     "stationsHint": "Geben Sie einen Teil des Namens ein, um Stationen dieses Typs zu finden.",
     "stationsLoading": "Suche läuft …",
@@ -198,14 +198,14 @@
         "hint": "0 zeigt die Welt, 18 eine Straße."
       },
       "layers": {
-        "label": "Zuerst angezeigte Datensätze",
-        "hint": "Bis zu zehn Datensätze."
+        "label": "Zuerst angezeigte Sammlungen",
+        "hint": "Bis zu zehn Sammlungen."
       },
       "rail": {
-        "label": "Datensatzleiste"
+        "label": "Sammlungsleiste"
       },
       "category": {
-        "label": "In der Leiste aufgeführte Datensätze"
+        "label": "In der Leiste aufgeführte Sammlungen"
       },
       "stationType": {
         "label": "Stationstyp"
@@ -252,7 +252,7 @@
         "hint": "Kennungen der Werkzeuge; leer bietet jedes passende an."
       },
       "cluster": {
-        "label": "Gruppen mehrerer Datensätze"
+        "label": "Gruppen mehrerer Sammlungen"
       },
       "marker": {
         "label": "Markierung"
@@ -313,8 +313,8 @@
       "cluster": {
         "none": "Automatisch",
         "merged": "Eine Stecknadel mit Bändern",
-        "per-layer": "Eine je Datensatz",
-        "per-layer-hide": "Eine je Datensatz, die kleinere verborgen"
+        "per-layer": "Eine je Sammlung",
+        "per-layer-hide": "Eine je Sammlung, die kleinere verborgen"
       },
       "marker": {
         "pin": "Stecknadel",
@@ -408,7 +408,7 @@
       "measurement": "Messgröße",
       "period": "Zeitraum",
       "groupedBy": "Gruppiert nach",
-      "datasets": "Datensätze",
+      "collections": "Sammlungen",
       "centre": "Mitte",
       "none": "Keine",
       "defaultOrder": "Standardreihenfolge",

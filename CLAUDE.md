@@ -148,7 +148,7 @@ identity, locale and handlers. A visual change to the frame is made in `opendata
 
 - Vue 3 + Vite + TypeScript (`strict`, from `@opendatahub/typescript-config`) + Tailwind 3, vue-router,
   @tanstack/vue-query, openapi-fetch with generated types.
-- Composables for data access (`useDataset`, `useSearch`, ...); components stay presentational.
+- Composables for data access (`useCollection`, `useSearch`, ...); components stay presentational.
 - Accessibility: semantic elements, labels on inputs, keyboard-usable controls. Light theme only in
   this work package.
 - Code is written for reading: one statement per line, no packing several declarations or a whole
@@ -168,7 +168,7 @@ identity, locale and handlers. A visual change to the frame is made in `opendata
   forced the branch. Never restate code, never narrate steps, never announce sections.
 - No changelog comments (`// changed`, `// was:`, `// added for`), no dated notes, no stacked old
   comments. History lives in git. A stale comment is worse than none.
-- Names follow the domain vocabulary of the catalog (dataset, distribution, provider, data service,
+- Names follow the domain vocabulary of the catalog (collection, dataset, provider, data service,
   schema, fact, tool, pipeline, flow, run); do not invent synonyms.
 - `README.md` stays accurate: how to run, what each app and package does.
 

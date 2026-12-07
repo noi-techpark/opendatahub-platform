@@ -29,7 +29,7 @@ import type {
 // Mocks of flows, scripts, bindings and pauses. The resolution of bindings mirrors
 // PLAN §6.1 so the backoffice shows what the engine would answer.
 
-const catalog = buildCatalog().distributions
+const catalog = buildCatalog().datasets
 
 const now = () => Date.now()
 const iso = (milliseconds: number) =>
@@ -52,7 +52,7 @@ function sha(text: string) {
 const contentYaml = (revision: number) => `format: 1
 name: content
 description: Crawl a content API endpoint, extract record geometry and schema, write the content slice.
-target: distribution
+target: dataset
 params:
   pageSize:
     type: integer
@@ -80,7 +80,7 @@ steps:
   - id: fetch
     kind: builtin
     uses: fetch.crawl
-    with: {url: "\${distribution.accessURL}", pageSize: "\${params.pageSize}"}
+    with: {url: "\${dataset.accessURL}", pageSize: "\${params.pageSize}"}
   - id: geometry
     kind: script
     uses: content.geometry
@@ -89,7 +89,7 @@ steps:
 ${
   revision >= 8
     ? `    when:
-      field: distribution.nature
+      field: dataset.nature
       notIn: [realtime]
 `
     : ''
@@ -105,8 +105,8 @@ ${
 
 const probeYaml = (revision: number) => `format: 1
 name: probe
-description: Check that a distribution answers.
-target: distribution
+description: Check that a dataset answers.
+target: dataset
 params:
   method:
     type: string
@@ -121,32 +121,32 @@ steps:
   - id: probe
     kind: builtin
     uses: probe.http
-    with: {url: "\${distribution.accessURL}", method: "\${params.method}"}
+    with: {url: "\${dataset.accessURL}", method: "\${params.method}"}
 `
 
 const timeseriesYaml = `format: 1
 name: timeseries
-description: Read the station and type lists of a timeseries distribution and write the coverage.
-target: distribution
+description: Read the station and type lists of a timeseries dataset and write the coverage.
+target: dataset
 on:
   - afterRun: {flows: [content]}
 steps:
   - id: coverage
     kind: script
     uses: timeseries.coverage
-    with: {stations: "\${distribution.accessURL}"}
+    with: {stations: "\${dataset.accessURL}"}
 `
 
 const gbfsYaml = `format: 1
 name: gbfs
 description: Download the feeds a GBFS source lists, read the stations and write the gbfs slice.
-target: distribution
+target: dataset
 slice: gbfs
 steps:
   - id: discover
     kind: builtin
     uses: gbfs.discover
-    with: {url: "\${distribution.accessURL}"}
+    with: {url: "\${dataset.accessURL}"}
   - id: feed
     kind: builtin
     uses: fetch.download
@@ -190,7 +190,7 @@ function definitionOf(content: string): FlowDefinition {
   return {
     format: 1,
     name: /name: (.+)/.exec(content)![1]!,
-    target: 'distribution',
+    target: 'dataset',
     ...(Object.keys(params).length ? { params } : {}),
     steps: [{ id: 'first', kind: 'builtin', uses: 'probe.http' }],
   } as FlowDefinition
@@ -250,7 +250,7 @@ def geometry(records):
 
 const coverageSource = (
   revision: number,
-) => `"""Coverage of a timeseries distribution."""
+) => `"""Coverage of a timeseries dataset."""
 from opendatahub_flow import step
 
 @step
@@ -277,7 +277,7 @@ function flowRecords(): FlowRecord[] {
         },
         {
           content: contentYaml(8),
-          message: 'Skip tiles for realtime distributions',
+          message: 'Skip tiles for realtime datasets',
           days: 0.2,
         },
       ],
@@ -345,7 +345,7 @@ function scriptRecords(): ScriptRecord[] {
     },
     {
       name: 'timeseries.coverage',
-      description: 'Coverage of a timeseries distribution.',
+      description: 'Coverage of a timeseries dataset.',
       active: 2,
       alsoUsedBy: ['coverage-backfill'],
       revisions: [1, 2].map((revision) => ({
@@ -410,27 +410,27 @@ function bindingSeeds(): Binding[] {
       match: { standard: 'opendatahub-timeseries', nature: 'realtime' },
       schedule: { everySeconds: 3_600 },
     }),
-    bindingSeed('distribution.content.museums.pois', {
-      scope: 'distribution',
+    bindingSeed('dataset.content.museums.pois', {
+      scope: 'dataset',
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       params: { sources: ['GpsInfo', 'Geo', 'LatLon'] },
       schedule: { everySeconds: 21_600 },
       pinnedRevision: 6,
       scriptPins: { 'content.geometry': 3 },
       version: 3,
     }),
-    bindingSeed('distribution.probe.sta-public-transport.netex', {
-      scope: 'distribution',
+    bindingSeed('dataset.probe.sta-public-transport.netex', {
+      scope: 'dataset',
       flow: 'probe',
-      distributionId: 'sta-public-transport.netex',
+      datasetId: 'sta-public-transport.netex',
       schedule: null,
       enabled: false,
     }),
-    bindingSeed('distribution.timeseries.ghost.dist', {
-      scope: 'distribution',
+    bindingSeed('dataset.timeseries.ghost.data', {
+      scope: 'dataset',
       flow: 'timeseries',
-      distributionId: 'ghost.dist',
+      datasetId: 'ghost.data',
       schedule: null,
       orphan: true,
     }),
@@ -439,7 +439,7 @@ function bindingSeeds(): Binding[] {
 
 export interface SetupDeps {
   pauses: () => Pause[]
-  lastRun: (flow: string, distributionId: string) => RunRef | undefined
+  lastRun: (flow: string, datasetId: string) => RunRef | undefined
 }
 
 let flows: FlowRecord[] = flowRecords()
@@ -533,7 +533,7 @@ function flowSummary(record: FlowRecord, paused: Pause[]): Flow {
   return {
     name: record.name,
     description: /description: (.+)/.exec(active.content)?.[1] ?? '',
-    target: 'distribution',
+    target: 'dataset',
     ...(record.active ? { activeRevision: record.active } : {}),
     latestRevision: record.base + record.revisions.length - 1,
     paused: paused.some(
@@ -766,36 +766,34 @@ function bindingsBroken(record: FlowRecord, revision: number) {
 
 const fits = (
   binding: Binding,
-  distribution: { standard: string; nature: string },
+  dataset: { standard: string; nature: string },
 ) =>
-  (!binding.match?.standard ||
-    binding.match.standard === distribution.standard) &&
-  (!binding.match?.nature || binding.match.nature === distribution.nature)
+  (!binding.match?.standard || binding.match.standard === dataset.standard) &&
+  (!binding.match?.nature || binding.match.nature === dataset.nature)
 
 const pausedIds = (pauses: Pause[]) =>
   new Set(pauses.flatMap((pause) => (pause.bindingId ? [pause.bindingId] : [])))
 
 // The enabled bindings of a flow that contribute to a target, least specific first: the rules
-// that fit a distribution and its override, or the `all` bindings of a dataset or catalog flow.
-function contributing(flow: string, distributionId: string | undefined) {
-  const distribution = distributionId ? catalog.get(distributionId) : undefined
-  const facts = distribution && {
-    standard: distribution.standard.name,
-    nature: distribution.nature,
+// that fit a dataset and its override, or the `all` bindings of a collection or catalog flow.
+function contributing(flow: string, datasetId: string | undefined) {
+  const dataset = datasetId ? catalog.get(datasetId) : undefined
+  const facts = dataset && {
+    standard: dataset.standard.name,
+    nature: dataset.nature,
   }
   return bindings
     .filter(
       (binding) =>
         binding.flow === flow &&
         !binding.orphan &&
-        (distributionId
+        (datasetId
           ? ((binding.scope === 'rule' ||
-              (binding.scope === 'dataset' &&
-                binding.datasetId === distribution?.datasetId)) &&
+              (binding.scope === 'collection' &&
+                binding.collectionId === dataset?.collectionId)) &&
               facts &&
               fits(binding, facts)) ||
-            (binding.scope === 'distribution' &&
-              binding.distributionId === distributionId)
+            (binding.scope === 'dataset' && binding.datasetId === datasetId)
           : binding.scope === 'all'),
     )
     .sort((a, b) => bindingRank(a) - bindingRank(b))
@@ -806,12 +804,12 @@ function contributing(flow: string, distributionId: string | undefined) {
 export function holdingPauses(
   pauses: Pause[],
   flow: string,
-  distributionId: string | undefined,
+  datasetId: string | undefined,
 ) {
   const paused = pausedIds(pauses)
   return [
     ...(pauses.some((pause) => pause.key === 'global') ? ['global'] : []),
-    ...contributing(flow, distributionId)
+    ...contributing(flow, datasetId)
       .filter((binding) => paused.has(binding.id))
       .map((binding) => `binding:${binding.id}`),
   ]
@@ -821,17 +819,17 @@ export function holdingPauses(
 // engine lists their flows inert with an error.
 const staleParamStandards = new Set(['siri'])
 
-function resolve(distributionId: string, deps: SetupDeps) {
-  const distribution = catalog.get(distributionId)
-  if (!distribution) return undefined
+function resolve(datasetId: string, deps: SetupDeps) {
+  const dataset = catalog.get(datasetId)
+  if (!dataset) return undefined
   const facts = {
-    standard: distribution.standard.name,
-    nature: distribution.nature,
+    standard: dataset.standard.name,
+    nature: dataset.nature,
   }
   const result: EffectiveFlow[] = []
-  if (distribution.lifecycle !== 'retired')
+  if (dataset.lifecycle !== 'retired')
     for (const record of flows) {
-      const fitting = contributing(record.name, distributionId)
+      const fitting = contributing(record.name, datasetId)
       const top = fitting[fitting.length - 1]
       if (!top?.enabled) continue
       const group = fitting.filter((binding) => binding.enabled)
@@ -877,7 +875,7 @@ function resolve(distributionId: string, deps: SetupDeps) {
             ? `script ${missing[0]} has no active revision and nothing pins one`
             : undefined
       const schedule = error ? undefined : (top.schedule ?? undefined)
-      const lastRun = deps.lastRun(record.name, distributionId)
+      const lastRun = deps.lastRun(record.name, datasetId)
       const next =
         schedule &&
         Date.parse(lastRun?.finishedAt ?? '') + schedule.everySeconds * 1000
@@ -913,10 +911,10 @@ function resolve(distributionId: string, deps: SetupDeps) {
       })
     }
   return {
-    distributionId,
+    datasetId,
     standard: facts.standard as never,
     nature: facts.nature,
-    lifecycle: distribution.lifecycle,
+    lifecycle: dataset.lifecycle,
     flows: result,
   }
 }
@@ -994,10 +992,10 @@ function resolveAll(deps: SetupDeps) {
 function bindingId(input: BindingInput) {
   if (input.scope === 'rule')
     return `rule.${input.flow}.${input.match?.standard ?? 'any'}.${input.match?.nature ?? 'any'}`
+  if (input.scope === 'collection')
+    return `collection.${input.flow}.${input.collectionId}.${input.match?.standard ?? 'any'}.${input.match?.nature ?? 'any'}`
   if (input.scope === 'dataset')
-    return `dataset.${input.flow}.${input.datasetId}.${input.match?.standard ?? 'any'}.${input.match?.nature ?? 'any'}`
-  if (input.scope === 'distribution')
-    return `distribution.${input.flow}.${input.distributionId}`
+    return `dataset.${input.flow}.${input.datasetId}`
   return `all.${input.flow}`
 }
 
@@ -1366,8 +1364,8 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
       const url = new URL(request.url)
       const flow = url.searchParams.get('flow')
       const scope = url.searchParams.get('scope')
-      const distribution = url.searchParams.get('distributionId')
       const dataset = url.searchParams.get('datasetId')
+      const collection = url.searchParams.get('collectionId')
       const paused = url.searchParams.get('paused')
       const lastStatus = url.searchParams.get('lastStatus')
       const resolved = resolveAll(deps)
@@ -1377,16 +1375,16 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
             (binding) =>
               (!flow || binding.flow === flow) &&
               (!scope || binding.scope === scope) &&
-              (!distribution || binding.distributionId === distribution) &&
               (!dataset || binding.datasetId === dataset) &&
+              (!collection || binding.collectionId === collection) &&
               (paused === null ||
                 Boolean(pauseOf(deps.pauses(), binding.id)) ===
                   (paused === 'true')),
           )
           .sort(
             (a, b) =>
-              (a.scope === 'distribution' ? 1 : 0) -
-                (b.scope === 'distribution' ? 1 : 0) ||
+              (a.scope === 'dataset' ? 1 : 0) -
+                (b.scope === 'dataset' ? 1 : 0) ||
               a.flow.localeCompare(b.flow) ||
               bindingRank(a) - bindingRank(b),
           )
@@ -1402,22 +1400,19 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
       const input = (await request.json()) as BindingInput
       if (!flows.some((item) => item.name === input.flow))
         return flowNotFound(input.flow)
+      if (input.scope === 'dataset' && !catalog.has(input.datasetId ?? ''))
+        return problem(404, 'Not found', `dataset ${input.datasetId} not found`)
       if (
-        input.scope === 'distribution' &&
-        !catalog.has(input.distributionId ?? '')
+        input.scope === 'collection' &&
+        ![...catalog.values()].some(
+          (item) => item.collectionId === (input.collectionId ?? ''),
+        )
       )
         return problem(
           404,
           'Not found',
-          `distribution ${input.distributionId} not found`,
+          `collection ${input.collectionId} not found`,
         )
-      if (
-        input.scope === 'dataset' &&
-        ![...catalog.values()].some(
-          (item) => item.datasetId === (input.datasetId ?? ''),
-        )
-      )
-        return problem(404, 'Not found', `dataset ${input.datasetId} not found`)
       const id = bindingId(input)
       if (bindings.some((binding) => binding.id === id))
         return problem(409, 'Conflict', `binding ${id} already exists`)
@@ -1434,10 +1429,8 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
         scope: input.scope,
         flow: input.flow,
         ...(input.match ? { match: input.match } : {}),
+        ...(input.collectionId ? { collectionId: input.collectionId } : {}),
         ...(input.datasetId ? { datasetId: input.datasetId } : {}),
-        ...(input.distributionId
-          ? { distributionId: input.distributionId }
-          : {}),
         params: input.params ?? {},
         schedule: input.schedule,
         ...(input.pinnedRevision
@@ -1566,21 +1559,17 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
       },
     ),
     http.get(
-      '*/orchestrator/distributions/:distributionId/flows',
+      '*/orchestrator/datasets/:datasetId/flows',
       ({ request, params }) => {
         const denied = guard(request, 'pipeline-viewer')
         if (denied) return denied
-        const resolved = resolve(String(params.distributionId), deps)
+        const resolved = resolve(String(params.datasetId), deps)
         return resolved
           ? HttpResponse.json(resolved)
-          : problem(
-              404,
-              'Not found',
-              `distribution ${params.distributionId} not found`,
-            )
+          : problem(404, 'Not found', `dataset ${params.datasetId} not found`)
       },
     ),
-    http.get('*/orchestrator/distribution-flows', ({ request }) => {
+    http.get('*/orchestrator/dataset-flows', ({ request }) => {
       const denied = guard(request, 'pipeline-viewer')
       if (denied) return denied
       const url = new URL(request.url)
@@ -1673,36 +1662,32 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
           (binding) => binding.id === params.bindingId,
         )
         if (!source) return bindingNotFound(String(params.bindingId))
-        const { distributionId } = (await request.json()) as {
-          distributionId: string
+        const { datasetId } = (await request.json()) as {
+          datasetId: string
         }
-        const distribution = catalog.get(distributionId)
-        if (!distribution)
-          return problem(
-            404,
-            'Not found',
-            `distribution ${distributionId} not found`,
-          )
-        const id = `distribution.${source.flow}.${distributionId}`
+        const dataset = catalog.get(datasetId)
+        if (!dataset)
+          return problem(404, 'Not found', `dataset ${datasetId} not found`)
+        const id = `dataset.${source.flow}.${datasetId}`
         const existing = bindings.find((binding) => binding.id === id)
         if (existing)
           return HttpResponse.json(present(existing, resolveAll(deps), deps))
-        if (source.scope !== 'rule' && source.scope !== 'dataset')
+        if (source.scope !== 'rule' && source.scope !== 'collection')
           return problem(
             409,
             'Conflict',
-            'only a rule or a dataset binding can be overridden: `all` bindings and overrides have nothing to override',
+            'only a rule or a collection binding can be overridden: `all` bindings and overrides have nothing to override',
           )
-        const group = contributing(source.flow, distributionId).filter(
+        const group = contributing(source.flow, datasetId).filter(
           (binding) =>
             binding.enabled &&
-            (binding.scope === 'rule' || binding.scope === 'dataset'),
+            (binding.scope === 'rule' || binding.scope === 'collection'),
         )
         if (!group.includes(source))
           return problem(
             409,
             'Conflict',
-            `${source.id} does not match ${distributionId}`,
+            `${source.id} does not match ${datasetId}`,
           )
         const top = group[group.length - 1]!
         const mergedParams: Record<string, unknown> = {}
@@ -1713,9 +1698,9 @@ export function setupHandlers(deps: SetupDeps): HttpHandler[] {
         }
         const created: Binding = {
           id: id as Binding['id'],
-          scope: 'distribution',
+          scope: 'dataset',
           flow: source.flow,
-          distributionId,
+          datasetId,
           params: mergedParams,
           schedule: top.schedule,
           ...(top.pinnedRevision ? { pinnedRevision: top.pinnedRevision } : {}),

@@ -1,7 +1,7 @@
 format: 1
 name: targets
-description: A dataset flow that reaches for a distribution, and triggers that do not belong.
-target: dataset
+description: A collection flow that reaches for a dataset, and triggers that do not belong.
+target: collection
 on:
   - afterRun: {flows: [targets, content]}
   - afterRun: {flows: []}
@@ -19,5 +19,5 @@ steps:
     kind: builtin
     uses: catalog.projection-inputs
     when:
-      - {field: distribution.nature, equals: static}
-    with: {dataset: "${distribution.id}"}
+      - {field: dataset.nature, equals: static}
+    with: {collection: "${dataset.id}"}

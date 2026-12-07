@@ -25,10 +25,10 @@ const props = defineProps<{
   backHref: string
   /** What the request is for, in the row "Data". */
   what: string
-  /** The dataset the request is for, named in the email. */
-  dataset: { id: string; title: string }
-  /** The distribution, when the request is for one; the email asks for the dataset's otherwise. */
-  distribution?: { id: string; title: string }
+  /** The collection the request is for, named in the email. */
+  collection: { id: string; title: string }
+  /** The dataset, when the request is for one; the email asks for the collection's otherwise. */
+  dataset?: { id: string; title: string }
   plan: AccessPlan
 }>()
 
@@ -44,8 +44,8 @@ const mails = computed(() =>
   accessMailsOf(props.plan, {
     lang: lang.value,
     helpEmail: config.helpEmail,
+    collection: props.collection,
     dataset: props.dataset,
-    distribution: props.distribution,
     pageUrl: new URL(props.backHref, config.appUrls.discovery).href,
   }),
 )

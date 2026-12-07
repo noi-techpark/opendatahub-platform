@@ -128,30 +128,30 @@ describe('what a step can reference', () => {
     })
   })
 
-  it('offers params with their choices, the distribution and the run', () => {
+  it('offers params with their choices, the dataset and the run', () => {
     const all = referenceCandidates(flow, 'write', stepTypes)
     expect(all.find((item) => item.path === 'params.pageSize')?.type).toBe(
       'integer',
     )
-    expect(
-      all.find((item) => item.path === 'distribution.nature')?.choices,
-    ).toEqual(['static', 'realtime', 'archive'])
-    expect(all.find((item) => item.path === 'distribution.entity')?.type).toBe(
+    expect(all.find((item) => item.path === 'dataset.nature')?.choices).toEqual(
+      ['static', 'realtime', 'archive'],
+    )
+    expect(all.find((item) => item.path === 'dataset.entity')?.type).toBe(
       'string',
     )
-    expect(all.some((item) => item.path === 'dataset.id')).toBe(true)
+    expect(all.some((item) => item.path === 'collection.id')).toBe(true)
     expect(all.find((item) => item.path === 'run.force')?.type).toBe('boolean')
   })
 
-  it('leaves out the distribution in a flow that targets a dataset', () => {
-    const dataset = loadFlow(
-      flowText.replace('target: distribution', 'target: dataset'),
+  it('leaves out the dataset in a flow that targets a collection', () => {
+    const collection = loadFlow(
+      flowText.replace('target: dataset', 'target: collection'),
     )
-    const found = referenceCandidates(dataset, 'write', stepTypes).map(
+    const found = referenceCandidates(collection, 'write', stepTypes).map(
       (item) => item.path,
     )
-    expect(found.some((path) => path.startsWith('distribution.'))).toBe(false)
-    expect(found).toContain('dataset.id')
+    expect(found.some((path) => path.startsWith('dataset.'))).toBe(false)
+    expect(found).toContain('collection.id')
   })
 
   it('groups the candidates in a fixed order with headings', () => {
@@ -163,8 +163,8 @@ describe('what a step can reference', () => {
       'backoffice.pipelines.forms.refGroup.upstream',
       'backoffice.pipelines.forms.refGroup.other',
       'backoffice.pipelines.forms.refGroup.params',
-      'backoffice.pipelines.forms.refGroup.distribution',
       'backoffice.pipelines.forms.refGroup.dataset',
+      'backoffice.pipelines.forms.refGroup.collection',
       'backoffice.pipelines.forms.refGroup.run',
     ])
   })

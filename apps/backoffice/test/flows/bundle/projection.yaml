@@ -1,7 +1,7 @@
 format: 1
 name: projection
-description: Derive a dataset's fields from its distributions and their slices, and write them only when the inputs changed (ADR 0008).
-target: dataset
+description: Derive a collection's fields from its datasets and their slices, and write them only when the inputs changed (ADR 0008).
+target: collection
 on:
   - afterRun: {flows: [content, timeseries, gtfs, netex, gbfs, gtfs-rt, siri]}
 concurrency: {runs: 8, steps: 2}

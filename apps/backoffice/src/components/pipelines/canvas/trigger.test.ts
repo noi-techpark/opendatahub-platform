@@ -20,18 +20,18 @@ describe('the trigger summary', () => {
   it('says what a binding matches and how often it runs', () => {
     expect(
       bindingLine(english, binding({ schedule: { everySeconds: 21_600 } })),
-    ).toBe('Every distribution (Content), every 6 hours')
+    ).toBe('Every dataset (Content), every 6 hours')
     expect(bindingLine(english, binding({ schedule: null }))).toBe(
-      'Every distribution (Content), manual only',
+      'Every dataset (Content), manual only',
     )
   })
 
-  it("marks a distribution's own schedule and a disabled binding", () => {
+  it("marks a dataset's own schedule and a disabled binding", () => {
     const line = bindingLine(
       english,
       binding({
-        scope: 'distribution',
-        distributionId: 'museums.pois',
+        scope: 'dataset',
+        datasetId: 'museums.pois',
         match: undefined,
         enabled: false,
         schedule: { everySeconds: 3600 },
@@ -59,10 +59,7 @@ describe('the trigger summary', () => {
     )
     expect(summary).toEqual({
       empty: false,
-      lines: [
-        'Every distribution (Content), every hour',
-        'After a run of content',
-      ],
+      lines: ['Every dataset (Content), every hour', 'After a run of content'],
     })
     expect(triggerSummary(english, [], {})).toEqual({ empty: true, lines: [] })
   })

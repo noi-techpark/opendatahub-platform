@@ -8,7 +8,7 @@ export function useLicenseText() {
     const state = licenseStateOf(provider)
     if (state === 'given') return provider.license ?? ''
     return state === 'with-access'
-      ? t('discovery.dataset.table.licenseGivenWithAccess')
-      : t('discovery.dataset.table.noLicense')
+      ? t('discovery.collection.table.licenseGivenWithAccess')
+      : t('discovery.collection.table.noLicense')
   }
 }

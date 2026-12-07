@@ -68,7 +68,7 @@ describe('WidgetCatalogue', () => {
         'My tools',
         'Tokens',
         'Link',
-        'Map with dataset rail',
+        'Map with collection rail',
         'Time series chart',
       ]),
     )

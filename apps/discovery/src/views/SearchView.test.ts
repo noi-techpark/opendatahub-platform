@@ -7,14 +7,14 @@ type Query = { params: { query: Record<string, unknown> } }
 
 const pageSize = 20
 
-function datasets(
+function collections(
   totalOf: number | ((query: Query['params']['query']) => number),
   asked: Query['params']['query'][] = [],
 ) {
   return (init: unknown) => {
     const query = (init as Query).params.query
     const total = typeof totalOf === 'number' ? totalOf : totalOf(query)
-    // The overview behind "N of M datasets" asks for one dataset; it is not a search.
+    // The overview behind "N of M collections" asks for one collection; it is not a search.
     if (query.pagesize !== 1) asked.push(query)
     const pagenumber = Number(query.pagenumber ?? 1)
     const start = (pagenumber - 1) * pageSize
@@ -38,8 +38,8 @@ async function open(
   facets: Query['params']['query'][] = [],
 ) {
   const client = fakeCatalog({
-    '/v1/datasets': datasets(total, asked),
-    '/v1/datasets/facets': (init) => {
+    '/v1/collections': collections(total, asked),
+    '/v1/collections/facets': (init) => {
       const query = (init as Partial<Query>).params?.query
       if (query) facets.push(query)
       return ok({})
@@ -109,7 +109,7 @@ describe('SearchView paging through the API', () => {
   it('states the total and the page count above the results', async () => {
     const { wrapper } = await open(45, '/?page=2')
     expect(wrapper.get('p[aria-live]').text()).toBe(
-      '45 of 45 datasets · Page 2 of 3',
+      '45 of 45 collections · Page 2 of 3',
     )
   })
 

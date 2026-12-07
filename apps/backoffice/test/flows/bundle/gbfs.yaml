@@ -1,7 +1,7 @@
 format: 1
 name: gbfs
 description: Read a GBFS source's feeds into entities, count them in SQL, let the gbfs.rules script decide facts and layers, tile the stations, record the source version and write the gbfs slice.
-target: distribution
+target: dataset
 concurrency: {runs: 1, steps: 4}
 steps:
   # Lists the feeds the catalog reads (the others are filtered here) from the discovery document.
@@ -117,7 +117,7 @@ steps:
     kind: builtin
     uses: geo.ingest
     when:
-      - {field: distribution.nature, notIn: [realtime]}
+      - {field: dataset.nature, notIn: [realtime]}
       - {field: steps.features.outputs.featureCount, greaterThan: 0}
     with:
       version: ${run.id}

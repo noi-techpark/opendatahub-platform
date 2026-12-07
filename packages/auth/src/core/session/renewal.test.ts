@@ -130,7 +130,9 @@ describe('a request of a user that has left, refused with 401', () => {
       }
       return new Response(null, { status: 200 })
     })
-    const response = await session.fetch('https://catalog.example/v1/datasets')
+    const response = await session.fetch(
+      'https://catalog.example/v1/collections',
+    )
     expect(session.subject.get()).toBe('b')
     expect(response.status).toBe(401)
     expect(apiCalls).toBe(1)

@@ -8,7 +8,7 @@ const dottedId = 'parking-stations.bolzano.static'
 test.describe('accessibility of the public catalog', () => {
   test('the search', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText(/\d+ datasets?/).first()).toBeVisible()
+    await expect(page.getByText(/\d+ collections?/).first()).toBeVisible()
     await scan(page, 'search')
   })
 
@@ -16,7 +16,7 @@ test.describe('accessibility of the public catalog', () => {
     page,
   }) => {
     await page.goto('/?category=mobility&sort=title')
-    await expect(page.getByText(/\d+ datasets?/).first()).toBeVisible()
+    await expect(page.getByText(/\d+ collections?/).first()).toBeVisible()
     await scan(page, 'search-filtered')
 
     await pick(page.getByLabel('Language'), 'de')
@@ -47,16 +47,16 @@ test.describe('accessibility of the public catalog', () => {
     await scan(page, 'area-wkt-error')
   })
 
-  test('a dataset and its distribution', async ({ page }) => {
-    await page.goto('/datasets/parking-stations')
+  test('a collection and its dataset', async ({ page }) => {
+    await page.goto('/collections/parking-stations')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await scan(page, 'collection')
+
+    await page.goto(`/datasets/${dottedId}`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await scan(page, 'dataset')
 
-    await page.goto(`/distributions/${dottedId}`)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await scan(page, 'distribution')
-
-    await page.goto(`/distributions/${dottedId}/schema`)
+    await page.goto(`/datasets/${dottedId}/schema`)
     await expect(page.getByRole('heading', { name: 'Schema' })).toBeVisible()
     await scan(page, 'schema')
   })
@@ -64,55 +64,55 @@ test.describe('accessibility of the public catalog', () => {
   test('the coverage panel with its coordinates, and the schema with its help open', async ({
     page,
   }) => {
-    await page.goto('/datasets/bike-sharing')
+    await page.goto('/collections/bike-sharing')
     await page.getByRole('button', { name: 'Show coordinates' }).click()
     await expect(page.getByText(/^West 6\.0328/)).toBeVisible()
-    await scan(page, 'dataset-coordinates')
+    await scan(page, 'collection-coordinates')
 
     await withWildcardField(page, dottedId)
-    await page.goto(`/distributions/${dottedId}/schema`)
+    await page.goto(`/datasets/${dottedId}/schema`)
     await page.getByRole('button', { name: 'About the field notation' }).click()
     await expect(page.getByText(/A field with \* is a wildcard/)).toBeVisible()
     await scan(page, 'schema-help')
   })
 
-  test('the maps of a dataset and of a distribution', async ({ page }) => {
-    await page.goto('/datasets/parking-stations/map')
+  test('the maps of a collection and of a dataset', async ({ page }) => {
+    await page.goto('/collections/parking-stations/map')
     await expect(page.getByRole('group', { name: 'Layers' })).toBeVisible()
     await expect(
       page.getByRole('region', {
-        name: 'Map of the distributions of this dataset',
+        name: 'Map of the datasets of this collection',
       }),
     ).toBeVisible()
-    await scan(page, 'dataset-map')
+    await scan(page, 'collection-map')
 
-    await page.goto('/distributions/bike-sharing.merano/map')
+    await page.goto('/datasets/bike-sharing.merano/map')
     await expect(
-      page.getByRole('region', { name: 'Map of this distribution' }),
+      page.getByRole('region', { name: 'Map of this dataset' }),
     ).toBeVisible()
-    await scan(page, 'distribution-map')
+    await scan(page, 'dataset-map')
   })
 
   test('the maps on a narrow screen', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 })
-    await page.goto('/datasets/parking-stations/map')
+    await page.goto('/collections/parking-stations/map')
     await expect(
       page.getByRole('region', {
-        name: 'Map of the distributions of this dataset',
+        name: 'Map of the datasets of this collection',
       }),
     ).toBeVisible()
-    await scan(page, 'dataset-map-narrow')
+    await scan(page, 'collection-map-narrow')
     await page.getByRole('button', { name: 'Layers' }).click()
     await expect(
       page.getByRole('dialog').getByRole('group', { name: 'Layers' }),
     ).toBeVisible()
-    await scan(page, 'dataset-map-layers-sheet')
+    await scan(page, 'collection-map-layers-sheet')
     await page.keyboard.press('Escape')
-    await page.goto('/distributions/bike-sharing.merano')
+    await page.goto('/datasets/bike-sharing.merano')
     await expect(
       page.getByRole('heading', { name: 'Geographic coverage' }),
     ).toBeVisible()
-    await scan(page, 'distribution-narrow')
+    await scan(page, 'dataset-narrow')
   })
 
   test('the not-found page', async ({ page }) => {
@@ -124,7 +124,7 @@ test.describe('accessibility of the public catalog', () => {
   test('the narrow screen with the menu open', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 })
     await page.goto('/')
-    await expect(page.getByText(/\d+ datasets?/).first()).toBeVisible()
+    await expect(page.getByText(/\d+ collections?/).first()).toBeVisible()
     await scan(page, 'search-narrow')
     await page.getByRole('button', { name: 'Menu' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()

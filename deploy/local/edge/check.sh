@@ -25,10 +25,10 @@ expect() {
 }
 
 expect "a 1.5 MB body passes the hook and reaches the API (401, not 500)" \
-  "$(status -X PUT -H 'Content-Type: application/json' --data-binary @"$tmp/1500k" "$base/v1/datasets/edge-check")" 401
+  "$(status -X PUT -H 'Content-Type: application/json' --data-binary @"$tmp/1500k" "$base/v1/collections/edge-check")" 401
 expect "a 1.5 MB body reaches the engine API (401, not 500)" \
   "$(status -X POST -H 'Content-Type: application/json' --data-binary @"$tmp/1500k" "$base/orchestrator/flow-runs")" 401
-headers=$(curl -s -i -o - -H "Origin: $origin" -X PUT -H 'Content-Type: application/json' --data-binary @"$tmp/34m" "$base/v1/datasets/edge-check")
+headers=$(curl -s -i -o - -H "Origin: $origin" -X PUT -H 'Content-Type: application/json' --data-binary @"$tmp/34m" "$base/v1/collections/edge-check")
 expect "a 34 MB body is refused" "$(sed -n 's/^HTTP\/[0-9.]* \([0-9]*\).*/\1/p' <<<"$headers" | tail -n 1)" 413
 grep -qi "^access-control-allow-origin: $origin" <<<"$headers" || { echo "FAIL the 413 carries no CORS header for $origin" >&2; exit 1; }
 echo "ok   the 413 carries the CORS header for $origin"

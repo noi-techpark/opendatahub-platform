@@ -554,7 +554,7 @@ describe('one document behind the canvas, the panel and the code', () => {
     const next = `${yamlText(wrapper)}  - id: report
     kind: builtin
     uses: probe.http
-    with: {url: "\${distribution.accessURL}"}
+    with: {url: "\${dataset.accessURL}"}
 `
     setYaml(wrapper, next)
     await settle(6)
@@ -771,7 +771,7 @@ describe('the trigger panel', () => {
   it('summarises when the flow runs on the first node', async () => {
     const { wrapper } = await open(edit, 12, false)
     const node = wrapper.find('.vue-flow__node[data-id="@trigger"]')
-    expect(node.text()).toContain('Every distribution (Content)')
+    expect(node.text()).toContain('Every dataset (Content)')
     expect(node.text()).toMatch(/and \d+ more/)
   })
 
@@ -785,16 +785,14 @@ describe('the trigger panel', () => {
     expect(panel.find('[data-testid="trigger-note"]').text()).toContain(
       'immediately',
     )
-    expect(panel.text()).toContain('Every distribution (Content)')
+    expect(panel.text()).toContain('Every dataset (Content)')
     expect(panel.text()).toContain('museums.pois · own schedule')
   })
 
   it('edits a binding at once, without storing the flow', async () => {
     const { wrapper } = await openTrigger()
     const panel = panelOf(wrapper)
-    await button(panel, 'Edit binding Every distribution (Content)').trigger(
-      'click',
-    )
+    await button(panel, 'Edit binding Every dataset (Content)').trigger('click')
     await settle(8)
     const form = panel.find('form[aria-label="Edit binding"]')
     expect(form.exists()).toBe(true)
@@ -813,25 +811,21 @@ describe('the trigger panel', () => {
     expect(wrapper.find('[data-testid="dirty"]').exists()).toBe(false)
   })
 
-  it('adds a schedule of its own for one distribution', async () => {
+  it('adds a schedule of its own for one dataset', async () => {
     const { wrapper } = await openTrigger()
     const panel = panelOf(wrapper)
     await panel.find('[data-testid="add-binding"]').trigger('click')
     await settle(8)
     const form = panel.find('form[aria-label="New binding"]')
-    await type(form as unknown as Scope, 'Applies to', 'distribution')
-    await type(
-      form as unknown as Scope,
-      'Distribution',
-      'activities-and-pois.pois',
-    )
+    await type(form as unknown as Scope, 'Applies to', 'dataset')
+    await type(form as unknown as Scope, 'Dataset', 'activities-and-pois.pois')
     await form.trigger('submit')
     await settle(10)
     const post = requestsTo('POST', '/orchestrator/bindings')[0]!
     expect(post.body).toMatchObject({
-      scope: 'distribution',
+      scope: 'dataset',
       flow: 'content',
-      distributionId: 'activities-and-pois.pois',
+      datasetId: 'activities-and-pois.pois',
     })
     expect(panel.find('[data-testid="trigger-notice"]').exists()).toBe(true)
   })
@@ -854,7 +848,7 @@ describe('the trigger panel', () => {
     expect(
       requestsTo(
         'DELETE',
-        '/orchestrator/bindings/distribution.content.museums.pois',
+        '/orchestrator/bindings/dataset.content.museums.pois',
       ),
     ).toHaveLength(1)
     expect(panel.find('[data-testid="trigger-notice"]').text()).toContain(
@@ -1247,7 +1241,7 @@ describe('activation and rollback', () => {
           )
         return HttpResponse.json({
           name: 'content',
-          target: 'distribution',
+          target: 'dataset',
           activeRevision: 6,
           latestRevision: 8,
           paused: false,
@@ -1469,7 +1463,7 @@ describe('test runs', () => {
     await settle(12)
   }
 
-  it('offers the distributions the bindings match, and runs the draft dry', async () => {
+  it('offers the datasets the bindings match, and runs the draft dry', async () => {
     const { wrapper } = await openTest()
     const options = form(wrapper)
       .findAll('datalist option')
@@ -1478,12 +1472,8 @@ describe('test runs', () => {
     expect(
       button(form(wrapper), 'Start dry run').attributes('disabled'),
     ).toBeDefined()
-    expect(form(wrapper).text()).toContain('Choose the distribution')
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    expect(form(wrapper).text()).toContain('Choose the dataset')
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await settle(6)
     expect(form(wrapper).find('[data-testid="binding-note"]').text()).toContain(
       'The bindings run this flow here',
@@ -1494,7 +1484,7 @@ describe('test runs', () => {
     expect(post.body).toEqual({
       flow: 'content',
       content: yamlText(wrapper),
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       dryRun: true,
     })
     const result = wrapper.find('[data-testid="test-run-result"]')
@@ -1505,11 +1495,7 @@ describe('test runs', () => {
 
   it('stops after a chosen step and tells the canvas how each step went', async () => {
     const { wrapper } = await openTest()
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await type(form(wrapper) as unknown as Scope, 'Stop after step', 'geometry')
     await start(wrapper)
     const post = requestsTo('POST', '/orchestrator/flow-runs/test')[0]!
@@ -1528,11 +1514,7 @@ describe('test runs', () => {
 
   it('opens a step of the run in the details with its logs and outputs', async () => {
     const { wrapper } = await openTest()
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await start(wrapper)
     await selectStep(wrapper, 'geometry')
     await settle(8)
@@ -1549,11 +1531,7 @@ describe('test runs', () => {
 
   it('runs a stored revision for real only when asked to', async () => {
     const { wrapper } = await openTest()
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await button(form(wrapper) as never, 'A stored revision').trigger('click')
     await settle(4)
     const dry = form(wrapper).find('input[type="checkbox"]')
@@ -1564,7 +1542,7 @@ describe('test runs', () => {
     const post = requestsTo('POST', '/orchestrator/flow-runs/test')[0]!
     expect(post.body).toEqual({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       dryRun: false,
     })
   })
@@ -1575,11 +1553,7 @@ describe('test runs', () => {
       baseRevision: 4,
     })
     const { wrapper } = await openTest()
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     const choice = form(wrapper).find('[data-script="content.geometry"] select')
     expect(choice.findAll('option').map((option) => option.text())).toEqual(
       expect.arrayContaining([
@@ -1608,11 +1582,7 @@ describe('test runs', () => {
 
   it('runs a stored script revision in place of the one a run resolves', async () => {
     const { wrapper } = await openTest()
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await form(wrapper)
       .find('[data-script="content.geometry"] select')
       .setValue('r2')
@@ -1634,11 +1604,7 @@ describe('test runs', () => {
       ),
     )
     const { wrapper } = await openTest()
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await start(wrapper)
     expect(wrapper.find('[data-testid="test-run-failure"]').text()).toContain(
       'untilStep: the flow has no step nope',
@@ -1647,11 +1613,7 @@ describe('test runs', () => {
 
   it('checks the params before starting anything', async () => {
     const { wrapper } = await openTest()
-    await type(
-      form(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(form(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await form(wrapper).find('summary').trigger('click')
     await type(form(wrapper) as unknown as Scope, 'Settings as JSON', '[1]')
     await settle(2)
@@ -1682,7 +1644,7 @@ describe('test run that reuses an earlier run', () => {
     const opened = await openTest()
     await type(
       form(opened.wrapper) as unknown as Scope,
-      'Distribution',
+      'Dataset',
       'museums.pois',
     )
     await settle(8)
@@ -1732,7 +1694,7 @@ describe('test run that reuses an earlier run', () => {
       {
         flow: 'content',
         content: yamlText(wrapper),
-        distributionId: 'museums.pois',
+        datasetId: 'museums.pois',
         untilStep: 'geometry',
         reuseFrom: failedWrite,
         rerunSteps: ['geometry'],
@@ -1849,7 +1811,7 @@ describe('the node details', () => {
       .map((group) => group.text())
       .join(' ')
     expect(groups).toContain('settings › pageSize')
-    expect(groups).toContain('distribution › access URL')
+    expect(groups).toContain('dataset › access URL')
   })
 
   it('takes a field dragged from the input onto a parameter', async () => {
@@ -1950,7 +1912,7 @@ describe('the node details', () => {
       dryRun: true,
     })
     expect(post.body).toHaveProperty('content')
-    expect(post.body).toHaveProperty('distributionId')
+    expect(post.body).toHaveProperty('datasetId')
     expect(post.body).not.toHaveProperty('reuseFrom')
     const output = wrapper.find('[data-testid="ndv-output"]')
     expect(output.find('[data-output="features"]').exists()).toBe(true)
@@ -2012,14 +1974,10 @@ describe('Test flow from the canvas', () => {
     expect(popover(wrapper).text()).toContain('writes nothing')
   })
 
-  it('runs the draft dry against the distribution and paints the canvas', async () => {
+  it('runs the draft dry against the dataset and paints the canvas', async () => {
     const { wrapper } = await open(edit, 12, false)
     await openTestPopover(wrapper)
-    await type(
-      popover(wrapper) as unknown as Scope,
-      'Distribution',
-      'museums.pois',
-    )
+    await type(popover(wrapper) as unknown as Scope, 'Dataset', 'museums.pois')
     await popover(wrapper)
       .find('form, [data-testid="start-test-run"]')
       .trigger('submit')
@@ -2028,7 +1986,7 @@ describe('Test flow from the canvas', () => {
       requestsTo('POST', '/orchestrator/flow-runs/test')[0]!.body,
     ).toMatchObject({
       flow: 'content',
-      distributionId: 'museums.pois',
+      datasetId: 'museums.pois',
       dryRun: true,
     })
     expect(wrapper.find('[data-testid="test-run-result"]').text()).toContain(

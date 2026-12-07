@@ -8,8 +8,8 @@
     "itemOf": "{name} (l'elemento)",
     "defaultFrom": "da {source} · {name}",
     "source": {
-      "distribution": "distribuzione",
       "dataset": "dataset",
+      "collection": "raccolta",
       "params": "impostazioni",
       "run": "esecuzione",
       "item": "elemento"
@@ -18,8 +18,8 @@
       "item": "Elemento dell'elenco",
       "upstream": "Passi precedenti",
       "other": "Altri passi (questo passo li attende)",
-      "distribution": "Distribuzione",
       "dataset": "Dataset",
+      "collection": "Raccolta",
       "params": "Impostazioni del flusso",
       "run": "Questa esecuzione"
     },
@@ -191,7 +191,7 @@
       "description": "Descrizione",
       "descriptionHint": "Cosa fa il flusso, mostrata nell'elenco dei flussi.",
       "slice": "Tipo di dati",
-      "sliceHint": "Quale parte del record di una distribuzione scrive il flusso, ad esempio content o timeseries. Una copia di un flusso indica quale parte rileva.",
+      "sliceHint": "Quale parte del record di un dataset scrive il flusso, ad esempio content o timeseries. Una copia di un flusso indica quale parte rileva.",
       "ownName": "Il nome del flusso stesso",
       "concurrency": "Concorrenza",
       "runs": "Esecuzioni contemporanee",
@@ -218,12 +218,12 @@
     "rewired": "{step} ora esegue {script}.",
     "blocked": {
       "syntax": "Il YAML ha un errore di sintassi. Correggilo prima di provare.",
-      "dataset": "Seleziona prima un'esecuzione di un dataset.",
-      "distribution": "Nessuna distribuzione su cui provare: prova il flusso una volta e scegline una."
+      "collection": "Seleziona prima un'esecuzione di una raccolta.",
+      "dataset": "Nessun dataset su cui provare: prova il flusso una volta e scegline uno."
     },
     "target": {
       "label": "Prova su",
-      "placeholder": "un id di distribuzione",
+      "placeholder": "un id di dataset",
       "hint": "Prova a vuoto: non scrive nulla. I passi precedenti riutilizzano l'esecuzione selezionata."
     },
     "resize": {
@@ -329,11 +329,11 @@
     "revision": "Revisione",
     "activeRevision": "La revisione attiva",
     "revisionOption": "Revisione {revision}: {message}",
-    "distribution": "Distribuzione",
-    "distributionHint": "I suggerimenti sono le distribuzioni corrispondenti alle associazioni di questo flusso.",
     "dataset": "Dataset",
+    "datasetHint": "I suggerimenti sono i dataset corrispondenti alle associazioni di questo flusso.",
+    "collection": "Raccolta",
     "bindingApplies": "Le associazioni eseguono qui questo flusso alla revisione {revision} con i suoi parametri uniti.",
-    "bindingNone": "Nessuna associazione applica questo flusso a questa distribuzione; l'esecuzione usa i valori predefiniti dei parametri del flusso.",
+    "bindingNone": "Nessuna associazione applica questo flusso a questo dataset; l'esecuzione usa i valori predefiniti dei parametri del flusso.",
     "wholeCatalog": "Questo flusso viene eseguito per l'intero catalogo.",
     "until": "Fermati dopo il passo",
     "untilAll": "Esegui tutti i passi",
@@ -367,8 +367,8 @@
     "jsonObject": "Inserisci un oggetto JSON come {example}.",
     "jsonInvalid": "Il JSON non è valido: {reason}",
     "missing": {
-      "distribution": "Scegli la distribuzione su cui eseguire.",
-      "dataset": "Inserisci il dataset su cui eseguire.",
+      "dataset": "Scegli il dataset su cui eseguire.",
+      "collection": "Inserisci la raccolta su cui eseguire.",
       "syntax": "Il YAML ha un errore di sintassi. Correggilo prima di eseguire la bozza."
     },
     "starting": "Avvio…",

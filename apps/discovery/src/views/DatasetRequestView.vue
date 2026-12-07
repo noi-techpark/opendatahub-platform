@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { Button, EmptyState, container } from 'opendatahub-vue-design'
-import {
-  accessPlanOf,
-  closedDistributions,
-  isNotFound,
-  localized,
-} from '@opendatahub/catalog-ui'
-import { useDataset } from '@opendatahub/catalog-ui/vue'
+import { accessPlanOf, isNotFound, localized } from '@opendatahub/catalog-ui'
+import { useCollection, useDataset } from '@opendatahub/catalog-ui/vue'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -16,11 +11,16 @@ import { useContentLanguage } from '../composables/use-content-language.ts'
 import { usePageTitle } from '../composables/use-page-title.ts'
 
 const { t } = useMessages()
-const { lang, number } = useContentLanguage()
+const { lang } = useContentLanguage()
 const route = useRoute()
 
 const id = computed(() => String(route.params.id))
 const dataset = useDataset(id)
+const collectionId = computed(() => dataset.data.value?.collectionId ?? '')
+const collection = useCollection(
+  collectionId,
+  computed(() => collectionId.value !== ''),
+)
 
 const item = computed(() => dataset.data.value)
 const missing = computed(() => isNotFound(dataset.error.value))
@@ -30,18 +30,20 @@ const title = computed(() =>
 usePageTitle(() => (title.value ? t('discovery.request.title') : undefined))
 
 const base = computed(() => `/datasets/${encodeURIComponent(id.value)}`)
-const closed = computed(() =>
-  closedDistributions(item.value?.distributions ?? []),
-)
+// A link from one provider's row asks for that provider's data only.
 const provider = computed(() =>
   typeof route.query.provider === 'string' ? route.query.provider : undefined,
 )
-const plan = computed(() => accessPlanOf(closed.value, provider.value))
-const what = computed(() =>
-  t('discovery.request.whatMany', {
-    count: number(closed.value.length),
-    dataset: title.value,
-  }),
+const collectionHref = computed(
+  () => `/collections/${encodeURIComponent(collectionId.value)}`,
+)
+const collectionTitle = computed(() =>
+  collection.data.value
+    ? localized(collection.data.value.detail, lang.value).title
+    : collectionId.value,
+)
+const plan = computed(() =>
+  accessPlanOf(item.value ? [item.value] : [], provider.value),
 )
 </script>
 
@@ -66,11 +68,13 @@ const what = computed(() =>
       v-else
       :title="title"
       :trail="[
-        { label: t('shell.nav.datasets'), href: '/' },
+        { label: t('shell.nav.collections'), href: '/' },
+        { label: collectionTitle, href: collectionHref },
         { label: title, href: base },
       ]"
       :back-href="base"
-      :what="what"
+      :what="title"
+      :collection="{ id: collectionId, title: collectionTitle }"
       :dataset="{ id: item.id, title }"
       :plan="plan"
     />

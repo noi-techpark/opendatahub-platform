@@ -74,7 +74,7 @@ describe('validateFlowYaml', () => {
 
   it('answers a finally step the way the engine does, one rule at a time', () => {
     const base =
-      'format: 1\nname: probe\ntarget: distribution\nslice: content\nsteps:\n  - id: fetch\n    kind: builtin\n    uses: fetch.crawl\n    with: {url: "${distribution.accessURL}"}\n'
+      'format: 1\nname: probe\ntarget: dataset\nslice: content\nsteps:\n  - id: fetch\n    kind: builtin\n    uses: fetch.crawl\n    with: {url: "${dataset.accessURL}"}\n'
     const writer = (extra: string) =>
       `${base}  - id: write\n    kind: builtin\n    uses: catalog.enhancement\n${extra}    with: {slice: content, sourceVersion: v1}\n`
     const messages = (text: string) =>
@@ -103,7 +103,7 @@ describe('validateFlowYaml', () => {
 
   it('refuses the fetch slice on the writers and run.outcome outside a finally when', () => {
     const text =
-      'format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: write\n    kind: builtin\n    uses: catalog.schema\n    when:\n      - {field: run.outcome, equals: failed}\n    with: {slice: fetch}\n'
+      'format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: write\n    kind: builtin\n    uses: catalog.schema\n    when:\n      - {field: run.outcome, equals: failed}\n    with: {slice: fetch}\n'
     expect(
       validateFlowYaml(text, registry).problems.map((item) => item.message),
     ).toEqual(
@@ -118,13 +118,13 @@ describe('validateFlowYaml', () => {
     const flow = (feed: string, extra = '') =>
       `format: 1
 name: probe
-target: distribution
+target: dataset
 slice: gbfs
 steps:
   - id: discover
     kind: builtin
     uses: gbfs.discover
-    with: {url: "\${distribution.accessURL}"}
+    with: {url: "\${dataset.accessURL}"}
   - id: feed
     kind: builtin
     uses: fetch.download
@@ -152,17 +152,17 @@ ${extra}`
           ),
         ),
       ).toEqual([
-        'unknown reference ${feed.name}; start with distribution, dataset, params, run or steps',
+        'unknown reference ${feed.name}; start with dataset, collection, params, run or steps',
       ])
       expect(messages(flow('', '    with: {url: "${feed.url}"}\n'))).toEqual([
-        'unknown reference ${feed.url}; start with distribution, dataset, params, run or steps',
+        'unknown reference ${feed.url}; start with dataset, collection, params, run or steps',
       ])
     })
 
     it('names the item in the list of roots inside a forEach step', () => {
       expect(messages(flow(each, '    with: {url: "${other.url}"}\n'))).toEqual(
         [
-          'unknown reference ${other.url}; start with distribution, dataset, params, run, steps or feed',
+          'unknown reference ${other.url}; start with dataset, collection, params, run, steps or feed',
         ],
       )
     })
@@ -188,8 +188,8 @@ ${extra}`
         'as "params" is a reference root; choose another name',
       ],
       [
-        '{items: "${distribution.id}", as: feed}',
-        'forEach items must be a list, but ${distribution.id} is a string',
+        '{items: "${dataset.id}", as: feed}',
+        'forEach items must be a list, but ${dataset.id} is a string',
       ],
       [
         '{items: "x", as: feed}',
@@ -237,7 +237,7 @@ ${extra}`
 
   it('names the input a step type needs', () => {
     const answer = validateFlowYaml(
-      'format: 1\nname: probe\ntarget: distribution\nsteps:\n  - id: fetch\n    kind: builtin\n    uses: fetch.crawl\n',
+      'format: 1\nname: probe\ntarget: dataset\nsteps:\n  - id: fetch\n    kind: builtin\n    uses: fetch.crawl\n',
       registry,
     )
     expect(answer.problems).toEqual([
@@ -251,7 +251,7 @@ ${extra}`
 
   describe('a script named in two forms', () => {
     const flow = (...uses: string[]) =>
-      `format: 1\nname: probe\ntarget: distribution\nsteps:\n${uses
+      `format: 1\nname: probe\ntarget: dataset\nsteps:\n${uses
         .map(
           (item, index) =>
             `  - id: s${index}\n    kind: script\n    uses: ${item}\n`,

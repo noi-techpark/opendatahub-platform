@@ -1,12 +1,12 @@
-import type { Distribution } from '../api/types.ts'
+import type { Dataset } from '../api/types.ts'
 
 type Target = Pick<
-  Distribution,
-  'id' | 'datasetId' | 'accessURL' | 'standard' | 'nature'
+  Dataset,
+  'id' | 'collectionId' | 'accessURL' | 'standard' | 'nature'
 >
 
 export const toolPlaceholders =
-  /\{(distributionId|datasetId|accessURL|accessPath)\}/g
+  /\{(datasetId|collectionId|accessURL|accessPath)\}/g
 
 // The path and query of accessURL without the leading slash, for tools that mirror an API's
 // routes under their own base URL.
@@ -20,30 +20,30 @@ export function accessPath(accessURL: string) {
 }
 
 // ADR 0016: every placeholder is URL-encoded except accessPath, which is a path by design.
-export function toolUrl(template: string, distribution: Target) {
+export function toolUrl(template: string, dataset: Target) {
   const encoded: Record<string, string> = {
-    distributionId: distribution.id,
-    datasetId: distribution.datasetId,
-    accessURL: distribution.accessURL,
+    datasetId: dataset.id,
+    collectionId: dataset.collectionId,
+    accessURL: dataset.accessURL,
   }
   return template.replace(toolPlaceholders, (_, key: string) =>
     key === 'accessPath'
-      ? accessPath(distribution.accessURL)
+      ? accessPath(dataset.accessURL)
       : encodeURIComponent(encoded[key] ?? ''),
   )
 }
 
-export const recordPlaceholders = /\{(distributionId|datasetId|recordId)\}/g
+export const recordPlaceholders = /\{(datasetId|collectionId|recordId)\}/g
 
 // ADR 0025: every placeholder is URL-encoded; recordId is the id in the feature data.
 export function recordToolUrl(
   template: string,
-  distribution: Pick<Distribution, 'id' | 'datasetId'>,
+  dataset: Pick<Dataset, 'id' | 'collectionId'>,
   recordId: string,
 ) {
   const encoded: Record<string, string> = {
-    distributionId: distribution.id,
-    datasetId: distribution.datasetId,
+    datasetId: dataset.id,
+    collectionId: dataset.collectionId,
     recordId,
   }
   return template.replace(recordPlaceholders, (_, key: string) =>
@@ -51,7 +51,7 @@ export function recordToolUrl(
   )
 }
 
-export const areaPlaceholders = /\{(distributionId|datasetId|bbox|shape)\}/g
+export const areaPlaceholders = /\{(datasetId|collectionId|bbox|shape)\}/g
 
 // ADR 0025 and 0034: bbox is west,south,east,north in decimal degrees and shape is the area as WKT,
 // each encoded as one value. A rectangle stands in for the drawn area of the preview.
@@ -73,12 +73,12 @@ function rectangleWkt([west, south, east, north]: [
 
 export function areaToolUrl(
   template: string,
-  distribution: Pick<Distribution, 'id' | 'datasetId'>,
+  dataset: Pick<Dataset, 'id' | 'collectionId'>,
   bbox: [number, number, number, number],
 ) {
   const encoded: Record<string, string> = {
-    distributionId: distribution.id,
-    datasetId: distribution.datasetId,
+    datasetId: dataset.id,
+    collectionId: dataset.collectionId,
     bbox: bbox.join(','),
     shape: rectangleWkt(bbox),
   }

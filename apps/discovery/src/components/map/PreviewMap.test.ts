@@ -52,7 +52,7 @@ const layer = (id: string, minzoom = 8): MapLayerSpec =>
       },
     },
     0,
-    `/distributions/${id}`,
+    `/datasets/${id}`,
     { routes: 'Routes', stops: 'Stops' },
   )[0]!
 
@@ -108,7 +108,7 @@ describe('PreviewMap', () => {
     const vehicles = liveSpec(
       {
         id: 'd.vp',
-        datasetId: 'd',
+        collectionId: 'd',
         standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
         mediaType: 'application/json',
         nature: 'realtime',
@@ -116,7 +116,7 @@ describe('PreviewMap', () => {
       },
       'Vehicles',
       { color: 'map-kind-1' },
-      '/distributions/d.vp',
+      '/datasets/d.vp',
     )!
     mountMap({ layers: [vehicles.spec], bbox: [11, 46, 11.5, 46.5] })
     await flushPromises()

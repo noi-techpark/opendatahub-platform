@@ -4,7 +4,7 @@ import { stubWorld } from './support.ts'
 const live = 'sta-public-transport.gtfs-rt-vehicle-positions-json'
 
 test.describe('the odh-map-view element on its demo page', () => {
-  test('lists the datasets, draws the ones named by the page and reads the live feed beside them', async ({
+  test('lists the collections, draws the ones named by the page and reads the live feed beside them', async ({
     page,
   }) => {
     const seen = await stubWorld(page)
@@ -33,14 +33,14 @@ test.describe('the odh-map-view element on its demo page', () => {
     ).toBe(true)
   })
 
-  test('lists every distribution of a dataset under it, with a switch for the live feeds a browser can read only', async ({
+  test('lists every dataset of a collection under it, with a switch for the live feeds a browser can read only', async ({
     page,
   }) => {
     await stubWorld(page)
     await page.goto('/demo.html')
     const feeds = page
       .locator('#local')
-      .getByRole('list', { name: 'Distributions of Public transport' })
+      .getByRole('list', { name: 'Datasets of Public transport' })
     await expect(feeds.getByRole('checkbox')).toHaveCount(1)
     await expect(
       feeds.getByRole('checkbox', { name: /vehicle positions/i }),
@@ -77,11 +77,11 @@ test.describe('the odh-map-view element on its demo page', () => {
     await expect(tool).toHaveAttribute('rel', 'noopener noreferrer')
     await expect(
       details.getByRole('link', {
-        name: 'Open this distribution in the catalog',
+        name: 'Open this dataset in the catalog',
       }),
     ).toHaveAttribute(
       'href',
-      `http://discovery.localhost:8800/distributions/${live}`,
+      `http://discovery.localhost:8800/datasets/${live}`,
     )
   })
 
@@ -130,7 +130,7 @@ test.describe('the odh-map-view element on its demo page', () => {
     await expect(map.getByRole('button', { name: 'Try again' })).toBeVisible()
   })
 
-  test('switches a dataset on and off and tells the page which layers are on', async ({
+  test('switches a collection on and off and tells the page which layers are on', async ({
     page,
   }) => {
     const seen = await stubWorld(page)
@@ -149,7 +149,7 @@ test.describe('the odh-map-view element on its demo page', () => {
         ),
     )
     const map = page.locator('#local')
-    const rail = map.getByRole('complementary', { name: 'Datasets' })
+    const rail = map.getByRole('complementary', { name: 'Collections' })
     await rail.getByText('Parking stations', { exact: true }).click()
     await expect
       .poll(() => changes)
@@ -176,7 +176,7 @@ test.describe('the odh-map-view element on its demo page', () => {
       document.getElementById('local')!.setAttribute('lang', 'it'),
     )
     const map = page.locator('#local')
-    await expect(map.getByRole('heading', { name: 'Dataset' })).toBeVisible()
+    await expect(map.getByRole('heading', { name: 'Collection' })).toBeVisible()
     await expect(
       map.getByRole('checkbox', { name: /Trasporto pubblico/ }),
     ).toBeVisible()
@@ -202,7 +202,7 @@ test.describe('the odh-map-view element on its demo page', () => {
     await expect(map.getByRole('dialog')).toBeHidden()
   })
 
-  test('draws a distribution the page names even when its dataset is not switched on', async ({
+  test('draws a dataset the page names even when its collection is not switched on', async ({
     page,
   }) => {
     const seen = await stubWorld(page)
@@ -222,7 +222,7 @@ test.describe('the odh-map-view element on its demo page', () => {
       .toBe(true)
     const rail = page
       .locator('#local')
-      .getByRole('complementary', { name: 'Datasets' })
+      .getByRole('complementary', { name: 'Collections' })
     await expect(
       rail.getByRole('checkbox', { name: /GTFS timetable/ }),
     ).toBeChecked()
@@ -265,7 +265,7 @@ test.describe('the state of the element in the address of its page', () => {
     await stubWorld(page)
     await page.goto('/demo-url.html')
     const map = page.locator('#linked')
-    const rail = map.getByRole('complementary', { name: 'Datasets' })
+    const rail = map.getByRole('complementary', { name: 'Collections' })
     await expect(
       rail.getByRole('checkbox', { name: /Public transport/ }),
     ).toBeChecked()
@@ -283,7 +283,7 @@ test.describe('the state of the element in the address of its page', () => {
     await page.reload()
     const again = page
       .locator('#linked')
-      .getByRole('complementary', { name: 'Datasets' })
+      .getByRole('complementary', { name: 'Collections' })
     await expect(again.getByRole('searchbox')).toHaveValue('park')
     await expect(
       again.getByRole('checkbox', { name: /Parking stations/ }),
@@ -322,7 +322,7 @@ test.describe('the state of the element in the address of its page', () => {
 
     await page
       .locator('#linked')
-      .getByRole('complementary', { name: 'Datasets' })
+      .getByRole('complementary', { name: 'Collections' })
       .getByText('Parking stations', { exact: true })
       .click()
     await expect
@@ -388,7 +388,7 @@ test.describe('the state of the element in the address of its page', () => {
     await page.goto('/demo.html')
     const rail = page
       .locator('#local')
-      .getByRole('complementary', { name: 'Datasets' })
+      .getByRole('complementary', { name: 'Collections' })
     await rail.getByText('Parking stations', { exact: true }).click()
     await rail.getByRole('searchbox').fill('park')
     await expect
@@ -424,7 +424,7 @@ test.describe('the state of the element in the address of its page', () => {
     await page.goto('/demo.html')
     const rail = page
       .locator('#local')
-      .getByRole('complementary', { name: 'Datasets' })
+      .getByRole('complementary', { name: 'Collections' })
     await expect(rail.getByRole('searchbox')).toHaveValue('')
     await page.evaluate(() => {
       const element = document.getElementById('local') as HTMLElement & {

@@ -64,13 +64,13 @@ describe('tableUrl', () => {
     )
   })
 
-  it('uses the catalogue route for a distribution id', () => {
+  it('uses the catalogue route for a dataset id', () => {
     expect(
       tableUrl(base, {
         label: 'x',
         dataset: 'parking-stations.bolzano.inventory',
       }),
-    ).toBe(`${base}/catalog/distributions/parking-stations.bolzano.inventory`)
+    ).toBe(`${base}/catalog/datasets/parking-stations.bolzano.inventory`)
   })
 
   it('keeps a pasted rawFilter only when there are no structured filters', () => {

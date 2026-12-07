@@ -18,7 +18,7 @@ export const flowEdit = `/catalog/pipelines/flows/${flowName}/edit`
 const scratchFlow = `format: 1
 name: ${flowName}
 description: Scratch flow of the browser specs. It has no binding and is never left active.
-target: distribution
+target: dataset
 steps:
   - id: first
     kind: script

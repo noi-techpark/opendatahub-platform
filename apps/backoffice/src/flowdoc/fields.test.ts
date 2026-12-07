@@ -65,7 +65,7 @@ describe('conditions', () => {
       }),
     )
     expect(front.text).toContain(
-      '    when:\n      - {field: params.pageSize, lessThan: 1000}\n      - {field: distribution.nature',
+      '    when:\n      - {field: params.pageSize, lessThan: 1000}\n      - {field: dataset.nature',
     )
   })
 
@@ -96,7 +96,7 @@ describe('conditions', () => {
     expect(changedLines(demo, flow.text)).toEqual({
       removed: [
         '    when:',
-        '      - {field: distribution.nature, notIn: [realtime]}',
+        '      - {field: dataset.nature, notIn: [realtime]}',
       ],
       added: [],
     })
@@ -105,14 +105,14 @@ describe('conditions', () => {
   it('syncs a whole list, touching only the entries that differ', () => {
     const base = expectClean(
       setConditions(load(), 'write', 'when', [
-        { field: 'distribution.nature', notIn: ['realtime'] },
+        { field: 'dataset.nature', notIn: ['realtime'] },
         { field: 'run.force', equals: false },
         { field: 'params.pageSize', greaterThan: 1 },
       ]),
     )
     const next = expectClean(
       setConditions(base, 'write', 'when', [
-        { field: 'distribution.nature', notIn: ['realtime'] },
+        { field: 'dataset.nature', notIn: ['realtime'] },
         { field: 'run.force', equals: true },
       ]),
     )
@@ -431,7 +431,7 @@ describe('params', () => {
         type: 'string',
         default: 'https://tourism.api.opendatahub.com/swagger/v1/swagger.json',
         description:
-          'OpenAPI document the field descriptions come from, one per distribution.',
+          'OpenAPI document the field descriptions come from, one per dataset.',
       }),
     )
     expect(flow.text).toContain(

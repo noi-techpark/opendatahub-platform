@@ -71,13 +71,13 @@
       "path": "steps[0].when[0].field",
       "line": 22,
       "column": 17,
-      "message": "${distribution.nature}: a dataset flow has no distribution"
+      "message": "${dataset.nature}: a collection flow has no dataset"
     },
     {
-      "path": "steps[0].with.dataset",
+      "path": "steps[0].with.collection",
       "line": 23,
-      "column": 21,
-      "message": "${distribution.id}: a dataset flow has no distribution"
+      "column": 24,
+      "message": "${dataset.id}: a collection flow has no dataset"
     }
   ],
   "order": [

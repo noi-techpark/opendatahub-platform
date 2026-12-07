@@ -18,10 +18,15 @@ export const pageSize = 20
 export function useSearch(request: Ref<SearchRequest>, page: Ref<number>) {
   const client = useCatalogClient()
   const list = useQuery({
-    queryKey: computed(() => ['datasets', 'search', request.value, page.value]),
+    queryKey: computed(() => [
+      'collections',
+      'search',
+      request.value,
+      page.value,
+    ]),
     queryFn: async ({ signal }) =>
       result(
-        await client.GET('/v1/datasets', {
+        await client.GET('/v1/collections', {
           params: {
             query: {
               ...request.value,
@@ -38,13 +43,13 @@ export function useSearch(request: Ref<SearchRequest>, page: Ref<number>) {
   })
   const facetCounts = useQuery({
     queryKey: computed(() => [
-      'datasets',
+      'collections',
       'facets',
       toFacetsRequest(request.value),
     ]),
     queryFn: async ({ signal }) =>
       result(
-        await client.GET('/v1/datasets/facets', {
+        await client.GET('/v1/collections/facets', {
           params: { query: toFacetsRequest(request.value) },
           querySerializer: searchQuerySerializer,
           signal,

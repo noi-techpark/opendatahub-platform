@@ -1,14 +1,14 @@
-// Demonstration catalog for development and tests: the datasets of PLAN §9 with one
-// distribution per endpoint and its providers (ADR 0021), built on the contract examples.
+// Demonstration catalog for development and tests: the collections of PLAN §9 with one
+// dataset per endpoint and its providers (ADR 0021), built on the contract examples.
 // Never bundled into production.
 import type {
   Area,
   Category,
   DataService,
-  Dataset,
+  Collection,
   Detail,
-  Distribution,
-  DistributionSchema,
+  Dataset,
+  DatasetSchema,
   EnhancementSlice,
   Fact,
   Lifecycle,
@@ -45,7 +45,7 @@ export function boxArea(bbox: number[]): Area {
   }
 }
 
-interface DistributionSeed {
+interface DatasetSeed {
   id: string
   title: Detail
   providers: Provider[]
@@ -62,7 +62,7 @@ interface DistributionSeed {
   recordCount?: number
   facts?: Fact[]
   preview?: boolean
-  health?: Distribution['health']
+  health?: Dataset['health']
   timeseries?: TimeseriesObservation[]
 }
 
@@ -136,10 +136,10 @@ const probeOk: PublicProbe = {
   latencyMs: 184,
 }
 
-function makeDistribution(seed: DistributionSeed): Distribution {
+function makeDataset(seed: DatasetSeed): Dataset {
   const health = seed.health ?? 'reachable'
-  const datasetId = seed.id.split('.')[0]!
-  const enhancement: Distribution['enhancement'] = {
+  const collectionId = seed.id.split('.')[0]!
+  const enhancement: Dataset['enhancement'] = {
     facts: seed.facts ?? [],
     modified: '2026-11-19T22:00:00Z',
   }
@@ -155,11 +155,11 @@ function makeDistribution(seed: DistributionSeed): Distribution {
       maxzoom: 16,
     }
   }
-  const distribution: Distribution = {
+  const dataset: Dataset = {
     id: seed.id,
-    datasetId,
+    collectionId,
     detail: seed.title,
-    hasLanguage: Object.keys(seed.title) as Distribution['hasLanguage'],
+    hasLanguage: Object.keys(seed.title) as Dataset['hasLanguage'],
     providers: seed.providers,
     standard: {
       name: seed.standard,
@@ -173,17 +173,17 @@ function makeDistribution(seed: DistributionSeed): Distribution {
     enhancement,
     health,
   }
-  if (seed.accessService) distribution.accessService = seed.accessService
-  if (health === 'reachable') distribution.latestProbe = probeOk
+  if (seed.accessService) dataset.accessService = seed.accessService
+  if (health === 'reachable') dataset.latestProbe = probeOk
   if (health === 'unreachable') {
-    distribution.unreachableSince = '2026-11-19T14:05:00Z'
-    distribution.latestProbe = {
+    dataset.unreachableSince = '2026-11-19T14:05:00Z'
+    dataset.latestProbe = {
       at: '2026-11-20T08:15:02Z',
       latencyMs: 10000,
       error: 'dial tcp: i/o timeout',
     }
   }
-  return distribution
+  return dataset
 }
 
 function timeseries(
@@ -193,8 +193,8 @@ function timeseries(
   entity: string,
   bbox: number[],
   stations: number,
-  extra: Partial<DistributionSeed> = {},
-): DistributionSeed {
+  extra: Partial<DatasetSeed> = {},
+): DatasetSeed {
   const latest = id.endsWith('.latest')
   return {
     id,
@@ -242,7 +242,7 @@ const airProviders = [
   provider('Autostrada del Brennero', 'CC0-1.0', noi),
 ]
 
-const distributionSeeds: DistributionSeed[] = [
+const datasetSeeds: DatasetSeed[] = [
   {
     id: 'sta-public-transport.gtfs-static',
     title: text(
@@ -499,7 +499,7 @@ const distributionSeeds: DistributionSeed[] = [
     facts: [
       {
         key: 'records',
-        label: { en: 'Records', it: 'Record', de: 'Datensätze' },
+        label: { en: 'Records', it: 'Record', de: 'Einträge' },
         value: 46012,
       },
     ],
@@ -570,7 +570,7 @@ const distributionSeeds: DistributionSeed[] = [
   ),
 ]
 
-interface DatasetSeed {
+interface CollectionSeed {
   id: string
   detail: Detail
   categories: Category[]
@@ -579,7 +579,7 @@ interface DatasetSeed {
   dataServices?: string[]
 }
 
-const datasetSeeds: DatasetSeed[] = [
+const collectionSeeds: CollectionSeed[] = [
   {
     id: 'sta-public-transport',
     detail: {
@@ -605,7 +605,7 @@ const datasetSeeds: DatasetSeed[] = [
   },
   {
     id: 'parking-stations',
-    detail: catalogExamples.getDataset.detail as Detail,
+    detail: catalogExamples.getCollection.detail as Detail,
     categories: ['mobility'],
     aliases: ['178ea911-cc54-418e-b42e-52cad18f1ec1'],
     tags: ['transport', 'mobility', 'parking'],
@@ -700,7 +700,7 @@ export const dataServiceFixtures: DataService[] = [
   {
     ...catalogExamples.getDataService,
     maxPageSize: 200,
-    servesDatasets: [
+    servesCollections: [
       'parking-stations',
       'parking-sensors',
       'e-charging-stations',
@@ -724,7 +724,7 @@ export const dataServiceFixtures: DataService[] = [
     authentication: 'optional',
     documentation:
       'https://docs.opendatahub.com/use-data/content-api/reference',
-    servesDatasets: ['activities-and-pois', 'museums'],
+    servesCollections: ['activities-and-pois', 'museums'],
   },
   {
     id: 'sta-journey-planner',
@@ -732,7 +732,7 @@ export const dataServiceFixtures: DataService[] = [
     hasLanguage: ['en'],
     endpointURL: 'https://efa.sta.bz.it/apb',
     authentication: 'none',
-    servesDatasets: ['sta-public-transport'],
+    servesCollections: ['sta-public-transport'],
   },
 ]
 
@@ -761,8 +761,8 @@ export const toolFixtures: Tool[] = [
   },
 ]
 
-export const schemaFixture: DistributionSchema =
-  catalogExamples.getDistributionSchema as DistributionSchema
+export const schemaFixture: DatasetSchema =
+  catalogExamples.getDatasetSchema as DatasetSchema
 
 export const partFixtures: Part[] = Array.from({ length: 36 }, (_, index) => {
   const year = 2019 + Math.floor(index / 12)
@@ -797,31 +797,28 @@ function jobId(index: number) {
 const sourceVersion =
   'sha256:9f2c1e7a4b8d3f6e0a5c2b9d8e7f1a3c4b6d5e8f0a1b2c3d4e5f6a7b8c9d0e1f'
 
-function slicesFor(
-  distribution: Distribution,
-  index: number,
-): EnhancementSlice[] {
-  const pipeline = formatPipeline[distribution.standard.name]
-  const failed = distribution.health === 'unreachable'
+function slicesFor(dataset: Dataset, index: number): EnhancementSlice[] {
+  const pipeline = formatPipeline[dataset.standard.name]
+  const failed = dataset.health === 'unreachable'
   const format: EnhancementSlice = {
-    distributionId: distribution.id,
+    datasetId: dataset.id,
     pipeline,
     jobId: jobId(index * 10 + 1),
     pipelineVersion: '1.4.0+flow.7',
     sourceVersion,
     status: failed ? 'failed' : 'ok',
     enhancedAt: '2026-11-20T08:16:40Z',
-    facts: distribution.enhancement.facts,
+    facts: dataset.enhancement.facts,
   }
   if (failed) format.error = 'no snapshot: the source did not answer'
-  if (distribution.enhancement.bbox) {
-    format.bbox = distribution.enhancement.bbox
-    format.hull = boxArea(distribution.enhancement.bbox)
+  if (dataset.enhancement.bbox) {
+    format.bbox = dataset.enhancement.bbox
+    format.hull = boxArea(dataset.enhancement.bbox)
   }
-  if (distribution.enhancement.timeseries)
-    format.timeseries = distribution.enhancement.timeseries
+  if (dataset.enhancement.timeseries)
+    format.timeseries = dataset.enhancement.timeseries
   const fetch: EnhancementSlice = {
-    distributionId: distribution.id,
+    datasetId: dataset.id,
     pipeline: 'fetch',
     jobId: jobId(index * 10 + 2),
     pipelineVersion: '1.2.0+flow.3',
@@ -836,11 +833,11 @@ function slicesFor(
 }
 
 export interface MockCatalog {
-  datasets: Map<
+  collections: Map<
     string,
-    Omit<Dataset, 'distributions' | 'dataServices'> & { dataServices: string[] }
+    Omit<Collection, 'datasets' | 'dataServices'> & { dataServices: string[] }
   >
-  distributions: Map<string, Distribution>
+  datasets: Map<string, Dataset>
   dataServices: Map<string, DataService>
   tools: Map<string, Tool>
   slices: Map<string, EnhancementSlice[]>
@@ -852,12 +849,14 @@ function unique<T>(values: T[]) {
   return [...new Set(values)]
 }
 
-// Mirrors the projection rules of PLAN §2.4 so the mock datasets look projected.
+// Mirrors the projection rules of PLAN §2.4 so the mock collections look projected.
 export function project(
-  dataset: MockCatalog['datasets'] extends Map<string, infer D> ? D : never,
-  distributions: Distribution[],
+  collection: MockCatalog['collections'] extends Map<string, infer D>
+    ? D
+    : never,
+  datasets: Dataset[],
 ) {
-  const live = distributions.filter((item) => item.lifecycle !== 'retired')
+  const live = datasets.filter((item) => item.lifecycle !== 'retired')
   const boxes = live
     .map((item) => item.enhancement.bbox)
     .filter((box): box is number[] => Boolean(box))
@@ -868,7 +867,7 @@ export function project(
   const ongoing = live.some(
     (item) => item.nature !== 'archive' && item.lifecycle === 'supported',
   )
-  const projected = { ...dataset }
+  const projected = { ...collection }
   const providers = live.flatMap((item) => item.providers)
   projected.owners = unique(providers.map((item) => item.name)).sort()
   projected.licenses = unique(
@@ -933,12 +932,10 @@ export function project(
   return projected
 }
 
-// Mirrors the timeseries-index pipeline (ADR 0023) over the non-retired distributions.
-export function indexTimeseries(
-  distributions: Distribution[],
-): Map<string, Timeseries> {
+// Mirrors the timeseries-index pipeline (ADR 0023) over the non-retired datasets.
+export function indexTimeseries(datasets: Dataset[]): Map<string, Timeseries> {
   const index = new Map<string, Timeseries>()
-  const live = distributions
+  const live = datasets
     .filter((item) => item.lifecycle !== 'retired')
     .sort((a, b) => a.id.localeCompare(b.id))
   for (const item of live) {
@@ -950,12 +947,12 @@ export function indexTimeseries(
         ...(entry.description ? { description: entry.description } : {}),
         periods: [],
         stationTypes: [],
-        datasets: 0,
-        distributions: [],
+        collections: 0,
+        datasets: [],
       }
-      found.distributions.push({
+      found.datasets.push({
         id: item.id,
-        datasetId: item.datasetId,
+        collectionId: item.collectionId,
         title: { en: item.detail.en.title },
         stationType: item.standard.entity ?? '',
         nature: item.nature,
@@ -970,8 +967,8 @@ export function indexTimeseries(
       ])
         .filter(Boolean)
         .sort()
-      found.datasets = unique(
-        found.distributions.map((distribution) => distribution.datasetId),
+      found.collections = unique(
+        found.datasets.map((dataset) => dataset.collectionId),
       ).length
       index.set(entry.name, found)
     }
@@ -980,16 +977,16 @@ export function indexTimeseries(
 }
 
 export function buildCatalog(): MockCatalog {
-  const distributions = new Map(
-    distributionSeeds.map((seed) => [seed.id, makeDistribution(seed)]),
+  const datasets = new Map(
+    datasetSeeds.map((seed) => [seed.id, makeDataset(seed)]),
   )
-  const datasets: MockCatalog['datasets'] = new Map()
-  for (const seed of datasetSeeds) {
+  const collections: MockCatalog['collections'] = new Map()
+  for (const seed of collectionSeeds) {
     const base = {
       id: seed.id,
       aliases: seed.aliases ?? [],
       detail: seed.detail,
-      hasLanguage: Object.keys(seed.detail) as Dataset['hasLanguage'],
+      hasLanguage: Object.keys(seed.detail) as Collection['hasLanguage'],
       categories: seed.categories,
       tags: seed.tags,
       owners: [],
@@ -999,18 +996,18 @@ export function buildCatalog(): MockCatalog {
       natures: [],
       dataServices: seed.dataServices ?? [],
     }
-    const own = [...distributions.values()].filter(
-      (item) => item.datasetId === seed.id,
+    const own = [...datasets.values()].filter(
+      (item) => item.collectionId === seed.id,
     )
-    datasets.set(seed.id, project(base, own))
+    collections.set(seed.id, project(base, own))
   }
   const slices = new Map<string, EnhancementSlice[]>()
-  ;[...distributions.values()].forEach((distribution, index) => {
-    slices.set(distribution.id, slicesFor(distribution, index + 1))
+  ;[...datasets.values()].forEach((dataset, index) => {
+    slices.set(dataset.id, slicesFor(dataset, index + 1))
   })
   return {
+    collections,
     datasets,
-    distributions,
     dataServices: new Map(
       dataServiceFixtures.map((item) => [item.id, structuredClone(item)]),
     ),
@@ -1018,9 +1015,9 @@ export function buildCatalog(): MockCatalog {
       toolFixtures.map((item) => [item.id, structuredClone(item)]),
     ),
     slices,
-    timeseries: indexTimeseries([...distributions.values()]),
+    timeseries: indexTimeseries([...datasets.values()]),
     projected: new Set(
-      [...datasets.keys()].filter((id) => id !== 'skyalps-flights'),
+      [...collections.keys()].filter((id) => id !== 'skyalps-flights'),
     ),
   }
 }

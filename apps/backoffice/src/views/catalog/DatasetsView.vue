@@ -3,19 +3,28 @@ import {
   Button,
   DataTable,
   EmptyState,
-  SearchBar,
+  StatusIndicator,
   Tag,
+  TextInput,
   type DataTableColumn,
 } from 'opendatahub-vue-design'
 import { useUrlState } from 'opendatahub-vue-design/url-state/vue'
 import { useLocale, useMessages } from '@opendatahub/i18n/vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { standardKeys, natureKeys, natureTones } from '../../catalog/labels.ts'
-import { localized } from '../../catalog/text.ts'
-import PagedList from '../../components/paging/PagedList.vue'
+import {
+  healthKeys,
+  healthTones,
+  lifecycleKeys,
+  lifecycleTones,
+  natureKeys,
+  natureTones,
+  standardKeys,
+} from '../../catalog/labels.ts'
+import { labelIn } from '../../catalog/text.ts'
 import ListPage from '../../components/ListPage.vue'
 import UrlOverflow from '../../components/UrlOverflow.vue'
+import PagedList from '../../components/paging/PagedList.vue'
 import QueryState from '../../components/QueryState.vue'
 import { isPastTheEnd, pageSizes } from '../../api/paging.ts'
 import { useAdminDatasets } from '../../composables/use-admin.ts'
@@ -25,11 +34,12 @@ import { datasetsUrl } from './datasets.url.ts'
 
 const { t } = useMessages()
 const { current } = useLocale()
+const area = 'backoffice.catalog.datasets'
 
 const url = useUrlState(datasetsUrl, { router: useRouter() })
-const q = computed(() => url.state.value.q)
-const text = ref(q.value)
-watch(q, (applied) => {
+const collectionId = computed(() => url.state.value.collection)
+const text = ref(collectionId.value)
+watch(collectionId, (applied) => {
   text.value = applied
 })
 const asked = computed(() => url.state.value.page)
@@ -38,9 +48,10 @@ const last = ref<number>()
 const page = useShownPage({
   page: asked,
   last,
-  identity: () => [q.value, pageSize.value],
+  identity: () => [collectionId.value, pageSize.value],
 })
-const datasets = useAdminDatasets(q, page, pageSize)
+const datasets = useAdminDatasets(collectionId, page, pageSize)
+const items = computed(() => datasets.data.value?.items ?? [])
 watch(
   () =>
     datasets.data.value && !datasets.isPlaceholderData.value
@@ -51,68 +62,63 @@ watch(
   },
   { immediate: true, flush: 'sync' },
 )
-const items = computed(() => datasets.data.value?.items ?? [])
-const total = computed(() => datasets.data.value?.total ?? 0)
 
 const columns = computed<DataTableColumn[]>(() => [
   {
     key: 'dataset',
-    label: t('backoffice.catalog.datasets.columns.dataset'),
+    label: t(`${area}.columns.dataset`),
     mobile: 'title',
   },
-  {
-    key: 'standards',
-    label: t('backoffice.catalog.datasets.columns.standards'),
-  },
-  { key: 'natures', label: t('backoffice.catalog.datasets.columns.natures') },
-  { key: 'owners', label: t('backoffice.catalog.datasets.columns.providers') },
+  { key: 'format', label: t(`${area}.columns.format`) },
+  { key: 'state', label: t(`${area}.columns.state`) },
+  { key: 'health', label: t(`${area}.columns.health`) },
 ])
 const rows = computed(() =>
-  items.value.map((item) => ({
-    ...item,
-    dataset: item.id,
-    owners: item.owners.join(', '),
-  })),
+  items.value.map((item) => ({ ...item, dataset: item.id })),
+)
+const createTarget = computed(() =>
+  collectionId.value
+    ? `/catalog/datasets/new?collection=${encodeURIComponent(collectionId.value)}`
+    : '/catalog/datasets/new',
 )
 </script>
 
 <template>
-  <ListPage
-    :title="t('backoffice.catalog.datasets.title')"
-    :description="t('backoffice.catalog.datasets.description')"
-    :count="total"
-  >
+  <ListPage :title="t(`${area}.title`)" :description="t(`${area}.description`)">
     <template #actions>
-      <Button variant="primary" href="/catalog/datasets/new">
-        {{ t('backoffice.catalog.datasets.new') }}
-      </Button>
+      <Button variant="primary" :href="createTarget">{{
+        t(`${area}.new`)
+      }}</Button>
     </template>
     <UrlOverflow :overflow="url.overflow.value" />
-    <div role="search" :aria-label="t('backoffice.catalog.datasets.filter')">
-      <SearchBar
-        v-model:query="text"
-        :placeholder="t('backoffice.catalog.datasets.searchPlaceholder')"
-        :input-label="t('backoffice.catalog.datasets.searchLabel')"
-        :submit-label="t('backoffice.list.search')"
-        @submit="url.set({ q: text, page: 1 })"
-      />
-    </div>
+    <form
+      class="flex flex-wrap items-end gap-3"
+      @submit.prevent="url.set({ collection: text, page: 1 })"
+    >
+      <div class="w-72 max-w-full">
+        <TextInput
+          v-model="text"
+          :label="t(`${area}.collectionFilter`)"
+          :placeholder="t(`${area}.allCollections`)"
+          class="font-mono"
+        />
+      </div>
+      <Button type="submit">{{ t(`${area}.filter`) }}</Button>
+    </form>
     <QueryState
       :loading="datasets.isPending.value || isPastTheEnd(datasets.data.value)"
       :error="datasets.error.value"
       @retry="datasets.refetch()"
     >
-      <EmptyState v-if="!items.length">
-        {{ t('backoffice.catalog.datasets.empty') }}
-      </EmptyState>
+      <EmptyState v-if="!items.length">{{ t(`${area}.empty`) }}</EmptyState>
       <PagedList
         v-else
         :page="page"
         :page-size="pageSize"
         :page-count="datasets.data.value?.totalPages ?? 1"
-        :total="total"
+        :total="datasets.data.value?.total"
         :size-choices="pageSizes"
-        :name="t('backoffice.catalog.datasets.title')"
+        :name="t(`${area}.title`)"
         :busy="datasets.isPlaceholderData.value"
         @update:page="url.set({ page: $event })"
         @update:page-size="url.set({ pagesize: String($event), page: 1 })"
@@ -121,40 +127,43 @@ const rows = computed(() =>
           :columns="columns"
           :rows="rows"
           row-key="id"
-          :caption="t('backoffice.catalog.datasets.title')"
+          :caption="t(`${area}.title`)"
         >
           <template #cell-dataset="{ row }">
             <RouterLink
               :to="`/catalog/datasets/${encodeURIComponent(row.id)}`"
               class="font-semibold underline"
             >
-              {{ localized(row.detail, current).title }}
+              {{ labelIn(row.title, current) }}
             </RouterLink>
-            <span class="text-caption text-ink-muted block font-mono">{{
-              row.id
+            <span
+              class="text-caption text-ink-muted block break-all font-mono"
+              >{{ row.id }}</span
+            >
+          </template>
+          <template #cell-format="{ row }">
+            <Tag tone="dark">{{ t(standardKeys[row.standard.name]) }}</Tag>
+            <span class="text-caption text-ink-muted mt-1 block font-mono">{{
+              row.mediaType
             }}</span>
           </template>
-          <template #cell-standards="{ row }">
+          <template #cell-state="{ row }">
             <span class="flex flex-wrap gap-1">
-              <Tag
-                v-for="standard in row.standards"
-                :key="standard"
-                tone="dark"
-              >
-                {{ t(standardKeys[standard]) }}
-              </Tag>
+              <Tag :tone="natureTones[row.nature]">{{
+                t(natureKeys[row.nature])
+              }}</Tag>
+              <Tag :tone="lifecycleTones[row.lifecycle]">{{
+                t(lifecycleKeys[row.lifecycle])
+              }}</Tag>
+              <Tag v-if="row.closed" tone="warning">{{
+                t(`${area}.closed`)
+              }}</Tag>
             </span>
           </template>
-          <template #cell-natures="{ row }">
-            <span class="flex flex-wrap gap-1">
-              <Tag
-                v-for="nature in row.natures"
-                :key="nature"
-                :tone="natureTones[nature]"
-              >
-                {{ t(natureKeys[nature]) }}
-              </Tag>
-            </span>
+          <template #cell-health="{ row }">
+            <StatusIndicator :tone="healthTones[row.health]">
+              {{ t(healthKeys[row.health]) }}
+            </StatusIndicator>
           </template>
         </DataTable>
       </PagedList>

@@ -19,7 +19,7 @@ function binding(over: Partial<Binding>): Binding {
   }
 }
 
-const gtfs = { name: 'gtfs', target: 'distribution' } as const
+const gtfs = { name: 'gtfs', target: 'dataset' } as const
 
 describe('triggerSummary', () => {
   it('names the schedule and who it applies to', () => {
@@ -35,18 +35,18 @@ describe('triggerSummary', () => {
       [],
     )
     expect(summary.lines).toEqual([
-      'Every day, for every distribution (GTFS, Static)',
+      'Every day, for every dataset (GTFS, Static)',
     ])
   })
 
-  it('describes a rule without a match as every distribution', () => {
+  it('describes a rule without a match as every dataset', () => {
     const summary = triggerSummary(
       t,
       gtfs,
       [binding({ match: {}, schedule: { everySeconds: 900 } })],
       [],
     )
-    expect(summary.lines).toEqual(['Every 15 minutes, for every distribution'])
+    expect(summary.lines).toEqual(['Every 15 minutes, for every dataset'])
   })
 
   it('ignores disabled, orphan, unscheduled and other flows bindings', () => {
@@ -67,35 +67,35 @@ describe('triggerSummary', () => {
   it('folds overrides and adds the after-run trigger', () => {
     const summary = triggerSummary(
       t,
-      { name: 'timeseries', target: 'distribution' },
+      { name: 'timeseries', target: 'dataset' },
       [
         binding({
           flow: 'timeseries',
-          scope: 'distribution',
-          distributionId: 'a.b',
+          scope: 'dataset',
+          datasetId: 'a.b',
           schedule: { everySeconds: 3_600 },
         }),
         binding({
           flow: 'timeseries',
-          scope: 'distribution',
-          distributionId: 'c.d',
+          scope: 'dataset',
+          datasetId: 'c.d',
           schedule: { everySeconds: 7_200 },
         }),
       ],
       ['content', 'probe'],
     )
     expect(summary.lines).toEqual([
-      'Own schedule for 2 distributions',
+      'Own schedule for 2 datasets',
       'After content or probe runs',
     ])
   })
 
-  it('names a dataset binding and folds several', () => {
-    const own = (datasetId: string, over: Partial<Binding> = {}) =>
+  it('names a collection binding and folds several', () => {
+    const own = (collectionId: string, over: Partial<Binding> = {}) =>
       binding({
         flow: 'gtfs',
-        scope: 'dataset',
-        datasetId,
+        scope: 'collection',
+        collectionId,
         schedule: { everySeconds: 3_600 },
         ...over,
       })
@@ -112,14 +112,14 @@ describe('triggerSummary', () => {
     ).toEqual(['Every hour, for museums · GTFS only'])
     expect(
       triggerSummary(t, gtfs, [own('museums'), own('parking')], []).lines,
-    ).toEqual(['Own schedule for 2 datasets'])
+    ).toEqual(['Own schedule for 2 collections'])
   })
 
-  it('reads catalog and dataset flows', () => {
+  it('reads catalog and collection flows', () => {
     expect(
       triggerSummary(
         t,
-        { name: 'projection', target: 'dataset' },
+        { name: 'projection', target: 'collection' },
         [
           binding({
             flow: 'projection',
@@ -129,7 +129,7 @@ describe('triggerSummary', () => {
         ],
         [],
       ).lines,
-    ).toEqual(['Every hour, for every dataset'])
+    ).toEqual(['Every hour, for every collection'])
   })
 
   it('reports the next run a binding of the flow queues, ignoring paused ones', () => {

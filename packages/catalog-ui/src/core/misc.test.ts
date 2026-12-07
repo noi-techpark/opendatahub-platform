@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  closedDistributions,
+  closedDatasets,
   isArchived,
   mediaLabel,
-  sortDistributions,
-} from './distributions.ts'
+  sortDatasets,
+} from './datasets.ts'
 import { ApiError, isNotFound, result, retryRead } from './errors.ts'
 import {
   coverageYears,
@@ -98,18 +98,18 @@ describe('format', () => {
   })
 })
 
-describe('distributions', () => {
+describe('datasets', () => {
   const summary = (
     id: string,
     nature: 'static' | 'realtime' | 'archive',
     title: string,
   ) =>
     ({ id, nature, title: { en: title } }) as Parameters<
-      typeof sortDistributions
+      typeof sortDatasets
     >[0][number]
 
   it('puts inventories before latest values before archives', () => {
-    const sorted = sortDistributions(
+    const sorted = sortDatasets(
       [
         summary('c', 'archive', 'A'),
         summary('b', 'realtime', 'A'),
@@ -120,14 +120,14 @@ describe('distributions', () => {
     expect(sorted.map((item) => item.id)).toEqual(['a', 'b', 'c'])
   })
 
-  it('keeps the closed distributions still served, which a dataset access is made of', () => {
+  it('keeps the closed datasets still served, which a collection access is made of', () => {
     const d = (
       id: string,
       closed: boolean,
       lifecycle: 'supported' | 'retired' = 'supported',
     ) => ({ id, closed, lifecycle })
     expect(
-      closedDistributions([
+      closedDatasets([
         d('a', false),
         d('b', true),
         d('c', true, 'retired'),
@@ -204,9 +204,9 @@ describe('reachability', () => {
 })
 
 describe('tools', () => {
-  const distribution = {
+  const dataset = {
     id: 'parking.bolzano.inventory',
-    datasetId: 'parking',
+    collectionId: 'parking',
     accessURL: 'https://api.example/v1/parking?x=1',
     standard: { name: 'opendatahub-content' as const },
     nature: 'static' as const,
@@ -215,8 +215,8 @@ describe('tools', () => {
   it('encodes every placeholder except the access path', () => {
     expect(
       toolUrl(
-        'https://browser/{datasetId}/{distributionId}?u={accessURL}&p={accessPath}',
-        distribution,
+        'https://browser/{collectionId}/{datasetId}?u={accessURL}&p={accessPath}',
+        dataset,
       ),
     ).toBe(
       'https://browser/parking/parking.bolzano.inventory?u=https%3A%2F%2Fapi.example%2Fv1%2Fparking%3Fx%3D1&p=v1/parking?x=1',
@@ -227,8 +227,8 @@ describe('tools', () => {
   it('treats an empty list as every value', () => {
     const any = { appliesTo: { standards: [], natures: [] } }
     const gtfs = { appliesTo: { standards: ['gtfs' as const], natures: [] } }
-    expect(toolApplies(any, distribution)).toBe(true)
-    expect(toolApplies(gtfs, distribution)).toBe(false)
+    expect(toolApplies(any, dataset)).toBe(true)
+    expect(toolApplies(gtfs, dataset)).toBe(false)
   })
 
   it('opens only the listed entities, compared exactly', () => {
@@ -240,7 +240,7 @@ describe('tools', () => {
       },
     }
     const of = (entity?: string) => ({
-      ...distribution,
+      ...dataset,
       standard: { name: 'opendatahub-timeseries' as const, entity },
     })
     expect(toolApplies(analytics, of('ParkingStation'))).toBe(true)
@@ -254,10 +254,10 @@ describe('tools', () => {
   it('links the tools that apply', () => {
     const tool = {
       id: 't',
-      urlTemplate: 'https://t/{distributionId}',
+      urlTemplate: 'https://t/{datasetId}',
       appliesTo: { standards: [], natures: [] },
     } as unknown as Parameters<typeof toolsFor>[0][number]
-    expect(toolsFor([tool], distribution)[0]?.href).toBe(
+    expect(toolsFor([tool], dataset)[0]?.href).toBe(
       'https://t/parking.bolzano.inventory',
     )
   })
@@ -334,9 +334,9 @@ describe('httpUrl and accessRequestUrl', () => {
   })
 
   it('leaves out a tool whose link is not http(s), and a feed or request that is not', () => {
-    const distribution = {
+    const dataset = {
       id: 'a.b',
-      datasetId: 'a',
+      collectionId: 'a',
       accessURL: 'javascript:alert(1)',
       standard: { name: 'gtfs-rt' as const, entity: 'VehiclePosition' },
       mediaType: 'application/json',
@@ -351,14 +351,14 @@ describe('httpUrl and accessRequestUrl', () => {
     expect(
       toolsFor(
         [
-          tool('https://t/{distributionId}'),
-          tool('javascript:alert({datasetId})'),
+          tool('https://t/{datasetId}'),
+          tool('javascript:alert({collectionId})'),
           tool('{accessURL}'),
         ],
-        distribution,
+        dataset,
       ).map((entry) => entry.href),
     ).toEqual(['https://t/a.b'])
-    expect(liveFeed(distribution)).toBeUndefined()
+    expect(liveFeed(dataset)).toBeUndefined()
     expect(
       accessRequestFor({ closed: true, accessRequest: 'javascript:alert(1)' }),
     ).toBeUndefined()

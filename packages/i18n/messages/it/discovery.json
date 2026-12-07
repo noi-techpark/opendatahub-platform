@@ -39,7 +39,7 @@
     "request": "Richiedi l'accesso"
   },
   "notFound": {
-    "back": "Tutti i dataset"
+    "back": "Tutte le raccolte"
   },
   "loadFailed": "Non è stato possibile caricare i dati.",
   "footer": {
@@ -48,15 +48,15 @@
     "platform": "Piattaforma",
     "tools": "Strumenti",
     "support": "Supporto",
-    "datasets": "Dataset",
+    "collections": "Raccolte",
     "apiDocs": "Documentazione API",
     "console": "Console",
     "website": "opendatahub.com",
     "sendRequest": "Invia una richiesta"
   },
   "search": {
-    "heading": "Dataset",
-    "placeholder": "Cerca dataset",
+    "heading": "Raccolte",
+    "placeholder": "Cerca raccolte",
     "submit": "Cerca",
     "sortLabel": "Ordina per",
     "sortPrefix": "Ordine:",
@@ -70,9 +70,9 @@
     "activeFilters": "Filtri attivi",
     "clearAll": "Rimuovi tutti",
     "removeFilter": "Rimuovi filtro",
-    "count": "{count} dataset",
-    "countOne": "1 dataset",
-    "empty": "Nessun dataset corrisponde a questa ricerca e a questi filtri.",
+    "count": "{count} raccolte",
+    "countOne": "1 raccolta",
+    "empty": "Nessuna raccolta corrisponde a questa ricerca e a questi filtri.",
     "clearFilters": "Rimuovi i filtri",
     "pagination": {
       "label": "Pagine dei risultati",
@@ -86,7 +86,7 @@
     "groups": {
       "category": "Categoria",
       "standard": "Formato",
-      "standardHint": "In qualsiasi distribuzione",
+      "standardHint": "In qualsiasi dataset",
       "nature": "Tipo di dati",
       "lifecycle": "Ciclo di vita",
       "access": "Accesso",
@@ -123,8 +123,8 @@
     },
     "area": {
       "title": "Filtra per area",
-      "description": "Disegna un rettangolo o un poligono, oppure inserisci i suoi bordi. Restano i dataset la cui copertura si sovrappone all'area.",
-      "apply": "Mostra i dataset in quest'area",
+      "description": "Disegna un rettangolo o un poligono, oppure inserisci i suoi bordi. Restano le raccolte la cui copertura si sovrappone all'area.",
+      "apply": "Mostra le raccolte in quest'area",
       "clear": "Rimuovi area",
       "tooComplex": "Quest'area non può essere ridotta a ciò che una ricerca accetta. Disegnane una più semplice.",
       "map": "Mappa su cui disegnare l'area",
@@ -168,12 +168,12 @@
       "announceCleared": "Area rimossa",
       "announceInvalid": "L'area non è valida: {reason}"
     },
-    "countOf": "{count} di {total} dataset",
+    "countOf": "{count} di {total} raccolte",
     "clearQuery": "Cancella la ricerca"
   },
   "card": {
-    "distributions": "{count} distribuzioni",
-    "distributionOne": "1 distribuzione",
+    "datasets": "{count} dataset",
+    "datasetOne": "1 dataset",
     "updated": "Aggiornato il {date}",
     "dataFrom": "Dati dal {year}"
   },
@@ -187,19 +187,19 @@
   },
   "map": {
     "title": "Mappa",
-    "datasetLabel": "Mappa delle distribuzioni di questo dataset",
-    "distributionLabel": "Mappa di questa distribuzione",
-    "entriesTitle": "Parti della distribuzione sulla mappa",
+    "collectionLabel": "Mappa dei dataset di questa raccolta",
+    "datasetLabel": "Mappa di questo dataset",
+    "entriesTitle": "Parti del dataset sulla mappa",
     "showAll": "Mostra tutte",
     "hideAll": "Nascondi tutte",
     "entries": {
       "routes": "Linee",
       "stops": "Fermate"
     },
-    "nothingOn": "Attiva una distribuzione per vederla sulla mappa.",
-    "loading": "Caricamento delle mappe delle distribuzioni…",
-    "loadingMore": "Caricamento di altre distribuzioni…",
-    "someFailed": "La mappa di alcune distribuzioni non è stata caricata.",
+    "nothingOn": "Attiva un dataset per vederlo sulla mappa.",
+    "loading": "Caricamento delle mappe dei dataset…",
+    "loadingMore": "Caricamento di altri dataset…",
+    "someFailed": "La mappa di alcuni dataset non è stata caricata.",
     "live": {
       "label": "In diretta",
       "waiting": "Lettura dei flussi…",
@@ -215,7 +215,7 @@
       "unreadable": "Non è un flusso di veicoli che questa mappa legge.",
       "retry": "Riprova"
     },
-    "open": "Apri questa distribuzione",
+    "open": "Apri questo dataset",
     "view": {
       "list": "Luoghi",
       "cluster": "{count} luoghi",
@@ -255,23 +255,23 @@
     "openLayers": "Livelli",
     "layersDone": "Fatto"
   },
-  "dataset": {
-    "notFoundTitle": "Dataset non trovato",
-    "notFoundBody": "Nessun dataset ha questo identificativo. Potrebbe essere stato rinominato.",
+  "collection": {
+    "notFoundTitle": "Raccolta non trovata",
+    "notFoundBody": "Nessuna raccolta ha questo identificativo. Potrebbe essere stata rinominata.",
     "breadcrumb": "Percorso",
     "languageNote": "Non disponibile nella tua lingua; mostrato in inglese.",
-    "distributions": "Distribuzioni",
-    "distributionsLabel": "Distribuzioni di questo dataset",
-    "noDistributions": "Nessuna distribuzione è ancora registrata.",
+    "datasets": "Dataset",
+    "datasetsLabel": "Dataset di questa raccolta",
+    "noDatasets": "Nessun dataset è ancora registrato.",
     "columns": {
-      "name": "Distribuzione",
+      "name": "Dataset",
       "provider": "Fornitore",
       "license": "Licenza",
       "access": "Accesso",
       "standard": "Tipo",
       "nature": "Aggiornamenti"
     },
-    "noServices": "Nessuna API è registrata per questo dataset.",
+    "noServices": "Nessuna API è registrata per questa raccolta.",
     "documentation": "Documentazione dell'API",
     "facts": {
       "coverage": "Copertura temporale",
@@ -294,43 +294,43 @@
       "services": "Servizi dati",
       "tools": "Apri in uno strumento"
     },
-    "tabsLabel": "Sezioni del dataset",
+    "tabsLabel": "Sezioni della raccolta",
     "tabs": {
       "overview": "Panoramica",
       "map": "Mappa"
     },
     "table": {
-      "searchLabel": "Cerca distribuzioni",
+      "searchLabel": "Cerca dataset",
       "searchPlaceholder": "Cerca per titolo, id o fornitore",
       "filters": "Filtri",
       "filtersActive": "Filtri ({count})",
-      "filtersLabel": "Filtri delle distribuzioni",
+      "filtersLabel": "Filtri dei dataset",
       "sheetTitle": "Filtri",
-      "showCount": "Mostra {count} distribuzioni",
-      "showOne": "Mostra 1 distribuzione",
-      "count": "{count} distribuzioni",
-      "countOne": "1 distribuzione",
-      "matching": "{count} di {total} distribuzioni corrispondono",
-      "matchingOne": "1 di {total} distribuzioni corrisponde",
+      "showCount": "Mostra {count} dataset",
+      "showOne": "Mostra 1 dataset",
+      "count": "{count} dataset",
+      "countOne": "1 dataset",
+      "matching": "{count} di {total} dataset corrispondono",
+      "matchingOne": "1 di {total} dataset corrisponde",
       "filteredBy": "Filtrate per",
       "clearAll": "Cancella tutto",
       "removeFilter": "Rimuovi filtro",
-      "empty": "Nessuna distribuzione corrisponde a questi filtri.",
+      "empty": "Nessun dataset corrisponde a questi filtri.",
       "clearFilters": "Cancella i filtri",
-      "sortLabel": "Ordina le distribuzioni",
+      "sortLabel": "Ordina i dataset",
       "sortPrefix": "Ordine:",
       "sort": {
         "title": "Titolo",
         "provider": "Fornitore"
       },
-      "sizeLabel": "Distribuzioni per pagina",
+      "sizeLabel": "Dataset per pagina",
       "sizePrefix": "Per pagina:",
       "pagination": {
         "previous": "Pagina precedente",
         "next": "Pagina successiva",
         "page": "Pagina {page}",
         "range": "{from}–{to} di {total}",
-        "label": "Pagine delle distribuzioni"
+        "label": "Pagine dei dataset"
       },
       "groups": {
         "format": "Formato",
@@ -377,12 +377,12 @@
       "allLicenses": "Tutte le licenze"
     }
   },
-  "distribution": {
-    "badge": "Distribuzione",
-    "notFoundTitle": "Distribuzione non trovata",
-    "notFoundBody": "Nessuna distribuzione ha questo identificativo.",
+  "dataset": {
+    "badge": "Dataset",
+    "notFoundTitle": "Dataset non trovato",
+    "notFoundBody": "Nessun dataset ha questo identificativo.",
     "breadcrumb": "Percorso",
-    "tabsLabel": "Sezioni della distribuzione",
+    "tabsLabel": "Sezioni del dataset",
     "tabs": {
       "overview": "Panoramica",
       "getData": "API e download",
@@ -433,13 +433,13 @@
       "entity": "Tipo",
       "producer": "Produttore",
       "producerMore": "{count} fornitori, ad es. {name}",
-      "dataset": "Dataset",
+      "collection": "Raccolta",
       "fields": "Campi",
       "more": "Mostra altri {count} valori di {label}",
       "showLess": "Mostra meno",
       "showLessOf": "Mostra meno di {label}"
     },
-    "others": "Altre distribuzioni di questo dataset",
+    "others": "Altri dataset di questa raccolta",
     "parts": {
       "title": "File",
       "label": "File di questo archivio",
@@ -456,7 +456,7 @@
       "search": "Cerca un campo",
       "searchPlaceholder": "Cerca un campo per nome, descrizione o valore",
       "none": "Nessun campo corrisponde a «{query}».",
-      "caption": "Campi della distribuzione",
+      "caption": "Campi del dataset",
       "loadFailed": "Non è stato possibile caricare lo schema.",
       "help": "Sulla notazione dei campi",
       "notation": "Un campo con * è una chiave libera. [] indica gli elementi di una lista.",
@@ -525,7 +525,7 @@
       "failed": "La richiesta non è riuscita.",
       "truncated": "Ne è mostrato solo l'inizio; Copia prende l'intera risposta."
     },
-    "aboutTitle": "Informazioni su questa distribuzione",
+    "aboutTitle": "Informazioni su questo dataset",
     "sections": {
       "endpoints": "Endpoint e formati",
       "providers": "Fornitori",
@@ -540,14 +540,14 @@
     },
     "timeseries": {
       "title": "Serie temporali",
-      "note": "Ogni riga è una serie temporale di questa distribuzione. Il suo URL restituisce i dati di quella sola serie; i valori restano presso l'API delle serie temporali.",
+      "note": "Ogni riga è una serie temporale di questo dataset. Il suo URL restituisce i dati di quella sola serie; i valori restano presso l'API delle serie temporali.",
       "name": "Serie temporale",
       "unit": "Unità",
       "type": "Tipo",
       "every": "Ogni",
       "filter": "Filtra le serie temporali",
       "filterPlaceholder": "Filtra le serie temporali, ad es. NO2",
-      "caption": "Serie temporali di questa distribuzione",
+      "caption": "Serie temporali di questo dataset",
       "actions": "URL della serie temporale",
       "copy": "Copia l'URL di {name}",
       "open": "Apri {name}",
@@ -565,7 +565,7 @@
         "required": "Token necessario per i dati riservati"
       },
       "notice": {
-        "requiredTitle": "Questa distribuzione ha dati riservati",
+        "requiredTitle": "Questo dataset ha dati riservati",
         "optionalTitle": "Con un token hai quote più alte",
         "requiredOne": "{providers} limita una parte di ciò che questo indirizzo restituisce. Senza token l'API restituisce solo la parte aperta, perciò questo codice ne richiede uno.",
         "requiredMany": "{providers} limitano una parte di ciò che questo indirizzo restituisce. Senza token l'API restituisce solo la parte aperta, perciò questo codice ne richiede uno.",
@@ -611,7 +611,7 @@
           "paging": "pagenumber da 1 e pagesize ({pageSize} qui, predefinito 10); ci si ferma quando NextPage è null",
           "noteFirstPage": "`pagenumber` viene sempre inviato: senza, alcuni endpoint rispondono con un array semplice invece dell'oggetto pagina.",
           "noteFields": "Aggiungi `fields=Id,Shortname` all'indirizzo per ottenere solo quei campi e `language=en` per una sola lingua.",
-          "noteAll": "`pagesize=-1` restituisce tutto in una sola risposta; per una distribuzione grande, usa invece le pagine.",
+          "noteAll": "`pagesize=-1` restituisce tutto in una sola risposta; per un dataset grande, usa invece le pagine.",
           "noteClosed": "I record riservati arrivano solo con un token che porta i ruoli giusti; senza, l'API li esclude.",
           "trySummary": "Chiede i primi {count} record e li stampa.",
           "allSummary": "Segue NextPage dalla prima all'ultima pagina."
@@ -642,19 +642,19 @@
           "returnsJson": "Un FeedMessage GTFS Realtime in JSON: `header` e `entity[]`. Il codice stampa un'entità per riga.",
           "format": "lo sceglie l'header Accept: {mediaType}",
           "paging": "nessuna: ogni volta l'intero feed (FULL_DATASET)",
-          "noteJsonToo": "Lo stesso indirizzo risponde in JSON quando l'header `Accept` è `application/json`; il catalogo lo elenca come distribuzione a parte.",
-          "noteProtobufToo": "Lo stesso indirizzo risponde in protobuf quando l'header `Accept` è `application/x-protobuf`; il catalogo lo elenca come distribuzione a parte.",
+          "noteJsonToo": "Lo stesso indirizzo risponde in JSON quando l'header `Accept` è `application/json`; il catalogo lo elenca come dataset a parte.",
+          "noteProtobufToo": "Lo stesso indirizzo risponde in protobuf quando l'header `Accept` è `application/x-protobuf`; il catalogo lo elenca come dataset a parte.",
           "noteSnapshot": "Il feed è un'istantanea: richiedilo di nuovo per seguirlo, e non più spesso di quanto cambia `header.timestamp`.",
           "noteBindings": "Le librerie sono indicate sopra ogni esempio: `gtfs-realtime-bindings` per Python e JavaScript, il modulo MobilityData per Go, `com.google.transit` per Java.",
           "feedProtobuf": "Scarica e decodifica il feed",
           "feedJson": "Scarica il feed",
-          "feedSummary": "Richiede il feed nel formato di questa distribuzione."
+          "feedSummary": "Richiede il feed nel formato di questo dataset."
         },
         "siri": {
           "returns": "Un documento SIRI: XML con un elemento ServiceDelivery. Il codice lo salva mentre arriva.",
           "returnsEntity": "Un documento SIRI {entity}: XML con un elemento ServiceDelivery. Il codice lo salva mentre arriva.",
           "noteSize": "Un documento SIRI può essere grande, perciò il codice lo scrive su disco mentre arriva.",
-          "noteDataset": "`datasetId` nell'indirizzo seleziona l'operatore."
+          "noteDatasetId": "`datasetId` nell'indirizzo seleziona l'operatore."
         },
         "netex": {
           "returns": "L'esportazione NeTEx dell'operatore come unico zip di file XML, replicata da Open Data Hub.",
@@ -683,9 +683,9 @@
   "searchElement": {
     "label": "Cerca nel catalogo Open Data Hub",
     "title": "Dati reali.\nPronti all'uso.",
-    "description": "{datasets} dataset e {distributions} distribuzioni su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
-    "descriptionNoCount": "Dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
-    "placeholder": "Cerca dataset, ad es. parcheggi, sentieri, qualità dell'aria…",
+    "description": "{collections} raccolte e {datasets} dataset su mobilità, turismo, ambiente e agricoltura. Aperti, standardizzati, sempre aggiornati.",
+    "descriptionNoCount": "Raccolte su mobilità, turismo, ambiente e agricoltura. Aperte, standardizzate, sempre aggiornate.",
+    "placeholder": "Cerca raccolte, ad es. parcheggi, sentieri, qualità dell'aria…",
     "submit": "Cerca",
     "urlOverflow": "La ricerca è troppo lunga per l'indirizzo di questa pagina, quindi l'indirizzo non la segue più. Accorcia il testo."
   },
@@ -698,7 +698,7 @@
     "back": "Torna a {title}",
     "breadcrumb": "Percorso",
     "what": "Dati",
-    "whatMany": "{count} distribuzioni di {dataset}",
+    "whatMany": "{count} dataset di {collection}",
     "decidedBy": "Decide",
     "goesTo": "La tua richiesta va a",
     "nextTitle": "Cosa succede dopo",
@@ -720,9 +720,9 @@
       "subject": "Richiesta di accesso: {title}",
       "greeting": "Buongiorno,",
       "intro": "vorrei chiedere l'accesso ai seguenti dati su Open Data Hub.",
+      "collection": "Raccolta: {title} ({id})",
       "dataset": "Dataset: {title} ({id})",
-      "distribution": "Distribuzione: {title} ({id})",
-      "distributions": "Distribuzioni: tutte quelle di questo dataset su richiesta",
+      "datasets": "Dataset: tutti quelli di questa raccolta su richiesta",
       "page": "Pagina: {url}",
       "decidedBy": "Decide: {providers}",
       "about": "Per decidere servono queste informazioni:",

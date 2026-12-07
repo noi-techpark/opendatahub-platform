@@ -33,10 +33,10 @@ export const transit = {
     minzoom: 4,
     maxzoom: 16,
   },
-  distributions: [
+  datasets: [
     {
       id: 'sta-public-transport.gtfs-static',
-      datasetId: 'sta-public-transport',
+      collectionId: 'sta-public-transport',
       title: { en: 'GTFS timetable', it: 'Orario GTFS' },
       standard: { name: 'gtfs' },
       mediaType: 'application/zip',
@@ -45,7 +45,7 @@ export const transit = {
     },
     {
       id: 'sta-public-transport.gtfs-rt-vehicle-positions-json',
-      datasetId: 'sta-public-transport',
+      collectionId: 'sta-public-transport',
       title: {
         en: 'GTFS-RT vehicle positions',
         it: 'Posizioni veicoli GTFS-RT',
@@ -57,7 +57,7 @@ export const transit = {
     },
     {
       id: 'sta-public-transport.gtfs-rt-vehicle-positions-protobuf',
-      datasetId: 'sta-public-transport',
+      collectionId: 'sta-public-transport',
       title: { en: 'GTFS-RT as protobuf' },
       standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
       mediaType: 'application/x-protobuf',
@@ -79,9 +79,9 @@ const parking = {
   },
 }
 
-const distribution = (id: string, over: object) => ({
+const dataset = (id: string, over: object) => ({
   id,
-  datasetId: 'sta-public-transport',
+  collectionId: 'sta-public-transport',
   detail: detail(id),
   providers: [],
   health: 'ok',
@@ -89,8 +89,8 @@ const distribution = (id: string, over: object) => ({
   ...over,
 })
 
-const distributions: Record<string, object> = {
-  'sta-public-transport.gtfs-rt-vehicle-positions-json': distribution(
+const datasets: Record<string, object> = {
+  'sta-public-transport.gtfs-rt-vehicle-positions-json': dataset(
     'sta-public-transport.gtfs-rt-vehicle-positions-json',
     {
       detail: { en: { title: 'GTFS-RT vehicle positions' } },
@@ -100,14 +100,14 @@ const distributions: Record<string, object> = {
       accessURL: 'https://gtfs.example/vehicle-positions',
     },
   ),
-  'sta-public-transport.siri-vm': distribution('sta-public-transport.siri-vm', {
+  'sta-public-transport.siri-vm': dataset('sta-public-transport.siri-vm', {
     detail: { en: { title: 'SIRI vehicle monitoring' } },
     standard: { name: 'siri', entity: 'VM' },
     mediaType: 'application/xml',
     nature: 'realtime',
     accessURL: 'https://siri.example/vm?datasetId=SAD-trains',
   }),
-  'sta-public-transport.gtfs-static': distribution(
+  'sta-public-transport.gtfs-static': dataset(
     'sta-public-transport.gtfs-static',
     {
       detail: { en: { title: 'GTFS timetable' } },
@@ -131,11 +131,10 @@ export const tools = [
     },
     hasLanguage: ['en'],
     icon: 'https://databrowser.example/icon.svg',
-    urlTemplate: 'https://databrowser.example/d/{distributionId}',
+    urlTemplate: 'https://databrowser.example/d/{datasetId}',
     recordUrlTemplate:
-      'https://databrowser.example/d/{distributionId}/records/{recordId}',
-    areaUrlTemplate:
-      'https://databrowser.example/d/{distributionId}?bbox={bbox}',
+      'https://databrowser.example/d/{datasetId}/records/{recordId}',
+    areaUrlTemplate: 'https://databrowser.example/d/{datasetId}?bbox={bbox}',
     appliesTo: { standards: [], natures: ['realtime', 'static'] },
   },
 ]
@@ -155,15 +154,15 @@ export async function stubWorld(
   await page.route('http://catalog.localhost:8800/v1/**', (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
-    if (path === '/v1/datasets') {
+    if (path === '/v1/collections') {
       return json(route, { items: [transit, parking], total: 2 })
     }
-    if (path === '/v1/datasets/sta-public-transport')
+    if (path === '/v1/collections/sta-public-transport')
       return json(route, transit)
     if (path === '/v1/tools') return json(route, { items: tools })
     const id = decodeURIComponent(path.split('/').pop() ?? '')
-    if (path.startsWith('/v1/distributions/') && distributions[id]) {
-      return json(route, distributions[id])
+    if (path.startsWith('/v1/datasets/') && datasets[id]) {
+      return json(route, datasets[id])
     }
     return json(route, { title: 'Not found' }, 404)
   })

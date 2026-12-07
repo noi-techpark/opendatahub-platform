@@ -9,7 +9,7 @@ import {
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import type { Distribution } from '../../api/types.ts'
+import type { Dataset } from '../../api/types.ts'
 import { enhancementKeys, enhancementTones } from '../../catalog/labels.ts'
 import { defaultFilter } from '../../composables/engine-filters.ts'
 import { useEnhancements } from '../../composables/use-admin.ts'
@@ -18,13 +18,13 @@ import { shortHash } from '../../format.ts'
 import { useRunFormat } from '../pipelines/use-run-format.ts'
 import QueryState from '../QueryState.vue'
 
-const props = defineProps<{ distribution: Distribution }>()
+const props = defineProps<{ dataset: Dataset }>()
 
 const { t } = useMessages()
 const { dateTime } = useRunFormat()
 const area = 'backoffice.pipelines.panels.enhancements'
 
-const id = computed(() => props.distribution.id)
+const id = computed(() => props.dataset.id)
 const enabled = computed(() => Boolean(id.value))
 const slices = useEnhancements(id, enabled)
 const rows = computed(() =>
@@ -44,7 +44,7 @@ const runsLink = computed(() => ({
   path: '/catalog/pipelines/runs',
   query: runsQuery({
     ...defaultFilter(),
-    distributionId: id.value,
+    datasetId: id.value,
     status: [],
     hideDismissed: false,
   }),

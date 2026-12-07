@@ -11,7 +11,7 @@ import type { OptionSchema, Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { useOptionText } from '../../composables/use-option-text.ts'
-import DatasetsControl from './DatasetsControl.vue'
+import CollectionsControl from './CollectionsControl.vue'
 import StationsControl from './StationsControl.vue'
 
 defineOptions({ name: 'OptionField' })
@@ -179,8 +179,8 @@ const csv = computed({
     @update:model-value="(value) => (model = value)"
   />
 
-  <DatasetsControl
-    v-else-if="schema.type === 'array' && schema['x-control'] === 'datasets'"
+  <CollectionsControl
+    v-else-if="schema.type === 'array' && schema['x-control'] === 'collections'"
     :label="label"
     :hint="hint"
     :max="max"

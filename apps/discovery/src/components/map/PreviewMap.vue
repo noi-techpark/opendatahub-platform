@@ -20,7 +20,7 @@ const props = withDefaults(
     layers: MapLayerSpec[]
     bbox: BBox | undefined
     label: string
-    /** Names the distribution of a record in its details; off when the map has only one. */
+    /** Names the dataset of a record in its details; off when the map has only one. */
     showSource?: boolean
     /** The view the URL gave, which the map starts at instead of fitting the extent. */
     initial?: { center?: Position; zoom?: number }

@@ -53,7 +53,7 @@ test.describe('the console image', () => {
     }
     for (const path of [
       '/some/route',
-      '/distributions/parking-stations.bolzano.inventory',
+      '/datasets/parking-stations.bolzano.inventory',
     ]) {
       const shell = await request.get(path)
       expect(shell.status(), path).toBe(200)

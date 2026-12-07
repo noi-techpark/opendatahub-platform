@@ -5,7 +5,7 @@ describe('safePath', () => {
   it.each([
     ['/a/b?c=1#d', '/a/b?c=1#d'],
     ['/', '/'],
-    ['/datasets/parking', '/datasets/parking'],
+    ['/collections/parking', '/collections/parking'],
     ['http://localhost:3000/here?x=1', '/here?x=1'],
   ])('keeps %s on this origin', (given, expected) => {
     expect(safePath(given)).toBe(expected)

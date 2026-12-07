@@ -9,14 +9,14 @@ const chart: PinPayloads['databrowser']['chart'] = {
   range: { preset: '3d' },
   series: [
     {
-      distribution: 'bike-parking.sta.timeseries',
+      dataset: 'bike-parking.sta.timeseries',
       stationType: 'BikeParking',
       station: '1930',
       dataType: 'free',
       period: 600,
     },
     {
-      distribution: 'parking-stations.bolzano.inventory',
+      dataset: 'parking-stations.bolzano.inventory',
       stationType: 'ParkingStation',
       station: '105',
       dataType: 'occupied',

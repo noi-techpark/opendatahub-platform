@@ -11,7 +11,7 @@ const ctx: SummaryContext = {
     ['ParkingStation/105', 'P05 - Laurin'],
     ['MeteoStation/S1', 'Bolzano'],
   ]),
-  datasetTitles: new Map([['museums', 'Museums']]),
+  collectionTitles: new Map([['museums', 'Museums']]),
   optionValue: (name, value) => `${name}=${value}`,
 }
 const origins = {
@@ -58,10 +58,10 @@ describe('pinFacts', () => {
     })
   })
 
-  it('reads the table out of a catalogue distribution address', () => {
+  it('reads the table out of a catalogue dataset address', () => {
     const list = facts('databrowser', 'table-view', {
       label: 'Sensors',
-      url: 'https://databrowser.opendatahub.com/catalog/distributions/parking-stations.bolzano.inventory',
+      url: 'https://databrowser.opendatahub.com/catalog/datasets/parking-stations.bolzano.inventory',
     })
     expect(list[0]).toMatchObject({
       label: 'opens',
@@ -87,19 +87,19 @@ describe('pinFacts', () => {
       range: { from: '2026-11-24T10:00:00Z', to: '2026-11-25T10:00:00Z' },
       series: [
         {
-          distribution: 'parking-stations.bolzano.inventory',
+          dataset: 'parking-stations.bolzano.inventory',
           stationType: 'ParkingStation',
           station: '105',
           dataType: 'free',
         },
         {
-          distribution: 'weather-stations.meteo',
+          dataset: 'weather-stations.meteo',
           stationType: 'MeteoStation',
           station: 'S1',
           dataType: 'air-temperature',
         },
         {
-          distribution: 'weather-stations.meteo',
+          dataset: 'weather-stations.meteo',
           stationType: 'MeteoStation',
           station: 'S2',
           dataType: 'air-temperature',
@@ -114,7 +114,7 @@ describe('pinFacts', () => {
     ])
   })
 
-  it('names the datasets of a map and its centre', () => {
+  it('names the collections of a map and its centre', () => {
     const list = facts('catalog', 'map', {
       layers: ['museums', 'other'],
       zoom: 9,

@@ -122,7 +122,7 @@
     "requestAccess": "Request access",
     "requestSubject": "Access to the widget {title}",
     "unavailable": "This map is not available in this environment. It stays on your dashboard with its options until you remove it.",
-    "urlOverflow": "The address would grow too long to share, so it no longer follows this map. Switch a dataset off to share the view again."
+    "urlOverflow": "The address would grow too long to share, so it no longer follows this map. Switch a collection off to share the view again."
   },
   "widgets": {
     "tools": {
@@ -142,8 +142,8 @@
       "description": "A short paragraph of plain text."
     },
     "map": {
-      "title": "Map with dataset rail",
-      "description": "A map with a rail to switch the catalogue's geographic datasets and live vehicle feeds on and off."
+      "title": "Map with collection rail",
+      "description": "A map with a rail to switch the catalogue's geographic collections and live vehicle feeds on and off."
     },
     "chart": {
       "title": "Time series chart",
@@ -171,9 +171,9 @@
     "remove": "Remove {item} {number}",
     "removeShort": "Remove",
     "upTo": "Up to {max}.",
-    "datasetsLoading": "Loading the datasets…",
-    "datasetsFailed": "The datasets could not be loaded.",
-    "datasetsEmpty": "The catalogue has no geographic datasets.",
+    "collectionsLoading": "Loading the collections…",
+    "collectionsFailed": "The collections could not be loaded.",
+    "collectionsEmpty": "The catalogue has no geographic collections.",
     "stationsSearch": "Search stations",
     "stationsHint": "Type part of a name to find stations of this type.",
     "stationsLoading": "Searching…",
@@ -198,14 +198,14 @@
         "hint": "0 shows the world, 18 a street."
       },
       "layers": {
-        "label": "Datasets shown at first",
-        "hint": "Up to ten datasets."
+        "label": "Collections shown at first",
+        "hint": "Up to ten collections."
       },
       "rail": {
-        "label": "Dataset rail"
+        "label": "Collection rail"
       },
       "category": {
-        "label": "Datasets listed in the rail"
+        "label": "Collections listed in the rail"
       },
       "stationType": {
         "label": "Station type"
@@ -252,7 +252,7 @@
         "hint": "Tool identifiers; empty offers every tool that applies."
       },
       "cluster": {
-        "label": "Clusters of several datasets"
+        "label": "Clusters of several collections"
       },
       "marker": {
         "label": "Marker"
@@ -313,8 +313,8 @@
       "cluster": {
         "none": "Automatic",
         "merged": "One banded pin",
-        "per-layer": "One per dataset",
-        "per-layer-hide": "One per dataset, smaller hidden"
+        "per-layer": "One per collection",
+        "per-layer-hide": "One per collection, smaller hidden"
       },
       "marker": {
         "pin": "Pin",
@@ -408,7 +408,7 @@
       "measurement": "Measurement",
       "period": "Period",
       "groupedBy": "Grouped by",
-      "datasets": "Datasets",
+      "collections": "Collections",
       "centre": "Centre",
       "none": "None",
       "defaultOrder": "Default order",

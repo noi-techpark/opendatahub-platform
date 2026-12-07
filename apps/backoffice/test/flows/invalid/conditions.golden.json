@@ -16,14 +16,14 @@
     {
       "path": "steps[0].when[2].equals",
       "line": 14,
-      "column": 46,
+      "column": 41,
       "message": "equals cannot compare with null; use exists"
     },
     {
       "path": "steps[0].when[3].greaterThan",
       "line": 15,
-      "column": 51,
-      "message": "greaterThan compares numbers, but distribution.nature is a string"
+      "column": 46,
+      "message": "greaterThan compares numbers, but dataset.nature is a string"
     },
     {
       "path": "steps[0].when[4].in",

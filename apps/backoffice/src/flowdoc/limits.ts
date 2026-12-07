@@ -14,8 +14,8 @@ export const ENHANCEMENT_USES = 'catalog.enhancement'
 export const RUN_OUTCOMES = ['succeeded', 'failed', 'stopped'] as const
 
 export const REFERENCE_ROOTS = [
-  'distribution',
   'dataset',
+  'collection',
   'params',
   'run',
   'steps',

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectPicked } from './select.ts'
-import { firstDataset, openAs, writer, type Persona } from './support.ts'
+import { firstCollection, openAs, writer, type Persona } from './support.ts'
 
 // One round trip per view, as ADR 0002 asks: a link opens the view it names, a change writes the
 // address, Back and Forward walk it, and a reload lands on the same view. Back and Forward come
@@ -63,11 +63,11 @@ test.describe('the view in the address, view by view', () => {
     })
   })
 
-  test('distributions list', async ({ page }) => {
+  test('datasets list', async ({ page }) => {
     await roundTrip(page, {
       persona: 'pipeline-viewer',
-      link: '/catalog/pipelines/distributions?standard=gtfs&sort=next',
-      opened: /\/distributions\?standard=gtfs&sort=next$/,
+      link: '/catalog/pipelines/datasets?standard=gtfs&sort=next',
+      opened: /\/datasets\?standard=gtfs&sort=next$/,
       shows: async (p) => {
         await expectPicked(p.getByLabel('Standard', { exact: true }), 'gtfs')
         await expectPicked(p.getByLabel('Sort by'), 'next')
@@ -75,7 +75,7 @@ test.describe('the view in the address, view by view', () => {
       },
       change: (p) =>
         p.getByRole('button', { name: /No pipeline applies/ }).click(),
-      changed: /\/distributions\?standard=gtfs&none=1&sort=next$/,
+      changed: /\/datasets\?standard=gtfs&none=1&sort=next$/,
       showsChange: async (p) => {
         await expectPicked(p.getByLabel('Standard', { exact: true }), 'gtfs')
         await pressed(p, /No pipeline applies/)
@@ -157,35 +157,37 @@ test.describe('the view in the address, view by view', () => {
     })
   })
 
-  test('catalog datasets', async ({ page }) => {
+  test('catalog collections', async ({ page }) => {
     await roundTrip(page, {
       persona: 'editor',
-      link: '/catalog/datasets?q=park',
-      opened: /\/catalog\/datasets\?q=park$/,
-      shows: (p) => expect(p.getByLabel('Search datasets')).toHaveValue('park'),
+      link: '/catalog/collections?q=park',
+      opened: /\/catalog\/collections\?q=park$/,
+      shows: (p) =>
+        expect(p.getByLabel('Search collections')).toHaveValue('park'),
       change: async (p) => {
-        await p.getByLabel('Search datasets').fill('bike')
-        await p.getByLabel('Search datasets').press('Enter')
+        await p.getByLabel('Search collections').fill('bike')
+        await p.getByLabel('Search collections').press('Enter')
       },
-      changed: /\/catalog\/datasets\?q=bike$/,
+      changed: /\/catalog\/collections\?q=bike$/,
       showsChange: (p) =>
-        expect(p.getByLabel('Search datasets')).toHaveValue('bike'),
+        expect(p.getByLabel('Search collections')).toHaveValue('bike'),
     })
   })
 
-  test('catalog distributions', async ({ page }) => {
-    const dataset = await firstDataset()
+  test('catalog datasets', async ({ page }) => {
+    const collection = await firstCollection()
     await roundTrip(page, {
       persona: 'editor',
-      link: `/catalog/distributions?dataset=${dataset.id}`,
-      opened: new RegExp(`/catalog/distributions\\?dataset=${dataset.id}$`),
-      shows: (p) => expect(p.getByLabel('Dataset id')).toHaveValue(dataset.id),
+      link: `/catalog/datasets?collection=${collection.id}`,
+      opened: new RegExp(`/catalog/datasets\\?collection=${collection.id}$`),
+      shows: (p) =>
+        expect(p.getByLabel('Collection id')).toHaveValue(collection.id),
       change: async (p) => {
-        await p.getByLabel('Dataset id').fill('')
+        await p.getByLabel('Collection id').fill('')
         await p.getByRole('button', { name: 'Filter', exact: true }).click()
       },
-      changed: /\/catalog\/distributions$/,
-      showsChange: (p) => expect(p.getByLabel('Dataset id')).toHaveValue(''),
+      changed: /\/catalog\/datasets$/,
+      showsChange: (p) => expect(p.getByLabel('Collection id')).toHaveValue(''),
     })
   })
 })

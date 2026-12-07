@@ -2,7 +2,7 @@ import { formatDateTime } from '../format.ts'
 import { toolApplies } from '../tools.ts'
 import { humanize } from '../text.ts'
 import { httpUrl } from '../url.ts'
-import type { Distribution, Language, Tool } from '../types.ts'
+import type { Dataset, Language, Tool } from '../types.ts'
 
 export interface FeatureRow {
   key: string
@@ -60,11 +60,11 @@ export function featureRows(
 }
 
 type Target = Pick<
-  Distribution,
-  'id' | 'datasetId' | 'standard' | 'nature' | 'accessURL'
+  Dataset,
+  'id' | 'collectionId' | 'standard' | 'nature' | 'accessURL'
 >
 
-export type ActionKind = 'tool' | 'api' | 'catalog' | 'dataset' | 'area'
+export type ActionKind = 'tool' | 'api' | 'catalog' | 'collection' | 'area'
 
 /** One link of a feature's or a cluster's details, in the order they are shown. */
 export interface DetailAction {
@@ -81,7 +81,7 @@ export interface DetailAction {
 export interface ActionLabels {
   api: string
   catalog: string
-  dataset: string
+  collection: string
   /** "Open these {count} places in {tool}". */
   area: (count: number, tool: string) => string
 }
@@ -96,7 +96,7 @@ export interface ActionContext {
   catalogSite?: string
 }
 
-const placeholders = /\{(distributionId|datasetId|recordId|bbox|shape)\}/g
+const placeholders = /\{(datasetId|collectionId|recordId|bbox|shape)\}/g
 
 function fill(template: string, values: Record<string, string>) {
   return template.replace(placeholders, (_, key: string) =>
@@ -116,30 +116,30 @@ function toolText(tool: Tool, lang: Language) {
 const catalogUrl = (site: string, path: string) =>
   `${site.replace(/\/$/, '')}${path}`
 
-/** The catalog's page of a distribution on `site`, or undefined when the site is not an http(s) address. */
-export function distributionPageUrl(site: string, id: string) {
-  return httpUrl(catalogUrl(site, `/distributions/${encodeURIComponent(id)}`))
+/** The catalog's page of a dataset on `site`, or undefined when the site is not an http(s) address. */
+export function datasetPageUrl(site: string, id: string) {
+  return httpUrl(catalogUrl(site, `/datasets/${encodeURIComponent(id)}`))
 }
 
 /**
  * What a person can do with one record: open it in each tool that has a record address and
- * applies to the distribution, then in the API when the record says where it is, then in the
+ * applies to the dataset, then in the API when the record says where it is, then in the
  * catalog's own pages.
  */
 export function recordActions(
-  distribution: Target,
+  dataset: Target,
   recordId: string,
   context: ActionContext,
   href?: string,
 ): DetailAction[] {
   const values = {
-    distributionId: distribution.id,
-    datasetId: distribution.datasetId,
+    datasetId: dataset.id,
+    collectionId: dataset.collectionId,
     recordId,
   }
   const tools = context.tools.flatMap((tool): DetailAction[] => {
     if (!tool.recordUrlTemplate || !allowed(tool, context.allow)) return []
-    if (!toolApplies(tool, distribution)) return []
+    if (!toolApplies(tool, dataset)) return []
     const link = httpUrl(fill(tool.recordUrlTemplate, values))
     if (!link) return []
     return [
@@ -154,7 +154,7 @@ export function recordActions(
   })
   const api = httpUrl(href)
   const catalog = (
-    kind: 'catalog' | 'dataset',
+    kind: 'catalog' | 'collection',
     label: string,
     path: string,
   ) => {
@@ -171,12 +171,12 @@ export function recordActions(
     ...catalog(
       'catalog',
       context.labels.catalog,
-      `/distributions/${encodeURIComponent(distribution.id)}`,
+      `/datasets/${encodeURIComponent(dataset.id)}`,
     ),
     ...catalog(
-      'dataset',
-      context.labels.dataset,
-      `/datasets/${encodeURIComponent(distribution.datasetId)}`,
+      'collection',
+      context.labels.collection,
+      `/collections/${encodeURIComponent(dataset.collectionId)}`,
     ),
   ]
 }
@@ -191,25 +191,25 @@ export interface AreaOfCluster {
 const decimal = (value: number) => value.toFixed(6)
 
 /**
- * "Open these places in a tool" for an area of one distribution: one link per tool that has an
+ * "Open these places in a tool" for an area of one dataset: one link per tool that has an
  * area address and applies. `{bbox}` is `west,south,east,north`, `{shape}` the WKT of the area.
  */
 export function areaActions(
-  distribution: Target,
+  dataset: Target,
   count: number,
   area: AreaOfCluster,
   context: ActionContext,
 ): DetailAction[] {
   const values = {
-    distributionId: distribution.id,
-    datasetId: distribution.datasetId,
+    datasetId: dataset.id,
+    collectionId: dataset.collectionId,
     bbox: area.bbox.map(decimal).join(','),
     shape: area.shape ?? '',
   }
   return context.tools.flatMap((tool): DetailAction[] => {
     const template = tool.areaUrlTemplate
     if (!template || !allowed(tool, context.allow)) return []
-    if (!toolApplies(tool, distribution)) return []
+    if (!toolApplies(tool, dataset)) return []
     if (template.includes('{shape}') && !area.shape) return []
     const link = httpUrl(fill(template, values))
     if (!link) return []

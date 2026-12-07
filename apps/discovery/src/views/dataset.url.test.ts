@@ -3,69 +3,54 @@ import { describe, expect, it } from 'vitest'
 import { datasetUrl } from './dataset.url.ts'
 
 describe('the URL of a dataset', () => {
-  it('reads and writes the data types of the table', () => {
-    const state = datasetUrl.read(
-      '?nature=archive&nature=realtime&utm_source=mail',
-    )
-    expect(state.nature).toEqual(['archive', 'realtime'])
+  it('reads and writes the words that narrow the rows', () => {
+    const state = datasetUrl.read('?q=occupied%20places&utm_source=mail')
+    expect(state.q).toBe('occupied places')
     expect(
       serialize(
-        datasetUrl.write(
-          state,
-          '?utm_source=mail&nature=archive&nature=realtime',
-        ),
+        datasetUrl.write(state, '?utm_source=mail&q=occupied%20places'),
       ),
-    ).toBe('utm_source=mail&nature=archive&nature=realtime')
+    ).toBe('utm_source=mail&q=occupied+places')
   })
 
-  it('reads and writes the whole table state as one link', () => {
-    const link =
-      'q=all+operators&standard=gtfs&standard=siri&media=application/xml&nature=realtime&lifecycle=beta&access=closed&provider=Municipality+of+Bolzano&provider=SASA&license=CC0-1.0&license=none&sort=provider&page=2&pagesize=20'
-    const state = datasetUrl.read(`?${link}`)
-    expect(state).toEqual({
-      q: 'all operators',
-      standard: ['gtfs', 'siri'],
-      media: 'application/xml',
-      nature: ['realtime'],
-      lifecycle: ['beta'],
-      access: 'closed',
-      provider: ['Municipality of Bolzano', 'SASA'],
-      license: ['CC0-1.0', 'none'],
-      sort: 'provider',
-      page: 2,
-      pagesize: 20,
-    })
-    expect(datasetUrl.read(`?${serialize(datasetUrl.write(state))}`)).toEqual(
-      state,
-    )
-  })
-
-  it('drops what the catalog does not know and writes nothing for the defaults', () => {
-    const state = datasetUrl.read(
-      '?nature=live&standard=ftp&access=maybe&health=sleeping&sort=nonsense&page=0&pagesize=15',
-    )
-    expect(state).toEqual(datasetUrl.defaults())
+  it('omits an empty filter and replaces the entry while typing', () => {
     expect(serialize(datasetUrl.write(datasetUrl.defaults()))).toBe('')
-    expect(datasetUrl.defaults()).toMatchObject({
-      sort: 'title',
-      page: 1,
-      pagesize: 10,
-    })
-    expect(serialize(datasetUrl.write({ nature: [] }, '?nature=static'))).toBe(
-      '',
-    )
+    expect(
+      datasetUrl.diff(datasetUrl.defaults(), {
+        ...datasetUrl.defaults(),
+        q: 'a',
+      }).history,
+    ).toBe('replace')
   })
 
-  it('pushes a history entry for a filter and replaces for the search text', () => {
-    const before = datasetUrl.defaults()
-    expect(
-      datasetUrl.diff(before, { ...before, nature: ['realtime'] }).history,
-    ).toBe('push')
-    expect(datasetUrl.diff(before, { ...before, q: 'bus' }).history).toBe(
-      'replace',
+  it('drops a text over its length', () => {
+    expect(datasetUrl.read(`?q=${'a'.repeat(501)}`).q).toBe('')
+  })
+
+  it('carries the open field and the two filters of the schema tab, pushing an entry for each', () => {
+    const state = datasetUrl.read('?q=x&field=a.b[]&empty=hide&deprecated=hide')
+    expect(state).toMatchObject({
+      q: 'x',
+      field: 'a.b[]',
+      empty: 'hide',
+      deprecated: 'hide',
+    })
+    expect(serialize(datasetUrl.write(state))).toBe(
+      'q=x&field=a.b%5B%5D&empty=hide&deprecated=hide',
     )
-    expect(
-      datasetUrl.diff(before, { ...before, q: 'bus', page: 2 }).history,
-    ).toBe('push')
+    const base = datasetUrl.defaults()
+    for (const change of [
+      { field: 'a' },
+      { empty: 'hide' as const },
+      { deprecated: 'hide' as const },
+    ]) {
+      expect(datasetUrl.diff(base, { ...base, ...change }).history).toBe('push')
+    }
+  })
+
+  it('drops a filter value it does not know', () => {
+    const state = datasetUrl.read('?empty=show&deprecated=1')
+    expect(state.empty).toBeUndefined()
+    expect(state.deprecated).toBeUndefined()
   })
 })

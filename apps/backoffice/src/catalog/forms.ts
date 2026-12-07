@@ -5,11 +5,11 @@ import type {
   DataService,
   DataServiceAuthentication,
   DataServiceInput,
+  Collection,
+  CollectionInput,
+  Detail,
   Dataset,
   DatasetInput,
-  Detail,
-  Distribution,
-  DistributionInput,
   Language,
   Lifecycle,
   Nature,
@@ -37,7 +37,7 @@ export type DetailDraft = Record<
   { title: string; description: string }
 >
 
-export interface DatasetDraft {
+export interface CollectionDraft {
   id: string
   aliases: string
   detail: DetailDraft
@@ -45,9 +45,9 @@ export interface DatasetDraft {
   tags: string
 }
 
-export interface DistributionDraft {
+export interface DatasetDraft {
   id: string
-  datasetId: string
+  collectionId: string
   detail: DetailDraft
   providers: ProviderDraft[]
   standardName: StandardName
@@ -76,7 +76,7 @@ export interface DataServiceDraft {
   documentation: string
   authentication: DataServiceAuthentication
   maxPageSize: string
-  servesDatasets: string
+  servesCollections: string
 }
 
 export interface ToolDraft {
@@ -101,7 +101,7 @@ function problem(name: string, values?: FormError['values']): FormError {
 }
 
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const distributionIdPattern =
+const datasetIdPattern =
   /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$/
 const positiveInteger = /^[1-9]\d{0,8}$/
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -197,17 +197,17 @@ function checkDetail(errors: Errors, draft: DetailDraft) {
   }
 }
 
-export function datasetDraft(dataset?: Dataset): DatasetDraft {
+export function collectionDraft(collection?: Collection): CollectionDraft {
   return {
-    id: dataset?.id ?? '',
-    aliases: joinLines(dataset?.aliases),
-    detail: detailDraft(dataset?.detail),
-    categories: [...(dataset?.categories ?? [])],
-    tags: joinLines(dataset?.tags),
+    id: collection?.id ?? '',
+    aliases: joinLines(collection?.aliases),
+    detail: detailDraft(collection?.detail),
+    categories: [...(collection?.categories ?? [])],
+    tags: joinLines(collection?.tags),
   }
 }
 
-export function datasetInput(draft: DatasetDraft): DatasetInput {
+export function collectionInput(draft: CollectionDraft): CollectionInput {
   return {
     ...detailInput(draft.detail),
     categories: draft.categories,
@@ -218,8 +218,8 @@ export function datasetInput(draft: DatasetDraft): DatasetInput {
   }
 }
 
-export function validateDataset(
-  draft: DatasetDraft,
+export function validateCollection(
+  draft: CollectionDraft,
   creating: boolean,
 ): Errors {
   const errors: Errors = {}
@@ -236,23 +236,23 @@ export function validateDataset(
   return errors
 }
 
-export function distributionDraft(
-  distribution?: Distribution,
-  datasetId = '',
-): DistributionDraft {
+export function datasetDraft(
+  dataset?: Dataset,
+  collectionId = '',
+): DatasetDraft {
   return {
-    id: distribution?.id ?? (datasetId ? `${datasetId}.` : ''),
-    datasetId: distribution?.datasetId ?? datasetId,
-    detail: detailDraft(distribution?.detail),
-    providers: distribution?.providers.map(providerDraft) ?? [providerDraft()],
-    standardName: distribution?.standard.name ?? 'opendatahub-timeseries',
-    standardVersion: distribution?.standard.version ?? '',
-    standardEntity: distribution?.standard.entity ?? '',
-    mediaType: distribution?.mediaType ?? 'application/json',
-    nature: distribution?.nature ?? 'static',
-    lifecycle: distribution?.lifecycle ?? 'beta',
-    accessURL: distribution?.accessURL ?? '',
-    accessService: distribution?.accessService ?? '',
+    id: dataset?.id ?? (collectionId ? `${collectionId}.` : ''),
+    collectionId: dataset?.collectionId ?? collectionId,
+    detail: detailDraft(dataset?.detail),
+    providers: dataset?.providers.map(providerDraft) ?? [providerDraft()],
+    standardName: dataset?.standard.name ?? 'opendatahub-timeseries',
+    standardVersion: dataset?.standard.version ?? '',
+    standardEntity: dataset?.standard.entity ?? '',
+    mediaType: dataset?.mediaType ?? 'application/json',
+    nature: dataset?.nature ?? 'static',
+    lifecycle: dataset?.lifecycle ?? 'beta',
+    accessURL: dataset?.accessURL ?? '',
+    accessService: dataset?.accessService ?? '',
   }
 }
 
@@ -306,9 +306,9 @@ function checkProviders(errors: Errors, providers: ProviderDraft[]) {
   })
 }
 
-export function distributionInput(draft: DistributionDraft): DistributionInput {
+export function datasetInput(draft: DatasetDraft): DatasetInput {
   return {
-    datasetId: draft.datasetId.trim(),
+    collectionId: draft.collectionId.trim(),
     ...detailInput(draft.detail),
     providers: draft.providers.map(providerInput),
     standard: {
@@ -326,21 +326,21 @@ export function distributionInput(draft: DistributionDraft): DistributionInput {
   }
 }
 
-export function validateDistribution(
-  draft: DistributionDraft,
+export function validateDataset(
+  draft: DatasetDraft,
   creating: boolean,
 ): Errors {
   const errors: Errors = {}
-  const datasetId = draft.datasetId.trim()
-  if (!slugPattern.test(datasetId))
-    errors.datasetId = problem('datasetRequired')
+  const collectionId = draft.collectionId.trim()
+  if (!slugPattern.test(collectionId))
+    errors.collectionId = problem('collectionRequired')
   if (creating) {
-    if (!distributionIdPattern.test(draft.id))
-      errors.id = problem('distributionId', {
+    if (!datasetIdPattern.test(draft.id))
+      errors.id = problem('datasetId', {
         example: 'parking-stations.inventory',
       })
-    else if (!draft.id.startsWith(`${datasetId}.`))
-      errors.id = problem('idPrefix', { prefix: `${datasetId}.` })
+    else if (!draft.id.startsWith(`${collectionId}.`))
+      errors.id = problem('idPrefix', { prefix: `${collectionId}.` })
   }
   checkDetail(errors, draft.detail)
   checkProviders(errors, draft.providers)
@@ -359,7 +359,7 @@ export function dataServiceDraft(service?: DataService): DataServiceDraft {
     authentication: service?.authentication ?? 'none',
     maxPageSize:
       service?.maxPageSize === undefined ? '' : String(service.maxPageSize),
-    servesDatasets: joinLines(service?.servesDatasets),
+    servesCollections: joinLines(service?.servesCollections),
   }
 }
 
@@ -368,7 +368,7 @@ export function dataServiceInput(draft: DataServiceDraft): DataServiceInput {
     ...detailInput(draft.detail),
     endpointURL: draft.endpointURL.trim(),
     authentication: draft.authentication,
-    servesDatasets: lines(draft.servesDatasets),
+    servesCollections: lines(draft.servesCollections),
     ...optional({
       endpointDescription: draft.endpointDescription.trim(),
       documentation: draft.documentation.trim(),
@@ -395,11 +395,13 @@ export function validateDataService(
     !positiveInteger.test(draft.maxPageSize.trim())
   )
     errors.maxPageSize = problem('positiveInteger')
-  const badIds = lines(draft.servesDatasets).filter(
+  const badIds = lines(draft.servesCollections).filter(
     (id) => !slugPattern.test(id),
   )
   if (badIds.length)
-    errors.servesDatasets = problem('notDatasetIds', { ids: badIds.join(', ') })
+    errors.servesCollections = problem('notCollectionIds', {
+      ids: badIds.join(', '),
+    })
   return errors
 }
 
@@ -473,17 +475,17 @@ export function validateTool(draft: ToolDraft, creating: boolean): Errors {
   else
     checkTemplate(errors, 'urlTemplate', template, {
       pattern: toolPlaceholders,
-      placeholders: '{distributionId}, {datasetId}, {accessURL}, {accessPath}',
+      placeholders: '{datasetId}, {collectionId}, {accessURL}, {accessPath}',
     })
   checkTemplate(errors, 'recordUrlTemplate', draft.recordUrlTemplate.trim(), {
     pattern: recordPlaceholders,
     required: ['{recordId}'],
-    placeholders: '{distributionId}, {datasetId}, {recordId}',
+    placeholders: '{datasetId}, {collectionId}, {recordId}',
   })
   checkTemplate(errors, 'areaUrlTemplate', draft.areaUrlTemplate.trim(), {
     pattern: areaPlaceholders,
     required: ['{bbox}', '{shape}'],
-    placeholders: '{distributionId}, {datasetId}, {bbox}, {shape}',
+    placeholders: '{datasetId}, {collectionId}, {bbox}, {shape}',
   })
   if (lines(draft.entities).some((entity) => entity.length > 128))
     errors.entities = problem('maxLength', { max: 128 })

@@ -148,14 +148,14 @@ const metrics: Member[] = [
 
 const target: Member[] = [
   property(
-    'distribution_id',
-    'str | None',
-    'backoffice.pipelines.scriptCode.sdk.target.distributionId',
-  ),
-  property(
     'dataset_id',
     'str | None',
     'backoffice.pipelines.scriptCode.sdk.target.datasetId',
+  ),
+  property(
+    'collection_id',
+    'str | None',
+    'backoffice.pipelines.scriptCode.sdk.target.collectionId',
   ),
   property(
     'access_url',

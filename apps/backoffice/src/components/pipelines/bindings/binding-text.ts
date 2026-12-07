@@ -27,7 +27,7 @@ function natureName(t: Translate, name: string) {
   return name in natureKeys ? t(natureKeys[name as Nature]) : name
 }
 
-/** "GTFS, Static": which distributions a match covers; empty when it covers all of them. */
+/** "GTFS, Static": which datasets a match covers; empty when it covers all of them. */
 export function matchKinds(t: Translate, match: Binding['match']) {
   return [
     match?.standard ? standardName(t, match.standard) : '',
@@ -37,36 +37,36 @@ export function matchKinds(t: Translate, match: Binding['match']) {
     .join(', ')
 }
 
-/** What a rule applies to: "Every distribution (GTFS, Static)". */
+/** What a rule applies to: "Every dataset (GTFS, Static)". */
 export function ruleWords(t: Translate, match: Binding['match']) {
   const kinds = matchKinds(t, match)
   return kinds ? t(key('ruleKinds'), { kinds }) : t(key('ruleAll'))
 }
 
-/** "museums", or "museums · GTFS only" when only some of its distributions are covered. */
-export function datasetScope(
+/** "museums", or "museums · GTFS only" when only some of its datasets are covered. */
+export function collectionScope(
   t: Translate,
-  datasetId: string,
+  collectionId: string,
   match: Binding['match'],
 ) {
   const kinds = matchKinds(t, match)
   return kinds
-    ? t(key('datasetKinds'), { dataset: datasetId, kinds })
-    : datasetId
+    ? t(key('collectionKinds'), { collection: collectionId, kinds })
+    : collectionId
 }
 
-/** What a binding applies to, in words: "Every distribution (GTFS)", "<id> · own schedule". */
+/** What a binding applies to, in words: "Every dataset (GTFS)", "<id> · own schedule". */
 export function matchText(
   t: Translate,
-  binding: Pick<Binding, 'scope' | 'match' | 'distributionId' | 'datasetId'>,
+  binding: Pick<Binding, 'scope' | 'match' | 'datasetId' | 'collectionId'>,
 ) {
-  if (binding.scope === 'distribution')
-    return t(key('ownSchedule'), { subject: binding.distributionId ?? '' })
   if (binding.scope === 'dataset')
+    return t(key('ownSchedule'), { subject: binding.datasetId ?? '' })
+  if (binding.scope === 'collection')
     return t(key('ownSchedule'), {
-      subject: datasetScope(t, binding.datasetId ?? '', binding.match),
+      subject: collectionScope(t, binding.collectionId ?? '', binding.match),
     })
-  if (binding.scope === 'all') return t(key('everyDatasetOrCatalog'))
+  if (binding.scope === 'all') return t(key('everyCollectionOrCatalog'))
   return ruleWords(t, binding.match)
 }
 
@@ -82,28 +82,28 @@ function matchOfParts(
 
 /**
  * The words for a binding known by its id only: `rule.gtfs.gtfs.static`,
- * `dataset.content.museums.any.any`, `distribution.content.museums.pois`.
+ * `collection.content.museums.any.any`, `dataset.content.museums.pois`.
  */
 export function idWords(t: Translate, id: string): string {
   const parts = id.split('.')
   if (parts[0] === 'rule') return ruleWords(t, matchOfParts(parts[2], parts[3]))
-  if (parts[0] === 'dataset')
+  if (parts[0] === 'collection')
     return t(key('ownSchedule'), {
-      subject: datasetScope(
+      subject: collectionScope(
         t,
         parts[2] ?? '',
         matchOfParts(parts[3], parts[4]),
       ),
     })
-  if (parts[0] === 'distribution')
+  if (parts[0] === 'dataset')
     return t(key('ownSchedule'), { subject: parts.slice(2).join('.') })
-  return t(key('everyDatasetOrCatalog'))
+  return t(key('everyCollectionOrCatalog'))
 }
 
-/** Which settings decide a flow for a distribution, from the id of the winning binding. */
+/** Which settings decide a flow for a dataset, from the id of the winning binding. */
 export function decidedByWords(t: Translate, id: string): string {
-  if (id.startsWith('distribution.')) return t(key('decidedBy.distribution'))
   if (id.startsWith('dataset.')) return t(key('decidedBy.dataset'))
+  if (id.startsWith('collection.')) return t(key('decidedBy.collection'))
   return t(key('decidedBy.rule'))
 }
 
@@ -122,8 +122,8 @@ export function heldByWords(t: Translate, pausedBy: string): string {
 
 export const scopeKeys = {
   rule: key('scope.rule'),
+  collection: key('scope.collection'),
   dataset: key('scope.dataset'),
-  distribution: key('scope.distribution'),
   all: key('scope.all'),
 } as const
 
@@ -140,9 +140,9 @@ export function bindingTags(t: Translate, binding: Binding): Tag[] {
     tags.push({
       label: t(
         key(
-          binding.scope === 'dataset'
-            ? 'badge.datasetRemoved'
-            : 'badge.distributionRemoved',
+          binding.scope === 'collection'
+            ? 'badge.collectionRemoved'
+            : 'badge.datasetRemoved',
         ),
       ),
       tone: 'danger',

@@ -86,7 +86,7 @@ const entries: Entry[] = [
     },
   },
   {
-    title: 'Map with dataset rail',
+    title: 'Map with collection rail',
     type: 'odh-map-view',
     renders: async (page, frame) => {
       const map = frame.locator('odh-map-view')
@@ -157,7 +157,7 @@ test.describe('every catalogue widget can be added and shows its content', () =>
         // The design system's checkbox keeps its input out of sight; a person clicks its label.
         await frame
           .locator('odh-map-view')
-          .getByRole('complementary', { name: 'Datasets' })
+          .getByRole('complementary', { name: 'Collections' })
           .locator('[data-row] label')
           .first()
           .click()

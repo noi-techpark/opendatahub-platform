@@ -51,7 +51,7 @@ else the API, whose `/admin` routes need a bearer token of the realm `noi`.
    trusted store widget of the console's registration, and its Content-Security-Policy adds the file
    to `script-src`. While it is empty the console does not offer the map.
 
-See it: sign in at `http://console.localhost:8800`, add "Map with dataset rail"; the page loads
+See it: sign in at `http://console.localhost:8800`, add "Map with collection rail"; the page loads
 `http://webcomponents.localhost:8800/dist/<id>/<tag>/odh-map-view.js`. The store lists no hidden widget,
 but `curl http://webcomponents.localhost:8800/webcomponent/odh-map-view` describes it.
 Test and prod set the same value in `deploy/chart/console/test.yaml` and `prod.yaml`.
@@ -108,11 +108,11 @@ catalog (`VITE_ODH_CATALOG_API_URI`, `http://catalog.localhost:8800/v1`) and dis
 (`VITE_ODH_DISCOVERY_URI`, where its "back to the catalog" links go), the local Keycloak (realm `noi`, client
 `odh-mobility-analytics`, silent check-sso at `/silent-check-sso.html`) and, for the data, the public
 production timeseries and content APIs (`VITE_ODH_MOBILITY_API_URI`, `VITE_ODH_CONTENT_API_URI`), which are
-the ones the catalog's distributions point to. nginx serves it with the history fallback of the repository's
+the ones the catalog's datasets point to. nginx serves it with the history fallback of the repository's
 own configuration. `make up` rebuilds it; a change to the source needs
 `docker compose -f deploy/local/docker-compose.yml up -d --build --force-recreate --no-deps analytics`.
 `front` serves it at `http://analytics.localhost:8800`; the catalog's tool "Open in Analytics" opens
-`http://analytics.localhost:8800/catalog/distributions/{distributionId}` (a station:
+`http://analytics.localhost:8800/catalog/datasets/{datasetId}` (a station:
 `.../records/{recordId}`), and IAM's tool list and the console's `OPENDATAHUB_ANALYTICS_URL` name the same origin.
 
 The production data APIs do not know the local Keycloak and answer 401 to its token, so the build sets
@@ -135,7 +135,7 @@ home page, sending searches to `http://discovery.localhost:8800`; the website's 
 testing store. The file of the element and its hash come from `SEARCH_ELEMENT_URL` and
 `SEARCH_ELEMENT_INTEGRITY` (passed as `HUGO_SEARCH_ELEMENT_URL` and `HUGO_SEARCH_ELEMENT_INTEGRITY`);
 while the URL is empty the home page keeps its mission section. The catalog's public reads answer
-`Access-Control-Allow-Origin: *`, so the element's dataset count needs no CORS setting; the edge's own
+`Access-Control-Allow-Origin: *`, so the element's collection count needs no CORS setting; the edge's own
 answers (401 and the like) allow `website.localhost:8800`.
 
 ## Browser and containers
@@ -248,9 +248,9 @@ passkey sign-in is on.
   docker. Two optional variables repeat the checks through graphs public-transport-querify has loaded, and
   then need `jq`; unset, the check prints `skip`, set, a graph that is missing or does not show the
   property fails:
-  - `CHECK_TRANSIT_SLASH_ID=<distribution-id>/<type>`: a type whose first entity id holds a slash
+  - `CHECK_TRANSIT_SLASH_ID=<dataset-id>/<type>`: a type whose first entity id holds a slash
     (locally `sta-public-transport.netex/route`); that entity must be found by its encoded id.
-  - `CHECK_TRANSIT_SORTED=<distribution-id>/<type>/<column>`: a type with at least two entities and a
+  - `CHECK_TRANSIT_SORTED=<dataset-id>/<type>/<column>`: a type with at least two entities and a
     sortable column (locally `sta-public-transport.gtfs-static/stops/stop_name`); `?limit=2&sort=-<column>`
     must answer two entities.
 - `front/nginx.conf`: the Host routing, the store's included.

@@ -1,8 +1,8 @@
 {
   "openPublicPage": "Open the public page",
   "sections": {
+    "collections": "Collections",
     "datasets": "Datasets",
-    "distributions": "Distributions",
     "dataServices": "Data services",
     "tools": "Tools",
     "timeseries": "Timeseries index"
@@ -54,31 +54,31 @@
     "reservedId": "The id {id} is reserved.",
     "categoriesRequired": "Choose at least one category.",
     "tagsNotSlugs": "Tags must be slugs: {tags}",
-    "datasetRequired": "Choose the dataset this distribution belongs to.",
-    "distributionId": "Use the dataset id, a dot and a slug, for example {example}.",
+    "collectionRequired": "Choose the collection this dataset belongs to.",
+    "datasetId": "Use the collection id, a dot and a slug, for example {example}.",
     "idPrefix": "The id must start with {prefix}",
     "providersRequired": "Add at least one provider.",
     "providerDuplicate": "Another provider has this name.",
     "accessRequest": "Enter an https URL or a mailto: address.",
-    "notDatasetIds": "Not a dataset id: {ids}",
+    "notCollectionIds": "Not a collection id: {ids}",
     "templateNeeds": "Include {placeholder}, or leave this empty.",
     "templateNeedsEither": "Include {first} or {second}, or leave this empty.",
     "templatePlaceholders": "Only {placeholders} are placeholders.",
     "templateUrl": "The template must be an http or https URL.",
     "positiveInteger": "Enter a whole number of at least 1."
   },
-  "datasets": {
-    "title": "Datasets",
-    "newTitle": "New dataset",
-    "editTitle": "Edit dataset",
-    "description": "Register datasets and edit their texts and tags.",
-    "new": "New dataset",
-    "filter": "Filter datasets",
-    "searchPlaceholder": "Search datasets",
-    "searchLabel": "Search datasets",
-    "empty": "No dataset matches.",
+  "collections": {
+    "title": "Collections",
+    "newTitle": "New collection",
+    "editTitle": "Edit collection",
+    "description": "Register collections and edit their texts and tags.",
+    "new": "New collection",
+    "filter": "Filter collections",
+    "searchPlaceholder": "Search collections",
+    "searchLabel": "Search collections",
+    "empty": "No collection matches.",
     "columns": {
-      "dataset": "Dataset",
+      "collection": "Collection",
       "standards": "Standards",
       "natures": "Natures",
       "providers": "Providers"
@@ -87,9 +87,9 @@
       "identity": "Identity",
       "texts": "Texts",
       "classification": "Classification",
-      "distributions": "Distributions"
+      "datasets": "Datasets"
     },
-    "intro": "Owned fields only. Providers, licenses, coverage and time range come from the distributions through the projection and cannot be edited here.",
+    "intro": "Owned fields only. Providers, licenses, coverage and time range come from the datasets through the projection and cannot be edited here.",
     "fields": {
       "id": "Id",
       "aliases": "Aliases",
@@ -99,26 +99,26 @@
     "hints": {
       "id": "Kebab-case slug, permanent once created.",
       "aliases": "Earlier identifiers that keep resolving, such as /v1/MetaData UUIDs. One per line.",
-      "texts": "Title and description in each language the dataset is documented in.",
-      "categories": "The top-level domains of the dataset, at least one; the public search filters on them.",
-      "tags": "Language-neutral slugs that classify the dataset, such as transport or tourism. One per line."
+      "texts": "Title and description in each language the collection is documented in.",
+      "categories": "The top-level domains of the collection, at least one; the public search filters on them.",
+      "tags": "Language-neutral slugs that classify the collection, such as transport or tourism. One per line."
     },
-    "noDistribution": "No distribution yet.",
-    "addDistribution": "Add a distribution"
+    "noDataset": "No dataset yet.",
+    "addDataset": "Add a dataset"
   },
-  "distributions": {
-    "title": "Distributions",
-    "newTitle": "New distribution",
-    "editTitle": "Edit distribution",
+  "datasets": {
+    "title": "Datasets",
+    "newTitle": "New dataset",
+    "editTitle": "Edit dataset",
     "description": "Every feed with its format, lifecycle and reachability.",
-    "new": "New distribution",
-    "datasetFilter": "Dataset id",
-    "allDatasets": "All datasets",
+    "new": "New dataset",
+    "collectionFilter": "Collection id",
+    "allCollections": "All collections",
     "filter": "Filter",
-    "empty": "No distribution matches.",
+    "empty": "No dataset matches.",
     "closed": "Closed",
     "columns": {
-      "distribution": "Distribution",
+      "dataset": "Dataset",
       "format": "Format",
       "state": "State",
       "health": "Health"
@@ -130,9 +130,9 @@
       "format": "Format",
       "access": "Access"
     },
-    "intro": "Facts, coverage, schema, probes and archive files are written by the pipelines. A distribution is retired through its lifecycle, never deleted.",
+    "intro": "Facts, coverage, schema, probes and archive files are written by the pipelines. A dataset is retired through its lifecycle, never deleted.",
     "fields": {
-      "dataset": "Dataset",
+      "collection": "Collection",
       "id": "Id",
       "standard": "Standard",
       "version": "Version",
@@ -144,10 +144,10 @@
       "servedBy": "Served by"
     },
     "hints": {
-      "id": "The dataset id, a dot and a slug, for example parking-stations.inventory.",
+      "id": "The collection id, a dot and a slug, for example parking-stations.inventory.",
       "providers": "Every organisation whose data this endpoint returns, in the order the public page lists them. Names are unique.",
       "entity": "Station type, content type or GTFS-RT entity.",
-      "accessURL": "The one URL a consumer uses to get the data: the endpoint as is, or the file such as the GTFS zip. A curated dataset's distribution may carry its filter."
+      "accessURL": "The one URL a consumer uses to get the data: the endpoint as is, or the file such as the GTFS zip. A curated collection's dataset may carry its filter."
     },
     "noService": "None"
   },
@@ -191,10 +191,10 @@
     "title": "Data services",
     "newTitle": "New data service",
     "editTitle": "Edit data service",
-    "description": "APIs that serve datasets.",
+    "description": "APIs that serve collections.",
     "new": "New data service",
     "empty": "No data service yet.",
-    "serves": "Datasets served: {count}",
+    "serves": "Collections served: {count}",
     "sections": {
       "identity": "Identity",
       "texts": "Texts",
@@ -205,7 +205,7 @@
       "id": "Id",
       "endpointURL": "Endpoint URL",
       "endpointDescription": "Endpoint description",
-      "servesDatasets": "Serves datasets",
+      "servesCollections": "Serves collections",
       "authentication": "Authentication",
       "documentation": "Documentation URL",
       "maxPageSize": "Largest page size"
@@ -213,9 +213,9 @@
     "hints": {
       "endpointURL": "Root URL of the API.",
       "endpointDescription": "URL of the API's OpenAPI document.",
-      "servesDatasets": "Dataset ids, one per line.",
-      "access": "What a client needs to know before it calls the API. The API & download tab of a distribution reads these.",
-      "authentication": "Whether the API takes an Open Data Hub token. A distribution with a closed provider needs one for its closed records whatever is set here.",
+      "servesCollections": "Collection ids, one per line.",
+      "access": "What a client needs to know before it calls the API. The API & download tab of a dataset reads these.",
+      "authentication": "Whether the API takes an Open Data Hub token. A dataset with a closed provider needs one for its closed records whatever is set here.",
       "documentation": "A page for people about the API, distinct from the OpenAPI document.",
       "maxPageSize": "The most records one request may ask for; the generated code never asks for more. Set it when the API caps its pages: without it the generated loops stop early on a capped, short page and return too little. Leave empty when the API sets no cap."
     },
@@ -228,7 +228,7 @@
     "title": "Connected tools",
     "newTitle": "New connected tool",
     "editTitle": "Edit tool",
-    "description": "Action buttons shown on every distribution a tool applies to.",
+    "description": "Action buttons shown on every dataset a tool applies to.",
     "new": "New tool",
     "empty": "No tool yet.",
     "anyStandard": "Any standard",
@@ -262,7 +262,7 @@
       "urlTemplate": "{encoded} are replaced URL-encoded; {path} is the path and query of the access URL, unencoded.",
       "recordUrlTemplate": "Opens one record from a map. {placeholders} are replaced URL-encoded; {record} is the id in the feature data.",
       "areaUrlTemplate": "Opens the records inside a map cluster. {placeholders} are replaced URL-encoded; {bbox} is west,south,east,north and {shape} the area as WKT.",
-      "applies": "A distribution gets the button when its standard, nature and entity match; nothing selected or listed matches any.",
+      "applies": "A dataset gets the button when its standard, nature and entity match; nothing selected or listed matches any.",
       "entities": "One standard.entity value per line, compared exactly, case included, for example ParkingStation. Empty matches any entity."
     },
     "example": "Example:"

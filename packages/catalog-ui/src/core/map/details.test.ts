@@ -5,7 +5,7 @@ import {
   featureRows,
   recordActions,
   type ActionContext,
-  distributionPageUrl,
+  datasetPageUrl,
 } from './details.ts'
 
 const tool = (id: string, over: object = {}): Tool =>
@@ -16,16 +16,16 @@ const tool = (id: string, over: object = {}): Tool =>
       de: { title: `In ${id} öffnen` },
     },
     icon: `https://${id}.example/icon.svg`,
-    urlTemplate: `https://${id}.example/d/{distributionId}`,
-    recordUrlTemplate: `https://${id}.example/d/{distributionId}/r/{recordId}`,
-    areaUrlTemplate: `https://${id}.example/d/{distributionId}?bbox={bbox}`,
+    urlTemplate: `https://${id}.example/d/{datasetId}`,
+    recordUrlTemplate: `https://${id}.example/d/{datasetId}/r/{recordId}`,
+    areaUrlTemplate: `https://${id}.example/d/{datasetId}?bbox={bbox}`,
     appliesTo: { standards: [], natures: [] },
     ...over,
   }) as unknown as Tool
 
-const distribution = {
+const dataset = {
   id: 'parking.inventory',
-  datasetId: 'parking',
+  collectionId: 'parking',
   standard: { name: 'opendatahub-content' as const },
   nature: 'static' as const,
   accessURL: 'https://api.example/parking',
@@ -36,8 +36,8 @@ const context = (over: Partial<ActionContext> = {}): ActionContext => ({
   lang: 'en',
   labels: {
     api: 'Open the record in the API',
-    catalog: 'Open this distribution',
-    dataset: 'Open the dataset',
+    catalog: 'Open this dataset',
+    collection: 'Open the collection',
     area: (count, name) => `Open these ${count} places in ${name}`,
   },
   catalogSite: 'https://discovery.example/',
@@ -88,7 +88,7 @@ describe('featureRows', () => {
 describe('recordActions', () => {
   it('opens the record in each tool that applies, then in the API, then in the catalog', () => {
     const actions = recordActions(
-      distribution,
+      dataset,
       'a/1 b',
       context(),
       'https://api.example/v1/Poi/a1',
@@ -97,8 +97,8 @@ describe('recordActions', () => {
       ['tool', 'https://databrowser.example/d/parking.inventory/r/a%2F1%20b'],
       ['tool', 'https://analytics.example/d/parking.inventory/r/a%2F1%20b'],
       ['api', 'https://api.example/v1/Poi/a1'],
-      ['catalog', 'https://discovery.example/distributions/parking.inventory'],
-      ['dataset', 'https://discovery.example/datasets/parking'],
+      ['catalog', 'https://discovery.example/datasets/parking.inventory'],
+      ['collection', 'https://discovery.example/collections/parking'],
     ])
     expect(actions[0]).toMatchObject({
       toolId: 'databrowser',
@@ -109,11 +109,7 @@ describe('recordActions', () => {
   })
 
   it('writes the tool in the language of the page, English where it has none', () => {
-    const [first, second] = recordActions(
-      distribution,
-      '1',
-      context({ lang: 'de' }),
-    )
+    const [first, second] = recordActions(dataset, '1', context({ lang: 'de' }))
     expect(first!.label).toBe('In databrowser öffnen')
     expect(second!.label).toBe('In analytics öffnen')
   })
@@ -134,7 +130,7 @@ describe('recordActions', () => {
       }),
     ]
     const actions = recordActions(
-      distribution,
+      dataset,
       '1',
       context({
         tools,
@@ -154,7 +150,7 @@ describe('recordActions', () => {
 
   it('leaves out an address that is not http or https', () => {
     const actions = recordActions(
-      distribution,
+      dataset,
       '1',
       context({
         tools: [
@@ -163,7 +159,10 @@ describe('recordActions', () => {
       }),
       'javascript:alert(1)',
     )
-    expect(actions.map((action) => action.kind)).toEqual(['catalog', 'dataset'])
+    expect(actions.map((action) => action.kind)).toEqual([
+      'catalog',
+      'collection',
+    ])
   })
 
   it('has no catalog links for a site that is not http or https', () => {
@@ -173,7 +172,7 @@ describe('recordActions', () => {
       'not a url',
     ]) {
       const actions = recordActions(
-        distribution,
+        dataset,
         '1',
         context({ catalogSite, tools: [] }),
       )
@@ -183,7 +182,7 @@ describe('recordActions', () => {
 
   it('has no catalog links without a catalog site', () => {
     const actions = recordActions(
-      distribution,
+      dataset,
       '1',
       context({ catalogSite: undefined, tools: [] }),
     )
@@ -198,7 +197,7 @@ describe('areaActions', () => {
   }
 
   it('opens the places of an area in each tool that has an area address', () => {
-    const actions = areaActions(distribution, 12, area, context())
+    const actions = areaActions(dataset, 12, area, context())
     expect(actions.map((a) => [a.label, a.href])).toEqual([
       [
         'Open these 12 places in Open in databrowser',
@@ -213,21 +212,15 @@ describe('areaActions', () => {
 
   it('fills the shape as WKT, encoded as one value, and leaves the tool out when there is none', () => {
     const shaped = tool('shape', {
-      areaUrlTemplate:
-        'https://shape.example/d/{distributionId}?polygon={shape}',
+      areaUrlTemplate: 'https://shape.example/d/{datasetId}?polygon={shape}',
     })
-    const [only] = areaActions(
-      distribution,
-      3,
-      area,
-      context({ tools: [shaped] }),
-    )
+    const [only] = areaActions(dataset, 3, area, context({ tools: [shaped] }))
     expect(only!.href).toBe(
       `https://shape.example/d/parking.inventory?polygon=${encodeURIComponent(area.shape)}`,
     )
     expect(
       areaActions(
-        distribution,
+        dataset,
         3,
         { bbox: area.bbox },
         context({ tools: [shaped] }),
@@ -236,17 +229,17 @@ describe('areaActions', () => {
   })
 })
 
-describe('distributionPageUrl', () => {
-  it('writes the page of a distribution on the catalog site, with or without a closing slash', () => {
-    expect(distributionPageUrl('https://discovery.example/', 'a.b')).toBe(
-      'https://discovery.example/distributions/a.b',
+describe('datasetPageUrl', () => {
+  it('writes the page of a dataset on the catalog site, with or without a closing slash', () => {
+    expect(datasetPageUrl('https://discovery.example/', 'a.b')).toBe(
+      'https://discovery.example/datasets/a.b',
     )
-    expect(distributionPageUrl('https://discovery.example', 'a b')).toBe(
-      'https://discovery.example/distributions/a%20b',
+    expect(datasetPageUrl('https://discovery.example', 'a b')).toBe(
+      'https://discovery.example/datasets/a%20b',
     )
   })
 
   it('has no page for a site that is not http or https', () => {
-    expect(distributionPageUrl('javascript:alert(1)//', 'a.b')).toBeUndefined()
+    expect(datasetPageUrl('javascript:alert(1)//', 'a.b')).toBeUndefined()
   })
 })

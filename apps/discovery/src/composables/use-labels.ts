@@ -1,7 +1,7 @@
 import {
   categoryValues,
-  datasetAccessValues,
-  datasetLifecycleValues,
+  collectionAccessValues,
+  collectionLifecycleValues,
   healthValues,
   lifecycleValues,
   natureValues,
@@ -10,8 +10,8 @@ import {
 import { noLicense } from '@opendatahub/catalog-ui'
 import type {
   Category,
-  DatasetAccess,
-  DatasetLifecycle,
+  CollectionAccess,
+  CollectionLifecycle,
   Health,
   Lifecycle,
   Nature,
@@ -38,17 +38,17 @@ export function useLabels() {
         : value,
     nature: (value: Nature | string) =>
       known(natureValues, value) ? t(`discovery.natures.${value}`) : value,
-    lifecycle: (value: Lifecycle | DatasetLifecycle | string) =>
-      known(lifecycleValues, value) || known(datasetLifecycleValues, value)
+    lifecycle: (value: Lifecycle | CollectionLifecycle | string) =>
+      known(lifecycleValues, value) || known(collectionLifecycleValues, value)
         ? t(`discovery.lifecycles.${value}`)
         : value,
-    access: (value: DatasetAccess | string) =>
-      known(datasetAccessValues, value)
+    access: (value: CollectionAccess | string) =>
+      known(collectionAccessValues, value)
         ? t(`discovery.access.${value}`)
         : value,
     health: (value: Health | string) =>
       known(healthValues, value) ? t(`discovery.healths.${value}`) : value,
     license: (value: string) =>
-      value === noLicense ? t('discovery.dataset.table.noLicense') : value,
+      value === noLicense ? t('discovery.collection.table.noLicense') : value,
   }
 }

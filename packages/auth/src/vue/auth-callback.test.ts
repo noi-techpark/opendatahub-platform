@@ -46,14 +46,14 @@ async function stateOf(context: ReturnType<typeof harness>, next: string) {
 describe('useAuthCallback', () => {
   it('completes the sign-in and says where to go next', async () => {
     const context = harness()
-    const state = await stateOf(context, '/datasets')
+    const state = await stateOf(context, '/collections')
     context.network.mockResolvedValueOnce(tokenResponse(jwt()))
     arrive(`?code=c&state=${state}`)
     const { callback } = mountCallback(context)
     await flushPromises()
     expect(callback.outcome.value).toEqual({
       status: 'signed-in',
-      next: '/datasets',
+      next: '/collections',
     })
     expect(context.session.signedIn.get()).toBe(true)
   })
@@ -92,18 +92,22 @@ describe('useAuthCallback', () => {
 
   it('reports why a sign-in failed and starts another on request', async () => {
     const context = harness()
-    const state = await stateOf(context, '/datasets?q=bus')
+    const state = await stateOf(context, '/collections?q=bus')
     arrive(`?state=${state}&error=access_denied&error_description=Denied`)
     const { callback } = mountCallback(context)
     await flushPromises()
     expect(callback.outcome.value).toEqual({
       status: 'failed',
-      failure: { code: 'refused', detail: 'Denied', next: '/datasets?q=bus' },
+      failure: {
+        code: 'refused',
+        detail: 'Denied',
+        next: '/collections?q=bus',
+      },
     })
     await callback.retry()
     expect(context.navigate).toHaveBeenCalledTimes(2)
     const flow = JSON.parse(sessionStorage.getItem('opendatahub-oidc-flow')!)
-    expect(flow.next).toBe('/datasets?q=bus')
+    expect(flow.next).toBe('/collections?q=bus')
   })
 
   it('leaves quietly for where the sign-in was going when Back returns to an answer already used', async () => {

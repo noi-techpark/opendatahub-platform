@@ -44,46 +44,46 @@ export function catalog(): CatalogClient {
   return createCatalogClient({ catalogApiUrl: catalogApi })
 }
 
-export async function firstDataset() {
-  const { data } = await catalog().GET('/v1/datasets', {
+export async function firstCollection() {
+  const { data } = await catalog().GET('/v1/collections', {
     params: { query: { pagesize: 1 } },
   })
-  const dataset = data?.items[0]
-  if (!dataset)
-    throw new Error('The stack has no dataset; run make seed first.')
-  return dataset
+  const collection = data?.items[0]
+  if (!collection)
+    throw new Error('The stack has no collection; run make seed first.')
+  return collection
 }
 
-export async function distributionWith(
+export async function datasetWith(
   standard: 'opendatahub-content' | 'opendatahub-timeseries' | 'gtfs',
 ) {
-  const { data } = await catalog().GET('/v1/distributions', {
+  const { data } = await catalog().GET('/v1/datasets', {
     params: {
       query: { standard: [standard], lifecycle: ['supported'], pagesize: 1 },
     },
   })
-  const distribution = data?.items[0]
-  if (!distribution) {
-    throw new Error(`No supported ${standard} distribution is registered.`)
+  const dataset = data?.items[0]
+  if (!dataset) {
+    throw new Error(`No supported ${standard} dataset is registered.`)
   }
-  return distribution
+  return dataset
 }
 
-export async function closedDistribution() {
+export async function closedDataset() {
   const client = catalog()
-  const { data } = await client.GET('/v1/datasets', {
+  const { data } = await client.GET('/v1/collections', {
     params: { query: { access: ['partly', 'closed'], pagesize: 1 } },
   })
   const found = data?.items[0]
-  if (!found) throw new Error('No dataset has a closed provider.')
-  const { data: dataset } = await client.GET('/v1/datasets/{id}', {
+  if (!found) throw new Error('No collection has a closed provider.')
+  const { data: collection } = await client.GET('/v1/collections/{id}', {
     params: { path: { id: found.id } },
   })
-  const summary = dataset?.distributions.find((item) => item.closed)
-  if (!summary) throw new Error('The dataset has no closed distribution.')
-  const { data: distribution } = await client.GET('/v1/distributions/{id}', {
+  const summary = collection?.datasets.find((item) => item.closed)
+  if (!summary) throw new Error('The collection has no closed dataset.')
+  const { data: dataset } = await client.GET('/v1/datasets/{id}', {
     params: { path: { id: summary.id } },
   })
-  if (!distribution) throw new Error('The distribution is not readable.')
-  return distribution
+  if (!dataset) throw new Error('The dataset is not readable.')
+  return dataset
 }

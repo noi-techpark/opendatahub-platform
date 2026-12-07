@@ -25,8 +25,8 @@ function key(name: string) {
 const props = defineProps<{
   flow: Flow
   bindings: Binding[]
-  // Distributions the flow's bindings reach.
-  distributions: number
+  // Datasets the flow's bindings reach.
+  datasets: number
 }>()
 const emit = defineEmits<{ started: [message: string] }>()
 
@@ -54,8 +54,8 @@ const lastAt = computed(() => {
   const run = last.data.value
   return run ? (run.finishedAt ?? run.startedAt ?? run.queuedAt) : ''
 })
-const distributionsLink = computed(() => ({
-  path: '/catalog/pipelines/distributions',
+const datasetsLink = computed(() => ({
+  path: '/catalog/pipelines/datasets',
   query: { flow: props.flow.name },
 }))
 const triggerLink = computed(() => ({
@@ -149,12 +149,12 @@ const triggerLink = computed(() => ({
               }}</span>
             </RouterLink>
             <RouterLink
-              v-if="flow.target === 'distribution'"
-              :to="distributionsLink"
+              v-if="flow.target === 'dataset'"
+              :to="datasetsLink"
               class="text-body-sm underline"
-              data-testid="flow-distributions"
+              data-testid="flow-datasets"
             >
-              {{ t(key('distributions'), { count: distributions }) }}
+              {{ t(key('datasets'), { count: datasets }) }}
               <span class="sr-only">
                 {{ t(key('thatRun'), { flow: flow.name }) }}
               </span>

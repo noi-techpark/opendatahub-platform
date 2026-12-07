@@ -1,4 +1,4 @@
-import type { Distribution } from './types.ts'
+import type { Dataset } from './types.ts'
 import { httpUrl } from './url.ts'
 
 export const pollInterval = 20_000
@@ -25,16 +25,13 @@ function baseMediaType(mediaType: string) {
  * with the access instructions here, and the map reads them as `protobufFeed`.
  */
 export function liveFeed(
-  distribution: Pick<
-    Distribution,
-    'standard' | 'mediaType' | 'nature' | 'accessURL'
-  >,
+  dataset: Pick<Dataset, 'standard' | 'mediaType' | 'nature' | 'accessURL'>,
 ): LiveFeed | undefined {
-  if (distribution.nature !== 'realtime') return undefined
-  const url = httpUrl(distribution.accessURL)
+  if (dataset.nature !== 'realtime') return undefined
+  const url = httpUrl(dataset.accessURL)
   if (!url) return undefined
-  const mediaType = baseMediaType(distribution.mediaType)
-  const { name, entity } = distribution.standard
+  const mediaType = baseMediaType(dataset.mediaType)
+  const { name, entity } = dataset.standard
   if (name === 'gtfs-rt' && mediaType === 'application/json') {
     return { url, accept: mediaType, format: 'json' }
   }
@@ -51,15 +48,12 @@ export function liveFeed(
 
 /** A GTFS-RT feed in its protobuf form: bytes a map decodes, which a page cannot show as a sample. */
 export function protobufFeed(
-  distribution: Pick<
-    Distribution,
-    'standard' | 'mediaType' | 'nature' | 'accessURL'
-  >,
+  dataset: Pick<Dataset, 'standard' | 'mediaType' | 'nature' | 'accessURL'>,
 ): { url: string; accept: string } | undefined {
-  if (distribution.nature !== 'realtime') return undefined
-  const url = httpUrl(distribution.accessURL)
-  const accept = baseMediaType(distribution.mediaType)
-  if (!url || distribution.standard.name !== 'gtfs-rt') return undefined
+  if (dataset.nature !== 'realtime') return undefined
+  const url = httpUrl(dataset.accessURL)
+  const accept = baseMediaType(dataset.mediaType)
+  if (!url || dataset.standard.name !== 'gtfs-rt') return undefined
   return accept === 'application/x-protobuf' ? { url, accept } : undefined
 }
 

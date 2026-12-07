@@ -9,7 +9,7 @@ export const staleAfterMs = 5 * 60_000
 export interface LiveStyleOptions {
   now?: () => number
   staleAfterMs?: number
-  /** The short name of a route, from a loaded static distribution; the vehicle's own label otherwise. */
+  /** The short name of a route, from a loaded static dataset; the vehicle's own label otherwise. */
   routeName?: (routeId: string) => string | undefined
 }
 

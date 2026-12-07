@@ -9,35 +9,33 @@ async function resolve(path: string) {
 }
 
 describe('the discovery router', () => {
-  it('takes a distribution id with dots as one segment', async () => {
-    const route = await resolve(
-      '/distributions/parking-stations.bolzano.inventory',
-    )
+  it('takes a dataset id with dots as one segment', async () => {
+    const route = await resolve('/datasets/parking-stations.bolzano.inventory')
     expect(route.params.id).toBe('parking-stations.bolzano.inventory')
     expect(route.meta.tab).toBe('overview')
   })
 
-  it('names the tab of a distribution in its path', async () => {
-    const schema = await resolve('/distributions/a.b/schema')
+  it('names the tab of a dataset in its path', async () => {
+    const schema = await resolve('/datasets/a.b/schema')
     expect(schema.params.id).toBe('a.b')
     expect(schema.meta.tab).toBe('schema')
-    expect((await resolve('/distributions/a.b/sample')).meta.tab).toBe('sample')
+    expect((await resolve('/datasets/a.b/sample')).meta.tab).toBe('sample')
   })
 
   it('has the API & download tab at get-data', async () => {
-    const route = await resolve('/distributions/a.b/get-data?view=python')
+    const route = await resolve('/datasets/a.b/get-data?view=python')
     expect(route.params.id).toBe('a.b')
     expect(route.meta.tab).toBe('getData')
     expect(route.query.view).toBe('python')
   })
 
-  it('has the request step of a distribution and of a dataset, each in its own view', async () => {
-    const distribution = await resolve('/distributions/a.b/request')
-    expect(distribution.params.id).toBe('a.b')
-    expect(distribution.matched[0]?.path).toBe('/distributions/:id/request')
-    const dataset = await resolve('/datasets/parking-stations/request')
-    expect(dataset.params.id).toBe('parking-stations')
+  it('has the request step of a dataset and of a collection, each in its own view', async () => {
+    const dataset = await resolve('/datasets/a.b/request')
+    expect(dataset.params.id).toBe('a.b')
     expect(dataset.matched[0]?.path).toBe('/datasets/:id/request')
+    const collection = await resolve('/collections/parking-stations/request')
+    expect(collection.params.id).toBe('parking-stations')
+    expect(collection.matched[0]?.path).toBe('/collections/:id/request')
   })
 
   it('has the sign-up address of pages outside the apps', async () => {
@@ -45,8 +43,8 @@ describe('the discovery router', () => {
   })
 
   it('sends the old live path to the sample', async () => {
-    const route = await resolve('/distributions/a.b/live')
-    expect(route.path).toBe('/distributions/a.b/sample')
+    const route = await resolve('/datasets/a.b/live')
+    expect(route.path).toBe('/datasets/a.b/sample')
     expect(route.meta.tab).toBe('sample')
   })
 
@@ -56,13 +54,13 @@ describe('the discovery router', () => {
     expect(route.query).toEqual({ q: 'parking', category: 'mobility' })
   })
 
-  it('has no search list of its own at /datasets', async () => {
-    const route = await resolve('/datasets')
+  it('has no search list of its own at /collections', async () => {
+    const route = await resolve('/collections')
     expect(route.matched[0]?.path).toBe('/:path(.*)*')
   })
 
   it('reads an encoded id back as it was', async () => {
-    const route = await resolve('/datasets/' + encodeURIComponent('a b'))
+    const route = await resolve('/collections/' + encodeURIComponent('a b'))
     expect(route.params.id).toBe('a b')
   })
 
@@ -73,7 +71,7 @@ describe('the discovery router', () => {
   })
 
   it('does not ask anyone to sign in: no route is protected', async () => {
-    for (const path of ['/', '/datasets/x', '/distributions/x']) {
+    for (const path of ['/', '/collections/x', '/datasets/x']) {
       expect((await resolve(path)).meta).not.toHaveProperty('requiresSignIn')
     }
   })
@@ -81,11 +79,11 @@ describe('the discovery router', () => {
   it('writes a query as the URL schemas do, with commas, slashes and colons readable', () => {
     const router = createAppRouter(createMemoryHistory())
     const location = router.resolve({
-      path: '/datasets/a/map',
+      path: '/collections/a/map',
       query: { layers: 'x,y', map: '13/46.5/11.3', sel: 'x:1' },
     })
     expect(location.fullPath).toBe(
-      '/datasets/a/map?layers=x,y&map=13/46.5/11.3&sel=x:1',
+      '/collections/a/map?layers=x,y&map=13/46.5/11.3&sel=x:1',
     )
   })
 
@@ -102,17 +100,17 @@ describe('the discovery router', () => {
     })
 
     it('goes to the top of another page and to the anchor of a link that has one', () => {
-      expect(scroll(at('/datasets/a/map'), at('/datasets/a'))).toEqual({
+      expect(scroll(at('/collections/a/map'), at('/collections/a'))).toEqual({
         top: 0,
       })
-      expect(scroll(at('/datasets/a', '#distributions'), at('/'))).toEqual({
-        el: '#distributions',
+      expect(scroll(at('/collections/a', '#datasets'), at('/'))).toEqual({
+        el: '#datasets',
       })
     })
 
     it('restores the position of Back', () => {
       const saved = { left: 0, top: 400 }
-      expect(scroll(at('/'), at('/datasets/a'), saved)).toBe(saved)
+      expect(scroll(at('/'), at('/collections/a'), saved)).toBe(saved)
     })
   })
 })

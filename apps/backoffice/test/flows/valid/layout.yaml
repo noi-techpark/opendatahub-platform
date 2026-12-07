@@ -1,13 +1,13 @@
 format: 1
 name: layout
 description: Canvas positions of the nodes, which the engine ignores.
-target: distribution
+target: dataset
 slice: content
 steps:
   - id: fetch
     kind: builtin
     uses: fetch.crawl
-    with: {url: "${distribution.accessURL}"}
+    with: {url: "${dataset.accessURL}"}
   - id: summary
     kind: go
     uses: geo.summarize

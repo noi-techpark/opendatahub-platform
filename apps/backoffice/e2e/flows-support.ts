@@ -18,8 +18,8 @@ export interface Binding {
   enabled: boolean
   schedule: { everySeconds: number } | null
   paused: { pausedBy: string; reason?: string } | null
-  distributionId?: string
   datasetId?: string
+  collectionId?: string
 }
 
 export interface Pause {
@@ -159,10 +159,10 @@ export class Engine {
   }
 
   /** Starts a dry test run and waits until it has succeeded; returns its id. */
-  async dryRun(flow: string, distributionId: string) {
+  async dryRun(flow: string, datasetId: string) {
     const response = await this.send('post', '/orchestrator/flow-runs/test', {
       flow,
-      distributionId,
+      datasetId,
     })
     expect(response.status(), 'start a dry run').toBe(202)
     const { id } = (await response.json()) as { id: string }

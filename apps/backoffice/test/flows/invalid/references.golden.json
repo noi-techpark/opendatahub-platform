@@ -5,7 +5,7 @@
       "path": "steps[0].with.url",
       "line": 12,
       "column": 12,
-      "message": "${distribution.url} is not a distribution field; use id, accessURL, standard, entity, nature, lifecycle or mediaType"
+      "message": "${dataset.url} is not a dataset field; use id, accessURL, standard, entity, nature, lifecycle or mediaType"
     },
     {
       "path": "steps[0].with.pageSize",
@@ -17,7 +17,7 @@
       "path": "steps[0].with.compareWith",
       "line": 14,
       "column": 20,
-      "message": "unknown reference ${runs.id}; start with distribution, dataset, params, run or steps"
+      "message": "unknown reference ${runs.id}; start with dataset, collection, params, run or steps"
     },
     {
       "path": "steps[1].after[1]",
@@ -47,7 +47,7 @@
       "path": "steps[2].with.slice",
       "line": 27,
       "column": 14,
-      "message": "unterminated reference \"${distribution.id\""
+      "message": "unterminated reference \"${dataset.id\""
     },
     {
       "path": "steps[2].with.sourceVersion",
@@ -83,7 +83,7 @@
       "path": "steps[3].with.sourceVersion",
       "line": 37,
       "column": 22,
-      "message": "${dataset.name} is not a dataset field; use dataset.id"
+      "message": "${collection.name} is not a collection field; use collection.id"
     }
   ],
   "order": [

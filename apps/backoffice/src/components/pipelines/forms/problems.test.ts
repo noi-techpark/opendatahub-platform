@@ -81,7 +81,7 @@ describe('mapping problems to steps and fields', () => {
     expect(problem).toMatchObject({
       stepId: 'write',
       field: 'when[0].field',
-      line: lineOf('{field: distribution.nature'),
+      line: lineOf('{field: dataset.nature'),
     })
   })
 

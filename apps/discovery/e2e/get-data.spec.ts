@@ -17,11 +17,11 @@ const service = {
   maxPageSize: 50,
 }
 
-function distribution(id: string, options: object = {}) {
+function dataset(id: string, options: object = {}) {
   return {
     id,
-    datasetId: 'sample',
-    detail: { en: { title: id, description: 'A distribution.' } },
+    collectionId: 'sample',
+    detail: { en: { title: id, description: 'A dataset.' } },
     hasLanguage: ['en'],
     providers: [{ name: 'Open Provider', closed: false }],
     standard: { name: 'opendatahub-content', entity: 'Poi' },
@@ -36,9 +36,9 @@ function distribution(id: string, options: object = {}) {
   }
 }
 
-const distributions = {
-  'sample.open': distribution('sample.open'),
-  'sample.closed': distribution('sample.closed', {
+const datasets = {
+  'sample.open': dataset('sample.open'),
+  'sample.closed': dataset('sample.closed', {
     providers: [
       {
         name: 'Municipality of Merano',
@@ -47,7 +47,7 @@ const distributions = {
       },
     ],
   }),
-  'sample.gtfs': distribution('sample.gtfs', {
+  'sample.gtfs': dataset('sample.gtfs', {
     standard: { name: 'gtfs' },
     mediaType: 'application/zip',
     accessURL: 'https://files.example.test/feeds/static.zip',
@@ -55,9 +55,9 @@ const distributions = {
   }),
 }
 
-const dataset = {
+const collection = {
   id: 'sample',
-  detail: { en: { title: 'Sample dataset' } },
+  detail: { en: { title: 'Sample collection' } },
   hasLanguage: ['en'],
   categories: ['mobility'],
   tags: [],
@@ -66,7 +66,7 @@ const dataset = {
   licenses: [],
   owners: [],
   access: 'open',
-  distributions: [],
+  datasets: [],
   dataServices: [service],
 }
 
@@ -76,14 +76,14 @@ const cors = {
 }
 
 async function stubCatalog(page: Page) {
-  await page.route(/\/v1\/(distributions|datasets|tools)\b/, (route) => {
+  await page.route(/\/v1\/(datasets|collections|tools)\b/, (route) => {
     const request = route.request()
     if (request.method() === 'OPTIONS')
       return route.fulfill({ status: 204, headers: cors })
     const path = new URL(request.url()).pathname
-    const detail = path.match(/\/v1\/distributions\/([^/]+)$/)
+    const detail = path.match(/\/v1\/datasets\/([^/]+)$/)
     if (detail) {
-      const found = distributions[detail[1] as keyof typeof distributions]
+      const found = datasets[detail[1] as keyof typeof datasets]
       return found
         ? route.fulfill({ json: found, headers: cors })
         : route.fulfill({
@@ -100,12 +100,12 @@ async function stubCatalog(page: Page) {
       })
     if (path.endsWith('/v1/tools'))
       return route.fulfill({ json: { items: [] }, headers: cors })
-    return route.fulfill({ json: dataset, headers: cors })
+    return route.fulfill({ json: collection, headers: cors })
   })
 }
 
 const tab = (page: Page) =>
-  page.getByRole('navigation', { name: 'Distribution sections' })
+  page.getByRole('navigation', { name: 'Dataset sections' })
 
 const overflows = (page: Page) =>
   page.evaluate(
@@ -122,14 +122,14 @@ test.describe('the API & download tab', () => {
   test('is the second tab and shows Try it, then Fetch every record, from the catalog', async ({
     page,
   }) => {
-    await page.goto('/distributions/sample.open')
+    await page.goto('/datasets/sample.open')
     const links = await tab(page).getByRole('link').allTextContents()
     expect(links.slice(0, 2).map((text) => text.trim())).toEqual([
       'Overview',
       'API & download',
     ])
     await tab(page).getByRole('link', { name: 'API & download' }).click()
-    await expect(page).toHaveURL(/\/distributions\/sample\.open\/get-data$/)
+    await expect(page).toHaveURL(/\/datasets\/sample\.open\/get-data$/)
 
     const panel = page.locator('[data-test="get-data"]')
     await expect(
@@ -179,7 +179,7 @@ test.describe('the API & download tab', () => {
     context,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.goto('/distributions/sample.open/get-data')
+    await page.goto('/datasets/sample.open/get-data')
     const panel = page.locator('[data-test="get-data"]')
     await expect(panel.locator('.hljs-string').first()).toBeVisible()
     await panel.getByRole('button', { name: 'Copy code' }).click()
@@ -194,7 +194,7 @@ test.describe('the API & download tab', () => {
   test('keeps the language in the link, shares it between the ways and remembers it', async ({
     page,
   }) => {
-    await page.goto('/distributions/sample.open/get-data')
+    await page.goto('/datasets/sample.open/get-data')
     const panel = page.locator('[data-test="get-data"]')
     await panel.getByRole('tab', { name: 'Python' }).click()
     await expect(page).toHaveURL(/view=python/)
@@ -203,12 +203,12 @@ test.describe('the API & download tab', () => {
       panel.getByRole('tab', { name: 'Python', selected: true }),
     ).toHaveCount(1)
 
-    await page.goto('/distributions/sample.closed/get-data')
+    await page.goto('/datasets/sample.closed/get-data')
     await expect(
       panel.getByRole('tab', { name: 'Python', selected: true }),
     ).toHaveCount(1)
 
-    await page.goto('/distributions/sample.open/get-data?view=go')
+    await page.goto('/datasets/sample.open/get-data?view=go')
     await expect(
       panel.getByRole('tab', { name: 'Go', selected: true }),
     ).toHaveCount(1)
@@ -220,7 +220,7 @@ test.describe('the API & download tab', () => {
   test('the two sets of tabs are named apart and reached with the keyboard', async ({
     page,
   }) => {
-    await page.goto('/distributions/sample.open/get-data')
+    await page.goto('/datasets/sample.open/get-data')
     const panel = page.locator('[data-test="get-data"]')
     const lists = panel.getByRole('tablist')
     await expect(lists).toHaveCount(2)
@@ -244,7 +244,7 @@ test.describe('the API & download tab', () => {
     context,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.goto('/distributions/sample.open/get-data')
+    await page.goto('/datasets/sample.open/get-data')
     const panel = page.locator('[data-test="get-data"]')
     for (const name of ['Copy address', 'Copy code']) {
       const button = panel.getByRole('button', { name })
@@ -263,7 +263,7 @@ test.describe('the API & download tab', () => {
   test('asks for a token for closed records and leads to the request step', async ({
     page,
   }) => {
-    await page.goto('/distributions/sample.closed/get-data')
+    await page.goto('/datasets/sample.closed/get-data')
     const panel = page.locator('[data-test="get-data"]')
     await expect(
       panel.getByText('Token needed for closed records').first(),
@@ -272,7 +272,7 @@ test.describe('the API & download tab', () => {
     await expect(notice).toContainText('Municipality of Merano restricts')
     await expect(
       notice.getByRole('link', { name: 'Request access' }),
-    ).toHaveAttribute('href', '/distributions/sample.closed/request')
+    ).toHaveAttribute('href', '/datasets/sample.closed/request')
     await expect(
       notice.getByRole('link', { name: 'Create a token' }),
     ).toBeVisible()
@@ -283,7 +283,7 @@ test.describe('the API & download tab', () => {
   test('offers the token guide and no links for a file without a data service', async ({
     page,
   }) => {
-    await page.goto('/distributions/sample.gtfs/get-data')
+    await page.goto('/datasets/sample.gtfs/get-data')
     const panel = page.locator('[data-test="get-data"]')
     await expect(panel.getByText('No token needed')).toBeVisible()
     await expect(
@@ -302,12 +302,12 @@ test.describe('the API & download tab', () => {
   })
 
   test('speaks German', async ({ page }) => {
-    await page.goto('/distributions/sample.open/get-data')
+    await page.goto('/datasets/sample.open/get-data')
     await pick(page.getByRole('combobox', { name: 'Language' }), 'de')
     await expect(
       page.getByRole('heading', { name: 'Diese Daten in Ihrem Code nutzen' }),
     ).toBeVisible()
-    await expect(page.getByText('Alle Datensätze abrufen')).toBeVisible()
+    await expect(page.getByText('Alle Einträge abrufen')).toBeVisible()
     await scan(page, 'get-data-de')
   })
 
@@ -316,7 +316,7 @@ test.describe('the API & download tab', () => {
 
     for (const id of ['sample.open', 'sample.closed', 'sample.gtfs']) {
       test(`does not scroll the page sideways: ${id}`, async ({ page }) => {
-        await page.goto(`/distributions/${id}/get-data`)
+        await page.goto(`/datasets/${id}/get-data`)
         await expect(page.locator('[data-test="get-data"]')).toBeVisible()
         expect(await overflows(page)).toBe(false)
         await page

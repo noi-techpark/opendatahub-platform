@@ -98,7 +98,7 @@ export interface TestRunChoices {
   flow: string
   // The YAML to run, or the stored revision (absent: the active one).
   source: { draft: string } | { revision?: number }
-  target: { distributionId?: string; datasetId?: string }
+  target: { datasetId?: string; collectionId?: string }
   untilStep?: string
   // A run of the same flow and target whose succeeded steps are reused when their memo key matches.
   reuseFrom?: string
@@ -118,8 +118,8 @@ export function testRunRequest(choices: TestRunChoices): TestRunRequest {
       : source.revision !== undefined
         ? { revision: source.revision }
         : {}),
-    ...(target.distributionId ? { distributionId: target.distributionId } : {}),
     ...(target.datasetId ? { datasetId: target.datasetId } : {}),
+    ...(target.collectionId ? { collectionId: target.collectionId } : {}),
     ...(choices.untilStep ? { untilStep: choices.untilStep } : {}),
     ...(choices.reuseFrom ? { reuseFrom: choices.reuseFrom } : {}),
     ...(choices.reuseFrom && choices.rerunSteps?.length

@@ -83,7 +83,7 @@ describe('accessPlanOf', () => {
     ])
   })
 
-  it('has nothing for open distributions or none', () => {
+  it('has nothing for open datasets or none', () => {
     const none = { providers: [], targets: [] }
     expect(
       accessPlanOf([{ providers: [{ name: 'Open', closed: false }] }, {}]),
@@ -119,13 +119,13 @@ describe('licenseStateOf', () => {
 })
 
 describe('accessRequestPath', () => {
-  it('names the request step of a distribution or a dataset, encoded, with a provider when narrowed', () => {
-    expect(accessRequestPath('distribution', 'a.b')).toBe(
-      '/distributions/a.b/request',
+  it('names the request step of a dataset or a collection, encoded, with a provider when narrowed', () => {
+    expect(accessRequestPath('dataset', 'a.b')).toBe('/datasets/a.b/request')
+    expect(accessRequestPath('collection', 'a b')).toBe(
+      '/collections/a%20b/request',
     )
-    expect(accessRequestPath('dataset', 'a b')).toBe('/datasets/a%20b/request')
-    expect(accessRequestPath('distribution', 'a.b', 'Bolzano & Co')).toBe(
-      '/distributions/a.b/request?provider=Bolzano%20%26%20Co',
+    expect(accessRequestPath('dataset', 'a.b', 'Bolzano & Co')).toBe(
+      '/datasets/a.b/request?provider=Bolzano%20%26%20Co',
     )
   })
 })

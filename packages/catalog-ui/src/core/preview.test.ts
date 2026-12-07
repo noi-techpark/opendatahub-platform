@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { previewCandidates, previewLayers } from './preview.ts'
-import type { Distribution } from './types.ts'
+import type { Dataset } from './types.ts'
 
 const tiles = {
   tiles: 'https://catalog.example/tiles/{z}/{x}/{y}.pbf',
@@ -9,18 +9,18 @@ const tiles = {
   maxzoom: 18,
 }
 
-function distribution(id: string, enhancement: object): Distribution {
+function dataset(id: string, enhancement: object): Dataset {
   return {
     id,
-    datasetId: 'parking',
+    collectionId: 'parking',
     detail: { en: { title: `Title of ${id}` }, de: { title: `Titel ${id}` } },
     nature: 'static',
     enhancement: { facts: [], ...enhancement },
-  } as unknown as Distribution
+  } as unknown as Dataset
 }
 
 describe('previewCandidates', () => {
-  it('leaves out realtime and retired distributions, which the dataset map never draws', () => {
+  it('leaves out realtime and retired datasets, which the collection map never draws', () => {
     const items = [
       { id: 'a', nature: 'static', lifecycle: 'supported' },
       { id: 'b', nature: 'realtime', lifecycle: 'supported' },
@@ -35,11 +35,11 @@ describe('previewCandidates', () => {
 })
 
 describe('previewLayers', () => {
-  it('keeps the distributions with tiles, titled in the language of the page', () => {
+  it('keeps the datasets with tiles, titled in the language of the page', () => {
     const layers = previewLayers(
       [
-        distribution('a', { preview: tiles, bbox: [11, 46, 12, 47] }),
-        distribution('b', {}),
+        dataset('a', { preview: tiles, bbox: [11, 46, 12, 47] }),
+        dataset('b', {}),
       ],
       'de',
     )
@@ -56,7 +56,7 @@ describe('previewLayers', () => {
 
   it('drops an extent that is not a box on the globe', () => {
     const [layer] = previewLayers(
-      [distribution('a', { preview: tiles, bbox: [12, 46, 11, 47] })],
+      [dataset('a', { preview: tiles, bbox: [12, 46, 11, 47] })],
       'en',
     )
     expect(layer?.bbox).toBeUndefined()

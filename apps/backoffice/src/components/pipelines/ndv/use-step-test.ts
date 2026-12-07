@@ -23,23 +23,21 @@ export function useStepTest(options: StepTestOptions) {
   const failure = ref('')
   const typed = ref('')
 
-  const needsDistribution = computed(
-    () => toValue(options.target) === 'distribution',
-  )
+  const needsDataset = computed(() => toValue(options.target) === 'dataset')
   const suggestions = useTestTargets(
     () => toValue(options.flow),
-    () => needsDistribution.value && !toValue(options.run)?.distributionId,
+    () => needsDataset.value && !toValue(options.run)?.datasetId,
   )
-  const distributionId = computed(
+  const datasetId = computed(
     () =>
-      toValue(options.run)?.distributionId ??
+      toValue(options.run)?.datasetId ??
       (typed.value.trim() || (suggestions.data.value?.[0]?.id ?? '')),
   )
-  const datasetId = computed(() => toValue(options.run)?.datasetId ?? '')
+  const collectionId = computed(() => toValue(options.run)?.collectionId ?? '')
   const ready = computed(() => {
     const target = toValue(options.target)
-    if (target === 'distribution') return distributionId.value !== ''
     if (target === 'dataset') return datasetId.value !== ''
+    if (target === 'collection') return collectionId.value !== ''
     return true
   })
 
@@ -68,11 +66,9 @@ export function useStepTest(options: StepTestOptions) {
           flow: toValue(options.flow),
           source: { draft: doc.text },
           target: {
-            ...(needsDistribution.value
-              ? { distributionId: distributionId.value }
-              : {}),
-            ...(toValue(options.target) === 'dataset'
-              ? { datasetId: datasetId.value }
+            ...(needsDataset.value ? { datasetId: datasetId.value } : {}),
+            ...(toValue(options.target) === 'collection'
+              ? { collectionId: collectionId.value }
               : {}),
           },
           untilStep: stepId,
@@ -96,8 +92,8 @@ export function useStepTest(options: StepTestOptions) {
     failure,
     typed,
     ready,
-    needsDistribution,
-    distributionId,
+    needsDataset,
+    datasetId,
     suggestions: computed(() => suggestions.data.value ?? []),
     pending: computed(() => start.isPending.value),
   }

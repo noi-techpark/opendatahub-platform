@@ -4923,7 +4923,7 @@
     {
       "clientId": "opendatahub-catalog-projection",
       "name": "Open Data Hub catalog projection writer",
-      "description": "The projection flow's identity: the only writer metadata-api accepts dataset projections and the timeseries index from (client credentials through IAM).",
+      "description": "The projection flow's identity: the only writer metadata-api accepts collection projections and the timeseries index from (client credentials through IAM).",
       "enabled": true,
       "publicClient": false,
       "secret": "opendatahub-catalog-projection-local-secret",

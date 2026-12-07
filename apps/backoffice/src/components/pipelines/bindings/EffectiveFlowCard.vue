@@ -12,8 +12,8 @@ import type {
 import { useRunFlow, useSaveBinding } from '../../../composables/use-engine.ts'
 import { runLink } from '../engine.ts'
 import RunStatus from '../RunStatus.vue'
-import TestRunDialog from '../distributions/TestRunDialog.vue'
-import DistributionPauseSwitch from '../pause/DistributionPauseSwitch.vue'
+import TestRunDialog from '../datasets/TestRunDialog.vue'
+import DatasetPauseSwitch from '../pause/DatasetPauseSwitch.vue'
 import ChangeFlowDialog from './ChangeFlowDialog.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import { bindingInputOf, paramsSummary } from './bindings.ts'
@@ -35,7 +35,7 @@ function key(name: string) {
 
 const props = withDefaults(
   defineProps<{
-    distributionId: string
+    datasetId: string
     effective: EffectiveFlow
     override?: Binding
     // Until the own bindings are known, a missing one is not "none": saving would create a duplicate.
@@ -61,7 +61,7 @@ function change(mode: 'schedule' | 'settings') {
   message.value = ''
   failure.value = ''
   changeDialog.value?.open({
-    distributionId: props.distributionId,
+    datasetId: props.datasetId,
     effective: props.effective,
     mode,
   })
@@ -78,7 +78,7 @@ async function runNow() {
   try {
     await runFlow.mutateAsync({
       flow: props.effective.flow,
-      distributionId: props.distributionId,
+      datasetId: props.datasetId,
       force: Boolean(props.effective.pausedBy),
     })
     message.value = t(key('queued'), { flow: props.effective.flow })
@@ -95,9 +95,9 @@ async function disable() {
       binding: props.override
         ? bindingInputOf(props.override, { enabled: false })
         : {
-            scope: 'distribution',
+            scope: 'dataset',
             flow: props.effective.flow,
-            distributionId: props.distributionId,
+            datasetId: props.datasetId,
             params: {},
             schedule: props.effective.schedule ?? null,
             enabled: false,
@@ -160,10 +160,7 @@ const scriptList = computed(() =>
         <span class="text-body-sm text-ink-muted" aria-hidden="true">
           {{ t(key('pauseHere')) }}
         </span>
-        <DistributionPauseSwitch
-          :distribution-id="distributionId"
-          :effective="effective"
-        />
+        <DatasetPauseSwitch :dataset-id="datasetId" :effective="effective" />
       </span>
     </header>
 
@@ -300,7 +297,7 @@ const scriptList = computed(() =>
         @click="
           testDialog?.open({
             flow: effective.flow,
-            distributionId,
+            datasetId,
             ...(effective.revision !== undefined
               ? { revision: effective.revision }
               : {}),

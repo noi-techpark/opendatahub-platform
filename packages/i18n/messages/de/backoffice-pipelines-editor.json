@@ -23,7 +23,7 @@
       "whyHint": "Wird im Aktivierungsverlauf gespeichert.",
       "invalidOne": "Dadurch würde 1 Bindung ungültig.",
       "invalid": "Dadurch würden {count} Bindungen ungültig.",
-      "invalidNote": "Sie bleiben gespeichert und zeigen an ihrer Distribution einen Fehler, bis sie korrigiert sind. Mit „Trotzdem aktivieren“ fahren Sie fort.",
+      "invalidNote": "Sie bleiben gespeichert und zeigen an ihrem Datensatz einen Fehler, bis sie korrigiert sind. Mit „Trotzdem aktivieren“ fahren Sie fort.",
       "anyway": "Trotzdem aktivieren",
       "rollback": "Zurücksetzen",
       "submit": "Aktivieren",
@@ -99,8 +99,8 @@
     "test": {
       "button": "Flow testen",
       "intro": "Ein Probelauf des Flows, wie er im Editor steht: Er prüft, was geschrieben würde, und schreibt nichts. Das Ergebnis färbt die Arbeitsfläche ein.",
-      "distribution": "Distribution",
       "dataset": "Datensatz",
+      "collection": "Sammlung",
       "wholeCatalog": "Dieser Flow läuft für den gesamten Katalog.",
       "until": "Nach Schritt anhalten",
       "everyStep": "Jeden Schritt ausführen",
@@ -109,8 +109,8 @@
       "starting": "Wird gestartet …",
       "more": "Weitere Optionen …",
       "syntaxError": "Das YAML hat einen Syntaxfehler. Beheben Sie ihn, bevor Sie den Flow ausführen.",
-      "chooseDistribution": "Wählen Sie die Distribution, für die der Flow laufen soll.",
-      "enterDataset": "Geben Sie den Datensatz an, für den der Flow laufen soll.",
+      "chooseDataset": "Wählen Sie den Datensatz, für den der Flow laufen soll.",
+      "enterCollection": "Geben Sie die Sammlung an, für die der Flow laufen soll.",
       "title": "Testlauf",
       "subtitle": "Alle Optionen eines Testlaufs"
     },
@@ -301,8 +301,8 @@
     },
     "source": {
       "line": "aus {source} · {name}",
-      "distribution": "Distribution",
       "dataset": "Datensatz",
+      "collection": "Sammlung",
       "settings": "Einstellungen",
       "run": "Lauf",
       "item": "Element"

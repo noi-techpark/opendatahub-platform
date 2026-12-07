@@ -39,7 +39,7 @@
     "request": "Zugang anfragen"
   },
   "notFound": {
-    "back": "Alle Datensätze"
+    "back": "Alle Sammlungen"
   },
   "loadFailed": "Die Daten konnten nicht geladen werden.",
   "footer": {
@@ -48,15 +48,15 @@
     "platform": "Plattform",
     "tools": "Werkzeuge",
     "support": "Support",
-    "datasets": "Datensätze",
+    "collections": "Sammlungen",
     "apiDocs": "API-Dokumentation",
     "console": "Konsole",
     "website": "opendatahub.com",
     "sendRequest": "Anfrage senden"
   },
   "search": {
-    "heading": "Datensätze",
-    "placeholder": "Datensätze suchen",
+    "heading": "Sammlungen",
+    "placeholder": "Sammlungen suchen",
     "submit": "Suchen",
     "sortLabel": "Sortieren nach",
     "sortPrefix": "Sortierung:",
@@ -70,9 +70,9 @@
     "activeFilters": "Aktive Filter",
     "clearAll": "Alle entfernen",
     "removeFilter": "Filter entfernen",
-    "count": "{count} Datensätze",
-    "countOne": "1 Datensatz",
-    "empty": "Kein Datensatz entspricht dieser Suche und diesen Filtern.",
+    "count": "{count} Sammlungen",
+    "countOne": "1 Sammlung",
+    "empty": "Keine Sammlung entspricht dieser Suche und diesen Filtern.",
     "clearFilters": "Filter entfernen",
     "pagination": {
       "label": "Seiten der Ergebnisse",
@@ -86,7 +86,7 @@
     "groups": {
       "category": "Kategorie",
       "standard": "Format",
-      "standardHint": "In einer beliebigen Distribution",
+      "standardHint": "In einem beliebigen Datensatz",
       "nature": "Datentyp",
       "lifecycle": "Lebenszyklus",
       "access": "Zugang",
@@ -123,8 +123,8 @@
     },
     "area": {
       "title": "Nach Gebiet filtern",
-      "description": "Zeichnen Sie ein Rechteck oder Polygon oder geben Sie dessen Ränder ein. Es bleiben die Datensätze, deren Abdeckung das Gebiet überschneidet.",
-      "apply": "Datensätze in diesem Gebiet anzeigen",
+      "description": "Zeichnen Sie ein Rechteck oder Polygon oder geben Sie dessen Ränder ein. Es bleiben die Sammlungen, deren Abdeckung das Gebiet überschneidet.",
+      "apply": "Sammlungen in diesem Gebiet anzeigen",
       "clear": "Gebiet entfernen",
       "tooComplex": "Dieses Gebiet lässt sich nicht auf das reduzieren, was eine Suche annimmt. Zeichnen Sie ein einfacheres.",
       "map": "Karte zum Zeichnen des Gebiets",
@@ -168,12 +168,12 @@
       "announceCleared": "Gebiet entfernt",
       "announceInvalid": "Das Gebiet ist ungültig: {reason}"
     },
-    "countOf": "{count} von {total} Datensätzen",
+    "countOf": "{count} von {total} Sammlungen",
     "clearQuery": "Suche leeren"
   },
   "card": {
-    "distributions": "{count} Distributionen",
-    "distributionOne": "1 Distribution",
+    "datasets": "{count} Datensätze",
+    "datasetOne": "1 Datensatz",
     "updated": "Aktualisiert am {date}",
     "dataFrom": "Daten ab {year}"
   },
@@ -187,19 +187,19 @@
   },
   "map": {
     "title": "Karte",
-    "datasetLabel": "Karte der Distributionen dieses Datensatzes",
-    "distributionLabel": "Karte dieser Distribution",
-    "entriesTitle": "Teile der Distribution auf der Karte",
+    "collectionLabel": "Karte der Datensätze dieser Sammlung",
+    "datasetLabel": "Karte dieses Datensatzes",
+    "entriesTitle": "Teile des Datensatzes auf der Karte",
     "showAll": "Alle anzeigen",
     "hideAll": "Alle ausblenden",
     "entries": {
       "routes": "Linien",
       "stops": "Haltestellen"
     },
-    "nothingOn": "Schalten Sie eine Distribution ein, um sie auf der Karte zu sehen.",
-    "loading": "Die Karten der Distributionen werden geladen…",
-    "loadingMore": "Weitere Distributionen werden geladen…",
-    "someFailed": "Die Karte einiger Distributionen konnte nicht geladen werden.",
+    "nothingOn": "Schalten Sie einen Datensatz ein, um ihn auf der Karte zu sehen.",
+    "loading": "Die Karten der Datensätze werden geladen…",
+    "loadingMore": "Weitere Datensätze werden geladen…",
+    "someFailed": "Die Karte einiger Datensätze konnte nicht geladen werden.",
     "live": {
       "label": "Live",
       "waiting": "Feeds werden gelesen …",
@@ -215,7 +215,7 @@
       "unreadable": "Kein Fahrzeug-Feed, den diese Karte liest.",
       "retry": "Erneut versuchen"
     },
-    "open": "Diese Distribution öffnen",
+    "open": "Diesen Datensatz öffnen",
     "view": {
       "list": "Orte",
       "cluster": "{count} Orte",
@@ -255,23 +255,23 @@
     "openLayers": "Ebenen",
     "layersDone": "Fertig"
   },
-  "dataset": {
-    "notFoundTitle": "Datensatz nicht gefunden",
-    "notFoundBody": "Kein Datensatz hat diese Kennung. Er wurde möglicherweise umbenannt.",
+  "collection": {
+    "notFoundTitle": "Sammlung nicht gefunden",
+    "notFoundBody": "Keine Sammlung hat diese Kennung. Sie wurde möglicherweise umbenannt.",
     "breadcrumb": "Pfad",
     "languageNote": "In Ihrer Sprache nicht verfügbar; auf Englisch angezeigt.",
-    "distributions": "Distributionen",
-    "distributionsLabel": "Distributionen dieses Datensatzes",
-    "noDistributions": "Es ist noch keine Distribution registriert.",
+    "datasets": "Datensätze",
+    "datasetsLabel": "Datensätze dieser Sammlung",
+    "noDatasets": "Es ist noch kein Datensatz registriert.",
     "columns": {
-      "name": "Distribution",
+      "name": "Datensatz",
       "provider": "Anbieter",
       "license": "Lizenz",
       "access": "Zugang",
       "standard": "Typ",
       "nature": "Aktualisierung"
     },
-    "noServices": "Für diesen Datensatz ist keine API registriert.",
+    "noServices": "Für diese Sammlung ist keine API registriert.",
     "documentation": "API-Dokumentation",
     "facts": {
       "coverage": "Zeitliche Abdeckung",
@@ -294,43 +294,43 @@
       "services": "Datendienste",
       "tools": "In einem Werkzeug öffnen"
     },
-    "tabsLabel": "Abschnitte des Datensatzes",
+    "tabsLabel": "Abschnitte der Sammlung",
     "tabs": {
       "overview": "Überblick",
       "map": "Karte"
     },
     "table": {
-      "searchLabel": "Distributionen durchsuchen",
+      "searchLabel": "Datensätze durchsuchen",
       "searchPlaceholder": "Nach Titel, ID oder Anbieter suchen",
       "filters": "Filter",
       "filtersActive": "Filter ({count})",
-      "filtersLabel": "Filter der Distributionen",
+      "filtersLabel": "Filter der Datensätze",
       "sheetTitle": "Filter",
-      "showCount": "{count} Distributionen anzeigen",
-      "showOne": "1 Distribution anzeigen",
-      "count": "{count} Distributionen",
-      "countOne": "1 Distribution",
-      "matching": "{count} von {total} Distributionen passen",
-      "matchingOne": "1 von {total} Distributionen passt",
+      "showCount": "{count} Datensätze anzeigen",
+      "showOne": "1 Datensatz anzeigen",
+      "count": "{count} Datensätze",
+      "countOne": "1 Datensatz",
+      "matching": "{count} von {total} Datensätzen passen",
+      "matchingOne": "1 von {total} Datensätzen passt",
       "filteredBy": "Gefiltert nach",
       "clearAll": "Alle löschen",
       "removeFilter": "Filter entfernen",
-      "empty": "Keine Distribution passt zu diesen Filtern.",
+      "empty": "Kein Datensatz passt zu diesen Filtern.",
       "clearFilters": "Filter löschen",
-      "sortLabel": "Distributionen sortieren",
+      "sortLabel": "Datensätze sortieren",
       "sortPrefix": "Sortierung:",
       "sort": {
         "title": "Titel",
         "provider": "Anbieter"
       },
-      "sizeLabel": "Distributionen pro Seite",
+      "sizeLabel": "Datensätze pro Seite",
       "sizePrefix": "Pro Seite:",
       "pagination": {
         "previous": "Vorherige Seite",
         "next": "Nächste Seite",
         "page": "Seite {page}",
         "range": "{from}–{to} von {total}",
-        "label": "Seiten der Distributionen"
+        "label": "Seiten der Datensätze"
       },
       "groups": {
         "format": "Format",
@@ -377,12 +377,12 @@
       "allLicenses": "Alle Lizenzen"
     }
   },
-  "distribution": {
-    "badge": "Distribution",
-    "notFoundTitle": "Distribution nicht gefunden",
-    "notFoundBody": "Keine Distribution hat diese Kennung.",
+  "dataset": {
+    "badge": "Datensatz",
+    "notFoundTitle": "Datensatz nicht gefunden",
+    "notFoundBody": "Kein Datensatz hat diese Kennung.",
     "breadcrumb": "Pfad",
-    "tabsLabel": "Abschnitte der Distribution",
+    "tabsLabel": "Abschnitte des Datensatzes",
     "tabs": {
       "overview": "Überblick",
       "getData": "API & Download",
@@ -421,7 +421,7 @@
       "closed": "Auf Anfrage"
     },
     "facts": {
-      "records": "Datensätze",
+      "records": "Einträge",
       "coverage": "Abgedeckter Zeitraum",
       "modified": "Aktualisiert",
       "unknown": "Unbekannt",
@@ -433,13 +433,13 @@
       "entity": "Typ",
       "producer": "Produzent",
       "producerMore": "{count} Anbieter, z. B. {name}",
-      "dataset": "Datensatz",
+      "collection": "Sammlung",
       "fields": "Felder",
       "more": "{count} weitere Werte von {label} anzeigen",
       "showLess": "Weniger anzeigen",
       "showLessOf": "Weniger von {label} anzeigen"
     },
-    "others": "Weitere Distributionen dieses Datensatzes",
+    "others": "Weitere Datensätze dieser Sammlung",
     "parts": {
       "title": "Dateien",
       "label": "Dateien dieses Archivs",
@@ -456,13 +456,13 @@
       "search": "Feld suchen",
       "searchPlaceholder": "Feld nach Name, Beschreibung oder Wert suchen",
       "none": "Kein Feld entspricht „{query}“.",
-      "caption": "Felder der Distribution",
+      "caption": "Felder des Datensatzes",
       "loadFailed": "Das Schema konnte nicht geladen werden.",
       "help": "Zur Schreibweise der Felder",
       "notation": "Ein Feld mit * ist ein freier Schlüssel. [] steht für die Elemente einer Liste.",
-      "summary": "{fields} Felder · {withData} mit Daten · ausgewertet über {records} Datensätze",
-      "summaryDeprecated": "{fields} Felder · {withData} mit Daten · {deprecated} veraltet · ausgewertet über {records} Datensätze",
-      "summaryMatching": "{count} passende Felder, an ihrer Stelle im Baum gezeigt · ausgewertet über {records} Datensätze",
+      "summary": "{fields} Felder · {withData} mit Daten · ausgewertet über {records} Einträge",
+      "summaryDeprecated": "{fields} Felder · {withData} mit Daten · {deprecated} veraltet · ausgewertet über {records} Einträge",
+      "summaryMatching": "{count} passende Felder, an ihrer Stelle im Baum gezeigt · ausgewertet über {records} Einträge",
       "hideEmpty": "{count} Felder ohne Daten ausblenden",
       "hideEmptyOne": "{count} Feld ohne Daten ausblenden",
       "hideDeprecated": "{count} veraltete Felder ausblenden",
@@ -510,10 +510,10 @@
       "waiting": "Der Feed wird gelesen …"
     },
     "contentSample": {
-      "note": "Beim Öffnen dieses Tabs aus der Quelle gelesen · der Katalog speichert keine Datensätze",
-      "first": "Angezeigte Datensätze: {shown}",
-      "firstOf": "Angezeigte Datensätze: {shown} von {total}",
-      "empty": "Die Quelle hat keine Datensätze geliefert.",
+      "note": "Beim Öffnen dieses Tabs aus der Quelle gelesen · der Katalog speichert keine Einträge",
+      "first": "Angezeigte Einträge: {shown}",
+      "firstOf": "Angezeigte Einträge: {shown} von {total}",
+      "empty": "Die Quelle hat keine Einträge geliefert.",
       "errorTitle": "Die Quelle hat nicht geantwortet",
       "fallback": "Quelle direkt öffnen.",
       "open": "Vollständige Antwort öffnen",
@@ -525,7 +525,7 @@
       "failed": "Die Anfrage ist fehlgeschlagen.",
       "truncated": "Es wird nur der Anfang gezeigt; Kopieren übernimmt die ganze Antwort."
     },
-    "aboutTitle": "Über diese Distribution",
+    "aboutTitle": "Über diesen Datensatz",
     "sections": {
       "endpoints": "Endpunkte und Formate",
       "providers": "Anbieter",
@@ -540,14 +540,14 @@
     },
     "timeseries": {
       "title": "Zeitreihen",
-      "note": "Jede Zeile ist eine Zeitreihe dieser Distribution. Ihre URL liefert nur die Daten dieser einen Reihe; die Werte bleiben bei der Zeitreihen-API.",
+      "note": "Jede Zeile ist eine Zeitreihe dieses Datensatzes. Ihre URL liefert nur die Daten dieser einen Reihe; die Werte bleiben bei der Zeitreihen-API.",
       "name": "Zeitreihe",
       "unit": "Einheit",
       "type": "Typ",
       "every": "Alle",
       "filter": "Zeitreihen filtern",
       "filterPlaceholder": "Zeitreihen filtern, z. B. NO2",
-      "caption": "Zeitreihen dieser Distribution",
+      "caption": "Zeitreihen dieses Datensatzes",
       "actions": "URL der Zeitreihe",
       "copy": "URL von {name} kopieren",
       "open": "{name} öffnen",
@@ -565,7 +565,7 @@
         "required": "Token für geschlossene Daten nötig"
       },
       "notice": {
-        "requiredTitle": "Diese Distribution enthält geschlossene Daten",
+        "requiredTitle": "Dieser Datensatz enthält geschlossene Daten",
         "optionalTitle": "Mit einem Token erhältst du höhere Kontingente",
         "requiredOne": "{providers} schränkt einen Teil dessen ein, was diese Adresse liefert. Ohne Token liefert die API nur den offenen Teil, deshalb verlangt dieser Code eines.",
         "requiredMany": "{providers} schränken einen Teil dessen ein, was diese Adresse liefert. Ohne Token liefert die API nur den offenen Teil, deshalb verlangt dieser Code eines.",
@@ -602,18 +602,18 @@
       "plan": {
         "recipe": {
           "try": "Ausprobieren",
-          "allRecords": "Alle Datensätze abrufen",
+          "allRecords": "Alle Einträge abrufen",
           "allRows": "Alle Zeilen abrufen"
         },
         "content": {
-          "returns": "Ein JSON-Objekt pro Seite: `Items` enthält bis zu {pageSize} Datensätze, `NextPage` ist die Adresse der nächsten Seite und auf der letzten null. Der Code folgt ihr und gibt einen Datensatz pro Zeile aus.",
-          "returnsEntity": "Ein JSON-Objekt pro Seite: `Items` enthält bis zu {pageSize} Datensätze vom Typ {entity}, `NextPage` ist die Adresse der nächsten Seite und auf der letzten null. Der Code folgt ihr und gibt einen Datensatz pro Zeile aus.",
+          "returns": "Ein JSON-Objekt pro Seite: `Items` enthält bis zu {pageSize} Einträge, `NextPage` ist die Adresse der nächsten Seite und auf der letzten null. Der Code folgt ihr und gibt einen Eintrag pro Zeile aus.",
+          "returnsEntity": "Ein JSON-Objekt pro Seite: `Items` enthält bis zu {pageSize} Einträge vom Typ {entity}, `NextPage` ist die Adresse der nächsten Seite und auf der letzten null. Der Code folgt ihr und gibt einen Eintrag pro Zeile aus.",
           "paging": "pagenumber ab 1 und pagesize ({pageSize} hier, Standard 10); Ende, wenn NextPage null ist",
           "noteFirstPage": "`pagenumber` wird immer gesendet: Ohne antworten manche Endpunkte mit einem einfachen Array statt mit dem Seitenobjekt.",
           "noteFields": "Hängen Sie `fields=Id,Shortname` an die Adresse, um nur diese Felder zu erhalten, und `language=en` für eine einzelne Sprache.",
-          "noteAll": "`pagesize=-1` liefert alles in einer Antwort; bei einer großen Distribution besser seitenweise abrufen.",
-          "noteClosed": "Geschlossene Datensätze kommen nur mit einem Token, das die passenden Rollen trägt; ohne lässt die API sie weg.",
-          "trySummary": "Fragt die ersten {count} Datensätze ab und gibt sie aus.",
+          "noteAll": "`pagesize=-1` liefert alles in einer Antwort; bei einem großen Datensatz besser seitenweise abrufen.",
+          "noteClosed": "Geschlossene Einträge kommen nur mit einem Token, das die passenden Rollen trägt; ohne lässt die API sie weg.",
+          "trySummary": "Fragt die ersten {count} Einträge ab und gibt sie aus.",
           "allSummary": "Folgt NextPage von der ersten bis zur letzten Seite."
         },
         "timeseries": {
@@ -642,19 +642,19 @@
           "returnsJson": "Eine GTFS-Realtime-FeedMessage als JSON: `header` und `entity[]`. Der Code gibt eine Entität pro Zeile aus.",
           "format": "der Accept-Header wählt es: {mediaType}",
           "paging": "keiner: jedes Mal der ganze Feed (FULL_DATASET)",
-          "noteJsonToo": "Dieselbe Adresse antwortet mit JSON, wenn der `Accept`-Header `application/json` ist; der Katalog führt das als eigene Distribution.",
-          "noteProtobufToo": "Dieselbe Adresse antwortet mit Protobuf, wenn der `Accept`-Header `application/x-protobuf` ist; der Katalog führt das als eigene Distribution.",
+          "noteJsonToo": "Dieselbe Adresse antwortet mit JSON, wenn der `Accept`-Header `application/json` ist; der Katalog führt das als eigenen Datensatz.",
+          "noteProtobufToo": "Dieselbe Adresse antwortet mit Protobuf, wenn der `Accept`-Header `application/x-protobuf` ist; der Katalog führt das als eigenen Datensatz.",
           "noteSnapshot": "Der Feed ist eine Momentaufnahme: Fragen Sie erneut ab, um ihm zu folgen, aber nicht schneller, als sich `header.timestamp` ändert.",
           "noteBindings": "Die Bibliotheken stehen über jedem Beispiel: `gtfs-realtime-bindings` für Python und JavaScript, das MobilityData-Modul für Go, `com.google.transit` für Java.",
           "feedProtobuf": "Feed abrufen und dekodieren",
           "feedJson": "Feed abrufen",
-          "feedSummary": "Fragt den Feed im Format dieser Distribution ab."
+          "feedSummary": "Fragt den Feed im Format dieses Datensatzes ab."
         },
         "siri": {
           "returns": "Ein SIRI-Dokument: XML mit einem ServiceDelivery-Element. Der Code speichert es beim Eintreffen.",
           "returnsEntity": "Ein SIRI-{entity}-Dokument: XML mit einem ServiceDelivery-Element. Der Code speichert es beim Eintreffen.",
           "noteSize": "Ein SIRI-Dokument kann groß sein, deshalb schreibt der Code es beim Eintreffen auf die Festplatte.",
-          "noteDataset": "`datasetId` in der Adresse wählt den Betreiber."
+          "noteDatasetId": "`datasetId` in der Adresse wählt den Betreiber."
         },
         "netex": {
           "returns": "Der NeTEx-Export des Betreibers als eine Zip-Datei mit XML-Dateien, gespiegelt von Open Data Hub.",
@@ -683,9 +683,9 @@
   "searchElement": {
     "label": "Im Katalog von Open Data Hub suchen",
     "title": "Echte Daten.\nBereit zur Nutzung.",
-    "description": "{datasets} Datensätze und {distributions} Distributionen zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",
-    "descriptionNoCount": "Datensätze zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",
-    "placeholder": "Datensätze suchen, z. B. Parkplätze, Wanderwege, Luftqualität …",
+    "description": "{collections} Sammlungen und {datasets} Datensätze zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",
+    "descriptionNoCount": "Sammlungen zu Mobilität, Tourismus, Umwelt und Landwirtschaft. Offen, standardisiert, immer aktuell.",
+    "placeholder": "Sammlungen suchen, z. B. Parkplätze, Wanderwege, Luftqualität …",
     "submit": "Suchen",
     "urlOverflow": "Die Suche ist zu lang für die Adresse dieser Seite, deshalb folgt die Adresse ihr nicht mehr. Kürzen Sie den Text."
   },
@@ -698,7 +698,7 @@
     "back": "Zurück zu {title}",
     "breadcrumb": "Brotkrumen",
     "what": "Daten",
-    "whatMany": "{count} Distributionen von {dataset}",
+    "whatMany": "{count} Datensätze von {collection}",
     "decidedBy": "Entscheidet",
     "goesTo": "Ihre Anfrage geht an",
     "nextTitle": "Wie es weitergeht",
@@ -720,9 +720,9 @@
       "subject": "Zugangsanfrage: {title}",
       "greeting": "Guten Tag,",
       "intro": "ich möchte Zugang zu den folgenden Daten auf Open Data Hub anfragen.",
-      "dataset": "Dataset: {title} ({id})",
-      "distribution": "Distribution: {title} ({id})",
-      "distributions": "Distributionen: alle dieses Datasets, die auf Anfrage sind",
+      "collection": "Sammlung: {title} ({id})",
+      "dataset": "Datensatz: {title} ({id})",
+      "datasets": "Datensätze: alle dieser Sammlung, die auf Anfrage sind",
       "page": "Seite: {url}",
       "decidedBy": "Entscheidet: {providers}",
       "about": "Für die Entscheidung brauchen Sie diese Angaben:",
