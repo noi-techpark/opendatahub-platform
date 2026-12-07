@@ -64,7 +64,7 @@ const what = computed(() =>
       v-else
       :title="title"
       :trail="[
-        { label: t('shell.nav.collections'), href: '/' },
+        { label: t('shell.nav.datasets'), href: '/' },
         { label: title, href: base },
       ]"
       :back-href="base"

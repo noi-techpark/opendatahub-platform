@@ -225,7 +225,7 @@ const partItems = computed(
             size="sm"
             :label="t('discovery.dataset.breadcrumb')"
             :items="[
-              { label: t('shell.nav.collections'), href: '/' },
+              { label: t('shell.nav.datasets'), href: '/' },
               { label: collectionTitle, href: collectionHref },
               { label: text.title },
             ]"

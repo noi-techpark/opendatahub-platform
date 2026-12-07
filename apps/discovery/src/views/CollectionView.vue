@@ -257,7 +257,7 @@ const linkClass = ['font-bold underline underline-offset-2', focusRing]
             size="sm"
             :label="t('discovery.collection.breadcrumb')"
             :items="[
-              { label: t('shell.nav.collections'), href: '/' },
+              { label: t('shell.nav.datasets'), href: '/' },
               { label: text.title },
             ]"
           />

@@ -407,9 +407,11 @@ describe('CollectionView header and details card', () => {
       modified: '2026-11-24T10:00:00Z',
       datasets: [summary('parking-stations.a')],
     })
-    expect(header(wrapper).text()).not.toContain('Updated')
-    expect(header(wrapper).text()).not.toMatch(/Datasets/)
-    expect(header(wrapper).text()).not.toContain('See the table')
+    const text = header(wrapper).text()
+    const fromTitle = text.slice(text.indexOf(header(wrapper).get('h1').text()))
+    expect(fromTitle).not.toContain('Updated')
+    expect(fromTitle).not.toMatch(/Datasets/)
+    expect(fromTitle).not.toContain('See the table')
     const card = wrapper.get('aside')
     expect(card.text()).toContain('Mobility')
     expect(card.text()).toContain('Last updated')

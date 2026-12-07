@@ -309,7 +309,7 @@ test.describe('discovery on the local ecosystem', () => {
       page
         .getByRole('navigation', { name: 'Breadcrumb' })
         .getByRole('listitem'),
-    ).toHaveText([/^Collections/, 'Parking stations'])
+    ).toHaveText([/^Datasets/, 'Parking stations'])
 
     await page.getByRole('button', { name: /^Filters/ }).click()
     await page.getByRole('button', { name: /^Realtime/ }).click()

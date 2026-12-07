@@ -29,7 +29,7 @@ function links() {
 describe('the header navigation', () => {
   it('leads to the website, discovery and the documentation of the environment it runs in', () => {
     expect(links()).toEqual({
-      Collections: appUrls.discovery,
+      Datasets: appUrls.discovery,
       About: appUrls.website,
       'API docs': docsUrl,
     })

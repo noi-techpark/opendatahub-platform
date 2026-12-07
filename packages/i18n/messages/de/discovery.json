@@ -48,7 +48,7 @@
     "platform": "Plattform",
     "tools": "Werkzeuge",
     "support": "Support",
-    "collections": "Sammlungen",
+    "datasets": "Datensätze",
     "changelog": "Änderungen",
     "apiDocs": "API-Dokumentation",
     "console": "Konsole",
@@ -56,7 +56,7 @@
     "sendRequest": "Anfrage senden"
   },
   "search": {
-    "heading": "Sammlungen",
+    "heading": "Datensätze",
     "placeholder": "Datensätze suchen",
     "submit": "Suchen",
     "sortLabel": "Sortieren nach",
