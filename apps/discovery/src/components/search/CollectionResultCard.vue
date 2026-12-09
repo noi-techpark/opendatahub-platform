@@ -65,6 +65,7 @@ const datasets = (count: number) =>
 
 <template>
   <CollectionCard
+    :data-tour="`collection-card-${collection.id}`"
     :title="text.title"
     :title-lang="text.lang"
     :description-lang="text.lang"

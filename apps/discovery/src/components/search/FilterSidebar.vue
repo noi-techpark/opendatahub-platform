@@ -105,6 +105,7 @@ const selected = (key: FacetKey, value: string) =>
       <Checkbox
         v-for="category in categoryValues"
         :key="category"
+        :data-tour="`filter-category-${category}`"
         :model-value="selected('category', category)"
         :label="labels.category(category)"
         :count="count(facets?.category, category)"

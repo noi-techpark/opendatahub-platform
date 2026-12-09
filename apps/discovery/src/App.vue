@@ -2,7 +2,7 @@
 import { provideLinkComponent } from 'opendatahub-vue-design'
 import type { AppConfig } from '@opendatahub/config'
 import { useMessages } from '@opendatahub/i18n/vue'
-import { AppShell, useSiteNav } from '@opendatahub/ui-shell'
+import { AppShell, TourPrompt, useSiteNav } from '@opendatahub/ui-shell'
 import { computed, watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { pageTitle } from './composables/use-page-title.ts'
@@ -50,5 +50,8 @@ watchEffect(() => {
     :reset-key="route.fullPath"
   >
     <RouterView />
+    <template v-if="route.path === '/'" #notices>
+      <TourPrompt />
+    </template>
   </AppShell>
 </template>

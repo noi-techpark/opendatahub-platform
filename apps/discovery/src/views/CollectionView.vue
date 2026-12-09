@@ -222,6 +222,7 @@ const tabs = computed<TabNavItem[]>(() =>
     label: t(`discovery.collection.tabs.${name}`),
     href: name === 'overview' ? base.value : `${base.value}/map`,
     current: name === active.value,
+    tour: `collection-tab-${name}`,
   })),
 )
 
@@ -289,7 +290,11 @@ const linkClass = ['font-bold underline underline-offset-2', focusRing]
 
       <UpcomingBreaking :collection-id="item.id" class="mt-6" />
 
-      <div v-if="active === 'map'" class="py-6 sm:py-8">
+      <div
+        v-if="active === 'map'"
+        data-tour="collection-map"
+        class="py-6 sm:py-8"
+      >
         <CollectionMap :key="item.id" :collection="item" :title="text.title" />
       </div>
 

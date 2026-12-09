@@ -120,6 +120,7 @@ const settled = computed(() => !results.query.isPending.value)
     <div :class="[containerPadding, 'flex flex-col gap-4 py-5 sm:py-7']">
       <SearchBar
         v-model:query="draft"
+        data-tour="search-bar"
         :sort="sort"
         :sort-options="sortOptions"
         :placeholder="t('discovery.search.placeholder')"

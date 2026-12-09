@@ -54,6 +54,13 @@ const tabPaths: Record<TabName, string> = {
   schema: '/schema',
   sample: '/sample',
 }
+const tabTours: Record<TabName, string> = {
+  overview: 'dataset-tab-overview',
+  getData: 'dataset-tab-get-data',
+  map: 'dataset-tab-map',
+  schema: 'dataset-tab-schema',
+  sample: 'dataset-tab-sample',
+}
 
 const DatasetMap = defineAsyncComponent(
   () => import('../components/dataset/DatasetMap.vue'),
@@ -130,6 +137,7 @@ const tabs = computed<TabNavItem[]>(() =>
     label: t(`discovery.dataset.tabs.${name}`),
     href: `${base.value}${tabPaths[name]}`,
     current: name === active.value,
+    tour: tabTours[name],
   })),
 )
 
@@ -259,6 +267,7 @@ const partItems = computed(
               v-for="entry in toolLinks"
               :key="entry.tool.id"
               :href="entry.href"
+              :data-tour="`tool-${entry.tool.id}`"
             >
               {{ localized(entry.tool.detail, lang).title }}
             </Button>

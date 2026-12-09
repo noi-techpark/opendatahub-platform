@@ -163,6 +163,7 @@ const linkClass = `inline-flex items-center gap-1.5 font-bold underline-offset-2
             plan.token === 'required' && !requestHref ? 'primary' : 'secondary'
           "
           :href="tokenPageUrl(consoleUrl)"
+          data-tour="create-token"
         >
           {{ t(`${key}.notice.createToken`) }}
         </Button>

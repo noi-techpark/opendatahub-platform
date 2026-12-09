@@ -134,6 +134,7 @@ const rows = computed(() =>
           :href="href(row.id)"
           :lang="row.lang"
           data-row-link
+          :data-tour="`dataset-link-${row.id}`"
           :class="['font-bold hover:underline', focusRing]"
         >
           {{ row.name }}
