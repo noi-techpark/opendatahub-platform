@@ -50,19 +50,25 @@ const widget = (id: string, type: string, size?: Size): Entry => ({
   size,
 })
 
-/** How the person uses the APIs, the datasets they depend on, and what is new, in that order. */
+/**
+ * What already works on top: the changelog and the tokens, with two figures beside them; then the
+ * usage, the datasets the person depends on, and what is new.
+ */
 function entriesOf(content: DefaultsContent): Entry[] {
   return [
+    widget('w-changelog', 'console.changelog', { w: 7, h: 6 }),
+    widget('w-tokens', 'console.tokens', { w: 5, h: 6 }),
+    widget('w-requests', 'console.sample.requests', { w: 6, h: 2 }),
+    widget('w-datasets-count', 'console.sample.datasets-count', { w: 6, h: 2 }),
     heading('w-usage', content.usage),
-    widget('w-requests', 'console.sample.requests'),
-    widget('w-rate-limit', 'console.sample.rate-limit'),
-    widget('w-success', 'console.sample.success'),
-    widget('w-datasets-count', 'console.sample.datasets-count'),
-    widget('w-requests-per-day', 'console.sample.requests-per-day'),
-    widget('w-tokens', 'console.tokens', { w: 4, h: 4 }),
+    widget('w-rate-limit', 'console.sample.rate-limit', { w: 6, h: 2 }),
+    widget('w-success', 'console.sample.success', { w: 6, h: 2 }),
+    widget('w-requests-per-day', 'console.sample.requests-per-day', {
+      w: 12,
+      h: 4,
+    }),
     heading('w-datasets', content.datasets),
-    widget('w-datasets-list', 'console.sample.datasets'),
-    widget('w-changelog', 'console.changelog', { w: 5, h: 6 }),
+    widget('w-datasets-list', 'console.sample.datasets', { w: 12, h: 6 }),
     heading('w-discover', content.discover),
     widget('w-new-datasets', 'console.sample.new-datasets'),
     link('w-docs', content.docs),

@@ -671,7 +671,7 @@
     },
     "datasets": {
       "title": "My datasets",
-      "description": "The datasets you call, and the changes that reach you."
+      "description": "The datasets you call, and how each is doing."
     },
     "discover": {
       "title": "Discover",

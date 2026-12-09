@@ -310,16 +310,16 @@ export function scrollers(page: Page) {
 
 /** The widgets of the standard dashboard, in its order, by manifest id. */
 export const standardTypes = [
-  'console.section-title',
+  'console.changelog',
+  'console.tokens',
   'console.sample.requests',
+  'console.sample.datasets-count',
+  'console.section-title',
   'console.sample.rate-limit',
   'console.sample.success',
-  'console.sample.datasets-count',
   'console.sample.requests-per-day',
-  'console.tokens',
   'console.section-title',
   'console.sample.datasets',
-  'console.changelog',
   'console.section-title',
   'console.sample.new-datasets',
   'console.link',
@@ -328,14 +328,14 @@ export const standardTypes = [
 
 /** The titles of the framed widgets of the standard dashboard, in its order. */
 export const standardFrames = [
+  'Changelog',
+  'Tokens',
   'My API requests',
+  'Datasets in use',
   'Rate limit today',
   'Successful calls',
-  'Datasets in use',
   'My requests per day',
-  'Tokens',
   'Datasets I use',
-  'Changelog',
   'New datasets',
   'API documentation',
   'Missing a dataset?',

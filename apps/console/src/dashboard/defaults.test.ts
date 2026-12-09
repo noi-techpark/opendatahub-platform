@@ -8,18 +8,18 @@ const at = (widgets: PlacedWidget[], id: string) =>
   widgets.find((widget) => widget.id === id)!
 
 describe('defaultWidgets', () => {
-  it('is the usage, the datasets and what is new, each under its heading, in that order', () => {
+  it('is the changelog, the tokens and two figures on top, then the usage, the datasets and what is new under their headings', () => {
     expect(standardWidgets().map((widget) => widget.type)).toEqual([
-      'console.section-title',
+      'console.changelog',
+      'console.tokens',
       'console.sample.requests',
+      'console.sample.datasets-count',
+      'console.section-title',
       'console.sample.rate-limit',
       'console.sample.success',
-      'console.sample.datasets-count',
       'console.sample.requests-per-day',
-      'console.tokens',
       'console.section-title',
       'console.sample.datasets',
-      'console.changelog',
       'console.section-title',
       'console.sample.new-datasets',
       'console.link',

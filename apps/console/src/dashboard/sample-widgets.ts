@@ -10,6 +10,8 @@ const figure = {
   // Three columns also keep the figures two to a row on the six-column grid.
   minSize: { w: 3, h: 2 },
   maxSize: { w: 6, h: 3 },
+  // A figure is small at any width it has on the wide grid, so a phone shows two to a row.
+  narrow: { xs: { w: 1 } },
   options: noOptions,
 } as const satisfies Partial<SampleWidget>
 

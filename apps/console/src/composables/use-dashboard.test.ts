@@ -358,7 +358,7 @@ describe('the standard dashboard', () => {
       usage: { title: `Usage ${language.value}`, description: '' },
     })
   const usageTitle = (dash: { widgets: PlacedWidget[] }) =>
-    dash.widgets[0]!.options.title
+    dash.widgets.find((widget) => widget.id === 'w-usage')!.options.title
 
   it('follows the language while the person has not edited it', async () => {
     const language = ref('en')
