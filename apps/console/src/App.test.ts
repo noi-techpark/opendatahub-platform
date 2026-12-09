@@ -42,7 +42,7 @@ describe('App', () => {
     expect(wrapper.get('main').text()).toBe('fine')
   })
 
-  it('has the documentation, the request and the help address at the bottom of the sidebar, and the request in the header', async () => {
+  it('has the documentation and the request at the bottom of the sidebar, without a bare help address, and the request in the header', async () => {
     vi.stubGlobal(
       'matchMedia',
       (query: string) =>
@@ -66,7 +66,7 @@ describe('App', () => {
     await flushPromises()
     const footer = wrapper.get('aside nav').findAll('a')
     const links = footer
-      .slice(-3)
+      .slice(-2)
       .map((link) => [link.text(), link.attributes('href')])
     expect(links).toEqual([
       ['Documentation', config.docsUrl],
@@ -74,8 +74,12 @@ describe('App', () => {
         'Send a request',
         `mailto:${config.helpEmail}?subject=Open%20Data%20Hub%20request`,
       ],
-      [config.helpEmail, `mailto:${config.helpEmail}`],
     ])
+    expect(
+      footer.some(
+        (link) => link.attributes('href') === `mailto:${config.helpEmail}`,
+      ),
+    ).toBe(false)
     expect(wrapper.get('header a[href^="mailto:"]').attributes('href')).toBe(
       `mailto:${config.helpEmail}?subject=Open%20Data%20Hub%20request`,
     )
