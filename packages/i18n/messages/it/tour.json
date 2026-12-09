@@ -11,7 +11,8 @@
     "back": "Indietro",
     "close": "Chiudi il tour",
     "done": "Fine",
-    "progress": "Parte {current} di {total}",
+    "stepCount": "Passo {current} di {total}",
+    "partCount": "Parte {current} di {total}",
     "skipPart": "Salta questa parte",
     "lost": "Questo passaggio è in un'altra pagina.",
     "goThere": "Vai",
@@ -23,6 +24,10 @@
     "filters-open": "Su un telefono i filtri stanno dietro questo pulsante. Premilo.",
     "header-menu": "Su un telefono i link dell'intestazione sono nel menu. Premilo.",
     "account-nav-open": "Su un telefono le sezioni della console stanno dietro questo pulsante. Premilo."
+  },
+  "alternatives": {
+    "home-collection": "La raccolta non è in questa pagina. Scrivi “Alloggi” e premi Cerca.",
+    "sta-gtfs-dataset": "Il dataset è in un'altra pagina. Scrivi “GTFS” nella casella di ricerca."
   },
   "steps": {
     "intro": {

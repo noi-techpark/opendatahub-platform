@@ -85,22 +85,23 @@ describe('the tour switch', () => {
 
 describe("What's new", () => {
   it('starts the tour in the app where it starts, at its first step', async () => {
-    const { wrapper } = shell('discovery', true)
+    const { wrapper, context } = shell('discovery', true)
     await flushPromises()
     const entry = wrapper.get('header [data-test="tour-entry"]')
     expect(entry.element.tagName).toBe('BUTTON')
     expect(entry.text()).toBe("What's new")
     await entry.trigger('click')
     await flushPromises()
-    expect(new URL(window.location.href).searchParams.get('tour')).toBe(
-      'whats-new',
-    )
+    expect(context.router.currentRoute.value.query).toMatchObject({
+      tour: 'whats-new',
+      step: 'intro',
+    })
     expect(document.querySelector('[data-tour-frame]')?.textContent).toContain(
       'A short tour',
     )
   })
 
-  it('links to the app where the tour starts, with the tour, its step and the language', async () => {
+  it('links to the app where the tour starts, with the tour and its step, which keeps its own language', async () => {
     const { wrapper } = shell('console', true, { languages: ['de'] })
     await flushPromises()
     const entry = wrapper.get('header [data-test="tour-entry"]')
@@ -111,7 +112,6 @@ describe("What's new", () => {
     expect(Object.fromEntries(href.searchParams)).toEqual({
       tour: 'whats-new',
       step: 'intro',
-      tl: 'de',
     })
   })
 })

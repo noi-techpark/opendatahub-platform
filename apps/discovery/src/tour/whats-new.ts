@@ -5,6 +5,7 @@ import {
   type TourContext,
 } from 'opendatahub-vue-design'
 import {
+  tourAltText,
   tourOpenerText,
   tourStepTexts,
   type TourEntry,
@@ -55,12 +56,13 @@ export const whatsNew = defineTour({
       onMissing: 'skip',
     },
     {
-      // The card can be past the first page of results; the search box is the way to it then.
+      // The card can be past the first page of results; the card then says to search for it.
       id: 'home-collection',
       part: 2,
       url: '/?category=tourism',
-      target: [tab('collection-card-accommodation'), tab('search-bar')],
+      target: tab('collection-card-accommodation'),
       ...tourStepTexts('home-collection'),
+      altBody: tourAltText('home-collection'),
       advanceOn: advanceOnUrl(onPath('/collections/accommodation')),
     },
     {
@@ -167,11 +169,9 @@ export const whatsNew = defineTour({
       id: 'sta-gtfs-dataset',
       part: 8,
       url: transport,
-      target: [
-        tab('dataset-link-sta-public-transport.gtfs-static'),
-        tab('dataset-search'),
-      ],
+      target: tab('dataset-link-sta-public-transport.gtfs-static'),
       ...tourStepTexts('sta-gtfs-dataset'),
+      altBody: tourAltText('sta-gtfs-dataset'),
       advanceOn: advanceOnUrl(onPath(gtfs)),
     },
     {

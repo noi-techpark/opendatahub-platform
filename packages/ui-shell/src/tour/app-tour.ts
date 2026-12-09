@@ -17,7 +17,7 @@ import {
   type MessageSchema,
 } from '@opendatahub/i18n'
 import { inject, shallowRef, type InjectionKey, type Plugin } from 'vue'
-import type { LocationQueryRaw, Router } from 'vue-router'
+import type { Router } from 'vue-router'
 
 /** The apps a tour runs in, by their key in the runner's origins. */
 export type TourApp = 'discovery' | 'console' | 'databrowser'
@@ -75,19 +75,12 @@ function createAppTour(options: AppTourOptions): AppTour {
     language: () => language.value,
     storageKey: 'opendatahub-tour',
     tours: options.tours,
+    appsWithoutLanguage: ['databrowser'],
     navigate: (href) => void options.router.push(href),
+    replace: (href) => void options.router.replace(href),
     hiddenOn: (url) => url.pathname === '/auth/callback',
   })
-  const { router } = options
-  // The design system's router port types the query as unknown values; vue-router wants raw query values.
-  installTourRouter(
-    {
-      afterEach: (guard) => router.afterEach(guard),
-      replace: ({ path, query, hash }) =>
-        router.replace({ path, hash, query: query as LocationQueryRaw }),
-    },
-    runner,
-  )
+  installTourRouter(options.router, runner)
   const { entry } = options
   const entryHref = () =>
     entry.app === options.app
@@ -95,6 +88,7 @@ function createAppTour(options: AppTourOptions): AppTour {
       : runner.href(new URL(entry.url, origins[entry.app]).href, {
           tour: entry.tour,
           step: entry.step,
+          app: entry.app,
         })
   return { runner, entry, entryHref }
 }
@@ -132,6 +126,13 @@ export function tourStepTexts(id: StepId): { title: TourText; body: TourText } {
     title: text(`tour.steps.${id}.title`),
     body: text(`tour.steps.${id}.body`),
   }
+}
+
+type AltStepId = keyof MessageSchema['tour']['alternatives']
+
+/** The body a step shows as a card when its target is not on the page. */
+export function tourAltText(id: AltStepId): TourText {
+  return text(`tour.alternatives.${id}`)
 }
 
 /** The body a step shows while it points at the opener of its target (a phone drawer, a menu). */

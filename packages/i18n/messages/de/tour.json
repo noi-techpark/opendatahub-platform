@@ -11,7 +11,8 @@
     "back": "Zurück",
     "close": "Tour beenden",
     "done": "Fertig",
-    "progress": "Teil {current} von {total}",
+    "stepCount": "Schritt {current} von {total}",
+    "partCount": "Teil {current} von {total}",
     "skipPart": "Diesen Teil überspringen",
     "lost": "Dieser Schritt liegt auf einer anderen Seite.",
     "goThere": "Dorthin",
@@ -23,6 +24,10 @@
     "filters-open": "Auf dem Telefon liegen die Filter hinter dieser Schaltfläche. Tippen Sie darauf.",
     "header-menu": "Auf dem Telefon stehen die Links der Kopfzeile im Menü. Tippen Sie darauf.",
     "account-nav-open": "Auf dem Telefon liegen die Bereiche der Konsole hinter dieser Schaltfläche. Tippen Sie darauf."
+  },
+  "alternatives": {
+    "home-collection": "Die Sammlung ist nicht auf dieser Seite. Geben Sie „Unterkünfte“ ein und klicken Sie auf Suchen.",
+    "sta-gtfs-dataset": "Der Datensatz ist auf einer anderen Seite. Geben Sie „GTFS“ in das Suchfeld ein."
   },
   "steps": {
     "intro": {

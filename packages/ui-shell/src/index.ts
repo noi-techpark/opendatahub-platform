@@ -18,6 +18,7 @@ export { useDisplayName } from './shell/use-display-name.ts'
 export { useSiteNav } from './shell/use-site-nav.ts'
 export {
   appTourPlugin,
+  tourAltText,
   tourKeys,
   tourOpenerText,
   tourStepTexts,

@@ -11,7 +11,8 @@
     "back": "Back",
     "close": "Close tour",
     "done": "Done",
-    "progress": "Part {current} of {total}",
+    "stepCount": "Step {current} of {total}",
+    "partCount": "Part {current} of {total}",
     "skipPart": "Skip this part",
     "lost": "This step is on another page.",
     "goThere": "Go there",
@@ -23,6 +24,10 @@
     "filters-open": "On a phone the filters are behind this button. Press it.",
     "header-menu": "On a phone the header links are in the menu. Press it.",
     "account-nav-open": "On a phone the console sections are behind this button. Press it."
+  },
+  "alternatives": {
+    "home-collection": "The collection is not on this page. Type “Accommodation” and press Search.",
+    "sta-gtfs-dataset": "The dataset is on another page. Type “GTFS” in the search box."
   },
   "steps": {
     "intro": {

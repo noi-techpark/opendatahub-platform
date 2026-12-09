@@ -44,7 +44,10 @@ export function whatsNewTour(status: () => SessionStatus) {
         url: '/credentials/new',
         target: tab('token-name'),
         ...tourStepTexts('token-name'),
-        advanceOn: advanceOnInput(),
+        advanceOn: advanceOnInput(
+          tab('token-name'),
+          (value) => value.trim() !== '',
+        ),
         onMissing: 'skip',
       },
       {
