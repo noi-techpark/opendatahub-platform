@@ -17,6 +17,7 @@ import enDiscovery from '../../messages/en/discovery.json'
 import enLogin from '../../messages/en/login.json'
 import enMapElement from '../../messages/en/map-element.json'
 import enShell from '../../messages/en/shell.json'
+import enTour from '../../messages/en/tour.json'
 import deAuth from '../../messages/de/auth.json'
 import deBackoffice from '../../messages/de/backoffice.json'
 import deBackofficeCatalog from '../../messages/de/backoffice-catalog.json'
@@ -36,6 +37,7 @@ import deDiscovery from '../../messages/de/discovery.json'
 import deLogin from '../../messages/de/login.json'
 import deMapElement from '../../messages/de/map-element.json'
 import deShell from '../../messages/de/shell.json'
+import deTour from '../../messages/de/tour.json'
 import itAuth from '../../messages/it/auth.json'
 import itBackoffice from '../../messages/it/backoffice.json'
 import itBackofficeCatalog from '../../messages/it/backoffice-catalog.json'
@@ -55,6 +57,7 @@ import itDiscovery from '../../messages/it/discovery.json'
 import itLogin from '../../messages/it/login.json'
 import itMapElement from '../../messages/it/map-element.json'
 import itShell from '../../messages/it/shell.json'
+import itTour from '../../messages/it/tour.json'
 import type { Locale } from './locales.ts'
 
 const en = {
@@ -81,6 +84,7 @@ const en = {
   auth: enAuth,
   shell: enShell,
   login: enLogin,
+  tour: enTour,
 }
 
 /** The English messages are the schema every other locale must match. */
@@ -119,6 +123,7 @@ export const messages: Record<Locale, MessageSchema> = {
     auth: itAuth,
     shell: itShell,
     login: itLogin,
+    tour: itTour,
   },
   de: {
     changelog: deChangelog,
@@ -144,6 +149,7 @@ export const messages: Record<Locale, MessageSchema> = {
     auth: deAuth,
     shell: deShell,
     login: deLogin,
+    tour: deTour,
   },
 }
 

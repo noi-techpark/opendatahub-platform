@@ -1,0 +1,137 @@
+{
+  "entry": "Novità",
+  "prompt": {
+    "title": "Prima volta? Fai il tour",
+    "body": "Un breve tour mostra le novità dell'Open Data Hub.",
+    "start": "Inizia il tour",
+    "later": "Non ora"
+  },
+  "chrome": {
+    "next": "Avanti",
+    "back": "Indietro",
+    "close": "Chiudi il tour",
+    "done": "Fine",
+    "progress": "Parte {current} di {total}",
+    "skipPart": "Salta questa parte",
+    "lost": "Questo passaggio è in un'altra pagina.",
+    "goThere": "Vai",
+    "cold": "Continuare il tour?",
+    "continue": "Continua",
+    "decline": "No, grazie"
+  },
+  "openers": {
+    "filters-open": "Su un telefono i filtri stanno dietro questo pulsante. Premilo.",
+    "header-menu": "Su un telefono i link dell'intestazione sono nel menu. Premilo.",
+    "account-nav-open": "Su un telefono le sezioni della console stanno dietro questo pulsante. Premilo."
+  },
+  "steps": {
+    "intro": {
+      "title": "Un breve tour",
+      "body": "Questo tour mostra il nuovo Open Data Hub: il catalogo, il tuo token di accesso e il Databrowser. Indica soltanto; i clic li fai tu."
+    },
+    "home-category": {
+      "title": "Filtra per categoria",
+      "body": "Spunta “Turismo”. L'elenco mostra solo le raccolte sul turismo."
+    },
+    "home-category-apply": {
+      "title": "Vedi i risultati",
+      "body": "Premi “Mostra i risultati” per chiudere i filtri e leggere l'elenco."
+    },
+    "home-collection": {
+      "title": "Apri una raccolta",
+      "body": "Una raccolta riunisce dataset collegati. Apri “Alloggi”."
+    },
+    "collection-dataset": {
+      "title": "Scegli un dataset",
+      "body": "Questo elenco mostra i dataset della raccolta. Apri “Accommodations by LTS”."
+    },
+    "dataset-endpoints": {
+      "title": "La fonte dei dati",
+      "body": "“Endpoint e formati” indica l'indirizzo dei dati e il loro formato. Qui si trovano davvero i dati."
+    },
+    "dataset-tab-schema": {
+      "title": "Schema",
+      "body": "Lo schema elenca ogni campo dei dati e che cosa significa. Apri la scheda per leggerlo."
+    },
+    "dataset-tab-map": {
+      "title": "Mappa",
+      "body": "La mappa mostra dove si trovano questi dati. Apri la scheda per vederla."
+    },
+    "dataset-tab-get-data": {
+      "title": "API e download",
+      "body": "Qui trovi l'indirizzo dei dati e il codice per leggerli. Apri la scheda."
+    },
+    "get-data-token": {
+      "title": "Ottieni un token",
+      "body": "Un token ti dà quote più alte. “Crea un token” ti porta alla console."
+    },
+    "token-sign-in": {
+      "title": "Accedi prima",
+      "body": "La console richiede il tuo account. Premi “Accedi”: torni qui e il tour continua."
+    },
+    "token-name": {
+      "title": "Dai un nome al token",
+      "body": "Scrivi un nome che riconosci, per esempio “Prova tour”. Potrai revocare il token in seguito."
+    },
+    "token-permissions": {
+      "title": "Scegli cosa può fare",
+      "body": "Scegli le API che il token può usare. Il riquadro sotto spiega a parole semplici che cosa potrà fare."
+    },
+    "token-expiration": {
+      "title": "Imposta una scadenza",
+      "body": "Un token che scade è più sicuro. Scegli per quanto tempo deve funzionare."
+    },
+    "token-submit": {
+      "title": "Crea il token",
+      "body": "Premi “Crea il token”. Il token viene mostrato una sola volta: preparati a copiarlo."
+    },
+    "token-reveal": {
+      "title": "Copialo ora",
+      "body": "Questa è l'unica volta in cui il token viene mostrato. Copialo, conservalo e premi “L'ho salvato”."
+    },
+    "token-list": {
+      "title": "I tuoi token",
+      "body": "Il nuovo token compare qui, senza il suo valore. Se era solo una prova, revocalo dal menu della riga."
+    },
+    "console-nav-dashboard": {
+      "title": "Torna alla dashboard",
+      "body": "La barra laterale ti guida nella console. Apri “Dashboard”."
+    },
+    "console-dashboard": {
+      "title": "La tua dashboard",
+      "body": "I widget mostrano i dati che ti interessano. “Personalizza la dashboard” permette di aggiungerli e spostarli."
+    },
+    "console-to-datasets": {
+      "title": "Torna al catalogo",
+      "body": "“Dataset” nell'intestazione riporta al catalogo."
+    },
+    "search-transport": {
+      "title": "Cerca nel catalogo",
+      "body": "Scrivi “public transport” e premi Cerca."
+    },
+    "search-result-sta": {
+      "title": "Apri un risultato",
+      "body": "Apri la raccolta “Trasporto pubblico STA”."
+    },
+    "sta-map-tab": {
+      "title": "La mappa della raccolta",
+      "body": "Le raccolte con dati geografici hanno una scheda Mappa. Aprila."
+    },
+    "sta-map": {
+      "title": "Tutti i livelli su una mappa",
+      "body": "Ogni livello è un dataset. Usa l'elenco dei livelli per attivarli e disattivarli."
+    },
+    "sta-overview-tab": {
+      "title": "Torna alla panoramica",
+      "body": "La scheda Panoramica elenca i dataset della raccolta."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Apri gli orari",
+      "body": "“STA timetables (GTFS)” contiene gli orari programmati di autobus, treni e funivie."
+    },
+    "gtfs-open-databrowser": {
+      "title": "Aprilo nel Databrowser",
+      "body": "“Apri in Databrowser” permette di sfogliare e filtrare i record di questo dataset."
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "entry": "Neuigkeiten",
+  "prompt": {
+    "title": "Neu hier? Machen Sie die Tour",
+    "body": "Eine kurze Tour zeigt die Neuigkeiten im Open Data Hub.",
+    "start": "Tour starten",
+    "later": "Jetzt nicht"
+  },
+  "chrome": {
+    "next": "Weiter",
+    "back": "Zurück",
+    "close": "Tour beenden",
+    "done": "Fertig",
+    "progress": "Teil {current} von {total}",
+    "skipPart": "Diesen Teil überspringen",
+    "lost": "Dieser Schritt liegt auf einer anderen Seite.",
+    "goThere": "Dorthin",
+    "cold": "Tour fortsetzen?",
+    "continue": "Fortsetzen",
+    "decline": "Nein, danke"
+  },
+  "openers": {
+    "filters-open": "Auf dem Telefon liegen die Filter hinter dieser Schaltfläche. Tippen Sie darauf.",
+    "header-menu": "Auf dem Telefon stehen die Links der Kopfzeile im Menü. Tippen Sie darauf.",
+    "account-nav-open": "Auf dem Telefon liegen die Bereiche der Konsole hinter dieser Schaltfläche. Tippen Sie darauf."
+  },
+  "steps": {
+    "intro": {
+      "title": "Eine kurze Tour",
+      "body": "Diese Tour zeigt den neuen Open Data Hub: den Katalog, Ihr Zugangstoken und den Databrowser. Sie zeigt nur auf Elemente; die Klicks machen Sie."
+    },
+    "home-category": {
+      "title": "Nach Kategorie filtern",
+      "body": "Kreuzen Sie „Tourismus“ an. Die Liste zeigt dann nur Sammlungen zum Thema Tourismus."
+    },
+    "home-category-apply": {
+      "title": "Ergebnisse ansehen",
+      "body": "Klicken Sie auf „Ergebnisse anzeigen“, um die Filter zu schließen und die Liste zu lesen."
+    },
+    "home-collection": {
+      "title": "Sammlung öffnen",
+      "body": "Eine Sammlung fasst verwandte Datensätze zusammen. Öffnen Sie „Unterkünfte“."
+    },
+    "collection-dataset": {
+      "title": "Datensatz wählen",
+      "body": "Diese Liste zeigt die Datensätze der Sammlung. Öffnen Sie „Accommodations by LTS“."
+    },
+    "dataset-endpoints": {
+      "title": "Die Datenquelle",
+      "body": "„Endpunkte und Formate“ nennt die Adresse der Daten und ihr Format. Dort liegen die Daten tatsächlich."
+    },
+    "dataset-tab-schema": {
+      "title": "Schema",
+      "body": "Das Schema listet jedes Feld der Daten und seine Bedeutung. Öffnen Sie den Reiter, um es zu lesen."
+    },
+    "dataset-tab-map": {
+      "title": "Karte",
+      "body": "Die Karte zeigt, wo diese Daten liegen. Öffnen Sie den Reiter, um sie zu sehen."
+    },
+    "dataset-tab-get-data": {
+      "title": "API & Download",
+      "body": "Hier finden Sie die Adresse der Daten und Code, um sie zu lesen. Öffnen Sie den Reiter."
+    },
+    "get-data-token": {
+      "title": "Token erhalten",
+      "body": "Ein Token gibt Ihnen höhere Kontingente. „Token erstellen“ führt Sie zur Konsole."
+    },
+    "token-sign-in": {
+      "title": "Zuerst anmelden",
+      "body": "Die Konsole braucht Ihr Konto. Klicken Sie auf „Anmelden“; Sie kehren hierher zurück, und die Tour geht weiter."
+    },
+    "token-name": {
+      "title": "Token benennen",
+      "body": "Geben Sie einen Namen ein, den Sie wiedererkennen, zum Beispiel „Tour-Test“. Sie können das Token später widerrufen."
+    },
+    "token-permissions": {
+      "title": "Berechtigungen wählen",
+      "body": "Wählen Sie die APIs, die das Token nutzen darf. Das Feld darunter sagt in einfachen Worten, was es darf."
+    },
+    "token-expiration": {
+      "title": "Ablauf festlegen",
+      "body": "Ein Token mit Ablauf ist sicherer. Wählen Sie, wie lange es gültig sein soll."
+    },
+    "token-submit": {
+      "title": "Token erstellen",
+      "body": "Klicken Sie auf „Token erstellen“. Das Token wird nur einmal angezeigt; halten Sie sich zum Kopieren bereit."
+    },
+    "token-reveal": {
+      "title": "Jetzt kopieren",
+      "body": "Nur jetzt wird das Token angezeigt. Kopieren Sie es, bewahren Sie es sicher auf und klicken Sie auf „Ich habe es gespeichert“."
+    },
+    "token-list": {
+      "title": "Ihre Token",
+      "body": "Das neue Token steht hier, ohne seinen Wert. War es nur ein Test, widerrufen Sie es über das Zeilenmenü."
+    },
+    "console-nav-dashboard": {
+      "title": "Zurück zum Dashboard",
+      "body": "Die Seitenleiste führt durch Ihre Konsole. Öffnen Sie „Dashboard“."
+    },
+    "console-dashboard": {
+      "title": "Ihr Dashboard",
+      "body": "Widgets zeigen die Daten, die Sie interessieren. Mit „Dashboard anpassen“ fügen Sie sie hinzu und verschieben sie."
+    },
+    "console-to-datasets": {
+      "title": "Zurück zum Katalog",
+      "body": "„Datensätze“ in der Kopfzeile führt zurück zum Katalog."
+    },
+    "search-transport": {
+      "title": "Im Katalog suchen",
+      "body": "Geben Sie „public transport“ ein und klicken Sie auf Suchen."
+    },
+    "search-result-sta": {
+      "title": "Ergebnis öffnen",
+      "body": "Öffnen Sie die Sammlung „Öffentlicher Verkehr STA“."
+    },
+    "sta-map-tab": {
+      "title": "Die Sammlungskarte",
+      "body": "Sammlungen mit Geodaten haben einen Reiter Karte. Öffnen Sie ihn."
+    },
+    "sta-map": {
+      "title": "Alle Ebenen auf einer Karte",
+      "body": "Jede Ebene ist ein Datensatz. Mit der Ebenenliste schalten Sie sie ein und aus."
+    },
+    "sta-overview-tab": {
+      "title": "Zurück zum Überblick",
+      "body": "Der Reiter Überblick listet die Datensätze der Sammlung auf."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Fahrpläne öffnen",
+      "body": "„STA timetables (GTFS)“ enthält die geplanten Fahrpläne von Bussen, Zügen und Seilbahnen."
+    },
+    "gtfs-open-databrowser": {
+      "title": "Im Databrowser öffnen",
+      "body": "Mit „In Databrowser öffnen“ durchsuchen und filtern Sie die Einträge dieses Datensatzes."
+    }
+  }
+}
