@@ -6,13 +6,17 @@ import { sessionPlugin } from '@opendatahub/auth/vue'
 import { getConfig } from '@opendatahub/config'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
 import { identityPlugin } from '@opendatahub/identity/vue'
-import { appTourPlugin, createAppSession } from '@opendatahub/ui-shell'
+import {
+  appTourPlugin,
+  createAppSession,
+  whatsNewEntry,
+} from '@opendatahub/ui-shell'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { appContextPlugin } from './context.ts'
 import { configureTrustedWidgets } from './dashboard/manifests.ts'
 import { createAppRouter } from './router/index.ts'
-import { whatsNewEntry, whatsNewTour } from './tour/whats-new.ts'
+import { whatsNewTour } from './tour/whats-new.ts'
 
 const config = getConfig()
 configureTrustedWidgets(config)

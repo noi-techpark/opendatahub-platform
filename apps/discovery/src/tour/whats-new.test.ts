@@ -1,4 +1,9 @@
-import type { TourStep } from 'opendatahub-vue-design'
+import { tourTarget, type TourStep } from 'opendatahub-vue-design'
+import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing'
+import {
+  stubScreenWidth,
+  whatsNewCrossingProblems,
+} from '@opendatahub/ui-shell/testing'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RouterView } from 'vue-router'
@@ -153,31 +158,6 @@ const catalog = fakeCatalog({
     }),
 })
 
-function screen(width: number) {
-  vi.stubGlobal(
-    'matchMedia',
-    (query: string) =>
-      ({
-        matches: query.includes('min-width: 1024px') && width >= 1024,
-        media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  )
-}
-
-const selectors = (list: TourStep['target']) =>
-  list === undefined ? [] : typeof list === 'string' ? [list] : [...list]
-
-const present = (list: TourStep['target']) =>
-  selectors(list).some((selector) => document.querySelector(selector))
-
-async function settle() {
-  await flushPromises()
-  await new Promise((resolve) => setTimeout(resolve, 20))
-  await flushPromises()
-}
-
 async function openAt(path: string) {
   const { plugins, router } = appPlugins(catalog)
   await router.push(path)
@@ -185,7 +165,7 @@ async function openAt(path: string) {
     global: { plugins },
     attachTo: document.body,
   })
-  await settle()
+  await flushPromises()
   return { wrapper, router }
 }
 
@@ -201,11 +181,11 @@ afterEach(() => {
 describe("discovery's What's new steps", () => {
   it.each(stepsWithTargets.map((step) => [step.id, step] as const))(
     '%s points at its own target on its page on a desktop',
-    async (_id, step) => {
-      screen(1280)
+    async (id, step) => {
+      stubScreenWidth(1280)
       const { wrapper } = await openAt(String(step.url))
-      const [primary] = selectors(step.target)
-      expect(document.querySelector(primary!)).not.toBeNull()
+      const [found] = await whenTourStepsPresent(whatsNew, [id])
+      expect(found!.target).toBeDefined()
       wrapper.unmount()
     },
   )
@@ -214,37 +194,31 @@ describe("discovery's What's new steps", () => {
     stepsWithTargets
       .filter((step) => step.opener !== undefined)
       .map((step) => [step.id, step] as const),
-  )('%s points at its opener on a phone', async (_id, step) => {
-    screen(390)
+  )('%s points at its opener on a phone', async (id, step) => {
+    stubScreenWidth(390)
     const { wrapper } = await openAt(String(step.url))
-    expect(present(step.target)).toBe(false)
-    expect(present(step.opener)).toBe(true)
+    const [found] = await whenTourStepsPresent(whatsNew, [id])
+    expect(found).toMatchObject({ target: undefined })
+    expect(found!.opener).toBeDefined()
     wrapper.unmount()
   })
 
   it('points at "Show results" inside the open filter drawer on a phone', async () => {
-    screen(390)
+    stubScreenWidth(390)
     const { wrapper } = await openAt('/?category=tourism')
-    document.querySelector<HTMLElement>('[data-tour="filters-open"]')!.click()
-    await settle()
-    const apply = steps.find((step) => step.id === 'home-category-apply')!
-    expect(present(apply.target)).toBe(true)
+    document.querySelector<HTMLElement>(tourTarget('filters-open'))!.click()
+    const [category, apply] = await whenTourStepsPresent(whatsNew, [
+      'home-category',
+      'home-category-apply',
+    ])
+    expect(apply!.target?.closest(tourTarget('filters-drawer'))).not.toBeNull()
     expect(
-      present(
-        '[data-tour="filters-drawer"] [data-tour="filter-category-tourism"]',
-      ),
-    ).toBe(true)
+      category!.target?.closest(tourTarget('filters-drawer')),
+    ).not.toBeNull()
     wrapper.unmount()
   })
 
-  it('hands over to the console and the Databrowser at the steps the spec names', () => {
-    const handoffs = steps
-      .filter((step) => step.next || step.previous)
-      .map((step) => [step.id, step.next?.app ?? step.previous?.app])
-    expect(handoffs).toEqual([
-      ['get-data-token', 'console'],
-      ['search-transport', 'console'],
-      ['gtfs-open-databrowser', 'databrowser'],
-    ])
+  it('meets the other app at the crossings both declare', () => {
+    expect(whatsNewCrossingProblems(whatsNew, 'discovery')).toEqual([])
   })
 })

@@ -91,7 +91,6 @@ const showLabel = computed(() =>
     <div class="flex items-start gap-2">
       <TextInput
         v-model="table.draft.value"
-        data-tour="dataset-search"
         :label="t('discovery.collection.table.searchLabel')"
         hide-label
         autocomplete="off"

@@ -8,12 +8,16 @@ import { catalogPlugin } from '@opendatahub/catalog-ui/vue'
 import { applyRobotsMeta, getConfig } from '@opendatahub/config'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
 import { identityPlugin } from '@opendatahub/identity/vue'
-import { appTourPlugin, createAppSession } from '@opendatahub/ui-shell'
+import {
+  appTourPlugin,
+  createAppSession,
+  whatsNewEntry,
+} from '@opendatahub/ui-shell'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { configPlugin } from './composables/use-app-config.ts'
 import { createAppRouter } from './router/index.ts'
-import { whatsNew, whatsNewEntry } from './tour/whats-new.ts'
+import { whatsNew } from './tour/whats-new.ts'
 
 const config = getConfig()
 applyRobotsMeta(config)
