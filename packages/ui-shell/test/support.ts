@@ -10,7 +10,7 @@ import { createIdentity } from '@opendatahub/identity'
 import { identityPlugin } from '@opendatahub/identity/vue'
 import { mount } from '@vue/test-utils'
 import { vi } from 'vitest'
-import type { Component } from 'vue'
+import type { Component, Plugin } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { iamWaitKey } from '../src/shell/iam-wait.ts'
 
@@ -83,6 +83,7 @@ export interface Harness {
     component: Component,
     props?: Record<string, unknown>,
     slots?: Record<string, () => unknown>,
+    plugins?: Plugin[],
   ): ReturnType<typeof mount>
 }
 
@@ -178,7 +179,7 @@ export function harness(
         new URLSearchParams({ code: 'code', state: flow.state }),
       )
     },
-    mountShell(component, props = {}, slots = {}) {
+    mountShell(component, props = {}, slots = {}, plugins = []) {
       return mount(component, {
         props,
         slots,
@@ -188,6 +189,7 @@ export function harness(
             identityPlugin(identity),
             createI18nPlugin(controller),
             router,
+            ...plugins,
           ],
           provide: { [iamWaitKey as symbol]: 4_000 },
         },

@@ -2,6 +2,7 @@
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed } from 'vue'
 import { mailtoHref } from '../mailto.ts'
+import TourEntryLink from '../tour/TourEntryLink.vue'
 
 const props = defineProps<{ docsUrl: string; helpEmail: string }>()
 
@@ -16,6 +17,9 @@ const requestHref = computed(() =>
     <a :href="docsUrl" class="text-body text-ink-muted hover:underline">{{
       t('shell.help.documentation')
     }}</a>
+    <TourEntryLink
+      link-class="text-body text-ink-muted text-left hover:underline"
+    />
     <a :href="requestHref" class="text-body font-bold hover:underline">{{
       t('shell.header.sendRequest')
     }}</a>

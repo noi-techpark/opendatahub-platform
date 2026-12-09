@@ -3,6 +3,7 @@ import { Button } from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { useSession } from '@opendatahub/auth/vue'
 import LanguagePicker from './LanguagePicker.vue'
+import TourEntryLink from '../tour/TourEntryLink.vue'
 
 defineProps<{
   placement: 'bar' | 'menu'
@@ -20,6 +21,7 @@ const session = useSession()
 <template>
   <LanguagePicker :block="placement === 'menu'" />
   <template v-if="placement === 'bar'">
+    <TourEntryLink link-class="text-ui font-semibold hover:underline" />
     <a
       v-if="requestHref"
       :href="requestHref"
@@ -31,6 +33,9 @@ const session = useSession()
     </Button>
   </template>
   <template v-else>
+    <TourEntryLink
+      link-class="min-h-touch text-ui flex items-center font-semibold"
+    />
     <a
       v-if="requestHref"
       :href="requestHref"

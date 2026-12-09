@@ -18,6 +18,7 @@ export function useSiteNav(
     return [
       {
         label: t('shell.nav.datasets'),
+        tour: 'nav-datasets',
         ...(own ?? { href: config.appUrls.discovery }),
       },
       { label: t('shell.nav.about'), href: config.appUrls.website },

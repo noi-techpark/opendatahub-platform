@@ -14,7 +14,7 @@ const session = useSession()
       :description="t('auth.signInRequired.body')"
     />
     <div>
-      <Button variant="primary" @click="session.signIn()">
+      <Button variant="primary" data-tour="sign-in" @click="session.signIn()">
         {{ t('auth.signInRequired.action') }}
       </Button>
     </div>

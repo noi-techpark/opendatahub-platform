@@ -1,0 +1,137 @@
+import { defineTour } from 'opendatahub-vue-design'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import { appUrls, harness, helpEmail, iamUrl } from '../../test/support.ts'
+import AppShell from '../shell/AppShell.vue'
+import TourPrompt from './TourPrompt.vue'
+import { appTourPlugin, tourStepTexts, type TourEntry } from './app-tour.ts'
+
+const databrowserUrl = 'https://databrowser.example'
+
+const tour = defineTour({
+  id: 'whats-new',
+  parts: 14,
+  steps: [{ id: 'intro', part: 1, url: '/', ...tourStepTexts('intro') }],
+})
+
+const startHere: TourEntry = {
+  tour: 'whats-new',
+  app: 'discovery',
+  step: 'intro',
+  url: '/',
+}
+
+const mounted: { unmount(): void }[] = []
+
+afterEach(() => {
+  for (const wrapper of mounted.splice(0)) wrapper.unmount()
+  window.history.replaceState(null, '', '/')
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+  localStorage.clear()
+  sessionStorage.clear()
+})
+
+function shell(
+  app: 'discovery' | 'console',
+  tours: boolean,
+  options: { languages?: string[]; notices?: boolean } = {},
+) {
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: query.includes('min-width'),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  )
+  const context = harness({ languages: options.languages })
+  const plugin = appTourPlugin({
+    app,
+    config: { appUrls, databrowserUrl, ...(tours ? { tours: true } : {}) },
+    router: context.router,
+    locale: context.controller,
+    tours: [tour],
+    entry: startHere,
+  })
+  const wrapper = context.mountShell(
+    AppShell,
+    {
+      appName: app,
+      config: { badge: null, iamUrl, appUrls, helpEmail, ssoTimeoutMs: 4_000 },
+    },
+    {
+      default: () => 'Page',
+      ...(options.notices ? { notices: () => h(TourPrompt) } : {}),
+    },
+    [plugin],
+  )
+  mounted.push(wrapper)
+  return { wrapper, context }
+}
+
+describe('the tour switch', () => {
+  it('leaves out the entry, the prompt and the layer while the environment has no tours', async () => {
+    const { wrapper } = shell('discovery', false, { notices: true })
+    await flushPromises()
+    expect(wrapper.find('[data-test="tour-entry"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="tour-prompt"]').exists()).toBe(false)
+    expect(document.querySelector('[data-tour-layer]')).toBeNull()
+  })
+})
+
+describe("What's new", () => {
+  it('starts the tour in the app where it starts, at its first step', async () => {
+    const { wrapper } = shell('discovery', true)
+    await flushPromises()
+    const entry = wrapper.get('header [data-test="tour-entry"]')
+    expect(entry.element.tagName).toBe('BUTTON')
+    expect(entry.text()).toBe("What's new")
+    await entry.trigger('click')
+    await flushPromises()
+    expect(new URL(window.location.href).searchParams.get('tour')).toBe(
+      'whats-new',
+    )
+    expect(document.querySelector('[data-tour-frame]')?.textContent).toContain(
+      'A short tour',
+    )
+  })
+
+  it('links to the app where the tour starts, with the tour, its step and the language', async () => {
+    const { wrapper } = shell('console', true, { languages: ['de'] })
+    await flushPromises()
+    const entry = wrapper.get('header [data-test="tour-entry"]')
+    expect(entry.text()).toBe('Neuigkeiten')
+    const href = new URL(entry.attributes('href')!)
+    expect(href.origin).toBe(appUrls.discovery)
+    expect(href.pathname).toBe('/')
+    expect(Object.fromEntries(href.searchParams)).toEqual({
+      tour: 'whats-new',
+      step: 'intro',
+      tl: 'de',
+    })
+  })
+})
+
+describe('the first-visit prompt', () => {
+  it('offers the tour until the person says Not now, and remembers it', async () => {
+    const first = shell('discovery', true, { notices: true })
+    await flushPromises()
+    const prompt = first.wrapper.get('[data-test="tour-prompt"]')
+    expect(prompt.text()).toContain('New here? Take the tour')
+    await prompt
+      .findAll('button')
+      .find((button) => button.text() === 'Not now')!
+      .trigger('click')
+    expect(first.wrapper.find('[data-test="tour-prompt"]').exists()).toBe(false)
+    first.wrapper.unmount()
+    mounted.splice(mounted.indexOf(first.wrapper), 1)
+
+    const again = shell('discovery', true, { notices: true })
+    await flushPromises()
+    expect(again.wrapper.find('[data-test="tour-prompt"]').exists()).toBe(false)
+  })
+})

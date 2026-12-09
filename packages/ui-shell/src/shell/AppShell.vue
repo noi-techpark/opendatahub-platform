@@ -17,6 +17,7 @@ import HeaderActions from './HeaderActions.vue'
 import SessionExpired from './SessionExpired.vue'
 import SessionNotice from './SessionNotice.vue'
 import { iamWaitKey } from './iam-wait.ts'
+import AppTourLayer from '../tour/AppTourLayer.vue'
 import { useHeaderUser } from './use-header-user.ts'
 
 const props = withDefaults(
@@ -65,6 +66,8 @@ defineSlots<{
   default?: () => unknown
   /** The bottom of the `account` layout's sidebar. */
   'nav-footer'?: () => unknown
+  /** The app's own notices above the page, after the session's. */
+  notices?: () => unknown
 }>()
 
 const { t } = useMessages()
@@ -123,10 +126,12 @@ const useAccountFrame = computed(
         @retry-language="language.retry()"
       />
       <SessionExpired />
+      <slot name="notices" />
     </template>
     <ErrorBoundary :reset-key="resetKey" framed>
       <slot />
     </ErrorBoundary>
+    <AppTourLayer />
   </AccountShell>
 
   <SiteShell
@@ -170,9 +175,11 @@ const useAccountFrame = computed(
         @retry-language="language.retry()"
       />
       <SessionExpired />
+      <slot name="notices" />
     </template>
     <ErrorBoundary :reset-key="resetKey">
       <slot />
     </ErrorBoundary>
+    <AppTourLayer />
   </SiteShell>
 </template>

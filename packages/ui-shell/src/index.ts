@@ -16,3 +16,15 @@ export { default as AppShell } from './shell/AppShell.vue'
 export { default as HelpLinks } from './shell/HelpLinks.vue'
 export { useDisplayName } from './shell/use-display-name.ts'
 export { useSiteNav } from './shell/use-site-nav.ts'
+export {
+  appTourPlugin,
+  tourKeys,
+  tourOpenerText,
+  tourStepTexts,
+  useAppTour,
+  type AppTour,
+  type AppTourOptions,
+  type TourApp,
+  type TourEntry,
+} from './tour/app-tour.ts'
+export { default as TourPrompt } from './tour/TourPrompt.vue'
