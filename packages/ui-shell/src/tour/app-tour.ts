@@ -53,6 +53,12 @@ export interface AppTourOptions {
 export interface AppTour {
   runner: TourRunner
   entry: TourEntry
+  /**
+   * Starts the entry's tour in this app at the entry's address, carrying over only the tour keys: a
+   * search or filters left in the address could otherwise hide the targets of the first steps. A tour
+   * resumed from the address or from storage never passes here, so it keeps the person's address.
+   */
+  start(): Promise<void>
   /** The entry's address with the tour keys when it starts in another app; undefined when it starts here. */
   entryHref(): string | undefined
 }
@@ -96,7 +102,22 @@ function createAppTour(options: AppTourOptions): AppTour {
           step: entry.step,
           app: entry.app,
         })
-  return { runner, entry, entryHref }
+  async function start() {
+    const here = new URL(
+      options.router.currentRoute.value.fullPath,
+      window.location.origin,
+    )
+    const address = new URL(entry.url, here.origin)
+    for (const key of Object.values(tourKeys)) {
+      const value = here.searchParams.get(key)
+      if (value !== null) address.searchParams.set(key, value)
+    }
+    await options.router.push(
+      `${address.pathname}${address.search}${address.hash}`,
+    )
+    runner.start(entry.tour, entry.step)
+  }
+  return { runner, entry, entryHref, start }
 }
 
 /**

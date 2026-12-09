@@ -14,7 +14,7 @@ const { t } = useMessages()
 
 function start(tour: AppTour) {
   props.close?.()
-  tour.runner.start(tour.entry.tour, tour.entry.step)
+  void tour.start()
 }
 </script>
 

@@ -19,6 +19,11 @@ const tour = useAppTour()
 const prompt = tour ? useTourPrompt(tour.runner, tour.entry.tour) : undefined
 const { t } = useMessages()
 const textId = useId()
+
+function start() {
+  prompt?.dismiss()
+  void tour?.start()
+}
 </script>
 
 <template>
@@ -41,7 +46,7 @@ const textId = useId()
         }}</span>
       </span>
       <span class="ml-auto flex items-center gap-1">
-        <Button size="sm" variant="primary" @click="prompt.start()">
+        <Button size="sm" variant="primary" @click="start()">
           {{ t('tour.prompt.start') }}
         </Button>
         <IconButton :label="t('tour.prompt.later')" @click="prompt.dismiss()">

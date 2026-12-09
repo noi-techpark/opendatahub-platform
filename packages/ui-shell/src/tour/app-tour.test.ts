@@ -103,6 +103,52 @@ describe("What's new", () => {
     )
   })
 
+  it('starts from the entry address with only the tour keys, so a search or filters left from before cannot hide its first steps', async () => {
+    const { wrapper, context } = shell('discovery', true, { notices: true })
+    await context.router.push('/?q=parking&category=mobility&nature=realtime')
+    await flushPromises()
+    await wrapper.get('header [data-test="tour-entry"]').trigger('click')
+    await flushPromises()
+    expect(context.router.currentRoute.value.path).toBe('/')
+    expect(context.router.currentRoute.value.query).toEqual({
+      tour: 'whats-new',
+      step: 'intro',
+    })
+  })
+
+  it('starts from the entry address from the first-visit prompt too', async () => {
+    const { wrapper, context } = shell('discovery', true, { notices: true })
+    await context.router.push('/?q=parking&category=mobility')
+    await flushPromises()
+    await wrapper.get('[data-test="tour-prompt"] button').trigger('click')
+    await flushPromises()
+    expect(context.router.currentRoute.value.query).toMatchObject({
+      tour: 'whats-new',
+      step: 'intro',
+    })
+    expect(context.router.currentRoute.value.query).not.toHaveProperty('q')
+    expect(context.router.currentRoute.value.query).not.toHaveProperty(
+      'category',
+    )
+  })
+
+  it('leaves the address alone when a tour resumes from it', async () => {
+    const resumed = '/?q=parking&category=mobility&tour=whats-new&step=intro'
+    window.history.replaceState(null, '', resumed)
+    const { context } = shell('discovery', true)
+    await context.router.push(resumed)
+    await flushPromises()
+    document.querySelector<HTMLButtonElement>('[data-tour-continue]')!.click()
+    await flushPromises()
+    expect(document.querySelector('[data-tour-frame]')).not.toBeNull()
+    expect(context.router.currentRoute.value.query).toMatchObject({
+      q: 'parking',
+      category: 'mobility',
+      tour: 'whats-new',
+      step: 'intro',
+    })
+  })
+
   it('links to the app where the tour starts, with the tour, its step and a handoff stamp, so it continues without asking', async () => {
     const { wrapper } = shell('console', true, { languages: ['de'] })
     await flushPromises()
@@ -139,6 +185,7 @@ describe("What's new in a phone menu", () => {
     )
     mounted.push(wrapper)
     await wrapper.get('[data-test="tour-entry"]').trigger('click')
+    await flushPromises()
     expect(close).toHaveBeenCalledOnce()
   })
 })
