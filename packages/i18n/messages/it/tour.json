@@ -63,9 +63,29 @@
       "body": "Questo elenco mostra i dataset della raccolta.",
       "action": "Apri “Accommodations by LTS”."
     },
-    "dataset-tab-schema": {
+    "dataset-endpoints": {
       "title": "La fonte dei dati",
-      "body": "Questi sono gli endpoint e i formati del dataset: da qui arrivano i dati.",
+      "body": "“Endpoint e formati” indica l'indirizzo dei dati e il loro formato.",
+      "nextHint": "chi fornisce i dati"
+    },
+    "dataset-providers": {
+      "title": "Chi lo fornisce",
+      "body": "“Fornitori” elenca da chi arrivano i dati, ciascuno con la sua licenza.",
+      "nextHint": "il dataset in breve"
+    },
+    "dataset-about": {
+      "title": "In breve",
+      "body": "“Informazioni su questo dataset” riassume accesso, licenza, formato e numero di record.",
+      "nextHint": "dove si trovano i dati"
+    },
+    "dataset-coverage": {
+      "title": "Dove si trovano i dati",
+      "body": "“Copertura geografica” mostra l'area coperta dai dati.",
+      "nextHint": "lo schema"
+    },
+    "dataset-tab-schema": {
+      "title": "Schema",
+      "body": "Lo schema elenca ogni campo dei dati e che cosa significa.",
       "action": "Apri “Schema” per vederne i campi."
     },
     "dataset-tab-map": {
@@ -125,8 +145,7 @@
     },
     "console-dashboard": {
       "title": "La tua dashboard",
-      "body": "Questa è la tua dashboard. I suoi widget mostrano il tuo utilizzo, i tuoi token e i tuoi dataset.",
-      "nextHint": "torna al catalogo"
+      "body": "Questa è la tua dashboard: il tuo utilizzo, i tuoi token e i tuoi dataset. Dai un'occhiata, poi continua."
     },
     "console-to-datasets": {
       "title": "Torna al catalogo",
@@ -167,7 +186,6 @@
   "explore": {
     "body": "Dai un'occhiata: scorri, apri ciò che ti interessa. Continua quando vuoi.",
     "steps": {
-      "explore-dataset-overview": "La pagina del dataset",
       "explore-dataset-schema": "Lo schema",
       "explore-dataset-map": "La mappa",
       "explore-dataset-get-data": "API e download",

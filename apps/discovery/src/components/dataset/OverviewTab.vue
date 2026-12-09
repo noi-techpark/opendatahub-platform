@@ -291,12 +291,14 @@ const others = computed(() =>
 
     <aside class="flex min-w-0 flex-col gap-5">
       <AboutPanel
+        data-tour="dataset-about"
         :dataset="dataset"
         :collection="collection"
         :schema="schema"
       />
       <CoveragePanel
         v-if="bbox"
+        data-tour="dataset-coverage"
         :bbox="bbox"
         :map-href="dataset.enhancement.preview ? `${base}/map` : undefined"
       />

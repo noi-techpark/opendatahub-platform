@@ -100,7 +100,12 @@ function dataset(id: string) {
     nature: 'static',
     lifecycle: 'supported',
     accessURL: 'https://api.example/v1/records',
-    enhancement: { facts: [], recordCount: 12, preview: tiles },
+    enhancement: {
+      facts: [],
+      recordCount: 12,
+      preview: tiles,
+      bbox: [10.4, 46.2, 12.5, 47.1],
+    },
     health: 'unknown',
   }
 }

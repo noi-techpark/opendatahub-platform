@@ -63,9 +63,29 @@
       "body": "Diese Liste zeigt die Datensätze der Sammlung.",
       "action": "Öffnen Sie „Accommodations by LTS“."
     },
-    "dataset-tab-schema": {
+    "dataset-endpoints": {
       "title": "Die Datenquelle",
-      "body": "Das sind die Endpunkte und Formate des Datensatzes: Von dort kommen die Daten.",
+      "body": "„Endpunkte und Formate“ nennt die Adresse der Daten und ihr Format.",
+      "nextHint": "wer die Daten bereitstellt"
+    },
+    "dataset-providers": {
+      "title": "Wer sie bereitstellt",
+      "body": "„Anbieter“ nennt, von wem die Daten stammen, jeweils mit Lizenz.",
+      "nextHint": "der Datensatz auf einen Blick"
+    },
+    "dataset-about": {
+      "title": "Auf einen Blick",
+      "body": "„Über diesen Datensatz“ fasst Zugang, Lizenz, Format und die Zahl der Einträge zusammen.",
+      "nextHint": "wo die Daten liegen"
+    },
+    "dataset-coverage": {
+      "title": "Wo die Daten liegen",
+      "body": "„Geografische Abdeckung“ zeigt das Gebiet, das die Daten abdecken.",
+      "nextHint": "das Schema"
+    },
+    "dataset-tab-schema": {
+      "title": "Schema",
+      "body": "Das Schema listet jedes Feld der Daten und seine Bedeutung.",
       "action": "Öffnen Sie „Schema“, um seine Felder zu sehen."
     },
     "dataset-tab-map": {
@@ -125,8 +145,7 @@
     },
     "console-dashboard": {
       "title": "Ihr Dashboard",
-      "body": "Das ist Ihr Dashboard. Seine Widgets zeigen Ihre Nutzung, Ihre Token und Ihre Datensätze.",
-      "nextHint": "zurück zum Katalog"
+      "body": "Das ist Ihr Dashboard: Ihre Nutzung, Ihre Token und Ihre Datensätze. Sehen Sie sich um und fahren Sie dann fort."
     },
     "console-to-datasets": {
       "title": "Zurück zum Katalog",
@@ -167,7 +186,6 @@
   "explore": {
     "body": "Sehen Sie sich um: Scrollen Sie und öffnen Sie, was Sie interessiert. Fahren Sie fort, wenn Sie so weit sind.",
     "steps": {
-      "explore-dataset-overview": "Die Datensatzseite",
       "explore-dataset-schema": "Das Schema",
       "explore-dataset-map": "Die Karte",
       "explore-dataset-get-data": "API & Download",

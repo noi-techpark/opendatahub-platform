@@ -75,10 +75,38 @@ export const whatsNew = defineTour({
       placement: 'right',
       advanceOn: advanceOnUrl(onPath(accommodation)),
     },
+    // The Overview, section by section in page order; a section the dataset lacks is skipped.
     {
-      ...tourExploreStep('explore-dataset-overview'),
+      id: 'dataset-endpoints',
       part: 3,
       url: accommodation,
+      target: tourTarget('metadata-section-endpoints'),
+      ...tourStepTexts('dataset-endpoints'),
+      onMissing: 'skip',
+    },
+    {
+      id: 'dataset-providers',
+      part: 3,
+      url: accommodation,
+      target: tourTarget('metadata-section-providers'),
+      ...tourStepTexts('dataset-providers'),
+      onMissing: 'skip',
+    },
+    {
+      id: 'dataset-about',
+      part: 3,
+      url: accommodation,
+      target: tourTarget('dataset-about'),
+      ...tourStepTexts('dataset-about'),
+      onMissing: 'skip',
+    },
+    {
+      id: 'dataset-coverage',
+      part: 3,
+      url: accommodation,
+      target: tourTarget('dataset-coverage'),
+      ...tourStepTexts('dataset-coverage'),
+      onMissing: 'skip',
     },
     {
       id: 'dataset-tab-schema',
@@ -87,8 +115,6 @@ export const whatsNew = defineTour({
       route: underPath(accommodation),
       target: tourTarget('dataset-tab-schema'),
       ...tourStepTexts('dataset-tab-schema'),
-      // Above the tabs: below them is the endpoints panel the text speaks of.
-      placement: 'top',
       advanceOn: advanceOnUrl(onPath(`${accommodation}/schema`)),
       onMissing: 'skip',
     },

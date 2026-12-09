@@ -63,9 +63,29 @@
       "body": "This list shows the datasets of the collection.",
       "action": "Open “Accommodations by LTS”."
     },
-    "dataset-tab-schema": {
+    "dataset-endpoints": {
       "title": "The data source",
-      "body": "These are the dataset's endpoints and formats: where the data comes from.",
+      "body": "“Endpoints and formats” gives the address of the data and its format.",
+      "nextHint": "who provides the data"
+    },
+    "dataset-providers": {
+      "title": "Who provides it",
+      "body": "“Providers” lists who the data comes from, each with its licence.",
+      "nextHint": "the dataset at a glance"
+    },
+    "dataset-about": {
+      "title": "At a glance",
+      "body": "“About this dataset” sums up access, licence, format and the number of records.",
+      "nextHint": "where the data is"
+    },
+    "dataset-coverage": {
+      "title": "Where the data is",
+      "body": "“Geographic coverage” shows the area the data covers.",
+      "nextHint": "the schema"
+    },
+    "dataset-tab-schema": {
+      "title": "Schema",
+      "body": "The schema lists every field of the data and what it means.",
       "action": "Open “Schema” to see its fields."
     },
     "dataset-tab-map": {
@@ -125,8 +145,7 @@
     },
     "console-dashboard": {
       "title": "Your dashboard",
-      "body": "This is your dashboard. Its widgets show your usage, your tokens and your datasets.",
-      "nextHint": "back to the catalog"
+      "body": "This is your dashboard: your usage, your tokens and your datasets. Take a look around, then continue."
     },
     "console-to-datasets": {
       "title": "Back to the catalog",
@@ -167,7 +186,6 @@
   "explore": {
     "body": "Take a look around: scroll, open what interests you. Continue when you're ready.",
     "steps": {
-      "explore-dataset-overview": "The dataset page",
       "explore-dataset-schema": "The schema",
       "explore-dataset-map": "The map",
       "explore-dataset-get-data": "API & download",
