@@ -51,13 +51,18 @@ const widget = (id: string, type: string, size?: Size): Entry => ({
 })
 
 /**
- * What already works on top: the changelog and the tokens, with two figures beside them; then the
+ * What already works on top: the changelog and the tokens, with two figures under them; then the
  * usage, the datasets the person depends on, and what is new.
  */
 function entriesOf(content: DefaultsContent): Entry[] {
   return [
-    widget('w-changelog', 'console.changelog', { w: 7, h: 6 }),
-    widget('w-tokens', 'console.tokens', { w: 5, h: 6 }),
+    {
+      id: 'w-changelog',
+      type: 'console.changelog',
+      size: { w: 7, h: 4 },
+      options: { limit: '3' },
+    },
+    widget('w-tokens', 'console.tokens', { w: 5, h: 4 }),
     widget('w-requests', 'console.sample.requests', { w: 6, h: 2 }),
     widget('w-datasets-count', 'console.sample.datasets-count', { w: 6, h: 2 }),
     heading('w-usage', content.usage),

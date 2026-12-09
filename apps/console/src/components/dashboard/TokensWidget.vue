@@ -9,6 +9,9 @@ import { daysBetween, formatMonth } from '../../format/dates.ts'
 import { linkClass } from '../../ui/classes.ts'
 import type { ApiToken } from '@opendatahub/api'
 
+// Four rows, the note and the link fit the standard dashboard's four-row tile without scrolling.
+const SHOWN = 4
+
 const { t } = useMessages()
 const tokens = useTokens({ withApis: false })
 const failureText = useFailureText()
@@ -51,7 +54,7 @@ function expiryOf(token: ApiToken): {
 }
 
 const listed = computed(() =>
-  tokens.tokens.value.slice(0, 5).map((token) => ({
+  tokens.tokens.value.slice(0, SHOWN).map((token) => ({
     id: token.id,
     name: token.name,
     ...expiryOf(token),

@@ -119,8 +119,7 @@ export const trustedWidgets: TrustedWidget[] = [
     category: 'account',
     defaultSize: { w: 4, h: 3 },
     minSize: { w: 3, h: 3 },
-    // Across a narrow grid the list of five tokens needs no more height, however tall it is beside the changelog.
-    narrow: { md: { w: 6, h: 5 }, xs: { w: 2, h: 5 } },
+    narrow: { md: { w: 6 }, xs: { w: 2 } },
     options: noOptions,
   },
   {

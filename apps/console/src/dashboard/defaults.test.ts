@@ -76,6 +76,14 @@ describe('defaultWidgets', () => {
     }
   })
 
+  it('keeps the changelog and the tokens four rows tall, the changelog at three entries, so the figures under them show on a laptop screen', () => {
+    const widgets = standardWidgets()
+    expect(at(widgets, 'w-changelog').layout.lg).toMatchObject({ y: 0, h: 4 })
+    expect(at(widgets, 'w-tokens').layout.lg).toMatchObject({ y: 0, h: 4 })
+    expect(at(widgets, 'w-requests').layout.lg).toMatchObject({ y: 4 })
+    expect(at(widgets, 'w-changelog').options).toMatchObject({ limit: '3' })
+  })
+
   it('writes the headings and links in the words and addresses it is given', () => {
     const widgets = standardWidgets()
     expect(at(widgets, 'w-usage').options).toMatchObject({
