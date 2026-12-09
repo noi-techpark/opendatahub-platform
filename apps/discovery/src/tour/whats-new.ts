@@ -58,7 +58,7 @@ export const whatsNew = defineTour({
       id: 'home-collection',
       part: 2,
       url: '/?category=tourism',
-      target: tourTarget('collection-card-accommodation'),
+      target: `${tourTarget('collection-card-accommodation')} a`,
       ...tourStepTexts('home-collection'),
       ...tourAltTexts('home-collection'),
       advanceOn: advanceOnUrl(onPath('/collections/accommodation')),
@@ -70,13 +70,6 @@ export const whatsNew = defineTour({
       target: tourTarget('dataset-link-accommodation.lts'),
       ...tourStepTexts('collection-dataset'),
       advanceOn: advanceOnUrl(onPath(accommodation)),
-    },
-    {
-      id: 'dataset-endpoints',
-      part: 3,
-      url: accommodation,
-      target: tourTarget('metadata-section-endpoints'),
-      ...tourStepTexts('dataset-endpoints'),
     },
     {
       id: 'dataset-tab-schema',
@@ -130,7 +123,7 @@ export const whatsNew = defineTour({
       id: 'search-result-sta',
       part: 7,
       url: '/?q=public+transport',
-      target: tourTarget('collection-card-sta-public-transport'),
+      target: `${tourTarget('collection-card-sta-public-transport')} a`,
       ...tourStepTexts('search-result-sta'),
       advanceOn: advanceOnUrl(onPath(transport)),
       waitFor: 6000,
@@ -146,18 +139,9 @@ export const whatsNew = defineTour({
       onMissing: 'skip',
     },
     {
-      // A collection without a map sends /map to its overview, where the missing map is skipped.
-      id: 'sta-map',
-      part: 7,
-      url: `${transport}/map`,
-      route: underPath(transport),
-      target: tourTarget('collection-map'),
-      ...tourStepTexts('sta-map'),
-      onMissing: 'skip',
-    },
-    {
+      // Shown on the map: it says what the map holds and leads back to the list.
       id: 'sta-overview-tab',
-      part: 8,
+      part: 7,
       url: `${transport}/map`,
       target: tourTarget('collection-tab-overview'),
       ...tourStepTexts('sta-overview-tab'),

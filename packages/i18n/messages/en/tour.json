@@ -37,111 +37,128 @@
   "steps": {
     "intro": {
       "title": "A short tour",
-      "body": "This tour shows the new Open Data Hub: the catalog, your access token and the Databrowser. It only points at things; you do the clicks."
+      "body": "This tour shows the new Open Data Hub: the catalog, your access token and the Databrowser. It only points at things; you do the clicks.",
+      "nextHint": "Next: filter the catalog by category."
     },
     "home-category": {
       "title": "Filter by category",
-      "body": "Tick “Tourism”. The list then shows only the collections about tourism."
+      "body": "Categories narrow the list to one theme.",
+      "action": "Tick “Tourism”."
     },
     "home-category-apply": {
       "title": "See the results",
-      "body": "Press “Show results” to close the filters and read the list."
+      "body": "On a phone the filters cover the list.",
+      "action": "Press “Show results”."
     },
     "home-collection": {
       "title": "Open a collection",
-      "body": "A collection groups related datasets. Open “Accommodation”."
+      "body": "A collection groups related datasets.",
+      "action": "Open “Accommodation”."
     },
     "collection-dataset": {
       "title": "Pick a dataset",
-      "body": "This list shows the datasets of the collection. Open “Accommodations by LTS”."
-    },
-    "dataset-endpoints": {
-      "title": "The data source",
-      "body": "“Endpoints and formats” gives the address of the data and its format. This is where the data really lives."
+      "body": "This list shows the datasets of the collection.",
+      "action": "Open “Accommodations by LTS”."
     },
     "dataset-tab-schema": {
-      "title": "Schema",
-      "body": "The schema lists every field of the data and what it means. Open the tab to read it."
+      "title": "The data source",
+      "body": "These are the dataset's endpoints and formats: where the data comes from.",
+      "action": "Open “Schema” to see its fields."
     },
     "dataset-tab-map": {
       "title": "Map",
-      "body": "The map shows where this data is. Open the tab to see it."
+      "body": "The map shows where the data is.",
+      "action": "Open “Map”."
     },
     "dataset-tab-get-data": {
       "title": "API & download",
-      "body": "Here you find the address of the data and code to read it. Open the tab."
+      "body": "Here you find the address of the data and code to read it.",
+      "action": "Open “API & download”."
     },
     "get-data-token": {
       "title": "Get a token",
-      "body": "A token gives you higher quotas. “Create a token” takes you to the console."
+      "body": "A token gives you higher quotas.",
+      "action": "Press “Create a token”; it opens the console."
     },
     "token-sign-in": {
       "title": "Sign in first",
-      "body": "The console needs your account. Press “Sign in”; you come back here and the tour goes on."
+      "body": "The console needs your account; after signing in you come back here.",
+      "action": "Press “Sign in”."
     },
     "token-name": {
       "title": "Name your token",
-      "body": "Type a name you will recognise, for example “Tour test”. You can revoke the token later."
+      "body": "You can revoke the token later.",
+      "action": "Type a name you will recognise, for example “Tour test”."
     },
     "token-permissions": {
       "title": "Choose what it may do",
-      "body": "Pick the APIs the token can use. The box below says in plain words what it can do."
+      "body": "You can pick the APIs the token may use; the box below says what it can do.",
+      "nextHint": "Next: the expiry."
     },
     "token-expiration": {
       "title": "Set an expiry",
-      "body": "A token that expires is safer. Choose how long it should work."
+      "body": "A token that expires is safer.",
+      "action": "Choose how long it should work."
     },
     "token-submit": {
       "title": "Create the token",
-      "body": "Press “Create token”. The token is shown once, so be ready to copy it."
+      "body": "The token is shown once, so be ready to copy it.",
+      "action": "Press “Create token”."
     },
     "token-reveal": {
       "title": "Copy it now",
-      "body": "This is the only time the token is shown. Copy it, keep it safe, then press “I have saved it”."
+      "body": "This is the only time the token is shown.",
+      "action": "Copy it, keep it safe, then press “I have saved it”."
     },
     "token-list": {
       "title": "Your tokens",
-      "body": "The new token is listed here, without its value. If it was only a test, revoke it from its row menu."
+      "body": "The new token is listed here, without its value. If it was only a test, revoke it from its row menu.",
+      "nextHint": "Next: back to the dashboard."
     },
     "console-nav-dashboard": {
       "title": "Back to the dashboard",
-      "body": "The sidebar leads through your console. Open “Dashboard”."
+      "body": "The sidebar leads through your console.",
+      "action": "Open “Dashboard”."
     },
     "console-dashboard": {
       "title": "Your dashboard",
-      "body": "Widgets show the data you care about. “Customise dashboard” lets you add and move them."
+      "body": "Widgets show the data you care about. “Customise dashboard” lets you add and move them.",
+      "nextHint": "Next: back to the catalog."
     },
     "console-to-datasets": {
       "title": "Back to the catalog",
-      "body": "“Datasets” in the header leads back to the catalog."
+      "body": "The header leads back to the catalog.",
+      "action": "Open “Datasets”."
     },
     "search-transport": {
       "title": "Search the catalog",
-      "body": "Type “public transport” and press Search."
+      "body": "The search looks through the whole catalog.",
+      "action": "Type “public transport” and press Search."
     },
     "search-result-sta": {
       "title": "Open a result",
-      "body": "Open the collection “STA public transport”."
+      "body": "The best matches come first.",
+      "action": "Open “STA public transport”."
     },
     "sta-map-tab": {
       "title": "The collection map",
-      "body": "Collections with spatial data have a Map tab. Open it."
-    },
-    "sta-map": {
-      "title": "All layers on one map",
-      "body": "Each layer is one dataset. Use the layer list to switch them on and off."
+      "body": "Collections with spatial data have a Map tab.",
+      "action": "Open “Map”."
     },
     "sta-overview-tab": {
-      "title": "Back to the overview",
-      "body": "The Overview tab lists the datasets of the collection."
+      "title": "All layers on one map",
+      "body": "Each layer is one dataset; the layer list switches them on and off.",
+      "action": "Open “Overview” to list the datasets."
     },
     "sta-gtfs-dataset": {
       "title": "Open the timetables",
-      "body": "“STA timetables (GTFS)” holds the planned timetables of buses, trains and cable cars."
+      "body": "“STA timetables (GTFS)” holds the planned timetables of buses, trains and cable cars.",
+      "action": "Open it."
     },
     "gtfs-open-databrowser": {
       "title": "Open it in the Databrowser",
-      "body": "“Open in Databrowser” lets you browse and filter the records of this dataset."
+      "body": "The Databrowser lets you browse and filter the records of this dataset.",
+      "action": "Press “Open in Databrowser”."
     }
   }
 }

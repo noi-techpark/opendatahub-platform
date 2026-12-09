@@ -37,111 +37,128 @@
   "steps": {
     "intro": {
       "title": "Eine kurze Tour",
-      "body": "Diese Tour zeigt den neuen Open Data Hub: den Katalog, Ihr Zugangstoken und den Databrowser. Sie zeigt nur auf Elemente; die Klicks machen Sie."
+      "body": "Diese Tour zeigt den neuen Open Data Hub: den Katalog, Ihr Zugangstoken und den Databrowser. Sie zeigt nur auf Elemente; die Klicks machen Sie.",
+      "nextHint": "Weiter: den Katalog nach Kategorie filtern."
     },
     "home-category": {
       "title": "Nach Kategorie filtern",
-      "body": "Kreuzen Sie „Tourismus“ an. Die Liste zeigt dann nur Sammlungen zum Thema Tourismus."
+      "body": "Kategorien beschränken die Liste auf ein Thema.",
+      "action": "Kreuzen Sie „Tourismus“ an."
     },
     "home-category-apply": {
       "title": "Ergebnisse ansehen",
-      "body": "Klicken Sie auf „Ergebnisse anzeigen“, um die Filter zu schließen und die Liste zu lesen."
+      "body": "Auf dem Telefon verdecken die Filter die Liste.",
+      "action": "Klicken Sie auf „Ergebnisse anzeigen“."
     },
     "home-collection": {
       "title": "Sammlung öffnen",
-      "body": "Eine Sammlung fasst verwandte Datensätze zusammen. Öffnen Sie „Unterkünfte“."
+      "body": "Eine Sammlung fasst verwandte Datensätze zusammen.",
+      "action": "Öffnen Sie „Unterkünfte“."
     },
     "collection-dataset": {
       "title": "Datensatz wählen",
-      "body": "Diese Liste zeigt die Datensätze der Sammlung. Öffnen Sie „Accommodations by LTS“."
-    },
-    "dataset-endpoints": {
-      "title": "Die Datenquelle",
-      "body": "„Endpunkte und Formate“ nennt die Adresse der Daten und ihr Format. Dort liegen die Daten tatsächlich."
+      "body": "Diese Liste zeigt die Datensätze der Sammlung.",
+      "action": "Öffnen Sie „Accommodations by LTS“."
     },
     "dataset-tab-schema": {
-      "title": "Schema",
-      "body": "Das Schema listet jedes Feld der Daten und seine Bedeutung. Öffnen Sie den Reiter, um es zu lesen."
+      "title": "Die Datenquelle",
+      "body": "Das sind die Endpunkte und Formate des Datensatzes: Von dort kommen die Daten.",
+      "action": "Öffnen Sie „Schema“, um seine Felder zu sehen."
     },
     "dataset-tab-map": {
       "title": "Karte",
-      "body": "Die Karte zeigt, wo diese Daten liegen. Öffnen Sie den Reiter, um sie zu sehen."
+      "body": "Die Karte zeigt, wo die Daten liegen.",
+      "action": "Öffnen Sie „Karte“."
     },
     "dataset-tab-get-data": {
       "title": "API & Download",
-      "body": "Hier finden Sie die Adresse der Daten und Code, um sie zu lesen. Öffnen Sie den Reiter."
+      "body": "Hier finden Sie die Adresse der Daten und Code, um sie zu lesen.",
+      "action": "Öffnen Sie „API & Download“."
     },
     "get-data-token": {
       "title": "Token erhalten",
-      "body": "Ein Token gibt Ihnen höhere Kontingente. „Token erstellen“ führt Sie zur Konsole."
+      "body": "Ein Token gibt Ihnen höhere Kontingente.",
+      "action": "Klicken Sie auf „Token erstellen“; die Konsole öffnet sich."
     },
     "token-sign-in": {
       "title": "Zuerst anmelden",
-      "body": "Die Konsole braucht Ihr Konto. Klicken Sie auf „Anmelden“; Sie kehren hierher zurück, und die Tour geht weiter."
+      "body": "Die Konsole braucht Ihr Konto; nach der Anmeldung kehren Sie hierher zurück.",
+      "action": "Klicken Sie auf „Anmelden“."
     },
     "token-name": {
       "title": "Token benennen",
-      "body": "Geben Sie einen Namen ein, den Sie wiedererkennen, zum Beispiel „Tour-Test“. Sie können das Token später widerrufen."
+      "body": "Sie können das Token später widerrufen.",
+      "action": "Geben Sie einen Namen ein, den Sie wiedererkennen, zum Beispiel „Tour-Test“."
     },
     "token-permissions": {
       "title": "Berechtigungen wählen",
-      "body": "Wählen Sie die APIs, die das Token nutzen darf. Das Feld darunter sagt in einfachen Worten, was es darf."
+      "body": "Sie können die APIs wählen, die das Token nutzen darf; das Feld darunter sagt, was es darf.",
+      "nextHint": "Weiter: der Ablauf."
     },
     "token-expiration": {
       "title": "Ablauf festlegen",
-      "body": "Ein Token mit Ablauf ist sicherer. Wählen Sie, wie lange es gültig sein soll."
+      "body": "Ein Token mit Ablauf ist sicherer.",
+      "action": "Wählen Sie, wie lange es gültig sein soll."
     },
     "token-submit": {
       "title": "Token erstellen",
-      "body": "Klicken Sie auf „Token erstellen“. Das Token wird nur einmal angezeigt; halten Sie sich zum Kopieren bereit."
+      "body": "Das Token wird nur einmal angezeigt; halten Sie sich zum Kopieren bereit.",
+      "action": "Klicken Sie auf „Token erstellen“."
     },
     "token-reveal": {
       "title": "Jetzt kopieren",
-      "body": "Nur jetzt wird das Token angezeigt. Kopieren Sie es, bewahren Sie es sicher auf und klicken Sie auf „Ich habe es gespeichert“."
+      "body": "Nur jetzt wird das Token angezeigt.",
+      "action": "Kopieren Sie es, bewahren Sie es sicher auf und klicken Sie auf „Ich habe es gespeichert“."
     },
     "token-list": {
       "title": "Ihre Token",
-      "body": "Das neue Token steht hier, ohne seinen Wert. War es nur ein Test, widerrufen Sie es über das Zeilenmenü."
+      "body": "Das neue Token steht hier, ohne seinen Wert. War es nur ein Test, widerrufen Sie es über das Zeilenmenü.",
+      "nextHint": "Weiter: zurück zum Dashboard."
     },
     "console-nav-dashboard": {
       "title": "Zurück zum Dashboard",
-      "body": "Die Seitenleiste führt durch Ihre Konsole. Öffnen Sie „Dashboard“."
+      "body": "Die Seitenleiste führt durch Ihre Konsole.",
+      "action": "Öffnen Sie „Dashboard“."
     },
     "console-dashboard": {
       "title": "Ihr Dashboard",
-      "body": "Widgets zeigen die Daten, die Sie interessieren. Mit „Dashboard anpassen“ fügen Sie sie hinzu und verschieben sie."
+      "body": "Widgets zeigen die Daten, die Sie interessieren. Mit „Dashboard anpassen“ fügen Sie sie hinzu und verschieben sie.",
+      "nextHint": "Weiter: zurück zum Katalog."
     },
     "console-to-datasets": {
       "title": "Zurück zum Katalog",
-      "body": "„Datensätze“ in der Kopfzeile führt zurück zum Katalog."
+      "body": "Die Kopfzeile führt zurück zum Katalog.",
+      "action": "Öffnen Sie „Datensätze“."
     },
     "search-transport": {
       "title": "Im Katalog suchen",
-      "body": "Geben Sie „public transport“ ein und klicken Sie auf Suchen."
+      "body": "Die Suche durchsucht den ganzen Katalog.",
+      "action": "Geben Sie „public transport“ ein und klicken Sie auf Suchen."
     },
     "search-result-sta": {
       "title": "Ergebnis öffnen",
-      "body": "Öffnen Sie die Sammlung „Öffentlicher Verkehr STA“."
+      "body": "Die besten Treffer stehen oben.",
+      "action": "Öffnen Sie „Öffentlicher Verkehr STA“."
     },
     "sta-map-tab": {
       "title": "Die Sammlungskarte",
-      "body": "Sammlungen mit Geodaten haben einen Reiter Karte. Öffnen Sie ihn."
-    },
-    "sta-map": {
-      "title": "Alle Ebenen auf einer Karte",
-      "body": "Jede Ebene ist ein Datensatz. Mit der Ebenenliste schalten Sie sie ein und aus."
+      "body": "Sammlungen mit Geodaten haben einen Reiter Karte.",
+      "action": "Öffnen Sie „Karte“."
     },
     "sta-overview-tab": {
-      "title": "Zurück zum Überblick",
-      "body": "Der Reiter Überblick listet die Datensätze der Sammlung auf."
+      "title": "Alle Ebenen auf einer Karte",
+      "body": "Jede Ebene ist ein Datensatz; die Ebenenliste schaltet sie ein und aus.",
+      "action": "Öffnen Sie „Überblick“, um die Datensätze aufzulisten."
     },
     "sta-gtfs-dataset": {
       "title": "Fahrpläne öffnen",
-      "body": "„STA timetables (GTFS)“ enthält die geplanten Fahrpläne von Bussen, Zügen und Seilbahnen."
+      "body": "„STA timetables (GTFS)“ enthält die geplanten Fahrpläne von Bussen, Zügen und Seilbahnen.",
+      "action": "Öffnen Sie ihn."
     },
     "gtfs-open-databrowser": {
       "title": "Im Databrowser öffnen",
-      "body": "Mit „In Databrowser öffnen“ durchsuchen und filtern Sie die Einträge dieses Datensatzes."
+      "body": "Im Databrowser durchsuchen und filtern Sie die Einträge dieses Datensatzes.",
+      "action": "Klicken Sie auf „In Databrowser öffnen“."
     }
   }
 }

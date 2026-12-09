@@ -297,6 +297,7 @@ watch(
                 <Button
                   v-if="!dash.editing && dash.status === 'ready'"
                   variant="secondary"
+                  data-tour="dashboard-customise"
                   @click="dash.startEdit()"
                 >
                   {{ t('dashboard.page.customise') }}

@@ -105,7 +105,11 @@ export function whatsNewTour(status: () => SessionStatus) {
         id: 'console-dashboard',
         part: 6,
         url: '/',
-        target: tourTarget('console-dashboard'),
+        // The page is all widgets; the button the text names is the compact target while it shows.
+        target: [
+          tourTarget('dashboard-customise'),
+          tourTarget('console-dashboard'),
+        ],
         ...tourStepTexts('console-dashboard'),
       },
       {
