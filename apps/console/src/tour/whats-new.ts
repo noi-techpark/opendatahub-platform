@@ -105,7 +105,8 @@ export function whatsNewTour(status: () => SessionStatus) {
         id: 'console-dashboard',
         part: 6,
         url: '/',
-        target: tourTarget('console-dashboard'),
+        // The heading alone: the header row also holds Customise dashboard, which the tour leaves out.
+        target: `${tourTarget('console-dashboard')} h1`,
         ...tourStepTexts('console-dashboard'),
       },
       {
