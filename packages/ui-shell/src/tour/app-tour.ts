@@ -130,9 +130,15 @@ export function tourStepTexts(id: StepId): { title: TourText; body: TourText } {
 
 type AltStepId = keyof MessageSchema['tour']['alternatives']
 
-/** The body a step shows as a card when its target is not on the page. */
-export function tourAltText(id: AltStepId): TourText {
-  return text(`tour.alternatives.${id}`)
+/** The title and body a step shows as a card when its target is not on the page. */
+export function tourAltTexts(id: AltStepId): {
+  altTitle: TourText
+  altBody: TourText
+} {
+  return {
+    altTitle: text(`tour.alternatives.${id}.title`),
+    altBody: text(`tour.alternatives.${id}.body`),
+  }
 }
 
 /** The body a step shows while it points at the opener of its target (a phone drawer, a menu). */

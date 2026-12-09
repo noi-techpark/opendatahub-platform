@@ -12,6 +12,8 @@ defineProps<{
   requestHref?: string
   /** Where the Console button leads; the button shows only to a signed-in person. */
   consoleHref?: string
+  /** Closes the phone menu the actions sit in, where the frame offers it. */
+  close?: () => void
 }>()
 
 const { t } = useMessages()
@@ -21,7 +23,10 @@ const session = useSession()
 <template>
   <LanguagePicker :block="placement === 'menu'" />
   <template v-if="placement === 'bar'">
-    <TourEntryLink link-class="text-ui font-semibold hover:underline" />
+    <TourEntryLink
+      link-class="text-ui font-semibold hover:underline"
+      :close="close"
+    />
     <a
       v-if="requestHref"
       :href="requestHref"
@@ -35,6 +40,7 @@ const session = useSession()
   <template v-else>
     <TourEntryLink
       link-class="min-h-touch text-ui flex items-center font-semibold"
+      :close="close"
     />
     <a
       v-if="requestHref"

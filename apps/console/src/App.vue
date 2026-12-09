@@ -51,8 +51,12 @@ watchEffect(() => {
     >
       <RouterView />
     </SignInGate>
-    <template #nav-footer>
-      <HelpLinks :docs-url="config.docsUrl" :help-email="config.helpEmail" />
+    <template #nav-footer="{ close }">
+      <HelpLinks
+        :docs-url="config.docsUrl"
+        :help-email="config.helpEmail"
+        :close="close"
+      />
     </template>
   </AppShell>
 </template>

@@ -5,7 +5,7 @@ import {
   type TourContext,
 } from 'opendatahub-vue-design'
 import {
-  tourAltText,
+  tourAltTexts,
   tourOpenerText,
   tourStepTexts,
   type TourEntry,
@@ -62,7 +62,7 @@ export const whatsNew = defineTour({
       url: '/?category=tourism',
       target: tab('collection-card-accommodation'),
       ...tourStepTexts('home-collection'),
-      altBody: tourAltText('home-collection'),
+      ...tourAltTexts('home-collection'),
       advanceOn: advanceOnUrl(onPath('/collections/accommodation')),
     },
     {
@@ -171,7 +171,7 @@ export const whatsNew = defineTour({
       url: transport,
       target: tab('dataset-link-sta-public-transport.gtfs-static'),
       ...tourStepTexts('sta-gtfs-dataset'),
-      altBody: tourAltText('sta-gtfs-dataset'),
+      ...tourAltTexts('sta-gtfs-dataset'),
       advanceOn: advanceOnUrl(onPath(gtfs)),
     },
     {

@@ -4,7 +4,12 @@ import { computed } from 'vue'
 import { mailtoHref } from '../mailto.ts'
 import TourEntryLink from '../tour/TourEntryLink.vue'
 
-const props = defineProps<{ docsUrl: string; helpEmail: string }>()
+const props = defineProps<{
+  docsUrl: string
+  helpEmail: string
+  /** Closes the phone drawer the links sit in. */
+  close?: () => void
+}>()
 
 const { t } = useMessages()
 const requestHref = computed(() =>
@@ -19,6 +24,7 @@ const requestHref = computed(() =>
     }}</a>
     <TourEntryLink
       link-class="text-body text-ink-muted text-left hover:underline"
+      :close="close"
     />
     <a :href="requestHref" class="text-body font-bold hover:underline">{{
       t('shell.header.sendRequest')

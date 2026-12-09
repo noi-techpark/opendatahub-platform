@@ -26,8 +26,14 @@
     "account-nav-open": "On a phone the console sections are behind this button. Press it."
   },
   "alternatives": {
-    "home-collection": "The collection is not on this page. Type “Accommodation” and press Search.",
-    "sta-gtfs-dataset": "The dataset is on another page. Type “GTFS” in the search box."
+    "home-collection": {
+      "title": "Search for the collection",
+      "body": "The collection is not on this page. Type “Accommodation” and press Search."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Search the datasets",
+      "body": "The dataset is on another page. Type “GTFS” in the search box."
+    }
   },
   "steps": {
     "intro": {

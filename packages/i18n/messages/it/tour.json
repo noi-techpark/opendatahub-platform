@@ -26,8 +26,14 @@
     "account-nav-open": "Su un telefono le sezioni della console stanno dietro questo pulsante. Premilo."
   },
   "alternatives": {
-    "home-collection": "La raccolta non è in questa pagina. Scrivi “Alloggi” e premi Cerca.",
-    "sta-gtfs-dataset": "Il dataset è in un'altra pagina. Scrivi “GTFS” nella casella di ricerca."
+    "home-collection": {
+      "title": "Cerca la raccolta",
+      "body": "La raccolta non è in questa pagina. Scrivi “Alloggi” e premi Cerca."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Cerca il dataset",
+      "body": "Il dataset è in un'altra pagina. Scrivi “GTFS” nella casella di ricerca."
+    }
   },
   "steps": {
     "intro": {

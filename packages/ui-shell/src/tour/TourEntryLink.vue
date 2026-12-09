@@ -1,12 +1,21 @@
 <script setup lang="ts">
 import { useMessages } from '@opendatahub/i18n/vue'
-import { useAppTour } from './app-tour.ts'
+import { useAppTour, type AppTour } from './app-tour.ts'
 
 /** "What's new": starts the tour here, or links to the app where it starts. */
-defineProps<{ linkClass: string | string[] }>()
+const props = defineProps<{
+  linkClass: string | string[]
+  /** Closes the phone menu or drawer the entry sits in, so the tour is not shown inside it. */
+  close?: () => void
+}>()
 
 const tour = useAppTour()
 const { t } = useMessages()
+
+function start(tour: AppTour) {
+  props.close?.()
+  tour.runner.start(tour.entry.tour, tour.entry.step)
+}
 </script>
 
 <template>
@@ -16,6 +25,7 @@ const { t } = useMessages()
       :href="tour.entryHref()"
       :class="linkClass"
       data-test="tour-entry"
+      @click="close?.()"
       >{{ t('tour.entry') }}</a
     >
     <button
@@ -23,7 +33,7 @@ const { t } = useMessages()
       type="button"
       :class="linkClass"
       data-test="tour-entry"
-      @click="tour.runner.start(tour.entry.tour, tour.entry.step)"
+      @click="start(tour)"
     >
       {{ t('tour.entry') }}
     </button>

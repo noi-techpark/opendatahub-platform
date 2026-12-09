@@ -26,8 +26,14 @@
     "account-nav-open": "Auf dem Telefon liegen die Bereiche der Konsole hinter dieser Schaltfläche. Tippen Sie darauf."
   },
   "alternatives": {
-    "home-collection": "Die Sammlung ist nicht auf dieser Seite. Geben Sie „Unterkünfte“ ein und klicken Sie auf Suchen.",
-    "sta-gtfs-dataset": "Der Datensatz ist auf einer anderen Seite. Geben Sie „GTFS“ in das Suchfeld ein."
+    "home-collection": {
+      "title": "Sammlung suchen",
+      "body": "Die Sammlung ist nicht auf dieser Seite. Geben Sie „Unterkünfte“ ein und klicken Sie auf Suchen."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Datensatz suchen",
+      "body": "Der Datensatz ist auf einer anderen Seite. Geben Sie „GTFS“ in das Suchfeld ein."
+    }
   },
   "steps": {
     "intro": {

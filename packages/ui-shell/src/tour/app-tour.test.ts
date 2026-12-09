@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { appUrls, harness, helpEmail, iamUrl } from '../../test/support.ts'
 import AppShell from '../shell/AppShell.vue'
+import HeaderActions from '../shell/HeaderActions.vue'
 import TourPrompt from './TourPrompt.vue'
 import { appTourPlugin, tourStepTexts, type TourEntry } from './app-tour.ts'
 
@@ -113,6 +114,30 @@ describe("What's new", () => {
       tour: 'whats-new',
       step: 'intro',
     })
+  })
+})
+
+describe("What's new in a phone menu", () => {
+  it('closes the menu it sits in when pressed, so the tour is not shown inside it', async () => {
+    const context = harness()
+    const close = vi.fn()
+    const plugin = appTourPlugin({
+      app: 'discovery',
+      config: { appUrls, databrowserUrl, tours: true },
+      router: context.router,
+      locale: context.controller,
+      tours: [tour],
+      entry: startHere,
+    })
+    const wrapper = context.mountShell(
+      HeaderActions,
+      { placement: 'menu', signedIn: false, close },
+      {},
+      [plugin],
+    )
+    mounted.push(wrapper)
+    await wrapper.get('[data-test="tour-entry"]').trigger('click')
+    expect(close).toHaveBeenCalledOnce()
   })
 })
 

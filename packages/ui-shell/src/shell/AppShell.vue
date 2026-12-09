@@ -65,7 +65,7 @@ const props = withDefaults(
 defineSlots<{
   default?: () => unknown
   /** The bottom of the `account` layout's sidebar. */
-  'nav-footer'?: () => unknown
+  'nav-footer'?: (props: { close: () => void }) => unknown
   /** The app's own notices above the page, after the session's. */
   notices?: () => unknown
 }>()
@@ -110,15 +110,16 @@ const useAccountFrame = computed(
     <template v-if="config.badge" #environment>
       <EnvironmentBadge :badge="config.badge" />
     </template>
-    <template #header-actions="{ placement }">
+    <template #header-actions="{ placement, close }">
       <HeaderActions
         :placement="placement"
+        :close="close"
         :signed-in="true"
         :request-href="requestHref"
       />
     </template>
-    <template v-if="$slots['nav-footer']" #nav-footer>
-      <slot name="nav-footer" />
+    <template v-if="$slots['nav-footer']" #nav-footer="{ close }">
+      <slot name="nav-footer" :close="close" />
     </template>
     <template #notices>
       <SessionNotice

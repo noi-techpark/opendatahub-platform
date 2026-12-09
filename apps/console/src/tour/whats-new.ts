@@ -1,4 +1,5 @@
 import {
+  advanceOnChange,
   advanceOnElement,
   advanceOnInput,
   advanceOnUrl,
@@ -63,6 +64,7 @@ export function whatsNewTour(status: () => SessionStatus) {
         url: '/credentials/new',
         target: tab('token-expiration'),
         ...tourStepTexts('token-expiration'),
+        advanceOn: advanceOnChange(tab('token-expiration')),
       },
       {
         id: 'token-submit',
