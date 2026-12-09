@@ -117,4 +117,38 @@ describe("the console's What's new steps", () => {
       ['token-name', undefined],
     ])
   })
+
+  it('moves on from the token list once the person revoked a token, not when the list goes away', () => {
+    const list = steps.find((candidate) => candidate.id === 'token-list')!
+    const advance = vi.fn()
+    const domListeners: (() => void)[] = []
+    const controller = new AbortController()
+    document.body.innerHTML = `<section data-tour="token-list">
+      <span data-tour="token-row" data-tour-key="t1"></span>
+      <span data-tour="token-row" data-tour-key="t2"></span>
+    </section>`
+    const detectors = [list.advanceOn!].flat()
+    for (const detector of detectors) {
+      detector.watch({
+        target: () => undefined,
+        url: () => new URL('https://console.example/credentials'),
+        onUrl: () => {},
+        onDom: (listener) => domListeners.push(listener),
+        signal: controller.signal,
+        advance,
+      })
+    }
+    const changed = () => domListeners.forEach((listener) => listener())
+    changed()
+    expect(advance).not.toHaveBeenCalled()
+    document.querySelector('[data-tour-key="t1"]')!.remove()
+    changed()
+    expect(advance).toHaveBeenCalledOnce()
+
+    advance.mockClear()
+    document.body.innerHTML = ''
+    changed()
+    expect(advance).not.toHaveBeenCalled()
+    controller.abort()
+  })
 })

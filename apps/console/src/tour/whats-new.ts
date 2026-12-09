@@ -6,6 +6,7 @@ import {
   defineTour,
   onPath,
   tourTarget,
+  type TourAdvance,
 } from 'opendatahub-vue-design'
 import type { SessionStatus } from '@opendatahub/auth'
 import {
@@ -15,6 +16,31 @@ import {
   whatsNewParts,
   whatsNewTourId,
 } from '@opendatahub/ui-shell'
+
+/**
+ * Advances when a row matching `rows` (told apart by `data-tour-key`) that the step has seen is gone
+ * while the list `within` is still on the page: the person removed it, the page did not go away.
+ */
+export function advanceWhenRowGone(rows: string, within: string): TourAdvance {
+  return {
+    watch(scope) {
+      const seen = new Set<string>()
+      scope.onDom(() => {
+        if (!document.querySelector(within)) return
+        const present = new Set(
+          Array.from(document.querySelectorAll(rows), (row) =>
+            row.getAttribute('data-tour-key'),
+          ).filter((key): key is string => key !== null),
+        )
+        if ([...seen].some((key) => !present.has(key))) {
+          scope.advance()
+          return
+        }
+        for (const key of present) seen.add(key)
+      })
+    },
+  }
+}
 
 /**
  * The console's steps of "What's new" (docs/tour-whats-new.html, parts 5 and 6). `status` is the
@@ -90,6 +116,11 @@ export function whatsNewTour(status: () => SessionStatus) {
         url: '/credentials',
         target: tourTarget('token-list'),
         ...tourStepTexts('token-list'),
+        // Optional: a person who revokes the test token moves on once it is gone from the list.
+        advanceOn: advanceWhenRowGone(
+          tourTarget('token-row'),
+          tourTarget('token-list'),
+        ),
       },
       {
         id: 'console-nav-dashboard',

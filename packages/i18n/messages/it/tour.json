@@ -135,8 +135,8 @@
     },
     "token-list": {
       "title": "I tuoi token",
-      "body": "Il nuovo token compare qui, senza il suo valore. Se era solo una prova, revocalo dal menu della riga.",
-      "nextHint": "torna alla dashboard"
+      "body": "Il nuovo token compare qui, senza il suo valore.",
+      "action": "Se era solo una prova, revocalo dal menu della riga e conferma nella finestra."
     },
     "console-nav-dashboard": {
       "title": "Torna alla dashboard",

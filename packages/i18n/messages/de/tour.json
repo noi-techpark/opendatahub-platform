@@ -135,8 +135,8 @@
     },
     "token-list": {
       "title": "Ihre Token",
-      "body": "Das neue Token steht hier, ohne seinen Wert. War es nur ein Test, widerrufen Sie es über das Zeilenmenü.",
-      "nextHint": "zurück zum Dashboard"
+      "body": "Das neue Token steht hier, ohne seinen Wert.",
+      "action": "War es nur ein Test, widerrufen Sie es über das Zeilenmenü und bestätigen Sie im Dialog."
     },
     "console-nav-dashboard": {
       "title": "Zurück zum Dashboard",

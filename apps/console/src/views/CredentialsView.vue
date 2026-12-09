@@ -209,6 +209,8 @@ async function confirmRevoke(): Promise<void> {
       >
         <template #cell-name="{ row }">
           <TokenRow
+            data-tour="token-row"
+            :data-tour-key="row.id"
             :name="row.name"
             :warning="
               row.expiry === 'soon'

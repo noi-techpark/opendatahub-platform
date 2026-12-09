@@ -135,8 +135,8 @@
     },
     "token-list": {
       "title": "Your tokens",
-      "body": "The new token is listed here, without its value. If it was only a test, revoke it from its row menu.",
-      "nextHint": "back to the dashboard"
+      "body": "The new token is listed here, without its value.",
+      "action": "If it was only a test, revoke it from its row menu and confirm in the dialog."
     },
     "console-nav-dashboard": {
       "title": "Back to the dashboard",
