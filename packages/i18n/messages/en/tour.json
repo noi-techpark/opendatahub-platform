@@ -20,7 +20,12 @@
     "goThere": "Go there",
     "continuePrompt": "Continue the tour?",
     "continue": "Continue",
-    "decline": "No thanks"
+    "decline": "No thanks",
+    "guardNotice": "You're in the tour. Follow the highlighted step, or leave the tour to go there.",
+    "stayInTour": "Stay in the tour",
+    "leaveAndGo": "Leave the tour and go there",
+    "backToTour": "Back to the tour",
+    "leaveTour": "Leave the tour"
   },
   "openers": {
     "filters-open": "On a phone the filters are behind this button. Press it.",
@@ -155,7 +160,7 @@
     "search-transport": {
       "title": "Search the catalog",
       "body": "The search looks through the whole catalog.",
-      "action": "Type “public transport”, press Search, then press Next."
+      "action": "Type “public transport” and press Search."
     },
     "search-result-sta": {
       "title": "Open a result",

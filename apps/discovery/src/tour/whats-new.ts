@@ -1,6 +1,7 @@
 import {
   advanceOnClick,
   advanceOnElement,
+  advanceOnInput,
   advanceOnUrl,
   defineTour,
   onPath,
@@ -124,6 +125,7 @@ export const whatsNew = defineTour({
       url: `${accommodation}/schema`,
       skipIf: () =>
         document.querySelector(tourTarget('dataset-tab-schema')) === null,
+      allow: underPath(accommodation),
     },
     {
       id: 'dataset-tab-map',
@@ -141,6 +143,7 @@ export const whatsNew = defineTour({
       url: `${accommodation}/map`,
       skipIf: () =>
         document.querySelector(tourTarget('dataset-tab-map')) === null,
+      allow: underPath(accommodation),
     },
     {
       id: 'dataset-tab-get-data',
@@ -155,6 +158,7 @@ export const whatsNew = defineTour({
       ...tourExploreStep('explore-dataset-get-data'),
       part: 4,
       url: `${accommodation}/get-data`,
+      allow: underPath(accommodation),
     },
     {
       id: 'get-data-token',
@@ -171,7 +175,11 @@ export const whatsNew = defineTour({
       url: '/',
       target: tourTarget('search-bar'),
       ...tourStepTexts('search-transport'),
-      // A typing step waits for Next: the person decides when the search is done.
+      // Moves on once the term is typed, the person paused or pressed Enter, and the result is on the page.
+      advanceOn: advanceOnInput(tourTarget('search-bar'), {
+        expect: 'public transport',
+        result: tourTarget('collection-card-sta-public-transport'),
+      }),
       previous: whatsNewLink('console', 'console-to-datasets'),
     },
     {
@@ -187,6 +195,7 @@ export const whatsNew = defineTour({
       ...tourExploreStep('explore-collection-overview'),
       part: 7,
       url: transport,
+      allow: underPath(transport),
     },
     {
       // Only collections with tiles or a live feed have a map; without one the map steps are skipped.
@@ -204,6 +213,7 @@ export const whatsNew = defineTour({
       url: `${transport}/map`,
       skipIf: () =>
         document.querySelector(tourTarget('collection-tab-map')) === null,
+      allow: underPath(transport),
     },
     {
       // Shown on the map: it says what the map holds and leads back to the list.

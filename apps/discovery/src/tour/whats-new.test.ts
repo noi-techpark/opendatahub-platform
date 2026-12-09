@@ -227,12 +227,46 @@ describe("discovery's What's new steps", () => {
     expect(whatsNewCrossingProblems(whatsNew, 'discovery')).toEqual([])
   })
 
-  it('lets a typing step wait for Next: no key the person types moves the tour on', () => {
-    const typing = steps.filter((step) =>
-      ['search-transport'].includes(step.id),
-    )
-    expect(typing.map((step) => [step.id, step.advanceOn])).toEqual([
-      ['search-transport', undefined],
-    ])
+  it('moves on from the search step once "public transport" is typed, the person paused and the result is there', () => {
+    vi.useFakeTimers()
+    const search = steps.find((step) => step.id === 'search-transport')!
+    const advance = vi.fn()
+    const domListeners: (() => void)[] = []
+    const controller = new AbortController()
+    document.body.innerHTML =
+      '<form data-tour="search-bar"><input type="search" /></form><div id="results"></div>'
+    for (const detector of [search.advanceOn!].flat()) {
+      detector.watch({
+        target: () => undefined,
+        url: () => new URL('https://discovery.example/'),
+        onUrl: () => {},
+        onDom: (listener) => domListeners.push(listener),
+        signal: controller.signal,
+        advance,
+      })
+    }
+    const input = document.querySelector('input')!
+    const type = (value: string) => {
+      input.value = value
+      input.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          inputType: 'insertText',
+          data: value.slice(-1),
+        }),
+      )
+    }
+    type('public')
+    vi.advanceTimersByTime(1000)
+    expect(advance).not.toHaveBeenCalled()
+    type('public transport')
+    vi.advanceTimersByTime(1000)
+    expect(advance).not.toHaveBeenCalled()
+    document.querySelector('#results')!.innerHTML =
+      '<article data-tour="collection-card-sta-public-transport"></article>'
+    domListeners.forEach((listener) => listener())
+    expect(advance).toHaveBeenCalledOnce()
+    controller.abort()
+    vi.useRealTimers()
   })
 })

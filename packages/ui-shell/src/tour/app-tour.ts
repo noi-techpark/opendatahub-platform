@@ -24,7 +24,12 @@ import type { Router } from 'vue-router'
 export type TourApp = 'discovery' | 'console' | 'databrowser'
 
 /** The address keys of every tour, the same in each app so a handoff carries them across. */
-export const tourKeys: TourKeys = { tour: 'tour', step: 'step', language: 'tl' }
+export const tourKeys: TourKeys = {
+  tour: 'tour',
+  step: 'step',
+  language: 'tl',
+  handoff: 'th',
+}
 
 /** Where the "What's new" entry starts a tour: a step of this app, or of another one it links to. */
 export interface TourEntry {

@@ -20,7 +20,12 @@
     "goThere": "Dorthin",
     "continuePrompt": "Tour fortsetzen?",
     "continue": "Fortsetzen",
-    "decline": "Nein, danke"
+    "decline": "Nein, danke",
+    "guardNotice": "Sie sind in der Tour. Folgen Sie dem hervorgehobenen Schritt oder beenden Sie die Tour, um dorthin zu gehen.",
+    "stayInTour": "In der Tour bleiben",
+    "leaveAndGo": "Tour beenden und dorthin gehen",
+    "backToTour": "Zurück zur Tour",
+    "leaveTour": "Tour verlassen"
   },
   "openers": {
     "filters-open": "Auf dem Telefon liegen die Filter hinter dieser Schaltfläche. Tippen Sie darauf.",
@@ -155,7 +160,7 @@
     "search-transport": {
       "title": "Im Katalog suchen",
       "body": "Die Suche durchsucht den ganzen Katalog.",
-      "action": "Geben Sie „public transport“ ein, klicken Sie auf Suchen und dann auf Weiter."
+      "action": "Geben Sie „public transport“ ein und klicken Sie auf Suchen."
     },
     "search-result-sta": {
       "title": "Ergebnis öffnen",

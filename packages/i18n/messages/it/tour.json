@@ -20,7 +20,12 @@
     "goThere": "Vai",
     "continuePrompt": "Continuare il tour?",
     "continue": "Continua",
-    "decline": "No, grazie"
+    "decline": "No, grazie",
+    "guardNotice": "Sei nel tour. Segui il passaggio evidenziato, oppure esci dal tour per andare lì.",
+    "stayInTour": "Resta nel tour",
+    "leaveAndGo": "Esci dal tour e vai lì",
+    "backToTour": "Torna al tour",
+    "leaveTour": "Esci dal tour"
   },
   "openers": {
     "filters-open": "Su un telefono i filtri stanno dietro questo pulsante. Premilo.",
@@ -155,7 +160,7 @@
     "search-transport": {
       "title": "Cerca nel catalogo",
       "body": "La ricerca guarda in tutto il catalogo.",
-      "action": "Scrivi “public transport”, premi Cerca, poi premi Avanti."
+      "action": "Scrivi “public transport” e premi Cerca."
     },
     "search-result-sta": {
       "title": "Apri un risultato",

@@ -23,6 +23,11 @@ const labels = computed<TourLabels>(() => ({
   decline: t('tour.chrome.decline'),
   lost: t('tour.chrome.lost'),
   goThere: t('tour.chrome.goThere'),
+  guardNotice: t('tour.chrome.guardNotice'),
+  stayInTour: t('tour.chrome.stayInTour'),
+  leaveAndGo: t('tour.chrome.leaveAndGo'),
+  backToTour: t('tour.chrome.backToTour'),
+  leaveTour: t('tour.chrome.leaveTour'),
 }))
 </script>
 

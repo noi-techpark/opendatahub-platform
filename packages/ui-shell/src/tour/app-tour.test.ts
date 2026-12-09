@@ -103,7 +103,7 @@ describe("What's new", () => {
     )
   })
 
-  it('links to the app where the tour starts, with the tour and its step, which keeps its own language', async () => {
+  it('links to the app where the tour starts, with the tour, its step and a handoff stamp, so it continues without asking', async () => {
     const { wrapper } = shell('console', true, { languages: ['de'] })
     await flushPromises()
     const entry = wrapper.get('header [data-test="tour-entry"]')
@@ -114,6 +114,7 @@ describe("What's new", () => {
     expect(Object.fromEntries(href.searchParams)).toEqual({
       tour: 'whats-new',
       step: 'intro',
+      th: expect.any(String),
     })
   })
 })
