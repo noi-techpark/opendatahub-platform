@@ -15,7 +15,7 @@
     "skipPart": "Skip this part",
     "lost": "This step is on another page.",
     "goThere": "Go there",
-    "cold": "Continue the tour?",
+    "continuePrompt": "Continue the tour?",
     "continue": "Continue",
     "decline": "No thanks"
   },

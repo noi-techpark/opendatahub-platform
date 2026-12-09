@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { appUrls, harness, helpEmail, iamUrl } from '../../test/support.ts'
 import AppShell from '../shell/AppShell.vue'
+import { whatsNewCrossingProblems } from '../testing.ts'
 import HeaderActions from '../shell/HeaderActions.vue'
 import TourPrompt from './TourPrompt.vue'
 import { appTourPlugin, tourStepTexts, type TourEntry } from './app-tour.ts'
@@ -163,5 +164,27 @@ describe('the first-visit prompt', () => {
     const again = shell('discovery', true, { notices: true })
     await flushPromises()
     expect(again.wrapper.find('[data-test="tour-prompt"]').exists()).toBe(false)
+  })
+})
+
+describe('the crossings between discovery and the console', () => {
+  it('name a step missing, at another address, or linked wrongly', () => {
+    const broken = defineTour({
+      id: 'whats-new',
+      steps: [
+        { id: 'get-data-token', url: '/elsewhere', ...tourStepTexts('intro') },
+        {
+          id: 'other',
+          url: '/',
+          ...tourStepTexts('intro'),
+          next: { app: 'console', step: 'token-name', url: '/credentials/new' },
+        },
+      ],
+    })
+    expect(whatsNewCrossingProblems(broken, 'discovery')).toEqual([
+      'discovery has get-data-token at /elsewhere, not /datasets/accommodation.lts/get-data',
+      'discovery has no step search-transport',
+      'other links to console token-name at /credentials/new, which is no crossing',
+    ])
   })
 })

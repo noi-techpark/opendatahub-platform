@@ -15,7 +15,7 @@
     "skipPart": "Salta questa parte",
     "lost": "Questo passaggio è in un'altra pagina.",
     "goThere": "Vai",
-    "cold": "Continuare il tour?",
+    "continuePrompt": "Continuare il tour?",
     "continue": "Continua",
     "decline": "No, grazie"
   },

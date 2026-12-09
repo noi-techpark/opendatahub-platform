@@ -29,3 +29,10 @@ export {
   type TourEntry,
 } from './tour/app-tour.ts'
 export { default as TourPrompt } from './tour/TourPrompt.vue'
+export {
+  whatsNewCrossings,
+  whatsNewEntry,
+  whatsNewLink,
+  whatsNewParts,
+  whatsNewTourId,
+} from './tour/whats-new.ts'

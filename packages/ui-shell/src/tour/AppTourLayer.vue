@@ -15,7 +15,7 @@ const labels = computed<TourLabels>(() => ({
   skipPart: t('tour.chrome.skipPart'),
   stepCount: template('tour.chrome.stepCount'),
   partCount: template('tour.chrome.partCount'),
-  continuePrompt: t('tour.chrome.cold'),
+  continuePrompt: t('tour.chrome.continuePrompt'),
   continue: t('tour.chrome.continue'),
   decline: t('tour.chrome.decline'),
   lost: t('tour.chrome.lost'),

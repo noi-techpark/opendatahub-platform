@@ -15,7 +15,7 @@
     "skipPart": "Diesen Teil überspringen",
     "lost": "Dieser Schritt liegt auf einer anderen Seite.",
     "goThere": "Dorthin",
-    "cold": "Tour fortsetzen?",
+    "continuePrompt": "Tour fortsetzen?",
     "continue": "Fortsetzen",
     "decline": "Nein, danke"
   },

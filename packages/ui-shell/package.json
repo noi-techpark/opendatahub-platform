@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Connects the design system's app shell to the Open Data Hub session, identity and messages; wires an app's session, locale and hint cookies; and holds the callback page, the sign-in gate and the error boundary.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "lint": "eslint .",
