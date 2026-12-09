@@ -1,8 +1,7 @@
 {
   "entry": "Neuigkeiten",
   "prompt": {
-    "title": "Neu hier? Machen Sie die Tour",
-    "body": "Eine kurze Tour zeigt die Neuigkeiten im Open Data Hub.",
+    "text": "Neu hier? Machen Sie eine kurze Tour durch die Neuigkeiten.",
     "start": "Tour starten",
     "later": "Jetzt nicht"
   },

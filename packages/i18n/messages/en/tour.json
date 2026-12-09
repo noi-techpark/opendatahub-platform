@@ -1,8 +1,7 @@
 {
   "entry": "What's new",
   "prompt": {
-    "title": "New here? Take the tour",
-    "body": "A short tour shows what is new in the Open Data Hub.",
+    "text": "New here? Take a short tour of what's new.",
     "start": "Start the tour",
     "later": "Not now"
   },

@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@lucide/vue": "catalog:",
     "@opendatahub/api": "workspace:*",
     "@opendatahub/auth": "workspace:*",
     "@opendatahub/config": "workspace:*",

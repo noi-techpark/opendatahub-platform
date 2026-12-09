@@ -146,11 +146,16 @@ describe('the first-visit prompt', () => {
     const first = shell('discovery', true, { notices: true })
     await flushPromises()
     const prompt = first.wrapper.get('[data-test="tour-prompt"]')
-    expect(prompt.text()).toContain('New here? Take the tour')
-    await prompt
-      .findAll('button')
-      .find((button) => button.text() === 'Not now')!
-      .trigger('click')
+    expect(prompt.attributes('aria-labelledby')).toBeTruthy()
+    expect(prompt.text()).toContain(
+      "New here? Take a short tour of what's new.",
+    )
+    expect(
+      prompt
+        .findAll('button')
+        .map((b) => b.text() || b.attributes('aria-label')),
+    ).toEqual(['Start the tour', 'Not now'])
+    await prompt.get('button[aria-label="Not now"]').trigger('click')
     expect(first.wrapper.find('[data-test="tour-prompt"]').exists()).toBe(false)
     first.wrapper.unmount()
     mounted.splice(mounted.indexOf(first.wrapper), 1)

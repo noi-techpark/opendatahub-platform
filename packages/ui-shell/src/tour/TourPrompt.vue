@@ -1,26 +1,53 @@
 <script setup lang="ts">
-import { Alert, Button, container, useTourPrompt } from 'opendatahub-vue-design'
+import { Sparkles, X } from '@lucide/vue'
+import {
+  Button,
+  IconButton,
+  container,
+  useTourPrompt,
+} from 'opendatahub-vue-design'
 import { useMessages } from '@opendatahub/i18n/vue'
+import { useId } from 'vue'
 import { useAppTour } from './app-tour.ts'
 
-/** The first-visit offer of the tour: never starts it alone, and stays dismissed on this origin. */
+/**
+ * The first-visit offer of the tour, a one-line strip under the header: it never starts the tour
+ * alone, and "Not now" keeps it dismissed on this origin. The design system has no compact banner,
+ * so the strip lives here until it does.
+ */
 const tour = useAppTour()
 const prompt = tour ? useTourPrompt(tour.runner, tour.entry.tour) : undefined
 const { t } = useMessages()
+const textId = useId()
 </script>
 
 <template>
-  <div v-if="prompt?.visible.value" :class="[container, 'pt-4']">
-    <Alert :title="t('tour.prompt.title')" data-test="tour-prompt">
-      {{ t('tour.prompt.body') }}
-      <div class="mt-3 flex flex-wrap gap-3">
-        <Button variant="primary" @click="prompt.start()">
+  <section
+    v-if="prompt?.visible.value"
+    :aria-labelledby="textId"
+    data-test="tour-prompt"
+    class="border-line bg-surface-muted border-b"
+  >
+    <div
+      :class="[
+        container,
+        'flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1.5',
+      ]"
+    >
+      <span class="flex min-w-0 flex-1 basis-56 items-center gap-2">
+        <Sparkles class="text-accent size-4 shrink-0" aria-hidden="true" />
+        <span :id="textId" class="text-body-sm">{{
+          t('tour.prompt.text')
+        }}</span>
+      </span>
+      <span class="ml-auto flex items-center gap-1">
+        <Button size="sm" variant="primary" @click="prompt.start()">
           {{ t('tour.prompt.start') }}
         </Button>
-        <Button variant="secondary" @click="prompt.dismiss()">
-          {{ t('tour.prompt.later') }}
-        </Button>
-      </div>
-    </Alert>
-  </div>
+        <IconButton :label="t('tour.prompt.later')" @click="prompt.dismiss()">
+          <X class="size-4" aria-hidden="true" />
+        </IconButton>
+      </span>
+    </div>
+  </section>
 </template>

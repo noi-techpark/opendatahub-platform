@@ -1122,6 +1122,9 @@ importers:
 
   packages/ui-shell:
     dependencies:
+      '@lucide/vue':
+        specifier: 'catalog:'
+        version: 1.78.0(vue@3.5.46(typescript@5.9.3))
       '@opendatahub/api':
         specifier: workspace:*
         version: link:../api
