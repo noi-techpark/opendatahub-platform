@@ -163,9 +163,10 @@ const useAccountFrame = computed(
     <template v-if="config.badge" #environment>
       <EnvironmentBadge :badge="config.badge" />
     </template>
-    <template #header-actions="{ placement }">
+    <template #header-actions="{ placement, close }">
       <HeaderActions
         :placement="placement"
+        :close="close"
         :signed-in="person.signedIn.value"
         :console-href="withConsoleLink ? config.appUrls.console : undefined"
       />
