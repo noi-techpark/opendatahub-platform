@@ -1,4 +1,5 @@
 import {
+  advanceOnClick,
   advanceOnChange,
   advanceOnElement,
   advanceOnInput,
@@ -31,6 +32,7 @@ export function whatsNewTour(status: () => SessionStatus) {
         url: '/credentials/new',
         target: tourTarget('sign-in'),
         ...tourStepTexts('token-sign-in'),
+        advanceOn: advanceOnClick(),
         // While the session is still being checked the step waits for Sign in, and skips if it never shows.
         skipIf: () => status() === 'signed-in',
         onMissing: 'skip',
@@ -120,6 +122,7 @@ export function whatsNewTour(status: () => SessionStatus) {
         opener: tourTarget('header-menu'),
         openerText: tourOpenerText('header-menu'),
         ...tourStepTexts('console-to-datasets'),
+        advanceOn: advanceOnClick(),
         next: whatsNewLink('discovery', 'search-transport'),
       },
     ],

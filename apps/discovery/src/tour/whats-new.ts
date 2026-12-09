@@ -1,4 +1,5 @@
 import {
+  advanceOnClick,
   advanceOnElement,
   advanceOnUrl,
   defineTour,
@@ -106,6 +107,7 @@ export const whatsNew = defineTour({
       url: `${accommodation}/get-data`,
       target: tourTarget('create-token'),
       ...tourStepTexts('get-data-token'),
+      advanceOn: advanceOnClick(),
       next: whatsNewLink('console', 'token-sign-in'),
     },
     {
@@ -164,6 +166,7 @@ export const whatsNew = defineTour({
       url: gtfs,
       target: tourTarget('tool-databrowser'),
       ...tourStepTexts('gtfs-open-databrowser'),
+      advanceOn: advanceOnClick(),
       next: {
         app: 'databrowser',
         step: 'gtfs-routes-tab',

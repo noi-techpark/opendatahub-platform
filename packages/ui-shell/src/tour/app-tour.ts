@@ -12,6 +12,7 @@ import {
   isLocale,
   locales,
   messageTemplate,
+  messages,
   type LocaleController,
   type MessageKey,
   type MessageSchema,
@@ -120,11 +121,28 @@ const text =
   (language) =>
     messageTemplate(isLocale(language) ? language : defaultLocale, key)
 
-/** The title and body of a step, in the tour's language, from `tour.json`. */
-export function tourStepTexts(id: StepId): { title: TourText; body: TourText } {
+interface StepTexts {
+  title: TourText
+  body: TourText
+  action?: TourText
+  nextHint?: TourText
+}
+
+/**
+ * The texts of a step, in the tour's language, from `tour.json`: title and body, and the `action` of an
+ * action step or the `nextHint` of an info step where the file has one.
+ */
+export function tourStepTexts(id: StepId): StepTexts {
+  const declared: Record<string, string> = messages.en.tour.steps[id]
+  const optional = (field: 'action' | 'nextHint') =>
+    field in declared
+      ? { [field]: text(`tour.steps.${id}.${field}` as MessageKey) }
+      : {}
   return {
     title: text(`tour.steps.${id}.title`),
     body: text(`tour.steps.${id}.body`),
+    ...optional('action'),
+    ...optional('nextHint'),
   }
 }
 

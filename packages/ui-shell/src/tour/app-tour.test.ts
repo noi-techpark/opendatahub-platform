@@ -188,3 +188,18 @@ describe('the crossings between discovery and the console', () => {
     ])
   })
 })
+
+describe('the texts of a step', () => {
+  it('carry the action of an action step and the hint of an info step, in the tour language', () => {
+    const action = tourStepTexts('home-category')
+    expect(typeof action.action === 'function' && action.action('de')).toBe(
+      'Kreuzen Sie „Tourismus“ an.',
+    )
+    expect(action).not.toHaveProperty('nextHint')
+    const info = tourStepTexts('intro')
+    expect(typeof info.nextHint === 'function' && info.nextHint('en')).toBe(
+      'filter the catalog by category',
+    )
+    expect(info).not.toHaveProperty('action')
+  })
+})
