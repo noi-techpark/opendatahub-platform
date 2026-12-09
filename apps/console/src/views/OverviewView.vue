@@ -281,7 +281,6 @@ watch(
         <div ref="row" class="flex items-start gap-6">
           <div :class="['flex min-w-0 flex-1 flex-col gap-6', bottomClear]">
             <PageHeader
-              data-tour="console-dashboard"
               :title="
                 overview.firstName.value
                   ? t('console.overview.welcome', {
