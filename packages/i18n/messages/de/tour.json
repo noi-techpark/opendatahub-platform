@@ -10,6 +10,8 @@
     "back": "Zurück",
     "close": "Tour beenden",
     "done": "Fertig",
+    "skipStep": "Diesen Schritt überspringen",
+    "nextHint": "Weiter: {hint}",
     "stepCount": "Schritt {current} von {total}",
     "partCount": "Teil {current} von {total}",
     "skipPart": "Diesen Teil überspringen",
@@ -38,7 +40,7 @@
     "intro": {
       "title": "Eine kurze Tour",
       "body": "Diese Tour zeigt den neuen Open Data Hub: den Katalog, Ihr Zugangstoken und den Databrowser. Sie zeigt nur auf Elemente; die Klicks machen Sie.",
-      "nextHint": "Weiter: den Katalog nach Kategorie filtern."
+      "nextHint": "den Katalog nach Kategorie filtern"
     },
     "home-category": {
       "title": "Nach Kategorie filtern",
@@ -93,7 +95,7 @@
     "token-permissions": {
       "title": "Berechtigungen wählen",
       "body": "Sie können die APIs wählen, die das Token nutzen darf; das Feld darunter sagt, was es darf.",
-      "nextHint": "Weiter: der Ablauf."
+      "nextHint": "der Ablauf"
     },
     "token-expiration": {
       "title": "Ablauf festlegen",
@@ -113,7 +115,7 @@
     "token-list": {
       "title": "Ihre Token",
       "body": "Das neue Token steht hier, ohne seinen Wert. War es nur ein Test, widerrufen Sie es über das Zeilenmenü.",
-      "nextHint": "Weiter: zurück zum Dashboard."
+      "nextHint": "zurück zum Dashboard"
     },
     "console-nav-dashboard": {
       "title": "Zurück zum Dashboard",
@@ -123,7 +125,7 @@
     "console-dashboard": {
       "title": "Ihr Dashboard",
       "body": "Widgets zeigen die Daten, die Sie interessieren. Mit „Dashboard anpassen“ fügen Sie sie hinzu und verschieben sie.",
-      "nextHint": "Weiter: zurück zum Katalog."
+      "nextHint": "zurück zum Katalog"
     },
     "console-to-datasets": {
       "title": "Zurück zum Katalog",

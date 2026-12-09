@@ -10,6 +10,8 @@
     "back": "Back",
     "close": "Close tour",
     "done": "Done",
+    "skipStep": "Skip this step",
+    "nextHint": "Next: {hint}",
     "stepCount": "Step {current} of {total}",
     "partCount": "Part {current} of {total}",
     "skipPart": "Skip this part",
@@ -38,7 +40,7 @@
     "intro": {
       "title": "A short tour",
       "body": "This tour shows the new Open Data Hub: the catalog, your access token and the Databrowser. It only points at things; you do the clicks.",
-      "nextHint": "Next: filter the catalog by category."
+      "nextHint": "filter the catalog by category"
     },
     "home-category": {
       "title": "Filter by category",
@@ -93,7 +95,7 @@
     "token-permissions": {
       "title": "Choose what it may do",
       "body": "You can pick the APIs the token may use; the box below says what it can do.",
-      "nextHint": "Next: the expiry."
+      "nextHint": "the expiry"
     },
     "token-expiration": {
       "title": "Set an expiry",
@@ -113,7 +115,7 @@
     "token-list": {
       "title": "Your tokens",
       "body": "The new token is listed here, without its value. If it was only a test, revoke it from its row menu.",
-      "nextHint": "Next: back to the dashboard."
+      "nextHint": "back to the dashboard"
     },
     "console-nav-dashboard": {
       "title": "Back to the dashboard",
@@ -123,7 +125,7 @@
     "console-dashboard": {
       "title": "Your dashboard",
       "body": "Widgets show the data you care about. “Customise dashboard” lets you add and move them.",
-      "nextHint": "Next: back to the catalog."
+      "nextHint": "back to the catalog"
     },
     "console-to-datasets": {
       "title": "Back to the catalog",

@@ -10,6 +10,8 @@
     "back": "Indietro",
     "close": "Chiudi il tour",
     "done": "Fine",
+    "skipStep": "Salta questo passaggio",
+    "nextHint": "Prossimo: {hint}",
     "stepCount": "Passo {current} di {total}",
     "partCount": "Parte {current} di {total}",
     "skipPart": "Salta questa parte",
@@ -38,7 +40,7 @@
     "intro": {
       "title": "Un breve tour",
       "body": "Questo tour mostra il nuovo Open Data Hub: il catalogo, il tuo token di accesso e il Databrowser. Indica soltanto; i clic li fai tu.",
-      "nextHint": "Prossimo: filtra il catalogo per categoria."
+      "nextHint": "filtra il catalogo per categoria"
     },
     "home-category": {
       "title": "Filtra per categoria",
@@ -93,7 +95,7 @@
     "token-permissions": {
       "title": "Scegli cosa può fare",
       "body": "Puoi scegliere le API che il token può usare; il riquadro sotto dice che cosa potrà fare.",
-      "nextHint": "Prossimo: la scadenza."
+      "nextHint": "la scadenza"
     },
     "token-expiration": {
       "title": "Imposta una scadenza",
@@ -113,7 +115,7 @@
     "token-list": {
       "title": "I tuoi token",
       "body": "Il nuovo token compare qui, senza il suo valore. Se era solo una prova, revocalo dal menu della riga.",
-      "nextHint": "Prossimo: torna alla dashboard."
+      "nextHint": "torna alla dashboard"
     },
     "console-nav-dashboard": {
       "title": "Torna alla dashboard",
@@ -123,7 +125,7 @@
     "console-dashboard": {
       "title": "La tua dashboard",
       "body": "I widget mostrano i dati che ti interessano. “Personalizza la dashboard” permette di aggiungerli e spostarli.",
-      "nextHint": "Prossimo: torna al catalogo."
+      "nextHint": "torna al catalogo"
     },
     "console-to-datasets": {
       "title": "Torna al catalogo",
