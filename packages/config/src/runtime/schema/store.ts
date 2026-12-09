@@ -1,10 +1,9 @@
 import type { ConfigIssue } from './errors.ts'
 import { blockedStoreWidgetsField } from './blocked.ts'
-import { urlField } from './fields.ts'
+import { choiceField, switchField, urlField } from './fields.ts'
 import type { Environment, RawConfig, StoreWidgets } from './types.ts'
 import { hasComponentOrigins } from '../store-frame.ts'
 
-const switches = ['off', 'on'] as const
 const isolations = ['frame', 'dom'] as const
 
 /** The path of the widget host page in the console image; nginx serves it there and nowhere else. */
@@ -12,26 +11,6 @@ export const widgetHostPath = '/widget-host'
 
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
-
-function choice<T extends string>(
-  value: unknown,
-  key: string,
-  allowed: readonly T[],
-  fallback: T,
-  issues: ConfigIssue[],
-): T {
-  const given = text(value)
-  if (given === undefined) return fallback
-  const known = allowed.find((candidate) => candidate === given)
-  if (!known) {
-    issues.push({
-      key,
-      problem: `"${given}" is not one of ${allowed.join(', ')}`,
-    })
-    return fallback
-  }
-  return known
-}
 
 function originsField(
   value: unknown,
@@ -134,14 +113,7 @@ export function storeWidgetsField(
   environment: Environment | undefined,
   consoleUrl: string,
 ): StoreWidgets | undefined {
-  const state = choice(
-    input.storeWidgets,
-    'storeWidgets',
-    switches,
-    'off',
-    issues,
-  )
-  if (state === 'off') return undefined
+  if (!switchField(input.storeWidgets, 'storeWidgets', issues)) return undefined
   const requireHttps = environment !== undefined && environment !== 'local'
   const origins = originsField(input.storeWidgetOrigins, issues, requireHttps)
   const apiUrl = urlField(input.storeApiUrl, 'storeApiUrl', issues, {
@@ -153,7 +125,7 @@ export function storeWidgetsField(
     requireHttps,
     allowPath: true,
   })
-  const isolation = choice(
+  const isolation = choiceField(
     input.storeWidgetIsolation,
     'storeWidgetIsolation',
     isolations,

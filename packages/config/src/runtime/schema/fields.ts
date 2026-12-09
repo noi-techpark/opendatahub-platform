@@ -292,3 +292,33 @@ export function cookieDomainField(
   }
   return domain
 }
+
+/** One of `allowed`, or `fallback` when the value is absent. */
+export function choiceField<T extends string>(
+  value: unknown,
+  key: string,
+  allowed: readonly T[],
+  fallback: T,
+  issues: ConfigIssue[],
+): T {
+  const given = text(value)
+  if (given === undefined) return fallback
+  const known = allowed.find((candidate) => candidate === given)
+  if (!known) {
+    issues.push({
+      key,
+      problem: `"${given}" is not one of ${allowed.join(', ')}`,
+    })
+    return fallback
+  }
+  return known
+}
+
+/** A deployment switch written `off` or `on`; off when absent. */
+export function switchField(
+  value: unknown,
+  key: string,
+  issues: ConfigIssue[],
+): boolean {
+  return choiceField(value, key, ['off', 'on'] as const, 'off', issues) === 'on'
+}

@@ -236,6 +236,29 @@ describe('databrowserUrl and analyticsUrl', () => {
   })
 })
 
+describe('tours', () => {
+  const test = secureConfig('test', 'app')
+  const databrowserUrl = 'https://databrowser.example'
+
+  it('are off unless an environment switches them on', () => {
+    expect(parseConfig(test)).not.toHaveProperty('tours')
+    expect(parseConfig({ ...test, tours: 'off' })).not.toHaveProperty('tours')
+    expect(parseConfig({ ...test, tours: 'on', databrowserUrl }).tours).toBe(
+      true,
+    )
+  })
+
+  it('take only off or on', () => {
+    expect(issuesOf({ ...test, tours: 'true', databrowserUrl })).toEqual([
+      'tours',
+    ])
+  })
+
+  it('need the Databrowser they hand over to', () => {
+    expect(issuesOf({ ...test, tours: 'on' })).toEqual(['databrowserUrl'])
+  })
+})
+
 describe('timeseriesApiUrl', () => {
   const prod = secureConfig('prod', 'app')
 

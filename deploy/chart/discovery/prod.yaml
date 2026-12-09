@@ -35,5 +35,7 @@ env:
   OPENDATAHUB_MAP_URLS: https://catalog.opendatahub.com
   # The live samples are read from the browser, from the catalog's Open Data Hub-served feeds.
   OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
+  # The "What's new" tour stays off until its steps are checked against production data.
+  OPENDATAHUB_TOURS: 'off'
   # The one app that may be indexed; the image default keeps every other app out.
   OPENDATAHUB_INDEXABLE: 'true'

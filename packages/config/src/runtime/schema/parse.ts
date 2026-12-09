@@ -8,6 +8,7 @@ import {
   nameField,
   optionalEmailField,
   optionalUrlField,
+  switchField,
   traceTemplateField,
   urlField,
 } from './fields.ts'
@@ -120,6 +121,15 @@ export function parseConfig(raw: unknown): AppConfig {
     'timeseriesApiUrl',
   )
 
+  const tours = switchField(input.tours, 'tours', issues)
+  if (tours && !databrowserUrl) {
+    issues.push({
+      key: 'databrowserUrl',
+      problem:
+        'required while tours are on: the tour hands over to the Databrowser',
+    })
+  }
+
   const trustedStoreWidgets = trustedStoreWidgetsField(input, issues, origin)
 
   const traceUrlTemplate = traceTemplateField(
@@ -144,6 +154,7 @@ export function parseConfig(raw: unknown): AppConfig {
     docsUrl,
     helpEmail,
     ssoTimeoutMs,
+    ...(tours ? { tours } : {}),
     ...(cookieDomain ? { cookieDomain } : {}),
     ...(mapStyleUrl ? { mapStyleUrl } : {}),
     ...(databrowserUrl ? { databrowserUrl } : {}),

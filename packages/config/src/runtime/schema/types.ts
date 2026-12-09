@@ -25,6 +25,7 @@ export interface RawConfig {
   databrowserUrl?: unknown
   analyticsUrl?: unknown
   timeseriesApiUrl?: unknown
+  tours?: unknown
   trustedStoreWidgets?: unknown
   trustedStoreCdnUrl?: unknown
   traceUrlTemplate?: unknown
@@ -125,6 +126,11 @@ export interface AppConfig {
   analyticsUrl?: string
   /** Origin of the timeseries API the console's chart reads; absent, the chart is not offered. */
   timeseriesApiUrl?: string
+  /**
+   * The apps offer their guided tours, which hand over to the Databrowser and so need
+   * `databrowserUrl`. Present only while an environment switches them on.
+   */
+  tours?: true
   /**
    * Where this environment's webcomponent store keeps the reviewed version of each trusted store
    * widget, by element tag (docs/adr/0001). The console's registration decides which widgets are

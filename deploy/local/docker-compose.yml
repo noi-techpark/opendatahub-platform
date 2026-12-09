@@ -154,6 +154,8 @@ services:
       # Where the tools of the dashboard's table links and pins live: the pins' addresses are checked against these.
       OPENDATAHUB_DATABROWSER_URL: http://databrowser.localhost:8800
       OPENDATAHUB_ANALYTICS_URL: http://analytics.localhost:8800
+      # The "What's new" tour, which hands over to discovery and the Databrowser.
+      OPENDATAHUB_TOURS: 'on'
       # Widgets of the local webcomponent store, run in the sandboxed frame of /widget-host (docs/adr/0001):
       # one host shared by every component, the console's, so the frame gets no origin of its own
       # (no allow-same-origin) and newer MapLibre maps draw no tiles here; test and prod give each
@@ -202,6 +204,9 @@ services:
       OPENDATAHUB_MAP_URLS: http://catalog.localhost:8800
       # The live samples are read from the browser, from the catalog's Open Data Hub-served feeds.
       OPENDATAHUB_CONNECT_URLS: https://*.opendatahub.com
+      # The "What's new" tour, which hands over to the console and the Databrowser.
+      OPENDATAHUB_TOURS: 'on'
+      OPENDATAHUB_DATABROWSER_URL: http://databrowser.localhost:8800
     read_only: true
     tmpfs:
       - /tmp

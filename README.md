@@ -180,6 +180,16 @@ not offered, so no environment reads another's timeseries API.
 table links and pin validation use them; a tool the environment does not name is unknown, and a
 pin that needs it is refused, never checked against a guessed production address.
 
+`OPENDATAHUB_TOURS=off|on` switches the guided "What's new" tour of discovery and the console, off by
+default, on in local and test, off in production until its steps are checked against production data
+(`tours` of `getConfig()`, present only when on). The tour hands over to the Databrowser, so with it on
+the container does not start without `OPENDATAHUB_DATABROWSER_URL`. The runner is the design system's
+(`createTourRunner`); `@opendatahub/ui-shell` wires it per app (`appTourPlugin`: origins from `appUrls`
+and `databrowserUrl`, the address keys `tour`, `step`, `tl`, the app's language and router), mounts its
+layer in the shell and puts "What's new" in the header and the console's sidebar footer; each app declares
+its own steps in `src/tour/`, their texts are `tour.json` of `@opendatahub/i18n`, and discovery's home shows
+the dismissible first-visit prompt.
+
 `OPENDATAHUB_MAP_STYLE_URL` is optional: the style JSON of the base map of an app with a map. It
 reaches the app as `mapStyleUrl` of `getConfig()`, which hands it to `configureMap` of the design
 system, and its origin is allowed in the app's Content-Security-Policy (`connect-src` and `img-src`,

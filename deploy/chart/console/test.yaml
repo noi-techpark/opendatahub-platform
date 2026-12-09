@@ -58,6 +58,7 @@ env:
   OPENDATAHUB_TRUSTED_STORE_WIDGETS: '{"odh-map-view":{"id":"736baa8c-0dd7-461f-8e2b-58f4f2a7e5e0","version":"b413bbe4","scripts":[{"url":"https://cdn.webcomponents.opendatahub.testingmachine.eu/dist/736baa8c-0dd7-461f-8e2b-58f4f2a7e5e0/b413bbe4/odh-map-view.js","integrity":"sha384-lfwBQVZSQ3yYav6mfFTt257sB1YXxcqn8cmY5s61xVwq1j/Qoodq3s7JyPkphOGB"}]}}'
   # Where the tools behind the dashboard's table links and pins live; pin addresses are checked against them.
   OPENDATAHUB_DATABROWSER_URL: https://databrowser-v2.opendatahub.testingmachine.eu
+  OPENDATAHUB_TOURS: 'on'
   OPENDATAHUB_ANALYTICS_URL: https://analytics.opendatahub.testingmachine.eu
   # Widgets of the webcomponent store on the dashboard (docs/adr/0001): third-party scripts, not
   # trusted, so a switch that is off by default. On here, as the experiment the owner runs: the
