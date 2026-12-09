@@ -2,6 +2,7 @@
 import {
   Breadcrumb,
   Button,
+  EmptyState,
   PageHeader,
   PermissionChecklist,
   Select,
@@ -12,7 +13,7 @@ import type { CreatedApiToken } from '@opendatahub/api'
 import { useMessages } from '@opendatahub/i18n/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import ApiPermissionBuilder from '../components/ApiPermissionBuilder.vue'
+import ApiPermissionList from '../components/ApiPermissionList.vue'
 import ErrorNotice from '../components/ErrorNotice.vue'
 import { useTokenForm, type Expiry } from '../composables/use-token-form.ts'
 import { addDays, formatDay } from '../format/dates.ts'
@@ -155,34 +156,30 @@ const revealed = computed(() => {
       </div>
 
       <div class="rounded-control border-line overflow-hidden border">
-        <div class="p-4">
+        <div data-tour="token-permissions" class="p-4">
           <h2 class="text-body-lg font-bold">
             {{ t('console.tokenForm.permissions') }}
           </h2>
           <p class="text-body text-ink-muted mt-0.5">
             {{ t('console.tokenForm.scopesHint') }}
           </p>
-          <div class="mt-4 flex flex-col gap-5">
-            <ApiPermissionBuilder
-              v-for="scope in form.scopes.value"
-              :key="scope.clientId"
-              :client-id="scope.clientId"
-              :label="scope.label"
-              :selectable="scope.selectable"
-              :inherited="scope.inherited"
-              :error="
-                form.scopeErrors.value.includes(scope.clientId)
-                  ? t('console.tokenForm.errors.rolesRequired')
-                  : null
-              "
-              :model-value="form.choices[scope.clientId]!"
-              @update:model-value="
-                (choice) => (form.choices[scope.clientId] = choice)
-              "
-            />
-            <p class="text-body-sm text-ink-muted">
-              {{ t('console.tokenForm.scopesNone') }}
-            </p>
+          <div class="mt-4 flex flex-col gap-4">
+            <template v-if="form.grantable.value.length > 0">
+              <ApiPermissionList
+                :scopes="form.grantable.value"
+                :choices="form.choices"
+                :errors="form.scopeErrors.value"
+                @update:choice="
+                  (clientId, choice) => (form.choices[clientId] = choice)
+                "
+              />
+              <p class="text-body-sm text-ink-muted">
+                {{ t('console.tokenForm.scopesNone') }}
+              </p>
+            </template>
+            <EmptyState v-else>
+              {{ t('console.tokenForm.scopesEmpty') }}
+            </EmptyState>
           </div>
         </div>
         <div class="border-line bg-surface-sunken border-t p-4">
@@ -196,7 +193,11 @@ const revealed = computed(() => {
               {{ t('console.tokenForm.can') }}
             </h3>
             <p class="text-body text-ink-muted mt-2.5">
-              {{ t('console.tokenForm.canNone') }}
+              {{
+                form.grantable.value.length > 0
+                  ? t('console.tokenForm.canNone')
+                  : t('console.tokenForm.scopesNone')
+              }}
             </p>
           </section>
         </div>

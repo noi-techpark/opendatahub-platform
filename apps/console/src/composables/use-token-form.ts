@@ -55,6 +55,11 @@ export function useTokenForm() {
     }),
   )
 
+  /** The APIs the person can put a role of on a token; one with only inherited roles offers no choice. */
+  const grantable = computed(() =>
+    scopes.value.filter((scope) => scope.selectable.length > 0),
+  )
+
   const status = computed(() => {
     if (apisStatus.value === 'error' || access.status.value === 'error') {
       return 'error'
@@ -111,6 +116,7 @@ export function useTokenForm() {
     expiry,
     choices,
     scopes,
+    grantable,
     status,
     nameError,
     scopeErrors,

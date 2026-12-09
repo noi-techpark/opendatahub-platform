@@ -96,7 +96,10 @@
     "modeNoneBody": "Nichts auf dieser API.",
     "modeAllBody": "Jede Rolle, die Sie auf dieser API haben, auch die, die Sie später erhalten.",
     "modeSomeBody": "Wählen Sie unten die Rollen.",
-    "noRoles": "Sie haben auf dieser API keine wählbare Rolle.",
+    "summaryNoRole": "Keine Rolle gewählt",
+    "summaryRolesOne": "1 Rolle",
+    "summaryRolesOther": "{count} Rollen",
+    "scopesEmpty": "Keine Ihrer Rollen lässt sich einem Token geben.",
     "inherited": "Immer enthalten: {roles}",
     "submit": "Token erstellen",
     "errors": {

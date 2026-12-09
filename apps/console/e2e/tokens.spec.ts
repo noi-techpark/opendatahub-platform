@@ -13,6 +13,15 @@ async function choose(group: Locator, label: string) {
   await group.getByText(label, { exact: true }).click()
 }
 
+// Each API is a collapsible section; a lone one starts open, several start closed.
+async function api(main: Locator, label: string): Promise<Locator> {
+  const header = main.getByRole('button', { name: new RegExp(`^${label} `) })
+  if ((await header.getAttribute('aria-expanded')) === 'false') {
+    await header.click()
+  }
+  return main.getByRole('group', { name: `Access to ${label}`, exact: true })
+}
+
 async function revoke(page: Page, tokenName: string) {
   const main = page.getByRole('main')
   await main.getByRole('button', { name: `Actions for ${tokenName}` }).click()
@@ -56,7 +65,7 @@ test.describe('personal API tokens', () => {
 
     await main.getByLabel('Token name').fill(name)
     await pick(main.getByLabel('Expiration'), '30')
-    const catalog = main.getByRole('group', { name: 'Catalog' })
+    const catalog = await api(main, 'Catalog')
     await choose(catalog, 'Selected roles')
     await choose(catalog, 'catalog-editor')
     await expect(
@@ -100,10 +109,10 @@ test.describe('personal API tokens', () => {
     const main = page.getByRole('main')
     await main.getByLabel('Token name').fill(anna)
 
-    const timeseries = main.getByRole('group', { name: 'Timeseries API' })
+    const timeseries = await api(main, 'Timeseries API')
     await choose(timeseries, 'Selected roles')
     await choose(timeseries, 'BDP_A22')
-    const content = main.getByRole('group', { name: 'Content API' })
+    const content = await api(main, 'Content API')
     await choose(content, 'Selected roles')
     await choose(content, 'IDM')
     await choose(content, 'ArticleNOIManager')
@@ -142,7 +151,7 @@ test.describe('personal API tokens', () => {
 
     const taken = `${name}-taken`
     await main.getByLabel('Token name').fill(taken)
-    const catalog = main.getByRole('group', { name: 'Catalog' })
+    const catalog = await api(main, 'Catalog')
     await choose(catalog, 'Selected roles')
     await submit.click()
     await expect(catalog.getByRole('alert')).toHaveText(
@@ -170,7 +179,7 @@ test.describe('personal API tokens', () => {
     await signInAs(page, 'editor', '/credentials/new')
     const main = page.getByRole('main')
     await main.getByLabel('Token name').fill(`${name}-all`)
-    await choose(main.getByRole('group', { name: 'Catalog' }), 'All my roles')
+    await choose(await api(main, 'Catalog'), 'All my roles')
     await main.getByRole('button', { name: 'Create token' }).click()
     await page
       .getByRole('dialog')

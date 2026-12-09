@@ -5,7 +5,6 @@ import { computed } from 'vue'
 import type { ScopeChoice } from '../tokens/grants.ts'
 
 const props = defineProps<{
-  clientId: string
   label: string
   selectable: string[]
   inherited: string[]
@@ -48,13 +47,15 @@ function toggle(role: string, on: boolean): void {
 </script>
 
 <template>
-  <FormField group :label="label" :error="error ?? undefined">
-    <p v-if="selectable.length === 0" class="text-body text-ink-muted">
-      {{ t('console.tokenForm.noRoles') }}
-    </p>
-    <div v-else class="flex flex-col gap-3">
+  <FormField
+    v-slot="field"
+    group
+    :label="t('console.tokenForm.modes', { api: label })"
+    :error="error ?? undefined"
+  >
+    <div class="flex flex-col gap-3">
       <ChoiceChipGroup
-        :label="t('console.tokenForm.modes', { api: label })"
+        :labelledby="field['aria-labelledby']"
         :options="options"
         :model-value="choice.mode"
         @update:model-value="setMode"

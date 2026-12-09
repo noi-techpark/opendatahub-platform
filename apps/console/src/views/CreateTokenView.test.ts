@@ -1,4 +1,4 @@
-import { IamError } from '@opendatahub/api'
+import { IamError, type ApiAccess } from '@opendatahub/api'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
@@ -17,7 +17,16 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-async function view(iam = fakeIam()) {
+const contentAccess: ApiAccess = {
+  clientId: 'odh-api-core',
+  label: 'Content API',
+  roles: [
+    { name: 'tourism-reader', inherited: false },
+    { name: 'tourism-editor', inherited: false },
+  ],
+}
+
+async function view(iam = fakeIam(), access: ApiAccess[] = [catalogAccess]) {
   const Empty = defineComponent({ template: '<p />' })
   const router = createRouter({
     history: createMemoryHistory(),
@@ -30,10 +39,7 @@ async function view(iam = fakeIam()) {
   const wrapper = mount(CreateTokenView, {
     attachTo: document.body,
     global: {
-      plugins: [
-        ...appPlugins({ signedIn: true, access: [catalogAccess], iam }),
-        router,
-      ],
+      plugins: [...appPlugins({ signedIn: true, access, iam }), router],
     },
   })
   await flushPromises()
@@ -48,11 +54,19 @@ const submit = (wrapper: Awaited<ReturnType<typeof view>>['wrapper']) =>
   wrapper.get('form').trigger('submit')
 const group = (
   wrapper: Awaited<ReturnType<typeof view>>['wrapper'],
-  label: string,
+  api: string,
 ) =>
   wrapper
     .findAll('fieldset')
-    .find((fieldset) => fieldset.get('legend').text() === label)!
+    .find((fieldset) => fieldset.get('legend').text() === `Access to ${api}`)!
+
+const trigger = (
+  wrapper: Awaited<ReturnType<typeof view>>['wrapper'],
+  api: string,
+) =>
+  wrapper
+    .findAll('button[aria-expanded]')
+    .find((button) => button.text().startsWith(api))!
 
 const choose = (fieldset: ReturnType<typeof group>, value: string) =>
   fieldset.get(`button[role="radio"][value="${value}"]`).trigger('click')
@@ -115,16 +129,98 @@ describe('CreateTokenView', () => {
     expect(options[3]).toBe('No expiry')
   })
 
-  it('offers every API IAM lists, with the roles the person may pick', async () => {
+  it('offers only the APIs the person can give a role of', async () => {
     const { wrapper } = await view()
-    const legends = wrapper.findAll('legend').map((legend) => legend.text())
-    expect(legends).toEqual(['Catalog', 'Content API'])
-    expect(group(wrapper, 'Content API').text()).toContain(
-      'You hold no selectable role on this API.',
-    )
+    const apis = wrapper
+      .findAll('button[aria-expanded]')
+      .map((button) => button.text())
+    expect(apis).toEqual(['Catalog No access'])
+    expect(wrapper.text()).not.toContain('Content API')
     expect(group(wrapper, 'Catalog').text()).toContain(
       'Always included: catalog-basic',
     )
+  })
+
+  it('opens a lone API and keeps several closed', async () => {
+    const one = await view()
+    expect(trigger(one.wrapper, 'Catalog').attributes('aria-expanded')).toBe(
+      'true',
+    )
+    one.wrapper.unmount()
+
+    const { wrapper } = await view(fakeIam(), [catalogAccess, contentAccess])
+    for (const api of ['Catalog', 'Content API']) {
+      expect(trigger(wrapper, api).attributes('aria-expanded')).toBe('false')
+    }
+    await trigger(wrapper, 'Content API').trigger('click')
+    expect(trigger(wrapper, 'Content API').attributes('aria-expanded')).toBe(
+      'true',
+    )
+  })
+
+  it('sums up the choice of each API in its header', async () => {
+    const { wrapper } = await view(fakeIam(), [catalogAccess, contentAccess])
+    const header = () => trigger(wrapper, 'Content API').text()
+    expect(header()).toBe('Content API No access')
+    await choose(group(wrapper, 'Content API'), 'all')
+    expect(header()).toBe('Content API All my roles')
+    await choose(group(wrapper, 'Content API'), 'some')
+    expect(header()).toBe('Content API No role selected')
+    const roles = group(wrapper, 'Content API').findAll('button[aria-pressed]')
+    await roles[0]!.trigger('click')
+    expect(header()).toBe('Content API 1 role')
+    await roles[1]!.trigger('click')
+    expect(header()).toBe('Content API 2 roles')
+  })
+
+  it('says so when the person has no role a token can be given', async () => {
+    const { wrapper } = await view(fakeIam(), [])
+    expect(wrapper.find('button[aria-expanded]').exists()).toBe(false)
+    expect(wrapper.text()).toContain(
+      'None of your roles can be given to a token.',
+    )
+    expect(wrapper.get('.bg-surface-sunken').text()).toContain(
+      'the token identifies you only',
+    )
+  })
+
+  it('opens the API whose choice it refuses', async () => {
+    const { wrapper } = await view(fakeIam(), [catalogAccess, contentAccess])
+    await fillName(wrapper, 'ci')
+    await choose(group(wrapper, 'Content API'), 'some')
+    await submit(wrapper)
+    expect(trigger(wrapper, 'Content API').attributes('aria-expanded')).toBe(
+      'true',
+    )
+    expect(trigger(wrapper, 'Catalog').attributes('aria-expanded')).toBe(
+      'false',
+    )
+    expect(
+      group(wrapper, 'Content API').get('[role="alert"]').text(),
+    ).toContain('Select at least one role')
+  })
+
+  it('sends the grants of every API, whether its section is open or not', async () => {
+    const { wrapper, iam } = await view(fakeIam(), [
+      catalogAccess,
+      contentAccess,
+    ])
+    await fillName(wrapper, 'ci')
+    await choose(group(wrapper, 'Catalog'), 'all')
+    await choose(group(wrapper, 'Content API'), 'some')
+    await group(wrapper, 'Content API')
+      .findAll('button[aria-pressed]')[1]!
+      .trigger('click')
+    await trigger(wrapper, 'Content API').trigger('click')
+    await submit(wrapper)
+    expect(iam.createToken).toHaveBeenCalledExactlyOnceWith({
+      name: 'ci',
+      grants: {
+        'opendatahub-catalog': ['*'],
+        'odh-api-core': ['tourism-editor'],
+      },
+      expiresInDays: 90,
+    })
   })
 
   it('asks for a name before it asks IAM', async () => {
