@@ -70,6 +70,8 @@ export const whatsNew = defineTour({
       url: '/collections/accommodation',
       target: tourTarget('dataset-link-accommodation.lts'),
       ...tourStepTexts('collection-dataset'),
+      // Beside the link, so the list the text speaks of stays in view.
+      placement: 'right',
       advanceOn: advanceOnUrl(onPath(accommodation)),
     },
     {
@@ -79,6 +81,8 @@ export const whatsNew = defineTour({
       route: underPath(accommodation),
       target: tourTarget('dataset-tab-schema'),
       ...tourStepTexts('dataset-tab-schema'),
+      // Above the tabs: below them is the endpoints panel the text speaks of.
+      placement: 'top',
       advanceOn: advanceOnUrl(onPath(`${accommodation}/schema`)),
       onMissing: 'skip',
     },
@@ -147,6 +151,8 @@ export const whatsNew = defineTour({
       url: `${transport}/map`,
       target: tourTarget('collection-tab-overview'),
       ...tourStepTexts('sta-overview-tab'),
+      // Above the tabs: below them are the layer list and map the text speaks of.
+      placement: 'top',
       skipIf: ({ url }: TourContext) => url.pathname === transport,
       advanceOn: advanceOnUrl(onPath(transport)),
       onMissing: 'skip',

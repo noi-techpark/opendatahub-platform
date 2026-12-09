@@ -58,6 +58,8 @@ export function whatsNewTour(status: () => SessionStatus) {
         url: '/credentials/new',
         target: tourTarget('token-permissions'),
         ...tourStepTexts('token-permissions'),
+        // Above the block: below it is the box the text speaks of.
+        placement: 'top',
       },
       {
         id: 'token-expiration',
