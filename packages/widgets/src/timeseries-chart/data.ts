@@ -30,6 +30,8 @@ export interface Line {
   kind: 'number'
   label: string
   detail: string
+  /** The station code: tells apart two stations of the same name. */
+  code: string
   unit: string
   period: number
   points: Point[]
@@ -306,6 +308,7 @@ export function toLines(
           kind: 'number',
           label: group.dataType,
           detail: found.name,
+          code: selection.station,
           unit: found.unit,
           period:
             aggregation === 'none'

@@ -1,12 +1,9 @@
+import content from 'opendatahub-vue-design/tailwind-content'
 import preset from 'opendatahub-vue-design/tailwind-preset'
 
 /** @type {import('tailwindcss').Config} */
 export default {
   presets: [preset],
-  // Only what the chart draws: the design system ships each component's class names in its own file.
-  content: [
-    './src/vue/**/*.ts',
-    './node_modules/opendatahub-vue-design/dist/components/data-display/SeriesChart/**/*.js',
-    './node_modules/opendatahub-vue-design/dist/utils/classes.js',
-  ],
+  // Only what the chart draws, as the design system lists it, so a part the chart starts using is not left unstyled.
+  content: ['./src/vue/**/*.ts', ...content.charts],
 }

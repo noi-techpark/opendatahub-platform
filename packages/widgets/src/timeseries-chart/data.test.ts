@@ -155,7 +155,7 @@ describe('toLines', () => {
     expect(lines[1]!.points).toHaveLength(1)
   })
 
-  it('names a line by its measurement and its station, and carries the unit and the period the API gives', () => {
+  it('names a line by its measurement and its station, with the station code that tells two of one name apart, and carries the unit and the period the API gives', () => {
     const [line] = toLines(
       [{ ...row('a', '2026-03-02T10:00:00Z', 2), mperiod: 300, tunit: '%' }],
       group,
@@ -167,6 +167,7 @@ describe('toLines', () => {
       kind: 'number',
       label: 'free',
       detail: 'A',
+      code: 'a',
       unit: '%',
       period: 300,
     })
