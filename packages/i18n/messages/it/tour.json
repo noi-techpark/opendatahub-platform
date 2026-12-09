@@ -90,7 +90,7 @@
     "token-name": {
       "title": "Dai un nome al token",
       "body": "Potrai revocare il token in seguito.",
-      "action": "Scrivi un nome che riconosci, per esempio “Prova tour”."
+      "action": "Scrivi un nome, poi premi Avanti."
     },
     "token-permissions": {
       "title": "Scegli cosa può fare",
@@ -124,7 +124,7 @@
     },
     "console-dashboard": {
       "title": "La tua dashboard",
-      "body": "I widget mostrano i dati che ti interessano. “Personalizza la dashboard” permette di aggiungerli e spostarli.",
+      "body": "Questa è la tua dashboard. I suoi widget mostrano il tuo utilizzo, i tuoi token e i tuoi dataset.",
       "nextHint": "torna al catalogo"
     },
     "console-to-datasets": {
@@ -135,7 +135,7 @@
     "search-transport": {
       "title": "Cerca nel catalogo",
       "body": "La ricerca guarda in tutto il catalogo.",
-      "action": "Scrivi “public transport” e premi Cerca."
+      "action": "Scrivi “public transport”, premi Cerca, poi premi Avanti."
     },
     "search-result-sta": {
       "title": "Apri un risultato",

@@ -120,9 +120,7 @@ export const whatsNew = defineTour({
       url: '/',
       target: tourTarget('search-bar'),
       ...tourStepTexts('search-transport'),
-      advanceOn: advanceOnUrl((url) =>
-        /^\s*public\s+transport\s*$/i.test(url.searchParams.get('q') ?? ''),
-      ),
+      // A typing step waits for Next: the person decides when the search is done.
       previous: whatsNewLink('console', 'console-to-datasets'),
     },
     {

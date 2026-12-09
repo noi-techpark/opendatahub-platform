@@ -90,7 +90,7 @@
     "token-name": {
       "title": "Name your token",
       "body": "You can revoke the token later.",
-      "action": "Type a name you will recognise, for example “Tour test”."
+      "action": "Enter a name, then press Next."
     },
     "token-permissions": {
       "title": "Choose what it may do",
@@ -124,7 +124,7 @@
     },
     "console-dashboard": {
       "title": "Your dashboard",
-      "body": "Widgets show the data you care about. “Customise dashboard” lets you add and move them.",
+      "body": "This is your dashboard. Its widgets show your usage, your tokens and your datasets.",
       "nextHint": "back to the catalog"
     },
     "console-to-datasets": {
@@ -135,7 +135,7 @@
     "search-transport": {
       "title": "Search the catalog",
       "body": "The search looks through the whole catalog.",
-      "action": "Type “public transport” and press Search."
+      "action": "Type “public transport”, press Search, then press Next."
     },
     "search-result-sta": {
       "title": "Open a result",

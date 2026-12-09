@@ -278,13 +278,10 @@ watch(
       :signed-in="overview.present.value"
     >
       <template v-if="overview.present.value">
-        <div
-          ref="row"
-          data-tour="console-dashboard"
-          class="flex items-start gap-6"
-        >
+        <div ref="row" class="flex items-start gap-6">
           <div :class="['flex min-w-0 flex-1 flex-col gap-6', bottomClear]">
             <PageHeader
+              data-tour="console-dashboard"
               :title="
                 overview.firstName.value
                   ? t('console.overview.welcome', {
@@ -297,7 +294,6 @@ watch(
                 <Button
                   v-if="!dash.editing && dash.status === 'ready'"
                   variant="secondary"
-                  data-tour="dashboard-customise"
                   @click="dash.startEdit()"
                 >
                   {{ t('dashboard.page.customise') }}

@@ -221,4 +221,13 @@ describe("discovery's What's new steps", () => {
   it('meets the other app at the crossings both declare', () => {
     expect(whatsNewCrossingProblems(whatsNew, 'discovery')).toEqual([])
   })
+
+  it('lets a typing step wait for Next: no key the person types moves the tour on', () => {
+    const typing = steps.filter((step) =>
+      ['search-transport'].includes(step.id),
+    )
+    expect(typing.map((step) => [step.id, step.advanceOn])).toEqual([
+      ['search-transport', undefined],
+    ])
+  })
 })

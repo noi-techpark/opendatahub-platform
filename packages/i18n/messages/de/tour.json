@@ -90,7 +90,7 @@
     "token-name": {
       "title": "Token benennen",
       "body": "Sie können das Token später widerrufen.",
-      "action": "Geben Sie einen Namen ein, den Sie wiedererkennen, zum Beispiel „Tour-Test“."
+      "action": "Geben Sie einen Namen ein und klicken Sie dann auf Weiter."
     },
     "token-permissions": {
       "title": "Berechtigungen wählen",
@@ -124,7 +124,7 @@
     },
     "console-dashboard": {
       "title": "Ihr Dashboard",
-      "body": "Widgets zeigen die Daten, die Sie interessieren. Mit „Dashboard anpassen“ fügen Sie sie hinzu und verschieben sie.",
+      "body": "Das ist Ihr Dashboard. Seine Widgets zeigen Ihre Nutzung, Ihre Token und Ihre Datensätze.",
       "nextHint": "zurück zum Katalog"
     },
     "console-to-datasets": {
@@ -135,7 +135,7 @@
     "search-transport": {
       "title": "Im Katalog suchen",
       "body": "Die Suche durchsucht den ganzen Katalog.",
-      "action": "Geben Sie „public transport“ ein und klicken Sie auf Suchen."
+      "action": "Geben Sie „public transport“ ein, klicken Sie auf Suchen und dann auf Weiter."
     },
     "search-result-sta": {
       "title": "Ergebnis öffnen",

@@ -2,7 +2,6 @@ import {
   advanceOnClick,
   advanceOnChange,
   advanceOnElement,
-  advanceOnInput,
   advanceOnUrl,
   defineTour,
   onPath,
@@ -46,10 +45,7 @@ export function whatsNewTour(status: () => SessionStatus) {
         url: '/credentials/new',
         target: tourTarget('token-name'),
         ...tourStepTexts('token-name'),
-        advanceOn: advanceOnInput(
-          tourTarget('token-name'),
-          (value) => value.trim().length >= 3,
-        ),
+        // A typing step waits for Next: the person decides when the name is done.
         onMissing: 'skip',
       },
       {
@@ -109,11 +105,7 @@ export function whatsNewTour(status: () => SessionStatus) {
         id: 'console-dashboard',
         part: 6,
         url: '/',
-        // The page is all widgets; the button the text names is the compact target while it shows.
-        target: [
-          tourTarget('dashboard-customise'),
-          tourTarget('console-dashboard'),
-        ],
+        target: tourTarget('console-dashboard'),
         ...tourStepTexts('console-dashboard'),
       },
       {
