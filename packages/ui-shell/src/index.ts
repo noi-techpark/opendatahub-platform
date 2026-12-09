@@ -19,6 +19,7 @@ export { useSiteNav } from './shell/use-site-nav.ts'
 export {
   appTourPlugin,
   tourAltTexts,
+  tourExploreStep,
   tourKeys,
   tourOpenerText,
   tourStepTexts,

@@ -10,6 +10,7 @@ import {
 } from 'opendatahub-vue-design'
 import {
   tourAltTexts,
+  tourExploreStep,
   tourOpenerText,
   tourStepTexts,
   whatsNewLink,
@@ -75,6 +76,11 @@ export const whatsNew = defineTour({
       advanceOn: advanceOnUrl(onPath(accommodation)),
     },
     {
+      ...tourExploreStep('explore-dataset-overview'),
+      part: 3,
+      url: accommodation,
+    },
+    {
       id: 'dataset-tab-schema',
       part: 3,
       url: accommodation,
@@ -87,9 +93,16 @@ export const whatsNew = defineTour({
       onMissing: 'skip',
     },
     {
+      ...tourExploreStep('explore-dataset-schema'),
+      part: 3,
+      url: `${accommodation}/schema`,
+      skipIf: () =>
+        document.querySelector(tourTarget('dataset-tab-schema')) === null,
+    },
+    {
       id: 'dataset-tab-map',
       part: 3,
-      url: accommodation,
+      url: `${accommodation}/schema`,
       route: underPath(accommodation),
       target: tourTarget('dataset-tab-map'),
       ...tourStepTexts('dataset-tab-map'),
@@ -97,13 +110,25 @@ export const whatsNew = defineTour({
       onMissing: 'skip',
     },
     {
+      ...tourExploreStep('explore-dataset-map'),
+      part: 3,
+      url: `${accommodation}/map`,
+      skipIf: () =>
+        document.querySelector(tourTarget('dataset-tab-map')) === null,
+    },
+    {
       id: 'dataset-tab-get-data',
       part: 3,
-      url: accommodation,
+      url: `${accommodation}/map`,
       route: underPath(accommodation),
       target: tourTarget('dataset-tab-get-data'),
       ...tourStepTexts('dataset-tab-get-data'),
       advanceOn: advanceOnUrl(onPath(`${accommodation}/get-data`)),
+    },
+    {
+      ...tourExploreStep('explore-dataset-get-data'),
+      part: 4,
+      url: `${accommodation}/get-data`,
     },
     {
       id: 'get-data-token',
@@ -133,6 +158,11 @@ export const whatsNew = defineTour({
       waitFor: 6000,
     },
     {
+      ...tourExploreStep('explore-collection-overview'),
+      part: 7,
+      url: transport,
+    },
+    {
       // Only collections with tiles or a live feed have a map; without one the map steps are skipped.
       id: 'sta-map-tab',
       part: 7,
@@ -143,14 +173,21 @@ export const whatsNew = defineTour({
       onMissing: 'skip',
     },
     {
+      ...tourExploreStep('explore-collection-map'),
+      part: 7,
+      url: `${transport}/map`,
+      skipIf: () =>
+        document.querySelector(tourTarget('collection-tab-map')) === null,
+    },
+    {
       // Shown on the map: it says what the map holds and leads back to the list.
       id: 'sta-overview-tab',
       part: 7,
       url: `${transport}/map`,
       target: tourTarget('collection-tab-overview'),
       ...tourStepTexts('sta-overview-tab'),
-      // Above the tabs: below them are the layer list and map the text speaks of.
-      placement: 'top',
+      // Beside the tab, so the layer list the text speaks of stays in view.
+      placement: 'right',
       skipIf: ({ url }: TourContext) => url.pathname === transport,
       advanceOn: advanceOnUrl(onPath(transport)),
       onMissing: 'skip',

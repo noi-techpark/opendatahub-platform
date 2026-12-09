@@ -11,6 +11,7 @@
     "close": "Chiudi il tour",
     "done": "Fine",
     "skipStep": "Salta questo passaggio",
+    "continueTour": "Continua il tour",
     "nextHint": "Prossimo: {hint}",
     "stepCount": "Passo {current} di {total}",
     "partCount": "Parte {current} di {total}",
@@ -161,6 +162,17 @@
       "title": "Aprilo nel Databrowser",
       "body": "Il Databrowser permette di sfogliare e filtrare i record di questo dataset.",
       "action": "Premi “Apri in Databrowser”."
+    }
+  },
+  "explore": {
+    "body": "Dai un'occhiata: scorri, apri ciò che ti interessa. Continua quando vuoi.",
+    "steps": {
+      "explore-dataset-overview": "La pagina del dataset",
+      "explore-dataset-schema": "Lo schema",
+      "explore-dataset-map": "La mappa",
+      "explore-dataset-get-data": "API e download",
+      "explore-collection-overview": "La raccolta",
+      "explore-collection-map": "La mappa della raccolta"
     }
   }
 }

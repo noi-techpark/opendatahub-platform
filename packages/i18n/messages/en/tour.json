@@ -11,6 +11,7 @@
     "close": "Close tour",
     "done": "Done",
     "skipStep": "Skip this step",
+    "continueTour": "Continue the tour",
     "nextHint": "Next: {hint}",
     "stepCount": "Step {current} of {total}",
     "partCount": "Part {current} of {total}",
@@ -161,6 +162,17 @@
       "title": "Open it in the Databrowser",
       "body": "The Databrowser lets you browse and filter the records of this dataset.",
       "action": "Press “Open in Databrowser”."
+    }
+  },
+  "explore": {
+    "body": "Take a look around: scroll, open what interests you. Continue when you're ready.",
+    "steps": {
+      "explore-dataset-overview": "The dataset page",
+      "explore-dataset-schema": "The schema",
+      "explore-dataset-map": "The map",
+      "explore-dataset-get-data": "API & download",
+      "explore-collection-overview": "The collection",
+      "explore-collection-map": "The collection map"
     }
   }
 }

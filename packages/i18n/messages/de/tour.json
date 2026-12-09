@@ -11,6 +11,7 @@
     "close": "Tour beenden",
     "done": "Fertig",
     "skipStep": "Diesen Schritt überspringen",
+    "continueTour": "Tour fortsetzen",
     "nextHint": "Weiter: {hint}",
     "stepCount": "Schritt {current} von {total}",
     "partCount": "Teil {current} von {total}",
@@ -161,6 +162,17 @@
       "title": "Im Databrowser öffnen",
       "body": "Im Databrowser durchsuchen und filtern Sie die Einträge dieses Datensatzes.",
       "action": "Klicken Sie auf „In Databrowser öffnen“."
+    }
+  },
+  "explore": {
+    "body": "Sehen Sie sich um: Scrollen Sie und öffnen Sie, was Sie interessiert. Fahren Sie fort, wenn Sie so weit sind.",
+    "steps": {
+      "explore-dataset-overview": "Die Datensatzseite",
+      "explore-dataset-schema": "Das Schema",
+      "explore-dataset-map": "Die Karte",
+      "explore-dataset-get-data": "API & Download",
+      "explore-collection-overview": "Die Sammlung",
+      "explore-collection-map": "Die Sammlungskarte"
     }
   }
 }

@@ -146,6 +146,23 @@ export function tourStepTexts(id: StepId): StepTexts {
   }
 }
 
+type ExploreId = keyof MessageSchema['tour']['explore']['steps']
+
+/** An explore stop: its title and the shared "take a look around" body, shown as the runner's pill. */
+export function tourExploreStep(id: ExploreId): {
+  id: ExploreId
+  explore: true
+  title: TourText
+  body: TourText
+} {
+  return {
+    id,
+    explore: true,
+    title: text(`tour.explore.steps.${id}`),
+    body: text('tour.explore.body'),
+  }
+}
+
 type AltStepId = keyof MessageSchema['tour']['alternatives']
 
 /** The title and body a step shows as a card when its target is not on the page. */
