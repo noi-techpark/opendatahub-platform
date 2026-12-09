@@ -278,7 +278,11 @@ watch(
       :signed-in="overview.present.value"
     >
       <template v-if="overview.present.value">
-        <div ref="row" class="flex items-start gap-6">
+        <div
+          ref="row"
+          data-tour="console-dashboard"
+          class="flex items-start gap-6"
+        >
           <div :class="['flex min-w-0 flex-1 flex-col gap-6', bottomClear]">
             <PageHeader
               :title="

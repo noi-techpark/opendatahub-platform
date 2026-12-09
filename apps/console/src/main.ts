@@ -6,12 +6,13 @@ import { sessionPlugin } from '@opendatahub/auth/vue'
 import { getConfig } from '@opendatahub/config'
 import { createI18nPlugin } from '@opendatahub/i18n/vue'
 import { identityPlugin } from '@opendatahub/identity/vue'
-import { createAppSession } from '@opendatahub/ui-shell'
+import { appTourPlugin, createAppSession } from '@opendatahub/ui-shell'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { appContextPlugin } from './context.ts'
 import { configureTrustedWidgets } from './dashboard/manifests.ts'
 import { createAppRouter } from './router/index.ts'
+import { whatsNewEntry, whatsNewTour } from './tour/whats-new.ts'
 
 const config = getConfig()
 configureTrustedWidgets(config)
@@ -19,6 +20,8 @@ const { controller, session, identity, checkSession } = createAppSession(
   config,
   { announceUnreachable: true },
 )
+
+const router = createAppRouter()
 
 createApp(App, { config })
   .use(createI18nPlugin(controller))
@@ -30,7 +33,17 @@ createApp(App, { config })
       iam: createIamClient(config, { fetch: session.fetch }),
     }),
   )
-  .use(createAppRouter())
+  .use(router)
+  .use(
+    appTourPlugin({
+      app: 'console',
+      config,
+      router,
+      locale: controller,
+      tours: [whatsNewTour(() => session.status.get())],
+      entry: whatsNewEntry,
+    }),
+  )
   .mount('#app')
 
 checkSession()

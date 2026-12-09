@@ -133,7 +133,7 @@ const revealed = computed(() => {
       novalidate
       @submit.prevent="submit"
     >
-      <div>
+      <div data-tour="token-name">
         <TextInput
           v-model="form.name.value"
           :label="t('console.tokenForm.name')"
@@ -201,7 +201,7 @@ const revealed = computed(() => {
             </p>
           </section>
         </div>
-        <div class="border-line border-t p-4">
+        <div data-tour="token-expiration" class="border-line border-t p-4">
           <span :class="[fieldLabelClass, 'block']" aria-hidden="true">{{
             t('console.tokenForm.expiration')
           }}</span>
@@ -233,6 +233,7 @@ const revealed = computed(() => {
           type="submit"
           variant="primary"
           size="lg"
+          data-tour="token-submit"
           :loading="form.submitting.value"
         >
           {{ t('console.tokenForm.submit') }}
@@ -243,6 +244,7 @@ const revealed = computed(() => {
     <TokenReveal
       v-if="created && revealed"
       v-model:open="revealOpen"
+      tour="token-reveal"
       :value="created.secret"
       :name="created.token.name"
       :permission="revealed.permission"

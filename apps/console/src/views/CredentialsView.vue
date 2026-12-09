@@ -164,7 +164,11 @@ async function confirmRevoke(): Promise<void> {
       </template>
     </PageHeader>
 
-    <section aria-labelledby="tokens" class="flex flex-col gap-3.5">
+    <section
+      aria-labelledby="tokens"
+      data-tour="token-list"
+      class="flex flex-col gap-3.5"
+    >
       <h2 id="tokens" class="text-title-sm">
         {{ t('console.credentials.tokens.title') }}
       </h2>
