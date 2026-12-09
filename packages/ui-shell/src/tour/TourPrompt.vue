@@ -26,7 +26,7 @@ const textId = useId()
     v-if="prompt?.visible.value"
     :aria-labelledby="textId"
     data-test="tour-prompt"
-    class="border-line bg-surface-muted border-b"
+    class="border-warning bg-warning-soft border-b"
   >
     <div
       :class="[
@@ -35,7 +35,7 @@ const textId = useId()
       ]"
     >
       <span class="flex min-w-0 flex-1 basis-56 items-center gap-2">
-        <Sparkles class="text-accent size-4 shrink-0" aria-hidden="true" />
+        <Sparkles class="text-warning size-4 shrink-0" aria-hidden="true" />
         <span :id="textId" class="text-body-sm">{{
           t('tour.prompt.text')
         }}</span>
