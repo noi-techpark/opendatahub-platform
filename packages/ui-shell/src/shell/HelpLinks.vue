@@ -12,17 +12,12 @@ const requestHref = computed(() =>
 </script>
 
 <template>
-  <a :href="docsUrl" class="text-body text-ink-muted block hover:underline">{{
-    t('shell.help.documentation')
-  }}</a>
-  <a
-    :href="requestHref"
-    class="text-body mt-2 block font-bold hover:underline"
-    >{{ t('shell.header.sendRequest') }}</a
-  >
-  <a
-    :href="`mailto:${helpEmail}`"
-    class="text-body text-ink-muted mt-2 block hover:underline"
-    >{{ helpEmail }}</a
-  >
+  <div class="flex flex-col gap-1">
+    <a :href="docsUrl" class="text-body text-ink-muted hover:underline">{{
+      t('shell.help.documentation')
+    }}</a>
+    <a :href="requestHref" class="text-body font-bold hover:underline">{{
+      t('shell.header.sendRequest')
+    }}</a>
+  </div>
 </template>

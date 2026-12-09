@@ -84,7 +84,7 @@ test.describe('the private area', () => {
     )
     await expect(
       sidebar.getByRole('link', { name: 'help@opendatahub.com' }),
-    ).toHaveAttribute('href', 'mailto:help@opendatahub.com')
+    ).toHaveCount(0)
     await expect(
       page.getByRole('banner').getByRole('link', { name: 'Send a request' }),
     ).toHaveAttribute('href', /^mailto:help@opendatahub\.com/)
