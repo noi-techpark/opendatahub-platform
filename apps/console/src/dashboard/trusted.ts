@@ -1,6 +1,8 @@
 import { nativeSchemas } from '@opendatahub/widgets/core'
 import type { WidgetSchema } from '@opendatahub/widgets/core'
 import catalogue from './catalogue.generated.json'
+import { noOptions } from './options.ts'
+import { sampleWidgets } from './sample-widgets.ts'
 import type {
   ConsoleManifest,
   WebcomponentManifest,
@@ -50,12 +52,6 @@ export interface TrustedStoreWidget extends ElementDeclarations {
 
 export type TrustedWidget =
   TrustedConsoleWidget | TrustedPackagedWidget | TrustedStoreWidget
-
-const noOptions: WidgetSchema = { type: 'object', properties: {} }
-
-/** Grid rows that hold `rows` stacked tool cards under the frame's header, at 72 px a row and 16 px between rows. */
-const cellsFor = (rows: number) =>
-  Math.max(3, Math.ceil((36 + 24 + rows * 162 + 16) / 88))
 
 /** Options schemas of the store elements this repository publishes, copied from their apps. */
 const elements = catalogue.elements as Record<
@@ -111,27 +107,9 @@ export const trustedWidgets: TrustedWidget[] = [
     defaultSize: { w: 4, h: 2 },
     minSize: { w: 2, h: 2 },
     maxSize: { w: 12, h: 3 },
+    // Two links make a row of the six-column grid.
+    narrow: { md: { w: 3 } },
     options: nativeSchemas['console.link']!,
-  },
-  {
-    kind: 'console',
-    id: 'console.tools',
-    title: 'My tools',
-    description: 'Links to the tools you may open.',
-    category: 'account',
-    defaultSize: { w: 8, h: 3 },
-    // Two cards fit a row of the wide grid, so the frame is as tall as its rows of cards.
-    defaultSizeFor: ({ tools }) => ({
-      w: 8,
-      h: cellsFor(Math.ceil(tools / 2)),
-    }),
-    minSize: { w: 4, h: 3 },
-    // Its cards stack where the grid is narrow, so the frame is as tall as they are.
-    narrowFor: ({ tools }) => ({
-      md: { h: cellsFor(Math.ceil(tools / 2)) },
-      xs: { h: cellsFor(tools) },
-    }),
-    options: noOptions,
   },
   {
     kind: 'console',
@@ -141,6 +119,7 @@ export const trustedWidgets: TrustedWidget[] = [
     category: 'account',
     defaultSize: { w: 4, h: 3 },
     minSize: { w: 3, h: 3 },
+    narrow: { md: { w: 6 }, xs: { w: 2 } },
     options: noOptions,
   },
   {
@@ -152,9 +131,10 @@ export const trustedWidgets: TrustedWidget[] = [
     category: 'updates',
     defaultSize: { w: 6, h: 5 },
     minSize: { w: 3, h: 3 },
-    narrow: { xs: { w: 2 } },
+    narrow: { md: { w: 6 }, xs: { w: 2 } },
     options: nativeSchemas['console.changelog']!,
   },
+  ...sampleWidgets.map((widget) => ({ kind: 'console' as const, ...widget })),
   {
     kind: 'packaged',
     tag: 'odh-timeseries-chart',

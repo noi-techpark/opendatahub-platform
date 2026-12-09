@@ -5,20 +5,18 @@ import { expectPicked, pick } from './select.ts'
 test.describe('the private area', () => {
   withLanguages(test, ['anna', 'bob', 'editor', 'pipeline-viewer'])
 
-  test('welcomes a person with access, with their tools', async ({ page }) => {
+  test('welcomes a person with access, with their tools in the side menu', async ({
+    page,
+  }) => {
     await signInAs(page, 'anna')
     const main = page.getByRole('main')
     await expect(
       main.getByRole('heading', { level: 1, name: 'Welcome back, Anna' }),
     ).toBeVisible()
-    await expect(
-      main.getByRole('link', { name: 'Open Parking control tower' }),
-    ).toHaveAttribute('href', /^https?:\/\//)
     const sidebar = page.getByRole('navigation', { name: 'Account' })
     await expect(
       sidebar.getByRole('link', { name: 'Parking control tower' }),
     ).toHaveAttribute('href', /^https?:\/\//)
-    await expect(main.getByText(/usage|later/i)).toHaveCount(0)
   })
 
   test('has no card of roles on the credentials page, only the tokens', async ({
@@ -38,7 +36,9 @@ test.describe('the private area', () => {
     await signInAs(page, 'bob')
     const main = page.getByRole('main')
     await expect(
-      main.getByRole('link', { name: 'Open Data Browser' }),
+      page
+        .getByRole('navigation', { name: 'Account' })
+        .getByRole('link', { name: 'Data Browser' }),
     ).toBeVisible()
     await main
       .getByRole('link', { name: 'New here? See what you can do.' })

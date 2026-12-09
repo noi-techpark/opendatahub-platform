@@ -1,13 +1,15 @@
 import { IamError } from '@opendatahub/api'
 import type { StoredData } from '@opendatahub/api'
 import { describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import { defaultsContent, standardWidgets } from '../../test/defaults.ts'
 import { defaultWidgets } from '../dashboard/defaults.ts'
 import { serialize } from '../dashboard/document.ts'
 import { MAX_WIDGETS } from '../dashboard/types.ts'
 import type { PlacedWidget } from '../dashboard/types.ts'
 import { NAMESPACE, useDashboard } from './use-dashboard.ts'
 
-const defaults = () => defaultWidgets({ tools: 3 })
+const defaults = standardWidgets
 
 const stored = (widgets: PlacedWidget[], version = '"3"'): StoredData => ({
   data: JSON.parse(JSON.stringify(serialize(widgets, []))),
@@ -349,23 +351,53 @@ describe('adding a widget that came from a pin', () => {
   })
 })
 
+describe('the standard dashboard', () => {
+  const inLanguage = (language: { value: string }) => () =>
+    defaultWidgets({
+      ...defaultsContent,
+      usage: { title: `Usage ${language.value}`, description: '' },
+    })
+  const usageTitle = (dash: { widgets: PlacedWidget[] }) =>
+    dash.widgets[0]!.options.title
+
+  it('follows the language while the person has not edited it', async () => {
+    const language = ref('en')
+    const iam = { getData: vi.fn(async () => undefined), putData: vi.fn() }
+    const dash = useDashboard({ iam, defaults: inLanguage(language) })
+    await dash.load()
+    expect(usageTitle(dash)).toBe('Usage en')
+    language.value = 'it'
+    expect(usageTitle(dash)).toBe('Usage it')
+    expect(dash.dirty).toBe(false)
+  })
+
+  it('is the person’s own once they start editing, whatever language it was in', async () => {
+    const language = ref('en')
+    const iam = { getData: vi.fn(async () => undefined), putData: vi.fn() }
+    const dash = useDashboard({ iam, defaults: inLanguage(language) })
+    await dash.load()
+    language.value = 'it'
+    dash.startEdit()
+    expect(usageTitle(dash)).toBe('Usage it')
+    expect(dash.dirty).toBe(false)
+    language.value = 'de'
+    expect(usageTitle(dash)).toBe('Usage it')
+  })
+})
+
 describe('the size a new widget starts with', () => {
-  it('fits the tools to how many the person has', async () => {
+  it("is the manifest's", async () => {
     const iam = {
       getData: vi.fn(async () => undefined),
       putData: vi.fn(),
     }
-    const dash = useDashboard({
-      iam,
-      defaults,
-      context: () => ({ tools: 5 }),
-    })
+    const dash = useDashboard({ iam, defaults })
     await dash.load()
     dash.startEdit()
-    dash.add('console.tools', {})
+    dash.add('console.sample.requests', {})
     dash.add('console.tokens', {})
-    const [tools, tokens] = dash.widgets.slice(-2)
-    expect(tools!.layout.lg).toMatchObject({ w: 8, h: 7 })
-    expect(tokens!.layout.lg.h).toBe(3)
+    const [figure, tokens] = dash.widgets.slice(-2)
+    expect(figure!.layout.lg).toMatchObject({ w: 3, h: 2 })
+    expect(tokens!.layout.lg).toMatchObject({ w: 4, h: 3 })
   })
 })

@@ -119,6 +119,30 @@ describe('parseDocument', () => {
     expect(out.widgets.map((entry) => entry.id)).toEqual(['ok'])
   })
 
+  it('drops a saved My tools widget and closes the gap it leaves', () => {
+    const out = parsed(
+      doc([
+        widget('tools', {
+          type: 'console.tools',
+          layout: {
+            lg: cell(0, 0, 8, 3),
+            md: cell(0, 0, 6, 3),
+            xs: cell(0, 0, 2, 3),
+          },
+        }),
+        widget('below', {
+          layout: {
+            lg: cell(0, 3, 6, 3),
+            md: cell(0, 3, 3, 3),
+            xs: cell(0, 3, 2, 3),
+          },
+        }),
+      ]),
+    )
+    expect(out.widgets.map((entry) => entry.id)).toEqual(['below'])
+    expect(out.widgets[0]!.layout.lg.y).toBe(0)
+  })
+
   it('gives a repeated id a new one', () => {
     const out = parsed(
       doc([widget('a'), widget('a', { layout: { lg: cell(6, 0, 6, 3) } })]),

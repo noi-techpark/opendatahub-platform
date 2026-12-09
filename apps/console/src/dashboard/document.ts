@@ -1,4 +1,5 @@
 import { migrateEntries } from './migrate.ts'
+import type { MigrationContext } from './migrate.ts'
 import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { isStoreWidget, storeRefOf } from './store-ref.ts'
@@ -8,7 +9,6 @@ import { breakpointOrder, breakpoints } from './types.ts'
 import type {
   Breakpoint,
   Cell,
-  LayoutContext,
   DashboardDoc,
   PlacedWidget,
   Pinned,
@@ -99,7 +99,7 @@ const defaultSize = (type: string, lookup: Lookup): Size =>
 export function parseDocument(
   raw: unknown,
   lookup: Lookup = manifestById,
-  context?: LayoutContext,
+  context?: MigrationContext,
 ): ParsedDocument {
   if (!isObject(raw) || !Array.isArray(raw.widgets)) {
     return { ok: false, reason: 'malformed' }
@@ -178,11 +178,7 @@ export function parseDocument(
           ? raw.updatedAt
           : new Date(0).toISOString(),
       custom: arranged,
-      widgets: refreshDerived(
-        widgets,
-        arranged,
-        hintsOf(widgets, lookup, context),
-      ),
+      widgets: refreshDerived(widgets, arranged, hintsOf(widgets, lookup)),
     },
   }
 }

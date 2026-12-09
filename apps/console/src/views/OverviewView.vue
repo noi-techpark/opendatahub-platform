@@ -6,6 +6,7 @@ import {
   EmptyState,
   InlineNotice,
   PageHeader,
+  SmartLink,
 } from 'opendatahub-vue-design'
 import type { Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -23,12 +24,14 @@ import SaveNotices from '../components/dashboard/SaveNotices.vue'
 import UndoToast from '../components/dashboard/UndoToast.vue'
 import { useAddFlow } from '../composables/use-add-flow.ts'
 import { useDashboard } from '../composables/use-dashboard.ts'
+import { useDefaultWidgets } from '../composables/use-default-widgets.ts'
 import { useManifestText } from '../composables/use-manifest-text.ts'
 import { useLeaveGuard } from '../composables/use-leave-guard.ts'
 import { useNotice } from '../composables/use-notice.ts'
 import { usePinArrival } from '../composables/use-pin-arrival.ts'
 import { usePinLink } from '../composables/use-pin-link.ts'
 import { useRailSide } from '../composables/use-rail-side.ts'
+import { underlinedLinkClass } from '../ui/classes.ts'
 import { railEdge, railWidth } from '../ui/rail.ts'
 import type { RailEdge } from '../ui/rail.ts'
 import { useUndoShortcut } from '../composables/use-undo-shortcut.ts'
@@ -38,7 +41,6 @@ import { useStarterOptions } from '../composables/use-starter-options.ts'
 import { useStoreGate } from '../composables/use-store-gate.ts'
 import { useWidgetEnvironment } from '../composables/use-widget-environment.ts'
 import { useAppContext } from '../context.ts'
-import { defaultWidgets } from '../dashboard/defaults.ts'
 import { mapWidgetUrl } from './overview.url.ts'
 import { hasAccess, isRisky, manifestById } from '../dashboard/manifests.ts'
 import type { Breakpoint, Cell } from '../dashboard/types.ts'
@@ -51,15 +53,8 @@ const overview = useOverview()
 const environment = useWidgetEnvironment()
 const dash = useDashboard({
   iam,
-  defaults: () =>
-    defaultWidgets({
-      tools: overview.tools.value.length,
-      databrowserOrigin: environment.toolOrigins.databrowser,
-    }),
-  context: () => ({
-    tools: overview.tools.value.length,
-    databrowserOrigin: environment.toolOrigins.databrowser,
-  }),
+  defaults: useDefaultWidgets(),
+  context: () => ({ databrowserOrigin: environment.toolOrigins.databrowser }),
 })
 
 useWidgetUrlCleanup(() => dash.widgets.map((widget) => widget.id), mapWidgetUrl)
@@ -108,12 +103,11 @@ const lost = computed(() => {
   }).length
 })
 
-// The standard dashboard depends on the person's roles, so the first read waits for them.
+// A widget may need a role the person holds, so the first read waits for their roles.
 const settled = computed(
   () =>
     overview.signedIn.value &&
-    (overview.accessReady.value || overview.failed.value) &&
-    (overview.toolsReady.value || overview.failed.value),
+    (overview.accessReady.value || overview.failed.value),
 )
 let started = false
 watch(
@@ -305,6 +299,13 @@ watch(
                 </Button>
               </template>
             </PageHeader>
+
+            <SmartLink
+              v-if="overview.isNewcomer.value"
+              href="/first-access"
+              :class="[underlinedLinkClass, 'text-body self-start']"
+              >{{ t('console.overview.firstAccess') }}</SmartLink
+            >
 
             <Alert v-if="notice" tone="success">{{ notice }}</Alert>
 

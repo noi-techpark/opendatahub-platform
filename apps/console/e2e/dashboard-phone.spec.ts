@@ -8,6 +8,7 @@ import {
   placed,
   railBar,
   scrollers,
+  standardTypes,
   stubBaseMap,
   stubTimeseriesApi,
 } from './dashboard-support.ts'
@@ -61,24 +62,20 @@ test.describe('the dashboard on a phone', () => {
       ),
     ).toBe(true)
 
-  test('stacks the standard dashboard in two columns: the tools full width, the tokens half', async ({
+  test('stacks the standard dashboard in two columns: the four figures and the links in halves, the rest full width', async ({
     page,
   }) => {
     await open(page)
-    await expect(frame(page, 'My tools')).toBeVisible()
+    await expect(frame(page, 'My API requests')).toBeVisible()
     // The grid animates into place, so positions are read once they settle.
-    const top = async (name: string) =>
-      Math.round((await frame(page, name).boundingBox())!.y)
     const width = async (name: string) =>
       Math.round((await frame(page, name).boundingBox())!.width)
-    await expect.poll(async () => (await width('My tools')) > 300).toBe(true)
+    await expect.poll(async () => (await width('Tokens')) > 300).toBe(true)
     await expect
-      .poll(async () => (await top('Tokens')) > (await top('My tools')))
-      .toBe(true)
-    expect(
-      (await width('Tokens')) * 2,
-      'a small widget takes one of the two columns',
-    ).toBeLessThan((await width('My tools')) + 20)
+      .poll(async () => (await width('My API requests')) * 2)
+      .toBeLessThan((await width('Tokens')) + 20)
+    expect(await width('Rate limit today')).toBe(await width('My API requests'))
+    expect(await width('My requests per day')).toBe(await width('Tokens'))
     await noSideScroll(page)
     await shot(page, 'standard-375')
   })
@@ -120,7 +117,9 @@ test.describe('the dashboard on a phone', () => {
       stored.doc.custom,
       'only the phone layout was arranged by hand',
     ).toEqual(['xs'])
-    expect(stored.doc.widgets.map((w) => w.type)).toEqual(['console.tools'])
+    expect(stored.doc.widgets.map((w) => w.type).sort()).toEqual(
+      standardTypes.filter((type) => type !== 'console.tokens').sort(),
+    )
     await page.reload()
     await expect(frame(page, 'Tokens')).toHaveCount(0)
     await noSideScroll(page)
@@ -271,7 +270,12 @@ test.describe('the dashboard on a phone', () => {
 
     // A widget that fails to load keeps the rest of the page.
     await putDashboard(page, token, [
-      placed('tools', 'console.tools', {}, { x: 0, y: 0, w: 8, h: 3 }),
+      placed(
+        'requests',
+        'console.sample.requests',
+        {},
+        { x: 0, y: 0, w: 4, h: 2 },
+      ),
       placed(
         'chart',
         'odh-timeseries-chart',
@@ -318,9 +322,9 @@ test.describe('the dashboard on a phone', () => {
     // Another tab saves first: a conflict.
     const other = await context.newPage()
     await other.goto('/')
-    await expect(frame(other, 'My tools')).toBeVisible()
+    await expect(frame(other, 'My API requests')).toBeVisible()
     await other.getByRole('button', { name: 'Customise dashboard' }).click()
-    await other.getByRole('button', { name: 'Remove My tools' }).click()
+    await other.getByRole('button', { name: 'Remove My API requests' }).click()
     await other
       .getByRole('toolbar')
       .getByRole('button', { name: 'Save' })

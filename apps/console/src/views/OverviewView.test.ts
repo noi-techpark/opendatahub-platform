@@ -13,7 +13,12 @@ import { MAX_PAYLOAD_CHARS, encodePayload } from '@opendatahub/pin'
 import type { WebcomponentManifest } from '../dashboard/types.ts'
 import { MAX_WIDGETS } from '../dashboard/types.ts'
 import { serialize } from '../dashboard/document.ts'
-import { defaultWidgets } from '../dashboard/defaults.ts'
+import { standardWidgets } from '../../test/defaults.ts'
+import {
+  exampleRequestTotal,
+  exampleSuccess,
+} from '../dashboard/example-data.ts'
+import { formatCompact, formatPercent } from '../format/intl.ts'
 import {
   configureSpecWidgets,
   mapPin as mapElementPin,
@@ -42,6 +47,11 @@ vi.mock('../dashboard/manifests.ts', async (original) => {
 })
 
 beforeEach(() => {
+  // The standard dashboard holds the changelog, which reads the public catalog.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json({ items: [], total: 0 })),
+  )
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -63,7 +73,7 @@ async function view(options: PluginOptions) {
   return wrapper
 }
 
-const stored = (widgets = defaultWidgets({ tools: 3 })) => ({
+const stored = (widgets = standardWidgets()) => ({
   data: JSON.parse(JSON.stringify(serialize(widgets, []))),
   version: '"3"',
 })
@@ -74,34 +84,107 @@ describe('OverviewView as the dashboard', () => {
     expect(wrapper.get('h1').text()).toBe('Welcome back, Edda')
   })
 
-  it('shows the old overview as the standard dashboard and says so', async () => {
-    const wrapper = await view({ signedIn: true, tools: [tool] })
+  it('shows the standard dashboard and says so', async () => {
+    const wrapper = await view({ signedIn: true })
     const frames = wrapper.findAll('section h3').map((h) => h.text())
-    expect(frames).toEqual(expect.arrayContaining(['My tools', 'Tokens']))
+    expect(frames).toEqual(
+      expect.arrayContaining([
+        'My API requests',
+        'Rate limit today',
+        'Successful calls',
+        'My requests per day',
+        'Tokens',
+        'Datasets I use',
+        'Changelog',
+        'New datasets',
+      ]),
+    )
+    expect(frames).not.toContain('My tools')
     expect(wrapper.text()).toContain('This is the standard dashboard.')
     expect(wrapper.text()).toContain('Customise dashboard')
   })
 
-  it('shows each tool as a card with its wordmark and an Open button', async () => {
-    const wrapper = await view({ signedIn: true, tools: [tool] })
-    const card = wrapper.get('section li')
-    expect(card.text()).toContain('Catalog')
-    expect(card.text()).toContain('backoffice')
-    const link = card.get('a')
-    expect(link.text()).toBe('Open ↗')
-    expect(link.attributes('href')).toBe(tool.url)
-    expect(link.attributes('aria-label')).toBe('Open Catalog backoffice')
+  it('names its parts with headings in the language of the person', async () => {
+    const wrapper = await view({ signedIn: true })
+    const text = wrapper.text()
+    for (const heading of ['My usage', 'My datasets', 'Discover']) {
+      expect(text).toContain(heading)
+    }
+    expect(text).toContain('API documentation')
+    expect(text).toContain('Missing a dataset?')
   })
 
-  it('describes a tool in the language shown, else in English, else by its host', async () => {
-    const wrapper = await view({ signedIn: true, tools: [tool] })
-    expect(wrapper.text()).toContain('Edit the catalog.')
-    wrapper.unmount()
-    const bare = await view({
+  it('links the documentation and the request to the addresses of the environment', async () => {
+    const wrapper = await view({ signedIn: true })
+    const docs = wrapper.get('[data-widget-id="w-docs"] a')
+    expect(docs.attributes('href')).toBe(config.docsUrl)
+    const request = wrapper.get('[data-widget-id="w-request"] a')
+    expect(request.attributes('href')).toContain(`mailto:${config.helpEmail}`)
+  })
+
+  it('says Example data on the widgets that show it, and on no other', async () => {
+    const wrapper = await view({ signedIn: true })
+    const tagged = (id: string) =>
+      wrapper
+        .get(`[data-widget-id="${id}"]`)
+        .find('[data-testid="example-tag"]')
+        .exists()
+    for (const id of [
+      'w-requests',
+      'w-rate-limit',
+      'w-success',
+      'w-datasets-count',
+      'w-requests-per-day',
+      'w-datasets-list',
+      'w-new-datasets',
+    ]) {
+      expect(tagged(id), id).toBe(true)
+    }
+    for (const id of ['w-tokens', 'w-changelog', 'w-docs', 'w-usage']) {
+      expect(tagged(id), id).toBe(false)
+    }
+    expect(wrapper.findAll('[data-testid="example-tag"]')).toHaveLength(7)
+    expect(wrapper.text()).toContain('Example data')
+  })
+
+  it('writes the default headings, link tiles and mail subject in the language the person switches to', async () => {
+    const wrapper = await view({ signedIn: true })
+    expect(wrapper.text()).toContain('My usage')
+    const i18n = (wrapper.vm as unknown as { $i18n: { locale: string } }).$i18n
+    i18n.locale = 'it'
+    await flushPromises()
+    expect(wrapper.text()).toContain('Il mio utilizzo')
+    expect(wrapper.text()).toContain('Documentazione delle API')
+    const request = wrapper.get('[data-widget-id="w-request"] a')
+    expect(decodeURIComponent(request.attributes('href')!)).toContain(
+      'Richiesta di dati Open Data Hub',
+    )
+  })
+
+  it('shows the same example figures on every load', async () => {
+    const first = (await view({ signedIn: true })).text()
+    const second = (await view({ signedIn: true })).text()
+    expect(second).toBe(first)
+    expect(first).toContain(formatCompact('en', exampleRequestTotal))
+    expect(first).toContain(formatPercent('en', exampleSuccess.rate))
+  })
+
+  it('draws no My tools widget and a stored one is dropped', async () => {
+    const [heading] = standardWidgets()
+    const stale = {
+      ...heading!,
+      id: 'w-tools',
+      type: 'console.tools',
+      options: {},
+    }
+    const wrapper = await view({
       signedIn: true,
-      tools: [{ ...tool, description: {} }],
+      iam: fakeIam({
+        getData: vi.fn(async () => stored([stale, ...standardWidgets()])),
+      }),
     })
-    expect(bare.text()).toContain('backoffice.example')
+    expect(wrapper.find('[data-widget-id="w-tools"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Unavailable widget')
   })
 
   it('does not read the APIs, which only the credentials need', async () => {
@@ -111,25 +194,8 @@ describe('OverviewView as the dashboard', () => {
     expect(iam.listTokens).toHaveBeenCalled()
   })
 
-  it('survives a tool whose URL is malformed', async () => {
-    const wrapper = await view({
-      signedIn: true,
-      tools: [{ ...tool, url: 'not a url', description: {} }],
-    })
-    expect(wrapper.get('h1').text()).toContain('Welcome back')
-  })
-
-  it('says so when there are no tools, and points a newcomer to the first-access page', async () => {
-    const wrapper = await view({ signedIn: true })
-    expect(wrapper.text()).toContain('No tools are available to you yet.')
-    expect(wrapper.get('a[href="/first-access"]').text()).toBe(
-      'New here? See what you can do.',
-    )
-  })
-
-  it('points a newcomer with open tools to the first-access page too', async () => {
+  it('points a newcomer to the first-access page, whatever tools are open', async () => {
     const wrapper = await view({ signedIn: true, tools: [tool] })
-    expect(wrapper.text()).not.toContain('No tools are available to you yet.')
     expect(wrapper.get('a[href="/first-access"]').text()).toBe(
       'New here? See what you can do.',
     )
@@ -157,13 +223,6 @@ describe('OverviewView as the dashboard', () => {
     expect(text).toContain('expires 03.2030')
   })
 
-  it('offers no widget whose data does not exist', async () => {
-    const wrapper = await view({ signedIn: true })
-    expect(wrapper.text()).not.toMatch(
-      /usage|notifications|requests|\d+k|RPS|unread/i,
-    )
-  })
-
   it('asks an anonymous visitor to sign in', async () => {
     const wrapper = await view({ signedIn: false })
     expect(wrapper.get('h1').text()).toBe('Dashboard')
@@ -173,7 +232,9 @@ describe('OverviewView as the dashboard', () => {
 
 describe('OverviewView with a saved dashboard', () => {
   it('shows what was saved and not the standard notice', async () => {
-    const widgets = defaultWidgets({ tools: 3 }).slice(0, 2)
+    const widgets = standardWidgets().filter((widget) =>
+      ['w-tokens', 'w-requests'].includes(widget.id),
+    )
     const wrapper = await view({
       signedIn: true,
       iam: fakeIam({ getData: vi.fn(async () => stored(widgets)) }),
@@ -460,7 +521,7 @@ describe('OverviewView with a pin link', () => {
     ).toBe('Parking')
     expect(railButton('Add to dashboard')).toBeDefined()
     expect(railButton('Cancel')).toBeDefined()
-    expect(widgetIds()).toHaveLength(defaultWidgets({ tools: 3 }).length + 1)
+    expect(widgetIds()).toHaveLength(standardWidgets().length + 1)
     expect(iam.putData).not.toHaveBeenCalled()
   })
 
@@ -551,7 +612,7 @@ describe('OverviewView with a pin link', () => {
     await flushPromises()
     const bar = document.querySelector('[data-testid="add-widget-bar"]')!
     expect(bar.textContent).toContain('Add to dashboard')
-    expect(widgetIds()).toHaveLength(defaultWidgets({ tools: 3 }).length + 1)
+    expect(widgetIds()).toHaveLength(standardWidgets().length + 1)
     ;(bar.querySelector('[data-expand]') as HTMLElement).click()
     await flushPromises()
     expect(document.querySelector('[data-testid="add-widget-bar"]')).toBeNull()
@@ -639,7 +700,7 @@ describe('OverviewView with a pin link', () => {
       iam: fakeIam({
         getData: vi.fn(async () =>
           stored([
-            ...defaultWidgets({ tools: 3 }),
+            ...standardWidgets(),
             {
               id: 'm',
               type: 'odh-map-view',
@@ -674,9 +735,7 @@ describe('OverviewView with a pin link', () => {
       const wrapper = await view({
         signedIn: true,
         iam: fakeIam({
-          getData: vi.fn(async () =>
-            stored([...defaultWidgets({ tools: 3 }), map]),
-          ),
+          getData: vi.fn(async () => stored([...standardWidgets(), map])),
         }),
       })
       expect(
@@ -691,7 +750,7 @@ describe('OverviewView with a pin link', () => {
   })
 
   it('does not let a full dashboard take another widget, and offers no list to pick from', async () => {
-    const base = defaultWidgets({ tools: 3 })[0]!
+    const base = standardWidgets()[0]!
     const full = Array.from({ length: MAX_WIDGETS }, (_, i) => ({
       ...base,
       id: `w${i}`,

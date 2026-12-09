@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import {
   addRail,
   links,
@@ -14,7 +14,7 @@ const texts = {
   it: {
     welcome: /Bentornato/,
     customise: 'Personalizza la dashboard',
-    tools: 'I miei strumenti',
+    usage: 'Il mio utilizzo',
     standard: 'Questa è la dashboard standard.',
     addWidget: 'Aggiungi widget',
     catalogue: 'Aggiungi un widget',
@@ -28,7 +28,7 @@ const texts = {
   de: {
     welcome: /Willkommen zurück/,
     customise: 'Dashboard anpassen',
-    tools: 'Meine Werkzeuge',
+    usage: 'Meine Nutzung',
     standard: 'Das ist das Standard-Dashboard.',
     addWidget: 'Widget hinzufügen',
     catalogue: 'Widget hinzufügen',
@@ -54,9 +54,6 @@ for (const [locale, words] of Object.entries(texts)) {
       await resetDashboard(browser, persona)
     })
 
-    const frame = (page: Page, name: string) =>
-      page.getByRole('main').getByRole('region', { name, exact: true })
-
     test('speaks the person language in the page, the catalogue, the options and the widgets', async ({
       page,
     }) => {
@@ -66,7 +63,9 @@ for (const [locale, words] of Object.entries(texts)) {
       await expect(
         page.getByRole('heading', { level: 1, name: words.welcome }),
       ).toBeVisible()
-      await expect(frame(page, words.tools)).toBeVisible()
+      await expect(
+        page.getByRole('main').getByRole('heading', { name: words.usage }),
+      ).toBeVisible()
       await expect(page.getByText(words.standard)).toBeVisible()
 
       await page.getByRole('button', { name: words.customise }).click()

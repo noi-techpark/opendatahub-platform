@@ -6,6 +6,9 @@ import type {
 import { normalizeOptions } from '@opendatahub/widgets/core'
 import type { NormalisedOptions, WidgetManifest } from './types.ts'
 
+/** The options schema of a widget that has nothing to configure. */
+export const noOptions: WidgetSchema = { type: 'object', properties: {} }
+
 /** Removes the options only an embedder may set, at every depth; a link or a document must never reach an address or a style URL. */
 export function withoutHidden(schema: OptionSchema, value: unknown): unknown {
   if (

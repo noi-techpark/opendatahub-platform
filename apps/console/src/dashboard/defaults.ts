@@ -1,37 +1,84 @@
 import { flow, refreshDerived, withCells } from './layout.ts'
-import { hintsOf, manifestById, sizeFor } from './manifests.ts'
+import { hintsOf, manifestById } from './manifests.ts'
 import { storedOptions } from './options.ts'
 import { starterOptions } from './starters.ts'
-import type { LayoutContext, PlacedWidget, Size } from './types.ts'
+import type { PlacedWidget, Size } from './types.ts'
+
+interface Heading {
+  title: string
+  description: string
+}
+
+interface Link extends Heading {
+  label: string
+  url: string
+}
+
+/** The words and addresses of the standard dashboard: the person's language and this environment's addresses. */
+export interface DefaultsContent {
+  usage: Heading
+  datasets: Heading
+  discover: Heading
+  docs: Link
+  request: Link
+}
 
 interface Entry {
   id: string
   type: string
-  /** Replaces the starter options of the type. */
-  options?: Record<string, unknown>
-  /** Replaces the manifest's default size. */
+  /** Replaces the manifest's default size where the layout asks for another. */
   size?: Size
+  options?: Record<string, unknown>
 }
 
-const tools: Entry = { id: 'w-tools', type: 'console.tools' }
-const tokens: Entry = { id: 'w-tokens', type: 'console.tokens' }
+const heading = (id: string, { title, description }: Heading): Entry => ({
+  id,
+  type: 'console.section-title',
+  options: { title, description },
+})
 
-/** What the old overview showed, as widgets: the tools and the tokens. */
-export function defaultWidgets({
-  tools: toolCount,
-}: LayoutContext): PlacedWidget[] {
-  const entries = [tools, tokens].filter((entry) => manifestById(entry.type))
+const link = (id: string, content: Link): Entry => ({
+  id,
+  type: 'console.link',
+  size: { w: 3, h: 3 },
+  options: { ...content },
+})
+
+const widget = (id: string, type: string, size?: Size): Entry => ({
+  id,
+  type,
+  size,
+})
+
+/** How the person uses the APIs, the datasets they depend on, and what is new, in that order. */
+function entriesOf(content: DefaultsContent): Entry[] {
+  return [
+    heading('w-usage', content.usage),
+    widget('w-requests', 'console.sample.requests'),
+    widget('w-rate-limit', 'console.sample.rate-limit'),
+    widget('w-success', 'console.sample.success'),
+    widget('w-datasets-count', 'console.sample.datasets-count'),
+    widget('w-requests-per-day', 'console.sample.requests-per-day'),
+    widget('w-tokens', 'console.tokens', { w: 4, h: 4 }),
+    heading('w-datasets', content.datasets),
+    widget('w-datasets-list', 'console.sample.datasets'),
+    widget('w-changelog', 'console.changelog', { w: 5, h: 6 }),
+    heading('w-discover', content.discover),
+    widget('w-new-datasets', 'console.sample.new-datasets'),
+    link('w-docs', content.docs),
+    link('w-request', content.request),
+  ]
+}
+
+/** The dashboard of a person who never saved one. */
+export function defaultWidgets(content: DefaultsContent): PlacedWidget[] {
+  const entries = entriesOf(content)
   const sizes = Object.fromEntries(
     entries.map((entry) => [
       entry.id,
-      entry.size ?? sizeFor(manifestById(entry.type)!, { tools: toolCount }),
+      entry.size ?? manifestById(entry.type)!.defaultSize,
     ]),
   )
-  // The tile beside the tools is as tall as the tools, so no gap is left under it.
-  const beside = entries[entries.findIndex((e) => e === tools) + 1]
-  if (beside && sizes[beside.id]!.w + sizes[tools.id]!.w <= 12) {
-    sizes[beside.id] = { ...sizes[beside.id]!, h: sizes[tools.id]!.h }
-  }
   const placed = flow(
     entries.map((entry) => entry.id),
     sizes,
@@ -54,9 +101,5 @@ export function defaultWidgets({
     }
   })
   const placedWidgets = withCells(widgets, 'lg', placed)
-  return refreshDerived(
-    placedWidgets,
-    [],
-    hintsOf(placedWidgets, undefined, { tools: toolCount }),
-  )
+  return refreshDerived(placedWidgets, [], hintsOf(placedWidgets))
 }

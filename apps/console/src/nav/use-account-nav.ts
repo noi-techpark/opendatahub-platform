@@ -4,7 +4,7 @@ import { useMessages } from '@opendatahub/i18n/vue'
 import { useApps } from '@opendatahub/identity/vue'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { badgeOf } from '../format/wordmark.ts'
+import { badgeOf } from '../format/badge.ts'
 import { sectionPaths, sections, type Section } from './sections.ts'
 
 const isSection = (value: unknown): value is Section =>

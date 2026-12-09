@@ -112,11 +112,20 @@ interface ManifestBase {
    * What the widget needs where the grid is narrow, applied to a layout derived from the wide one:
    * a taller frame for content that stacks, or the full width of a phone.
    */
-  narrow?: { md?: { h: number }; xs?: { w?: 1 | 2; h?: number } }
+  narrow?: {
+    md?: { w?: number; h?: number }
+    xs?: { w?: 1 | 2; h?: number }
+  }
   /** `<client id>:<role>` in the person's access (`/v1/me/access`); neither offered nor drawn without it. */
   requiredRole?: string
   /** Removed from the catalogue and refused by pin links; widgets already placed keep working. */
   hidden?: boolean
+  /**
+   * The widget shows deterministic example data and the frame says so. A declared workaround: the
+   * usage and statistics APIs these widgets need do not exist yet. Wiring a widget to its API
+   * removes its flag; the last one removed removes `example-data.ts` and the frame's tag.
+   */
+  sample?: boolean
   options: WidgetSchema
   /**
    * Corrects the options a link, a document or the form gives the widget; `schema` is the one the
@@ -188,19 +197,8 @@ export interface WebcomponentManifest extends ManifestBase {
   addressState?: 'map'
 }
 
-/** What a dashboard depends on besides its widgets: how many tools the person has, and where the Databrowser is. */
-export interface LayoutContext {
-  tools: number
-  /** Where the Databrowser is, when the environment says. The standard shortcuts and the table links of older dashboards open it. Without it the shortcuts are left out, and a stored table link stays as it was until a read that has the origin, so its filters, columns and sort are not lost. */
-  databrowserOrigin?: string
-}
-
 export interface ConsoleManifest extends ManifestBase {
   source: 'console'
-  /** `narrow` computed from the context, for a widget whose content decides its height. */
-  narrowFor?: (context: LayoutContext) => NonNullable<ManifestBase['narrow']>
-  /** The size a new widget starts with, for one whose content decides its height. */
-  defaultSizeFor?: (context: LayoutContext) => Size
 }
 
 /**

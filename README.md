@@ -484,8 +484,12 @@ tools. Its decisions are listed below.
   `public/widgets/<tag>@<version>.js` (not committed). `catalogue:check` (in `make check`) recomputes
   the SHA-384 of every built file and fails if the generated list or a served file differs, or if a
   published `tag@version` changed. A widget with `source: console` is a Vue component of the console
-  (`console.tools`, `console.access`, `console.tokens`: the old overview; and the layout widgets below);
-  there is no widget whose data does not exist. A manifest's `requiredRole` is `<client id>:<role>` from `/v1/me/access`; a widget
+  (`console.tokens`, the changelog, the layout widgets below and the sample widgets), dispatched by the
+  registration map `components/dashboard/console-widgets.ts`. The sample widgets (`console.sample.*`,
+  declared in `src/dashboard/sample-widgets.ts` with `sample: true`) show deterministic example data from
+  `src/dashboard/example-data.ts`, because the usage and statistics APIs behind them do not exist yet; the
+  grid frame draws an Example data tag on each of them. Wiring a widget to its API removes its flag.
+  My tools is no widget: the tools are links of the side menu, and a stored `console.tools` is dropped on read. A manifest's `requiredRole` is `<client id>:<role>` from `/v1/me/access`; a widget
   behind a role is neither offered nor loaded for someone without it, and a placed one shows
   "You no longer have access" with a request link. The widgets read the catalog API
   (`<catalog>/v1`, tiles through the edge) and the public timeseries API
@@ -501,8 +505,10 @@ tools. Its decisions are listed below.
   through the same Add widget rail, with the table's address as its `url`. Their options and limits are
   `nativeSchemas` of `@opendatahub/widgets/core`. What a person types is stored as written, in one language,
   cut at its limit and rendered as text only; the starter words are the one thing translated. The
-  standard dashboard's Databrowser shortcuts and the migration of older links use the environment's
-  `OPENDATAHUB_DATABROWSER_URL`; without it the shortcuts are left out. The edit toolbar is the design
+  standard dashboard (`defaults.ts`, built in the person's language by `useDefaultWidgets`) is My usage,
+  My datasets and Discover, each under a section title; its documentation link is `OPENDATAHUB_DOCS_URL`
+  and its data request link a `mailto:` to the help address. The migration of older links uses the
+  environment's `OPENDATAHUB_DATABROWSER_URL`; without it a table link is left as it was. The edit toolbar is the design
   system's `StickyToolbar`: pinned under the app header, never over it. The catalogue's cards are one
   button each (`CardButton`): the whole card is the target.
 - _Changelog._ `console.changelog` (category Updates) is a native widget drawing the shared `ChangelogFeed` of

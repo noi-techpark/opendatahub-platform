@@ -21,14 +21,14 @@ import {
   withCells,
 } from '../dashboard/layout.ts'
 import type { CellMap } from '../dashboard/layout.ts'
-import { hintsOf, manifestById, sizeFor } from '../dashboard/manifests.ts'
+import type { MigrationContext } from '../dashboard/migrate.ts'
+import { hintsOf, manifestById } from '../dashboard/manifests.ts'
 import { placeNew } from '../dashboard/placement.ts'
 import { MAX_WIDGETS, breakpoints } from '../dashboard/types.ts'
 import type {
   Breakpoint,
   Cell,
   DashboardDoc,
-  LayoutContext,
   PlacedWidget,
   Pinned,
   Size,
@@ -66,8 +66,8 @@ export interface DashboardDeps {
   iam: Pick<IamClient, 'getData' | 'putData'>
   /** The standard dashboard of this person, for when nothing was ever saved. */
   defaults: () => PlacedWidget[]
-  /** What the layout of some widgets depends on besides the widget. */
-  context?: () => LayoutContext
+  /** What reading an older document needs to know about the environment. */
+  context?: () => MigrationContext
 }
 
 /**
@@ -78,9 +78,9 @@ export interface DashboardDeps {
 export function useDashboard({
   iam,
   defaults,
-  context = () => ({ tools: 3 }),
+  context = () => ({}),
 }: DashboardDeps) {
-  const hints = (list: PlacedWidget[]) => hintsOf(list, undefined, context())
+  const hints = (list: PlacedWidget[]) => hintsOf(list)
   const status = ref<Status>('loading')
   const saved = ref<DashboardDoc | null>(null)
   // IAM's ETag of the namespace as last read or written; absent while nothing is stored.
@@ -92,8 +92,13 @@ export function useDashboard({
   const failure = ref<SaveFailure>(null)
 
   const editing = computed(() => draft.value !== null)
+  // The standard dashboard follows the language the person reads until they edit it.
+  const standard = computed(() => defaults())
+  const stored = computed(() =>
+    usingDefault.value ? standard.value : (saved.value?.widgets ?? []),
+  )
   const widgets = computed<PlacedWidget[]>(
-    () => draft.value?.widgets ?? saved.value?.widgets ?? [],
+    () => draft.value?.widgets ?? stored.value,
   )
   const custom = computed<Breakpoint[]>(
     () => draft.value?.custom ?? saved.value?.custom ?? [],
@@ -104,7 +109,7 @@ export function useDashboard({
       draft.value !== null &&
       JSON.stringify(draft.value) !==
         JSON.stringify({
-          widgets: saved.value?.widgets ?? [],
+          widgets: stored.value,
           custom: saved.value?.custom ?? [],
         }),
   )
@@ -122,7 +127,7 @@ export function useDashboard({
       version.value = stored?.version
       if (!stored) {
         usingDefault.value = true
-        saved.value = { ...emptyDocument(), widgets: defaults() }
+        saved.value = emptyDocument()
         status.value = 'ready'
         return
       }
@@ -144,7 +149,7 @@ export function useDashboard({
   function startEdit() {
     if (!saved.value) return
     draft.value = clone({
-      widgets: saved.value.widgets,
+      widgets: stored.value,
       custom: saved.value.custom,
     })
     history.value = []
@@ -182,7 +187,7 @@ export function useDashboard({
       return null
     }
     const id = newId()
-    const size = given ?? sizeFor(manifest, context())
+    const size = given ?? manifest.defaultSize
     mutate((current) => {
       const lg = placeNew(
         cellsOf(current.widgets, 'lg'),

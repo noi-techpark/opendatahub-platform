@@ -1,6 +1,5 @@
 import type { Options, WidgetSchema } from '@opendatahub/widgets/core'
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
-import { sizeFor } from '../dashboard/manifests.ts'
 import { storedOptions } from '../dashboard/options.ts'
 import type { StoreWidget } from '../dashboard/store-api.ts'
 import type { Cell, Size, WidgetManifest } from '../dashboard/types.ts'
@@ -170,7 +169,7 @@ export function useAddFlow(
   }
 
   function fitted(manifest: WidgetManifest, area: Cell): Size {
-    const size = sizeFor(manifest)
+    const size = manifest.defaultSize
     return {
       w: Math.max(manifest.minSize.w, Math.min(size.w, area.w)),
       h: Math.max(manifest.minSize.h, Math.min(size.h, area.h)),

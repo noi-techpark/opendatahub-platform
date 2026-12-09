@@ -10,13 +10,6 @@
     "title": "Dashboard",
     "welcome": "Willkommen zurück, {name}",
     "signedOut": "Melden Sie sich an, um Ihre Werkzeuge zu sehen.",
-    "loadFailed": "Ihre Werkzeuge und Zugriffe konnten nicht geladen werden.",
-    "tools": {
-      "heading": "Meine Werkzeuge",
-      "empty": "Für Sie sind noch keine Werkzeuge verfügbar.",
-      "open": "Öffnen",
-      "firstAccess": "Neu hier? Sehen Sie, was Sie tun können."
-    },
     "tokens": {
       "title": "Token",
       "empty": "Sie haben noch keine Token.",
@@ -30,7 +23,8 @@
         "tomorrow": "läuft morgen ab",
         "expired": "abgelaufen"
       }
-    }
+    },
+    "firstAccess": "Neu hier? Sehen Sie, was Sie tun können."
   },
   "credentials": {
     "title": "Zugangsdaten und Token",

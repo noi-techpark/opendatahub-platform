@@ -43,6 +43,13 @@ describe('migrateEntries', () => {
     ).toEqual([tokens])
   })
 
+  it('drops My tools, which the side menu carries now', () => {
+    const tokens = { id: 'w-tokens', type: 'console.tokens' }
+    expect(
+      migrateEntries([{ id: 'w-tools', type: 'console.tools' }, tokens]),
+    ).toEqual([tokens])
+  })
+
   it('makes one link widget of each button, the first with the id of the old widget', () => {
     const out = migrateEntries([old()], context) as {
       id: string
@@ -242,10 +249,7 @@ describe('parseDocument with a dashboard saved before links were widgets of thei
   })
 
   it('reads each button as a link widget the console knows, with options corrected', () => {
-    const result = parseDocument(raw([old()]), undefined, {
-      tools: 3,
-      databrowserOrigin,
-    })
+    const result = parseDocument(raw([old()]), undefined, { databrowserOrigin })
     if (!result.ok) throw new Error(result.reason)
     const { widgets } = result.doc
     expect(widgets.map((widget) => widget.type)).toEqual([
@@ -274,7 +278,6 @@ describe('parseDocument with a dashboard saved before links were widgets of thei
       },
     }
     const result = parseDocument(raw([old(), below]), undefined, {
-      tools: 3,
       databrowserOrigin,
     })
     if (!result.ok) throw new Error(result.reason)
@@ -295,7 +298,6 @@ describe('parseDocument with a dashboard saved before links were widgets of thei
 
   it('keeps a layout the person arranged by hand on a narrower grid', () => {
     const result = parseDocument(raw([old()], ['xs']), undefined, {
-      tools: 3,
       databrowserOrigin,
     })
     if (!result.ok) throw new Error(result.reason)
@@ -364,7 +366,7 @@ describe('migrateEntries of a link that was to a table', () => {
         ],
       },
       undefined,
-      { tools: 3, databrowserOrigin },
+      { databrowserOrigin },
     )
     if (!result.ok) throw new Error(result.reason)
     expect(result.doc.widgets.map((widget) => widget.type)).toEqual([
@@ -444,7 +446,7 @@ describe('migrateEntries of buttons without an address to build', () => {
         widgets: [list([bad, valid])],
       },
       undefined,
-      { tools: 3, databrowserOrigin },
+      { databrowserOrigin },
     )
     if (!result.ok) throw new Error(result.reason)
     const { widgets } = result.doc
@@ -513,7 +515,7 @@ describe('a map widget stored before the map came from the store', () => {
         widgets: [stored],
       },
       undefined,
-      { tools: 3, databrowserOrigin },
+      { databrowserOrigin },
     )
     if (!parsed.ok) throw new Error(parsed.reason)
     const { doc } = parsed

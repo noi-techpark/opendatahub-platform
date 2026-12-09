@@ -59,20 +59,37 @@ const titles = (wrapper: Awaited<ReturnType<typeof catalogue>>) =>
   wrapper.findAll('h3').map((heading) => heading.text())
 
 describe('WidgetCatalogue', () => {
-  it('lists the trusted widgets, console-built and pinned, and nothing that does not exist', async () => {
+  it('lists the trusted widgets by category, the example ones saying so, and nothing else', async () => {
     const wrapper = await catalogue(false)
-    expect(titles(wrapper)).toEqual(
-      expect.arrayContaining([
-        'Section title',
-        'Text',
-        'My tools',
-        'Tokens',
-        'Link',
-        'Map with collection rail',
-        'Time series chart',
-      ]),
-    )
-    expect(wrapper.text()).not.toMatch(/usage|notifications|requests/i)
+    expect(titles(wrapper)).toEqual([
+      'Section title',
+      'Text',
+      'Tokens',
+      'Datasets I use',
+      'Link',
+      'Map with collection rail',
+      'My API requests',
+      'Rate limit today',
+      'Successful calls',
+      'Datasets in use',
+      'My requests per day',
+      'Time series chart',
+      'Changelog',
+      'New datasets',
+    ])
+    const examples = wrapper
+      .findAll('li article')
+      .filter((card) => /example data/i.test(card.text()))
+      .map((card) => card.get('h3').text())
+    expect(examples).toEqual([
+      'Datasets I use',
+      'My API requests',
+      'Rate limit today',
+      'Successful calls',
+      'Datasets in use',
+      'My requests per day',
+      'New datasets',
+    ])
   })
 
   it('offers the link as a plain Link, not as a Databrowser widget', async () => {
@@ -120,7 +137,8 @@ describe('WidgetCatalogue', () => {
     const wrapper = await catalogue(false)
     await wrapper.get('input[type="search"], input').setValue('chart')
     await flushPromises()
-    expect(titles(wrapper)).toEqual(['Time series chart'])
+    expect(titles(wrapper)).toContain('Time series chart')
+    expect(titles(wrapper)).not.toContain('Tokens')
     await wrapper.get('input[type="search"], input').setValue('nothing like it')
     await flushPromises()
     expect(wrapper.text()).toContain('No widget matches “nothing like it”.')

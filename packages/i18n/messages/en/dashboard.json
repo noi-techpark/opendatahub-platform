@@ -126,10 +126,6 @@
     "urlOverflow": "The address would grow too long to share, so it no longer follows this map. Switch a collection off to share the view again."
   },
   "widgets": {
-    "tools": {
-      "title": "My tools",
-      "description": "Links to the tools you may open."
-    },
     "tokens": {
       "title": "Tokens",
       "description": "Your API tokens and when they expire."
@@ -165,6 +161,34 @@
     "changelog": {
       "title": "Changelog",
       "description": "The newest entries of the changelog about the collections, providers, APIs and tools you choose."
+    },
+    "sampleRequests": {
+      "title": "My API requests",
+      "description": "Your calls to the APIs in the last 30 days, with the change from the 30 days before. Shows example data."
+    },
+    "sampleRateLimit": {
+      "title": "Rate limit today",
+      "description": "How much of your daily request limit is used. Shows example data."
+    },
+    "sampleSuccess": {
+      "title": "Successful calls",
+      "description": "The share of your calls that succeeded, and what failed. Shows example data."
+    },
+    "sampleDatasetsCount": {
+      "title": "Datasets in use",
+      "description": "One figure: how many datasets your tokens call, and whether one is retiring. Shows example data."
+    },
+    "sampleRequestsPerDay": {
+      "title": "My requests per day",
+      "description": "A line per token for the last 30 days, with the values of a day on hover. Shows example data."
+    },
+    "sampleDatasets": {
+      "title": "Datasets I use",
+      "description": "A table of the datasets you call: whether each is up to date, when it changed and how often you call it. Shows example data."
+    },
+    "sampleNewDatasets": {
+      "title": "New datasets",
+      "description": "The datasets added most recently, with their category. Shows example data."
     }
   },
   "options": {
@@ -463,7 +487,8 @@
     "addHere": "Add here",
     "addHereFree": "{w} × {h} free",
     "addHereLabel": "Add a widget here: column {column}, row {row}, {w} × {h} free",
-    "new": "New"
+    "new": "New",
+    "example": "Example data"
   },
   "rail": {
     "intro": "Pick one: it appears in your dashboard at once.",
@@ -637,6 +662,105 @@
       "fromLink": "From the store link",
       "fromLinkNone": "No options.",
       "later": "You can find and remove store widgets later with Highlight risky while customising your dashboard."
+    }
+  },
+  "defaults": {
+    "usage": {
+      "title": "My usage",
+      "description": "Your calls to the Open Data Hub APIs in the last 30 days."
+    },
+    "datasets": {
+      "title": "My datasets",
+      "description": "The datasets you call, and the changes that reach you."
+    },
+    "discover": {
+      "title": "Discover",
+      "description": "New data, and where to start with it."
+    },
+    "docs": {
+      "title": "API documentation",
+      "description": "Endpoints, filters and examples for every dataset.",
+      "label": "Open docs"
+    },
+    "request": {
+      "title": "Missing a dataset?",
+      "description": "Tell us what data you need, and we look for a source.",
+      "label": "Request data",
+      "subject": "Open Data Hub data request"
+    }
+  },
+  "sample": {
+    "requests": {
+      "up": "Up",
+      "since": "vs previous 30 days"
+    },
+    "rateLimit": {
+      "used": "{used} of {limit} requests",
+      "meter": "Share of the daily request limit used"
+    },
+    "success": {
+      "errors": "{count} errors, mostly {status}"
+    },
+    "datasetsCount": {
+      "retiring": "{count} is retiring"
+    },
+    "requestsPerDay": {
+      "label": "Requests per day for each token, last 30 days",
+      "total": "Total"
+    },
+    "datasets": {
+      "caption": "Datasets I use",
+      "columns": {
+        "dataset": "Dataset",
+        "status": "Status",
+        "updated": "Updated",
+        "calls": "My calls"
+      },
+      "status": {
+        "upToDate": "Up to date",
+        "late": "Late",
+        "retiring": "Retiring"
+      },
+      "notice": {
+        "title": "Events, legacy API v1 retires on {date}.",
+        "body": "Your Website token called it {count} times this month. Move to Events (v2)."
+      },
+      "todayAt": "{day}, {time}"
+    },
+    "datasetRows": {
+      "parking": {
+        "name": "Parking stations",
+        "detail": "Bolzano · realtime"
+      },
+      "charging": {
+        "name": "E-charging stations",
+        "detail": "South Tyrol · realtime"
+      },
+      "gtfs": {
+        "name": "Public transport, GTFS",
+        "detail": "STA · static"
+      },
+      "weather": {
+        "name": "Weather forecast",
+        "detail": "Province · daily"
+      },
+      "eventsV1": {
+        "name": "Events, legacy API v1",
+        "detail": "Tourism · static"
+      }
+    },
+    "newDatasets": {
+      "browse": "Browse all datasets",
+      "categories": {
+        "mobility": "Mobility",
+        "tourism": "Tourism"
+      },
+      "items": {
+        "neogy": "E-charging stations, Neogy",
+        "snow": "Snow reports, ski areas",
+        "bikeMerano": "Bike sharing, Merano (GBFS)",
+        "hiking": "Hiking trails, closures"
+      }
     }
   }
 }

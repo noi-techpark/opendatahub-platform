@@ -84,7 +84,7 @@ export function scaledWidth(
 export interface Hint {
   /** The least width on the six-column grid. */
   minW?: number
-  md?: { h?: number }
+  md?: { w?: number; h?: number }
   xs?: { w?: 1 | 2; h?: number }
 }
 
@@ -106,7 +106,8 @@ export function deriveLayout(
     const w =
       target === 'xs'
         ? (hint?.xs?.w ?? (cell.w >= 6 ? 2 : 1))
-        : scaledWidth(cell.w, breakpoints.lg.cols, cols, hint?.minW)
+        : (hint?.md?.w ??
+          scaledWidth(cell.w, breakpoints.lg.cols, cols, hint?.minW))
     sizes[id] = { w, h: hint?.[target]?.h ?? cell.h }
   }
   return flow(ids, sizes, cols)

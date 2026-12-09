@@ -307,3 +307,36 @@ export function scrollers(page: Page) {
     return out
   })
 }
+
+/** The widgets of the standard dashboard, in its order, by manifest id. */
+export const standardTypes = [
+  'console.section-title',
+  'console.sample.requests',
+  'console.sample.rate-limit',
+  'console.sample.success',
+  'console.sample.datasets-count',
+  'console.sample.requests-per-day',
+  'console.tokens',
+  'console.section-title',
+  'console.sample.datasets',
+  'console.changelog',
+  'console.section-title',
+  'console.sample.new-datasets',
+  'console.link',
+  'console.link',
+]
+
+/** The titles of the framed widgets of the standard dashboard, in its order. */
+export const standardFrames = [
+  'My API requests',
+  'Rate limit today',
+  'Successful calls',
+  'Datasets in use',
+  'My requests per day',
+  'Tokens',
+  'Datasets I use',
+  'Changelog',
+  'New datasets',
+  'API documentation',
+  'Missing a dataset?',
+]

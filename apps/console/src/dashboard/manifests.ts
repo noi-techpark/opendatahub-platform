@@ -2,6 +2,7 @@ import type { WidgetSchema } from '@opendatahub/widgets/core'
 import type { AppConfig } from '@opendatahub/config'
 import catalogue from './catalogue.generated.json'
 import type { Hints } from './layout.ts'
+import { noOptions } from './options.ts'
 import { storeOptions } from './store-options.ts'
 import { categories } from './types.ts'
 import { trustedWidgets } from './trusted.ts'
@@ -13,16 +14,12 @@ import type {
 import type {
   ConsoleManifest,
   EmbedderConfig,
-  LayoutContext,
   Holder,
-  Size,
   StoreManifest,
   WebcomponentManifest,
   WidgetCategory,
   WidgetManifest,
 } from './types.ts'
-
-const noOptions: WidgetSchema = { type: 'object', properties: {} }
 
 interface CatalogueEntry {
   tag: string
@@ -160,16 +157,6 @@ export const trustedElementTags: ReadonlySet<string> = new Set(
 export const manifestById = (id: string): WidgetManifest | undefined =>
   manifests.find((manifest) => manifest.id === id)
 
-/** The size a new widget starts with: the manifest's, or what its content asks for. */
-export function sizeFor(
-  manifest: WidgetManifest,
-  context: LayoutContext = { tools: 3 },
-): Size {
-  return manifest.source === 'console' && manifest.defaultSizeFor
-    ? manifest.defaultSizeFor(context)
-    : manifest.defaultSize
-}
-
 export const hasAccess = (manifest: WidgetManifest, person: Holder): boolean =>
   !manifest.requiredRole || person.roles.has(manifest.requiredRole)
 
@@ -189,17 +176,17 @@ export const offeredTo = (
 export function hintsOf(
   widgets: { id: string; type: string }[],
   lookup: (id: string) => WidgetManifest | undefined = manifestById,
-  context: LayoutContext = { tools: 3 },
 ): Hints {
   return Object.fromEntries(
     widgets.map(({ id, type }) => {
       const manifest = lookup(type)
-      const narrow =
-        (manifest?.source === 'console' && manifest.narrowFor?.(context)) ||
-        manifest?.narrow
       return [
         id,
-        { minW: manifest?.minSize.w ?? 1, md: narrow?.md, xs: narrow?.xs },
+        {
+          minW: manifest?.minSize.w ?? 1,
+          md: manifest?.narrow?.md,
+          xs: manifest?.narrow?.xs,
+        },
       ]
     }),
   )
@@ -207,6 +194,9 @@ export function hintsOf(
 
 export const isRisky = (widget: { type: string }): boolean =>
   !!manifestById(widget.type)?.risky
+
+export const isSample = (widget: { type: string }): boolean =>
+  !!manifestById(widget.type)?.sample
 
 export const hasOptions = (manifest: WidgetManifest): boolean =>
   Object.values(manifest.options.properties).some(

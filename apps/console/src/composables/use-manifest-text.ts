@@ -9,7 +9,6 @@ import type {
 
 /** The message name of each widget; a widget the console has no translation for shows the catalogue's English. */
 const messageId: Record<string, string> = {
-  'console.tools': 'tools',
   'console.tokens': 'tokens',
   'console.changelog': 'changelog',
   'odh-map-view': 'map',
@@ -17,6 +16,13 @@ const messageId: Record<string, string> = {
   'console.section-title': 'sectionTitle',
   'console.text': 'text',
   'console.link': 'link',
+  'console.sample.requests': 'sampleRequests',
+  'console.sample.rate-limit': 'sampleRateLimit',
+  'console.sample.success': 'sampleSuccess',
+  'console.sample.datasets-count': 'sampleDatasetsCount',
+  'console.sample.requests-per-day': 'sampleRequestsPerDay',
+  'console.sample.datasets': 'sampleDatasets',
+  'console.sample.new-datasets': 'sampleNewDatasets',
   store: 'store',
 }
 

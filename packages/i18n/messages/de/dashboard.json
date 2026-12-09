@@ -126,10 +126,6 @@
     "urlOverflow": "Die Adresse würde zu lang zum Teilen und folgt dieser Karte deshalb nicht mehr. Schalten Sie eine Sammlung aus, um die Ansicht wieder teilen zu können."
   },
   "widgets": {
-    "tools": {
-      "title": "Meine Werkzeuge",
-      "description": "Verknüpfungen zu den Werkzeugen, die Sie öffnen dürfen."
-    },
     "tokens": {
       "title": "Token",
       "description": "Ihre API-Token und wann sie ablaufen."
@@ -165,6 +161,34 @@
     "changelog": {
       "title": "Änderungen",
       "description": "Die neuesten Einträge der Änderungen zu den Sammlungen, Anbietern, APIs und Werkzeugen, die du wählst."
+    },
+    "sampleRequests": {
+      "title": "Meine API-Anfragen",
+      "description": "Ihre Aufrufe der APIs in den letzten 30 Tagen, mit der Veränderung gegenüber den 30 Tagen davor. Zeigt Beispieldaten."
+    },
+    "sampleRateLimit": {
+      "title": "Anfragelimit heute",
+      "description": "Wie viel Ihres täglichen Anfragelimits verbraucht ist. Zeigt Beispieldaten."
+    },
+    "sampleSuccess": {
+      "title": "Erfolgreiche Aufrufe",
+      "description": "Der Anteil Ihrer Aufrufe, die erfolgreich waren, und was fehlgeschlagen ist. Zeigt Beispieldaten."
+    },
+    "sampleDatasetsCount": {
+      "title": "Genutzte Datensätze",
+      "description": "Eine Zahl: wie viele Datensätze Ihre Token aufrufen und ob einer eingestellt wird. Zeigt Beispieldaten."
+    },
+    "sampleRequestsPerDay": {
+      "title": "Meine Anfragen pro Tag",
+      "description": "Eine Linie je Token für die letzten 30 Tage, mit den Werten eines Tages beim Darüberfahren. Zeigt Beispieldaten."
+    },
+    "sampleDatasets": {
+      "title": "Datensätze, die ich nutze",
+      "description": "Eine Tabelle der Datensätze, die Sie aufrufen: ob jeder aktuell ist, wann er sich geändert hat und wie oft Sie ihn aufrufen. Zeigt Beispieldaten."
+    },
+    "sampleNewDatasets": {
+      "title": "Neue Datensätze",
+      "description": "Die zuletzt hinzugefügten Datensätze mit ihrer Kategorie. Zeigt Beispieldaten."
     }
   },
   "options": {
@@ -463,7 +487,8 @@
     "addHere": "Hier hinzufügen",
     "addHereFree": "{w} × {h} frei",
     "addHereLabel": "Hier ein Widget hinzufügen: Spalte {column}, Zeile {row}, {w} × {h} frei",
-    "new": "Neu"
+    "new": "Neu",
+    "example": "Beispieldaten"
   },
   "rail": {
     "intro": "Wählen Sie eines: Es erscheint sofort in Ihrem Dashboard.",
@@ -637,6 +662,105 @@
       "fromLink": "Aus dem Store-Link",
       "fromLinkNone": "Keine Optionen.",
       "later": "Widgets aus dem Store finden und entfernen Sie später mit „Riskante hervorheben“ beim Anpassen Ihres Dashboards."
+    }
+  },
+  "defaults": {
+    "usage": {
+      "title": "Meine Nutzung",
+      "description": "Ihre Aufrufe der Open Data Hub APIs in den letzten 30 Tagen."
+    },
+    "datasets": {
+      "title": "Meine Datensätze",
+      "description": "Die Datensätze, die Sie aufrufen, und die Änderungen, die Sie betreffen."
+    },
+    "discover": {
+      "title": "Entdecken",
+      "description": "Neue Daten und wo Sie damit beginnen."
+    },
+    "docs": {
+      "title": "API-Dokumentation",
+      "description": "Endpunkte, Filter und Beispiele für jeden Datensatz.",
+      "label": "Doku öffnen"
+    },
+    "request": {
+      "title": "Fehlt ein Datensatz?",
+      "description": "Sagen Sie uns, welche Daten Sie brauchen, und wir suchen eine Quelle.",
+      "label": "Daten anfragen",
+      "subject": "Datenanfrage an Open Data Hub"
+    }
+  },
+  "sample": {
+    "requests": {
+      "up": "Gestiegen",
+      "since": "vs. 30 Tage davor"
+    },
+    "rateLimit": {
+      "used": "{used} von {limit} Anfragen",
+      "meter": "Verbrauchter Anteil des täglichen Anfragelimits"
+    },
+    "success": {
+      "errors": "{count} Fehler, meist {status}"
+    },
+    "datasetsCount": {
+      "retiring": "{count} wird eingestellt"
+    },
+    "requestsPerDay": {
+      "label": "Anfragen pro Tag und Token, letzte 30 Tage",
+      "total": "Summe"
+    },
+    "datasets": {
+      "caption": "Datensätze, die ich nutze",
+      "columns": {
+        "dataset": "Datensatz",
+        "status": "Status",
+        "updated": "Aktualisiert",
+        "calls": "Meine Aufrufe"
+      },
+      "status": {
+        "upToDate": "Aktuell",
+        "late": "Verspätet",
+        "retiring": "Wird eingestellt"
+      },
+      "notice": {
+        "title": "Events, Legacy-API v1 wird am {date} eingestellt.",
+        "body": "Ihr Website-Token hat sie diesen Monat {count}-mal aufgerufen. Wechseln Sie zu Events (v2)."
+      },
+      "todayAt": "{day}, {time}"
+    },
+    "datasetRows": {
+      "parking": {
+        "name": "Parkplätze",
+        "detail": "Bozen · Echtzeit"
+      },
+      "charging": {
+        "name": "Ladestationen",
+        "detail": "Südtirol · Echtzeit"
+      },
+      "gtfs": {
+        "name": "Öffentlicher Verkehr, GTFS",
+        "detail": "STA · statisch"
+      },
+      "weather": {
+        "name": "Wetterprognose",
+        "detail": "Provinz · täglich"
+      },
+      "eventsV1": {
+        "name": "Events, Legacy-API v1",
+        "detail": "Tourismus · statisch"
+      }
+    },
+    "newDatasets": {
+      "browse": "Alle Datensätze ansehen",
+      "categories": {
+        "mobility": "Mobilität",
+        "tourism": "Tourismus"
+      },
+      "items": {
+        "neogy": "Ladestationen, Neogy",
+        "snow": "Schneeberichte, Skigebiete",
+        "bikeMerano": "Bikesharing, Meran (GBFS)",
+        "hiking": "Wanderwege, Sperrungen"
+      }
     }
   }
 }

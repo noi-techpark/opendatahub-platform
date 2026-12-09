@@ -14,7 +14,12 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useManifestText } from '../../composables/use-manifest-text.ts'
 import { breakpointFor, cellsOf, readingOrder } from '../../dashboard/layout.ts'
 import type { CellMap } from '../../dashboard/layout.ts'
-import { hasOptions, isRisky, manifestById } from '../../dashboard/manifests.ts'
+import {
+  hasOptions,
+  isRisky,
+  isSample,
+  manifestById,
+} from '../../dashboard/manifests.ts'
 import { breakpoints, gridMargin, rowHeight } from '../../dashboard/types.ts'
 import type { Breakpoint, Cell, PlacedWidget } from '../../dashboard/types.ts'
 import GridSlots from './GridSlots.vue'
@@ -142,6 +147,10 @@ const stacked = computed(() => breakpoint.value === 'xs')
 const risky = (id: string) => {
   const widget = byId.value.get(id)
   return !!widget && isRisky(widget)
+}
+const sample = (id: string) => {
+  const widget = byId.value.get(id)
+  return !!widget && isSample(widget)
 }
 const locked = (id: string) => !!props.pendingId && id !== props.pendingId
 const emphasis = (id: string) => [
@@ -404,6 +413,14 @@ const listItems = computed(() =>
             }}</Tag>
             <RiskyTag v-if="editing && risky(item.i)" />
           </div>
+          <Tag
+            v-if="sample(item.i)"
+            tone="warning"
+            class="absolute -top-2.5 right-3 z-10"
+            data-testid="example-tag"
+          >
+            {{ t('dashboard.grid.example') }}
+          </Tag>
           <WidgetFrame
             :title="titleOf(item.i)"
             :variant="manifestOf(item.i)?.frame ?? 'card'"

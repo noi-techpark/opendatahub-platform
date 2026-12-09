@@ -9,7 +9,7 @@ const OLD_LINKS = 'odh-databrowser-links'
 /** The link to a table, until a link could lead anywhere. */
 const TABLE_LINK = 'console.databrowser-link'
 /** Removed from the console; a stored one is dropped rather than shown as unavailable. */
-const RETIRED = new Set(['console.access'])
+const RETIRED = new Set(['console.access', 'console.tools'])
 const LINK = 'console.link'
 const HEADING = 'console.section-title'
 /** What the old widget was called until the person changed it. */

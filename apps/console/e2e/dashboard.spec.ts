@@ -5,6 +5,8 @@ import {
   laidOut,
   placed,
   stubBaseMap,
+  standardFrames,
+  standardTypes,
   stubTimeseriesApi,
 } from './dashboard-support.ts'
 import {
@@ -60,8 +62,18 @@ test.describe('the customisable dashboard', () => {
     page,
   }) => {
     const bearer = await open(page)
-    for (const name of ['My tools', 'Tokens']) {
+    for (const name of standardFrames) {
       await expect(frame(page, name)).toBeVisible()
+    }
+    await expect(page.locator('[data-widget-id]')).toHaveCount(
+      standardTypes.length,
+    )
+    for (const heading of ['My usage', 'My datasets', 'Discover']) {
+      await expect(
+        page
+          .getByRole('main')
+          .getByRole('heading', { level: 2, name: heading }),
+      ).toBeVisible()
     }
     for (const name of ['Your access', 'Parking stations', 'Accommodation']) {
       await expect(frame(page, name)).toHaveCount(0)
@@ -69,7 +81,7 @@ test.describe('the customisable dashboard', () => {
     await expect(
       page.getByText('This is the standard dashboard.'),
     ).toBeVisible()
-    await expect(page.getByText(/usage|notifications|requests/i)).toHaveCount(0)
+    await expect(frame(page, 'My tools')).toHaveCount(0)
     expect(await storedDashboard(page, await bearer)).toBeNull()
     await shot(page, 'standard-1280')
   })
@@ -208,7 +220,7 @@ test.describe('the customisable dashboard', () => {
       return text
     }
     const start = await position()
-    expect(start).toMatch(/^Column \d+ of 12, row \d+, 4 wide, 3 high\.$/)
+    expect(start).toMatch(/^Column \d+ of 12, row \d+, 4 wide, 4 high\.$/)
 
     await handle.focus()
     await page.keyboard.press('Enter')
@@ -352,8 +364,24 @@ test.describe('the customisable dashboard', () => {
   }) => {
     await stubTimeseriesApi(page)
     const bearer = await open(page)
+    await putDashboard(page, await bearer, [
+      placed(
+        'requests',
+        'console.sample.requests',
+        {},
+        { x: 0, y: 0, w: 4, h: 2 },
+      ),
+      placed('tokens', 'console.tokens', {}, { x: 4, y: 0, w: 4, h: 3 }),
+      placed(
+        'chart',
+        'odh-timeseries-chart',
+        { stationType: 'ParkingStation', stations: ['105'], dataType: 'free' },
+        { x: 0, y: 3, w: 6, h: 4 },
+      ),
+    ])
+    await page.reload()
     await customise(page)
-    for (const name of ['My tools', 'Tokens', 'Time series chart']) {
+    for (const name of ['My API requests', 'Tokens', 'Time series chart']) {
       await page.getByRole('button', { name: `Remove ${name}` }).click()
     }
     await save(page)
@@ -365,7 +393,7 @@ test.describe('the customisable dashboard', () => {
     await page
       .getByRole('button', { name: 'Start from the standard dashboard' })
       .click()
-    await expect(frame(page, 'My tools')).toBeVisible()
+    await expect(frame(page, 'My API requests')).toBeVisible()
     await toolbar(page).getByRole('button', { name: 'Cancel' }).click()
     await forgetDashboard(page, await bearer)
   })
@@ -378,8 +406,13 @@ test.describe('the customisable dashboard', () => {
     const bearer = await open(page)
     // Three widgets, so that each tab can remove its own in both rounds.
     await putDashboard(page, await bearer, [
-      placed('tools', 'console.tools', {}, { x: 0, y: 0, w: 8, h: 3 }),
-      placed('tokens', 'console.tokens', {}, { x: 8, y: 0, w: 4, h: 3 }),
+      placed(
+        'requests',
+        'console.sample.requests',
+        {},
+        { x: 0, y: 0, w: 4, h: 2 },
+      ),
+      placed('tokens', 'console.tokens', {}, { x: 4, y: 0, w: 4, h: 3 }),
       placed(
         'charging',
         'console.link',
@@ -415,14 +448,14 @@ test.describe('the customisable dashboard', () => {
     await page.getByRole('button', { name: 'Remove Tokens' }).click()
     await other.reload()
     await customise(other)
-    await other.getByRole('button', { name: 'Remove My tools' }).click()
+    await other.getByRole('button', { name: 'Remove My API requests' }).click()
     await save(other)
     await toolbar(page).getByRole('button', { name: 'Save' }).click()
     await page.getByRole('button', { name: 'Keep my changes' }).click()
     await toolbar(page).getByRole('button', { name: 'Save' }).click()
     await expect(page.getByText('Dashboard saved.')).toBeVisible()
     await expect(frame(page, 'Tokens')).toHaveCount(0)
-    await expect(frame(page, 'My tools')).toBeVisible()
+    await expect(frame(page, 'My API requests')).toBeVisible()
     await other.close()
   })
 
@@ -457,7 +490,7 @@ test.describe('the customisable dashboard', () => {
       (await storedDashboard(page, await bearer))!.doc.widgets.map(
         (w) => w.type,
       ),
-    ).toEqual(['console.tools'])
+    ).toEqual(standardTypes.filter((type) => type !== 'console.tokens'))
   })
 
   test('shows one failed widget in its own frame and keeps the rest of the dashboard', async ({
@@ -470,7 +503,12 @@ test.describe('the customisable dashboard', () => {
       page.getByRole('heading', { level: 1, name: /Welcome back/ }),
     ).toBeVisible()
     await putDashboard(page, await bearer, [
-      placed('tools', 'console.tools', {}, { x: 0, y: 0, w: 8, h: 3 }),
+      placed(
+        'requests',
+        'console.sample.requests',
+        {},
+        { x: 0, y: 0, w: 4, h: 2 },
+      ),
       placed(
         'chart',
         'odh-timeseries-chart',
@@ -492,7 +530,7 @@ test.describe('the customisable dashboard', () => {
       'This widget could not be loaded',
     )
     await shot(page, 'widget-failure-1280')
-    await expect(frame(page, 'My tools')).toBeVisible()
+    await expect(frame(page, 'My API requests')).toBeVisible()
     await page.unroute('**/widgets/odh-timeseries-chart@*.js')
     await failed.getByRole('button', { name: 'Try again' }).click()
     await expect(failed.locator('odh-timeseries-chart')).toBeVisible()
@@ -580,7 +618,7 @@ test.describe('the customisable dashboard', () => {
     await page
       .getByRole('button', { name: 'Start from the standard dashboard' })
       .click()
-    await expect(frame(page, 'My tools')).toBeVisible()
+    await expect(frame(page, 'My API requests')).toBeVisible()
     await save(page)
     expect((await storedDashboard(page, token))!.doc.widgets).not.toHaveLength(
       0,

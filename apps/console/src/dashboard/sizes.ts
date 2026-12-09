@@ -1,6 +1,5 @@
-import { sizeFor } from './manifests.ts'
 import { breakpoints } from './types.ts'
-import type { LayoutContext, Size, WidgetManifest } from './types.ts'
+import type { Size, WidgetManifest } from './types.ts'
 
 export type SizePreset = 'small' | 'medium' | 'large'
 
@@ -20,9 +19,8 @@ const clamp = (size: Size, manifest: WidgetManifest): Size => ({
  */
 export function presetSizes(
   manifest: WidgetManifest,
-  context?: LayoutContext,
 ): Record<SizePreset, Size> {
-  const medium = clamp(sizeFor(manifest, context), manifest)
+  const medium = clamp(manifest.defaultSize, manifest)
   return {
     small: clamp(
       {

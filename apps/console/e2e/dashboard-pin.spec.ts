@@ -139,7 +139,7 @@ test.describe('pinning from another tool', () => {
     expect(
       stored!.doc.widgets.map((w) => w.type),
       'the standard dashboard is kept with the pin on it',
-    ).toContain('console.tools')
+    ).toContain('console.sample.requests')
     await shot(page, 'pinned-1280')
   })
 

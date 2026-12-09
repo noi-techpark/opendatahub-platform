@@ -10,13 +10,6 @@
     "title": "Dashboard",
     "welcome": "Welcome back, {name}",
     "signedOut": "Sign in to see your tools.",
-    "loadFailed": "Your tools and access could not be loaded.",
-    "tools": {
-      "heading": "My tools",
-      "empty": "No tools are available to you yet.",
-      "open": "Open",
-      "firstAccess": "New here? See what you can do."
-    },
     "tokens": {
       "title": "Tokens",
       "empty": "You have no tokens yet.",
@@ -30,7 +23,8 @@
         "tomorrow": "expires tomorrow",
         "expired": "expired"
       }
-    }
+    },
+    "firstAccess": "New here? See what you can do."
   },
   "credentials": {
     "title": "Credentials & tokens",

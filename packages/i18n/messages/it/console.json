@@ -10,13 +10,6 @@
     "title": "Dashboard",
     "welcome": "Bentornato, {name}",
     "signedOut": "Accedi per vedere i tuoi strumenti.",
-    "loadFailed": "Non è stato possibile caricare i tuoi strumenti e i tuoi accessi.",
-    "tools": {
-      "heading": "I miei strumenti",
-      "empty": "Per ora non hai strumenti disponibili.",
-      "open": "Apri",
-      "firstAccess": "Sei nuovo? Scopri cosa puoi fare."
-    },
     "tokens": {
       "title": "Token",
       "empty": "Non hai ancora token.",
@@ -30,7 +23,8 @@
         "tomorrow": "scade domani",
         "expired": "scaduto"
       }
-    }
+    },
+    "firstAccess": "Sei nuovo? Scopri cosa puoi fare."
   },
   "credentials": {
     "title": "Credenziali e token",

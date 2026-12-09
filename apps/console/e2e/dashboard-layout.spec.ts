@@ -272,7 +272,12 @@ test.describe('laying out the dashboard', () => {
           updatedAt: new Date().toISOString(),
           custom: [],
           widgets: [
-            placed('tools', 'console.tools', {}, { x: 0, y: 0, w: 8, h: 3 }),
+            placed(
+              'requests',
+              'console.sample.requests',
+              {},
+              { x: 0, y: 0, w: 4, h: 2 },
+            ),
             placed(
               'shortcuts',
               'odh-databrowser-links',
@@ -325,13 +330,13 @@ test.describe('laying out the dashboard', () => {
     expect(
       (await storedDashboard(page, token))!.doc.widgets.map((w) => w.type),
       'nothing is written by reading',
-    ).toEqual(['console.tools', 'odh-databrowser-links'])
+    ).toEqual(['console.sample.requests', 'odh-databrowser-links'])
 
     await page.getByRole('button', { name: 'Customise dashboard' }).click()
     await save(page)
     const migrated = (await storedDashboard(page, token))!.doc.widgets
     expect(migrated.map((w) => w.type)).toEqual([
-      'console.tools',
+      'console.sample.requests',
       'console.link',
       'console.link',
     ])

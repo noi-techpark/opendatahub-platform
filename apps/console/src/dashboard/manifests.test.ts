@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   hasAccess,
   hasOptions,
+  isSample,
   manifestById,
   manifests,
   offeredTo,
@@ -57,7 +58,7 @@ describe('the catalogue', () => {
     const ids = offeredTo(nobody).map((manifest) => manifest.id)
     expect(ids).toEqual(
       expect.arrayContaining([
-        'console.tools',
+        'console.tokens',
         'odh-map-view',
         'odh-timeseries-chart',
       ]),
@@ -66,7 +67,7 @@ describe('the catalogue', () => {
 
   it('leaves out what needs a role the person lacks and what was hidden', () => {
     const hidden = {
-      ...manifestById('console.tools')!,
+      ...manifestById('console.tokens')!,
       id: 'console.hidden',
       hidden: true,
     }
@@ -80,14 +81,20 @@ describe('the catalogue', () => {
     )
   })
 
-  it('knows no widget for data that does not exist', () => {
+  it('knows the widgets of the console, the example ones among them, and no My tools', () => {
     expect(manifests.map((m) => m.id).sort()).toEqual([
       'console.changelog',
       'console.link',
+      'console.sample.datasets',
+      'console.sample.datasets-count',
+      'console.sample.new-datasets',
+      'console.sample.rate-limit',
+      'console.sample.requests',
+      'console.sample.requests-per-day',
+      'console.sample.success',
       'console.section-title',
       'console.text',
       'console.tokens',
-      'console.tools',
       'odh-map-view',
       'odh-timeseries-chart',
       'store',
@@ -323,6 +330,42 @@ describe('the trusted widgets of the webcomponent store', () => {
     )
     expect(map.options.properties.apiBase!['x-hidden']).toBe(true)
     expect(map.options.properties.styleUrl!['x-hidden']).toBe(true)
+  })
+})
+
+describe('the widgets that show example data', () => {
+  const samples = manifests.filter((manifest) => manifest.sample)
+
+  it('are exactly the console.sample widgets, so the frame says so for them and no other', () => {
+    expect(samples.map((manifest) => manifest.id).sort()).toEqual(
+      manifests
+        .map((manifest) => manifest.id)
+        .filter((id) => id.startsWith('console.sample.'))
+        .sort(),
+    )
+    expect(samples).toHaveLength(7)
+    expect(isSample({ type: 'console.sample.requests' })).toBe(true)
+    expect(isSample({ type: 'console.tokens' })).toBe(false)
+    expect(isSample({ type: 'unknown' })).toBe(false)
+  })
+
+  it('are offered in a category the console has, with a description that says what they show', () => {
+    for (const manifest of samples) {
+      expect(categories).toContain(manifest.category)
+      expect(manifest.description).toMatch(/example data/i)
+      expect(offeredTo(nobody)).toContain(manifest)
+    }
+  })
+
+  it('keep the four figures two to a row on the narrower grids', () => {
+    for (const id of [
+      'console.sample.requests',
+      'console.sample.rate-limit',
+      'console.sample.success',
+      'console.sample.datasets-count',
+    ]) {
+      expect(manifestById(id)!.minSize.w).toBe(3)
+    }
   })
 })
 

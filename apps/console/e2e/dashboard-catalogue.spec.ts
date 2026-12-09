@@ -70,12 +70,19 @@ const entries: Entry[] = [
     },
   },
   {
-    title: 'My tools',
-    type: 'console.tools',
+    title: 'My API requests',
+    type: 'console.sample.requests',
+    renders: async (page, frame) => {
+      await expect(frame.getByText('184 k')).toBeVisible()
+      await expect(page.getByTestId('example-tag')).toHaveCount(1)
+    },
+  },
+  {
+    title: 'My requests per day',
+    type: 'console.sample.requests-per-day',
     renders: async (_page, frame) => {
-      await expect(
-        frame.getByRole('link', { name: /^Open/ }).first(),
-      ).toBeVisible()
+      await expect(frame.getByText('Nightly import')).toBeVisible()
+      await expect(frame.locator('svg path')).toHaveCount(3)
     },
   },
   {
