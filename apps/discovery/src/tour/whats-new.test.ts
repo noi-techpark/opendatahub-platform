@@ -225,11 +225,12 @@ describe("discovery's What's new steps", () => {
     expect(whatsNewCrossingProblems(whatsNew, 'discovery')).toEqual([])
   })
 
-  it('walks from the format filter through the STA timetables to the console, and on to the Databrowser', () => {
+  it('walks from the format filter and the search through the STA timetables to the console, and on to the Databrowser', () => {
     expect(steps.map((step) => [step.id, step.part])).toEqual([
       ['intro', 1],
       ['home-format', 1],
       ['home-format-apply', 1],
+      ['search-transport', 1],
       ['home-collection', 2],
       ['explore-collection-overview', 2],
       ['sta-map-tab', 3],
@@ -271,6 +272,49 @@ describe("discovery's What's new steps", () => {
     visit('https://discovery.example/?standard=netex&standard=gtfs')
     expect(advance).toHaveBeenCalledOnce()
     controller.abort()
+  })
+
+  it('moves on from the search step once "public transport" is typed, the person paused and the result is there', () => {
+    vi.useFakeTimers()
+    const search = steps.find((step) => step.id === 'search-transport')!
+    const advance = vi.fn()
+    const domListeners: (() => void)[] = []
+    const controller = new AbortController()
+    document.body.innerHTML =
+      '<form data-tour="search-bar"><input type="search" /></form><div id="results"></div>'
+    for (const detector of [search.advanceOn!].flat()) {
+      detector.watch({
+        target: () => undefined,
+        url: () => new URL('https://discovery.example/?standard=gtfs'),
+        onUrl: () => {},
+        onDom: (listener) => domListeners.push(listener),
+        signal: controller.signal,
+        advance,
+      })
+    }
+    const input = document.querySelector('input')!
+    const type = (value: string) => {
+      input.value = value
+      input.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          inputType: 'insertText',
+          data: value.slice(-1),
+        }),
+      )
+    }
+    type('public')
+    vi.advanceTimersByTime(1000)
+    expect(advance).not.toHaveBeenCalled()
+    type('public transport')
+    vi.advanceTimersByTime(1000)
+    expect(advance).not.toHaveBeenCalled()
+    document.querySelector('#results')!.innerHTML =
+      '<article data-tour="collection-card-sta-public-transport"></article>'
+    domListeners.forEach((listener) => listener())
+    expect(advance).toHaveBeenCalledOnce()
+    controller.abort()
+    vi.useRealTimers()
   })
 
   it('hands over only where a step declares it: to the console for a token, to the Databrowser from the dataset', () => {

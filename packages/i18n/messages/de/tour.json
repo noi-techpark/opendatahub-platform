@@ -57,6 +57,11 @@
       "body": "Auf dem Telefon verdecken die Filter die Liste.",
       "action": "Klicken Sie auf „Ergebnisse anzeigen“."
     },
+    "search-transport": {
+      "title": "Im Katalog suchen",
+      "body": "Die Suche wirkt zusammen mit den Filtern: Mit angekreuztem GTFS genügt ein Begriff.",
+      "action": "Geben Sie „public transport“ ein und klicken Sie auf Suchen."
+    },
     "home-collection": {
       "title": "Sammlung öffnen",
       "body": "Eine Sammlung fasst verwandte Datensätze zusammen.",

@@ -57,6 +57,11 @@
       "body": "On a phone the filters cover the list.",
       "action": "Press “Show results”."
     },
+    "search-transport": {
+      "title": "Search the catalog",
+      "body": "The search works together with the filters: with GTFS ticked, one term is enough.",
+      "action": "Type “public transport” and press Search."
+    },
     "home-collection": {
       "title": "Open a collection",
       "body": "A collection groups related datasets.",

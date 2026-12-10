@@ -57,6 +57,11 @@
       "body": "Su un telefono i filtri coprono l'elenco.",
       "action": "Premi “Mostra i risultati”."
     },
+    "search-transport": {
+      "title": "Cerca nel catalogo",
+      "body": "La ricerca lavora insieme ai filtri: con GTFS spuntato basta un termine.",
+      "action": "Scrivi “public transport” e premi Cerca."
+    },
     "home-collection": {
       "title": "Apri una raccolta",
       "body": "Una raccolta riunisce dataset collegati.",

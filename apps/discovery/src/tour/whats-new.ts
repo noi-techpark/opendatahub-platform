@@ -1,6 +1,7 @@
 import {
   advanceOnClick,
   advanceOnElement,
+  advanceOnInput,
   advanceOnUrl,
   defineTour,
   onPath,
@@ -55,10 +56,22 @@ export const whatsNew = defineTour({
       onMissing: 'skip',
     },
     {
+      id: 'search-transport',
+      part: 1,
+      url: '/?standard=gtfs',
+      target: tourTarget('search-bar'),
+      ...tourStepTexts('search-transport'),
+      // Moves on once the term is typed, the person paused or pressed Enter, and the result is on the page.
+      advanceOn: advanceOnInput(tourTarget('search-bar'), {
+        expect: 'public transport',
+        result: tourTarget('collection-card-sta-public-transport'),
+      }),
+    },
+    {
       // The card can be past the first page of results; the card then says to search for it.
       id: 'home-collection',
       part: 2,
-      url: '/?standard=gtfs',
+      url: '/?standard=gtfs&q=public+transport',
       target: `${tourTarget('collection-card-sta-public-transport')} a`,
       ...tourStepTexts('home-collection'),
       ...tourAltTexts('home-collection'),
