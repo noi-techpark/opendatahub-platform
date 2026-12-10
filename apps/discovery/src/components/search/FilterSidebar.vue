@@ -124,6 +124,7 @@ const selected = (key: FacetKey, value: string) =>
       <Checkbox
         v-for="standard in standardNameValues"
         :key="standard"
+        :data-tour="`filter-standard-${standard}`"
         :model-value="selected('standard', standard)"
         :label="labels.standard(standard)"
         :count="count(facets?.standard, standard)"

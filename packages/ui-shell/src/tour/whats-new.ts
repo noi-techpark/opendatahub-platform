@@ -22,12 +22,12 @@ export const whatsNewEntry: TourEntry = {
  */
 export const whatsNewCrossings = {
   discovery: {
-    'get-data-token': '/datasets/accommodation.lts/get-data',
-    'search-transport': '/',
+    'get-data-token': '/datasets/sta-public-transport.gtfs-static/get-data',
+    'gtfs-open-databrowser': '/datasets/sta-public-transport.gtfs-static',
   },
   console: {
     'token-sign-in': '/credentials/new',
-    'console-to-datasets': '/',
+    'console-to-dataset': '/',
   },
 } as const
 

@@ -111,6 +111,32 @@ describe("the console's What's new steps", () => {
     expect(whatsNewCrossingProblems(tour, 'console')).toEqual([])
   })
 
+  it('hands back to the STA timetables in discovery once the dashboard is seen', () => {
+    expect(steps.map((step) => [step.id, step.part])).toEqual([
+      ['token-sign-in', 6],
+      ['token-name', 6],
+      ['token-permissions', 6],
+      ['token-expiration', 6],
+      ['token-submit', 6],
+      ['token-reveal', 6],
+      ['token-list', 6],
+      ['console-nav-dashboard', 7],
+      ['console-dashboard', 7],
+      ['console-to-dataset', 7],
+    ])
+    const back = steps.at(-1)!
+    expect(back).not.toHaveProperty('target')
+    expect(back).not.toHaveProperty('advanceOn')
+    expect(back).toMatchObject({
+      next: {
+        app: 'discovery',
+        step: 'gtfs-open-databrowser',
+        url: '/datasets/sta-public-transport.gtfs-static',
+      },
+    })
+    expect(steps.filter((step) => step.explore && step.next)).toEqual([])
+  })
+
   it('lets a typing step wait for Next: no key the person types moves the tour on', () => {
     const typing = steps.filter((step) => ['token-name'].includes(step.id))
     expect(typing.map((step) => [step.id, step.advanceOn])).toEqual([

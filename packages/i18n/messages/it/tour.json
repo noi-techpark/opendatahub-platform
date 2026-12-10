@@ -29,13 +29,12 @@
   },
   "openers": {
     "filters-open": "Su un telefono i filtri stanno dietro questo pulsante. Premilo.",
-    "header-menu": "Su un telefono i link dell'intestazione sono nel menu. Premilo.",
     "account-nav-open": "Su un telefono le sezioni della console stanno dietro questo pulsante. Premilo."
   },
   "alternatives": {
     "home-collection": {
       "title": "Cerca la raccolta",
-      "body": "La raccolta non è in questa pagina. Scrivi “Alloggi” e premi Cerca."
+      "body": "La raccolta non è in questa pagina. Scrivi “trasporto pubblico” e premi Cerca."
     },
     "sta-gtfs-dataset": {
       "title": "Cerca il dataset",
@@ -46,14 +45,14 @@
     "intro": {
       "title": "Un breve tour",
       "body": "Questo tour mostra il nuovo Open Data Hub: il catalogo, il tuo token di accesso e il Databrowser. Indica soltanto; i clic li fai tu.",
-      "nextHint": "filtra il catalogo per categoria"
+      "nextHint": "filtra il catalogo per formato"
     },
-    "home-category": {
-      "title": "Filtra per categoria",
-      "body": "Le categorie riducono l'elenco a un tema.",
-      "action": "Spunta “Turismo”."
+    "home-format": {
+      "title": "Filtra per formato",
+      "body": "Il filtro per formato riduce l'elenco alle raccolte che pubblicano uno standard, come gli orari GTFS del trasporto pubblico.",
+      "action": "Spunta “GTFS”."
     },
-    "home-category-apply": {
+    "home-format-apply": {
       "title": "Vedi i risultati",
       "body": "Su un telefono i filtri coprono l'elenco.",
       "action": "Premi “Mostra i risultati”."
@@ -61,12 +60,22 @@
     "home-collection": {
       "title": "Apri una raccolta",
       "body": "Una raccolta riunisce dataset collegati.",
-      "action": "Apri “Alloggi”."
+      "action": "Apri “Trasporto pubblico STA”."
     },
-    "collection-dataset": {
-      "title": "Scegli un dataset",
-      "body": "Questo elenco mostra i dataset della raccolta.",
-      "action": "Apri “Accommodations by LTS”."
+    "sta-map-tab": {
+      "title": "La mappa della raccolta",
+      "body": "Le raccolte con dati geografici hanno una scheda Mappa.",
+      "action": "Apri “Mappa”."
+    },
+    "sta-overview-tab": {
+      "title": "Tutti i livelli su una mappa",
+      "body": "Ogni livello è un dataset; l'elenco dei livelli li attiva e disattiva.",
+      "action": "Apri “Panoramica” per elencare i dataset."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Apri gli orari",
+      "body": "“STA timetables (GTFS)” contiene gli orari programmati di autobus, treni e funivie.",
+      "action": "Aprilo."
     },
     "dataset-endpoints": {
       "title": "La fonte dei dati",
@@ -86,17 +95,7 @@
     "dataset-coverage": {
       "title": "Dove si trovano i dati",
       "body": "“Copertura geografica” mostra l'area coperta dai dati.",
-      "nextHint": "lo schema"
-    },
-    "dataset-tab-schema": {
-      "title": "Schema",
-      "body": "Lo schema elenca ogni campo dei dati e che cosa significa.",
-      "action": "Apri “Schema” per vederne i campi."
-    },
-    "dataset-tab-map": {
-      "title": "Mappa",
-      "body": "La mappa mostra dove si trovano i dati.",
-      "action": "Apri “Mappa”."
+      "nextHint": "come ottenere i dati"
     },
     "dataset-tab-get-data": {
       "title": "API e download",
@@ -105,7 +104,7 @@
     },
     "get-data-token": {
       "title": "Ottieni un token",
-      "body": "Un token ti dà quote più alte.",
+      "body": "Questa scheda mostra l'indirizzo dei dati e il codice per leggerli. Un token ti dà quote più alte.",
       "action": "Premi “Crea un token”: si apre la console."
     },
     "token-sign-in": {
@@ -152,48 +151,20 @@
       "title": "La tua dashboard",
       "body": "Questa è la tua dashboard: il tuo utilizzo, i tuoi token e i tuoi dataset. Dai un'occhiata, poi continua."
     },
-    "console-to-datasets": {
-      "title": "Torna al catalogo",
-      "body": "L'intestazione riporta al catalogo.",
-      "action": "Apri “Dataset”."
-    },
-    "search-transport": {
-      "title": "Cerca nel catalogo",
-      "body": "La ricerca guarda in tutto il catalogo.",
-      "action": "Scrivi “public transport” e premi Cerca."
-    },
-    "search-result-sta": {
-      "title": "Apri un risultato",
-      "body": "I risultati migliori vengono per primi.",
-      "action": "Apri “Trasporto pubblico STA”."
-    },
-    "sta-map-tab": {
-      "title": "La mappa della raccolta",
-      "body": "Le raccolte con dati geografici hanno una scheda Mappa.",
-      "action": "Apri “Mappa”."
-    },
-    "sta-overview-tab": {
-      "title": "Tutti i livelli su una mappa",
-      "body": "Ogni livello è un dataset; l'elenco dei livelli li attiva e disattiva.",
-      "action": "Apri “Panoramica” per elencare i dataset."
-    },
-    "sta-gtfs-dataset": {
-      "title": "Apri gli orari",
-      "body": "“STA timetables (GTFS)” contiene gli orari programmati di autobus, treni e funivie.",
-      "action": "Aprilo."
+    "console-to-dataset": {
+      "title": "Torna agli orari",
+      "body": "Il tuo token è pronto. Avanti ti riporta agli orari STA nel catalogo, per aprirli nel Databrowser.",
+      "nextHint": "gli orari STA nel catalogo"
     },
     "gtfs-open-databrowser": {
       "title": "Aprilo nel Databrowser",
-      "body": "Il Databrowser permette di sfogliare e filtrare i record di questo dataset.",
+      "body": "Di nuovo agli orari STA. Il Databrowser permette di sfogliare e filtrare i record di questo dataset.",
       "action": "Premi “Apri in Databrowser”."
     }
   },
   "explore": {
     "body": "Dai un'occhiata: scorri, apri ciò che ti interessa. Continua quando vuoi.",
     "steps": {
-      "explore-dataset-schema": "Lo schema",
-      "explore-dataset-map": "La mappa",
-      "explore-dataset-get-data": "API e download",
       "explore-collection-overview": "La raccolta",
       "explore-collection-map": "La mappa della raccolta"
     }

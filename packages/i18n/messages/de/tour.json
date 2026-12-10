@@ -29,13 +29,12 @@
   },
   "openers": {
     "filters-open": "Auf dem Telefon liegen die Filter hinter dieser Schaltfläche. Tippen Sie darauf.",
-    "header-menu": "Auf dem Telefon stehen die Links der Kopfzeile im Menü. Tippen Sie darauf.",
     "account-nav-open": "Auf dem Telefon liegen die Bereiche der Konsole hinter dieser Schaltfläche. Tippen Sie darauf."
   },
   "alternatives": {
     "home-collection": {
       "title": "Sammlung suchen",
-      "body": "Die Sammlung ist nicht auf dieser Seite. Geben Sie „Unterkünfte“ ein und klicken Sie auf Suchen."
+      "body": "Die Sammlung ist nicht auf dieser Seite. Geben Sie „öffentlicher Verkehr“ ein und klicken Sie auf Suchen."
     },
     "sta-gtfs-dataset": {
       "title": "Datensatz suchen",
@@ -46,14 +45,14 @@
     "intro": {
       "title": "Eine kurze Tour",
       "body": "Diese Tour zeigt den neuen Open Data Hub: den Katalog, Ihr Zugangstoken und den Databrowser. Sie zeigt nur auf Elemente; die Klicks machen Sie.",
-      "nextHint": "den Katalog nach Kategorie filtern"
+      "nextHint": "den Katalog nach Format filtern"
     },
-    "home-category": {
-      "title": "Nach Kategorie filtern",
-      "body": "Kategorien beschränken die Liste auf ein Thema.",
-      "action": "Kreuzen Sie „Tourismus“ an."
+    "home-format": {
+      "title": "Nach Format filtern",
+      "body": "Der Formatfilter beschränkt die Liste auf die Sammlungen, die einen Standard veröffentlichen, etwa die GTFS-Fahrpläne des öffentlichen Verkehrs.",
+      "action": "Kreuzen Sie „GTFS“ an."
     },
-    "home-category-apply": {
+    "home-format-apply": {
       "title": "Ergebnisse ansehen",
       "body": "Auf dem Telefon verdecken die Filter die Liste.",
       "action": "Klicken Sie auf „Ergebnisse anzeigen“."
@@ -61,12 +60,22 @@
     "home-collection": {
       "title": "Sammlung öffnen",
       "body": "Eine Sammlung fasst verwandte Datensätze zusammen.",
-      "action": "Öffnen Sie „Unterkünfte“."
+      "action": "Öffnen Sie „Öffentlicher Verkehr STA“."
     },
-    "collection-dataset": {
-      "title": "Datensatz wählen",
-      "body": "Diese Liste zeigt die Datensätze der Sammlung.",
-      "action": "Öffnen Sie „Accommodations by LTS“."
+    "sta-map-tab": {
+      "title": "Die Sammlungskarte",
+      "body": "Sammlungen mit Geodaten haben einen Reiter Karte.",
+      "action": "Öffnen Sie „Karte“."
+    },
+    "sta-overview-tab": {
+      "title": "Alle Ebenen auf einer Karte",
+      "body": "Jede Ebene ist ein Datensatz; die Ebenenliste schaltet sie ein und aus.",
+      "action": "Öffnen Sie „Überblick“, um die Datensätze aufzulisten."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Fahrpläne öffnen",
+      "body": "„STA timetables (GTFS)“ enthält die geplanten Fahrpläne von Bussen, Zügen und Seilbahnen.",
+      "action": "Öffnen Sie ihn."
     },
     "dataset-endpoints": {
       "title": "Die Datenquelle",
@@ -86,17 +95,7 @@
     "dataset-coverage": {
       "title": "Wo die Daten liegen",
       "body": "„Geografische Abdeckung“ zeigt das Gebiet, das die Daten abdecken.",
-      "nextHint": "das Schema"
-    },
-    "dataset-tab-schema": {
-      "title": "Schema",
-      "body": "Das Schema listet jedes Feld der Daten und seine Bedeutung.",
-      "action": "Öffnen Sie „Schema“, um seine Felder zu sehen."
-    },
-    "dataset-tab-map": {
-      "title": "Karte",
-      "body": "Die Karte zeigt, wo die Daten liegen.",
-      "action": "Öffnen Sie „Karte“."
+      "nextHint": "wie Sie die Daten erhalten"
     },
     "dataset-tab-get-data": {
       "title": "API & Download",
@@ -105,7 +104,7 @@
     },
     "get-data-token": {
       "title": "Token erhalten",
-      "body": "Ein Token gibt Ihnen höhere Kontingente.",
+      "body": "Dieser Reiter zeigt die Adresse der Daten und Code, um sie zu lesen. Ein Token gibt Ihnen höhere Kontingente.",
       "action": "Klicken Sie auf „Token erstellen“; die Konsole öffnet sich."
     },
     "token-sign-in": {
@@ -152,48 +151,20 @@
       "title": "Ihr Dashboard",
       "body": "Das ist Ihr Dashboard: Ihre Nutzung, Ihre Token und Ihre Datensätze. Sehen Sie sich um und fahren Sie dann fort."
     },
-    "console-to-datasets": {
-      "title": "Zurück zum Katalog",
-      "body": "Die Kopfzeile führt zurück zum Katalog.",
-      "action": "Öffnen Sie „Datensätze“."
-    },
-    "search-transport": {
-      "title": "Im Katalog suchen",
-      "body": "Die Suche durchsucht den ganzen Katalog.",
-      "action": "Geben Sie „public transport“ ein und klicken Sie auf Suchen."
-    },
-    "search-result-sta": {
-      "title": "Ergebnis öffnen",
-      "body": "Die besten Treffer stehen oben.",
-      "action": "Öffnen Sie „Öffentlicher Verkehr STA“."
-    },
-    "sta-map-tab": {
-      "title": "Die Sammlungskarte",
-      "body": "Sammlungen mit Geodaten haben einen Reiter Karte.",
-      "action": "Öffnen Sie „Karte“."
-    },
-    "sta-overview-tab": {
-      "title": "Alle Ebenen auf einer Karte",
-      "body": "Jede Ebene ist ein Datensatz; die Ebenenliste schaltet sie ein und aus.",
-      "action": "Öffnen Sie „Überblick“, um die Datensätze aufzulisten."
-    },
-    "sta-gtfs-dataset": {
-      "title": "Fahrpläne öffnen",
-      "body": "„STA timetables (GTFS)“ enthält die geplanten Fahrpläne von Bussen, Zügen und Seilbahnen.",
-      "action": "Öffnen Sie ihn."
+    "console-to-dataset": {
+      "title": "Zurück zu den Fahrplänen",
+      "body": "Ihr Token ist bereit. Weiter bringt Sie zurück zu den STA-Fahrplänen im Katalog, um sie im Databrowser zu öffnen.",
+      "nextHint": "die STA-Fahrpläne im Katalog"
     },
     "gtfs-open-databrowser": {
       "title": "Im Databrowser öffnen",
-      "body": "Im Databrowser durchsuchen und filtern Sie die Einträge dieses Datensatzes.",
+      "body": "Zurück bei den STA-Fahrplänen. Im Databrowser durchsuchen und filtern Sie die Einträge dieses Datensatzes.",
       "action": "Klicken Sie auf „In Databrowser öffnen“."
     }
   },
   "explore": {
     "body": "Sehen Sie sich um: Scrollen Sie und öffnen Sie, was Sie interessiert. Fahren Sie fort, wenn Sie so weit sind.",
     "steps": {
-      "explore-dataset-schema": "Das Schema",
-      "explore-dataset-map": "Die Karte",
-      "explore-dataset-get-data": "API & Download",
       "explore-collection-overview": "Die Sammlung",
       "explore-collection-map": "Die Sammlungskarte"
     }

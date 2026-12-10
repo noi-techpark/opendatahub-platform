@@ -29,13 +29,12 @@
   },
   "openers": {
     "filters-open": "On a phone the filters are behind this button. Press it.",
-    "header-menu": "On a phone the header links are in the menu. Press it.",
     "account-nav-open": "On a phone the console sections are behind this button. Press it."
   },
   "alternatives": {
     "home-collection": {
       "title": "Search for the collection",
-      "body": "The collection is not on this page. Type “Accommodation” and press Search."
+      "body": "The collection is not on this page. Type “public transport” and press Search."
     },
     "sta-gtfs-dataset": {
       "title": "Search the datasets",
@@ -46,14 +45,14 @@
     "intro": {
       "title": "A short tour",
       "body": "This tour shows the new Open Data Hub: the catalog, your access token and the Databrowser. It only points at things; you do the clicks.",
-      "nextHint": "filter the catalog by category"
+      "nextHint": "filter the catalog by format"
     },
-    "home-category": {
-      "title": "Filter by category",
-      "body": "Categories narrow the list to one theme.",
-      "action": "Tick “Tourism”."
+    "home-format": {
+      "title": "Filter by format",
+      "body": "The format filter narrows the list to the collections that publish one standard, such as the GTFS timetables of public transport.",
+      "action": "Tick “GTFS”."
     },
-    "home-category-apply": {
+    "home-format-apply": {
       "title": "See the results",
       "body": "On a phone the filters cover the list.",
       "action": "Press “Show results”."
@@ -61,12 +60,22 @@
     "home-collection": {
       "title": "Open a collection",
       "body": "A collection groups related datasets.",
-      "action": "Open “Accommodation”."
+      "action": "Open “STA public transport”."
     },
-    "collection-dataset": {
-      "title": "Pick a dataset",
-      "body": "This list shows the datasets of the collection.",
-      "action": "Open “Accommodations by LTS”."
+    "sta-map-tab": {
+      "title": "The collection map",
+      "body": "Collections with spatial data have a Map tab.",
+      "action": "Open “Map”."
+    },
+    "sta-overview-tab": {
+      "title": "All layers on one map",
+      "body": "Each layer is one dataset; the layer list switches them on and off.",
+      "action": "Open “Overview” to list the datasets."
+    },
+    "sta-gtfs-dataset": {
+      "title": "Open the timetables",
+      "body": "“STA timetables (GTFS)” holds the planned timetables of buses, trains and cable cars.",
+      "action": "Open it."
     },
     "dataset-endpoints": {
       "title": "The data source",
@@ -86,17 +95,7 @@
     "dataset-coverage": {
       "title": "Where the data is",
       "body": "“Geographic coverage” shows the area the data covers.",
-      "nextHint": "the schema"
-    },
-    "dataset-tab-schema": {
-      "title": "Schema",
-      "body": "The schema lists every field of the data and what it means.",
-      "action": "Open “Schema” to see its fields."
-    },
-    "dataset-tab-map": {
-      "title": "Map",
-      "body": "The map shows where the data is.",
-      "action": "Open “Map”."
+      "nextHint": "how to get the data"
     },
     "dataset-tab-get-data": {
       "title": "API & download",
@@ -105,7 +104,7 @@
     },
     "get-data-token": {
       "title": "Get a token",
-      "body": "A token gives you higher quotas.",
+      "body": "This tab shows the address of the data and code to read it. A token gives you higher quotas.",
       "action": "Press “Create a token”; it opens the console."
     },
     "token-sign-in": {
@@ -152,48 +151,20 @@
       "title": "Your dashboard",
       "body": "This is your dashboard: your usage, your tokens and your datasets. Take a look around, then continue."
     },
-    "console-to-datasets": {
-      "title": "Back to the catalog",
-      "body": "The header leads back to the catalog.",
-      "action": "Open “Datasets”."
-    },
-    "search-transport": {
-      "title": "Search the catalog",
-      "body": "The search looks through the whole catalog.",
-      "action": "Type “public transport” and press Search."
-    },
-    "search-result-sta": {
-      "title": "Open a result",
-      "body": "The best matches come first.",
-      "action": "Open “STA public transport”."
-    },
-    "sta-map-tab": {
-      "title": "The collection map",
-      "body": "Collections with spatial data have a Map tab.",
-      "action": "Open “Map”."
-    },
-    "sta-overview-tab": {
-      "title": "All layers on one map",
-      "body": "Each layer is one dataset; the layer list switches them on and off.",
-      "action": "Open “Overview” to list the datasets."
-    },
-    "sta-gtfs-dataset": {
-      "title": "Open the timetables",
-      "body": "“STA timetables (GTFS)” holds the planned timetables of buses, trains and cable cars.",
-      "action": "Open it."
+    "console-to-dataset": {
+      "title": "Back to the timetables",
+      "body": "Your token is ready. Next takes you back to the STA timetables in the catalog, to open them in the Databrowser.",
+      "nextHint": "the STA timetables in the catalog"
     },
     "gtfs-open-databrowser": {
       "title": "Open it in the Databrowser",
-      "body": "The Databrowser lets you browse and filter the records of this dataset.",
+      "body": "Back at the STA timetables. The Databrowser lets you browse and filter the records of this dataset.",
       "action": "Press “Open in Databrowser”."
     }
   },
   "explore": {
     "body": "Take a look around: scroll, open what interests you. Continue when you're ready.",
     "steps": {
-      "explore-dataset-schema": "The schema",
-      "explore-dataset-map": "The map",
-      "explore-dataset-get-data": "API & download",
       "explore-collection-overview": "The collection",
       "explore-collection-map": "The collection map"
     }

@@ -175,7 +175,7 @@ async function openAt(path: string) {
 }
 
 const stepsWithTargets = steps.filter(
-  (step) => step.target !== undefined && step.id !== 'home-category-apply',
+  (step) => step.target !== undefined && step.id !== 'home-format-apply',
 )
 
 afterEach(() => {
@@ -210,16 +210,14 @@ describe("discovery's What's new steps", () => {
 
   it('points at "Show results" inside the open filter drawer on a phone', async () => {
     stubScreenWidth(390)
-    const { wrapper } = await openAt('/?category=tourism')
+    const { wrapper } = await openAt('/?standard=gtfs')
     document.querySelector<HTMLElement>(tourTarget('filters-open'))!.click()
-    const [category, apply] = await whenTourStepsPresent(whatsNew, [
-      'home-category',
-      'home-category-apply',
+    const [format, apply] = await whenTourStepsPresent(whatsNew, [
+      'home-format',
+      'home-format-apply',
     ])
     expect(apply!.target?.closest(tourTarget('filters-drawer'))).not.toBeNull()
-    expect(
-      category!.target?.closest(tourTarget('filters-drawer')),
-    ).not.toBeNull()
+    expect(format!.target?.closest(tourTarget('filters-drawer'))).not.toBeNull()
     wrapper.unmount()
   })
 
@@ -227,46 +225,62 @@ describe("discovery's What's new steps", () => {
     expect(whatsNewCrossingProblems(whatsNew, 'discovery')).toEqual([])
   })
 
-  it('moves on from the search step once "public transport" is typed, the person paused and the result is there', () => {
-    vi.useFakeTimers()
-    const search = steps.find((step) => step.id === 'search-transport')!
+  it('walks from the format filter through the STA timetables to the console, and on to the Databrowser', () => {
+    expect(steps.map((step) => [step.id, step.part])).toEqual([
+      ['intro', 1],
+      ['home-format', 1],
+      ['home-format-apply', 1],
+      ['home-collection', 2],
+      ['explore-collection-overview', 2],
+      ['sta-map-tab', 3],
+      ['explore-collection-map', 3],
+      ['sta-overview-tab', 3],
+      ['sta-gtfs-dataset', 3],
+      ['dataset-endpoints', 4],
+      ['dataset-providers', 4],
+      ['dataset-about', 4],
+      ['dataset-coverage', 4],
+      ['dataset-tab-get-data', 5],
+      ['get-data-token', 5],
+      ['gtfs-open-databrowser', 8],
+    ])
+  })
+
+  it('moves on from the format step once GTFS is ticked', () => {
+    const format = steps.find((step) => step.id === 'home-format')!
     const advance = vi.fn()
-    const domListeners: (() => void)[] = []
+    const urlListeners: (() => void)[] = []
     const controller = new AbortController()
-    document.body.innerHTML =
-      '<form data-tour="search-bar"><input type="search" /></form><div id="results"></div>'
-    for (const detector of [search.advanceOn!].flat()) {
+    let current = new URL('https://discovery.example/')
+    for (const detector of [format.advanceOn!].flat()) {
       detector.watch({
         target: () => undefined,
-        url: () => new URL('https://discovery.example/'),
-        onUrl: () => {},
-        onDom: (listener) => domListeners.push(listener),
+        url: () => current,
+        onUrl: (listener) => urlListeners.push(listener),
+        onDom: () => {},
         signal: controller.signal,
         advance,
       })
     }
-    const input = document.querySelector('input')!
-    const type = (value: string) => {
-      input.value = value
-      input.dispatchEvent(
-        new InputEvent('input', {
-          bubbles: true,
-          inputType: 'insertText',
-          data: value.slice(-1),
-        }),
-      )
+    const visit = (href: string) => {
+      current = new URL(href)
+      urlListeners.forEach((listener) => listener())
     }
-    type('public')
-    vi.advanceTimersByTime(1000)
+    visit('https://discovery.example/?standard=netex')
     expect(advance).not.toHaveBeenCalled()
-    type('public transport')
-    vi.advanceTimersByTime(1000)
-    expect(advance).not.toHaveBeenCalled()
-    document.querySelector('#results')!.innerHTML =
-      '<article data-tour="collection-card-sta-public-transport"></article>'
-    domListeners.forEach((listener) => listener())
+    visit('https://discovery.example/?standard=netex&standard=gtfs')
     expect(advance).toHaveBeenCalledOnce()
     controller.abort()
-    vi.useRealTimers()
+  })
+
+  it('hands over only where a step declares it: to the console for a token, to the Databrowser from the dataset', () => {
+    const handoffs = steps
+      .filter((step) => step.next !== undefined)
+      .map((step) => [step.id, step.next!.app, step.next!.step])
+    expect(handoffs).toEqual([
+      ['get-data-token', 'console', 'token-sign-in'],
+      ['gtfs-open-databrowser', 'databrowser', 'gtfs-routes-tab'],
+    ])
+    expect(steps.filter((step) => step.explore && step.next)).toEqual([])
   })
 })

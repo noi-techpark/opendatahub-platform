@@ -43,7 +43,7 @@ export function advanceWhenRowGone(rows: string, within: string): TourAdvance {
 }
 
 /**
- * The console's steps of "What's new" (docs/tour-whats-new.html, parts 5 and 6). `status` is the
+ * The console's steps of "What's new": parts 6 and 7. `status` is the
  * session's: the sign-in step is a guard, passed at once by a person who is signed in.
  */
 export function whatsNewTour(status: () => SessionStatus) {
@@ -53,7 +53,7 @@ export function whatsNewTour(status: () => SessionStatus) {
     steps: [
       {
         id: 'token-sign-in',
-        part: 5,
+        part: 6,
         url: '/credentials/new',
         target: tourTarget('sign-in'),
         ...tourStepTexts('token-sign-in'),
@@ -62,12 +62,12 @@ export function whatsNewTour(status: () => SessionStatus) {
         skipIf: () => status() === 'signed-in',
         onMissing: 'skip',
         previous: whatsNewLink('discovery', 'get-data-token'),
-        // People without an account go on with the catalog search.
-        skipPart: whatsNewLink('discovery', 'search-transport'),
+        // People without an account go on to the Databrowser from the dataset they came from.
+        skipPart: whatsNewLink('discovery', 'gtfs-open-databrowser'),
       },
       {
         id: 'token-name',
-        part: 5,
+        part: 6,
         url: '/credentials/new',
         target: tourTarget('token-name'),
         ...tourStepTexts('token-name'),
@@ -76,7 +76,7 @@ export function whatsNewTour(status: () => SessionStatus) {
       },
       {
         id: 'token-permissions',
-        part: 5,
+        part: 6,
         url: '/credentials/new',
         target: tourTarget('token-permissions'),
         ...tourStepTexts('token-permissions'),
@@ -85,7 +85,7 @@ export function whatsNewTour(status: () => SessionStatus) {
       },
       {
         id: 'token-expiration',
-        part: 5,
+        part: 6,
         url: '/credentials/new',
         target: tourTarget('token-expiration'),
         ...tourStepTexts('token-expiration'),
@@ -93,7 +93,7 @@ export function whatsNewTour(status: () => SessionStatus) {
       },
       {
         id: 'token-submit',
-        part: 5,
+        part: 6,
         url: '/credentials/new',
         target: tourTarget('token-submit'),
         ...tourStepTexts('token-submit'),
@@ -102,7 +102,7 @@ export function whatsNewTour(status: () => SessionStatus) {
       {
         // Shown only while the reveal dialog is open: Next without a token goes on to the list.
         id: 'token-reveal',
-        part: 5,
+        part: 6,
         url: '/credentials/new',
         target: tourTarget('token-reveal'),
         ...tourStepTexts('token-reveal'),
@@ -112,7 +112,7 @@ export function whatsNewTour(status: () => SessionStatus) {
       },
       {
         id: 'token-list',
-        part: 5,
+        part: 6,
         url: '/credentials',
         target: tourTarget('token-list'),
         ...tourStepTexts('token-list'),
@@ -124,7 +124,7 @@ export function whatsNewTour(status: () => SessionStatus) {
       },
       {
         id: 'console-nav-dashboard',
-        part: 6,
+        part: 7,
         url: '/credentials',
         target: tourTarget('account-nav-overview'),
         opener: tourTarget('account-nav-open'),
@@ -134,22 +134,19 @@ export function whatsNewTour(status: () => SessionStatus) {
       },
       {
         id: 'console-dashboard',
-        part: 6,
+        part: 7,
         url: '/',
         // A stop to look around the dashboard: no target, the page stays usable until Continue.
         explore: true,
         ...tourStepTexts('console-dashboard'),
       },
       {
-        id: 'console-to-datasets',
-        part: 6,
+        // A card whose Next hands back to the dataset the token was made for: no link here leads there.
+        id: 'console-to-dataset',
+        part: 7,
         url: '/',
-        target: tourTarget('nav-datasets'),
-        opener: tourTarget('header-menu'),
-        openerText: tourOpenerText('header-menu'),
-        ...tourStepTexts('console-to-datasets'),
-        advanceOn: advanceOnClick(),
-        next: whatsNewLink('discovery', 'search-transport'),
+        ...tourStepTexts('console-to-dataset'),
+        next: whatsNewLink('discovery', 'gtfs-open-databrowser'),
       },
     ],
   })
