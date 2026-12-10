@@ -7,7 +7,6 @@
   },
   "chrome": {
     "next": "Next",
-    "back": "Back",
     "close": "Close tour",
     "done": "Done",
     "skipStep": "Skip this step",

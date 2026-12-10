@@ -9,7 +9,6 @@ const { t, template } = useMessages()
 
 const labels = computed<TourLabels>(() => ({
   next: t('tour.chrome.next'),
-  back: t('tour.chrome.back'),
   done: t('tour.chrome.done'),
   skipStep: t('tour.chrome.skipStep'),
   continueTour: t('tour.chrome.continueTour'),

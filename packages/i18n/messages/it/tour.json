@@ -7,7 +7,6 @@
   },
   "chrome": {
     "next": "Avanti",
-    "back": "Indietro",
     "close": "Chiudi il tour",
     "done": "Fine",
     "skipStep": "Salta questo passaggio",

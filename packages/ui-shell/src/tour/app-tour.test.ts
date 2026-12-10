@@ -149,6 +149,21 @@ describe("What's new", () => {
     })
   })
 
+  it("drops the handoff stamp of an arrival for good, though the router's first navigation writes back the address it started from", async () => {
+    const arrived = `/?tour=whats-new&step=intro&th=${Math.floor(Date.now() / 1000)}`
+    window.history.replaceState(null, '', arrived)
+    const { context } = shell('discovery', true)
+    await context.router.push(arrived)
+    await flushPromises()
+    expect(document.querySelector('[data-tour-confirm]')).toBeNull()
+    expect(document.querySelector('[data-tour-frame]')).not.toBeNull()
+    expect(context.router.currentRoute.value.query).toEqual({
+      tour: 'whats-new',
+      step: 'intro',
+    })
+    expect(new URLSearchParams(window.location.search).has('th')).toBe(false)
+  })
+
   it('links to the app where the tour starts, with the tour, its step and a handoff stamp, so it continues without asking', async () => {
     const { wrapper } = shell('console', true, { languages: ['de'] })
     await flushPromises()
