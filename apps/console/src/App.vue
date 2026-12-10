@@ -38,6 +38,7 @@ watchEffect(() => {
 <template>
   <AppShell
     :layout="layout"
+    with-tour-entry
     :app-name="appName()"
     account-href="/profile"
     :config="config"

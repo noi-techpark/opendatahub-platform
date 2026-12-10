@@ -64,6 +64,8 @@ function shell(
     {
       appName: app,
       config: { badge: null, iamUrl, appUrls, helpEmail, ssoTimeoutMs: 4_000 },
+      // As the apps wire it: discovery offers the tour through its first-visit prompt only.
+      withTourEntry: app === 'console',
     },
     {
       default: () => 'Page',
@@ -87,12 +89,9 @@ describe('the tour switch', () => {
 
 describe("What's new", () => {
   it('starts the tour in the app where it starts, at its first step', async () => {
-    const { wrapper, context } = shell('discovery', true)
+    const { wrapper, context } = shell('discovery', true, { notices: true })
     await flushPromises()
-    const entry = wrapper.get('header [data-test="tour-entry"]')
-    expect(entry.element.tagName).toBe('BUTTON')
-    expect(entry.text()).toBe("What's new")
-    await entry.trigger('click')
+    await wrapper.get('[data-test="tour-prompt"] button').trigger('click')
     await flushPromises()
     expect(context.router.currentRoute.value.query).toMatchObject({
       tour: 'whats-new',
@@ -104,19 +103,6 @@ describe("What's new", () => {
   })
 
   it('starts from the entry address with only the tour keys, so a search or filters left from before cannot hide its first steps', async () => {
-    const { wrapper, context } = shell('discovery', true, { notices: true })
-    await context.router.push('/?q=parking&category=mobility&nature=realtime')
-    await flushPromises()
-    await wrapper.get('header [data-test="tour-entry"]').trigger('click')
-    await flushPromises()
-    expect(context.router.currentRoute.value.path).toBe('/')
-    expect(context.router.currentRoute.value.query).toEqual({
-      tour: 'whats-new',
-      step: 'intro',
-    })
-  })
-
-  it('starts from the entry address from the first-visit prompt too', async () => {
     const { wrapper, context } = shell('discovery', true, { notices: true })
     await context.router.push('/?q=parking&category=mobility')
     await flushPromises()
@@ -164,6 +150,19 @@ describe("What's new", () => {
     })
   })
 
+  it("has no header entry in discovery, only the console's", async () => {
+    const discovery = shell('discovery', true)
+    await flushPromises()
+    expect(discovery.wrapper.find('[data-test="tour-entry"]').exists()).toBe(
+      false,
+    )
+    const console = shell('console', true)
+    await flushPromises()
+    expect(
+      console.wrapper.find('header [data-test="tour-entry"]').exists(),
+    ).toBe(true)
+  })
+
   it('links to the app where the tour starts, with the tour, its step and a handoff stamp, so it continues without asking', async () => {
     const { wrapper } = shell('console', true, { languages: ['de'] })
     await flushPromises()
@@ -194,7 +193,7 @@ describe("What's new in a phone menu", () => {
     })
     const wrapper = context.mountShell(
       HeaderActions,
-      { placement: 'menu', signedIn: false, close },
+      { placement: 'menu', signedIn: false, tourEntry: true, close },
       {},
       [plugin],
     )

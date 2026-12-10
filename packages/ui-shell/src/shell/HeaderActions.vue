@@ -8,6 +8,8 @@ import TourEntryLink from '../tour/TourEntryLink.vue'
 defineProps<{
   placement: 'bar' | 'menu'
   signedIn: boolean
+  /** Shows "What's new" while the environment has tours. */
+  tourEntry?: boolean
   /** The "Send a request" link; the site frame draws its own. */
   requestHref?: string
   /** Where the Console button leads; the button shows only to a signed-in person. */
@@ -24,6 +26,7 @@ const session = useSession()
   <LanguagePicker :block="placement === 'menu'" />
   <template v-if="placement === 'bar'">
     <TourEntryLink
+      v-if="tourEntry"
       link-class="text-ui font-semibold hover:underline"
       :close="close"
     />
@@ -39,6 +42,7 @@ const session = useSession()
   </template>
   <template v-else>
     <TourEntryLink
+      v-if="tourEntry"
       link-class="min-h-touch text-ui flex items-center font-semibold"
       :close="close"
     />

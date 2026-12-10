@@ -50,6 +50,8 @@ const props = withDefaults(
      * leads to the console of the environment; the apps whose frame already is the console leave it.
      */
     withConsoleLink?: boolean
+    /** Adds "What's new" to the header while the environment has tours. */
+    withTourEntry?: boolean
   }>(),
   {
     layout: 'site',
@@ -59,6 +61,7 @@ const props = withDefaults(
     currentLabel: '',
     accountHref: undefined,
     withConsoleLink: false,
+    withTourEntry: false,
   },
 )
 
@@ -114,6 +117,7 @@ const useAccountFrame = computed(
       <HeaderActions
         :placement="placement"
         :close="close"
+        :tour-entry="withTourEntry"
         :signed-in="true"
         :request-href="requestHref"
       />
@@ -167,6 +171,7 @@ const useAccountFrame = computed(
       <HeaderActions
         :placement="placement"
         :close="close"
+        :tour-entry="withTourEntry"
         :signed-in="person.signedIn.value"
         :console-href="withConsoleLink ? config.appUrls.console : undefined"
       />
