@@ -30,29 +30,6 @@ test.describe('the private area', () => {
     await expect(main.getByRole('region', { name: 'Access' })).toHaveCount(0)
   })
 
-  test('points a person without a role to the first-access page', async ({
-    page,
-  }) => {
-    await signInAs(page, 'bob')
-    const main = page.getByRole('main')
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Account' })
-        .getByRole('link', { name: 'Data Browser' }),
-    ).toBeVisible()
-    await main
-      .getByRole('link', { name: 'New here? See what you can do.' })
-      .click()
-    await expect(page).toHaveURL(/\/first-access$/)
-    const dialog = page.getByRole('dialog', {
-      name: 'Welcome to Open Data Hub',
-    })
-    await expect(dialog).toBeVisible()
-    await expect(
-      dialog.getByRole('link', { name: /Choose your language/ }),
-    ).toBeVisible()
-  })
-
   test('has only the sidebar items that exist, and the mockup footer', async ({
     page,
   }) => {

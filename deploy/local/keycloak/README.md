@@ -21,7 +21,7 @@ Password equals the username unless stated.
 
 | Username | Password | Roles | Use it for |
 |---|---|---|---|
-| `user` | `user` | none | a signed-in user with no roles: the console's first-access path, empty tool list, no backoffice access |
+| `user` | `user` | none | a signed-in user with no roles: empty tool list, no backoffice access |
 | `editor` | `editor` | `opendatahub-catalog`: `catalog-editor` | catalog human writes (registrations, owned fields) and admin reads |
 | `pipeline-viewer` | `pipeline-viewer` | `opendatahub-catalog`: `pipeline-viewer` | read-only Pipelines area |
 | `pipeline-operator` | `pipeline-operator` | `opendatahub-catalog`: `pipeline-operator` (includes viewer) | start, retry, cancel, pause runs |

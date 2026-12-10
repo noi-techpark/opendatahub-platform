@@ -23,8 +23,7 @@
         "tomorrow": "expires tomorrow",
         "expired": "expired"
       }
-    },
-    "firstAccess": "New here? See what you can do."
+    }
   },
   "credentials": {
     "title": "Credentials & tokens",
@@ -207,16 +206,5 @@
       "failedHint": "If you are signed in with another account, sign out and open the link again. Otherwise ask for the change again from your profile.",
       "back": "Back to your profile"
     }
-  },
-  "firstAccess": {
-    "title": "Welcome to Open Data Hub",
-    "description": "Here is what you can do now.",
-    "explore": "Explore collections",
-    "exploreBody": "Open data needs no token to browse or download.",
-    "tokens": "Calling the APIs from code?",
-    "tokensBody": "Create a token when you need one, in Credentials & tokens.",
-    "language": "Choose your language",
-    "languageBody": "Your language is kept in your account.",
-    "start": "Start exploring"
   }
 }

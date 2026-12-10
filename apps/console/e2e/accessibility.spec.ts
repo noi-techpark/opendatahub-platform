@@ -31,13 +31,8 @@ test.describe('accessibility of the private area', () => {
     await scan(page, 'credentials-new')
   })
 
-  test('the first-access page and the not-found page', async ({ page }) => {
-    await signInAs(page, 'bob', '/first-access')
-    await expect(
-      page.getByRole('dialog', { name: 'Welcome to Open Data Hub' }),
-    ).toBeVisible()
-    await scan(page, 'first-access')
-
+  test('the not-found page', async ({ page }) => {
+    await signInAs(page, 'bob')
     await page.goto('/no/such/page')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Page not found',

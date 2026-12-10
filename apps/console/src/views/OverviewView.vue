@@ -6,7 +6,6 @@ import {
   EmptyState,
   InlineNotice,
   PageHeader,
-  SmartLink,
 } from 'opendatahub-vue-design'
 import type { Options } from '@opendatahub/widgets/core'
 import { useMessages } from '@opendatahub/i18n/vue'
@@ -31,7 +30,6 @@ import { useNotice } from '../composables/use-notice.ts'
 import { usePinArrival } from '../composables/use-pin-arrival.ts'
 import { usePinLink } from '../composables/use-pin-link.ts'
 import { useRailSide } from '../composables/use-rail-side.ts'
-import { underlinedLinkClass } from '../ui/classes.ts'
 import { railEdge, railWidth } from '../ui/rail.ts'
 import type { RailEdge } from '../ui/rail.ts'
 import { useUndoShortcut } from '../composables/use-undo-shortcut.ts'
@@ -299,13 +297,6 @@ watch(
                 </Button>
               </template>
             </PageHeader>
-
-            <SmartLink
-              v-if="overview.isNewcomer.value"
-              href="/first-access"
-              :class="[underlinedLinkClass, 'text-body self-start']"
-              >{{ t('console.overview.firstAccess') }}</SmartLink
-            >
 
             <Alert v-if="notice" tone="success">{{ notice }}</Alert>
 

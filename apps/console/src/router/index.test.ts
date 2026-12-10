@@ -7,13 +7,7 @@ afterEach(() => {
 })
 
 describe('the console router', () => {
-  it.each([
-    '/',
-    '/profile',
-    '/credentials',
-    '/credentials/new',
-    '/first-access',
-  ])(
+  it.each(['/', '/profile', '/credentials', '/credentials/new'])(
     'marks %s as a page that needs a session, and opens it as it is',
     async (path) => {
       const router = createAppRouter()

@@ -23,8 +23,7 @@
         "tomorrow": "scade domani",
         "expired": "scaduto"
       }
-    },
-    "firstAccess": "Sei nuovo? Scopri cosa puoi fare."
+    }
   },
   "credentials": {
     "title": "Credenziali e token",
@@ -207,16 +206,5 @@
       "failedHint": "Se hai effettuato l'accesso con un altro account, esci e apri di nuovo il link. Altrimenti richiedi di nuovo la modifica dal tuo profilo.",
       "back": "Torna al profilo"
     }
-  },
-  "firstAccess": {
-    "title": "Benvenuto su Open Data Hub",
-    "description": "Ecco cosa puoi fare adesso.",
-    "explore": "Esplora le raccolte",
-    "exploreBody": "Per sfogliare e scaricare gli open data non serve nessun token.",
-    "tokens": "Usi le API da codice?",
-    "tokensBody": "Crea un token quando ti serve, in Credenziali e token.",
-    "language": "Scegli la tua lingua",
-    "languageBody": "La tua lingua viene conservata nel tuo account.",
-    "start": "Inizia a esplorare"
   }
 }

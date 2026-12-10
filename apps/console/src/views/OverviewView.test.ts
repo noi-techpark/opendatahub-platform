@@ -3,10 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   config,
   mountPage,
-  catalogAccess,
   fakeIam,
   token,
-  tool,
   type PluginOptions,
 } from '../../test/support.ts'
 import { MAX_PAYLOAD_CHARS, encodePayload } from '@opendatahub/pin'
@@ -192,18 +190,6 @@ describe('OverviewView as the dashboard', () => {
     await view({ signedIn: true, iam })
     expect(iam.apis).not.toHaveBeenCalled()
     expect(iam.listTokens).toHaveBeenCalled()
-  })
-
-  it('points a newcomer to the first-access page, whatever tools are open', async () => {
-    const wrapper = await view({ signedIn: true, tools: [tool] })
-    expect(wrapper.get('a[href="/first-access"]').text()).toBe(
-      'New here? See what you can do.',
-    )
-  })
-
-  it('does not call a person with a role a newcomer', async () => {
-    const wrapper = await view({ signedIn: true, access: [catalogAccess] })
-    expect(wrapper.find('a[href="/first-access"]').exists()).toBe(false)
   })
 
   it('lists the real tokens with how long they last, and never invents numbers', async () => {

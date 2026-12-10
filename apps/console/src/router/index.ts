@@ -5,7 +5,6 @@ import type { Section } from '../nav/sections.ts'
 import ConfirmEmailView from '../views/ConfirmEmailView.vue'
 import CreateTokenView from '../views/CreateTokenView.vue'
 import CredentialsView from '../views/CredentialsView.vue'
-import FirstAccessView from '../views/FirstAccessView.vue'
 import OverviewView from '../views/OverviewView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import ProfileView from '../views/ProfileView.vue'
@@ -62,11 +61,6 @@ export function createAppRouter() {
         path: '/credentials/new',
         component: CreateTokenView,
         meta: meta('credentials'),
-      },
-      {
-        path: '/first-access',
-        component: FirstAccessView,
-        meta: meta('overview'),
       },
       { path: '/settings', redirect: '/profile' },
       { path: '/tokens', redirect: '/credentials' },

@@ -17,9 +17,5 @@ export function useOverview() {
     firstName: computed(() => displayName.value.trim().split(/\s+/)[0] ?? ''),
     accessReady: access.ready,
     failed: computed(() => access.status.value === 'error'),
-    /** No role anywhere, whatever open tools there are: the person who just arrived. */
-    isNewcomer: computed(
-      () => access.ready.value && (access.data.value ?? []).length === 0,
-    ),
   }
 }
