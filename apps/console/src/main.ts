@@ -44,7 +44,7 @@ createApp(App, { config })
       config,
       router,
       locale: controller,
-      tours: [whatsNewTour(() => session.status.get())],
+      tours: [whatsNewTour(session.status)],
       entry: whatsNewEntry,
     }),
   )

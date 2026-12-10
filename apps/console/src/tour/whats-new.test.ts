@@ -1,6 +1,6 @@
 import type { TourStep } from 'opendatahub-vue-design'
 import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing'
-import type { SessionStatus } from '@opendatahub/auth'
+import { createState, type SessionStatus } from '@opendatahub/auth'
 import {
   stubScreenWidth,
   whatsNewCrossingProblems,
@@ -12,7 +12,7 @@ import { createAppRouter } from '../router/index.ts'
 import { appPlugins, catalogAccess, config } from '../../test/support.ts'
 import { whatsNewTour } from './whats-new.ts'
 
-const tour = whatsNewTour(() => 'signed-in')
+const tour = whatsNewTour(createState<SessionStatus>('signed-in'))
 const steps: readonly TourStep[] = tour.steps
 
 async function openAt(path: string, signedIn = true) {
@@ -87,7 +87,7 @@ describe("the console's What's new steps", () => {
   ] as const)(
     'skips the sign-in step at once for a session that is %s: %s',
     (status: SessionStatus, skipped) => {
-      const signIn: TourStep = whatsNewTour(() => status).steps[0]!
+      const signIn: TourStep = whatsNewTour(createState(status)).steps[0]!
       const context = {
         language: 'en',
         url: new URL('https://console.example/credentials/new'),
@@ -96,6 +96,33 @@ describe("the console's What's new steps", () => {
       expect(signIn.onMissing).toBe('skip')
     },
   )
+
+  it('moves on from Sign in as soon as the session check finds a session, not on its timeout', () => {
+    const status = createState<SessionStatus>('checking')
+    const signIn: TourStep = whatsNewTour(status).steps[0]!
+    const advance = vi.fn()
+    const controller = new AbortController()
+    for (const detector of [signIn.advanceOn!].flat()) {
+      detector.watch({
+        target: () => undefined,
+        url: () => new URL('https://console.example/credentials/new'),
+        onUrl: () => {},
+        onDom: () => {},
+        signal: controller.signal,
+        advance,
+      })
+    }
+    status.set('signed-out')
+    expect(advance).not.toHaveBeenCalled()
+    status.set('signed-in')
+    expect(advance).toHaveBeenCalledOnce()
+
+    advance.mockClear()
+    controller.abort()
+    status.set('signed-out')
+    status.set('signed-in')
+    expect(advance).not.toHaveBeenCalled()
+  })
 
   it('points at the reveal dialog once a token was created', async () => {
     stubScreenWidth(1280)

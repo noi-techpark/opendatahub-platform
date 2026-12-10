@@ -157,7 +157,7 @@
     },
     "console-to-dataset": {
       "title": "Back to the timetables",
-      "body": "Your token is ready. Next takes you back to the STA timetables in the catalog, to open them in the Databrowser.",
+      "body": "You have seen how a token is created, shown once and revoked, and your dashboard. Next takes you back to the STA timetables, to open them in the Databrowser.",
       "nextHint": "the STA timetables in the catalog"
     },
     "gtfs-open-databrowser": {

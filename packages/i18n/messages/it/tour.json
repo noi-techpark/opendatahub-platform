@@ -157,7 +157,7 @@
     },
     "console-to-dataset": {
       "title": "Torna agli orari",
-      "body": "Il tuo token è pronto. Avanti ti riporta agli orari STA nel catalogo, per aprirli nel Databrowser.",
+      "body": "Hai visto come si crea un token, che viene mostrato una sola volta e si può revocare, e la tua dashboard. Avanti ti riporta agli orari STA, per aprirli nel Databrowser.",
       "nextHint": "gli orari STA nel catalogo"
     },
     "gtfs-open-databrowser": {

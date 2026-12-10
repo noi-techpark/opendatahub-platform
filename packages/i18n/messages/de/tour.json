@@ -157,7 +157,7 @@
     },
     "console-to-dataset": {
       "title": "Zurück zu den Fahrplänen",
-      "body": "Ihr Token ist bereit. Weiter bringt Sie zurück zu den STA-Fahrplänen im Katalog, um sie im Databrowser zu öffnen.",
+      "body": "Sie haben gesehen, wie ein Token erstellt, einmal angezeigt und widerrufen wird, und Ihr Dashboard. Weiter bringt Sie zurück zu den STA-Fahrplänen, um sie im Databrowser zu öffnen.",
       "nextHint": "die STA-Fahrpläne im Katalog"
     },
     "gtfs-open-databrowser": {

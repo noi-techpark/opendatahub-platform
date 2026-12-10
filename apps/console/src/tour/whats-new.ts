@@ -8,7 +8,7 @@ import {
   tourTarget,
   type TourAdvance,
 } from 'opendatahub-vue-design'
-import type { SessionStatus } from '@opendatahub/auth'
+import type { Readable, SessionStatus } from '@opendatahub/auth'
 import {
   tourOpenerText,
   tourStepTexts,
@@ -43,10 +43,27 @@ export function advanceWhenRowGone(rows: string, within: string): TourAdvance {
 }
 
 /**
- * The console's steps of "What's new": parts 6 and 7. `status` is the
- * session's: the sign-in step is a guard, passed at once by a person who is signed in.
+ * Advances once the session becomes signed in: the page's single sign-on check found a session, so
+ * Sign in is gone or never comes, and the step must not wait out its target.
  */
-export function whatsNewTour(status: () => SessionStatus) {
+export function advanceWhenSignedIn(
+  status: Readable<SessionStatus>,
+): TourAdvance {
+  return {
+    watch(scope) {
+      const stop = status.subscribe((value) => {
+        if (value === 'signed-in') scope.advance()
+      })
+      scope.signal.addEventListener('abort', stop)
+    },
+  }
+}
+
+/**
+ * The console's steps of "What's new": parts 6 and 7. `status` is the
+ * session's: the sign-in step is a guard, passed by a person who is or becomes signed in.
+ */
+export function whatsNewTour(status: Readable<SessionStatus>) {
   return defineTour({
     id: whatsNewTourId,
     parts: whatsNewParts,
@@ -57,9 +74,9 @@ export function whatsNewTour(status: () => SessionStatus) {
         url: '/credentials/new',
         target: tourTarget('sign-in'),
         ...tourStepTexts('token-sign-in'),
-        advanceOn: advanceOnClick(),
-        // While the session is still being checked the step waits for Sign in, and skips if it never shows.
-        skipIf: () => status() === 'signed-in',
+        // The session check often ends after the step is entered: a session it finds takes Sign in away.
+        advanceOn: [advanceOnClick(), advanceWhenSignedIn(status)],
+        skipIf: () => status.get() === 'signed-in',
         onMissing: 'skip',
         previous: whatsNewLink('discovery', 'get-data-token'),
       },
