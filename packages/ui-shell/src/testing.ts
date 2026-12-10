@@ -52,7 +52,7 @@ export function whatsNewCrossingProblems(
       : [`${app} has ${id} at ${String(step.url)}, not ${url}`]
   })
   for (const step of tour.steps) {
-    for (const link of [step.next, step.previous, step.skipPart]) {
+    for (const link of [step.next, step.previous]) {
       if (!link || link.app === app || !(link.app in whatsNewCrossings))
         continue
       const theirs: Record<string, string> =

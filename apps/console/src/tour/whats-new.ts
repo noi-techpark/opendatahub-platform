@@ -62,8 +62,6 @@ export function whatsNewTour(status: () => SessionStatus) {
         skipIf: () => status() === 'signed-in',
         onMissing: 'skip',
         previous: whatsNewLink('discovery', 'get-data-token'),
-        // People without an account go on to the Databrowser from the dataset they came from.
-        skipPart: whatsNewLink('discovery', 'gtfs-open-databrowser'),
       },
       {
         id: 'token-name',

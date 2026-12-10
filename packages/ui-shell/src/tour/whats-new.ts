@@ -33,7 +33,7 @@ export const whatsNewCrossings = {
 
 type Crossings = typeof whatsNewCrossings
 
-/** The link to a crossing step of the other app, for a step's `next`, `previous` or `skipPart`. */
+/** The link to a crossing step of the other app, for a step's `next` or `previous`. */
 export function whatsNewLink<App extends keyof Crossings>(
   app: App,
   step: keyof Crossings[App] & string,
