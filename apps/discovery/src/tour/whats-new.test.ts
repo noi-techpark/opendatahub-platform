@@ -221,6 +221,33 @@ describe("discovery's What's new steps", () => {
     wrapper.unmount()
   })
 
+  it.each([
+    [1280, 'ARTICLE', 'TR'],
+    [390, 'ARTICLE', 'LI'],
+  ])(
+    'highlights the whole collection card and dataset row at %i px, not their title link',
+    async (width, card, row) => {
+      stubScreenWidth(width)
+      const home = await openAt('/?standard=gtfs&q=public+transport')
+      const [collection] = await whenTourStepsPresent(whatsNew, [
+        'home-collection',
+      ])
+      expect(collection!.target?.tagName).toBe(card)
+      home.wrapper.unmount()
+      const page = await openAt('/collections/sta-public-transport')
+      const [dataset] = await whenTourStepsPresent(whatsNew, [
+        'sta-gtfs-dataset',
+      ])
+      expect(dataset!.target?.tagName).toBe(row)
+      expect(
+        dataset!.target?.querySelector(
+          tourTarget('dataset-link-sta-public-transport.gtfs-static'),
+        ),
+      ).not.toBeNull()
+      page.wrapper.unmount()
+    },
+  )
+
   it('meets the other app at the crossings both declare', () => {
     expect(whatsNewCrossingProblems(whatsNew, 'discovery')).toEqual([])
   })

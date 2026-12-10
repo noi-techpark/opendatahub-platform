@@ -20,6 +20,12 @@ import {
 } from '@opendatahub/ui-shell'
 
 const transport = '/collections/sta-public-transport'
+
+/**
+ * The row of a dataset list that holds `link`, a table row on wider screens and a card on a phone: the
+ * design system's DataTable carries no anchor of its own on a row, and the whole row opens the dataset.
+ */
+const rowOf = (link: string) => `tbody > tr:has(${link}), ul > li:has(${link})`
 const gtfs = '/datasets/sta-public-transport.gtfs-static'
 
 /** Discovery's steps of "What's new": parts 1 to 5 and 8. */
@@ -72,7 +78,8 @@ export const whatsNew = defineTour({
       id: 'home-collection',
       part: 2,
       url: '/?standard=gtfs&q=public+transport',
-      target: `${tourTarget('collection-card-sta-public-transport')} a`,
+      // The whole card opens the collection; the advance follows the address, wherever it was pressed.
+      target: tourTarget('collection-card-sta-public-transport'),
       ...tourStepTexts('home-collection'),
       ...tourAltTexts('home-collection'),
       advanceOn: advanceOnUrl(onPath(transport)),
@@ -118,7 +125,9 @@ export const whatsNew = defineTour({
       id: 'sta-gtfs-dataset',
       part: 3,
       url: transport,
-      target: tourTarget('dataset-link-sta-public-transport.gtfs-static'),
+      target: rowOf(
+        tourTarget('dataset-link-sta-public-transport.gtfs-static'),
+      ),
       ...tourStepTexts('sta-gtfs-dataset'),
       ...tourAltTexts('sta-gtfs-dataset'),
       advanceOn: advanceOnUrl(onPath(gtfs)),
